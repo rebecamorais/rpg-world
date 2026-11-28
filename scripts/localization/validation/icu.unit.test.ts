@@ -109,6 +109,16 @@ describe('checkIcu', () => {
     expect(checks('{count} spells by {name}', '{count, plural, other {# magias}}')).toEqual([
       'icu-structure',
     ]);
+    // every branch of the added plural is checked, not only "other"
+    expect(
+      checks('{count} prepared', '{count, plural, one {# {evil} preparada} other {# preparadas}}'),
+    ).toEqual(['icu-structure']);
+    expect(checks('{count} prepared', '{count, plural, few {# x} other {# preparadas}}')).toEqual([
+      'icu-structure',
+    ]);
+    expect(
+      checks('<b>{count}</b>', '<b>{count, plural, one {<i>#</i>} other {# preparadas}}</b>'),
+    ).toEqual(['icu-structure']);
     // the other way round loses branches: an error
     expect(checks('{n, plural, =0 {none} other {# items}}', '{n} itens')).toEqual([
       'icu-structure',

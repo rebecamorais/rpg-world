@@ -3,7 +3,7 @@
  * Nothing here knows about D&D, 5etools or the RPGWorld files: an adapter fills these in.
  */
 
-export type Severity = 'error' | 'warning';
+type Severity = 'error' | 'warning';
 
 /** One finding of the validator. `error` bars the segment; `warning` goes to the reviewer. */
 export interface Issue {
@@ -24,7 +24,7 @@ export interface MarkupGrammar {
   spans: RegExp;
 }
 
-export interface UnitConversion {
+interface UnitConversion {
   from: string;
   unit: string;
 }

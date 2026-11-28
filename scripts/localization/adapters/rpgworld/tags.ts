@@ -106,9 +106,12 @@ export function restoreTags(raw: string, slots: TagSlot[], source: string): Repa
   const repaired = repairMarkers(raw, slots);
   if (!repaired.ok) return repaired;
   const fail = (reason: string): RepairResult => ({ ok: false, reason, repairs: repaired.repairs });
-  for (const match of repaired.text.matchAll(/<t(\d+)>([\s\S]*?)<\/t\1>/g))
+  for (const match of repaired.text.matchAll(/<t(\d+)>([\s\S]*?)<\/t\1>/g)) {
     if (/[|{}]/.test(match[2]))
       return fail(`display text of t${match[1]} has | or braces: ${match[2]}`);
+    // An emptied wrapper falls back to the English identifier on screen: the term was lost.
+    if (!match[2].trim()) return fail(`display text of t${match[1]} is empty`);
+  }
   const text = unmaskTags(repaired.text, slots);
   if (tagKeysOf(text).join() !== tagKeysOf(source).join())
     return fail('tags differ from the source after rebuilding');

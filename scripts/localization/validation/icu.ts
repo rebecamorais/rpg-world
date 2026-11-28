@@ -56,16 +56,37 @@ const LENIENT_POUND = (key: string) => key !== 'other';
  * `{count, plural, one {# preparada} other {# preparadas}}`. Such a plural or select is compared as the
  * plain argument followed by what its "other" branch carries.
  */
-function lift(source: Node[], target: Node[]): Node[] {
+function lift(
+  source: Node[],
+  target: Node[],
+  where: string,
+  locale: string,
+  problems: string[],
+): Node[] {
   const plain = new Set(source.filter((n) => n.type === TYPE.argument).map((n) => n.value));
   const branched = new Set(
     source.filter((n) => n.type === TYPE.plural || n.type === TYPE.select).map((n) => n.value),
   );
+  const withoutPound = (nodes: Node[]) => nodes.filter((n) => n.type !== TYPE.pound);
   return target.flatMap((node): Node[] => {
     if (node.type !== TYPE.plural && node.type !== TYPE.select) return [node];
     if (!plain.has(node.value) || branched.has(node.value) || !node.options.other) return [node];
-    const rest = node.options.other.value.filter((n) => n.type !== TYPE.pound);
-    return [{ type: TYPE.argument, value: node.value }, ...rest];
+    const at = `${where}{${node.value}} `;
+    // The keys still have to be valid, and every branch has to carry what "other" carries.
+    if (node.type === TYPE.plural) {
+      const categories = new Set<string>(
+        new Intl.PluralRules(locale, { type: node.pluralType }).resolvedOptions().pluralCategories,
+      );
+      const invalid = Object.keys(node.options).filter(
+        (k) => !k.startsWith('=') && !categories.has(k),
+      );
+      if (invalid.length) problems.push(`${at}keys: not valid in ${locale} [${invalid}]`);
+    }
+    const other = withoutPound(node.options.other.value);
+    for (const [key, option] of Object.entries(node.options))
+      if (key !== 'other')
+        compare(other, withoutPound(option.value), `${at}${key} `, locale, problems);
+    return [{ type: TYPE.argument, value: node.value }, ...other];
   });
 }
 
@@ -78,7 +99,7 @@ function compare(
   skipPound = false,
 ) {
   const a = group(source, skipPound);
-  const b = group(lift(source, target), skipPound);
+  const b = group(lift(source, target, where, locale, problems), skipPound);
   for (const key of new Set([...a.keys(), ...b.keys()])) {
     const left = a.get(key) ?? [];
     const right = b.get(key) ?? [];
@@ -159,9 +180,6 @@ const tryParse = (text: string): Node[] | null => {
     return null;
   }
 };
-
-/** Whether the text is valid ICU at all (rules text with stray braces is not). */
-export const isIcu = (text: string): boolean => tryParse(text) !== null;
 
 export function checkIcu(source: string, target: string, targetLocale: string): Issue[] {
   const a = tryParse(source);

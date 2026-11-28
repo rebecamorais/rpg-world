@@ -110,6 +110,12 @@ describe('regression cases from poc-results.md', () => {
     ).toContain('dice');
   });
 
+  it('a dropped 1 is not explained away by the article "uma"', () => {
+    expect(
+      errors('rules', 'Add 1 to the roll of a creature.', 'Adicione ao resultado de uma criatura.'),
+    ).toContain('numbers');
+  });
+
   it('model refusal ("Não tenho a capacidade…")', () => {
     const result = errors(
       'rules',

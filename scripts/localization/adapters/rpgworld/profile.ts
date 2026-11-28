@@ -39,7 +39,7 @@ const REFUSAL = [
   /^\s*desculpe,? (?:mas )?(?:eu )?não/i,
 ];
 
-// Numbers written as words. Left out on purpose: "a"/"an" (articles), "segundo" (also a unit of time and
+// Numbers written as words. Left out on purpose: articles ("a", "an", "um", "uma"), "second" and "segundo" (also a unit of time and
 // "according to"), "quarto" (also a room).
 const EN_WORDS: Record<string, number> = {
   one: 1,
@@ -58,7 +58,6 @@ const EN_WORDS: Record<string, number> = {
   once: 1,
   twice: 2,
   first: 1,
-  second: 2,
   third: 3,
   fourth: 4,
   fifth: 5,
@@ -69,8 +68,6 @@ const EN_WORDS: Record<string, number> = {
   tenth: 10,
 };
 const PT_WORDS: Record<string, number> = {
-  um: 1,
-  uma: 1,
   dois: 2,
   duas: 2,
   três: 3,

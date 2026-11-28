@@ -13,8 +13,7 @@ import path from 'node:path';
 import type { GlossaryEnforcement, GlossaryEntry, GlossaryStatus } from '../../core/contracts';
 
 const HERE = import.meta.dirname;
-export const GLOSSARY_CSV = path.join(HERE, 'glossary.pt-BR.csv');
-export const GLOSSARY_DECISIONS = path.join(HERE, 'glossary-decisions.pt-BR.json');
+const GLOSSARY_CSV = path.join(HERE, 'glossary.pt-BR.csv');
 
 /** RFC 4180 CSV with a header row → one record per line. */
 export function parseCsv(text: string): Record<string, string>[] {
@@ -143,11 +142,6 @@ function derived(en: string, target: string): { source: RegExp; accepted: RegExp
   return { source, accepted: word(forms.join('|')) };
 }
 
-interface Decisions {
-  version: string;
-  decisions: Record<string, { target: string; status: string; enforcement: string; scope: string }>;
-}
-
 /** The glossary as validator entries. Rows without a target and advisory rows are left out. */
 export function loadGlossary(): GlossaryEntry[] {
   const rows = parseCsv(readFileSync(GLOSSARY_CSV, 'utf8'));
@@ -168,6 +162,3 @@ export function loadGlossary(): GlossaryEntry[] {
     ];
   });
 }
-
-export const glossaryVersion = (): string =>
-  (JSON.parse(readFileSync(GLOSSARY_DECISIONS, 'utf8')) as Decisions).version;

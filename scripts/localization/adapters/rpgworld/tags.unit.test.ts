@@ -92,6 +92,15 @@ describe('restoreTags', () => {
     expect(restoreTags('Uma <t0>{@b contida}</t0> <t1/> <t2/>.', slots, source).ok).toBe(false);
   });
 
+  it('an emptied display text is blocked: the reader would see the English term', () => {
+    expect(restoreTags('Uma criatura <t0></t0> sofre <t1/> de dano <t2/>.', slots, source).ok).toBe(
+      false,
+    );
+    expect(
+      restoreTags('Uma criatura <t0> </t0> sofre <t1/> de dano <t2/>.', slots, source).ok,
+    ).toBe(false);
+  });
+
   it('a lost opaque marker is blocked (wall-of-ice, demiplane)', () => {
     expect(restoreTags('Uma <t0>contida</t0> sofre <t1/> de dano.', slots, source)).toMatchObject({
       ok: false,

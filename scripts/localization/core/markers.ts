@@ -35,7 +35,7 @@ const sameText = (a: string, b: string) =>
   a.replace(/\s+/g, ' ').trim().toLowerCase() === b.replace(/\s+/g, ' ').trim().toLowerCase();
 
 /** Every marker in place exactly once and well nested: the check the repair ends with. */
-export function checkMarkers(text: string, slots: MarkerSlot[]): string | null {
+function checkMarkers(text: string, slots: MarkerSlot[]): string | null {
   const tokens = tokensOf(text);
   const stack: Token[] = [];
   const pairs = new Map<number, number>();
