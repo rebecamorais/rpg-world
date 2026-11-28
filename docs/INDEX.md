@@ -36,7 +36,7 @@ As regras de verdade estão nos docs da revisão de telas, não no CONTRIBUTING:
 
 ## Regras do jogo
 
-- **Dados:** `content/dnd5e/srd-5.1/` (2014) e `content/dnd5e/srd-5.2/` (2024), importados por `scripts/content/`.
+- **Dados:** `content/dnd5e/srd-5.1/` (2014) e `content/dnd5e/srd-5.2/` (2024), importados por `scripts/content/`. Cada fonte tem um manifesto `source.json`, e os fornecedores (créditos e licenças) ficam em `content/dnd5e/providers.json`. Só `en` e `pt` são servidos. O índice dos JSON servidos é gerado em `src/backend/shared/content/content-index.generated.ts` por `npm run content:index`, e o `NOTICE.md` é gerado de `NOTICE.template.md` e dos manifestos por `npm run content:notice`. Depois de qualquer `npm run content:*`, rode os dois. Plano: [r2](plans/2026-11-28-r2-conteudo-com-manifesto.md).
 - **Cálculos:** `shared/systems/dnd5e/`.
 - **Sistemas:** `shared/systems/registry.ts` é o registro (`SystemId = 'dnd5e'`; o banco guarda `dnd_5e`). O endereço de uma ficha sai só de `sheetHref` (`shared/systems/sheet-href.ts`). A catraca `system-boundary.unit.test.ts` limita quem importa `@shared/systems/dnd5e`; a lista (`system-boundary.allowlist.json`) só encolhe. Plano: [r1](plans/2026-11-26-r1-fronteira-do-sistema.md).
 - **Classe na ficha:** [class-sheet-map.md](class-sheet-map.md) (o que cada classe muda) e [class-sheet-coverage.md](class-sheet-coverage.md) (cobertura e fases).
@@ -96,7 +96,7 @@ Estado tirado do cabeçalho de cada plano e do histórico do git, em 2026-11-25.
 - [revisao-ux-mesas.md](plans/2026-11-01-revisao-ux-mesas.md) (#128)
 - [itens-e-mochila.md](plans/2026-11-02-itens-e-mochila.md) (#138)
 - [exclusao-de-conta.md](plans/2026-11-03-exclusao-de-conta.md) (#147)
-- [r1-fronteira-do-sistema.md](plans/2026-11-26-r1-fronteira-do-sistema.md) (#298): registro de sistemas, id `dnd5e`, mapper de ficha por sistema e catraca de imports. A R2 (conteúdo com manifesto) tem desenho em [r2-conteudo-com-manifesto](superpowers/specs/2026-11-28-r2-conteudo-com-manifesto-design.md) e plano em [r2-conteudo-com-manifesto.md](plans/2026-11-28-r2-conteudo-com-manifesto.md), ainda não executado.
+- [r1-fronteira-do-sistema.md](plans/2026-11-26-r1-fronteira-do-sistema.md) (#298): registro de sistemas, id `dnd5e`, mapper de ficha por sistema e catraca de imports. A R2 (conteúdo com manifesto) tem desenho em [r2-conteudo-com-manifesto](superpowers/specs/2026-11-28-r2-conteudo-com-manifesto-design.md) e plano em [r2-conteudo-com-manifesto.md](plans/2026-11-28-r2-conteudo-com-manifesto.md), executado na branch `refactor/r2-conteudo`, PR aberto (fecha a #289), ainda não mergeado.
 
 **Processo:** [roadmap.md](plans/2026-10-20-roadmap.md).
 
