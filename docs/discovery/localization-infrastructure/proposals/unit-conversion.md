@@ -18,7 +18,7 @@
 | Onça                                   | À mão                              | 2 casos (30 g; 150 ml)                                                                                                                                        | —                                                              | Sem regra |
 | Pé quadrado, pé cúbico, milha por hora | À mão                              | Fatores misturados (30, 28,3, 24 e 40 litros por pé cúbico)                                                                                                   | —                                                              | Sem regra |
 
-**Implementação de referência:** [`scripts/unit-policy.pt-BR.mjs`](../scripts/unit-policy.pt-BR.mjs), versão `pt-BR/0.3`, com 50 casos de teste (`--test`). Rodada sobre o SRD 5.2: 266 textos têm conversão e 24 têm pelo menos uma medida que o código não converte e marca.
+**Implementação de referência:** [`scripts/localization/adapters/rpgworld/units.pt-BR.ts`](../../../../scripts/localization/adapters/rpgworld/units.pt-BR.ts), versão `pt-BR/0.3`, com 50 casos de teste em `units.pt-BR.unit.test.ts` (fase 1 do [plano do B0](../../../plans/2026-11-28-traducao-b0.md); antes morava em `scripts/unit-policy.pt-BR.mjs`). Rodada sobre o SRD 5.2: 266 textos têm conversão e 24 têm pelo menos uma medida que o código não converte e marca.
 
 **Regra da versão 0.3: nada é convertido pela metade.** Uma expressão que a política não cobre fica exatamente como está na fonte e vai para o relatório:
 

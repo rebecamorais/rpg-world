@@ -42,31 +42,31 @@ O gargalo é a revisão, não a máquina nem o dinheiro.
 
 ## Docs
 
-| Doc                                                                                | O que tem                                                                                         |
-| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| [01-current-state.md](01-current-state.md)                                         | Como a tradução funciona hoje no repositório                                                      |
-| [02-translation-volume.md](02-translation-volume.md)                               | Volume medido, cobertura por idioma, crescimento, projeções                                       |
-| [03-market-research.md](03-market-research.md)                                     | Weblate, Tolgee, Pontoon, Traduora, ferramentas de linha de comando                               |
-| [04-translation-engines.md](04-translation-engines.md)                             | Modelos, licenças dos pesos, desenho do benchmark                                                 |
-| [05-hosting-research.md](05-hosting-research.md)                                   | O que cabe em nuvem gratuita e o que não cabe                                                     |
-| [06-build-vs-adopt.md](06-build-vs-adopt.md)                                       | As sete estratégias comparadas                                                                    |
-| [07-architecture-options.md](07-architecture-options.md)                           | Arquitetura mínima, principal, de reserva e de escala                                             |
-| [08-cost-analysis.md](08-cost-analysis.md)                                         | Cenários de custo e pontos de quebra                                                              |
-| [09-decision-matrix.md](09-decision-matrix.md)                                     | Matriz ponderada e sensibilidade                                                                  |
-| [10-poc-plan.md](10-poc-plan.md)                                                   | Seis experimentos, com critério de sucesso e de falha                                             |
-| [11-recommendation.md](11-recommendation.md)                                       | Recomendação, as 15 perguntas, roteiro, ir ou não ir                                              |
-| [sources.md](sources.md)                                                           | Fontes externas, verificadas em 2026-11-27                                                        |
-| [research/licensing.md](research/licensing.md)                                     | O que as licenças significam para o projeto                                                       |
-| [research/poc-results.md](research/poc-results.md)                                 | PoC 0, 1, 3 e etapas A e A2 do PoC 2: medições no notebook, causa das falhas, testes de regressão |
-| [proposals/unit-conversion.md](proposals/unit-conversion.md)                       | Proposta de tabela de conversão de unidades para o português                                      |
-| [proposals/glossary.pt-BR.csv](proposals/glossary.pt-BR.csv)                       | Glossário v0.2 (230 linhas): decisão e evidência em colunas separadas                             |
-| [proposals/glossary-decisions.pt-BR.json](proposals/glossary-decisions.pt-BR.json) | As decisões de glossário (12 aprovadas, 11 propostas por padrão)                                  |
-| [scripts/unit-policy.pt-BR.mjs](scripts/unit-policy.pt-BR.mjs)                     | Política de unidades aprovada, com testes                                                         |
-| [research/unit-conventions-evidence.md](research/unit-conventions-evidence.md)     | O que o português aprovado faz com unidades, com contagens                                        |
-| [research/glossary-evidence.md](research/glossary-evidence.md)                     | Como o português aprovado traduz cada termo, e onde se contradiz                                  |
-| [stage-b/manifest.json](stage-b/manifest.json)                                     | Amostras sorteadas da etapa B (30, 70 e 200 segmentos), manifesto v2                              |
-| [research/adversarial-review.md](research/adversarial-review.md)                   | A tentativa de derrubar a recomendação e o que mudou                                              |
-| [research/pr-312-review-response.md](research/pr-312-review-response.md)           | Resposta, achado por achado, à revisão independente do PR                                         |
+| Doc                                                                                                            | O que tem                                                                                         |
+| -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| [01-current-state.md](01-current-state.md)                                                                     | Como a tradução funciona hoje no repositório                                                      |
+| [02-translation-volume.md](02-translation-volume.md)                                                           | Volume medido, cobertura por idioma, crescimento, projeções                                       |
+| [03-market-research.md](03-market-research.md)                                                                 | Weblate, Tolgee, Pontoon, Traduora, ferramentas de linha de comando                               |
+| [04-translation-engines.md](04-translation-engines.md)                                                         | Modelos, licenças dos pesos, desenho do benchmark                                                 |
+| [05-hosting-research.md](05-hosting-research.md)                                                               | O que cabe em nuvem gratuita e o que não cabe                                                     |
+| [06-build-vs-adopt.md](06-build-vs-adopt.md)                                                                   | As sete estratégias comparadas                                                                    |
+| [07-architecture-options.md](07-architecture-options.md)                                                       | Arquitetura mínima, principal, de reserva e de escala                                             |
+| [08-cost-analysis.md](08-cost-analysis.md)                                                                     | Cenários de custo e pontos de quebra                                                              |
+| [09-decision-matrix.md](09-decision-matrix.md)                                                                 | Matriz ponderada e sensibilidade                                                                  |
+| [10-poc-plan.md](10-poc-plan.md)                                                                               | Seis experimentos, com critério de sucesso e de falha                                             |
+| [11-recommendation.md](11-recommendation.md)                                                                   | Recomendação, as 15 perguntas, roteiro, ir ou não ir                                              |
+| [sources.md](sources.md)                                                                                       | Fontes externas, verificadas em 2026-11-27                                                        |
+| [research/licensing.md](research/licensing.md)                                                                 | O que as licenças significam para o projeto                                                       |
+| [research/poc-results.md](research/poc-results.md)                                                             | PoC 0, 1, 3 e etapas A e A2 do PoC 2: medições no notebook, causa das falhas, testes de regressão |
+| [proposals/unit-conversion.md](proposals/unit-conversion.md)                                                   | Proposta de tabela de conversão de unidades para o português                                      |
+| [glossary.pt-BR.csv](../../../scripts/localization/adapters/rpgworld/glossary.pt-BR.csv)                       | Glossário v0.2 (230 linhas): decisão e evidência em colunas separadas                             |
+| [glossary-decisions.pt-BR.json](../../../scripts/localization/adapters/rpgworld/glossary-decisions.pt-BR.json) | As decisões de glossário (12 aprovadas, 11 propostas por padrão)                                  |
+| [units.pt-BR.ts](../../../scripts/localization/adapters/rpgworld/units.pt-BR.ts)                               | Política de unidades aprovada, com testes (Vitest); mora no validador                             |
+| [research/unit-conventions-evidence.md](research/unit-conventions-evidence.md)                                 | O que o português aprovado faz com unidades, com contagens                                        |
+| [research/glossary-evidence.md](research/glossary-evidence.md)                                                 | Como o português aprovado traduz cada termo, e onde se contradiz                                  |
+| [stage-b/manifest.json](stage-b/manifest.json)                                                                 | Amostras sorteadas da etapa B (30, 70 e 200 segmentos), manifesto v2                              |
+| [research/adversarial-review.md](research/adversarial-review.md)                                               | A tentativa de derrubar a recomendação e o que mudou                                              |
+| [research/pr-312-review-response.md](research/pr-312-review-response.md)                                       | Resposta, achado por achado, à revisão independente do PR                                         |
 
 ## Reproduzir os números
 

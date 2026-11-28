@@ -5,7 +5,7 @@
 Este documento só **mede** como o português que já está aprovado no repositório traduz cada termo. Não propõe termo novo: onde não há evidência, a linha diz `no-evidence`. Onde o próprio português se divide, a linha diz `inconsistent` e **a escolha é da Rebeca**.
 
 - Script (reproduz tudo): `docs/discovery/localization-infrastructure/scripts/glossary-evidence.mjs`
-- Glossário em CSV (230 linhas): `docs/discovery/localization-infrastructure/proposals/glossary.pt-BR.csv`
+- Glossário em CSV (230 linhas): `scripts/localization/adapters/rpgworld/glossary.pt-BR.csv` (mudou de `proposals/` para o validador em 28/11)
 
 ```sh
 node docs/discovery/localization-infrastructure/scripts/glossary-evidence.mjs --csv
@@ -221,4 +221,4 @@ O CSV agora tem as duas coisas em colunas diferentes:
 | `target`, `status`, `enforcement`, `scope`                                                       | A regra do projeto. `status`: `approved` (decisão da Rebeca) ou `proposed`. `enforcement`: `required` (o validador cobra), `contextual` (depende do sentido; só aviso), `advisory` |
 | `evidence_pt`, `evidence_inflections`, `evidence_class`, `evidence_count`, `total_count`, `note` | O que o português aprovado faz hoje. Uma inconsistência histórica não impede um termo aprovado de valer como regra                                                                 |
 
-As decisões moram em [`proposals/glossary-decisions.pt-BR.json`](../proposals/glossary-decisions.pt-BR.json) (versão `pt-BR/0.2`: 12 linhas aprovadas, 11 propostas por padrão) e o script as aplica ao gerar o CSV. **Na implementação, o pipeline lê esse glossário e mais nenhum:** a lista de 33 termos escrita dentro dos scripts da etapa A fica só como registro do experimento.
+As decisões moram em [`glossary-decisions.pt-BR.json`](../../../../scripts/localization/adapters/rpgworld/glossary-decisions.pt-BR.json) (versão `pt-BR/0.2`: 12 linhas aprovadas, 11 propostas por padrão) e o script as aplica ao gerar o CSV. **Na implementação, o pipeline lê esse glossário e mais nenhum:** a lista de 33 termos escrita dentro dos scripts da etapa A fica só como registro do experimento.

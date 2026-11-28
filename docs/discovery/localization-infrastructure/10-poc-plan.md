@@ -87,7 +87,7 @@ Exportar o backup do projeto `rpgworldapp` no Weblate hospedado e guardar fora d
 
 **Requisitos do executor da etapa B** (os scripts da etapa A são exploratórios e não cumprem todos; ver [limites](research/poc-results.md)):
 
-- Usa a política de unidades aprovada ([`scripts/unit-policy.pt-BR.mjs`](scripts/unit-policy.pt-BR.mjs), versão `pt-BR/0.3`) e o glossário com decisões. As tabelas antigas dos scripts da etapa A não são reaproveitadas.
+- Usa a política de unidades aprovada ([`scripts/localization/adapters/rpgworld/units.pt-BR.ts`](../../../scripts/localization/adapters/rpgworld/units.pt-BR.ts), versão `pt-BR/0.3`) e o glossário com decisões. As tabelas antigas dos scripts da etapa A não são reaproveitadas.
 - Confere a identidade do modelo antes de rodar: nome devolvido pelo servidor e hash do arquivo. Grava o digest da imagem do servidor e os parâmetros de inferência.
 - Valida a forma da resposta. Recusa resposta cortada (`finish_reason` diferente de `stop`) e trata tempo esgotado como falha de transporte, não de tradução.
 - Guarda a resposta bruta de cada tentativa e o motivo de término.

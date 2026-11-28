@@ -26,10 +26,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '../../../..');
-const OUT_CSV = path.join(
-  ROOT,
-  'docs/discovery/localization-infrastructure/proposals/glossary.pt-BR.csv',
-);
+const OUT_CSV = path.join(ROOT, 'scripts/localization/adapters/rpgworld/glossary.pt-BR.csv');
 const argv = process.argv.slice(2);
 const flag = (name) => argv.includes(`--${name}`);
 const opt = (name, fallback) => {
@@ -2110,12 +2107,9 @@ console.log('\nrows per class:', counts, 'of', results.length);
 if (flag('csv')) {
   const q = (v) => `"${String(v ?? '').replaceAll('"', '""')}"`;
   // Evidence columns say what the approved text does; target/status/enforcement say what the project decided.
-  // Decisions come from proposals/glossary-decisions.pt-BR.json and win over the evidence.
+  // Decisions come from scripts/localization/adapters/rpgworld/glossary-decisions.pt-BR.json and win over the evidence.
   const DECISIONS = JSON.parse(
-    readFileSync(
-      'docs/discovery/localization-infrastructure/proposals/glossary-decisions.pt-BR.json',
-      'utf8',
-    ),
+    readFileSync('scripts/localization/adapters/rpgworld/glossary-decisions.pt-BR.json', 'utf8'),
   ).decisions;
   const unusedDecisions = new Set(Object.keys(DECISIONS));
   const DEFAULT_ENFORCEMENT = { unconditional: 'required', contextual: 'contextual' };
