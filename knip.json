@@ -11,7 +11,11 @@
   ],
   "ignore": ["lib/types/database.ts"],
   "ignoreBinaries": ["taskset"],
-  "ignoreDependencies": ["@stryker-mutator/api", "@stryker-mutator/command-runner"],
+  "ignoreDependencies": [
+    "@stryker-mutator/api",
+    "@stryker-mutator/command-runner",
+    "@formatjs/icu-messageformat-parser"
+  ],
   "ignoreIssues": {
     "src/frontend/components/ui/**": ["exports", "types"]
   },
