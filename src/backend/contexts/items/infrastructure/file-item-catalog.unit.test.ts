@@ -7,7 +7,7 @@ import { FileItemCatalog, type ItemSource } from './file-item-catalog';
 const source: ItemSource = {
   source: 'srd-5.2',
   edition: '2024',
-  items: [
+  data: [
     { id: 'rope-hempen', category: 'gear', value: 100, weight: 10 },
     {
       id: 'longsword',
@@ -38,7 +38,7 @@ const source: ItemSource = {
 const old: ItemSource = {
   source: 'srd-5.1',
   edition: '2014',
-  items: [{ id: 'rope-hempen', category: 'gear', value: 100 }],
+  data: [{ id: 'rope-hempen', category: 'gear', value: 100 }],
   texts: { 'rope-hempen': { name: 'Rope, Hempen', description: 'Old rope.' } },
   translations: { pt: {} },
 };

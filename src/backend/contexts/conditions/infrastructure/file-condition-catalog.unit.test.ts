@@ -5,7 +5,7 @@ import { type ConditionSource, FileConditionCatalog } from './file-condition-cat
 const source: ConditionSource = {
   source: 'srd-5.2',
   edition: '2024',
-  conditions: [{ id: 'prone' }, { id: 'exhaustion', maxLevel: 6 }, { id: 'blinded' }],
+  data: [{ id: 'prone' }, { id: 'exhaustion', maxLevel: 6 }, { id: 'blinded' }],
   texts: {
     prone: { name: 'Prone', description: 'Lying down.' },
     exhaustion: { name: 'Exhaustion', description: 'Tired.' },
@@ -21,7 +21,7 @@ const source: ConditionSource = {
 const old: ConditionSource = {
   source: 'srd-5.1',
   edition: '2014',
-  conditions: [{ id: 'prone' }],
+  data: [{ id: 'prone' }],
   texts: { prone: { name: 'Prone', description: 'Old prone.' } },
   translations: { pt: {} },
 };
