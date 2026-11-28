@@ -107,3 +107,16 @@ export function conditionIdsOf(...texts: (string | null | undefined)[]): string[
   }
   return [...ids].sort();
 }
+
+// The first part of these tags is the text they show: a translation changes it and keeps the rest
+const SHOWN_FIRST = new Set(['filter', 'book', 'adventure', 'i', 'b']);
+
+/**
+ * What a translation must keep of the tags of a text, sorted: tag name and identifier, or for tags
+ * whose first part is display text, what follows it. Same keys in two texts = same links.
+ */
+export function tagKeysOf(text: string): string[] {
+  return tagsOf(text)
+    .map(({ tag, target, rest }) => `${tag}:${SHOWN_FIRST.has(tag) ? rest.toLowerCase() : target}`)
+    .sort();
+}

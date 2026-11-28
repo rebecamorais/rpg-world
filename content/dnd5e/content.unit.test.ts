@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import { conditionIdsOf, stripTags, tagsOf } from '@shared/content/tags';
+import { conditionIdsOf, stripTags, tagKeysOf } from '@shared/content/tags';
 import {
   type ClassData,
   classDataSchema,
@@ -471,15 +471,6 @@ const textsOfKind = (
       ? conditionTextsOf(source, locale)
       : flatTexts(classTextsOf(source, locale));
 
-// The first part of these tags is the text they show: a translation changes it and keeps the rest
-const SHOWN_FIRST = new Set(['filter', 'book', 'adventure', 'i', 'b']);
-
-// Translations keep the tags of the English text, so a link survives translation
-const tagKeys = (text: string) =>
-  tagsOf(text)
-    .map(({ tag, target, rest }) => `${tag}:${SHOWN_FIRST.has(tag) ? rest.toLowerCase() : target}`)
-    .sort();
-
 describe.each(SOURCES)('tags nas traduções do %s', (source) => {
   const locales = readdirSync(path.join(import.meta.dirname, source, 'i18n'));
   const has = (locale: string, kind: string) =>
@@ -492,7 +483,8 @@ describe.each(SOURCES)('tags nas traduções do %s', (source) => {
     for (const locale of locales.filter((l) => l !== 'en' && has(l, kind))) {
       for (const [id, text] of Object.entries(load(locale))) {
         for (const [field, value] of Object.entries(text)) {
-          if (value && tagKeys(value).join() !== tagKeys(en[id]?.[field] ?? '').join()) {
+          // Translations keep the tags of the English text, so a link survives translation
+          if (value && tagKeysOf(value).join() !== tagKeysOf(en[id]?.[field] ?? '').join()) {
             different.push(`${locale}/${id}/${field}`);
           }
         }

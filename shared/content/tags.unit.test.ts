@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { conditionIdsOf, parseTags, stripTags, tagsOf } from './tags';
+import { conditionIdsOf, parseTags, stripTags, tagKeysOf, tagsOf } from './tags';
 
 describe('stripTags', () => {
   it('mostra o texto de exibição ou o corpo', () => {
@@ -76,5 +76,30 @@ describe('conditionIdsOf', () => {
     expect(
       conditionIdsOf('{@condition prone}', undefined, '{@condition blinded} {@condition prone}'),
     ).toEqual(['blinded', 'prone']);
+  });
+});
+
+describe('tagKeysOf', () => {
+  it('compara o identificador e ignora o texto de exibição traduzido', () => {
+    expect(tagKeysOf('{@condition Charmed|XPHB|enfeitiçado} e {@spell fireball}')).toEqual(
+      tagKeysOf('{@spell Fireball} and {@condition charmed|XPHB}'),
+    );
+  });
+
+  it('pega identificador traduzido e tag inventada', () => {
+    const en = tagKeysOf('{@condition Charmed|XPHB}');
+    expect(tagKeysOf('{@condition Encantado|XPHB}')).not.toEqual(en);
+    expect(tagKeysOf('{@condition Charmed|XPHB} {@saving throw}')).not.toEqual(en);
+  });
+
+  it('nas tags que mostram a primeira parte, compara o resto', () => {
+    expect(tagKeysOf('{@filter vara de 3 metros|items}')).toEqual(
+      tagKeysOf('{@filter 10-foot pole|items}'),
+    );
+    expect(tagKeysOf('{@filter vara|spells}')).not.toEqual(tagKeysOf('{@filter pole|items}'));
+  });
+
+  it('inclui as tags aninhadas', () => {
+    expect(tagKeysOf('{@b {@dice 1d6}}')).toEqual(['b:', 'dice:1d6']);
   });
 });
