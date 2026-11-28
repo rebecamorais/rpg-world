@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import type { LocaleParams } from '@/i18n/routing';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
+import { Attribution } from '@frontend/components/legal/Attribution';
 import {
   LegalDocument,
   LegalList,
@@ -12,22 +13,29 @@ import {
 import { richLinks } from '@frontend/components/shared/rich-links';
 import { publicPageMetadata } from '@frontend/lib/public-metadata';
 
+import { SOURCES } from '@shared/content/source-manifest';
+
 // Links inside the game content credits, one per tag in the messages
 const CREDIT_HREFS = {
-  srd: 'https://dnd.wizards.com/resources/systems-reference-document',
-  srd52: 'https://www.dndbeyond.com/srd',
-  ccby: 'https://creativecommons.org/licenses/by/4.0/legalcode',
-  // The attribution text keeps the address Wizards asks for, which now redirects to the
-  // dungeonsanddragons.com home; the link goes to the official Spanish SRD 5.1 itself
-  srdEs: 'https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1_ES.pdf',
-  ccbyEs: 'https://creativecommons.org/licenses/by/4.0/legalcode.es',
   api: 'https://www.dnd5eapi.co',
   database: 'https://github.com/5e-bits/5e-database',
   fivetools: 'https://github.com/5etools-mirror-3/5etools-src',
   foundry: 'https://gitlab.com/fvtt-brasil/dnd5e',
+  decito: 'https://github.com/decito/dnd5e-pt-br',
   foundryEs: 'https://github.com/foundryvtt-sinregistrar/translate-dnd5e-sdr2-es',
+  community: 'https://hosted.weblate.org/engage/rpgworldapp/',
   notice: 'https://github.com/rebecamorais/rpg-world/blob/main/NOTICE.md',
 };
+
+// The official attributions, untranslated, in the order Wizards' documents were adopted
+const OFFICIAL_ATTRIBUTIONS = [
+  ['srd-5.1', 'en'],
+  ['srd-5.2', 'en'],
+  ['srd-5.1', 'es'],
+].flatMap(([id, locale]) => {
+  const attribution = SOURCES.find((source) => source.id === id)?.attributions[locale];
+  return attribution ? [attribution] : [];
+});
 
 const CREDIT_LINKS = richLinks(CREDIT_HREFS);
 
@@ -81,7 +89,14 @@ export default async function TermsPage({ params }: LocaleParams) {
         <>
           <LegalParagraph>{t('sections.gameContent.content')}</LegalParagraph>
           <div className="break-words">
-            <LegalList items={items('sections.gameContent.items')} />
+            <LegalList
+              items={[
+                ...OFFICIAL_ATTRIBUTIONS.map((attribution) => (
+                  <Attribution key={attribution.text} {...attribution} />
+                )),
+                ...items('sections.gameContent.items'),
+              ]}
+            />
           </div>
         </>
       ),
