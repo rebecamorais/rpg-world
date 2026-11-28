@@ -86,7 +86,7 @@ Usado em:
 
 Edição oficial em espanhol do SRD 5.1 (atribuição em espanhol acima), extraída do PDF oficial (<https://www.dndbeyond.com/srd>). Só a marcação foi acrescentada: as tags de condição `{@condition …}` e as tabelas em Markdown, como nos textos em inglês.
 
-Endereço: <https://dnd.wizards.com/es/resources/systems-reference-document>.
+Endereço: <https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1_ES.pdf>.
 
 Licença: Creative Commons Attribution 4.0 International (CC BY 4.0), <https://creativecommons.org/licenses/by/4.0/legalcode>.
 
@@ -137,7 +137,7 @@ Usado em:
 
 ### decito/dnd5e-pt-br
 
-Módulo "Translation: Português (Brasil) \[D&D 5E\](SRD)" para o Foundry VTT, de decito, java3040 e MagelaCE. Continua o módulo do Foundry VTT Brasil e traduz material do System Reference Document 5.2 da Wizards of the Coast LLC (CC BY 4.0, atribuição do SRD 5.2.1 acima). Daqui vêm os nomes que não vêm do Foundry VTT Brasil; eles são enviados ao Weblate por `npm run content:foundry-class-names` e só entram depois de conferidos.
+Módulo "Translation: Português (Brasil) \[D&D 5E\](SRD)" para o Foundry VTT, de decito, java3040 e MagelaCE. Continua o módulo do Foundry VTT Brasil e traduz material do System Reference Document 5.2 da Wizards of the Coast LLC (CC BY 4.0, atribuição do SRD 5.2.1 acima). Os nomes de classes, subclasses e características que não vêm do Foundry VTT Brasil são sugeridos a partir deste módulo; eles são enviados ao Weblate por `npm run content:foundry-class-names` e só entram depois de conferidos.
 
 Endereço: <https://github.com/decito/dnd5e-pt-br>.
 

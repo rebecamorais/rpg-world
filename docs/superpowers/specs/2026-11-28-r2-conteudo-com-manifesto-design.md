@@ -41,10 +41,10 @@ A atribuição do SRD também está desatualizada e incompleta (#289), e nada li
 
 ## O que foi decidido
 
-| Decisão | Quem |
-| --- | --- |
-| Só `en` e `pt` servidos na R2; es e sv ficam para depois | dona, 28/11 |
-| A R2 inclui a #289 (NOTICE, termos, 5.2.1) | dona, 28/11 |
+| Decisão                                                     | Quem                         |
+| ----------------------------------------------------------- | ---------------------------- |
+| Só `en` e `pt` servidos na R2; es e sv ficam para depois    | dona, 28/11                  |
+| A R2 inclui a #289 (NOTICE, termos, 5.2.1)                  | dona, 28/11                  |
 | Critério: catálogos idênticos antes e depois em `en` e `pt` | proposta (artifact), mantido |
 
 ## Como fica
@@ -75,8 +75,18 @@ content/dnd5e/srd-5.2/     ← igual
   "servedLocales": ["en", "pt"],
   "credits": [
     { "provider": "5etools", "types": ["spell", "item", "condition", "class"], "locale": "en" },
-    { "provider": "foundry-brasil", "types": ["spell", "class"], "locale": "pt", "note": "só nomes cujo original não mudou do 5.1" },
-    { "provider": "decito", "types": ["class"], "locale": "pt", "note": "nomes de classe, subclasse e característica" }
+    {
+      "provider": "foundry-brasil",
+      "types": ["spell", "class"],
+      "locale": "pt",
+      "note": "só nomes cujo original não mudou do 5.1"
+    },
+    {
+      "provider": "decito",
+      "types": ["class"],
+      "locale": "pt",
+      "note": "nomes de classe, subclasse e característica"
+    }
   ]
 }
 ```
@@ -89,13 +99,13 @@ content/dnd5e/srd-5.2/     ← igual
 
 **Carregador e catálogo.**
 
-- Um registro de tipos de conteúdo do 5e liga cada tipo ao seu trio de schemas (dados, texto, tradução) e à função que gera a chave. Hoje esses schemas já existem em `shared/systems/dnd5e/content/*.schema.ts`.
+- ~~Um registro de tipos de conteúdo do 5e liga cada tipo ao seu trio de schemas (dados, texto, tradução) e à função que gera a chave.~~ **(execução, decisão do Claude)** Não há registro separado: cada `srd-*.ts` passa os seus três schemas (dados, texto, tradução) direto para `loadSources`. Os schemas já existiam em `shared/systems/dnd5e/content/*.schema.ts`.
 - O carregador junta, por fonte e tipo, os dados, o texto em inglês e as traduções dos idiomas de `servedLocales`, e valida tudo com os schemas do tipo, como os `srd-*.ts` fazem hoje.
 - O catálogo genérico guarda as entradas, o índice por chave e os idiomas, e faz a escolha de idioma e a volta ao inglês. **A regra de mistura e de `untranslated` vem do tipo**, porque hoje elas diferem:
   - **magias e condições** misturam todos os campos traduzidos não vazios, e o selo aparece só quando falta a descrição;
   - **itens** traduzem só `name` e `description`, e o selo aparece quando falta o nome, ou quando falta a descrição e o inglês tem uma.
 - Magias, itens e condições usam o catálogo genérico. Cada contexto continua dono do seu repositório, do DTO e dos métodos que já tem (`findAll`/`findByKeys` em magias, `list`/`find` nos outros); a R2 não acrescenta métodos.
-- **Classes usam só o carregador genérico** (escolha do Claude). O catálogo de classes segue outro modelo, indexado por edição, com `resources(edition, classId, locale)` e `untranslated` por recurso. Forçá-lo no catálogo genérico seria reescrevê-lo. Ele perde o `srd-classes.ts` e mantém a lógica própria.
+- **Classes usam só o carregador genérico** (escolha do Claude). O catálogo de classes segue outro modelo, indexado por edição, com `resources(edition, classId, locale)` e `untranslated` por recurso. Forçá-lo no catálogo genérico seria reescrevê-lo. Ele mantém a lógica própria. ~~Ele perde o `srd-classes.ts`.~~ **(execução, decisão do Claude)** O `srd-classes.ts` (e os outros `srd-*.ts`) ficaram como getters singleton finos (cerca de 25 linhas), para preservar os nomes dos getters para os 7 chamadores.
 - `getSpellCatalog()`, `getItemCatalog()`, `getConditionCatalog()` e `getClassCatalog()` continuam existindo com o mesmo nome; os 7 arquivos que os chamam (os `index.ts` dos contextos, `src/frontend/demo/data/build.ts` e `app/[locale]/dev/grimoire/page.tsx`) não mudam. O tipo de retorno pode deixar de ser a classe `File<Tipo>Catalog` se ninguém de fora depender dela.
 
 **JSON no bundle** (escolha do Claude). Os JSON entram por um índice de imports estáticos gerado por script (`content/dnd5e/index.generated.ts` ou parecido), não por leitura do disco na hora. Imports estáticos são o que o app já usa, e garantem que a Vercel empacote os arquivos. Um teste falha se o índice gerado não bater com o que existe nas pastas e nos manifestos.
@@ -107,6 +117,7 @@ content/dnd5e/srd-5.2/     ← igual
 - Teste: o `NOTICE.md` do repositório é igual ao que o script gera. Tipo novo no manifesto sem crédito correspondente falha.
 
 **Página de termos** (escolha do Claude, a conferir). As frases oficiais de atribuição do SRD (itens 1 a 3 de `terms.sections.gameContent.items`: 5.1 em inglês, 5.2.1 em inglês e 5.1 em espanhol) passam a sair do manifesto, sem tradução, porque precisam ser reproduzidas exatamente. Os outros itens continuam em `messages`, corrigidos em `en` e `pt` segundo o que está no `providers.json`:
+
 - as magias de 2014 vêm da 5e SRD API, completadas pelo 5etools;
 - o 5etools fornece itens, condições e classes nas duas edições, e as magias de 2024;
 - o módulo es fornece magias, itens, condições e classes de 2024;

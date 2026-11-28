@@ -72,6 +72,7 @@ Estado tirado do cabeçalho de cada plano e do histórico do git, em 2026-11-25.
 | [configuracao-vida-e-magia.md](plans/2026-10-15-configuracao-vida-e-magia.md)      | C1 a C5 feitos; C6 sem registro.                                                                                                                                                     |
 | [srd-o-que-falta.md](plans/2026-11-26-srd-o-que-falta.md)                          | Levantamento de 26/11: fontes oficiais do SRD 5.1 e 5.2.1 e o que falta, por prioridade. Lacunas abertas como #277 a #289; Magias Assinatura e Fúria Implacável já entregues (#296). |
 | [Revisão das telas](revisao-telas/README.md)                                       | Fases 1 a 4 com resultados e correções ([plano](revisao-telas/plano-por-tela.md)).                                                                                                   |
+| [r2-conteudo-com-manifesto.md](plans/2026-11-28-r2-conteudo-com-manifesto.md)      | Executado na branch `refactor/r2-conteudo`, em PR, fecha a #289. Desenho: [spec](superpowers/specs/2026-11-28-r2-conteudo-com-manifesto-design.md).                                  |
 
 **Só ideia ou planejamento, nada implementado:**
 
@@ -96,7 +97,7 @@ Estado tirado do cabeçalho de cada plano e do histórico do git, em 2026-11-25.
 - [revisao-ux-mesas.md](plans/2026-11-01-revisao-ux-mesas.md) (#128)
 - [itens-e-mochila.md](plans/2026-11-02-itens-e-mochila.md) (#138)
 - [exclusao-de-conta.md](plans/2026-11-03-exclusao-de-conta.md) (#147)
-- [r1-fronteira-do-sistema.md](plans/2026-11-26-r1-fronteira-do-sistema.md) (#298): registro de sistemas, id `dnd5e`, mapper de ficha por sistema e catraca de imports. A R2 (conteúdo com manifesto) tem desenho em [r2-conteudo-com-manifesto](superpowers/specs/2026-11-28-r2-conteudo-com-manifesto-design.md) e plano em [r2-conteudo-com-manifesto.md](plans/2026-11-28-r2-conteudo-com-manifesto.md), executado na branch `refactor/r2-conteudo`, PR aberto (fecha a #289), ainda não mergeado.
+- [r1-fronteira-do-sistema.md](plans/2026-11-26-r1-fronteira-do-sistema.md) (#298): registro de sistemas, id `dnd5e`, mapper de ficha por sistema e catraca de imports.
 
 **Processo:** [roadmap.md](plans/2026-10-20-roadmap.md).
 

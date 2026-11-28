@@ -8,7 +8,7 @@ import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { SOURCES, type SourceManifest } from '../../shared/content/source-manifest';
+import { SOURCES, type SourceManifest, contentFiles } from '../../shared/content/source-manifest';
 
 const OUTPUT = 'src/backend/shared/content/content-index.generated.ts';
 const CONTENT_ROOT = 'content/dnd5e';
@@ -31,15 +31,22 @@ export function renderContentIndex(sources: readonly SourceManifest[]): string {
   };
 
   for (const source of sources) {
-    const extraLocales = source.servedLocales.filter((locale) => locale !== BASE_LOCALE);
+    // One rule for the file set: the same list the manifest test checks against the disk.
+    const byFile = new Map<string, { locale: string | null; type: string }>();
+    const typeOf = new Map(Object.entries(source.types).map(([type, file]) => [file, type]));
+    for (const path of contentFiles(source, source.servedLocales)) {
+      const [, locale = null, file] = /^(?:i18n\/([^/]+)\/)?(.+)\.json$/.exec(path)!;
+      byFile.set(path, { locale, type: typeOf.get(file)! });
+    }
     const entries = Object.entries(source.types).map(([type, file]) => {
       const key = identifier(source.id, type);
       const data = importOf(source, `${file}.json`, `${key}_data`);
       const texts = importOf(source, `i18n/${BASE_LOCALE}/${file}.json`, `${key}_${BASE_LOCALE}`);
-      const translations = extraLocales.map((locale) => {
-        const name = importOf(source, `i18n/${locale}/${file}.json`, `${key}_${locale}`);
-        return `${property(locale)}: ${name}`;
-      });
+      const translations = [...byFile]
+        .filter(([, f]) => f.type === type && f.locale !== null && f.locale !== BASE_LOCALE)
+        .map(
+          ([path, f]) => `${property(f.locale!)}: ${importOf(source, path, `${key}_${f.locale}`)}`,
+        );
       return [
         `    ${property(type)}: {`,
         `      data: ${data},`,
