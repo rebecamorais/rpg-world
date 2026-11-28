@@ -6,7 +6,7 @@ O teste `docs-index.unit.test.ts` falha se um link daqui apontar para um arquivo
 
 ## Idioma de trabalho
 
-Escrito no [roadmap](plans/2026-10-20-roadmap.md#processo-por-feature): PR com descrição em português e `Closes #N`; a Rebeca faz o merge. Conventional Commits está no [CONTRIBUTING](../CONTRIBUTING.md).
+Escrito no [roadmap](plans/2026-10-20-roadmap.md#processo-por-feature): PR com descrição em português e depois em inglês e `Closes #N`; a Rebeca aprova e o merge (squash) entra sozinho com o CI verde. Conventional Commits está no [CONTRIBUTING](../CONTRIBUTING.md).
 
 Prática observada, ainda não escrita em lugar nenhum:
 

@@ -133,7 +133,7 @@ Como as migrations são compartilhadas entre **Dev** e **Test**, utilize sempre 
 - `npx supabase db reset --workdir database/db-test`
 
 3. **Gerar Tipos TypeScript**:
-   Sempre rode `npm run types:update` (ou `npm run infra up`) após qualquer alteração no schema para manter o `@database-types` sincronizado.
+   Sempre rode `npm run infra up` após qualquer alteração no schema: ele gera os tipos (`lib/types/database.ts`, o `@database-types`) no passo "Update Types" de `scripts/infra.ts`.
 
 ## 10. Arquitetura Server-First & Uso de Client Components
 
