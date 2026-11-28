@@ -96,7 +96,7 @@ Estado tirado do cabeçalho de cada plano e do histórico do git, em 2026-11-25.
 - [revisao-ux-mesas.md](plans/2026-11-01-revisao-ux-mesas.md) (#128)
 - [itens-e-mochila.md](plans/2026-11-02-itens-e-mochila.md) (#138)
 - [exclusao-de-conta.md](plans/2026-11-03-exclusao-de-conta.md) (#147)
-- [r1-fronteira-do-sistema.md](plans/2026-11-26-r1-fronteira-do-sistema.md) (#298): registro de sistemas, id `dnd5e`, mapper de ficha por sistema e catraca de imports. R2 (conteúdo com manifesto) ainda sem plano; proposta no artifact "RPGWorld Multissistema".
+- [r1-fronteira-do-sistema.md](plans/2026-11-26-r1-fronteira-do-sistema.md) (#298): registro de sistemas, id `dnd5e`, mapper de ficha por sistema e catraca de imports. A R2 (conteúdo com manifesto) tem desenho em [r2-conteudo-com-manifesto](superpowers/specs/2026-11-28-r2-conteudo-com-manifesto-design.md) e plano em [r2-conteudo-com-manifesto.md](plans/2026-11-28-r2-conteudo-com-manifesto.md), ainda não executado.
 
 **Processo:** [roadmap.md](plans/2026-10-20-roadmap.md).
 
@@ -114,6 +114,7 @@ As que têm decisões marcam quem decidiu: **(dona)** é decisão da Rebeca; "de
 - [mochila-visual](superpowers/specs/2026-11-13-mochila-visual-design.md)
 - [recursos-de-classe](superpowers/specs/2026-11-14-recursos-de-classe-design.md) (#217)
 - [traducoes-do-foundry-classes](superpowers/specs/2026-11-14-traducoes-do-foundry-classes-design.md): entregue (#209); o envio para o Crowdin saiu, as sugestões do Foundry vão para o Weblate (#218)
+- [r2-conteudo-com-manifesto](superpowers/specs/2026-11-28-r2-conteudo-com-manifesto-design.md): manifesto `source.json` por fonte, carregador e catálogo genéricos, NOTICE gerado e #289; só en e pt servidos **(dona)**
 
 ## Decisões pendentes
 
