@@ -1,3 +1,5 @@
+import type { ContentSource } from '@backend/shared/content/load-source';
+
 import type {
   ClassContent,
   FeatureContent,
@@ -14,13 +16,7 @@ import type { Edition } from '@shared/systems/dnd5e/content/editions';
 
 import type { ClassCatalog } from '../domain/class-resources.repo';
 
-/** The classes of one book: rules data, English texts and translations by locale. */
-export interface ClassSource {
-  edition: Edition;
-  classes: ClassData[];
-  texts: Record<string, ClassText>;
-  translations: Record<string, Record<string, ClassTranslation>>;
-}
+export type ClassSource = ContentSource<ClassData, ClassText, ClassTranslation, Edition>;
 
 type FeatureTexts = Record<string, { name?: string; description?: string }>;
 type ResourceTexts = Record<string, { name?: string; note?: string }>;
@@ -40,7 +36,7 @@ export class FileClassCatalog implements ClassCatalog {
 
   resources(edition: Edition, classId: string, requestedLocale?: string): ClassContent | null {
     const source = this.byEdition.get(edition);
-    const data = source?.classes.find((c) => c.id === classId);
+    const data = source?.data.find((c) => c.id === classId);
     const text = source?.texts[classId];
     if (!source || !data || !text) return null;
     const subclass = data.subclasses[0];
