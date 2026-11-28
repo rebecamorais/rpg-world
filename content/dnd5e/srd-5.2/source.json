@@ -1,0 +1,55 @@
+{
+  "id": "srd-5.2",
+  "system": "dnd5e",
+  "title": "System Reference Document 5.2.1",
+  "edition": "2024",
+  "revision": "5.2.1",
+  "license": "CC-BY-4.0",
+  "attributions": {
+    "en": {
+      "text": "This work includes material from the System Reference Document 5.2.1 (\"SRD 5.2.1\") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode."
+    }
+  },
+  "adapted": "Tags {@…} and Markdown tables were added to the texts, and entries were matched to the RPG World content by their English name; the rules text is otherwise unchanged.",
+  "types": {
+    "spell": "spells",
+    "item": "items",
+    "condition": "conditions",
+    "class": "classes"
+  },
+  "servedLocales": ["en", "pt"],
+  "credits": [
+    {
+      "provider": "5etools",
+      "locale": "en",
+      "types": ["spell", "item", "condition", "class"]
+    },
+    {
+      "provider": "foundry-brasil",
+      "locale": "pt",
+      "types": ["spell", "class"],
+      "note": "only names whose English original did not change from the 5.1"
+    },
+    {
+      "provider": "decito",
+      "locale": "pt",
+      "types": ["class"],
+      "note": "class, subclass and feature names"
+    },
+    {
+      "provider": "rpg-world-community",
+      "locale": "pt",
+      "types": ["spell", "item", "condition", "class"]
+    },
+    {
+      "provider": "foundryvtt-sinregistrar",
+      "locale": "es",
+      "types": ["spell", "item", "condition", "class"]
+    },
+    {
+      "provider": "rpg-world-community",
+      "locale": "sv",
+      "types": ["spell", "item", "condition", "class"]
+    }
+  ]
+}
