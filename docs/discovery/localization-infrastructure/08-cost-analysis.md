@@ -116,6 +116,21 @@ Ordem de grandeza: cerca de € 75 por ano. Não há datacenter da Hetzner no Br
 
 A validação lê alguns MB de JSON: segundos por execução, em repositório público (minutos gratuitos). Nenhum custo previsto. Inferência no Actions está fora do desenho.
 
+## Depois dos PoCs (28/11): o que mudou e o que espera medição
+
+Os cenários acima são os da primeira síntese. Não foram refeitos porque os dois números que os dominam ainda são suposição; refazer agora seria trocar uma estimativa por outra.
+
+| Item                     | Valor antigo                                    | Valor de hoje                                                                                                                                     | Estado                                                  |
+| ------------------------ | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| Engenharia               | 14 a 28 h (validador e lote)                    | 28 a 50 h (validador, pipeline e tela de revisão local)                                                                                           | Estimativa                                              |
+| Texto a revisar em pt    | 88 mil palavras                                 | 69 mil palavras distintas de texto corrido do SRD 5.2, mais nomes e sobras                                                                        | Medido                                                  |
+| Revisão do pt do SRD 5.2 | —                                               | 69 a 173 h                                                                                                                                        | **Suposição** (400 a 1.000 palavras/h). A etapa B0 mede |
+| Vazão de inferência      | 55 palavras/s (PoC 1, prompt simples, 4 fluxos) | Não medida no pipeline final (glossário, exemplos, novas tentativas, segundo motor). Na etapa A2 foram 150 strings em 200 a 290 s com 2 fluxos    | **Recalcular** com o executor da etapa B                |
+| Hospedagem               | zero                                            | zero                                                                                                                                              | —                                                       |
+| Custo de oportunidade    | não considerado                                 | Um modelo maior pode reduzir o tempo de correção a ponto de valer o que custa. A etapa B0 tem um braço opcional para medir ([10](10-poc-plan.md)) | Em aberto                                               |
+
+Mesmo que a inferência final seja dez vezes mais lenta que a do PoC 1, são horas de GPU contra dezenas de horas de pessoa: a conclusão "o custo é a revisão" não depende desse número.
+
 ## Limitações
 
 - Vazão e consumo do modelo não foram medidos neste notebook (PoC 1).

@@ -105,7 +105,7 @@ Os PoCs 0 e 3 mostraram que o script de lote é necessário, e a etapa A2 mostro
 | 4   | Plataforma existente + motor próprio (é a G: Weblate hospedado como tela)                            |       18–34 h |   1–3 h/mês | De terceiro | Complemento opcional da 3, não substituto   |
 | 5   | Plataforma independente completa                                                                     | 1.500–4.000 h |   20+ h/mês | Própria     | Continua desclassificada                    |
 
-**Por que a 3.** A tela de revisão local é necessária de qualquer jeito para a etapa B, e é ela que ataca o gargalo. Feita uma vez, serve para o trabalho real: as mesmas telas revisam os 71,5 mil palavras que faltam.
+**Por que a 3.** A tela de revisão local é necessária de qualquer jeito para a etapa B, e é ela que ataca o gargalo. Feita uma vez, serve para o trabalho real: as mesmas telas revisam as 69 mil palavras que faltam.
 
 **Por que não a 2 agora, e o que se guarda dela.** Publicar um pacote para terceiros custa formatos genéricos, documentação, versões e suporte, e ainda não existe segundo usuário. O que vale fazer desde o primeiro dia, por 2 a 4 horas a mais, é a divisão de pastas:
 
@@ -121,7 +121,7 @@ Com isso, extrair um projeto independente depois é mover uma pasta, não reescr
 
 **O que seria o diferencial de um projeto independente, se um dia existir:** tradução em lote de conteúdo estruturado, local e nativa de Git, com validação determinística e revisão humana assistida. É um escopo bem menor que o de uma plataforma. Os gatilhos para extrair estão em [11](11-recommendation.md).
 
-**Custo de revisão esperado (suposição até a etapa B medir):** 71,5 mil palavras do SRD 5.2 a 400–1.000 palavras por hora dão 72 a 179 horas. A tela boa mexe nesse número mais do que a troca de motor.
+**Custo de revisão esperado (suposição até a etapa B medir):** 69 mil palavras distintas do SRD 5.2 a 400–1.000 palavras por hora dão 69 a 173 horas. A tela boa mexe nesse número mais do que a troca de motor.
 
 ## O que não construir
 

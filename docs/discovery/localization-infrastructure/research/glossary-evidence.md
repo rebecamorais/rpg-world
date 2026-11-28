@@ -212,4 +212,13 @@ Interpretação minha; vale até a Rebeca dizer o contrário. Contagens na lista
 | Weapon attack        | ataque armado                                                                                                          |
 | Unarmed strike       | golpe desarmado                                                                                                        |
 
-O CSV ainda marca essas linhas como `inconsistent`; ele é atualizado quando o glossário entrar no pipeline.
+### Evidência e decisão ficam separadas (28/11)
+
+O CSV agora tem as duas coisas em colunas diferentes:
+
+| Colunas                                                                                          | O que dizem                                                                                                                                                                        |
+| ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `target`, `status`, `enforcement`, `scope`                                                       | A regra do projeto. `status`: `approved` (decisão da Rebeca) ou `proposed`. `enforcement`: `required` (o validador cobra), `contextual` (depende do sentido; só aviso), `advisory` |
+| `evidence_pt`, `evidence_inflections`, `evidence_class`, `evidence_count`, `total_count`, `note` | O que o português aprovado faz hoje. Uma inconsistência histórica não impede um termo aprovado de valer como regra                                                                 |
+
+As decisões moram em [`proposals/glossary-decisions.pt-BR.json`](../proposals/glossary-decisions.pt-BR.json) (versão `pt-BR/0.2`: 12 linhas aprovadas, 11 propostas por padrão) e o script as aplica ao gerar o CSV. **Na implementação, o pipeline lê esse glossário e mais nenhum:** a lista de 33 termos escrita dentro dos scripts da etapa A fica só como registro do experimento.

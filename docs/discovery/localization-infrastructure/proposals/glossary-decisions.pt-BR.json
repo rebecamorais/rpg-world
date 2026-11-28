@@ -1,0 +1,156 @@
+{
+  "version": "pt-BR/0.2",
+  "note": "Normative decisions. They override what the evidence columns show. status: approved = decided by the owner; proposed = default suggested by the discovery, valid until the owner says otherwise. scope: rules = SRD text; ui = app interface.",
+  "decisions": {
+    "saving throw": {
+      "target": "salvaguarda",
+      "status": "approved",
+      "enforcement": "required",
+      "scope": "rules+ui",
+      "decided": "2026-11-27"
+    },
+    "level (spell level / slot level)": {
+      "target": "nível",
+      "status": "approved",
+      "enforcement": "required",
+      "scope": "rules+ui",
+      "decided": "2026-11-27"
+    },
+    "spell level in the UI (Circle / slots by level)": {
+      "target": "nível",
+      "status": "approved",
+      "enforcement": "required",
+      "scope": "ui",
+      "decided": "2026-11-27"
+    },
+    "GM": {
+      "target": "Mestre",
+      "status": "approved",
+      "enforcement": "required",
+      "scope": "rules+ui",
+      "decided": "2026-11-27"
+    },
+    "DM": {
+      "target": "Mestre",
+      "status": "approved",
+      "enforcement": "required",
+      "scope": "rules+ui",
+      "decided": "2026-11-27"
+    },
+    "roll (verb)": {
+      "target": "rolar",
+      "status": "approved",
+      "enforcement": "required",
+      "scope": "rules+ui",
+      "decided": "2026-11-27"
+    },
+    "bludgeoning (damage type)": {
+      "target": "contundente",
+      "status": "approved",
+      "enforcement": "required",
+      "scope": "rules",
+      "decided": "2026-11-27"
+    },
+    "cold (damage type)": {
+      "target": "gélido",
+      "status": "approved",
+      "enforcement": "required",
+      "scope": "rules",
+      "decided": "2026-11-27"
+    },
+    "fire (damage type)": {
+      "target": "ígneo",
+      "status": "approved",
+      "enforcement": "required",
+      "scope": "rules",
+      "decided": "2026-11-27"
+    },
+    "force (damage type)": {
+      "target": "energético",
+      "status": "approved",
+      "enforcement": "required",
+      "scope": "rules",
+      "decided": "2026-11-27"
+    },
+    "piercing (damage type)": {
+      "target": "perfurante",
+      "status": "approved",
+      "enforcement": "required",
+      "scope": "rules",
+      "decided": "2026-11-27"
+    },
+    "poison (damage type)": {
+      "target": "venenoso",
+      "status": "approved",
+      "enforcement": "required",
+      "scope": "rules",
+      "decided": "2026-11-27"
+    },
+    "death saving throw": {
+      "target": "salvaguarda contra a morte",
+      "status": "proposed",
+      "enforcement": "required",
+      "scope": "rules"
+    },
+    "ability check": {
+      "target": "teste de atributo",
+      "status": "proposed",
+      "enforcement": "required",
+      "scope": "rules"
+    },
+    "turn (noun)": {
+      "target": "turno",
+      "status": "proposed",
+      "enforcement": "contextual",
+      "scope": "rules"
+    },
+    "expertise": {
+      "target": "especialização",
+      "status": "proposed",
+      "enforcement": "required",
+      "scope": "rules"
+    },
+    "temporary hit points": {
+      "target": "pontos de vida temporários",
+      "status": "proposed",
+      "enforcement": "required",
+      "scope": "rules"
+    },
+    "hit points maximum": {
+      "target": "máximo de pontos de vida",
+      "status": "proposed",
+      "enforcement": "required",
+      "scope": "rules"
+    },
+    "hit (verb: \"if you hit a creature\")": {
+      "target": "atingir",
+      "status": "proposed",
+      "enforcement": "contextual",
+      "scope": "rules"
+    },
+    "miss": {
+      "target": "falhar",
+      "status": "proposed",
+      "enforcement": "contextual",
+      "scope": "rules"
+    },
+    "weapon attack": {
+      "target": "ataque armado",
+      "status": "proposed",
+      "enforcement": "required",
+      "scope": "rules"
+    },
+    "unarmed strike": {
+      "target": "golpe desarmado",
+      "status": "proposed",
+      "enforcement": "required",
+      "scope": "rules"
+    },
+    "HP (abbreviation)": {
+      "target": "PV",
+      "status": "proposed",
+      "enforcement": "required",
+      "scope": "ui"
+    }
+  }
+}

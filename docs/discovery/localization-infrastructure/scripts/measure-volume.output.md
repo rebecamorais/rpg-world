@@ -131,7 +131,7 @@ UI (messages/en.json), ICU / rich-text usage (measured, regex-based; a plural co
 | strings with ICU apostrophe-escape (') next to { or } | 0       |
 | strings with "#" inside a plural                      | 11      |
 | strings with a literal newline                        | 1       |
-| strings with markdown-ish **/[](<>)                   | 0       |
+| strings with markdown-ish `**` or `[]()`              | 0       |
 
 Distinct argument names used: 68. Rich-text tag names (occurrences): bold=16, magic=2, srd=2, ccby=4, srd52=2, srdEs=2, ccbyEs=2, api=2, database=2, fivetools=2, foundry=2, foundryEs=2, notice=2, supabase=8, google=6, vercel=6, cloudflare=8, resend=4, discord=8, lgpd=6, support=4, server=4, b=6, i=6, strong=4.
 

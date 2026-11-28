@@ -1,13 +1,13 @@
 # 10 — Plano de experimentos
 
-**Data:** 2026-11-27 (revisado depois da [revisão adversarial](research/adversarial-review.md)). Seis experimentos pequenos, na ordem em que reduzem mais incerteza. **PoC 0, PoC 1 e PoC 3 já foram executados; os resultados estão em [research/poc-results.md](research/poc-results.md).** Os demais, não. Todos usam o notebook e o repositório; nenhum cria conta nem recurso pago.
+**Data:** 2026-11-28 (revisado depois da [revisão adversarial](research/adversarial-review.md) e da [revisão do PR #312](research/pr-312-review-response.md)). Seis experimentos pequenos, na ordem em que reduzem mais incerteza. **PoC 0, PoC 1, PoC 3 e as etapas A e A2 do PoC 2 já foram executados; os resultados estão em [research/poc-results.md](research/poc-results.md).** A etapa B do PoC 2 e os PoCs 4 e 5, não. Todos usam o notebook e o repositório; nenhum cria conta nem recurso pago.
 
 **Precisa de autorização da Rebeca antes de rodar:**
 
 - PoC 1, 2 e 3: instalar llama.cpp (ou Ollama) e baixar modelos (5 a 7 GB cada).
 - PoC 0 e 5: mexer na configuração e enviar sugestões de teste ao projeto no Weblate hospedado.
 
-Tempo de engenharia: 14 a 26 horas, mais 12 a 20 horas da tela de revisão local ([07](07-architecture-options.md)), que a etapa B exige. A avaliação humana do PoC 2 é à parte: 25 a 61 horas pela projeção (não medido), das quais o que for aprovado é tradução aproveitada.
+Tempo de engenharia: 14 a 26 horas, mais 12 a 20 horas da tela de revisão local ([07](07-architecture-options.md)), que a etapa B exige. A avaliação humana do PoC 2 é à parte: 27 a 67 horas pela projeção (não medido), das quais o que for aprovado é tradução aproveitada.
 
 ## Antes de tudo: backup do Weblate (15 min)
 
@@ -53,27 +53,46 @@ Exportar o backup do projeto `rpgworldapp` no Weblate hospedado e guardar fora d
 
 **Pergunta:** o pipeline local gera tradução mecanicamente correta a um custo de revisão que uma pessoa sozinha sustenta?
 
-**Amostra.** Sorteada com semente fixa por [`scripts/stage-b-sample.mjs`](scripts/stage-b-sample.mjs) e gravada em [`stage-b/manifest.json`](stage-b/manifest.json) (chave, categoria, palavras, tags e hash da fonte de cada segmento). População: 1.113 campos de texto do SRD 5.2 ainda sem português, 71,5 mil palavras (**medido**). Segmento é o campo inteiro (uma descrição), não uma frase.
+**Amostra (manifesto v2, 28/11).** Sorteada com semente fixa por [`scripts/stage-b-sample.mjs`](scripts/stage-b-sample.mjs) e gravada em [`stage-b/manifest.json`](stage-b/manifest.json) (chave, categoria, palavras, tags, hash da fonte e semelhança com o 5.1 de cada segmento). População: 977 textos distintos do SRD 5.2 ainda sem português, 69,0 mil palavras (**medido**); 859 são elegíveis. Segmento é o campo inteiro (uma descrição), não uma frase.
 
 | Etapa | Segmentos | Palavras de fonte | Com conversão de unidade | Com tags | Para quê                                                     |
 | ----- | --------: | ----------------: | -----------------------: | -------: | ------------------------------------------------------------ |
-| B0    |        30 |             2.931 |                       12 |       27 | Calibrar a rubrica, medir o ritmo, achar defeito do pipeline |
-| B1    |        70 |             5.388 |                       26 |       54 | Comparação cega Gemma × Qwen                                 |
-| B2    |       200 |            16.590 |                       63 |      156 | Validar o pipeline escolhido, congelado                      |
+| B0    |        30 |             2.355 |                       12 |       25 | Calibrar a rubrica, medir o ritmo, achar defeito do pipeline |
+| B1    |        70 |             5.696 |                       26 |       57 | Comparação cega Gemma × Qwen                                 |
+| B2    |       200 |            18.717 |                       63 |      169 | Validar o pipeline escolhido, congelado                      |
 
-- **Estratos:** descrições de magia (41%), efeitos em nível superior, material e gatilho, características de classe (31%), itens (13%), condições (as 15 que existem entram todas). Dentro de cada estrato o sorteio alterna três tipos: com conversão de unidade, carregado de tags ou longo, simples.
+- **Estratos:** descrições de magia (41%), efeitos em nível superior, material e gatilho, características de classe (31%), itens (13%), condições. Dentro de cada estrato o sorteio alterna três tipos: com conversão de unidade, carregado de tags ou longo, simples.
 - **O que não entra, porque o produto não tem:** regras de combate e habilidades de monstro. O conteúdo do repositório hoje é magias, itens, condições e classes. As condições e as características de classe são o texto mais próximo de "regra geral".
 - **B0 e B1 só usam segmentos de até 400 palavras**, para a sessão de revisão caber numa sentada. B2 não tem teto.
-- **Custo (projeção, não medido):** com 400 a 1.000 palavras por hora, B0 leva 3 a 7 h; B1, 5 a 13 h (são duas saídas por segmento, lidas juntas); B2, 17 a 41 h. É um terço de todo o português que falta. O que for aprovado em B1 e B2 é tradução aproveitada, não descarte.
+- **Custo (projeção, não medido):** com 400 a 1.000 palavras por hora, B0 leva 2 a 6 h; B1, 6 a 14 h (são duas saídas por segmento, lidas juntas); B2, 19 a 47 h. É mais de um terço do português que falta. O que for aprovado em B1 e B2 é tradução aproveitada, não descarte.
 
-**Contra vazamento e ajuste ao conjunto de teste:**
+**Contra vazamento e ajuste ao conjunto de teste.** O script falha em vez de adivinhar:
 
-- Glossário, exemplos do prompt e ajustes do pipeline só usam o SRD 5.1 (etapas A e A2). Os 80 segmentos do 5.2 que já passaram pelo PoC 1 ficaram fora do sorteio.
-- O pipeline é congelado antes de cada etapa: commit do script, hash do arquivo do modelo e parâmetros gravados junto da saída.
+| Regra                                                                | Como é garantida                                                                                                                                            |
+| -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Segmento já visto no PoC 1 fica fora                                 | `--exclude` é obrigatório; arquivo ausente ou em formato inesperado interrompe o script. A exclusão é por chave **e** por texto normalizado: 76 textos fora |
+| Texto do 5.2 igual a um do 5.1 fica fora                             | A etapa A e os exemplos do prompt vieram do 5.1. São 42 textos, que além disso já têm português aprovado para reaproveitar                                  |
+| Texto repetido conta uma vez                                         | A mesma característica aparece em várias classes (136 repetições). Sem isso, o mesmo texto podia cair em duas etapas                                        |
+| Tamanhos, cotas, chaves únicas, etapas sem interseção, hash da fonte | Conferidos antes de gravar. Cota que não fecha interrompe o script; redistribuir exige mudar a tabela de cotas no código                                    |
+| Manifesto congelado                                                  | Um manifesto salvo só é trocado com `--regenerate "motivo"`, e o motivo fica gravado. `--verify` confere sem gravar                                         |
+| Procedência                                                          | O manifesto guarda o commit do conteúdo, o hash de cada arquivo de fonte e o hash do arquivo de exclusão                                                    |
+
+- **Exposição conhecida que fica:** 28 dos 300 segmentos (5 em B0, 8 em B1, 15 em B2) têm texto **parecido** com o do 5.1 na mesma chave (80% ou mais das palavras em comum). Eles ficam, marcados no manifesto com `similarity51`, porque são parte real do trabalho; o resultado da etapa B é reportado com e sem eles.
+- **Por que o manifesto foi trocado:** a v1 excluía só por chave. Conferido em 28/11: ela continha 13 segmentos cujo texto já tinha passado pelo PoC 1 sob outra chave, e 4 iguais a textos do 5.1. Nenhuma saída de modelo tinha sido gerada para a v1.
+- Glossário, exemplos do prompt e ajustes do pipeline só usam o SRD 5.1 (etapas A e A2).
+- O pipeline é congelado antes de cada etapa: commit do script, hash do arquivo do modelo, versão do glossário e da política de unidades, e parâmetros gravados junto da saída.
 - **B0 é o único lugar onde o pipeline e a rubrica podem mudar.** Seus segmentos ficam "gastos": não entram nas métricas de decisão.
 - Depois de B1 escolhe-se o motor e nada mais muda. B2 é gerado uma vez só; nenhuma saída é regerada depois de vista.
 
-**Comparação cega (B1).** As duas saídas aparecem lado a lado como "A" e "B", em ordem sorteada por segmento; o mapa fica num arquivo que a tela não mostra. Saídas idênticas aparecem uma vez só. Segmento que um motor não conseguiu entregar válido aparece como "sem saída", sem dizer de quem.
+**Requisitos do executor da etapa B** (os scripts da etapa A são exploratórios e não cumprem todos; ver [limites](research/poc-results.md)):
+
+- Usa a política de unidades aprovada ([`scripts/unit-policy.pt-BR.mjs`](scripts/unit-policy.pt-BR.mjs), versão `pt-BR/0.2`) e o glossário com decisões. As tabelas antigas dos scripts da etapa A não são reaproveitadas.
+- Confere a identidade do modelo antes de rodar: nome devolvido pelo servidor e hash do arquivo. Grava o digest da imagem do servidor e os parâmetros de inferência.
+- Valida a forma da resposta. Recusa resposta cortada (`finish_reason` diferente de `stop`) e trata tempo esgotado como falha de transporte, não de tradução.
+- Guarda a resposta bruta de cada tentativa e o motivo de término.
+- **Nada some do denominador.** Para cada etapa reporta: pedidos, respostas recebidas, falhas de transporte, respostas cortadas, reprovadas pelo validador, entregues. A taxa de ponta a ponta é sobre os pedidos.
+
+**Comparação cega (B1).** As duas saídas aparecem lado a lado como "A" e "B", em ordem sorteada por segmento; o mapa fica num arquivo que a tela não mostra. Saídas idênticas aparecem uma vez só. Segmento que um motor não conseguiu entregar válido aparece como "sem saída", sem dizer de quem, **e conta contra esse motor** (abaixo).
 
 **Rubrica.** Em cada saída: a pior severidade encontrada, o veredito e o texto corrigido.
 
@@ -87,23 +106,35 @@ Exportar o backup do projeto `rpgworldapp` no Weblate hospedado e guardar fora d
 
 Vereditos: **aprovo como está**, **aprovo com ajuste** (texto corrigido na hora), **refiz**, **rejeito** (fica vazio, traduzir depois).
 
-**Medidas:** P0 e P1 por etapa; taxa de cada veredito; tempo por segmento e por palavra de fonte (cronometrado pela tela); distância de edição entre a saída e o texto aprovado; preferência em B1; taxa de rejeição pelo validador; quanto o segundo motor recupera do que o primeiro não entregou.
+**Medidas** (sempre sobre todos os segmentos pedidos; "sem saída" é um resultado, não uma ausência): P0 e P1 por etapa; taxa de cada veredito; tempo por segmento e por palavra de fonte (cronometrado pela tela); distância de edição entre a saída e o texto aprovado; preferência em B1; taxa de rejeição pelo validador; quanto o segundo motor recupera do que o primeiro não entregou.
 
 **Limiares, definidos antes de ver qualquer saída:**
 
-| Momento     | Regra                                                                                                                                                           |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| B0          | Não decide qualidade. **Para e volta ao pipeline** se houver 3 ou mais P0 em 30                                                                                 |
-| B1          | Fica o motor com menos P0 + P1. Empate: o preferido mais vezes. Novo empate: Gemma (menos VRAM)                                                                 |
-| B2, vai     | No máximo 2 P0 em 200 **e** no máximo 10 com P0 ou P1 **e** ≥ 80% em "como está" ou "com ajuste"                                                                |
-| B2, não vai | 6 ou mais P0 nos primeiros 100, ou menos de 60% aproveitável. Pode parar ali                                                                                    |
-| Custo       | O ritmo medido, projetado para as 71,5 mil palavras, dá o total de horas. Se o total cabe ou não na vida dela é decisão da Rebeca; a proposta é "vai" até 150 h |
+| Momento     | Regra                                                                                                                                                                                                                                                                            |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| B0          | Não decide qualidade. **Para e volta ao pipeline** se houver 3 ou mais P0 em 30                                                                                                                                                                                                  |
+| B1          | Em ordem: (1) menos P0; (2) menos P0 + P1; (3) mais segmentos entregues válidos; (4) menos tempo de correção por palavra; (5) o preferido mais vezes; (6) Gemma (menos VRAM). Diferença de 1 segmento num critério é empate e passa ao seguinte: 70 segmentos não separam 1 de 2 |
+| B2, vai     | No máximo 2 P0 em 200 **e** no máximo 10 com P0 ou P1 **e** ≥ 80% dos 200 em "como está" ou "com ajuste" (segmento sem saída conta como não aproveitável)                                                                                                                        |
+| B2, não vai | 6 ou mais P0 nos primeiros 100, ou menos de 60% aproveitável. Pode parar ali                                                                                                                                                                                                     |
+| Custo       | O ritmo medido, projetado para as 69 mil palavras, dá o total de horas. Se o total cabe ou não na vida dela é decisão da Rebeca; a proposta é "vai" até 150 h                                                                                                                    |
 
-**O que a amostra permite afirmar:** com 0 P0 em 200, a taxa real fica abaixo de 1,5% (95% de confiança); com 2 em 200, abaixo de 3,2%. Mesmo no melhor caso, isso ainda admite mais de dez segmentos com erro crítico nos 1.113. **A revisão antes de publicar continua, qualquer que seja o resultado.**
+**O que a amostra permite afirmar:** com 0 P0 em 200, a taxa real fica abaixo de 1,5% (95% de confiança); com 2 em 200, abaixo de 3,2%. Mesmo no melhor caso, isso ainda admite mais de dez segmentos com erro crítico nos 977 textos. **A revisão antes de publicar continua, qualquer que seja o resultado.**
 
 **Cada P0 e P1 encontrado vira pergunta:** uma verificação determinística pegaria? Se sim, entra no validador com teste de regressão.
 
-**Limites do método:** uma avaliadora só, que é também a mantenedora. A comparação cega esconde o motor, não o viés de quem quer que o projeto dê certo. Uma segunda pessoa revisando 30 dos mesmos segmentos mostraria quanto as notas concordam. Opcional e barato: em B0, traduzir 5 segmentos do zero, cronometrando, para saber se revisar rascunho é de fato mais rápido que escrever.
+**Limites do método:** uma avaliadora só, que é também a mantenedora. A comparação cega esconde o motor, não o viés de quem quer que o projeto dê certo. Uma segunda pessoa revisando 30 dos mesmos segmentos mostraria quanto as notas concordam.
+
+**Economia da revisão, medida em B0 (não supor que rascunho de máquina é mais rápido):**
+
+| Braço                                                                                         |                                           Segmentos | O que mede                                                           |
+| --------------------------------------------------------------------------------------------- | --------------------------------------------------: | -------------------------------------------------------------------- |
+| Revisar a saída do modelo local                                                               |                                           30 (o B0) | Palavras por hora, tempo de correção                                 |
+| Traduzir do zero                                                                              | 6, sorteados fora do manifesto, dos mesmos estratos | Palavras por hora sem rascunho                                       |
+| Revisar rascunho feito com o Claude Code numa sessão interativa (opcional, decisão da Rebeca) |                                      6 dos 30 do B0 | Se um modelo maior muda o tempo de correção a ponto de valer o custo |
+
+- Os braços são intercalados na mesma sessão, para o cansaço não favorecer um deles.
+- O braço do Claude Code é só referência de qualidade. Não vira backend: não se supõe acesso programático na assinatura dela. Se o ganho for grande, a pergunta "vale pagar por um modelo maior?" passa a ter número.
+- Amostra pequena: serve para ver diferença grande (o dobro), não diferença fina.
 
 ## PoC 3 — Dá para usar uma ferramenta pronta em vez de escrever o script? (2–4 h)
 
@@ -124,16 +155,46 @@ Vereditos: **aprovo como está**, **aprovo com ajuste** (texto corrigido na hora
 - **ICU:** usar `@formatjs/icu-messageformat-parser`, que já vem com o `next-intl`. Conferir nomes de argumento, tipo, chaves de `plural` e `select` e tags; o texto literal pode mudar.
 - **Preparo:** protótipo ao lado dos testes que já existem (`content/dnd5e/content.unit.test.ts` já confere tags e marcação). Rodar em três conjuntos: o pt atual, a saída do PoC 2 e 30 erros plantados à mão.
 - **Medir:** erros plantados detectados; falsos positivos no pt aprovado; tempo.
-- **Sucesso:** ≥ 28 de 30 plantados; falsos positivos em menos de 1% das strings aprovadas; menos de 30 s.
+- **Sucesso**, em duas partes. O que o validador **declara garantir** não tem tolerância; o limite agregado vale só para heurística:
+
+  | Categoria                                                             | Critério                     |
+  | --------------------------------------------------------------------- | ---------------------------- |
+  | Identificador de tag e de entidade alterado, tag inventada ou perdida | 100% dos casos plantados     |
+  | Placeholder ou argumento ICU removido, renomeado ou com tipo trocado  | 100%                         |
+  | Sintaxe ICU inválida                                                  | 100%                         |
+  | Estrutura e ordem do JSON                                             | 100%                         |
+  | Sobrescrita de tradução existente                                     | Zero ocorrências             |
+  | Conversão de unidade suportada: errada, dupla ou ausente              | 100% dos casos especificados |
+  | Dados e números fora de medida diferentes da fonte                    | 100%                         |
+  | Resposta cortada, eco de instrução, recusa                            | 100% dos casos plantados     |
+  | Heurísticas (glossário contextual, tamanho, sobra em inglês)          | ≥ 28 de 30 no agregado       |
+
+  Mais: falsos positivos em menos de 1% das strings aprovadas; menos de 30 s.
+
+- **Casos obrigatórios do conserto de marcadores** (ele conserta a forma, não o sentido; por isso cada caso diz se conserta ou barra):
+
+  | Caso                                                       | Esperado                                                                      |
+  | ---------------------------------------------------------- | ----------------------------------------------------------------------------- |
+  | Marcador de número que a fonte não tem, envolvendo texto   | Tira o invólucro, mantém o texto; depois o tamanho e os números decidem       |
+  | Mesmo marcador duas vezes com o **mesmo** texto            | Mantém o primeiro                                                             |
+  | Mesmo marcador duas vezes com textos **diferentes**        | **Barra** (não dá para saber qual é o termo)                                  |
+  | Marcadores cruzados (`<t0>…<t1>…</t0>…</t1>`) ou aninhados | **Barra**                                                                     |
+  | Marcador movido para outra frase                           | Não detectável por código; fica para a revisão, com o termo destacado na tela |
+  | Texto de exibição com `                                    | `ou`}`                                                                        | **Barra** antes de remontar a tag |
+  | Depois de remontar as tags                                 | Roda de novo a paridade de tags do projeto sobre o texto final                |
+  | Marcador opaco perdido, repetido ou sem fechar             | **Barra**, nunca conserta                                                     |
+
+  O conserto da etapa A2 mantinha o primeiro de dois marcadores repetidos sem comparar o texto; a regra acima é mais estrita e vale para a implementação.
+
 - **Falha:** falsos positivos acima de 5%. Aviso: a verificação ingênua "números iguais" falha em 58% das magias pt do 5.1 por causa da conversão de unidades; o teste só faz sentido com a convenção de unidades implementada.
 - **Limpeza:** nenhum estado; o protótipo vira o começo da implementação.
 
-## PoC 5 — Qual forma de revisar rende mais? (1–2 h)
+## PoC 5 — Qual forma de revisar rende mais? (2–3 h)
 
-- **Hipótese:** revisar sugestões no Weblate é pelo menos tão rápido quanto revisar uma fatia num PR.
-- **Preparo:** 50 strings do PoC 2. Metade enviada como sugestão ao Weblate (o script que já existe faz isso); metade numa branch de rascunho, revisada no editor.
+- **Hipótese:** a tela de revisão local é mais rápida que revisar sugestões no Weblate e que revisar uma fatia num PR.
+- **Preparo:** 60 strings do PoC 2, em três partes iguais: tela local; sugestão no Weblate (o script que já existe envia); branch de rascunho revisada no editor. A parte da tela local sai de graça da etapa B0.
 - **Medir:** minutos por string em cada caminho; o PR do Weblate com as aceitas chegou sem conflito? Conferir de passagem se o envio "precisa de edição" grava texto no JSON.
-- **Sucesso:** um dos caminhos é claramente mais confortável; vira o padrão.
+- **Sucesso:** um dos caminhos é claramente mais rápido; vira o padrão. Se a tela local não ganhar do PR por fatia, ela não se paga e a arquitetura volta para a mínima.
 - **Falha:** conflito de rebase recorrente no PR do Weblate. Nesse caso, revisão por fatia em PR.
 - **Limpeza:** apagar as sugestões de teste e a branch.
 
@@ -146,12 +207,12 @@ Vereditos: **aprovo como está**, **aprovo com ajuste** (texto corrigido na hora
 
 ## Ir ou não ir
 
-| Resultado                                   | Decisão                                                        |
-| ------------------------------------------- | -------------------------------------------------------------- |
-| PoC 0 passa                                 | Não escrever script de lote; só o validador                    |
-| PoC 2 B0 com 3 ou mais erros críticos em 30 | Voltar ao pipeline antes de gastar mais revisão                |
-| PoC 1 e 2 passam                            | Gerar o pt do SRD 5.2 em lote e revisar tudo antes de publicar |
-| PoC 2 fica no meio                          | Gerar só descrições longas; nomes e regras curtas, humanos     |
-| PoC 2 falha                                 | Não gerar. Fazer só o validador e seguir com tradução humana   |
-| PoC 3 passa                                 | Usar a ferramenta pronta                                       |
-| PoC 4 passa                                 | Ligar o validador no CI, com ou sem máquina                    |
+| Resultado                                   | Decisão                                                                                                                                            |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| PoC 0 passa                                 | Não escrever script de lote; só o validador                                                                                                        |
+| PoC 2 B0 com 3 ou mais erros críticos em 30 | Voltar ao pipeline antes de gastar mais revisão                                                                                                    |
+| PoC 1 e 2 passam                            | Gerar o pt do SRD 5.2 em lote e revisar tudo antes de publicar                                                                                     |
+| PoC 2 fica no meio                          | Máquina só nas categorias que passaram nos limiares, medidas em B2 por categoria, tamanho e complexidade. Nenhuma categoria é escolhida de antemão |
+| PoC 2 falha                                 | Não gerar. Fazer só o validador e seguir com tradução humana                                                                                       |
+| PoC 3 passa                                 | Usar a ferramenta pronta                                                                                                                           |
+| PoC 4 passa                                 | Ligar o validador no CI, com ou sem máquina                                                                                                        |

@@ -88,6 +88,18 @@ Leitura:
 
 Com as notas antigas, F ficava em primeiro com 4,35. Esse resultado não se sustentava.
 
+## Reconferida depois dos PoCs (28/11)
+
+A opção G passou a incluir a tela de revisão local e o pipeline com núcleo e adaptador: 28 a 50 h, 1 a 2 h por mês. As notas foram reconferidas contra as faixas já definidas e **não mudam**:
+
+| Critério                             | Nota de G | Por que continua                                                                                                    |
+| ------------------------------------ | --------: | ------------------------------------------------------------------------------------------------------------------- |
+| Implementação                        |         4 | A nota 4 cobre 20 a 55 h; 28 a 50 h está dentro                                                                     |
+| Manutenção                           |         3 | Já contava a convivência com o Weblate; a tela local troca esse custo por outro parecido                            |
+| Capacidade (inclui vazão de revisão) |         4 | Tela de revisão continua valendo mais que diff de PR; se o PoC 5 mostrar o contrário, cai para 3 e F passa à frente |
+
+A diferença entre G (4,25), F (4,20) e B (4,20) continua menor que a incerteza das notas. A matriz não escolhe entre elas; quem escolhe é o PoC 5 (a tela local se paga?) e a existência ou não de tradutores de fora. Na prática a recomendação é F mais a tela local, com o Weblate como opcional.
+
 ## Limitações
 
 - As notas são de um avaliador só. Uma nota a mais ou a menos troca a ordem entre G, B e F.

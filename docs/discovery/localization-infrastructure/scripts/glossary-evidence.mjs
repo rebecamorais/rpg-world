@@ -2109,7 +2109,19 @@ console.log('\nrows per class:', counts, 'of', results.length);
 // ---------- CSV ----------
 if (flag('csv')) {
   const q = (v) => `"${String(v ?? '').replaceAll('"', '""')}"`;
-  const lines = ['en,pt,inflections,class,sense,evidence_count,total_count,note'];
+  // Evidence columns say what the approved text does; target/status/enforcement say what the project decided.
+  // Decisions come from proposals/glossary-decisions.pt-BR.json and win over the evidence.
+  const DECISIONS = JSON.parse(
+    readFileSync(
+      'docs/discovery/localization-infrastructure/proposals/glossary-decisions.pt-BR.json',
+      'utf8',
+    ),
+  ).decisions;
+  const unusedDecisions = new Set(Object.keys(DECISIONS));
+  const DEFAULT_ENFORCEMENT = { unconditional: 'required', contextual: 'contextual' };
+  const lines = [
+    'en,target,status,enforcement,scope,sense,evidence_pt,evidence_inflections,evidence_class,evidence_count,total_count,note',
+  ];
   for (const r of results) {
     const { cls, sorted, top } = r;
     let pt;
@@ -2139,17 +2151,38 @@ if (flag('csv')) {
       cls === 'inconsistent' || cls === 'contextual' ? srcBreak(r) : '',
       r.none.length ? `none ${r.none.length}: ${r.none.slice(0, 2).join(', ')}` : '',
       r.overrideReason ? `manual: ${r.overrideReason}` : '',
-      cls === 'inconsistent' ? 'owner decision needed' : '',
+      cls === 'inconsistent' && !DECISIONS[r.term.en] ? 'owner decision needed' : '',
       cls === 'unconfirmed' ? 'below 95% with no rival form: see none examples' : '',
       r.total.all > 0 && r.total.all < 5 ? 'low n' : '',
     ]
       .filter(Boolean)
       .join(' ; ');
+    const decision = DECISIONS[r.term.en];
+    unusedDecisions.delete(r.term.en);
+    const target =
+      decision?.target ?? (cls === 'inconsistent' || cls === 'no-evidence' ? '' : top.label);
+    const status = decision?.status ?? 'proposed';
+    const enforcement = decision?.enforcement ?? DEFAULT_ENFORCEMENT[cls] ?? 'advisory';
     lines.push(
-      [q(r.term.en), q(pt), q(infl), q(cls), q(r.term.sense), evidence, r.total.all, q(note)].join(
-        ',',
-      ),
+      [
+        q(r.term.en),
+        q(target),
+        q(status),
+        q(enforcement),
+        q(decision?.scope ?? ''),
+        q(r.term.sense),
+        q(pt),
+        q(infl),
+        q(cls),
+        evidence,
+        r.total.all,
+        q(note),
+      ].join(','),
     );
+  }
+  if (unusedDecisions.size) {
+    console.error(`ERROR: decisions for unknown terms: ${[...unusedDecisions].join(' | ')}`);
+    process.exit(1);
   }
   writeFileSync(OUT_CSV, `${lines.join('\n')}\n`);
   console.log(`wrote ${OUT_CSV} (${lines.length - 1} rows)`);

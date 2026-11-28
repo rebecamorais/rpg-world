@@ -263,6 +263,20 @@ Os testes do projeto que já conferem tags e chaves (`content/dnd5e/content.unit
 
 ### Limites
 
+**Do executor (conferido em 28/11, depois da [revisão do PR](pr-312-review-response.md)).** Os scripts das etapas A e A2 são exploratórios. O que isso afeta e o que não afeta nos números acima:
+
+| Ponto                         | O que o script faz                                                                  | Efeito nos resultados salvos                                                                                                                                                                     |
+| ----------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Denominador                   | As taxas são sobre respostas recebidas; falha de transporte fica numa lista à parte | **Nenhum:** as 7 execuções têm 150 respostas e 0 falhas de transporte cada                                                                                                                       |
+| Resposta cortada              | Não lê `finish_reason`                                                              | **Nenhum caso:** o maior número de tokens por tentativa foi 576, com teto de 4.096                                                                                                               |
+| Identidade do modelo          | O nome do motor vem do argumento da linha de comando; o servidor não é consultado   | **Não verificável depois.** Cada execução subiu um contêiner com um arquivo de modelo só, e a VRAM medida (4,2, 6,4 e 7,0 GB) bate com cada arquivo                                              |
+| Tempo esgotado                | Sem limite por requisição                                                           | Nenhuma requisição travou                                                                                                                                                                        |
+| Unidades                      | Tabela antiga: milha × 1,6 (1 milha = 1,5 km) e libra × 0,45                        | As decisões de 27/11 (× 1,5 e × 0,5) vieram depois. Afeta só o texto das medidas em milha e libra, não as taxas de validade. **Os resultados não foram refeitos**; a etapa B usa a política nova |
+| Glossário                     | 33 termos escritos no script                                                        | A etapa B usa o glossário com decisões                                                                                                                                                           |
+| Conserto de marcador repetido | Mantém o primeiro sem comparar o texto de dentro                                    | Regra mais estrita definida para a implementação ([10](../10-poc-plan.md))                                                                                                                       |
+
+Os requisitos do executor da etapa B estão em [10](../10-poc-plan.md).
+
 - Conjunto de ajuste e de teste são o mesmo (as 100 regras do 5.1): os ganhos da v2 podem estar um pouco inflados. O conjunto da etapa B não foi tocado.
 - O 5.1 tem poucas tags por texto; o 5.2 tem muitas mais. A taxa de falha de marcador no 5.2 pode ser maior. Só a etapa B0 mostra.
 

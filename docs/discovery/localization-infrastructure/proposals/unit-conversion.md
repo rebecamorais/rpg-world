@@ -18,6 +18,8 @@
 | Onça                                   | À mão                              | 2 casos (30 g; 150 ml)                                                                                                                                        | —                                                              | Sem regra |
 | Pé quadrado, pé cúbico, milha por hora | À mão                              | Fatores misturados (30, 28,3, 24 e 40 litros por pé cúbico)                                                                                                   | —                                                              | Sem regra |
 
+**Implementação de referência:** [`scripts/unit-policy.pt-BR.mjs`](../scripts/unit-policy.pt-BR.mjs), versão `pt-BR/0.2`, com 34 casos de teste (`--test`): formas compostas, decimais, faixas, o que nunca muda, não converter duas vezes, e o que vai para revisão à mão. Rodada sobre o SRD 5.2: 259 textos têm conversão e 22 têm pelo menos uma medida que o código não converte e marca (13 de área ou volume, 6 de unidade sem número, 4 de unidade sem regra, 1 de número por extenso).
+
 **Consequências das decisões:** a linha 137 do `useSpellDisplay.ts` passa a × 1,5 (mudança de código do app, fora desta descoberta; vale uma issue). Dez textos aprovados do 5.1 que usam × 1,6 ficam fora da convenção e entram na lista de correções à parte. O pipeline do PoC usou × 0,45 para libras e precisa ser corrigido para × 0,5.
 
 Não foi verificado qual fator os livros oficiais em português usam.

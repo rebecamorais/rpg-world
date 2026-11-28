@@ -49,6 +49,8 @@ Três peças, nenhuma sempre ligada:
 
 ## 2. Recomendação principal (estratégia G)
 
+**Atualizado em 28/11:** a arquitetura principal passou a ser a mínima **mais a tela de revisão local** da seção 7A, com núcleo e adaptador separados ([06](06-build-vs-adopt.md)). O Weblate hospedado continua opcional, para tradutores de fora. O diagrama abaixo mostra só a convivência com o Weblate; o caminho de revisão padrão é o da seção 7A.
+
 A mínima, com o Weblate hospedado como tela de revisão que pode sair sem deixar buraco:
 
 ```mermaid
@@ -104,7 +106,7 @@ Falha bloqueia o merge. O que já existe e o que falta:
 | Glossário: termo na fonte → forma aceita no alvo                                                                      | Falta                                                |
 | Sanidade: sem sobra de prompt, sem colchetes em inglês, tamanho dentro de uma faixa                                   | Falta                                                |
 
-**Unidades.** 186 das 319 descrições de magia aprovadas em pt do SRD 5.1 têm números diferentes do inglês, porque convertem pés em metros; o es do 5.2 mantém os números do inglês. Uma verificação "números iguais" barraria tradução boa. O validador precisa de uma convenção escrita por idioma (converte ou não, e com qual tabela: 5 pés = 1,5 m) e conferir a conversão, não a igualdade. **Essa convenção ainda não existe e é decisão da Rebeca.**
+**Unidades.** 186 das 319 descrições de magia aprovadas em pt do SRD 5.1 têm números diferentes do inglês, porque convertem pés em metros; o es do 5.2 mantém os números do inglês. Uma verificação "números iguais" barraria tradução boa. O validador precisa de uma convenção escrita por idioma (converte ou não, e com qual tabela: 5 pés = 1,5 m) e conferir a conversão, não a igualdade. **Para o português a convenção foi decidida em 27/11** ([tabela](proposals/unit-conversion.md); implementação com testes em [`scripts/unit-policy.pt-BR.mjs`](scripts/unit-policy.pt-BR.mjs)). Espanhol e sueco seguem sem convenção.
 
 **O que o validador não pega:** vantagem trocada por desvantagem, o atributo errado de um teste, "metade em caso de sucesso", tipo de ação. Erro de regra só se pega lendo. Por isso a regra do topo.
 
@@ -179,6 +181,52 @@ flowchart LR
 **Esforço (estimativa):** 12 a 20 h. **Risco principal:** virar um projeto de interface. Limite combinado de escopo: uma página, um arquivo de estado, sem contas, sem servidor público, sem edição da fonte.
 
 **Regras que não mudam:** o lote nunca escreve nos arquivos do app; a exportação nunca sobrescreve chave preenchida; o servidor de modelo e a página só escutam em `127.0.0.1`.
+
+### Aprovação presa ao conteúdo (necessária desde o primeiro lote)
+
+A trava de hashes da seção 6 (refazer rascunho quando a fonte muda, em fluxo recorrente) continua adiada. **Isto aqui é outra coisa e não é adiável:** a aprovação humana vale para um par exato de fonte e tradução. Sem isso, uma descrição que mudou em inglês depois da revisão seria exportada com a tradução da regra antiga, e o CI não veria.
+
+Cada aprovação grava:
+
+| Campo                                         | Para quê                                         |
+| --------------------------------------------- | ------------------------------------------------ |
+| Chave e idioma                                | Onde a tradução entra                            |
+| Hash da fonte revisada e commit do conteúdo   | Saber se a fonte mudou depois                    |
+| Hash da tradução aprovada                     | Saber se o texto foi alterado depois de aprovado |
+| Versão do glossário e da política de unidades | Saber com que regras foi gerada                  |
+| Aprovação explícita, data e hora              | Nada é aprovado por omissão                      |
+
+Na exportação, para cada item: a fonte atual tem o mesmo hash? O destino continua vazio (ninguém, nem o Weblate, preencheu no meio)? A tradução ainda passa no validador? Se qualquer resposta for não, o item **volta para revisão** e aparece no relatório; nunca é gravado. A exportação tem modo de simulação (`--dry-run`) que mostra exatamente o que mudaria.
+
+### Proteger o trabalho de revisão e o servidor local
+
+Requisitos de implementação. O objetivo é não perder horas de revisão e não abrir a máquina, sem transformar a página num sistema.
+
+| Requisito                                                                             | Motivo                                                                    |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Escrita atômica do JSON (arquivo temporário e troca de nome)                          | Interrupção no meio não corrompe o estado                                 |
+| Cópia de segurança automática, com as últimas N versões                               | Recuperar de erro de uso ou de bug                                        |
+| Versão do formato no arquivo de estado                                                | Evoluir a ferramenta sem perder revisões antigas                          |
+| Todo texto do modelo é escapado ao ser mostrado                                       | Saída de modelo não é confiável; nunca vira HTML                          |
+| Conferir `Host` e `Origin` em toda requisição; recusar o que não for a própria página | Uma página qualquer aberta no navegador não pode gravar no servidor local |
+| Sem caminho de arquivo vindo da requisição; arquivos servidos por lista fixa          | Impedir leitura ou escrita fora da pasta                                  |
+| Número de revisão no estado; gravação com revisão antiga é recusada                   | Duas abas abertas não se sobrescrevem                                     |
+| Exportação com simulação e conferência de hashes                                      | Ver o que muda; não publicar tradução de fonte antiga                     |
+
+### Organização do código (sem pacote, sem repositório novo)
+
+```text
+localization/
+  core/        orquestração, novas tentativas, contratos
+  providers/   llama.cpp (API compatível com OpenAI)
+  formats/     JSON, ICU
+  validation/  invariantes e verificações
+  review/      página local, estado, exportação
+  adapters/rpgworld/   tags do 5etools, glossário, unidades, caminhos dos arquivos
+  tests/       regressão e casos plantados
+```
+
+Regra única: nada fora de `adapters/rpgworld/` importa o que é específico do RPGWorld. Um teste de fronteira como o `system-boundary.unit.test.ts` do projeto pode travar isso. Sem API pública estável, sem publicação.
 
 ## 7B. O que o código protege e o que o modelo traduz
 

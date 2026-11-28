@@ -484,7 +484,7 @@ print('');
       .length,
     'strings with "#" inside a plural': uiStrs.filter((s) => /plural[^]*#/.test(s)).length,
     'strings with a literal newline': uiStrs.filter((s) => s.includes('\n')).length,
-    'strings with markdown-ish **/[]()': uiStrs.filter((s) => /\*\*|\]\(/.test(s)).length,
+    'strings with markdown-ish `**` or `[]()`': uiStrs.filter((s) => /\*\*|\]\(/.test(s)).length,
   };
   const uniqueVars = new Set();
   const tagNames = new Map();
