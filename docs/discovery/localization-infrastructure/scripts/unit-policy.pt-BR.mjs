@@ -1,12 +1,16 @@
-// Unit conversion policy for Brazilian Portuguese, version 0.2 (owner decisions of 2026-11-27).
-// Spec: ../proposals/unit-conversion.md. This is the policy the next evaluation (stage B) must use.
+// Unit conversion policy for Brazilian Portuguese, version 0.3.
+// Rules decided by the owner on 2026-11-27; spec in ../proposals/unit-conversion.md.
+// This is the policy the next evaluation (stage B) must use.
 // The stage A benchmarks (poc2-bench.mjs, poc2b-bench.mjs) keep their own older table (mile x1.6,
 // pound x0.45) so their saved results stay reproducible; do not import this file there.
 //
+// 0.3 (2026-11-28): conservative. An expression the policy does not support is left exactly as written
+// and reported; nothing is converted in part. Text inside {@tags} is never touched.
+//
 //   node docs/discovery/localization-infrastructure/scripts/unit-policy.pt-BR.mjs --test
-export const POLICY_VERSION = 'pt-BR/0.2';
+export const POLICY_VERSION = 'pt-BR/0.3';
 
-// English source unit → [factor, metric unit in English, for the model to translate].
+// English source unit → factor and metric unit (in English, for the model to translate).
 const UNITS = [
   { name: 'foot', words: 'foot|feet|ft\\.?', factor: 0.3, unit: 'meter' },
   { name: 'mile', words: 'miles?', factor: 1.5, unit: 'kilometer' },
@@ -16,8 +20,12 @@ const UNITS = [
   { name: 'pint', words: 'pints?', factor: 500, unit: 'milliliter' },
 ];
 const NUMBER = '\\d+(?:,\\d{3})*(?:\\.\\d+)?';
+const ANY_UNIT = `(?:${UNITS.map((u) => u.words).join('|')})`;
+const OTHER_UNIT = '(?:ounces?|oz\\.?|yards?)';
+const JOINER = '\\s+(?:to|or|and)\\s+|\\s*/\\s*|-by-|\\s*[-–]\\s*';
 const round = (n) => Math.round(n * 10) / 10;
 const parse = (digits) => Number(digits.replace(/,/g, ''));
+const entryFor = (word) => UNITS.find((u) => new RegExp(`^(?:${u.words})$`, 'i').test(word));
 
 function metric(value, entry) {
   // 1 foot is written "30 centimeters" in the approved content (16 of 16).
@@ -27,50 +35,81 @@ function metric(value, entry) {
 const english = ({ value, unit }, hyphen) =>
   hyphen ? `${value}-${unit}` : `${value} ${unit}${value === 1 ? '' : 's'}`;
 
-// Measurements the code must not convert on its own: reported for manual review.
-const MANUAL = [
-  [/\b(?:square|cubic) (?:foot|feet|inch(?:es)?|miles?|yards?)\b/gi, 'area or volume'],
-  [/\b\d+(?:\.\d+)?[- ](?:ounces?|oz\.?|yards?)\b/gi, 'unit without a rule'],
-  [/\bmiles? per hour\b|\bmph\b/gi, 'speed'],
+// Expressions the code must not convert: the whole span is kept as written and reported.
+const UNSUPPORTED = [
   [
-    /\b(?:a|one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|fifty|hundred|half)[- ](?:foot|feet|miles?|pounds?|inch(?:es)?|gallons?)\b/gi,
+    `(?:${NUMBER}[- ])?(?:square|cubic)[- ](?:${ANY_UNIT}|${OTHER_UNIT})(?![\\w])`,
+    'area or volume',
+  ],
+  [`(?:${NUMBER}(?:${JOINER}))?${NUMBER}[- ]miles? per hour|${NUMBER}[- ]?mph(?![\\w])`, 'speed'],
+  [`${NUMBER}[- ]${OTHER_UNIT}(?![\\w])`, 'unit without a rule'],
+  [`(?<![\\w])[-−]${NUMBER}[- ]${ANY_UNIT}(?![\\w])`, 'negative value'],
+  [
+    `${NUMBER}[- ]${ANY_UNIT},?\\s+(?:and\\s+)?${NUMBER}[- ]${ANY_UNIT}(?![\\w])`,
+    'compound measurement',
+  ],
+  [
+    `(?<![\\w])(?:a|one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|fifty|hundred|half)[- ]${ANY_UNIT}(?![\\w])`,
     'number written as a word',
   ],
-  [
-    /\b(?:per|each|every|number of|in) (?:foot|feet|miles?|pounds?|inch(?:es)?)\b/gi,
-    'unit without a number',
-  ],
-];
+  [`(?<![\\w])(?:per|each|every|number of|in) ${ANY_UNIT}(?![\\w])`, 'unit without a number'],
+].map(([pattern, reason]) => [new RegExp(pattern, 'gi'), reason]);
 
-/** Converts measurements in English source text. Returns the new text, what changed and what needs a person. */
+// One pass over the text: a single number or a group of two numbers, then the unit.
+const MEASURE = new RegExp(
+  `(?<![\\w.,/–−-])(${NUMBER})(?:(${JOINER})(${NUMBER}))?([- ])(${ANY_UNIT})(?![\\w])`,
+  'gi',
+);
+
+function convertPlain(plain, conversions, manual) {
+  const kept = []; // [start, end] spans that must stay as written
+  for (const [pattern, reason] of UNSUPPORTED)
+    for (const match of plain.matchAll(pattern)) {
+      kept.push([match.index, match.index + match[0].length]);
+      manual.push({ text: match[0], reason });
+    }
+  return plain.replace(MEASURE, (whole, a, joiner, b, gap, word, offset) => {
+    const end = offset + whole.length;
+    if (kept.some(([from, to]) => offset < to && end > from)) return whole;
+    const entry = entryFor(word);
+    const flag = (reason) => {
+      manual.push({ text: whole, reason });
+      return whole;
+    };
+    if (joiner === undefined) {
+      conversions.push({ from: whole, unit: entry.name });
+      return english(metric(parse(a), entry), gap === '-');
+    }
+    const [low, high] = [parse(a), parse(b)];
+    // "1/2 inch" is a fraction, "20/60 feet" is a pair of ranges.
+    if (joiner.trim() === '/' && low < high && high <= 16) return flag('fraction');
+    const [first, second] = [metric(low, entry), metric(high, entry)];
+    if (first.unit !== second.unit) return flag('range crossing units');
+    conversions.push({ from: whole, unit: entry.name });
+    return `${first.value}${joiner}${english(second, gap === '-')}`;
+  });
+}
+
+/**
+ * Converts measurements in English source text. Returns the new text, what changed and what needs a
+ * person. Tags ({@item Rope (50 feet)|XPHB}) carry identifiers: they are never changed, only reported.
+ */
 export function convertUnits(source) {
   const conversions = [];
   const manual = [];
-  for (const [pattern, reason] of MANUAL)
-    for (const match of source.matchAll(pattern)) manual.push({ text: match[0], reason });
-
-  let text = source;
-  for (const entry of UNITS) {
-    const unit = `(?:${entry.words})(?![\\w.])`;
-    // "5 to 20 feet", "20/60 feet": every number in the group takes the unit.
-    text = text.replace(
-      new RegExp(`(${NUMBER})(\\s*(?:to|or|and|/|-by-)\\s*)(${NUMBER})([- ])${unit}`, 'gi'),
-      (whole, a, joiner, b, gap) => {
-        const first = metric(parse(a), entry);
-        const second = metric(parse(b), entry);
-        if (first.unit !== second.unit) {
-          manual.push({ text: whole, reason: 'range crossing units' });
-          return whole;
-        }
-        conversions.push({ from: whole, unit: entry.name });
-        return `${first.value}${joiner}${english(second, gap === '-')}`;
-      },
-    );
-    text = text.replace(new RegExp(`(${NUMBER})([- ])${unit}`, 'gi'), (whole, digits, gap) => {
-      conversions.push({ from: whole, unit: entry.name });
-      return english(metric(parse(digits), entry), gap === '-');
-    });
-  }
+  const inTag = new RegExp(`${NUMBER}[- ]${ANY_UNIT}(?![\\w])`, 'i');
+  const text = source
+    .split(/(\{@[^}]*\})/)
+    .map((part) => {
+      if (!part.startsWith('{@')) return convertPlain(part, conversions, manual);
+      if (inTag.test(part)) manual.push({ text: part, reason: 'measurement inside a tag' });
+      return part;
+    })
+    .join('');
+  // A ratio or formula ("2 feet per foot", "a number of feet equal to...") changes what the other numbers
+  // in the same text mean, so nothing in that text is converted: a person does the whole text.
+  if (manual.some((flag) => flag.reason === 'unit without a number'))
+    return { text: source, conversions: [], manual, policy: POLICY_VERSION };
   return { text, conversions, manual, policy: POLICY_VERSION };
 }
 
@@ -112,13 +151,34 @@ if (process.argv.includes('--test')) {
     ['the ice pounds the area', null, 0],
     // idempotent: metric text is not converted again
     ['within 9 meters of you', null, 0],
-    // reported, not converted
+    // reported, never converted in part
     ['a number of feet equal to 5 times your level', null, 1],
-    ['2 feet per foot of height', '0.6 meters per foot of height', 1],
+    ['2 feet per foot of height', null, 1],
+    ['within 30 feet; it moves a number of feet equal to your level', null, 1],
     ['10 square feet of wall', null, 1],
     ['ten feet away', null, 1],
     ['1 cubic foot of stone', null, 1],
     ['4 ounces of acid', null, 1],
+    ['1 to 5 feet', null, 1], // would be "30 centimeters to 1.5 meters": two units, a person decides
+    ['1/2 pound', null, 1],
+    ['bars spaced 1/2 inch apart', null, 1],
+    ['10 miles per hour', null, 1],
+    ['from 20 to 50 miles per hour', null, 1],
+    ['-5 feet', null, 1],
+    ['5 feet 6 inches tall', null, 1],
+    ['{@item Hempen Rope (50 feet)|phb|50 feet of hempen rope}', null, 1],
+    [
+      'a {@filter 10-foot pole|items} and 10 feet of chain',
+      'a {@filter 10-foot pole|items} and 3 meters of chain',
+      1,
+    ],
+    // supported ranges and pairs
+    ['5-10 feet', '1.5-3 meters', 0],
+    ['5–10 feet', '1.5–3 meters', 0],
+    ['5 feet to 1 mile', '1.5 meters to 1.5 kilometers', 0],
+    ['1 foot to 5 feet', '30 centimeters to 1.5 meters', 0],
+    ['a 30-foot-long, 5-foot-wide line', 'a 9-meter-long, 1.5-meter-wide line', 0],
+    ['10 feet by 10 feet', '3 meters by 3 meters', 0],
   ];
   let failed = 0;
   for (const [source, expected, flags] of cases) {

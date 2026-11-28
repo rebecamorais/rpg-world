@@ -18,7 +18,22 @@
 | Onça                                   | À mão                              | 2 casos (30 g; 150 ml)                                                                                                                                        | —                                                              | Sem regra |
 | Pé quadrado, pé cúbico, milha por hora | À mão                              | Fatores misturados (30, 28,3, 24 e 40 litros por pé cúbico)                                                                                                   | —                                                              | Sem regra |
 
-**Implementação de referência:** [`scripts/unit-policy.pt-BR.mjs`](../scripts/unit-policy.pt-BR.mjs), versão `pt-BR/0.2`, com 34 casos de teste (`--test`): formas compostas, decimais, faixas, o que nunca muda, não converter duas vezes, e o que vai para revisão à mão. Rodada sobre o SRD 5.2: 259 textos têm conversão e 22 têm pelo menos uma medida que o código não converte e marca (13 de área ou volume, 6 de unidade sem número, 4 de unidade sem regra, 1 de número por extenso).
+**Implementação de referência:** [`scripts/unit-policy.pt-BR.mjs`](../scripts/unit-policy.pt-BR.mjs), versão `pt-BR/0.3`, com 50 casos de teste (`--test`). Rodada sobre o SRD 5.2: 266 textos têm conversão e 24 têm pelo menos uma medida que o código não converte e marca.
+
+**Regra da versão 0.3: nada é convertido pela metade.** Uma expressão que a política não cobre fica exatamente como está na fonte e vai para o relatório:
+
+| Caso                                            | Exemplo                                         | O que acontece                                                                            |
+| ----------------------------------------------- | ----------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Faixa cujos extremos dariam unidades diferentes | `1 to 5 feet` (30 cm a 1,5 m)                   | Fica como está; marcada                                                                   |
+| Fração                                          | `1/2 inch`, `1/2 pound`                         | Fica como está; marcada. `20/60 feet` (alcance de arma) converte                          |
+| Velocidade                                      | `10 miles per hour`                             | Fica como está; marcada                                                                   |
+| Valor negativo                                  | `-5 feet`                                       | Fica como está; marcada. Não há caso no conteúdo                                          |
+| Medida composta                                 | `5 feet 6 inches`                               | Fica como está; marcada                                                                   |
+| Razão ou fórmula                                | `2 feet per foot`, `a number of feet equal to…` | **O texto inteiro** fica sem conversão: a razão muda o sentido dos outros números         |
+| Medida dentro de tag                            | `{@item Hempen Rope (50 feet)\|phb}`            | A tag nunca é alterada (carrega identificador); marcada. Nenhum caso no SRD 5.2, 3 no 5.1 |
+| Faixa com hífen ou travessão                    | `5-10 feet`, `5–10 feet`                        | Converte os dois lados                                                                    |
+
+A versão 0.2 convertia parte dessas expressões (`5-10 feet` virava `5-3 meters`; `1/2 inch` virava `0.5/1.3 centimeters`, que aparece 3 vezes no SRD 5.2). Corrigido depois da segunda revisão do PR.
 
 **Consequências das decisões:** a linha 137 do `useSpellDisplay.ts` passa a × 1,5 (mudança de código do app, fora desta descoberta; vale uma issue). Dez textos aprovados do 5.1 que usam × 1,6 ficam fora da convenção e entram na lista de correções à parte. O pipeline do PoC usou × 0,45 para libras e precisa ser corrigido para × 0,5.
 

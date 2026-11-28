@@ -1,7 +1,27 @@
 {
   "version": 2,
   "seed": 20261128,
-  "regenerated": "v2 (2026-11-28): exclusão também por texto normalizado, textos do 5.2 iguais aos do 5.1 fora, texto repetido conta uma vez; a v1 tinha 13 segmentos com texto já visto no PoC 1 sob outra chave; nenhuma saída de modelo havia sido gerada para a v1",
+  "sampling": {
+    "sizes": {
+      "b0": 30,
+      "b1": 70,
+      "b2": 200
+    },
+    "quota": {
+      "spells.description": [12, 28, 83],
+      "spells.higherLevel": [2, 5, 14],
+      "spells.other": [1, 2, 6],
+      "classes.description": [9, 22, 62],
+      "items.description": [4, 9, 26],
+      "conditions.description": [2, 4, 9]
+    },
+    "maxWordsB0B1": 400,
+    "nearDuplicateAt": 0.8
+  },
+  "regenerated": [
+    "v2 (2026-11-28): exclusão também por texto normalizado, textos do 5.2 iguais aos do 5.1 fora, texto repetido conta uma vez; a v1 tinha 13 segmentos com texto já visto no PoC 1 sob outra chave; nenhuma saída de modelo havia sido gerada para a v1",
+    "só metadados (2026-11-28): configuração do sorteio gravada no manifesto; os 300 segmentos são os mesmos"
+  ],
   "provenance": {
     "contentCommit": "91c07a238f5e02df0588210ecb45e808baf61f2a",
     "sources": {

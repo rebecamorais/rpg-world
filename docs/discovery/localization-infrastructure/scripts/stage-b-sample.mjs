@@ -12,7 +12,8 @@
 //   - An existing manifest is never replaced unless --regenerate "<reason>" is given; the reason is stored.
 //
 //   node docs/discovery/localization-infrastructure/scripts/stage-b-sample.mjs --exclude ~/l10n-poc/work/run-p4.json
-//   node docs/discovery/localization-infrastructure/scripts/stage-b-sample.mjs --exclude ~/l10n-poc/work/run-p4.json --verify
+//   ... --verify      compares segments, provenance, population and sampling with the saved manifest
+//   ... --self-test   checks that the assertions reject tampered samples
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -180,38 +181,109 @@ for (const [category, quota] of Object.entries(QUOTA)) {
   stages.b1.push(...take(quota[1], MAX_WORDS_EARLY));
   stages.b2.push(...take(quota[2], Infinity));
 }
-for (const stage of Object.values(stages))
-  for (const s of stage) {
-    delete s.seenInTuning;
-    delete s.sameAs51;
-  }
-
-// Invariants: exact sizes, quotas, unique and disjoint keys, eligible and unchanged sources.
+// Invariants: exact sizes, quotas, unique and disjoint keys and texts, eligible and unchanged sources.
+// The population objects are never modified: the eligibility flags checked here are the original ones.
 const SIZES = { b0: 30, b1: 70, b2: 200 };
 const eligible = new Map(population.map((s) => [s.key, s]));
-const seen = new Set();
-for (const [index, name] of Object.keys(stages).entries()) {
-  const list = stages[name];
-  if (list.length !== SIZES[name])
-    fail(`${name} has ${list.length} segments, expected ${SIZES[name]}.`);
-  for (const [category, quota] of Object.entries(QUOTA)) {
-    const got = list.filter((s) => s.category === category).length;
-    if (got !== quota[index]) fail(`${name} ${category}: ${got}, expected ${quota[index]}.`);
+function invariantError(drawn) {
+  const seen = new Set();
+  for (const [index, name] of Object.keys(SIZES).entries()) {
+    const list = drawn[name];
+    if (list.length !== SIZES[name])
+      return `${name} has ${list.length} segments, expected ${SIZES[name]}.`;
+    for (const [category, quota] of Object.entries(QUOTA)) {
+      const got = list.filter((s) => s.category === category).length;
+      if (got !== quota[index]) return `${name} ${category}: ${got}, expected ${quota[index]}.`;
+    }
+    for (const s of list) {
+      if (seen.has(s.key) || seen.has(s.textHash))
+        return `segment or text in more than one stage: ${s.key}`;
+      seen.add(s.key);
+      seen.add(s.textHash);
+      const origin = eligible.get(s.key);
+      if (!origin || origin.seenInTuning || origin.sameAs51)
+        return `ineligible segment drawn: ${s.key}`;
+      if (origin.sha256 !== s.sha256) return `source hash mismatch: ${s.key}`;
+      if (name !== 'b2' && s.words > MAX_WORDS_EARLY)
+        return `${name} segment above the word cap: ${s.key}`;
+    }
   }
-  for (const s of list) {
-    if (seen.has(s.key) || seen.has(s.textHash))
-      fail(`segment or text in more than one stage: ${s.key}`);
-    seen.add(s.key);
-    seen.add(s.textHash);
-    const origin = eligible.get(s.key);
-    if (!origin || origin.seenInTuning || origin.sameAs51)
-      fail(`ineligible segment drawn: ${s.key}`);
-    if (origin.sha256 !== s.sha256) fail(`source hash mismatch: ${s.key}`);
-    if (name !== 'b2' && s.words > MAX_WORDS_EARLY)
-      fail(`${name} segment above the word cap: ${s.key}`);
+  return null;
+}
+const broken = invariantError(stages);
+if (broken) fail(broken);
+
+// --self-test: the assertions must reject tampered samples. Nothing is written.
+if ('self-test' in args) {
+  const copy = () => Object.fromEntries(Object.entries(stages).map(([k, v]) => [k, [...v]]));
+  const swap = (drawn, pick) => {
+    const index = drawn.b0.findIndex((s) => population.some((p) => pick(p, s)));
+    drawn.b0[index] = population.find((p) => pick(p, drawn.b0[index]));
+    return drawn;
+  };
+  const cases = [
+    [
+      'segment seen in tuning',
+      swap(copy(), (p, s) => p.seenInTuning && p.category === s.category),
+      /ineligible/,
+    ],
+    [
+      'text equal to SRD 5.1',
+      swap(copy(), (p, s) => p.sameAs51 && !p.seenInTuning && p.category === s.category),
+      /ineligible/,
+    ],
+    [
+      'same segment in two stages',
+      (() => {
+        const d = copy();
+        d.b1[0] = d.b0.find((s) => s.category === d.b1[0].category);
+        return d;
+      })(),
+      /more than one stage/,
+    ],
+    [
+      'short stage',
+      (() => {
+        const d = copy();
+        d.b2 = d.b2.slice(1);
+        return d;
+      })(),
+      /expected 200/,
+    ],
+    [
+      'changed source hash',
+      (() => {
+        const d = copy();
+        d.b0[0] = { ...d.b0[0], sha256: 'x' };
+        return d;
+      })(),
+      /hash mismatch/,
+    ],
+    [
+      'wrong category mix',
+      (() => {
+        const d = copy();
+        const i = d.b2.findIndex((s) => s.category !== d.b0[0].category);
+        [d.b0[0], d.b2[i]] = [d.b2[i], d.b0[0]];
+        return d;
+      })(),
+      /expected/,
+    ],
+  ];
+  let failed = 0;
+  for (const [name, drawn, expected] of cases) {
+    const error = invariantError(drawn);
+    const ok = error && expected.test(error);
+    if (!ok) failed++;
+    console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}: ${error ?? 'accepted'}`);
   }
+  process.exit(failed ? 1 : 0);
 }
 
+const publicView = (segment) => {
+  const { seenInTuning: _seen, sameAs51: _same, ...rest } = segment;
+  return rest;
+};
 const describe = (list) => ({
   segments: list.length,
   words: list.reduce((a, s) => a + s.words, 0),
@@ -227,7 +299,8 @@ const git = (...argv) => execFileSync('git', argv, { cwd: ROOT, encoding: 'utf8'
 const manifest = {
   version: 2,
   seed: SEED,
-  regenerated: args.regenerate ?? null,
+  sampling: { sizes: SIZES, quota: QUOTA, maxWordsB0B1: MAX_WORDS_EARLY, nearDuplicateAt: 0.8 },
+  regenerated: [],
   provenance: {
     contentCommit: git('log', '-1', '--format=%H', '--', 'content/dnd5e'),
     sources: Object.fromEntries(
@@ -253,22 +326,42 @@ const manifest = {
     eligible: population.filter((s) => !s.seenInTuning && !s.sameAs51).length,
   },
   summary: { b0: describe(stages.b0), b1: describe(stages.b1), b2: describe(stages.b2) },
-  stages: Object.fromEntries(Object.entries(stages).map(([name, list]) => [name, shuffle(list)])),
+  stages: Object.fromEntries(
+    Object.entries(stages).map(([name, list]) => [name, shuffle(list).map(publicView)]),
+  ),
 };
-const serialized = `${JSON.stringify(manifest, null, 2)}\n`;
-const stagesOf = (text) => JSON.stringify(JSON.parse(text).stages);
-if (existsSync(OUT)) {
-  const same = stagesOf(readFileSync(OUT, 'utf8')) === stagesOf(serialized);
-  if ('verify' in args) {
-    console.log(same ? 'manifest matches' : 'manifest DIFFERS from what this script draws now');
-    process.exit(same ? 0 : 1);
-  }
-  if (!same && !args.regenerate)
-    fail(
-      'the saved manifest has different segments. Pass --regenerate "<reason>" to replace it on purpose.',
-    );
+// The saved manifest is frozen. Everything is compared (segments, provenance, population, sampling
+// configuration), except the history of regeneration reasons. Identical: nothing is written.
+const comparable = (value) => JSON.stringify({ ...value, regenerated: undefined });
+const saved = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')) : null;
+const differing = saved
+  ? Object.keys({ ...saved, ...manifest }).filter(
+      (field) =>
+        field !== 'regenerated' && JSON.stringify(saved[field]) !== JSON.stringify(manifest[field]),
+    )
+  : [];
+if ('verify' in args) {
+  if (!saved) fail('no saved manifest to verify.');
+  console.log(
+    differing.length
+      ? `manifest DIFFERS in: ${differing.join(', ')}`
+      : 'manifest matches (segments, provenance, population, sampling)',
+  );
+  process.exit(differing.length ? 1 : 0);
 }
-if (!('verify' in args)) writeFileSync(OUT, serialized);
+if (saved && comparable(saved) === comparable(manifest)) {
+  console.log('manifest unchanged: nothing written.');
+} else {
+  if (saved && !args.regenerate)
+    fail(
+      `the saved manifest differs in: ${differing.join(', ')}. Pass --regenerate "<reason>" to replace it on purpose.`,
+    );
+  manifest.regenerated = [
+    ...[saved?.regenerated ?? []].flat().filter(Boolean),
+    ...(args.regenerate ? [args.regenerate] : []),
+  ];
+  writeFileSync(OUT, `${JSON.stringify(manifest, null, 2)}\n`);
+}
 console.log(
   JSON.stringify({ population: manifest.population, summary: manifest.summary }, null, 2),
 );
