@@ -16,7 +16,7 @@
       }
     }
   },
-  "adapted": "Tags {@…} and Markdown tables were added to the texts, and entries were matched to the RPG World content by their English name; the rules text is otherwise unchanged.",
+  "adapted": "Só a forma foi adaptada: os textos em inglês receberam as tags do RPG World (`{@…}`, como `{@condition …}`) e foram organizados em campos, listas e tabelas em Markdown. Esta nota indica as mudanças, como pede a CC BY 4.0 (§3(a)(1)(B)).",
   "types": {
     "spell": "spells",
     "item": "items",

@@ -37,8 +37,11 @@ export const providerSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
   url: z.string().min(1),
-  license: z.string().min(1),
+  /** Absent when the provider licenses nothing itself (it passes on the SRD, under the SRD's license). */
+  license: z.string().min(1).optional(),
   licenseText: z.string().optional(),
+  /** Sentence printed before `licenseText` when the text is not the license named in `license`. */
+  licenseTextNote: z.string().optional(),
   licenseFile: z.string().optional(),
   description: z.string().min(1),
 });
