@@ -30,7 +30,7 @@ const text = (name: string): SpellText => ({ name, description: `${name} descrip
 const source: SpellSource = {
   source: 'srd-5.1',
   edition: '2014',
-  spells: [
+  data: [
     data('fireball', 3, { damageType: 'fire', classes: ['wizard', 'sorcerer'] }),
     data('lightning-bolt', 3, { damageType: 'lightning' }),
     data('shield', 1, { school: 'abjuration' }),
@@ -167,7 +167,7 @@ describe('FileSpellCatalog com duas edições', () => {
     {
       source: 'srd-5.2',
       edition: '2024',
-      spells: [data('fireball', 3, { rangeValue: 150 })],
+      data: [data('fireball', 3, { rangeValue: 150 })],
       texts: { fireball: text('Fireball') },
       translations: { pt: {} },
     },
@@ -197,7 +197,7 @@ describe('FileSpellCatalog com duas edições', () => {
     const catalog = new FileSpellCatalog([
       {
         ...source,
-        spells: [
+        data: [
           data('counterspell', 3, { castingTime: 'reaction' }),
           data('plant-growth', 3, {
             extraCastingTimes: [{ castingTime: 'hour', castingValue: 8 }],
@@ -225,7 +225,7 @@ describe('FileSpellCatalog: conditions', () => {
   const book: SpellSource = {
     source: 'srd-5.2',
     edition: '2024',
-    spells: [data('fear', 3), data('bless', 1)],
+    data: [data('fear', 3), data('bless', 1)],
     texts: {
       fear: {
         name: 'Fear',

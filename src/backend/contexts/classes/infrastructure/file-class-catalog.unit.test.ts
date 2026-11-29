@@ -110,7 +110,8 @@ describe('FileClassCatalog (textos traduzidos)', () => {
     new FileClassCatalog([
       {
         edition: '2014',
-        classes: [data],
+        source: 'srd-5.1',
+        data: [data],
         texts: { barbarian: text },
         translations: { en: {}, pt: { barbarian: pt } },
       },

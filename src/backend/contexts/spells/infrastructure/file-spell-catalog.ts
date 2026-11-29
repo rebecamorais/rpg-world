@@ -1,3 +1,6 @@
+import { type ContentEntry, ContentStore } from '@backend/shared/content/content-store';
+import type { ContentSource } from '@backend/shared/content/load-source';
+
 import { conditionKey, parseContentKey, spellKey } from '@shared/content/content-key';
 import { normalizeSearch as normalize } from '@shared/content/normalize-search';
 import { conditionIdsOf } from '@shared/content/tags';
@@ -15,72 +18,35 @@ import type {
   SpellsRepo,
 } from '../domain/repository/spells.repo';
 
-/**
- * The spells of one book: rules data, the English texts and the translations by locale
- * (`translations[locale][id]`, possibly partial).
- */
-export interface SpellSource {
-  source: string;
-  edition: Edition;
-  spells: SpellData[];
-  texts: Record<string, SpellText>;
-  translations: Record<string, Record<string, SpellTranslation>>;
-}
+export type SpellSource = ContentSource<SpellData, SpellText, SpellTranslation, Edition>;
 
-interface Entry {
-  key: string;
-  edition: Edition;
-  data: SpellData;
-  text: SpellText;
-  conditions: string[];
-  translations: Record<string, SpellTranslation | undefined>;
-}
-
-const FALLBACK_LOCALE = 'en';
+type SpellEntry = ContentEntry<SpellData, SpellText, SpellTranslation, Edition>;
 
 /**
  * Official spells, read from the content files and kept in memory. A few hundred entries per
  * book, so filtering and sorting here is quick.
  */
 export class FileSpellCatalog implements SpellsRepo {
-  private readonly entries: Entry[];
-  private readonly byKey: Map<string, Entry>;
-  private readonly locales: Set<string>;
+  private readonly store: ContentStore<SpellData, SpellText, SpellTranslation, Edition>;
+  private readonly conditions: Map<string, string[]>;
 
   constructor(sources: SpellSource[]) {
-    this.entries = sources.flatMap(({ source, edition, spells, texts, translations }) =>
-      spells.map((data) => ({
-        key: spellKey(source, data.id),
-        edition,
-        data,
-        text: texts[data.id],
-        conditions: conditionIdsOf(texts[data.id].description, texts[data.id].higherLevel).map(
-          (id) => conditionKey(source, id),
-        ),
-        translations: Object.fromEntries(
-          Object.entries(translations).map(([locale, byId]) => [locale, byId[data.id]]),
-        ),
-      })),
+    this.store = new ContentStore(sources, spellKey);
+    this.conditions = new Map(
+      this.store.entries.map(({ key, source, text }) => [
+        key,
+        conditionIdsOf(text.description, text.higherLevel).map((id) => conditionKey(source, id)),
+      ]),
     );
-    this.byKey = new Map(this.entries.map((entry) => [entry.key, entry]));
-    this.locales = new Set([
-      FALLBACK_LOCALE,
-      ...sources.flatMap(({ translations }) => Object.keys(translations)),
-    ]);
-  }
-
-  /** A locale the files have; anything else (`pt_BR`, `__proto__`…) reads as English. */
-  private resolveLocale(locale: string | undefined): string {
-    return locale && this.locales.has(locale) ? locale : FALLBACK_LOCALE;
   }
 
   async findAll(params: FindSpellsParams = {}): Promise<PaginatedSpells> {
-    const locale = this.resolveLocale(params.locale);
+    const locale = this.store.resolveLocale(params.locale);
     const page = params.page || 0;
     const limit = params.limit || 12;
     const search = params.search ? normalize(params.search) : undefined;
 
-    const matches = this.entries
+    const matches = this.store.entries
       .map((entry) => ({ entry, text: this.textOf(entry, locale) }))
       .filter(({ entry, text }) => {
         const { data, edition } = entry;
@@ -101,7 +67,9 @@ export class FileSpellCatalog implements SpellsRepo {
         if (params.damageType && data.damageType !== params.damageType) return false;
         if (
           params.condition &&
-          !entry.conditions.some((key) => parseContentKey(key)?.id === params.condition)
+          !this.conditions
+            .get(entry.key)
+            ?.some((key) => parseContentKey(key)?.id === params.condition)
         ) {
           return false;
         }
@@ -118,57 +86,59 @@ export class FileSpellCatalog implements SpellsRepo {
     return {
       data: matches
         .slice(page * limit, (page + 1) * limit)
-        .map(({ entry, text }) => toDto(entry, text, locale)),
+        .map(({ entry, text }) => this.toDto(entry, text, locale)),
       total: matches.length,
     };
   }
 
   async findByKeys(keys: string[], requestedLocale?: string): Promise<SpellDto[]> {
-    const locale = this.resolveLocale(requestedLocale);
+    const locale = this.store.resolveLocale(requestedLocale);
     return keys.flatMap((key) => {
-      const entry = this.byKey.get(key);
-      return entry ? [toDto(entry, this.textOf(entry, locale), locale)] : [];
+      const entry = this.store.get(key);
+      return entry ? [this.toDto(entry, this.textOf(entry, locale), locale)] : [];
     });
   }
 
   /** Text in `locale`; each field not translated yet stays in English. */
-  private textOf(entry: Entry, locale: string): SpellText {
-    const translation = locale === FALLBACK_LOCALE ? undefined : entry.translations[locale];
+  private textOf(entry: SpellEntry, locale: string): SpellText {
+    const translation = this.store.translation(entry, locale);
     if (!translation) return entry.text;
     const translated = Object.entries(translation).filter(([, value]) => value);
     return { ...entry.text, ...Object.fromEntries(translated) };
   }
-}
 
-function toDto(entry: Entry, text: SpellText, locale: string): SpellDto {
-  const { key, edition, data } = entry;
-  return {
-    id: key,
-    edition,
-    untranslated: locale !== FALLBACK_LOCALE && !entry.translations[locale]?.description,
-    name: text.name,
-    description: text.description,
-    higherLevel: text.higherLevel ?? null,
-    material: text.material ?? null,
-    trigger: text.trigger ?? null,
-    level: data.level,
-    school: data.school,
-    classes: data.classes,
-    components: data.components,
-    castingTime: data.castingTime,
-    castingValue: data.castingValue,
-    extraCastingTimes: data.extraCastingTimes ?? [],
-    rangeUnit: data.rangeUnit,
-    rangeValue: data.rangeValue,
-    durationUnit: data.durationUnit,
-    durationValue: data.durationValue,
-    concentration: data.concentration,
-    ritual: data.ritual,
-    materialCost: data.materialCost,
-    isScaling: data.isScaling,
-    damageType: data.damageType ?? undefined,
-    spellCategory: data.spellCategory ?? undefined,
-    bgStyleId: data.bgStyleId ?? undefined,
-    conditions: entry.conditions,
-  };
+  private toDto(entry: SpellEntry, text: SpellText, locale: string): SpellDto {
+    const { key, edition, data } = entry;
+    return {
+      id: key,
+      edition,
+      untranslated:
+        locale !== ContentStore.FALLBACK_LOCALE &&
+        !this.store.translation(entry, locale)?.description,
+      name: text.name,
+      description: text.description,
+      higherLevel: text.higherLevel ?? null,
+      material: text.material ?? null,
+      trigger: text.trigger ?? null,
+      level: data.level,
+      school: data.school,
+      classes: data.classes,
+      components: data.components,
+      castingTime: data.castingTime,
+      castingValue: data.castingValue,
+      extraCastingTimes: data.extraCastingTimes ?? [],
+      rangeUnit: data.rangeUnit,
+      rangeValue: data.rangeValue,
+      durationUnit: data.durationUnit,
+      durationValue: data.durationValue,
+      concentration: data.concentration,
+      ritual: data.ritual,
+      materialCost: data.materialCost,
+      isScaling: data.isScaling,
+      damageType: data.damageType ?? undefined,
+      spellCategory: data.spellCategory ?? undefined,
+      bgStyleId: data.bgStyleId ?? undefined,
+      conditions: this.conditions.get(key) ?? [],
+    };
+  }
 }

@@ -1,0 +1,74 @@
+{
+  "id": "srd-5.1",
+  "system": "dnd5e",
+  "title": "System Reference Document 5.1",
+  "edition": "2014",
+  "revision": "5.1",
+  "license": "CC-BY-4.0",
+  "attributions": {
+    "en": {
+      "text": "This work includes material taken from the System Reference Document 5.1 (\"SRD 5.1\") by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+    },
+    "es": {
+      "text": "Esta obra incluye materiales extraídos del Documento de referencia del sistema 5.1 (\"SRD 5.1\") de Wizards of the Coast LLC, que está disponible en https://dnd.wizards.com/es/resources/systems-reference-document. El SRD 5.1 tiene la licencia Creative Commons Atribución/Reconocimiento 4.0 Licencia Pública Internacional, que está disponible en https://creativecommons.org/licenses/by/4.0/legalcode.es.",
+      "links": {
+        "https://dnd.wizards.com/es/resources/systems-reference-document": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1_ES.pdf"
+      }
+    }
+  },
+  "adapted": "Só a forma foi adaptada: os textos em inglês receberam as tags do RPG World (`{@…}`, como `{@condition …}`) e foram organizados em campos, listas e tabelas em Markdown. Esta nota indica as mudanças, como pede a CC BY 4.0 (§3(a)(1)(B)).",
+  "types": {
+    "spell": "spells",
+    "item": "items",
+    "condition": "conditions",
+    "class": "classes"
+  },
+  "servedLocales": ["en", "pt"],
+  "credits": [
+    {
+      "provider": "5e-srd-api",
+      "locale": "en",
+      "types": ["spell"]
+    },
+    {
+      "provider": "5etools",
+      "locale": "en",
+      "types": ["spell"]
+    },
+    {
+      "provider": "5etools",
+      "locale": "en",
+      "types": ["item", "condition", "class"]
+    },
+    {
+      "provider": "foundry-brasil",
+      "locale": "pt",
+      "types": ["spell", "item", "class"]
+    },
+    {
+      "provider": "rpg-world-community",
+      "locale": "pt",
+      "types": ["spell", "item", "class"]
+    },
+    {
+      "provider": "rpg-world-community",
+      "locale": "pt",
+      "types": ["condition"]
+    },
+    {
+      "provider": "srd-5.1-es",
+      "locale": "es",
+      "types": ["spell", "condition"]
+    },
+    {
+      "provider": "rpg-world-community",
+      "locale": "es",
+      "types": ["item", "class"]
+    },
+    {
+      "provider": "rpg-world-community",
+      "locale": "sv",
+      "types": ["spell", "item", "condition", "class"]
+    }
+  ]
+}

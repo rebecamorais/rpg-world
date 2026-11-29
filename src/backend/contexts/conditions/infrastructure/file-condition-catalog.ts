@@ -1,3 +1,6 @@
+import { type ContentEntry, ContentStore } from '@backend/shared/content/content-store';
+import type { ContentSource } from '@backend/shared/content/load-source';
+
 import { conditionKey } from '@shared/content/content-key';
 import type {
   ConditionData,
@@ -8,59 +11,27 @@ import type { Edition } from '@shared/systems/dnd5e/content/editions';
 
 import type { ConditionCatalog, ConditionDto } from '../domain/condition.repo';
 
-/** The conditions of one book: rules data, English texts and translations by locale. */
-export interface ConditionSource {
-  source: string;
-  edition: Edition;
-  conditions: ConditionData[];
-  texts: Record<string, ConditionText>;
-  translations: Record<string, Record<string, ConditionTranslation>>;
-}
+export type ConditionSource = ContentSource<
+  ConditionData,
+  ConditionText,
+  ConditionTranslation,
+  Edition
+>;
 
-interface Entry {
-  key: string;
-  edition: Edition;
-  data: ConditionData;
-  text: ConditionText;
-  translations: Record<string, ConditionTranslation | undefined>;
-}
-
-const FALLBACK_LOCALE = 'en';
+type ConditionEntry = ContentEntry<ConditionData, ConditionText, ConditionTranslation, Edition>;
 
 /** Official conditions, read from the content files and kept in memory. */
 export class FileConditionCatalog implements ConditionCatalog {
-  private readonly entries: Entry[];
-  private readonly byKey: Map<string, Entry>;
-  private readonly locales: Set<string>;
+  private readonly store: ContentStore<ConditionData, ConditionText, ConditionTranslation, Edition>;
 
   constructor(sources: ConditionSource[]) {
-    this.entries = sources.flatMap(({ source, edition, conditions, texts, translations }) =>
-      conditions.map((data) => ({
-        key: conditionKey(source, data.id),
-        edition,
-        data,
-        text: texts[data.id],
-        translations: Object.fromEntries(
-          Object.entries(translations).map(([locale, byId]) => [locale, byId[data.id]]),
-        ),
-      })),
-    );
-    this.byKey = new Map(this.entries.map((entry) => [entry.key, entry]));
-    this.locales = new Set([
-      FALLBACK_LOCALE,
-      ...sources.flatMap(({ translations }) => Object.keys(translations)),
-    ]);
-  }
-
-  /** A locale the files have; anything else reads as English. */
-  private resolveLocale(locale: string | undefined): string {
-    return locale && this.locales.has(locale) ? locale : FALLBACK_LOCALE;
+    this.store = new ContentStore(sources, conditionKey);
   }
 
   list(requestedLocale?: string): ConditionDto[] {
-    const locale = this.resolveLocale(requestedLocale);
-    return this.entries
-      .map((entry) => toDto(entry, locale))
+    const locale = this.store.resolveLocale(requestedLocale);
+    return this.store.entries
+      .map((entry) => this.toDto(entry, locale))
       .sort(
         (a, b) =>
           a.edition.localeCompare(b.edition) ||
@@ -70,22 +41,22 @@ export class FileConditionCatalog implements ConditionCatalog {
   }
 
   find(key: string): ConditionDto | null {
-    const entry = this.byKey.get(key);
-    return entry ? toDto(entry, FALLBACK_LOCALE) : null;
+    const entry = this.store.get(key);
+    return entry ? this.toDto(entry, ContentStore.FALLBACK_LOCALE) : null;
   }
-}
 
-function toDto(entry: Entry, locale: string): ConditionDto {
-  const translation = locale === FALLBACK_LOCALE ? undefined : entry.translations[locale];
-  const translated = Object.entries(translation ?? {}).filter(([, value]) => value);
-  const text: ConditionText = { ...entry.text, ...Object.fromEntries(translated) };
-  return {
-    key: entry.key,
-    id: entry.data.id,
-    edition: entry.edition,
-    name: text.name,
-    description: text.description,
-    maxLevel: entry.data.maxLevel ?? null,
-    untranslated: locale !== FALLBACK_LOCALE && !translation?.description,
-  };
+  private toDto(entry: ConditionEntry, locale: string): ConditionDto {
+    const translation = this.store.translation(entry, locale);
+    const translated = Object.entries(translation ?? {}).filter(([, value]) => value);
+    const text: ConditionText = { ...entry.text, ...Object.fromEntries(translated) };
+    return {
+      key: entry.key,
+      id: entry.data.id,
+      edition: entry.edition,
+      name: text.name,
+      description: text.description,
+      maxLevel: entry.data.maxLevel ?? null,
+      untranslated: locale !== ContentStore.FALLBACK_LOCALE && !translation?.description,
+    };
+  }
 }

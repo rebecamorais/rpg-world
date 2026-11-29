@@ -1,0 +1,53 @@
+[
+  {
+    "id": "5e-srd-api",
+    "name": "5e SRD API",
+    "url": "https://www.dnd5eapi.co",
+    "license": "MIT",
+    "licenseText": "MIT License\n\nCopyright (c) [2018-2020] [Adrian Padua, Christopher Ward]\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.",
+    "description": "Os dados das magias em inglês do SRD 5.1 (identificadores como `acid-arrow`, nível, escola, componentes e os textos) foram obtidos primeiro da 5e SRD API (<https://www.dnd5eapi.co>), cujos dados vêm do repositório <https://github.com/5e-bits/5e-database>, distribuído sob a licença MIT; o 5etools só completou o que faltava."
+  },
+  {
+    "id": "5etools",
+    "name": "5etools",
+    "url": "https://github.com/5etools-mirror-3/5etools-src",
+    "description": "Dados e textos em inglês do SRD extraídos do 5etools (<https://github.com/5etools-mirror-3/5etools-src>, versão fixada em `scripts/content/5etools-source.ts`), só das entradas que ele marca como SRD, nas duas edições. Os textos são do SRD e seguem a licença dele (CC BY 4.0, atribuições acima)."
+  },
+  {
+    "id": "srd-5.1-es",
+    "name": "Documento de referencia del sistema 5.1",
+    "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1_ES.pdf",
+    "license": "CC-BY-4.0",
+    "description": "Edição oficial em espanhol do SRD 5.1 (atribuição em espanhol acima), extraída do PDF oficial (<https://www.dndbeyond.com/srd>). Só a marcação foi acrescentada: as tags de condição `{@condition …}` e as tabelas em Markdown, como nos textos em inglês."
+  },
+  {
+    "id": "foundry-brasil",
+    "name": "Foundry VTT Brasil",
+    "url": "https://gitlab.com/fvtt-brasil/dnd5e",
+    "license": "OGL-1.0a",
+    "licenseFile": "content/dnd5e/OGL-1.0a.txt",
+    "licenseTextNote": "A licença MIT abaixo cobre só o código do módulo:",
+    "licenseText": "MIT License\n\nCopyright (c) 2020 Cauã Pessoa\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.",
+    "description": "Módulo de tradução do sistema D&D 5e para o Foundry VTT, mantido pela comunidade Foundry VTT Brasil. O texto traduzido é Open Game Content sob a Open Game License v1.0a, como o módulo declara; o texto completo da licença, com a seção 15 (Copyright Notice), está no arquivo indicado abaixo. Os nomes de classe são enviados ao Weblate por `npm run content:foundry-class-names`; os demais textos foram conferidos com o inglês, receberam a marcação do RPG World e entraram pelo Weblate. Agradecemos a Cauã Pessoa e a todas as pessoas que contribuíram com essa tradução."
+  },
+  {
+    "id": "decito",
+    "name": "decito/dnd5e-pt-br",
+    "url": "https://github.com/decito/dnd5e-pt-br",
+    "license": "none declared",
+    "description": "Módulo \"Translation: Português (Brasil) \\[D&D 5E\\](SRD)\" para o Foundry VTT, de decito, java3040 e MagelaCE. Continua o módulo do Foundry VTT Brasil e traduz material do System Reference Document 5.2 da Wizards of the Coast LLC (CC BY 4.0, atribuição do SRD 5.2.1 acima). Os nomes de classes, subclasses e características que não vêm do Foundry VTT Brasil são sugeridos a partir deste módulo; eles são enviados ao Weblate por `npm run content:foundry-class-names` e só entram depois de conferidos."
+  },
+  {
+    "id": "foundryvtt-sinregistrar",
+    "name": "translate-dnd5e-sdr2-es",
+    "url": "https://github.com/foundryvtt-sinregistrar/translate-dnd5e-sdr2-es",
+    "license": "CC-BY-4.0",
+    "description": "Módulo \"D&D 5e SRD 2024 Spanish Translation\" para o Foundry VTT, de [foundryvtt-sinregistrar](https://github.com/foundryvtt-sinregistrar), que incorpora material do System Reference Document 5.2.1 da Wizards of the Coast LLC (CC BY 4.0, atribuição acima). Os nomes de classe são enviados ao Weblate por `npm run content:foundry-class-names`; os demais textos foram conferidos com o inglês e entraram pelo Weblate. Só a forma foi adaptada: cada texto foi associado ao conteúdo correspondente do RPG World pelo nome em inglês, recebeu a marcação do RPG World (tags e tabelas) e teve corrigidos erros de extração, como palavras partidas por hífen."
+  },
+  {
+    "id": "rpg-world-community",
+    "name": "Comunidade do RPG World",
+    "url": "https://hosted.weblate.org/engage/rpgworldapp/",
+    "description": "Traduções feitas pela equipe e por voluntários, com apoio de tradução automática, que entraram pelo Crowdin e pelo Weblate e são revisadas no Weblate. São adaptações do SRD, sob a CC BY 4.0 do original, e não têm licença própria."
+  }
+]
