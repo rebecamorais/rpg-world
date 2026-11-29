@@ -18,7 +18,7 @@ const creditSchema = z.object({
   note: z.string().optional(),
 });
 
-export const sourceManifestSchema = z.object({
+const sourceManifestSchema = z.object({
   id: z.string().min(1),
   system: z.string().min(1),
   title: z.string().min(1),
@@ -33,7 +33,7 @@ export const sourceManifestSchema = z.object({
   credits: z.array(creditSchema),
 });
 
-export const providerSchema = z.object({
+const providerSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
   url: z.string().min(1),
