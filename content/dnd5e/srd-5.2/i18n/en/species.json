@@ -1,0 +1,179 @@
+{
+  "dragonborn": {
+    "name": "Dragonborn",
+    "traits": {
+      "draconic-ancestry": {
+        "name": "Draconic Ancestry",
+        "description": "Your lineage stems from a dragon progenitor. Choose the kind of dragon from the Draconic Ancestors table. Your choice affects your Breath Weapon and {@variantrule Damage|XPHB} {@variantrule Resistance|XPHB} traits as well as your appearance.\nDraconic Ancestors\nDragon | Damage Type\nBlack | Acid\nBlue | Lightning\nBrass | Fire\nBronze | Lightning\nCopper | Acid\nGold | Fire\nGreen | Poison\nRed | Fire\nSilver | Cold\nWhite | Cold"
+      },
+      "breath-weapon": {
+        "name": "Breath Weapon",
+        "description": "When you take the {@action Attack|XPHB} action on your turn, you can replace one of your attacks with an exhalation of magical energy in either a 15-foot {@variantrule Cone [Area of Effect]|XPHB|Cone} or a 30-foot {@variantrule Line [Area of Effect]|XPHB|Line} that is 5 feet wide (choose the shape each time). Each creature in that area must make a Dexterity saving throw ({@dc 8} plus your Constitution modifier and {@variantrule Proficiency|XPHB|Proficiency Bonus}). On a failed save, a creature takes {@damage 1d10} damage of the type determined by your Draconic Ancestry trait. On a successful save, a creature takes half as much damage. This damage increases by {@damage 1d10} when you reach character levels 5 ({@damage 2d10}), 11 ({@damage 3d10}), and 17 ({@damage 4d10}).\nYou can use this Breath Weapon a number of times equal to your {@variantrule Proficiency|XPHB|Proficiency Bonus}, and you regain all expended uses when you finish a {@variantrule Long Rest|XPHB}."
+      },
+      "damage-resistance": {
+        "name": "Damage Resistance",
+        "description": "You have {@variantrule Resistance|XPHB} to the damage type determined by your Draconic Ancestry trait."
+      },
+      "darkvision": {
+        "name": "Darkvision",
+        "description": "You have {@sense Darkvision|XPHB} with a range of 60 feet."
+      },
+      "draconic-flight": {
+        "name": "Draconic Flight",
+        "description": "When you reach character level 5, you can channel draconic magic to give yourself temporary flight. As a {@variantrule Bonus Action|XPHB}, you sprout spectral wings on your back that last for 10 minutes or until you retract the wings (no action required) or have the {@condition Incapacitated|XPHB} condition. During that time, you have a {@variantrule Fly Speed|XPHB} equal to your {@variantrule Speed|XPHB}. Your wings appear to be made of the same energy as your Breath Weapon. Once you use this trait, you can't use it again until you finish a {@variantrule Long Rest|XPHB}."
+      }
+    }
+  },
+  "dwarf": {
+    "name": "Dwarf",
+    "traits": {
+      "darkvision": {
+        "name": "Darkvision",
+        "description": "You have {@sense Darkvision|XPHB} with a range of 120 feet."
+      },
+      "dwarven-resilience": {
+        "name": "Dwarven Resilience",
+        "description": "You have {@variantrule Resistance|XPHB} to Poison damage. You also have {@variantrule Advantage|XPHB} on saving throws you make to avoid or end the {@condition Poisoned|XPHB} condition."
+      },
+      "dwarven-toughness": {
+        "name": "Dwarven Toughness",
+        "description": "Your {@variantrule Hit Points|XPHB|Hit Point} maximum increases by 1, and it increases by 1 again whenever you gain a level."
+      },
+      "stonecunning": {
+        "name": "Stonecunning",
+        "description": "As a {@variantrule Bonus Action|XPHB}, you gain {@sense Tremorsense|XPHB} with a range of 60 feet for 10 minutes. You must be on a stone surface or touching a stone surface to use this {@sense Tremorsense|XPHB}. The stone can be natural or worked.\nYou can use this {@variantrule Bonus Action|XPHB} a number of times equal to your {@variantrule Proficiency|XPHB|Proficiency Bonus}, and you regain all expended uses when you finish a {@variantrule Long Rest|XPHB}."
+      }
+    }
+  },
+  "elf": {
+    "name": "Elf",
+    "traits": {
+      "darkvision": {
+        "name": "Darkvision",
+        "description": "You have {@sense Darkvision|XPHB} with a range of 60 feet."
+      },
+      "elven-lineage": {
+        "name": "Elven Lineage",
+        "description": "You are part of a lineage that grants you supernatural abilities. Choose a lineage from the Elven Lineages table. You gain the level 1 benefit of that lineage.\nWhen you reach character levels 3 and 5, you learn a higher-level spell, as shown on the table. You always have that spell prepared. You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a {@variantrule Long Rest|XPHB}. You can also cast the spell using any spell slots you have of the appropriate level.\nIntelligence, Wisdom, or Charisma is your spellcasting ability for the spells you cast with this trait (choose the ability when you select the lineage).\nElven Lineages\nLineage | Level 1 | Level 3 | Level 5\nDrow | The range of your {@sense Darkvision|XPHB} increases to 120 feet. You also know the {@spell Dancing Lights|XPHB} cantrip. | {@spell Faerie Fire|XPHB} | {@spell Darkness|XPHB}\nHigh Elf | You know the {@spell Prestidigitation|XPHB} cantrip. Whenever you finish a {@variantrule Long Rest|XPHB}, you can replace that cantrip with a different {@filter cantrip from the Wizard spell list|spells|level=0|class=Wizard}. | {@spell Detect Magic|XPHB} | {@spell Misty Step|XPHB}\nWood Elf | Your {@variantrule Speed|XPHB} increases to 35 feet. You also know the {@spell Druidcraft|XPHB} cantrip. | {@spell Longstrider|XPHB} | {@spell Pass without Trace|XPHB}"
+      },
+      "fey-ancestry": {
+        "name": "Fey Ancestry",
+        "description": "You have {@variantrule Advantage|XPHB} on saving throws you make to avoid or end the {@condition Charmed|XPHB} condition."
+      },
+      "keen-senses": {
+        "name": "Keen Senses",
+        "description": "You have proficiency in the {@skill Insight|XPHB}, {@skill Perception|XPHB}, or {@skill Survival|XPHB} skill."
+      },
+      "trance": {
+        "name": "Trance",
+        "description": "You don't need to sleep, and magic can't put you to sleep. You can finish a {@variantrule Long Rest|XPHB} in 4 hours if you spend those hours in a trancelike meditation, during which you retain consciousness."
+      }
+    }
+  },
+  "gnome": {
+    "name": "Gnome",
+    "traits": {
+      "darkvision": {
+        "name": "Darkvision",
+        "description": "You have {@sense Darkvision|XPHB} with a range of 60 feet."
+      },
+      "gnomish-cunning": {
+        "name": "Gnomish Cunning",
+        "description": "You have {@variantrule Advantage|XPHB} on Intelligence, Wisdom, and Charisma saving throws."
+      },
+      "gnomish-lineage": {
+        "name": "Gnomish Lineage",
+        "description": "You are part of a lineage that grants you supernatural abilities. Choose one of the following options; whichever one you choose, Intelligence, Wisdom, or Charisma is your spellcasting ability for the spells you cast with this trait (choose the ability when you select the lineage):\n• Forest Gnome. You know the {@spell Minor Illusion|XPHB} cantrip. You also always have the {@spell Speak with Animals|XPHB} spell prepared. You can cast it without a spell slot a number of times equal to your {@variantrule Proficiency|XPHB|Proficiency Bonus}, and you regain all expended uses when you finish a {@variantrule Long Rest|XPHB}. You can also use any spell slots you have to cast the spell.\n• Rock Gnome. You know the {@spell Mending|XPHB} and {@spell Prestidigitation|XPHB} cantrips. In addition, you can spend 10 minutes casting {@spell Prestidigitation|XPHB} to create a Tiny clockwork device (AC 5, 1 HP), such as a toy, fire starter, or music box. When you create the device, you determine its function by choosing one effect from {@spell Prestidigitation|XPHB}; the device produces that effect whenever you or another creature takes a {@variantrule Bonus Action|XPHB} to activate it with a touch. If the chosen effect has options within it, you choose one of those options for the device when you create it. For example, if you choose the spell's ignite-extinguish effect, you determine whether the device ignites or extinguishes fire; the device doesn't do both. You can have three such devices in existence at a time, and each falls apart 8 hours after its creation or when you dismantle it with a touch as a {@action Utilize|XPHB} action."
+      }
+    }
+  },
+  "goliath": {
+    "name": "Goliath",
+    "traits": {
+      "giant-ancestry": {
+        "name": "Giant Ancestry",
+        "description": "You are descended from Giants. Choose one of the following benefits—a supernatural boon from your ancestry; you can use the chosen benefit a number of times equal to your {@variantrule Proficiency|XPHB|Proficiency Bonus}, and you regain all expended uses when you finish a {@variantrule Long Rest|XPHB}:\n• Cloud's Jaunt (Cloud Giant). As a {@variantrule Bonus Action|XPHB}, you magically teleport up to 30 feet to an unoccupied space you can see.\n• Fire's Burn (Fire Giant). When you hit a target with an attack roll and deal damage to it, you can also deal {@damage 1d10} Fire damage to that target.\n• Frost's Chill (Frost Giant). When you hit a target with an attack roll and deal damage to it, you can also deal {@damage 1d6} Cold damage to that target and reduce its {@variantrule Speed|XPHB} by 10 feet until the start of your next turn.\n• Hill's Tumble (Hill Giant). When you hit a Large or smaller creature with an attack roll and deal damage to it, you can give that target the {@condition Prone|XPHB} condition.\n• Stone's Endurance (Stone Giant). When you take damage, you can take a {@variantrule Reaction|XPHB} to roll {@dice 1d12}. Add your Constitution modifier to the number rolled and reduce the damage by that total.\n• Storm's Thunder (Storm Giant). When you take damage from a creature within 60 feet of you, you can take a {@variantrule Reaction|XPHB} to deal {@damage 1d8} Thunder damage to that creature."
+      },
+      "large-form": {
+        "name": "Large Form",
+        "description": "Starting at character level 5, you can change your size to Large as a {@variantrule Bonus Action|XPHB} if you're in a big enough space. This transformation lasts for 10 minutes or until you end it (no action required). For that duration, you have {@variantrule Advantage|XPHB} on Strength checks, and your {@variantrule Speed|XPHB} increases by 10 feet. Once you use this trait, you can't use it again until you finish a {@variantrule Long Rest|XPHB}."
+      },
+      "powerful-build": {
+        "name": "Powerful Build",
+        "description": "You have {@variantrule Advantage|XPHB} on any ability check you make to end the {@condition Grappled|XPHB} condition. You also count as one size larger when determining your carrying capacity."
+      }
+    }
+  },
+  "halfling": {
+    "name": "Halfling",
+    "traits": {
+      "brave": {
+        "name": "Brave",
+        "description": "You have {@variantrule Advantage|XPHB} on saving throws you make to avoid or end the {@condition Frightened|XPHB} condition."
+      },
+      "halfling-nimbleness": {
+        "name": "Halfling Nimbleness",
+        "description": "You can move through the space of any creature that is a size larger than you, but you can't stop in the same space."
+      },
+      "luck": {
+        "name": "Luck",
+        "description": "When you roll a 1 on the {@dice d20} of a {@variantrule D20 Test|XPHB}, you can reroll the die, and you must use the new roll."
+      },
+      "naturally-stealthy": {
+        "name": "Naturally Stealthy",
+        "description": "You can take the {@action Hide|XPHB} action even when you are obscured only by a creature that is at least one size larger than you."
+      }
+    }
+  },
+  "human": {
+    "name": "Human",
+    "traits": {
+      "resourceful": {
+        "name": "Resourceful",
+        "description": "You gain {@variantrule Heroic Inspiration|XPHB} whenever you finish a {@variantrule Long Rest|XPHB}."
+      },
+      "skillful": {
+        "name": "Skillful",
+        "description": "You gain proficiency in one skill of your choice."
+      },
+      "versatile": {
+        "name": "Versatile",
+        "description": "You gain an {@filter Origin feat|feats|category=o} of your choice."
+      }
+    }
+  },
+  "orc": {
+    "name": "Orc",
+    "traits": {
+      "adrenaline-rush": {
+        "name": "Adrenaline Rush",
+        "description": "You can take the {@action Dash|XPHB} action as a {@variantrule Bonus Action|XPHB}. When you do so, you gain a number of {@variantrule Temporary Hit Points|XPHB} equal to your {@variantrule Proficiency|XPHB|Proficiency Bonus}.\nYou can use this trait a number of times equal to your {@variantrule Proficiency|XPHB|Proficiency Bonus}, and you regain all expended uses when you finish a {@variantrule Short Rest|XPHB|Short} or {@variantrule Long Rest|XPHB}."
+      },
+      "darkvision": {
+        "name": "Darkvision",
+        "description": "You have {@sense Darkvision|XPHB} with a range of 120 feet."
+      },
+      "relentless-endurance": {
+        "name": "Relentless Endurance",
+        "description": "When you are reduced to 0 {@variantrule Hit Points|XPHB} but not killed outright, you can drop to 1 {@variantrule Hit Points|XPHB|Hit Point} instead. Once you use this trait, you can't do so again until you finish a {@variantrule Long Rest|XPHB}."
+      }
+    }
+  },
+  "tiefling": {
+    "name": "Tiefling",
+    "traits": {
+      "darkvision": {
+        "name": "Darkvision",
+        "description": "You have {@sense Darkvision|XPHB} with a range of 60 feet."
+      },
+      "fiendish-legacy": {
+        "name": "Fiendish Legacy",
+        "description": "You are the recipient of a legacy that grants you supernatural abilities. Choose a legacy from the Fiendish Legacies table. You gain the level 1 benefit of the chosen legacy.\nWhen you reach character levels 3 and 5, you learn a higher-level spell, as shown on the table. You always have that spell prepared. You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a {@variantrule Long Rest|XPHB}. You can also cast the spell using any spell slots you have of the appropriate level. Intelligence, Wisdom, or Charisma is your spellcasting ability for the spells you cast with this trait (choose the ability when you select the legacy).\nFiendish Legacies\nLegacy | Level 1 | Level 3 | Level 5\nAbyssal | You have {@variantrule Resistance|XPHB} to Poison damage. You also know the {@spell Poison Spray|XPHB} cantrip. | {@spell Ray of Sickness|XPHB} | {@spell Hold Person|XPHB}\nChthonic | You have {@variantrule Resistance|XPHB} to Necrotic damage. You also know the {@spell Chill Touch|XPHB} cantrip. | {@spell False Life|XPHB} | {@spell Ray of Enfeeblement|XPHB}\nInfernal | You have {@variantrule Resistance|XPHB} to Fire damage. You also know the {@spell Fire Bolt|XPHB} cantrip. | {@spell Hellish Rebuke|XPHB} | {@spell Darkness|XPHB}"
+      },
+      "otherworldly-presence": {
+        "name": "Otherworldly Presence",
+        "description": "You know the {@spell Thaumaturgy|XPHB} cantrip. When you cast it with this trait, the spell uses the same spellcasting ability you use for your Fiendish Legacy Trait."
+      }
+    }
+  }
+}

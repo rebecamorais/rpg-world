@@ -1,0 +1,68 @@
+[
+  {
+    "id": "dragonborn",
+    "size": ["medium"],
+    "speed": 30,
+    "darkvision": 60,
+    "traits": [
+      "draconic-ancestry",
+      "breath-weapon",
+      "damage-resistance",
+      "darkvision",
+      "draconic-flight"
+    ]
+  },
+  {
+    "id": "dwarf",
+    "size": ["medium"],
+    "speed": 30,
+    "darkvision": 120,
+    "traits": ["darkvision", "dwarven-resilience", "dwarven-toughness", "stonecunning"]
+  },
+  {
+    "id": "elf",
+    "size": ["medium"],
+    "speed": 30,
+    "darkvision": 60,
+    "traits": ["darkvision", "elven-lineage", "fey-ancestry", "keen-senses", "trance"]
+  },
+  {
+    "id": "gnome",
+    "size": ["small"],
+    "speed": 30,
+    "darkvision": 60,
+    "traits": ["darkvision", "gnomish-cunning", "gnomish-lineage"]
+  },
+  {
+    "id": "goliath",
+    "size": ["medium"],
+    "speed": 35,
+    "traits": ["giant-ancestry", "large-form", "powerful-build"]
+  },
+  {
+    "id": "halfling",
+    "size": ["small"],
+    "speed": 30,
+    "traits": ["brave", "halfling-nimbleness", "luck", "naturally-stealthy"]
+  },
+  {
+    "id": "human",
+    "size": ["small", "medium"],
+    "speed": 30,
+    "traits": ["resourceful", "skillful", "versatile"]
+  },
+  {
+    "id": "orc",
+    "size": ["medium"],
+    "speed": 30,
+    "darkvision": 120,
+    "traits": ["adrenaline-rush", "darkvision", "relentless-endurance"]
+  },
+  {
+    "id": "tiefling",
+    "size": ["small", "medium"],
+    "speed": 30,
+    "darkvision": 60,
+    "traits": ["darkvision", "fiendish-legacy", "otherworldly-presence"]
+  }
+]

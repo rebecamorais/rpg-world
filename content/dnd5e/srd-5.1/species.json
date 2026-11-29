@@ -1,0 +1,137 @@
+[
+  {
+    "id": "dragonborn",
+    "size": ["medium"],
+    "speed": 30,
+    "abilityBonuses": { "fixed": { "STR": 2, "CHA": 1 } },
+    "languages": { "fixed": ["common", "draconic"] },
+    "traits": [
+      "age",
+      "size",
+      "draconic-ancestry",
+      "breath-weapon",
+      "damage-resistance",
+      "languages"
+    ]
+  },
+  {
+    "id": "dwarf",
+    "size": ["medium"],
+    "speed": 25,
+    "darkvision": 60,
+    "abilityBonuses": { "fixed": { "CON": 2 } },
+    "languages": { "fixed": ["common", "dwarvish"] },
+    "traits": [
+      "age",
+      "size",
+      "speed",
+      "darkvision",
+      "dwarven-resilience",
+      "dwarven-combat-training",
+      "tool-proficiency",
+      "stonecunning",
+      "languages"
+    ],
+    "subraces": [
+      {
+        "id": "hill-dwarf",
+        "abilityBonuses": { "fixed": { "WIS": 1 } },
+        "traits": ["dwarven-toughness"]
+      }
+    ]
+  },
+  {
+    "id": "elf",
+    "size": ["medium"],
+    "speed": 30,
+    "darkvision": 60,
+    "abilityBonuses": { "fixed": { "DEX": 2 } },
+    "languages": { "fixed": ["common", "elvish"] },
+    "traits": ["age", "size", "darkvision", "keen-senses", "fey-ancestry", "trance", "languages"],
+    "subraces": [
+      {
+        "id": "high-elf",
+        "abilityBonuses": { "fixed": { "INT": 1 } },
+        "languages": { "fixed": ["common", "elvish"], "anyStandard": 1 },
+        "traits": ["elf-weapon-training", "cantrip", "extra-language"]
+      }
+    ]
+  },
+  {
+    "id": "gnome",
+    "size": ["small"],
+    "speed": 25,
+    "darkvision": 60,
+    "abilityBonuses": { "fixed": { "INT": 2 } },
+    "languages": { "fixed": ["common", "gnomish"] },
+    "traits": ["age", "size", "darkvision", "gnome-cunning", "languages"],
+    "subraces": [
+      {
+        "id": "rock-gnome",
+        "abilityBonuses": { "fixed": { "CON": 1 } },
+        "traits": ["artificer-s-lore", "tinker"]
+      }
+    ]
+  },
+  {
+    "id": "half-elf",
+    "size": ["medium"],
+    "speed": 30,
+    "darkvision": 60,
+    "abilityBonuses": {
+      "fixed": { "CHA": 2 },
+      "choose": { "count": 2, "amount": 1, "from": ["STR", "DEX", "CON", "INT", "WIS"] }
+    },
+    "languages": { "fixed": ["common", "elvish"], "anyStandard": 1 },
+    "traits": ["age", "size", "darkvision", "fey-ancestry", "skill-versatility", "languages"]
+  },
+  {
+    "id": "half-orc",
+    "size": ["medium"],
+    "speed": 30,
+    "darkvision": 60,
+    "abilityBonuses": { "fixed": { "STR": 2, "CON": 1 } },
+    "languages": { "fixed": ["common", "orc"] },
+    "traits": [
+      "age",
+      "size",
+      "darkvision",
+      "menacing",
+      "relentless-endurance",
+      "savage-attacks",
+      "languages"
+    ]
+  },
+  {
+    "id": "halfling",
+    "size": ["small"],
+    "speed": 25,
+    "abilityBonuses": { "fixed": { "DEX": 2 } },
+    "languages": { "fixed": ["common", "halfling"] },
+    "traits": ["age", "size", "lucky", "brave", "halfling-nimbleness", "languages"],
+    "subraces": [
+      {
+        "id": "lightfoot-halfling",
+        "abilityBonuses": { "fixed": { "CHA": 1 } },
+        "traits": ["naturally-stealthy"]
+      }
+    ]
+  },
+  {
+    "id": "human",
+    "size": ["medium"],
+    "speed": 30,
+    "abilityBonuses": { "fixed": { "STR": 1, "DEX": 1, "CON": 1, "INT": 1, "WIS": 1, "CHA": 1 } },
+    "languages": { "fixed": ["common"], "anyStandard": 1 },
+    "traits": ["age", "size", "languages"]
+  },
+  {
+    "id": "tiefling",
+    "size": ["medium"],
+    "speed": 30,
+    "darkvision": 60,
+    "abilityBonuses": { "fixed": { "INT": 1, "CHA": 2 } },
+    "languages": { "fixed": ["common", "infernal"] },
+    "traits": ["age", "size", "darkvision", "hellish-resistance", "infernal-legacy", "languages"]
+  }
+]
