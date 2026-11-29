@@ -4,11 +4,18 @@ import { expect, hydrated, test } from './support/fixtures';
 
 const SHEET_PATH = /^\/system\/dnd5e\/character\/([0-9a-f-]{36})$/;
 
-/** Opens the creation form, names the character and picks the 2014 edition and the class. */
-async function startCreation(page: Page, name: string, className: string) {
+const EDITION_LABEL = { '2014': '2014 (SRD 5.1)', '2024': '2024 (SRD 5.2)' } as const;
+
+/** Opens the creation form, names the character and picks the edition (2014 if not told) and the class. */
+async function startCreation(
+  page: Page,
+  name: string,
+  className: string,
+  edition: keyof typeof EDITION_LABEL = '2014',
+) {
   await page.goto('/characters/new');
   await (await hydrated(page.getByLabel('Name *'))).fill(name);
-  await page.getByRole('radio', { name: '2014 (SRD 5.1)' }).check();
+  await page.getByRole('radio', { name: EDITION_LABEL[edition] }).check();
   await page.getByRole('combobox', { name: 'Class' }).click();
   await page.getByRole('option', { name: className }).click();
 }
@@ -106,6 +113,29 @@ test.describe('criação com classe', () => {
       expect(sheet.classChoices?.[`2014/${cls.id}/skills`]).toEqual(cls.keys);
     });
   }
+
+  test('Ladino de 2024: PV, perícias e proficiências do SRD 5.2, pela identidade de 2024', async ({
+    page,
+    user: _,
+  }) => {
+    await startCreation(page, 'New 2024 Rogue', 'Rogue', '2024');
+    // Performance is a 2014 rogue's only
+    await expect(
+      page.getByRole('group', { name: 'Skills' }).getByRole('checkbox', { name: 'Performance' }),
+    ).toHaveCount(0);
+    await pick(page, 'Skills', ['Acrobatics', 'Deception', 'Stealth', 'Sleight of Hand']);
+    const id = await create(page);
+
+    await expect(page.getByLabel('Hit points', { exact: true })).toHaveValue('8');
+    await expect(page.getByRole('button', { name: 'Proficient in Stealth' })).toBeVisible();
+    await expect(page.getByText('Martial weapons with Finesse or Light')).toBeVisible();
+
+    const sheet = await stored(page, id);
+    expect(sheet).toMatchObject({ hpMax: 8, hpCurrent: 8, edition: '2024', class: 'rogue' });
+    expect(sheet.classChoices).toEqual({
+      '2024/rogue/skills': ['ACROBATICS', 'DECEPTION', 'STEALTH', 'SLEIGHT_OF_HAND'],
+    });
+  });
 
   test('Bardo com 2 de 3 perícias: cria assim mesmo, com as duas marcadas', async ({
     page,

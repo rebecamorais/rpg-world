@@ -14,14 +14,16 @@ import type { DnD5eCharacter } from '@shared/systems/dnd5e/types';
 
 import { PendingChoicesNotice } from './PendingChoicesNotice';
 
-const classes = JSON.parse(
-  readFileSync(join(process.cwd(), 'content/dnd5e/srd-5.1/classes.json'), 'utf8'),
-) as ClassData[];
+const book = (source: string) =>
+  JSON.parse(
+    readFileSync(join(process.cwd(), `content/dnd5e/${source}/classes.json`), 'utf8'),
+  ) as ClassData[];
+const BOOKS: Record<string, ClassData[]> = { '2014': book('srd-5.1'), '2024': book('srd-5.2') };
 
 vi.mock('@frontend/hooks/useClassResources', () => ({
   // The class as the content API sends it, with what the picks read
   useClassResources: (edition: string | undefined, classId: string | null) => {
-    const data = edition && classId ? classes.find((c) => c.id === classId) : undefined;
+    const data = edition && classId ? BOOKS[edition].find((c) => c.id === classId) : undefined;
     return { content: data ? { ...data, classId, edition } : null };
   },
 }));
@@ -219,13 +221,29 @@ describe('PendingChoicesNotice', () => {
 
   it.each([
     ['sem edição', { edition: undefined }],
-    ['em 2024', { edition: '2024' as const }],
     ['com classe escrita à mão', { class: 'Bardo das Sombras' }],
     ['com o nome da classe digitado em vez de escolhido da lista', { class: 'Barda' }],
   ])('%s: sem aviso', (_case, extra) => {
     renderNotice(extra);
 
     expect(notice()).not.toBeInTheDocument();
+  });
+
+  it('em 2024: as escolhas que faltam são as do SRD 5.2, pela identidade de 2024', () => {
+    renderNotice({ edition: '2024', classChoices: { '2024/bard/skills': ['ARCANA'] } });
+
+    expect(notice()).toHaveTextContent('Bard still has picks to make');
+    expect(row('Skills')).toHaveTextContent('1 of 3 picked');
+    expect(row('Tools')).toHaveTextContent('0 of 3 picked');
+  });
+
+  it('trocada de 2014 para 2024: as escolhas de 2014 não contam para as de 2024', () => {
+    renderNotice({
+      edition: '2024',
+      classChoices: { '2014/bard/skills': ['ARCANA', 'HISTORY', 'MEDICINE'] },
+    });
+
+    expect(row('Skills')).toHaveTextContent('0 of 3 picked');
   });
 
   it('ficha de antes das escolhas (sem classChoices): sem aviso, mesmo com perícias marcadas à mão', () => {

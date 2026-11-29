@@ -67,13 +67,13 @@ export default function NewCharacterForm({ kind = 'pc' }: { kind?: 'pc' | 'npc' 
   const choices = useCharacterChoices();
 
   // Edition, class and the class's picks never stop the creation, so they live outside the form.
-  // 2014 comes picked: it's the edition that fills the sheet from the class
+  // 2014 comes picked, as before 2024 followed the class too
   const [edition, setEdition] = useState<Edition>('2014');
   const [characterClass, setCharacterClass] = useState('');
   const [picks, setPicks] = useState<ClassChoiceSelections>({});
   // Only a class picked from the list has SRD picks; the player's own text gets today's sheet
   const classId = LISTED_CLASSES.has(characterClass) ? characterClass : null;
-  const { content } = useClassResources(edition === '2014' ? edition : undefined, classId);
+  const { content } = useClassResources(edition, classId);
   const defaults = classDefaults(edition, content, NEW_SHEET_ATTRIBUTES);
 
   const newCharacterSchema = z.object({
@@ -200,12 +200,9 @@ export default function NewCharacterForm({ kind = 'pc' }: { kind?: 'pc' | 'npc' 
                   otherPlaceholder={tHeader('classOtherPlaceholder')}
                 />
 
-                {classId && edition === '2024' && (
-                  <p className="text-caption text-muted-foreground">{t('classHint2024')}</p>
-                )}
-
                 {defaults && (
                   <ClassChoicesStep
+                    edition={edition}
                     choices={defaults.choices}
                     picks={picks}
                     disabled={createMutation.isPending}

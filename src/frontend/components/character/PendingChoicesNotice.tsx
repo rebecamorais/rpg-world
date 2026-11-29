@@ -35,6 +35,7 @@ import {
   pendingChoices,
 } from '@shared/systems/dnd5e/class-choices';
 import { classDefaults } from '@shared/systems/dnd5e/class-defaults';
+import type { Edition } from '@shared/systems/dnd5e/content/editions';
 
 // As on the creation form: only a class picked from the list has SRD picks, and it is what the
 // server checks them against. The player's own text keeps today's sheet
@@ -73,7 +74,7 @@ export function PendingChoicesNotice() {
 
   const classId = LISTED_CLASSES.has(className) ? (className as CharacterClass) : null;
   const { content } = useClassResources(edition, classId);
-  // The picks follow the class only on 2014 (`CLASS_AUTOMATION`)
+  // The picks follow the class on 2014 and 2024, never without an edition (`CLASS_AUTOMATION`)
   const defaults = classId ? classDefaults(edition, content, attributes) : null;
   const [resolving, setResolving] = useState<ClassChoice | null>(null);
   const opener = useRef<HTMLElement | null>(null);
@@ -96,7 +97,8 @@ export function PendingChoicesNotice() {
 
   // Only sheets born with class picks (the key, even empty): a sheet from before them keeps what
   // the player filled in by hand and never shows the notice
-  if (readOnly || !defaults || !classId || !classChoices) return null;
+  // `defaults` already needs an edition; checked again so the picker gets one
+  if (readOnly || !defaults || !classId || !classChoices || !edition) return null;
   const pending = pendingChoices(defaults.choices, classChoices, dismissedChoices);
   const classLabel = classLabelOf(classId);
   const keys = pending.map(({ choice }) => choice.key);
@@ -170,6 +172,7 @@ export function PendingChoicesNotice() {
       <Dialog open={resolving !== null} onOpenChange={(open) => !open && setResolving(null)}>
         {resolving && (
           <ResolveChoiceDialog
+            edition={edition}
             choice={resolving}
             title={t('dialogTitle', { className: classLabel, choice: choiceLabel(resolving) })}
             picks={classChoices ?? {}}
@@ -197,6 +200,7 @@ export function PendingChoicesNotice() {
  * picked goes into the draft only on "Done"; closing leaves the sheet as it was.
  */
 function ResolveChoiceDialog({
+  edition,
   choice,
   title,
   picks,
@@ -204,6 +208,7 @@ function ResolveChoiceDialog({
   onCloseAutoFocus,
   onDone,
 }: {
+  edition: Edition;
   choice: ClassChoice;
   title: string;
   picks: ClassChoiceSelections;
@@ -228,7 +233,13 @@ function ResolveChoiceDialog({
         <DialogDescription>{t('dialogHint')}</DialogDescription>
       </DialogHeader>
       <div className="max-h-[60vh] overflow-y-auto p-6">
-        <ClassChoicesStep choices={[choice]} picks={draft} hint={null} onChange={setDraft} />
+        <ClassChoicesStep
+          edition={edition}
+          choices={[choice]}
+          picks={draft}
+          hint={null}
+          onChange={setDraft}
+        />
       </div>
       <DialogFooter className="border-border bg-muted/50 items-center gap-3 border-t p-6 sm:justify-between">
         <p className="text-caption text-muted-foreground">{tCommon('draftNote')}</p>

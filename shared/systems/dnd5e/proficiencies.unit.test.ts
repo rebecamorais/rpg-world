@@ -10,6 +10,7 @@ import { LANGUAGE_IDS } from './languages';
 import {
   ARMOR_IDS,
   FEATURE_GRANTS,
+  MARTIAL_WITH_PROPERTY,
   type ProficiencyKind,
   SUBCLASS_GRANTS,
   type SavedProficiencies,
@@ -21,9 +22,11 @@ import {
 } from './proficiencies';
 import type { AttributeKey } from './types';
 
-const classes = JSON.parse(
-  readFileSync(join(process.cwd(), 'content/dnd5e/srd-5.1/classes.json'), 'utf8'),
-) as ClassData[];
+const book = (source: string) =>
+  JSON.parse(
+    readFileSync(join(process.cwd(), `content/dnd5e/${source}/classes.json`), 'utf8'),
+  ) as ClassData[];
+const BOOKS: Record<Edition, ClassData[]> = { '2014': book('srd-5.1'), '2024': book('srd-5.2') };
 
 const ATTRS = { STR: 10, DEX: 10, CON: 10, INT: 10, WIS: 10, CHA: 10 } as Record<
   AttributeKey,
@@ -32,7 +35,7 @@ const ATTRS = { STR: 10, DEX: 10, CON: 10, INT: 10, WIS: 10, CHA: 10 } as Record
 
 /** The class as the content API sends it, with only what the proficiencies read. */
 const content = (id: string, edition: Edition = '2014') => {
-  const data = classes.find((c) => c.id === id);
+  const data = BOOKS[edition].find((c) => c.id === id);
   if (!data) throw new Error(`no class ${id}`);
   const [subclass] = data.subclasses;
   return {
@@ -61,7 +64,7 @@ function shown(sheet: Sheet) {
   const { classId, level = 1, subclassId = null, saved, classChoices } = sheet;
   // Only a sheet that says nothing about its edition is on 2014 here; `edition: undefined` has none
   const edition = 'edition' in sheet ? sheet.edition : '2014';
-  const c = classId ? content(classId) : null;
+  const c = classId ? content(classId, edition ?? '2014') : null;
   return effectiveProficiencies(saved, {
     defaults: classDefaults(edition, c, ATTRS),
     content: c,
@@ -129,19 +132,19 @@ describe('proficiências e idiomas efetivos', () => {
     expect(on({ classId: 'cleric', subclassId: 'war' }, 'armor')).not.toContain('heavy');
   });
 
-  it.each([
-    ['sem edição', { edition: undefined }],
-    ['em 2024', { edition: '2024' as const }],
-  ])('%s: nada vem da classe, só o que a pessoa adicionou', (_, extra) => {
-    const saved: SavedProficiencies = { languages: { added: ['elvish'], own: ['Aquan'] } };
-    const sheet = shown({ classId: 'druid', ...extra, saved });
+  it.each([['sem edição', { edition: undefined }]])(
+    '%s: nada vem da classe, só o que a pessoa adicionou',
+    (_, extra) => {
+      const saved: SavedProficiencies = { languages: { added: ['elvish'], own: ['Aquan'] } };
+      const sheet = shown({ classId: 'druid', ...extra, saved });
 
-    expect(sheet.armor).toEqual([]);
-    expect(sheet.languages.map((p) => [p.id ?? p.text, p.origin.type])).toEqual([
-      ['elvish', 'chosen'],
-      ['Aquan', 'own'],
-    ]);
-  });
+      expect(sheet.armor).toEqual([]);
+      expect(sheet.languages.map((p) => [p.id ?? p.text, p.origin.type])).toEqual([
+        ['elvish', 'chosen'],
+        ['Aquan', 'own'],
+      ]);
+    },
+  );
 
   it('classe escrita à mão: só o que a pessoa adicionou', () => {
     expect(
@@ -348,26 +351,73 @@ describe('ferramentas escolhidas na criação', () => {
   });
 });
 
-describe('dados das concessões por característica', () => {
-  it('toda característica citada existe na classe ou subclasse do SRD 5.1', () => {
-    for (const [classId, list] of Object.entries(FEATURE_GRANTS)) {
-      const features = content(classId).features.map((f) => f.id);
-      for (const grant of list) expect(features).toContain(grant.feature);
+describe('proficiências da classe em 2024 (SRD 5.2)', () => {
+  it('Ladino: armas simples e uma etiqueta para as marciais com Acuidade ou Leve', () => {
+    expect(on({ classId: 'rogue', edition: '2024' }, 'weapons')).toEqual([
+      'simple',
+      'martial-finesse-light',
+    ]);
+    expect(on({ classId: 'monk', edition: '2024' }, 'weapons')).toEqual([
+      'simple',
+      'martial-light',
+    ]);
+  });
+
+  it('a etiqueta das marciais se desliga como qualquer outra da classe', () => {
+    const saved: SavedProficiencies = { weapons: { off: ['martial-light'] } };
+    expect(on({ classId: 'monk', edition: '2024', saved }, 'weapons')).toEqual(['simple']);
+  });
+
+  it('Domínio da Vida: a armadura pesada é só de 2014', () => {
+    // Level 3: the 2024 Life Domain starts there, and still gives no heavy armor
+    const life = { classId: 'cleric', level: 3, subclassId: 'life' };
+    expect(on({ ...life, edition: '2014' }, 'armor')).toContain('heavy');
+    expect(on({ ...life, edition: '2024' }, 'armor')).not.toContain('heavy');
+  });
+
+  it('Druídico e Gíria de Ladrão valem nas duas edições', () => {
+    for (const edition of ['2014', '2024'] as const) {
+      expect(on({ classId: 'druid', edition }, 'languages')).toEqual(['druidic']);
+      expect(on({ classId: 'rogue', edition }, 'languages')).toEqual(['thieves-cant']);
     }
-    for (const [key, list] of Object.entries(SUBCLASS_GRANTS)) {
-      const [classId, subclassId] = key.split('/');
-      const c = content(classId);
-      expect(c.subclass.id).toBe(subclassId);
-      for (const grant of list)
-        expect(c.subclassFeatures.map((f) => f.id)).toContain(grant.feature);
+  });
+});
+
+describe('dados das concessões por característica', () => {
+  it('toda característica citada existe na classe ou subclasse do livro de cada edição', () => {
+    for (const edition of ['2014', '2024'] as const) {
+      for (const [classId, list] of Object.entries(FEATURE_GRANTS)) {
+        const features = content(classId, edition).features.map((f) => f.id);
+        for (const grant of list) expect(features).toContain(grant.feature);
+      }
+      for (const [key, list] of Object.entries(SUBCLASS_GRANTS[edition])) {
+        const [classId, subclassId] = key.split('/');
+        const c = content(classId, edition);
+        expect(c.subclass.id).toBe(subclassId);
+        for (const grant of list)
+          expect(c.subclassFeatures.map((f) => f.id)).toContain(grant.feature);
+      }
     }
   });
 
   it('todo id concedido está no catálogo do tipo', () => {
-    const grants = [...Object.values(FEATURE_GRANTS), ...Object.values(SUBCLASS_GRANTS)].flat();
+    const grants = [
+      ...Object.values(FEATURE_GRANTS),
+      ...Object.values(SUBCLASS_GRANTS).flatMap((byClass) => Object.values(byClass)),
+    ].flat();
     for (const grant of grants) {
       if (grant.kind === 'languages') expect(LANGUAGE_IDS).toContain(grant.id);
       if (grant.kind === 'armor') expect(ARMOR_IDS).toContain(grant.id);
+    }
+  });
+
+  it('toda classe com armas marciais por propriedade tem uma etiqueta para elas', () => {
+    const known = Object.values(MARTIAL_WITH_PROPERTY).map((props) => props.join());
+    for (const edition of ['2014', '2024'] as const) {
+      for (const { proficiencies } of BOOKS[edition]) {
+        const props = proficiencies.martialWeaponsWithProperty;
+        if (props) expect(known).toContain([...props].sort().join());
+      }
     }
   });
 });

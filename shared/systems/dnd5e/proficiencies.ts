@@ -1,6 +1,7 @@
 import { type ClassChoiceSelections, acceptedSelections } from './class-choices';
 import type { ClassDefaults } from './class-defaults';
 import type { ClassFeature } from './content/class.schema';
+import type { Edition } from './content/editions';
 
 /*
  * Armor, weapon and tool proficiencies and languages (docs/plans/2026-11-15-criacao-com-classe.md,
@@ -17,6 +18,28 @@ export type ProficiencyKind = (typeof PROFICIENCY_KINDS)[number];
 export const ARMOR_IDS = ['light', 'medium', 'heavy', 'shield'] as const;
 /** Weapon categories; a single weapon is the id of a weapon in the book's items. */
 export const WEAPON_CATEGORY_IDS = ['simple', 'martial'] as const;
+
+/**
+ * Martial weapons with a property (SRD 5.2: the Monk's Light, the Rogue's Finesse or Light), one
+ * tag each, as the book writes them. By tag id, the property codes of the items (sorted).
+ */
+export const MARTIAL_WITH_PROPERTY = {
+  'martial-light': ['L'],
+  'martial-finesse-light': ['F', 'L'],
+} as const satisfies Record<string, readonly string[]>;
+
+/** Every weapon tag the sheet names itself: the categories and the martial ones by property. */
+export const WEAPON_TAG_IDS = [
+  ...WEAPON_CATEGORY_IDS,
+  ...(Object.keys(MARTIAL_WITH_PROPERTY) as (keyof typeof MARTIAL_WITH_PROPERTY)[]),
+] as const;
+
+/** The tag for martial weapons with any of these properties, or null for a set with no tag. */
+function martialWithProperty(properties: readonly string[]): string | null {
+  const wanted = [...properties].sort().join();
+  const found = Object.entries(MARTIAL_WITH_PROPERTY).find(([, props]) => props.join() === wanted);
+  return found ? found[0] : null;
+}
 
 /** What the sheet stores for one kind. Every list is optional, and absent means empty. */
 interface SavedProficiencyList {
@@ -63,7 +86,8 @@ interface FeatureGrant {
 }
 
 /*
- * SRD 5.1 features that give a proficiency or a language beyond the class's own list. The content
+ * Features that give a proficiency or a language beyond the class's own list, the same in the
+ * SRD 5.1 and 5.2. The content
  * files keep these only in the feature's text, so they are listed here by id; the level comes from
  * the content, so the grant starts when the feature does. A test checks every feature exists.
  */
@@ -72,19 +96,27 @@ export const FEATURE_GRANTS: Record<string, FeatureGrant[]> = {
   rogue: [{ feature: 'thieves-cant', kind: 'languages', id: 'thieves-cant' }],
 };
 
-/** By `<class>/<subclass>`: only when the sheet has that SRD subclass. */
-export const SUBCLASS_GRANTS: Record<string, FeatureGrant[]> = {
-  'cleric/life': [{ feature: 'life-domain', kind: 'armor', id: 'heavy' }],
+/**
+ * By edition, then `<class>/<subclass>`: only when the sheet has that SRD subclass. The 2024 Life
+ * Domain gives no armor (heavy armor comes from the Divine Order, a choice).
+ */
+export const SUBCLASS_GRANTS: Record<Edition, Record<string, FeatureGrant[]>> = {
+  '2014': { 'cleric/life': [{ feature: 'life-domain', kind: 'armor', id: 'heavy' }] },
+  '2024': {},
 };
 
 type Feature = Pick<ClassFeature, 'id' | 'level'>;
 
 interface ProficiencyInput {
   /** What the class gives (`classDefaults`); null when the sheet does not follow a class. */
-  defaults: Pick<ClassDefaults, 'armor' | 'weapons' | 'tools' | 'choices'> | null;
+  defaults: Pick<
+    ClassDefaults,
+    'armor' | 'weapons' | 'martialWeaponsWithProperty' | 'tools' | 'choices'
+  > | null;
   /** The class content, for its features and its SRD subclass. */
   content: {
     classId: string;
+    edition: Edition;
     features: Feature[];
     subclass: { id: string };
     subclassFeatures: Feature[];
@@ -119,9 +151,13 @@ function picked(defaults: Pick<ClassDefaults, 'choices'>, saved?: ClassChoiceSel
  */
 function grants({ defaults, content, level, subclassId, classChoices }: ProficiencyInput): Grant[] {
   if (!defaults) return [];
+  const martial = defaults.martialWeaponsWithProperty
+    ? martialWithProperty(defaults.martialWeaponsWithProperty)
+    : null;
   const fromClass: Grant[] = [
     ...defaults.armor.map((id) => ({ kind: 'armor' as const, id })),
     ...defaults.weapons.map((id) => ({ kind: 'weapons' as const, id })),
+    ...(martial ? [{ kind: 'weapons' as const, id: martial }] : []),
     ...defaults.tools.map((id) => ({ kind: 'tools' as const, id })),
   ].map((grant) => ({ ...grant, origin: { type: 'class' } }));
   const fromChoices = picked(defaults, classChoices);
@@ -132,7 +168,7 @@ function grants({ defaults, content, level, subclassId, classChoices }: Proficie
   const hasSubclass = subclassId !== null && subclassId === content.subclass.id;
 
   const fromSubclass: Grant[] = hasSubclass
-    ? (SUBCLASS_GRANTS[`${content.classId}/${content.subclass.id}`] ?? [])
+    ? (SUBCLASS_GRANTS[content.edition][`${content.classId}/${content.subclass.id}`] ?? [])
         .filter((grant) => reached(content.subclassFeatures, grant.feature))
         .map(({ kind, id, feature }) => ({ kind, id, origin: { type: 'subclass', feature } }))
     : [];

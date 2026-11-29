@@ -30,15 +30,17 @@ const t = messages.characterCreation;
 const post = vi.mocked(rpgWorldApi.post);
 const get = vi.mocked(rpgWorldApi.get);
 
-const classes = JSON.parse(
-  readFileSync(join(process.cwd(), 'content/dnd5e/srd-5.1/classes.json'), 'utf8'),
-) as ClassData[];
+const book = (source: string) =>
+  JSON.parse(
+    readFileSync(join(process.cwd(), `content/dnd5e/${source}/classes.json`), 'utf8'),
+  ) as ClassData[];
+const BOOKS: Record<string, ClassData[]> = { '2014': book('srd-5.1'), '2024': book('srd-5.2') };
 
 /** The content API: the class's rules data, as much as the form reads; no items. */
 const contentApi = async (url: string) => {
   const query = new URL(url, 'http://localhost').searchParams;
   if (!url.startsWith('/api/content/classes')) return [];
-  const data = classes.find((c) => c.id === query.get('class'))!;
+  const data = BOOKS[query.get('edition')!].find((c) => c.id === query.get('class'))!;
   return { classId: data.id, edition: query.get('edition'), ...data };
 };
 
@@ -242,7 +244,6 @@ describe('NewCharacterForm', () => {
       await pickClass('Cleric');
 
       expect(await screen.findByRole('group', { name: t.choiceSkills })).toBeInTheDocument();
-      expect(screen.queryByText(t.classHint2024)).not.toBeInTheDocument();
       await createCharacter('Pike');
 
       await waitFor(() => expect(post).toHaveBeenCalled());
@@ -254,14 +255,34 @@ describe('NewCharacterForm', () => {
       });
     });
 
-    it('em 2024: não pede escolhas e diz que a ficha é preenchida à mão', async () => {
+    it('em 2024: pede as escolhas do SRD 5.2 e as manda com a identidade de 2024', async () => {
       renderWithProviders(<NewCharacterForm />);
 
       await pickEdition(messages.sheetSettings.edition2024);
-      await pickClass('Cleric');
+      await pickClass('Fighter');
+      const skills = await screen.findByRole('group', { name: t.choiceSkills });
+      // Persuasion is on the 2024 fighter's list, not on the 2014 one's
+      await userEvent.click(within(skills).getByRole('checkbox', { name: 'Persuasion' }));
+      await createCharacter('Vex');
 
-      expect(screen.getByText(t.classHint2024)).toBeInTheDocument();
-      expect(screen.queryByRole('group', { name: t.choiceSkills })).not.toBeInTheDocument();
+      await waitFor(() => expect(post).toHaveBeenCalled());
+      expect(post).toHaveBeenCalledWith('/api/characters', {
+        name: 'Vex',
+        system: 'dnd5e',
+        edition: '2024',
+        class: 'fighter',
+        classChoices: { '2024/fighter/skills': ['PERSUASION'] },
+      });
+    });
+
+    it('em 2014 o Guerreiro não tem Persuasão para escolher', async () => {
+      renderWithProviders(<NewCharacterForm />);
+
+      await pickClass('Fighter');
+      const skills = await screen.findByRole('group', { name: t.choiceSkills });
+      expect(
+        within(skills).queryByRole('checkbox', { name: 'Persuasion' }),
+      ).not.toBeInTheDocument();
     });
 
     it('sem nome não cria, mesmo com as escolhas feitas', async () => {
