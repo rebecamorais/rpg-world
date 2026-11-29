@@ -33,6 +33,7 @@ import {
   type ClassChoice,
   type ClassChoiceSelections,
   pendingChoices,
+  tracksPicksIn,
 } from '@shared/systems/dnd5e/class-choices';
 import { classDefaults } from '@shared/systems/dnd5e/class-defaults';
 import type { Edition } from '@shared/systems/dnd5e/content/editions';
@@ -99,6 +100,8 @@ export function PendingChoicesNotice() {
   // the player filled in by hand and never shows the notice
   // `defaults` already needs an edition; checked again so the picker gets one
   if (readOnly || !defaults || !classId || !classChoices || !edition) return null;
+  // Picks of another edition only (a 2014 sheet moved to 2024): nothing new shows on open
+  if (!tracksPicksIn(classChoices, edition)) return null;
   const pending = pendingChoices(defaults.choices, classChoices, dismissedChoices);
   const classLabel = classLabelOf(classId);
   const keys = pending.map(({ choice }) => choice.key);

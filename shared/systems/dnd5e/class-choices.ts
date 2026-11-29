@@ -1,4 +1,5 @@
 import type { ClassDefaults } from './class-defaults';
+import type { Edition } from './content/editions';
 
 /*
  * What the player picked for a class's level 1 choices (skills, tools), and which of those picks
@@ -14,7 +15,7 @@ export type ClassChoice = ClassDefaults['choices'][number];
 export type ClassChoiceSelections = Record<string, string[]>;
 
 /**
- * The SRD 5.1 tools of each kind a class lets the player pick from, by item id. Instruments are
+ * The tools of each kind (the same ids in the SRD 5.1 and 5.2) a class lets the player pick from, by item id. Instruments are
  * every item of category `instrument`. Artisan's tools are the SRD's "Artisan's Tools" list: the
  * items only say `tool`, which also covers kits and gaming sets, so they are named one by one.
  */
@@ -113,6 +114,19 @@ export function pendingChoices(
       return { choice, picked, open: choice.count - picked.length };
     })
     .filter(({ open }) => open > 0);
+}
+
+/**
+ * Whether the sheet's picks follow this edition: it has a pick of that edition, or none of
+ * another. A sheet born on 2014 with picks and moved to 2024 keeps its 2014 picks and shows no
+ * 2024 ones: nothing on it changes on open (#178). Back on 2014, its picks count again.
+ */
+export function tracksPicksIn(
+  selections: Readonly<Record<string, readonly string[]>> | undefined,
+  edition: Edition,
+): boolean {
+  const editions = new Set(Object.keys(selections ?? {}).map((key) => key.split('/')[0]));
+  return editions.size === 0 || editions.has(edition);
 }
 
 /** Identity of a choice: `<edition>/<class>/<choice>`, all ids. */

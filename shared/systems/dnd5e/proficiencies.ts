@@ -87,9 +87,9 @@ interface FeatureGrant {
 
 /*
  * Features that give a proficiency or a language beyond the class's own list, the same in the
- * SRD 5.1 and 5.2. The content
- * files keep these only in the feature's text, so they are listed here by id; the level comes from
- * the content, so the grant starts when the feature does. A test checks every feature exists.
+ * SRD 5.1 and 5.2. The content files keep these only in the feature's text, so they are listed
+ * here by id; the level comes from the content, so the grant starts when the feature does. A test
+ * checks every feature exists in both books.
  */
 export const FEATURE_GRANTS: Record<string, FeatureGrant[]> = {
   druid: [{ feature: 'druidic', kind: 'languages', id: 'druidic' }],

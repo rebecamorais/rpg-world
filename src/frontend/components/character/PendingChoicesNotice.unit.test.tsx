@@ -237,13 +237,19 @@ describe('PendingChoicesNotice', () => {
     expect(row('Tools')).toHaveTextContent('0 of 3 picked');
   });
 
-  it('trocada de 2014 para 2024: as escolhas de 2014 não contam para as de 2024', () => {
+  it('trocada de 2014 para 2024 com as escolhas de 2014: sem aviso, nada muda ao abrir', () => {
     renderNotice({
       edition: '2024',
       classChoices: { '2014/bard/skills': ['ARCANA', 'HISTORY', 'MEDICINE'] },
     });
 
-    expect(row('Skills')).toHaveTextContent('0 of 3 picked');
+    expect(notice()).not.toBeInTheDocument();
+  });
+
+  it('de volta a 2014, as escolhas de 2014 contam de novo', () => {
+    renderNotice({ edition: '2014', classChoices: { '2014/bard/skills': ['ARCANA'] } });
+
+    expect(row('Skills')).toHaveTextContent('1 of 3 picked');
   });
 
   it('ficha de antes das escolhas (sem classChoices): sem aviso, mesmo com perícias marcadas à mão', () => {

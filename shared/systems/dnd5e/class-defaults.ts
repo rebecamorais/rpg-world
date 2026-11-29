@@ -36,6 +36,7 @@ export interface ClassDefaults {
   /** Martial weapons with any of these properties, on top of `weapons` (SRD 5.2 only). */
   martialWeaponsWithProperty?: string[];
   tools: string[];
+  /** The class's casting ability. Nothing reads it yet; spell rules still follow 2014 only. */
   spellcastingAbility?: AttributeKey;
   choices: ClassChoiceDefault[];
 }

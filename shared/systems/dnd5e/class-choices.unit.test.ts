@@ -9,6 +9,7 @@ import {
   choiceOptions,
   countedSelections,
   pendingChoices,
+  tracksPicksIn,
 } from './class-choices';
 import { classDefaults } from './class-defaults';
 import type { ClassData } from './content/class.schema';
@@ -149,5 +150,22 @@ describe('pendingChoices', () => {
   it('a mesma perícia duas vezes conta uma', () => {
     const picks = { '2014/rogue/skills': ['STEALTH', 'STEALTH', 'ACROBATICS'] };
     expect(open(pendingChoices(rogue, picks, undefined))).toEqual({ '2014/rogue/skills': 2 });
+  });
+});
+
+describe('tracksPicksIn', () => {
+  it('ficha nascida com escolhas, ainda sem nenhuma: segue a edição que tiver', () => {
+    expect(tracksPicksIn({}, '2024')).toBe(true);
+    expect(tracksPicksIn(undefined, '2014')).toBe(true);
+  });
+
+  it('só escolhas de outra edição: não segue esta', () => {
+    expect(tracksPicksIn({ '2014/bard/skills': ['ARCANA'] }, '2024')).toBe(false);
+    expect(tracksPicksIn({ '2014/bard/skills': ['ARCANA'] }, '2014')).toBe(true);
+  });
+
+  it('com escolhas desta edição, segue mesmo tendo as da outra', () => {
+    const both = { '2014/bard/skills': ['ARCANA'], '2024/bard/skills': [] };
+    expect(tracksPicksIn(both, '2024')).toBe(true);
   });
 });

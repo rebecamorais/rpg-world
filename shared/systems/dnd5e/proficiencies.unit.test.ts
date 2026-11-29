@@ -134,7 +134,7 @@ describe('proficiências e idiomas efetivos', () => {
 
   it.each([['sem edição', { edition: undefined }]])(
     '%s: nada vem da classe, só o que a pessoa adicionou',
-    (_, extra) => {
+    (_case, extra) => {
       const saved: SavedProficiencies = { languages: { added: ['elvish'], own: ['Aquan'] } };
       const sheet = shown({ classId: 'druid', ...extra, saved });
 
@@ -307,7 +307,7 @@ describe('ferramentas escolhidas na criação', () => {
     ]);
   });
 
-  it('fora do portão (2024, sem edição, classe à mão) as escolhas não aparecem', () => {
+  it('escolhas de 2014 não aparecem em 2024, sem edição ou com classe à mão', () => {
     expect(on({ classId: 'bard', edition: '2024', classChoices: picks }, 'tools')).toEqual([]);
     expect(on({ classId: 'bard', edition: undefined, classChoices: picks }, 'tools')).toEqual([]);
     expect(on({ classId: null, classChoices: picks }, 'tools')).toEqual([]);

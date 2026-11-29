@@ -67,7 +67,7 @@ export default function NewCharacterForm({ kind = 'pc' }: { kind?: 'pc' | 'npc' 
   const choices = useCharacterChoices();
 
   // Edition, class and the class's picks never stop the creation, so they live outside the form.
-  // 2014 comes picked, as before 2024 followed the class too
+  // 2014 comes picked: it was the only edition that followed the class, and stays the default
   const [edition, setEdition] = useState<Edition>('2014');
   const [characterClass, setCharacterClass] = useState('');
   const [picks, setPicks] = useState<ClassChoiceSelections>({});
