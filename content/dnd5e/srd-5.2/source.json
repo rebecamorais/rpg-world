@@ -15,14 +15,15 @@
     "spell": "spells",
     "item": "items",
     "condition": "conditions",
-    "class": "classes"
+    "class": "classes",
+    "species": "species"
   },
   "servedLocales": ["en", "pt"],
   "credits": [
     {
       "provider": "5etools",
       "locale": "en",
-      "types": ["spell", "item", "condition", "class"]
+      "types": ["spell", "item", "condition", "class", "species"]
     },
     {
       "provider": "foundry-brasil",
@@ -39,7 +40,7 @@
     {
       "provider": "rpg-world-community",
       "locale": "pt",
-      "types": ["spell", "item", "condition", "class"]
+      "types": ["spell", "item", "condition", "class", "species"]
     },
     {
       "provider": "foundryvtt-sinregistrar",

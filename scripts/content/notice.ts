@@ -37,6 +37,7 @@ const TYPE_NAME: Readonly<Record<string, string>> = {
   item: 'itens',
   condition: 'condições',
   class: 'classes',
+  species: 'espécies',
 };
 
 const LICENSE_LINE: Readonly<Record<string, string>> = {
