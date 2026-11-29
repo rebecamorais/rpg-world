@@ -17,11 +17,36 @@ const read = <T>(file: string): T => JSON.parse(readFileSync(path.join(CONTENT, 
 
 // The sheet saves these ids in `system_data.race`: the list and the files must not drift apart
 describe('ids das espécies', () => {
-  it('a lista da ficha tem exatamente as raças do 5.1 e as espécies do 5.2', () => {
-    const ids = new Set(
-      BOOKS.flatMap((book) => read<Species[]>(`${book}/species.json`).map((s) => s.id)),
+  const SRD_51 = [
+    'dragonborn',
+    'dwarf',
+    'elf',
+    'gnome',
+    'half-elf',
+    'half-orc',
+    'halfling',
+    'human',
+    'tiefling',
+  ];
+  const SRD_52 = [
+    'dragonborn',
+    'dwarf',
+    'elf',
+    'gnome',
+    'goliath',
+    'halfling',
+    'human',
+    'orc',
+    'tiefling',
+  ];
+  const idsOf = (book: string) => read<Species[]>(`${book}/species.json`).map((s) => s.id);
+
+  it('cada fonte tem as suas 9, e juntas são exatamente a lista da ficha', () => {
+    expect(idsOf('srd-5.1')).toEqual(SRD_51);
+    expect(idsOf('srd-5.2')).toEqual(SRD_52);
+    expect([...new Set([...SRD_51, ...SRD_52])].sort()).toEqual(
+      Object.values(CharacterRace).sort(),
     );
-    expect([...ids].sort()).toEqual(Object.values(CharacterRace).sort());
   });
 
   it.each(BOOKS)('todo traço de %s tem texto em inglês', (book) => {

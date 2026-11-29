@@ -91,11 +91,15 @@ function toAbilityBonuses(entries: AbilityEntry[]): AbilityBonuses | undefined {
 }
 
 function toLanguages(entries: LanguageEntry[] | undefined): Languages | undefined {
-  const [entry] = entries ?? [];
+  const [entry, ...rest] = entries ?? [];
   if (!entry) return undefined;
-  const { anyStandard, ...rest } = entry;
+  if (rest.length) throw new Error('A race with alternative languages is not supported');
+  const { anyStandard, ...named } = entry;
+  const other = Object.keys(named).filter((language) => named[language] !== true);
+  if (other.length || (anyStandard !== undefined && typeof anyStandard !== 'number'))
+    throw new Error(`Unsupported language entry: ${JSON.stringify(entry)}`);
   return {
-    fixed: Object.keys(rest).filter((language) => rest[language] === true),
+    fixed: Object.keys(named),
     ...(typeof anyStandard === 'number' && { anyStandard }),
   };
 }
@@ -110,16 +114,22 @@ function toTraits(owner: string, entries: Entry[]) {
       description: renderEntries((entry.entries as Entry[] | undefined) ?? []),
     };
   });
+  const ids = traits.map((trait) => trait.id);
+  const repeated = ids.filter((id, i) => ids.indexOf(id) !== i);
+  if (repeated.length) throw new Error(`${owner}: repeated traits ${repeated}`);
   return {
-    ids: traits.map((trait) => trait.id),
+    ids,
     texts: Object.fromEntries(
       traits.map(({ id, name, description }) => [id, { name, description }]),
     ),
   };
 }
 
-const sumBonuses = (a: AbilityBonuses | undefined, b: AbilityBonuses | undefined) =>
-  a && b ? { ...a, fixed: { ...a.fixed, ...b.fixed } } : (a ?? b);
+/** The race's own increases, or its unnamed variant's; 5etools never sets both, so neither do we. */
+function eitherBonuses(race: AbilityBonuses | undefined, variant: AbilityBonuses | undefined) {
+  if (race && variant) throw new Error('Both a race and its variant set ability increases');
+  return race ?? variant;
+}
 
 /** A race or species and its SRD subraces, as rules data and English texts. */
 export function toSpecies(
@@ -134,7 +144,7 @@ export function toSpecies(
   const named = subraces.filter((sub) => sub.name);
 
   const traits = toTraits(race.name, race.entries);
-  const abilityBonuses = sumBonuses(
+  const abilityBonuses = eitherBonuses(
     toAbilityBonuses(race.ability ?? []),
     toAbilityBonuses(variant?.ability ?? []),
   );
@@ -143,6 +153,7 @@ export function toSpecies(
     const name = `${sub.name} ${race.name}`;
     const subTraits = toTraits(name, sub.entries ?? []);
     const subBonuses = toAbilityBonuses(sub.ability ?? []);
+    // A subrace's languages replace the race's (5etools: `overwrite.languageProficiencies`)
     const subLanguages = toLanguages(sub.languageProficiencies);
     return {
       data: {

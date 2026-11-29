@@ -133,6 +133,15 @@ describe('conversão das espécies do 5etools', () => {
     expect(text).not.toHaveProperty('subraces');
   });
 
+  it('variações que a conversão não entende são erro, não somem', () => {
+    const both = { ...human, ability: [{ str: 1 }] };
+    expect(() => toSpecies(both, subraces, 'srd-5.1')).toThrow(/variant/);
+    const choice = { ...human, languageProficiencies: [{ common: true, anyExotic: 1 }] };
+    expect(() => toSpecies(choice, [], 'srd-5.1')).toThrow(/language/);
+    const twice = { ...dwarf, entries: [...dwarf.entries, ...dwarf.entries] };
+    expect(() => toSpecies(twice, [], 'srd-5.1')).toThrow(/repeated/);
+  });
+
   it('um traço sem nome é erro (o texto não teria onde morar)', () => {
     const broken = { ...dwarf, entries: ['Loose paragraph.'] };
     expect(() => toSpecies(broken, [], 'srd-5.1')).toThrow(/Dwarf/);
