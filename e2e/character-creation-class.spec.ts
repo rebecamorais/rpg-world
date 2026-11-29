@@ -119,7 +119,8 @@ test.describe('criação com classe', () => {
     user: _,
   }) => {
     await startCreation(page, 'New 2024 Rogue', 'Rogue', '2024');
-    // Performance is a 2014 rogue's only
+    // The 2024 list is in (4 to pick) before checking what it lacks: Performance is 2014's only
+    await expect(page.getByRole('group', { name: 'Skills' })).toContainText('0 of 4');
     await expect(
       page.getByRole('group', { name: 'Skills' }).getByRole('checkbox', { name: 'Performance' }),
     ).toHaveCount(0);
