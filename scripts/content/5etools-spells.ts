@@ -150,7 +150,9 @@ export function toSpellData(
 
 function renderEntry(entry: Entry): string[] {
   if (typeof entry === 'string') return [entry];
-  const children = (entry.entries as Entry[] | undefined) ?? [];
+  // A list `item` has one `entry` (the backgrounds' "Skill Proficiencies:" lines); blocks have `entries`
+  const children =
+    (entry.entries as Entry[] | undefined) ?? (entry.entry ? [entry.entry as Entry] : []);
   switch (entry.type) {
     case 'list':
       return (entry.items as Entry[]).map((item) => `• ${renderEntry(item).join(' ')}`);
@@ -163,7 +165,10 @@ function renderEntry(entry: Entry): string[] {
     default: {
       // `entries`, `item`…: a titled block, the title in front of its first paragraph
       const lines = children.flatMap(renderEntry);
-      if (entry.name && lines.length) lines[0] = `${entry.name}. ${lines[0]}`;
+      // A title that already ends in punctuation ("Equipment:") keeps it instead of a period
+      const title =
+        entry.name && (/[.:!?]$/.test(entry.name as string) ? entry.name : `${entry.name}.`);
+      if (title && lines.length) lines[0] = `${title} ${lines[0]}`;
       return lines;
     }
   }
