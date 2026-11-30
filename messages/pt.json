@@ -240,7 +240,6 @@
     "nameRequired": "Dê um nome ao personagem.",
     "systemLabel": "Sistema",
     "editionLabel": "Edição das regras",
-    "classHint2024": "A edição 2024 ainda não preenche a ficha pela classe: você preenche na ficha.",
     "choicesHint": "Escolha agora ou deixe para depois: o personagem é criado do mesmo jeito.",
     "choiceSkills": "Perícias",
     "choiceTools": "Ferramentas",
@@ -993,7 +992,9 @@
     },
     "weapons": {
       "simple": "Armas simples",
-      "martial": "Armas marciais"
+      "martial": "Armas marciais",
+      "martial-light": "Armas marciais com Leve",
+      "martial-finesse-light": "Armas marciais com Acuidade ou Leve"
     },
     "languages": {
       "common": "Comum",

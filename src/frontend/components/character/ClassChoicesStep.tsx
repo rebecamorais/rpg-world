@@ -13,6 +13,7 @@ import {
   countedSelections,
 } from '@shared/systems/dnd5e/class-choices';
 import type { SkillKey } from '@shared/systems/dnd5e/constants';
+import type { Edition } from '@shared/systems/dnd5e/content/editions';
 
 /**
  * The class's level 1 picks (skills, tools), each with how many are picked out of how many it
@@ -21,12 +22,15 @@ import type { SkillKey } from '@shared/systems/dnd5e/constants';
  * identity, so switching class and back finds them.
  */
 export function ClassChoicesStep({
+  edition,
   choices,
   picks,
   disabled,
   hint,
   onChange,
 }: {
+  /** The sheet's: tools are named from that edition's book. */
+  edition: Edition;
   choices: ClassChoice[];
   picks: ClassChoiceSelections;
   disabled?: boolean;
@@ -54,6 +58,7 @@ export function ClassChoicesStep({
         ) : (
           <ToolChoice
             key={choice.key}
+            edition={edition}
             choice={choice}
             picked={picks[choice.key]}
             disabled={disabled}
@@ -80,14 +85,18 @@ function SkillChoice(props: ChoiceProps) {
   );
 }
 
-/** Tools are named by the item catalog, loaded only when the class has a tool to pick. */
-function ToolChoice(props: ChoiceProps) {
+/**
+ * Tools are named by the item catalog of the sheet's edition (another book's name only when that
+ * one has none), loaded only when the class has a tool to pick.
+ */
+function ToolChoice({ edition, ...props }: ChoiceProps & { edition: Edition }) {
   const t = useTranslations('characterCreation');
   const { list } = useItems();
-  const names = useMemo(
-    () => new Map(list.filter((item) => item.edition === '2014').map((i) => [i.id, i.name])),
-    [list],
-  );
+  const names = useMemo(() => {
+    const own = list.filter((item) => item.edition === edition);
+    const others = list.filter((item) => item.edition !== edition);
+    return new Map([...others, ...own].map((i) => [i.id, i.name]));
+  }, [list, edition]);
   return <ChoiceGroup {...props} title={t('choiceTools')} labelOf={(id) => names.get(id) ?? id} />;
 }
 

@@ -240,7 +240,6 @@
     "nameRequired": "Give your character a name.",
     "systemLabel": "System",
     "editionLabel": "Rules edition",
-    "classHint2024": "The 2024 edition doesn't fill the sheet from the class yet: you fill it in on the sheet.",
     "choicesHint": "Pick now or leave some for later: the character is created either way.",
     "choiceSkills": "Skills",
     "choiceTools": "Tools",
@@ -993,7 +992,9 @@
     },
     "weapons": {
       "simple": "Simple weapons",
-      "martial": "Martial weapons"
+      "martial": "Martial weapons",
+      "martial-light": "Martial weapons with Light",
+      "martial-finesse-light": "Martial weapons with Finesse or Light"
     },
     "languages": {
       "common": "Common",

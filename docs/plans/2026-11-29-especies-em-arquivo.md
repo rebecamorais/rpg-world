@@ -2,7 +2,7 @@
 
 > **Para agentes:** execute tarefa por tarefa, com TDD. Os passos usam caixas (`- [ ]`).
 
-**Estado:** em andamento (2026-11-29), na branch `feat/especies`.
+**Estado:** entregue (#321). A #207 fecha com o PR da [criação em 2024](2026-11-29-criacao-2024.md): a lista da ficha continua a mesma, e as traduções pelo Foundry ficam para a nova ferramenta de tradução.
 
 **Objetivo:** trazer as raças do SRD 5.1 e as espécies do SRD 5.2 para `content/`, do mesmo jeito que as classes (#197): schema, importador do 5etools, arquivos e créditos.
 

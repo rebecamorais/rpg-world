@@ -190,7 +190,6 @@ describe('CreateCharacterUseCase ', () => {
 
     it.each([
       ['sem edição', { class: 'bard' }],
-      ['em 2024', { edition: '2024' as const, class: 'bard' }],
       ['com classe escrita à mão', { edition: '2014' as const, class: 'Bardo das Sombras' }],
     ])('%s: a ficha de hoje, sem PV da classe nem escolhas', async (_case, input) => {
       await create({ ...input, classChoices: { '2014/bard/skills': ['ARCANA'] } });
@@ -199,6 +198,31 @@ describe('CreateCharacterUseCase ', () => {
       expect(character.hp.max).toBe(10);
       expect(character.skills).toEqual({});
       expect(character.classChoices).toBeUndefined();
+    });
+
+    it('em 2024: PV do dado do SRD 5.2 e as escolhas pela identidade de 2024', async () => {
+      await create({
+        edition: '2024',
+        class: 'fighter',
+        classChoices: {
+          // Persuasion is a 2024 fighter's; a 2014 key does not count on a 2024 sheet
+          '2024/fighter/skills': ['PERSUASION'],
+          '2014/fighter/skills': ['ATHLETICS'],
+        },
+      });
+
+      const character = await saved();
+      expect(character.hp.max).toBe(10);
+      expect(character.skills).toEqual({ PERSUASION: { isProficient: true } });
+      expect(character.classChoices).toEqual({ '2024/fighter/skills': ['PERSUASION'] });
+    });
+
+    it('em 2024: o Mago nasce com 6 de PV', async () => {
+      await create({ edition: '2024', class: 'wizard' });
+
+      const character = await saved();
+      expect(character.hp.max).toBe(6);
+      expect(character.classChoices).toEqual({});
     });
 
     it('sem nome não cria, mesmo com as escolhas feitas', async () => {

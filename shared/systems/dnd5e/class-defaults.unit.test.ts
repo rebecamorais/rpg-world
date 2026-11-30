@@ -320,11 +320,78 @@ describe('dado de vida e salvaguardas nas duas edições', () => {
     expect(classBasics('2024', null)).toBeNull();
   });
 
-  it('2024 não ganha o resto: proficiências, escolhas e PV seguem só em 2014', () => {
+  it('2024 segue a classe na criação, com os dados do SRD 5.2', () => {
     const { spellcasting } = BOOKS['2024'].find((c) => c.id === 'wizard')!;
-    const wizard2024 = { ...from('2024', 'wizard'), spellcasting };
-    expect(classDefaults('2024', wizard2024, ATTRS)).toBeNull();
-    expect(classBasics('2024', wizard2024)).toEqual({ hitDie: 'd6', savingThrows: ['INT', 'WIS'] });
-    expect(classDefaults('2014', content('wizard'), ATTRS)).not.toBeNull();
+    const wizard = classDefaults(
+      '2024',
+      { ...from('2024', 'wizard'), spellcasting },
+      {
+        ...ATTRS,
+        CON: 14,
+      },
+    );
+    expect(wizard).toMatchObject({
+      hitDie: 'd6',
+      hpMax: 8,
+      savingThrows: ['INT', 'WIS'],
+      armor: [],
+      weapons: ['simple'],
+      spellcastingAbility: 'INT',
+    });
+    // Nature is on the 2024 wizard's list and not on the 2014 one's
+    expect(wizard?.choices).toEqual([
+      expect.objectContaining({ key: '2024/wizard/skills', count: 2 }),
+    ]);
+    expect(wizard?.choices[0].from).toContain('NATURE');
+    expect(classDefaults('2014', content('wizard'), ATTRS)?.choices[0].from).not.toContain(
+      'NATURE',
+    );
+  });
+
+  it('2024: o Ladino tem armas marciais com Acuidade ou Leve, e a escolha de ferramenta do Bardo', () => {
+    expect(classDefaults('2024', from('2024', 'rogue'), ATTRS)).toMatchObject({
+      weapons: ['simple'],
+      martialWeaponsWithProperty: ['F', 'L'],
+      tools: ['thieves-tools'],
+    });
+    expect(classDefaults('2024', from('2024', 'bard'), ATTRS)?.choices).toEqual([
+      expect.objectContaining({ key: '2024/bard/skills', count: 3 }),
+      expect.objectContaining({ key: '2024/bard/tools', count: 3, from: ['musical-instrument'] }),
+    ]);
+  });
+
+  // Written from the SRD 5.2.1 class tables ("Core [Class] Traits"), not from the content file:
+  // armor, weapons, tools, how many skills, and the tool choice
+  const SRD_521: [string, string[], string[], string[], number, string[]?][] = [
+    ['barbarian', ['light', 'medium', 'shield'], ['simple', 'martial'], [], 2],
+    ['bard', ['light'], ['simple'], [], 3, ['musical-instrument']],
+    ['cleric', ['light', 'medium', 'shield'], ['simple'], [], 2],
+    ['druid', ['light', 'shield'], ['simple'], ['herbalism-kit'], 2],
+    ['fighter', ['light', 'medium', 'heavy', 'shield'], ['simple', 'martial'], [], 2],
+    ['monk', [], ['simple'], [], 2, ['artisan-tools', 'musical-instrument']],
+    ['paladin', ['light', 'medium', 'heavy', 'shield'], ['simple', 'martial'], [], 2],
+    ['ranger', ['light', 'medium', 'shield'], ['simple', 'martial'], [], 3],
+    ['rogue', ['light'], ['simple'], ['thieves-tools'], 4],
+    ['sorcerer', [], ['simple'], [], 2],
+    ['warlock', ['light'], ['simple'], [], 2],
+    ['wizard', [], ['simple'], [], 2],
+  ];
+
+  it.each(SRD_521)(
+    '2024, %s: proficiências e escolhas do SRD 5.2.1',
+    (id, armor, weapons, tools, skills, toolFrom) => {
+      const defaults = classDefaults('2024', from('2024', id), ATTRS)!;
+      expect(defaults).toMatchObject({ armor, weapons, tools });
+      expect(
+        defaults.choices.map(({ kind, count, from: options }) =>
+          kind === 'skills' ? [kind, count] : [kind, options],
+        ),
+      ).toEqual([['skills', skills], ...(toolFrom ? [['tools', toolFrom]] : [])]);
+    },
+  );
+
+  it('nunca mistura os livros: conteúdo de 2024 numa ficha de 2014 não vale', () => {
+    expect(classDefaults('2014', from('2024', 'wizard'), ATTRS)).toBeNull();
+    expect(classDefaults(undefined, from('2024', 'wizard'), ATTRS)).toBeNull();
   });
 });

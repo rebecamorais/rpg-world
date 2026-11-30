@@ -3,7 +3,7 @@ import { isFileIn } from '@backend/shared/application/remove-replaced-asset';
 import { AVATAR_BUCKET } from '@backend/shared/domain/avatar';
 import { StorageRepository } from '@backend/shared/domain/storage.repo';
 
-import { acceptedSelections } from '@shared/systems/dnd5e/class-choices';
+import { acceptedSelections, tracksPicksIn } from '@shared/systems/dnd5e/class-choices';
 import { classDefaults } from '@shared/systems/dnd5e/class-defaults';
 import type { ResourceState } from '@shared/systems/dnd5e/class-resources';
 import { ATTRIBUTE_KEYS, SKILL_KEYS } from '@shared/systems/dnd5e/constants';
@@ -282,6 +282,8 @@ export class UpdateCharacterUseCase {
    */
   private applyClassChoices(character: DnD5eCharacter, sent: Record<string, string[]>): void {
     if (!character.classChoices) return;
+    // Picks of another edition only: the sheet follows none of this one's, as on the sheet
+    if (!character.edition || !tracksPicksIn(character.classChoices, character.edition)) return;
     const content =
       character.edition && character.class
         ? (this.classes?.resources(character.edition, character.class) ?? null)
