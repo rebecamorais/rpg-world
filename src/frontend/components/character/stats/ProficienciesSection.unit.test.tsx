@@ -11,19 +11,21 @@ import type { DnD5eCharacter } from '@shared/systems/dnd5e/types';
 
 import ProficienciesSection from './ProficienciesSection';
 
-const classes = JSON.parse(
-  readFileSync(join(process.cwd(), 'content/dnd5e/srd-5.1/classes.json'), 'utf8'),
-) as ClassData[];
+const book = (source: string) =>
+  JSON.parse(
+    readFileSync(join(process.cwd(), `content/dnd5e/${source}/classes.json`), 'utf8'),
+  ) as ClassData[];
+const BOOKS: Record<string, ClassData[]> = { '2014': book('srd-5.1'), '2024': book('srd-5.2') };
 
 /** The class as the content API sends it (English names), with what the section reads. */
-const contentOf = (classId: string) => {
-  const data = classes.find((c) => c.id === classId)!;
+const contentOf = (classId: string, edition = '2014') => {
+  const data = BOOKS[edition].find((c) => c.id === classId)!;
   const [subclass] = data.subclasses;
   const named = (features: { id: string; level: number }[]) =>
     features.map((f) => ({ ...f, name: NAMES[f.id] ?? f.id }));
   return {
     classId,
-    edition: '2014',
+    edition,
     hitDie: data.hitDie,
     proficiencies: data.proficiencies,
     spellcasting: data.spellcasting,
@@ -48,8 +50,8 @@ const SUBCLASS_NAMES: Record<string, string> = { life: 'Life Domain' };
 
 const loaded = vi.hoisted(() => ({ classes: {} as Record<string, unknown> }));
 vi.mock('@frontend/hooks/useClassResources', () => ({
-  useClassResources: (edition: unknown, classId: string | null) => ({
-    content: edition && classId ? (loaded.classes[classId] ?? null) : null,
+  useClassResources: (edition: string | undefined, classId: string | null) => ({
+    content: edition && classId ? (loaded.classes[`${edition}/${classId}`] ?? null) : null,
   }),
 }));
 
@@ -99,7 +101,12 @@ async function addOwn(kind: string, text: string) {
 describe('ProficienciesSection', () => {
   beforeEach(() => {
     loaded.classes = Object.fromEntries(
-      ['fighter', 'wizard', 'cleric', 'druid', 'rogue', 'bard'].map((id) => [id, contentOf(id)]),
+      ['2014', '2024'].flatMap((edition) =>
+        ['fighter', 'wizard', 'cleric', 'druid', 'rogue', 'bard', 'monk'].map((id) => [
+          `${edition}/${id}`,
+          contentOf(id, edition),
+        ]),
+      ),
     );
   });
 
@@ -200,8 +207,25 @@ describe('ProficienciesSection', () => {
     expect(tag('Tools', 'Lute')).toHaveTextContent('(Picked with the class)');
   });
 
-  it('em 2024 nada vem da classe', () => {
-    renderSection({ class: 'fighter', edition: '2024' });
+  it('em 2024: o que a classe do SRD 5.2 dá, com as marciais de Acuidade ou Leve do Ladino', () => {
+    renderSection({ class: 'rogue', edition: '2024' });
+
+    expect(tag('Armor', 'Light armor')).toHaveTextContent('(From the class)');
+    expect(tag('Weapons', 'Martial weapons with Finesse or Light')).toHaveTextContent(
+      '(From the class)',
+    );
+    expect(group('Weapons').queryByText('Rapier')).not.toBeInTheDocument();
+  });
+
+  it('em 2024 o Druida não tem armadura média', () => {
+    renderSection({ class: 'druid', edition: '2024' });
+
+    expect(group('Armor').queryByText('Medium armor')).not.toBeInTheDocument();
+    expect(group('Armor').getByText('Light armor')).toBeInTheDocument();
+  });
+
+  it('sem edição nada vem da classe', () => {
+    renderSection({ class: 'fighter', edition: undefined });
 
     expect(group('Armor').getByText('None yet')).toBeInTheDocument();
   });

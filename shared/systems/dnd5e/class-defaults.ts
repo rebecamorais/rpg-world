@@ -3,7 +3,7 @@ import type { ClassContent } from './class-resources';
 import { ATTRIBUTE_KEYS } from './constants';
 import type { Edition } from './content/editions';
 import { type HitDice, type HitDie, type LegacyHitDice, readHitDice } from './hit-dice';
-import { followsClass, followsClassFully } from './sheet-values';
+import { followsClass, followsClassDefaults } from './sheet-values';
 import type { AttributeKey } from './types';
 
 /*
@@ -33,9 +33,10 @@ export interface ClassDefaults {
   savingThrows: AttributeKey[];
   armor: string[];
   weapons: string[];
-  /** Martial weapons with any of these properties, on top of `weapons` (SRD 5.2 only so far). */
+  /** Martial weapons with any of these properties, on top of `weapons` (SRD 5.2 only). */
   martialWeaponsWithProperty?: string[];
   tools: string[];
+  /** The class's casting ability. Nothing reads it yet; spell rules still follow 2014 only. */
   spellcastingAbility?: AttributeKey;
   choices: ClassChoiceDefault[];
 }
@@ -72,16 +73,16 @@ type DefaultsContent = Pick<
 >;
 
 /**
- * Everything the class gives at level 1, or null when the sheet's edition does not have all of
- * it yet (only 2014 does: see `classBasics` for what 2024 gets), it has no edition, or its class
- * is not one of the SRD's (`content` is null for those).
+ * Everything the class gives at level 1, from the book of the sheet's edition (2014 and 2024 since
+ * #178), or null when the sheet has no edition, its class is not one of the SRD's (`content` is
+ * null for those) or the content is of the other edition.
  */
 export function classDefaults(
   edition: Edition | undefined,
   content: DefaultsContent | null,
   attributes: Record<AttributeKey, number>,
 ): ClassDefaults | null {
-  if (!content || !followsClassFully(edition) || content.edition !== edition) return null;
+  if (!content || !followsClassDefaults(edition) || content.edition !== edition) return null;
   const { classId, hitDie, proficiencies, spellcasting } = content;
   const { skills, toolChoice, martialWeaponsWithProperty } = proficiencies;
   const key = (choice: string) => `${content.edition}/${classId}/${choice}`;

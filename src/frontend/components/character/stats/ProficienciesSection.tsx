@@ -29,6 +29,7 @@ import {
   PROFICIENCY_KINDS,
   type ProficiencyKind,
   WEAPON_CATEGORY_IDS,
+  WEAPON_TAG_IDS,
   addOwnProficiency,
   addProficiency,
   effectiveProficiencies,
@@ -73,7 +74,7 @@ export default function ProficienciesSection() {
   const t = useTranslations('proficiencies');
   const { classOf } = useCharacterChoices();
   const { content } = useClassResources(edition, classOf(className));
-  // Proficiencies still follow the class only on 2014 (`CLASS_AUTOMATION`)
+  // Proficiencies follow the class on 2014 and 2024 (`CLASS_AUTOMATION`)
   const defaults = classDefaults(edition, content, attributes);
   const { list: items } = useItems();
 
@@ -85,17 +86,18 @@ export default function ProficienciesSection() {
     classChoices,
   });
 
-  // Weapons and tools are items of the SRD 5.1, by id: the class data uses those ids
-  const items2014 = items.filter((item) => item.edition === '2014');
+  // Weapons and tools are items of the sheet's book, by id: the class data uses those ids. A sheet
+  // with no edition lists the SRD 5.1's, as before
+  const bookItems = items.filter((item) => item.edition === (edition ?? '2014'));
   const itemName = (itemId: string) =>
-    (items2014.find((item) => item.id === itemId) ?? items.find((item) => item.id === itemId))
+    (bookItems.find((item) => item.id === itemId) ?? items.find((item) => item.id === itemId))
       ?.name ?? itemId;
 
   const labelOf = (kind: ProficiencyKind, value: string) => {
     if (kind === 'armor' && (ARMOR_IDS as readonly string[]).includes(value)) {
       return t(`armor.${value}` as Parameters<typeof t>[0]);
     }
-    if (kind === 'weapons' && (WEAPON_CATEGORY_IDS as readonly string[]).includes(value)) {
+    if (kind === 'weapons' && (WEAPON_TAG_IDS as readonly string[]).includes(value)) {
       return t(`weapons.${value}` as Parameters<typeof t>[0]);
     }
     if (kind === 'languages') {
@@ -111,10 +113,10 @@ export default function ProficienciesSection() {
       case 'weapons':
         return [
           ...WEAPON_CATEGORY_IDS,
-          ...items2014.filter((item) => item.category === 'weapon').map((item) => item.id),
+          ...bookItems.filter((item) => item.category === 'weapon').map((item) => item.id),
         ];
       case 'tools':
-        return items2014
+        return bookItems
           .filter((item) => item.category === 'tool' || item.category === 'instrument')
           .map((item) => item.id);
       case 'languages':

@@ -16,9 +16,11 @@ A matriz abaixo é do SRD 5.1. Desde a revisão da decisão 9 (2026-11-15), cada
 | ----------------------------------------------- | -------- | -------- |
 | Salvaguardas da classe                          | sim      | sim      |
 | Dado de vida                                    | sim      | sim      |
-| Proficiências de armas, armaduras e ferramentas | sim      | pendente |
-| Perícias e ferramentas à escolha                | sim      | pendente |
+| Proficiências de armas, armaduras e ferramentas | sim      | sim      |
+| Perícias e ferramentas à escolha                | sim      | sim      |
 | Progressão de magia                             | sim      | pendente |
+
+Proficiências e escolhas foram liberadas em 2024 em 2026-11-29 (#178), depois de conferidas nas 12 classes contra o SRD 5.2.1 ([plano](plans/2026-11-29-criacao-2024.md)).
 
 "Pendente" quer dizer que a ficha de 2024 continua manual nessa parte: ela **não** recebe a regra de 2014. Salvaguardas e dado de vida são iguais nas 12 classes dos dois livros, mas cada ficha lê o livro da própria edição. Ficha sem edição não segue nada.
 

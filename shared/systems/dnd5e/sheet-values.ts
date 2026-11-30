@@ -48,8 +48,9 @@ export function effectiveState(saved: number | undefined, max: number): number {
 export const CLASS_AUTOMATION = {
   savingThrows: ['2014', '2024'],
   hitDie: ['2014', '2024'],
-  proficiencies: ['2014'],
-  skillChoices: ['2014'],
+  // Checked against the SRD 5.2.1 for the 12 classes on 2026-11-29 (#178)
+  proficiencies: ['2014', '2024'],
+  skillChoices: ['2014', '2024'],
   spellProgression: ['2014'],
 } as const satisfies Record<string, readonly Edition[]>;
 
@@ -60,9 +61,13 @@ export function followsClass(part: ClassAutomation, edition: Edition | undefined
   return edition !== undefined && (CLASS_AUTOMATION[part] as readonly Edition[]).includes(edition);
 }
 
-/** Whether a sheet of this edition gets everything the class fills in: only 2014 so far. */
-export function followsClassFully(edition: Edition | undefined): boolean {
-  return (Object.keys(CLASS_AUTOMATION) as ClassAutomation[]).every((part) =>
-    followsClass(part, edition),
-  );
+/** What `classDefaults` fills in: a sheet gets it only when its edition has every one of them. */
+const DEFAULTS_PARTS = ['savingThrows', 'hitDie', 'proficiencies', 'skillChoices'] as const;
+
+/**
+ * Whether a sheet of this edition starts from its class: level 1 hit points, proficiencies and the
+ * class's picks (`classDefaults`). Spell progression is apart: it has its own part.
+ */
+export function followsClassDefaults(edition: Edition | undefined): boolean {
+  return DEFAULTS_PARTS.every((part) => followsClass(part, edition));
 }

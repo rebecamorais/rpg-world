@@ -52,11 +52,12 @@ export class CreateCharacterUseCase {
   ) {}
 
   /**
-   * With the 2014 edition and an SRD class, the sheet starts with the level 1 hit points and the
+   * With an edition (2014 or 2024) and an SRD class, the sheet starts with the level 1 hit points and the
    * skills picked for the class, kept under the choice's identity. Only picks the class lists
    * count, each once and up to what it asks for; the rest are dropped, and too few never stop the
    * creation. Everything else the class gives (saving throws, hit die) is not stored: it follows
-   * the class. Without an edition, on 2024 or with the player's own class, the sheet is as before.
+   * the class, from the book of that edition. Without an edition or with the player's own class, the
+   * sheet is as before.
    */
   async execute(input: CreateCharacterInput): Promise<DnD5eCharacter> {
     if (!input.name || input.name.trim() === '') {

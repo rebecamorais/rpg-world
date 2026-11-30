@@ -3,7 +3,7 @@
 **Issues:** [#178](https://github.com/rebecamorais/rpg-world/issues/178) (fichas base e onboarding), [#181](https://github.com/rebecamorais/rpg-world/issues/181) (classe na ficha)
 
 **Data:** 2026-11-15
-**Status:** direção das quatro entregas aprovada pela Rebeca em 2026-11-15, com os ajustes da revisão do PR #237 já incluídos abaixo. Nada foi implementado; a implementação só começa com este plano fechado e a fase 2 mergeada.
+**Status:** entregue em 2014 (3.1 a 3.4: #239, #244, #243, #246). Em 2024, a mesma criação entrou pela #178 ([criacao-2024.md](2026-11-29-criacao-2024.md)). Direção aprovada pela Rebeca em 2026-11-15.
 
 ## Por que
 
