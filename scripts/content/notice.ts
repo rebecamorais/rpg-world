@@ -30,6 +30,7 @@ const LANGUAGE: Readonly<Record<string, string>> = {
   pt: 'português',
   es: 'espanhol',
   sv: 'sueco',
+  tr: 'turco',
 };
 
 const TYPE_NAME: Readonly<Record<string, string>> = {
