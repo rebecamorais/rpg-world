@@ -37,12 +37,16 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.DEPENDABOT_AUTOMERGE_TOKEN }}
           PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GH_REPO: ${{ github.repository }}
         run: |
           if [ -z "$GH_TOKEN" ]; then
             echo "::warning::DEPENDABOT_AUTOMERGE_TOKEN não configurado; nada a fazer. / not set; skipping."
             exit 0
           fi
-          gh pr edit "$PR_URL" --add-label automerge
+          # REST, not `gh pr edit --add-label`: that one goes through GraphQL and needs `read:org`,
+          # which a token for this repository alone doesn't have (#300)
+          gh api -X POST "repos/$GH_REPO/issues/$PR_NUMBER/labels" -f 'labels[]=automerge' --silent
           gh pr review --approve "$PR_URL" --body "Patch/minor: aprovado automaticamente / auto-approved."
           gh pr merge --auto --squash "$PR_URL"
 
