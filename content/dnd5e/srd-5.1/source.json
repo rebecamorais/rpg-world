@@ -70,6 +70,11 @@
       "provider": "rpg-world-community",
       "locale": "sv",
       "types": ["spell", "item", "condition", "class"]
+    },
+    {
+      "provider": "rpg-world-community",
+      "locale": "tr",
+      "types": ["spell", "item", "condition", "class"]
     }
   ]
 }
