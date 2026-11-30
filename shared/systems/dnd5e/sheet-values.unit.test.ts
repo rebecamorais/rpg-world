@@ -6,7 +6,7 @@ import {
   effectiveState,
   effectiveValue,
   followsClass,
-  followsClassFully,
+  followsClassDefaults,
   switchAdjustment,
 } from './sheet-values';
 
@@ -92,13 +92,18 @@ describe('o que a classe preenche, por edição', () => {
     }
   });
 
-  it.each(['proficiencies', 'skillChoices', 'spellProgression'] as const)(
-    '%s só em 2014: 2024 não herda regra de 2014',
+  it.each(['proficiencies', 'skillChoices'] as const)(
+    '%s vale em 2014 e em 2024, conferido contra o SRD 5.2.1',
     (part) => {
       expect(followsClass(part, '2014')).toBe(true);
-      expect(followsClass(part, '2024')).toBe(false);
+      expect(followsClass(part, '2024')).toBe(true);
     },
   );
+
+  it('progressão de magia só em 2014: 2024 não herda regra de 2014', () => {
+    expect(followsClass('spellProgression', '2014')).toBe(true);
+    expect(followsClass('spellProgression', '2024')).toBe(false);
+  });
 
   it('ficha sem edição não segue nada', () => {
     for (const part of Object.keys(CLASS_AUTOMATION) as (keyof typeof CLASS_AUTOMATION)[]) {
@@ -106,9 +111,9 @@ describe('o que a classe preenche, por edição', () => {
     }
   });
 
-  it('só 2014 tem tudo', () => {
-    expect(followsClassFully('2014')).toBe(true);
-    expect(followsClassFully('2024')).toBe(false);
-    expect(followsClassFully(undefined)).toBe(false);
+  it('os padrões da classe na criação valem nas duas edições, nunca sem edição', () => {
+    expect(followsClassDefaults('2014')).toBe(true);
+    expect(followsClassDefaults('2024')).toBe(true);
+    expect(followsClassDefaults(undefined)).toBe(false);
   });
 });

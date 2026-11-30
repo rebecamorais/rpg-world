@@ -100,20 +100,20 @@ Fornecedores (ids fixos): `5e-srd-api`, `5etools`, `srd-5.1-es` (a edição ofic
 
 Créditos (do NOTICE atual e da resposta da dona; confira cada linha com o NOTICE antes de gravar):
 
-| Fonte | Idioma | Tipos | Fornecedor |
-| --- | --- | --- | --- |
-| srd-5.1 | en | spell | `5e-srd-api`, `5etools` |
-| srd-5.1 | en | item, condition, class | `5etools` |
-| srd-5.1 | pt | spell, item, class | `foundry-brasil`, `rpg-world-community` |
-| srd-5.1 | pt | condition | `rpg-world-community` |
-| srd-5.1 | es | spell, condition | `srd-5.1-es` (a atribuição `es` do manifesto é a frase oficial dele) |
-| srd-5.1 | es | item, class | `rpg-world-community` |
-| srd-5.1 | sv | todos | `rpg-world-community` |
-| srd-5.2 | en | todos | `5etools` |
-| srd-5.2 | pt | spell, class | `foundry-brasil` (nomes que não mudaram), `decito` (class), `rpg-world-community` |
-| srd-5.2 | pt | item, condition | `rpg-world-community` |
-| srd-5.2 | es | todos | `foundryvtt-sinregistrar` |
-| srd-5.2 | sv | todos | `rpg-world-community` |
+| Fonte   | Idioma | Tipos                  | Fornecedor                                                                        |
+| ------- | ------ | ---------------------- | --------------------------------------------------------------------------------- |
+| srd-5.1 | en     | spell                  | `5e-srd-api`, `5etools`                                                           |
+| srd-5.1 | en     | item, condition, class | `5etools`                                                                         |
+| srd-5.1 | pt     | spell, item, class     | `foundry-brasil`, `rpg-world-community`                                           |
+| srd-5.1 | pt     | condition              | `rpg-world-community`                                                             |
+| srd-5.1 | es     | spell, condition       | `srd-5.1-es` (a atribuição `es` do manifesto é a frase oficial dele)              |
+| srd-5.1 | es     | item, class            | `rpg-world-community`                                                             |
+| srd-5.1 | sv     | todos                  | `rpg-world-community`                                                             |
+| srd-5.2 | en     | todos                  | `5etools`                                                                         |
+| srd-5.2 | pt     | spell, class           | `foundry-brasil` (nomes que não mudaram), `decito` (class), `rpg-world-community` |
+| srd-5.2 | pt     | item, condition        | `rpg-world-community`                                                             |
+| srd-5.2 | es     | todos                  | `foundryvtt-sinregistrar`                                                         |
+| srd-5.2 | sv     | todos                  | `rpg-world-community`                                                             |
 
 - [ ] **Passo 1: testes que falham**
 

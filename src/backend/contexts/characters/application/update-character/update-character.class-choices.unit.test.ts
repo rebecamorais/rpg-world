@@ -212,4 +212,30 @@ describe('UpdateCharacterUseCase: escolhas da classe na ficha', () => {
 
     expect((await stored()).classChoices).toEqual({});
   });
+
+  it('em 2024: guarda a escolha pela identidade de 2024 e marca a perícia', async () => {
+    await seed({ edition: '2024', classStr: 'fighter' });
+
+    await save({ classChoices: { '2024/fighter/skills': ['PERSUASION', 'ATHLETICS'] } });
+
+    const character = await stored();
+    expect(character.classChoices).toEqual({ '2024/fighter/skills': ['PERSUASION', 'ATHLETICS'] });
+    expect(character.skills.PERSUASION).toEqual({ isProficient: true });
+  });
+
+  it('trocada de 2014 para 2024: escolhas de 2024 não entram, as de 2014 ficam', async () => {
+    await seed({
+      edition: '2024',
+      classStr: 'bard',
+      classChoices: { '2014/bard/skills': ['ARCANA', 'HISTORY', 'MEDICINE'] },
+    });
+
+    await save({ classChoices: { '2024/bard/skills': ['STEALTH'] } });
+
+    const character = await stored();
+    expect(character.classChoices).toEqual({
+      '2014/bard/skills': ['ARCANA', 'HISTORY', 'MEDICINE'],
+    });
+    expect(character.skills.STEALTH).toBeUndefined();
+  });
 });
