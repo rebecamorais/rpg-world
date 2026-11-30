@@ -19,7 +19,7 @@ Esta obra incluye materiales extraídos del Documento de referencia del sistema 
 
 Só a forma foi adaptada: os textos em inglês receberam as tags do RPG World (`{@…}`, como `{@condition …}`) e foram organizados em campos, listas e tabelas em Markdown. Esta nota indica as mudanças, como pede a CC BY 4.0 (§3(a)(1)(B)).
 
-Arquivos: `content/dnd5e/srd-5.1/` (magias, itens, condições, classes e espécies; edição de 2014). O app mostra os textos em inglês e português. Os arquivos `i18n/es`, `i18n/sv` e `i18n/tr` estão no repositório e são creditados abaixo, mas o app não os mostra.
+Arquivos: `content/dnd5e/srd-5.1/` (magias, itens, condições, classes, espécies, antecedentes e talentos; edição de 2014). O app mostra os textos em inglês e português. Os arquivos `i18n/es`, `i18n/sv` e `i18n/tr` estão no repositório e são creditados abaixo, mas o app não os mostra.
 
 ## System Reference Document 5.2.1
 
@@ -29,7 +29,7 @@ This work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1
 
 Só a forma foi adaptada: os textos em inglês receberam as tags do RPG World (`{@…}`, como `{@condition …}`) e foram organizados em campos, listas e tabelas em Markdown. Esta nota indica as mudanças, como pede a CC BY 4.0 (§3(a)(1)(B)).
 
-Arquivos: `content/dnd5e/srd-5.2/` (magias, itens, condições, classes e espécies; edição de 2024). O app mostra os textos em inglês e português. Os arquivos `i18n/es`, `i18n/sv` e `i18n/tr` estão no repositório e são creditados abaixo, mas o app não os mostra.
+Arquivos: `content/dnd5e/srd-5.2/` (magias, itens, condições, classes, espécies, antecedentes e talentos; edição de 2024). O app mostra os textos em inglês e português. Os arquivos `i18n/es`, `i18n/sv` e `i18n/tr` estão no repositório e são creditados abaixo, mas o app não os mostra.
 
 ## Fornecedores do conteúdo
 
@@ -79,8 +79,8 @@ Endereço: <https://github.com/5etools-mirror-3/5etools-src>.
 
 Usado em:
 
-- SRD 5.1, dados e textos em inglês (magias, itens, condições, classes e espécies): `content/dnd5e/srd-5.1/spells.json`, `content/dnd5e/srd-5.1/i18n/en/spells.json`, `content/dnd5e/srd-5.1/items.json`, `content/dnd5e/srd-5.1/i18n/en/items.json`, `content/dnd5e/srd-5.1/conditions.json`, `content/dnd5e/srd-5.1/i18n/en/conditions.json`, `content/dnd5e/srd-5.1/classes.json`, `content/dnd5e/srd-5.1/i18n/en/classes.json`, `content/dnd5e/srd-5.1/species.json`, `content/dnd5e/srd-5.1/i18n/en/species.json`.
-- SRD 5.2.1, dados e textos em inglês (magias, itens, condições, classes e espécies): `content/dnd5e/srd-5.2/spells.json`, `content/dnd5e/srd-5.2/i18n/en/spells.json`, `content/dnd5e/srd-5.2/items.json`, `content/dnd5e/srd-5.2/i18n/en/items.json`, `content/dnd5e/srd-5.2/conditions.json`, `content/dnd5e/srd-5.2/i18n/en/conditions.json`, `content/dnd5e/srd-5.2/classes.json`, `content/dnd5e/srd-5.2/i18n/en/classes.json`, `content/dnd5e/srd-5.2/species.json`, `content/dnd5e/srd-5.2/i18n/en/species.json`.
+- SRD 5.1, dados e textos em inglês (magias, itens, condições, classes, espécies, antecedentes e talentos): `content/dnd5e/srd-5.1/spells.json`, `content/dnd5e/srd-5.1/i18n/en/spells.json`, `content/dnd5e/srd-5.1/items.json`, `content/dnd5e/srd-5.1/i18n/en/items.json`, `content/dnd5e/srd-5.1/conditions.json`, `content/dnd5e/srd-5.1/i18n/en/conditions.json`, `content/dnd5e/srd-5.1/classes.json`, `content/dnd5e/srd-5.1/i18n/en/classes.json`, `content/dnd5e/srd-5.1/species.json`, `content/dnd5e/srd-5.1/i18n/en/species.json`, `content/dnd5e/srd-5.1/backgrounds.json`, `content/dnd5e/srd-5.1/i18n/en/backgrounds.json`, `content/dnd5e/srd-5.1/feats.json`, `content/dnd5e/srd-5.1/i18n/en/feats.json`.
+- SRD 5.2.1, dados e textos em inglês (magias, itens, condições, classes, espécies, antecedentes e talentos): `content/dnd5e/srd-5.2/spells.json`, `content/dnd5e/srd-5.2/i18n/en/spells.json`, `content/dnd5e/srd-5.2/items.json`, `content/dnd5e/srd-5.2/i18n/en/items.json`, `content/dnd5e/srd-5.2/conditions.json`, `content/dnd5e/srd-5.2/i18n/en/conditions.json`, `content/dnd5e/srd-5.2/classes.json`, `content/dnd5e/srd-5.2/i18n/en/classes.json`, `content/dnd5e/srd-5.2/species.json`, `content/dnd5e/srd-5.2/i18n/en/species.json`, `content/dnd5e/srd-5.2/backgrounds.json`, `content/dnd5e/srd-5.2/i18n/en/backgrounds.json`, `content/dnd5e/srd-5.2/feats.json`, `content/dnd5e/srd-5.2/i18n/en/feats.json`.
 
 ### Documento de referencia del sistema 5.1
 
@@ -168,11 +168,11 @@ Endereço: <https://hosted.weblate.org/engage/rpgworldapp/>.
 
 Usado em:
 
-- SRD 5.1, textos em português (magias, itens, condições, classes e espécies): `content/dnd5e/srd-5.1/i18n/pt/spells.json`, `content/dnd5e/srd-5.1/i18n/pt/items.json`, `content/dnd5e/srd-5.1/i18n/pt/conditions.json`, `content/dnd5e/srd-5.1/i18n/pt/classes.json`, `content/dnd5e/srd-5.1/i18n/pt/species.json`.
+- SRD 5.1, textos em português (magias, itens, condições, classes, espécies, antecedentes e talentos): `content/dnd5e/srd-5.1/i18n/pt/spells.json`, `content/dnd5e/srd-5.1/i18n/pt/items.json`, `content/dnd5e/srd-5.1/i18n/pt/conditions.json`, `content/dnd5e/srd-5.1/i18n/pt/classes.json`, `content/dnd5e/srd-5.1/i18n/pt/species.json`, `content/dnd5e/srd-5.1/i18n/pt/backgrounds.json`, `content/dnd5e/srd-5.1/i18n/pt/feats.json`.
 - SRD 5.1, textos em espanhol (itens e classes): `content/dnd5e/srd-5.1/i18n/es/items.json`, `content/dnd5e/srd-5.1/i18n/es/classes.json`.
 - SRD 5.1, textos em sueco (magias, itens, condições e classes): `content/dnd5e/srd-5.1/i18n/sv/spells.json`, `content/dnd5e/srd-5.1/i18n/sv/items.json`, `content/dnd5e/srd-5.1/i18n/sv/conditions.json`, `content/dnd5e/srd-5.1/i18n/sv/classes.json`.
 - SRD 5.1, textos em turco (magias, itens, condições e classes): `content/dnd5e/srd-5.1/i18n/tr/spells.json`, `content/dnd5e/srd-5.1/i18n/tr/items.json`, `content/dnd5e/srd-5.1/i18n/tr/conditions.json`, `content/dnd5e/srd-5.1/i18n/tr/classes.json`.
-- SRD 5.2.1, textos em português (magias, itens, condições, classes e espécies): `content/dnd5e/srd-5.2/i18n/pt/spells.json`, `content/dnd5e/srd-5.2/i18n/pt/items.json`, `content/dnd5e/srd-5.2/i18n/pt/conditions.json`, `content/dnd5e/srd-5.2/i18n/pt/classes.json`, `content/dnd5e/srd-5.2/i18n/pt/species.json`.
+- SRD 5.2.1, textos em português (magias, itens, condições, classes, espécies, antecedentes e talentos): `content/dnd5e/srd-5.2/i18n/pt/spells.json`, `content/dnd5e/srd-5.2/i18n/pt/items.json`, `content/dnd5e/srd-5.2/i18n/pt/conditions.json`, `content/dnd5e/srd-5.2/i18n/pt/classes.json`, `content/dnd5e/srd-5.2/i18n/pt/species.json`, `content/dnd5e/srd-5.2/i18n/pt/backgrounds.json`, `content/dnd5e/srd-5.2/i18n/pt/feats.json`.
 - SRD 5.2.1, textos em sueco (magias, itens, condições e classes): `content/dnd5e/srd-5.2/i18n/sv/spells.json`, `content/dnd5e/srd-5.2/i18n/sv/items.json`, `content/dnd5e/srd-5.2/i18n/sv/conditions.json`, `content/dnd5e/srd-5.2/i18n/sv/classes.json`.
 - SRD 5.2.1, textos em turco (magias, itens, condições e classes): `content/dnd5e/srd-5.2/i18n/tr/spells.json`, `content/dnd5e/srd-5.2/i18n/tr/items.json`, `content/dnd5e/srd-5.2/i18n/tr/conditions.json`, `content/dnd5e/srd-5.2/i18n/tr/classes.json`.
 

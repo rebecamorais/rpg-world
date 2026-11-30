@@ -1,0 +1,70 @@
+{
+  "ability-score-improvement": {
+    "name": "Ability Score Improvement",
+    "description": "Increase one ability score of your choice by 2, or increase two ability scores of your choice by 1. This feat can't increase an ability score above 20.\nRepeatable. You can take this feat more than once."
+  },
+  "alert": {
+    "name": "Alert",
+    "description": "You gain the following benefits.\nInitiative Proficiency. When you roll {@variantrule Initiative|XPHB}, you can add your {@variantrule Proficiency|XPHB|Proficiency Bonus} to the roll.\nInitiative Swap. Immediately after you roll {@variantrule Initiative|XPHB}, you can swap your {@variantrule Initiative|XPHB} with the {@variantrule Initiative|XPHB} of one willing ally in the same combat. You can't make this swap if you or the ally has the {@condition Incapacitated|XPHB} condition."
+  },
+  "archery": {
+    "name": "Archery",
+    "description": "You gain a +2 bonus to attack rolls you make with Ranged weapons."
+  },
+  "boon-of-combat-prowess": {
+    "name": "Boon of Combat Prowess",
+    "description": "You gain the following benefits.\nPeerless Aim. When you miss with an attack roll, you can hit instead. Once you use this benefit, you can't use it again until the start of your next turn."
+  },
+  "boon-of-dimensional-travel": {
+    "name": "Boon of Dimensional Travel",
+    "description": "You gain the following benefits.\nBlink Steps. Immediately after you take the {@action Attack|XPHB} action or the {@action Magic|XPHB} action, you can teleport up to 30 feet to an unoccupied space you can see."
+  },
+  "boon-of-fate": {
+    "name": "Boon of Fate",
+    "description": "You gain the following benefits.\nImprove Fate. When you or another creature within 60 feet of you succeeds on or fails a {@variantrule D20 Test|XPHB}, you can roll {@dice 2d4} and apply the total rolled as a bonus or penalty to the {@dice d20} roll. Once you use this benefit, you can't use it again until you roll {@variantrule Initiative|XPHB} or finish a {@variantrule Short Rest|XPHB|Short} or {@variantrule Long Rest|XPHB}."
+  },
+  "boon-of-irresistible-offense": {
+    "name": "Boon of Irresistible Offense",
+    "description": "You gain the following benefits.\nOvercome Defenses. The Bludgeoning, Piercing, and Slashing damage you deal always ignores {@variantrule Resistance|XPHB}.\nOverwhelming Strike. When you roll a 20 on the {@dice d20} for an attack roll, you can deal extra damage to the target equal to the ability score increased by this feat. The extra damage's type is the same as the attack's type."
+  },
+  "boon-of-spell-recall": {
+    "name": "Boon of Spell Recall",
+    "description": "You gain the following benefits.\nFree Casting. Whenever you cast a spell with a level 1-4 spell slot, roll {@dice 1d4}. If the number you roll is the same as the slot's level, the slot isn't expended."
+  },
+  "boon-of-the-night-spirit": {
+    "name": "Boon of the Night Spirit",
+    "description": "You gain the following benefits.\nMerge with Shadows. While within {@variantrule Dim Light|XPHB} or {@variantrule Darkness|XPHB}, you can give yourself the {@condition Invisible|XPHB} condition as a {@variantrule Bonus Action|XPHB}. The condition ends on you immediately after you take an action, a {@variantrule Bonus Action|XPHB}, or a {@variantrule Reaction|XPHB}.\nShadowy Form. While within {@variantrule Dim Light|XPHB} or {@variantrule Darkness|XPHB}, you have {@variantrule Resistance|XPHB} to all damage except Psychic and Radiant."
+  },
+  "boon-of-truesight": {
+    "name": "Boon of Truesight",
+    "description": "You gain the following benefits.\nTruesight. You have {@sense Truesight|XPHB} with a range of 60 feet."
+  },
+  "defense": {
+    "name": "Defense",
+    "description": "While you're wearing Light, Medium, or Heavy armor, you gain a +1 bonus to {@variantrule Armor Class|XPHB}."
+  },
+  "grappler": {
+    "name": "Grappler",
+    "description": "You gain the following benefits.\nPunch and Grab. When you hit a creature with an {@variantrule Unarmed Strike|XPHB} as part of the {@action Attack|XPHB} action on your turn, you can use both the Damage and the Grapple option. You can use this benefit only once per turn.\nAttack Advantage. You have {@variantrule Advantage|XPHB} on attack rolls against a creature {@condition Grappled|XPHB} by you.\nFast Wrestler. You don't have to spend extra movement to move a creature {@condition Grappled|XPHB} by you if the creature is your size or smaller."
+  },
+  "great-weapon-fighting": {
+    "name": "Great Weapon Fighting",
+    "description": "When you roll damage for an attack you make with a Melee weapon that you are holding with two hands, you can treat any 1 or 2 on a damage die as a 3. The weapon must have the {@itemProperty 2h|XPHB|Two-Handed} or {@itemProperty V|XPHB|Versatile} property to gain this benefit."
+  },
+  "magic-initiate": {
+    "name": "Magic Initiate",
+    "description": "You gain the following benefits.\nTwo Cantrips. You learn two cantrips of your choice from the {@filter Cleric|spells|level=0;1|class=Cleric}, {@filter Druid|spells|level=0;1|class=Druid}, or {@filter Wizard|spells|level=0;1|class=Wizard} spell list. Intelligence, Wisdom, or Charisma is your spellcasting ability for this feat's spells (choose when you select this feat).\nLevel 1 Spell. Choose a level 1 spell from the same list you selected for this feat's cantrips. You always have that spell prepared. You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a {@variantrule Long Rest|XPHB}. You can also cast the spell using any spell slots you have.\nSpell Change. Whenever you gain a new level, you can replace one of the spells you chose for this feat with a different spell of the same level from the chosen spell list.\nRepeatable. You can take this feat more than once, but you must choose a different spell list each time."
+  },
+  "savage-attacker": {
+    "name": "Savage Attacker",
+    "description": "You've trained to deal particularly damaging strikes. Once per turn when you hit a target with a weapon, you can roll the weapon's damage dice twice and use either roll against the target."
+  },
+  "skilled": {
+    "name": "Skilled",
+    "description": "You gain proficiency in any combination of three {@table Skill List; Skills|XPHB|skills} or {@filter tools|items|type=tool;artisan's tools;instrument;gaming set} of your choice.\nRepeatable. You can take this feat more than once."
+  },
+  "two-weapon-fighting": {
+    "name": "Two-Weapon Fighting",
+    "description": "When you make an extra attack as a result of using a weapon that has the {@itemProperty L|XPHB|Light} property, you can add your ability modifier to the damage of that attack if you aren't already adding it to the damage."
+  }
+}

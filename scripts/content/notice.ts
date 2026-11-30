@@ -39,6 +39,8 @@ const TYPE_NAME: Readonly<Record<string, string>> = {
   condition: 'condições',
   class: 'classes',
   species: 'espécies',
+  background: 'antecedentes',
+  feat: 'talentos',
 };
 
 const LICENSE_LINE: Readonly<Record<string, string>> = {
