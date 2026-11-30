@@ -113,6 +113,41 @@ describe('toFeat', () => {
       toFeat(feat({ prerequisite: [{ level: 4 }, { level: 8, ability: [{ dex: 13 }] }] })),
     ).toThrow(/prerequisite alternatives/);
   });
+
+  it('para no que ficaria de fora: campo na 2ª alternativa, alternativa sem atributo, concessão fixa', () => {
+    expect(() =>
+      toFeat(
+        feat({
+          prerequisite: [
+            { level: 4, ability: [{ str: 13 }] },
+            { level: 4, ability: [{ dex: 13 }], proficiency: [{ armor: 'medium' }] },
+          ] as unknown as FiveToolsFeat['prerequisite'],
+        }),
+      ),
+    ).toThrow(/proficiency/);
+    expect(() =>
+      toFeat(feat({ prerequisite: [{ level: 4 }, { level: 4, ability: [{ dex: 13 }] }] })),
+    ).toThrow(/prerequisite alternatives/);
+    expect(() =>
+      toFeat(
+        feat({
+          skillToolLanguageProficiencies: [
+            { athletics: true, choose: [{ from: ['anySkill'], count: 1 }] },
+          ] as unknown as FiveToolsFeat['skillToolLanguageProficiencies'],
+        }),
+      ),
+    ).toThrow(/athletics/);
+    expect(() =>
+      toFeat(
+        feat({
+          ability: [{ choose: { from: ['str'] }, con: 1 }] as unknown as FiveToolsFeat['ability'],
+        }),
+      ),
+    ).toThrow(/ability increase/);
+    expect(() =>
+      toFeat(feat({ ability: [{ str: 1 }] as unknown as FiveToolsFeat['ability'] })),
+    ).toThrow(/ability increase/);
+  });
 });
 
 describe('isSrdFeat', () => {

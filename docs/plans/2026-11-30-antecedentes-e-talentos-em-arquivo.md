@@ -27,3 +27,6 @@
 - Lista de talentos na ficha, com texto livre para talentos de fora do SRD.
 - Na criação de 2024: aumento de atributo, perícias, ferramenta e talento de origem como pendências (#246), sem mexer em fichas existentes (#248).
 - Ligar o ASI e o Estilo de Luta das classes de 2024 aos talentos; talentos com recurso pela #182.
+- O texto dos talentos não traz o pré-requisito nem a linha "Aumento no Valor de Atributo" (Agarrador e as Dádivas Épicas): no 5etools essas linhas estão nos campos de regra (`prerequisite`, `abilityIncrease`), não no texto. A tela monta essas linhas a partir dos dados.
+- O Acólito de 2014 está sem o parágrafo de abertura do SRD, que o 5etools guarda em outro arquivo (fluff). Incluir quando a ficha mostrar o texto.
+- Iniciado em Magia guarda só as listas de magia; quantos truques, a magia de 1º círculo e o atributo de conjuração continuam no texto.

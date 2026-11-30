@@ -17,6 +17,7 @@ import {
   backgroundDataSchema,
   backgroundTextSchema,
 } from '@shared/systems/dnd5e/content/background.schema';
+import type { FeatData } from '@shared/systems/dnd5e/content/feat.schema';
 
 import { writeFormatted } from '../write-formatted';
 import {
@@ -31,12 +32,10 @@ const ROOT = path.join(import.meta.dirname, '../../content/dnd5e');
 
 const write = (file: string, data: unknown) => writeFormatted(file, JSON.stringify(data));
 
+const read = <T>(book: BackgroundBook, file: string) =>
+  JSON.parse(readFileSync(path.join(ROOT, book, file), 'utf8')) as T[];
 const idsIn = (book: BackgroundBook, file: string) =>
-  new Set(
-    (JSON.parse(readFileSync(path.join(ROOT, book, file), 'utf8')) as { id: string }[]).map(
-      (entry) => entry.id,
-    ),
-  );
+  new Set(read<{ id: string }>(book, file).map((entry) => entry.id));
 
 async function importBook(book: BackgroundBook, backgrounds: FiveToolsBackground[]) {
   const converted = backgrounds
@@ -46,11 +45,14 @@ async function importBook(book: BackgroundBook, backgrounds: FiveToolsBackground
   const data = z.array(backgroundDataSchema).parse(converted.map((c) => c.data));
 
   // What a background points to must exist in the same book
-  const feats = idsIn(book, 'feats.json');
+  const feats = new Map(read<FeatData>(book, 'feats.json').map((feat) => [feat.id, feat]));
   const items = idsIn(book, 'items.json');
   for (const background of data) {
-    if (background.feat && !feats.has(background.feat.id))
-      throw new Error(`${background.id}: feat ${background.feat.id} is not in ${book}`);
+    const { feat } = background;
+    if (feat && !feats.has(feat.id))
+      throw new Error(`${background.id}: feat ${feat.id} is not in ${book}`);
+    if (feat?.spellList && !feats.get(feat.id)?.spellLists?.includes(feat.spellList))
+      throw new Error(`${background.id}: ${feat.id} has no ${feat.spellList} spell list`);
     const missing = background.tools.filter((tool) => !items.has(tool));
     if (missing.length) throw new Error(`${background.id}: tools not in ${book}: ${missing}`);
   }

@@ -83,21 +83,30 @@ function toAbilityScores(name: string, entries: FiveToolsBackground['ability']) 
   if (!entries?.length) return undefined;
   const lists = new Set(entries.map((entry) => entry.choose.weighted.from.join()));
   const [first] = entries;
-  if (lists.size > 1 || first.choose.weighted.from.length !== 3)
+  const weights = entries.map((entry) => entry.choose.weighted.weights.join()).sort();
+  if (
+    lists.size > 1 ||
+    first.choose.weighted.from.length !== 3 ||
+    weights.join(';') !== '1,1,1;2,1'
+  )
     throw new Error(`${name}: ability scores the importer doesn't know`);
   return first.choose.weighted.from.map(upper);
 }
 
-/** `magic initiate; cleric|xphb` -> the feat `magic-initiate` with the cleric spell list. */
-function toFeat(name: string, entries: FiveToolsBackground['feats']) {
+/**
+ * `magic initiate; cleric|xphb` -> the feat `magic-initiate` with the cleric spell list. The feat
+ * must be from the background's own book.
+ */
+function toFeat(name: string, source: string, entries: FiveToolsBackground['feats']) {
   const entry = single(name, 'feat', entries);
   if (!entry) return undefined;
   const keys = Object.keys(entry);
-  if (keys.length !== 1) throw new Error(`${name}: more than one feat`);
-  const [feat, spellList] = keys[0]
-    .split('|')[0]
-    .split(';')
-    .map((part) => part.trim());
+  if (keys.length !== 1 || entry[keys[0]] !== true)
+    throw new Error(`${name}: feat the importer doesn't know: ${keys}`);
+  const [key, featSource = 'phb'] = keys[0].split('|');
+  if (featSource.toLowerCase() !== source.toLowerCase())
+    throw new Error(`${name}: feat from another book: ${keys[0]}`);
+  const [feat, spellList] = key.split(';').map((part) => part.trim());
   return {
     id: contentIdFromName(feat),
     ...(spellList && { spellList: contentIdFromName(spellList) }),
@@ -144,7 +153,7 @@ export function toBackground(background: FiveToolsBackground): {
   if (unknown.length) throw new Error(`${name}: fields the importer doesn't know: ${unknown}`);
 
   const abilityScores = toAbilityScores(name, background.ability);
-  const feat = toFeat(name, background.feats);
+  const feat = toFeat(name, background.source, background.feats);
   const languages = toLanguages(name, background.languageProficiencies);
   return {
     data: {

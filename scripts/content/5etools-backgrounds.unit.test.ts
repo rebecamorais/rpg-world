@@ -88,6 +88,21 @@ describe('toBackground', () => {
       toBackground({ ...sage, skillProficiencies: [{ arcana: true }, { history: true }] }),
     ).toThrow(/alternatives/);
   });
+
+  it('para em talento de outro livro e em atributos fora do +2/+1 e +1/+1/+1', () => {
+    expect(() => toBackground({ ...sage, feats: [{ 'savage attacker|phb': true }] })).toThrow(
+      /feat/,
+    );
+    expect(() =>
+      toBackground({ ...sage, feats: [{ 'magic initiate; wizard|xphb': false }] }),
+    ).toThrow(/feat/);
+    expect(() =>
+      toBackground({
+        ...sage,
+        ability: [{ choose: { weighted: { from: ['con', 'int', 'wis'], weights: [1, 1] } } }],
+      }),
+    ).toThrow(/ability scores/);
+  });
 });
 
 describe('isSrdBackground', () => {

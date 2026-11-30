@@ -100,15 +100,17 @@ const upper = (ability: FiveToolsAbility) => ability.toUpperCase() as Ability;
  */
 function toPrerequisite(name: string, alternatives: Prerequisite[] | undefined) {
   if (!alternatives?.length) return undefined;
+  for (const key of alternatives.flatMap(Object.keys))
+    if (!['level', 'ability', 'feature', 'spellcasting2020'].includes(key))
+      throw new Error(`${name}: prerequisite the importer doesn't know: ${key}`);
   const levels = new Set(alternatives.map((alt) => alt.level));
   const features = new Set(alternatives.map((alt) => alt.feature?.join()));
   const spellcasting = new Set(alternatives.map((alt) => alt.spellcasting2020));
-  if (levels.size > 1 || features.size > 1 || spellcasting.size > 1)
+  // An alternative with no ability next to one with an ability would make the minimum required
+  const withAbility = new Set(alternatives.map((alt) => Boolean(alt.ability?.length)));
+  if (levels.size > 1 || features.size > 1 || spellcasting.size > 1 || withAbility.size > 1)
     throw new Error(`${name}: prerequisite alternatives that differ in more than the ability`);
   const [first] = alternatives;
-  for (const key of Object.keys(first))
-    if (!['level', 'ability', 'feature', 'spellcasting2020'].includes(key))
-      throw new Error(`${name}: prerequisite the importer doesn't know: ${key}`);
   if ((first.feature?.length ?? 0) > 1) throw new Error(`${name}: more than one feature required`);
   const abilities = alternatives.flatMap((alt) =>
     (alt.ability ?? []).map((minimums) =>
@@ -134,6 +136,14 @@ function toPrerequisite(name: string, alternatives: Prerequisite[] | undefined) 
  */
 function toAbilityIncrease(name: string, entries: AbilityEntry[] | undefined) {
   if (!entries?.length) return undefined;
+  // A fixed increase (`con: 1`) next to the choice, or instead of it, would be lost
+  const unknownKey = entries
+    .flatMap(Object.keys)
+    .find((key) => !['choose', 'max', 'hidden'].includes(key));
+  if (unknownKey || entries.some((entry) => !entry.choose))
+    throw new Error(
+      `${name}: ability increase the importer doesn't know: ${unknownKey ?? 'no choice'}`,
+    );
   const isSplit =
     entries.length === 2 &&
     entries.every((entry) => entry.hidden && entry.choose.from.length === ALL_ABILITIES.length) &&
@@ -162,6 +172,9 @@ function toProficiencyChoice(
 ) {
   if (!entries?.length) return undefined;
   const [entry, ...rest] = entries;
+  // A fixed proficiency next to the choice (`athletics: true`) would be lost
+  const fixed = Object.keys(entry).filter((key) => key !== 'choose');
+  if (fixed.length) throw new Error(`${name}: proficiencies the importer doesn't know: ${fixed}`);
   const [choice, ...more] = entry.choose;
   if (rest.length || more.length) throw new Error(`${name}: proficiency choice with alternatives`);
   return {
