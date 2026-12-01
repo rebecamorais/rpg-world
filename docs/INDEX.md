@@ -25,14 +25,12 @@ Prática observada, ainda não escrita em lugar nenhum:
 
 ## Como o app deve parecer
 
-As regras de verdade estão nos docs da revisão de telas, não no CONTRIBUTING:
+O CONTRIBUTING (§4) tem o resumo; as regras completas estão nos docs da revisão de telas:
 
 - [componentes-e-design-system.md](revisao-telas/componentes-e-design-system.md): cores, tipografia por papel (`text-label`, `text-caption`, `text-title`…), alinhamento.
 - [acoes-destrutivas.md](revisao-telas/acoes-destrutivas.md): vermelho e confirmação.
 - Tokens em `app/globals.css` (o escuro é o `:root`, o claro é `[data-theme='light']`). `src/frontend/styles/design-tokens.unit.test.ts` barra cor crua e cor arbitrária nos componentes. Tema claro: [spec](superpowers/specs/2026-11-10-tema-claro-e-contraste-design.md).
 - Grimório (efeitos visuais das magias): [README](grimoire-enchantments/README.md), laboratório em `/dev/grimoire`.
-
-**Desatualizado no CONTRIBUTING (§4):** "siga a escala `text-sm`/`text-xs`" e "glassmorphism". Vale a tipografia por papel e os painéis sólidos das revisões.
 
 ## Regras do jogo
 
@@ -60,23 +58,22 @@ Fatos do código hoje (`Edition = '2014' | '2024'`, em `shared/systems/dnd5e/con
 
 ## Planos
 
-Estado tirado do cabeçalho de cada plano e do histórico do git, em 2026-11-25.
+Estado tirado do cabeçalho de cada plano e do histórico do git, em 2026-12-01.
 
 **Em andamento ou com próximo passo:**
 
-| Plano                                                                                           | Estado                                                                                                                                                                               |
-| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [criacao-com-classe.md](plans/2026-11-15-criacao-com-classe.md)                                 | Fases 3.1 a 3.4 entregues (#239, #244, #243, #246). O cabeçalho ainda diz "nada foi implementado", e os pontos em aberto não foram atualizados depois da 3.4.                        |
-| [Grimório: do catálogo ao Playground](grimoire-enchantments/playground-roadmap.md)              | Catálogo (#195), biblioteca (#219) e Grimório no spellbook (#249) entregues. Próximas fases no Project.                                                                              |
-| [conteudo-e-homebrew.md](plans/2026-10-15-conteudo-e-homebrew.md)                               | **Pausado em 2026-11-11** (mecânicas de classe antes). Passos 1 a 3 feitos para magias.                                                                                              |
-| [traducoes-comunitarias.md](plans/2026-10-15-traducoes-comunitarias.md)                         | Base entregue (#101); traduções no Weblate.                                                                                                                                          |
-| [5etools-e-traducoes.md](plans/2026-10-15-5etools-e-traducoes.md)                               | Entregue para magias (#97).                                                                                                                                                          |
-| [configuracao-vida-e-magia.md](plans/2026-10-15-configuracao-vida-e-magia.md)                   | C1 a C5 feitos; C6 sem registro.                                                                                                                                                     |
-| [srd-o-que-falta.md](plans/2026-11-26-srd-o-que-falta.md)                                       | Levantamento de 26/11: fontes oficiais do SRD 5.1 e 5.2.1 e o que falta, por prioridade. Lacunas abertas como #277 a #289; Magias Assinatura e Fúria Implacável já entregues (#296). |
-| [especies-em-arquivo.md](plans/2026-11-29-especies-em-arquivo.md)                               | #207, parte 1 entregue (#321): raças do 5.1 e espécies do 5.2 em `species.json`, sem mudar a ficha. A #207 fecha no PR da criação em 2024. Decisões do Claude a conferir no plano.   |
-| [antecedentes-e-talentos-em-arquivo.md](plans/2026-11-30-antecedentes-e-talentos-em-arquivo.md) | #278 e #279, parte 1: antecedentes e talentos em arquivo, sem mudar a ficha. Decisões do Claude a conferir no plano.                                                                 |
-| [criacao-2024.md](plans/2026-11-29-criacao-2024.md)                                             | #178: criação em 2024 com a classe (PV, proficiências, escolhas), conferida contra o SRD 5.2.1. Decisões do Claude a conferir no plano.                                              |
-| [Revisão das telas](revisao-telas/README.md)                                                    | Fases 1 a 4 com resultados e correções ([plano](revisao-telas/plano-por-tela.md)).                                                                                                   |
+| Plano                                                                                           | Estado                                                                                                                                                                                  |
+| ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [criacao-com-classe.md](plans/2026-11-15-criacao-com-classe.md)                                 | Fases 3.1 a 3.4 entregues (#239, #244, #243, #246); em 2024 pela #178. Os pontos em aberto não foram atualizados depois da 3.4.                                                         |
+| [Grimório: do catálogo ao Playground](grimoire-enchantments/playground-roadmap.md)              | Catálogo (#195), biblioteca (#219) e Grimório no spellbook (#249) entregues. Próximas fases no Project.                                                                                 |
+| [conteudo-e-homebrew.md](plans/2026-10-15-conteudo-e-homebrew.md)                               | **Pausado em 2026-11-11** (mecânicas de classe antes). Passos 1 a 3 feitos para magias.                                                                                                 |
+| [traducoes-comunitarias.md](plans/2026-10-15-traducoes-comunitarias.md)                         | Base entregue (#101); traduções no Weblate.                                                                                                                                             |
+| [5etools-e-traducoes.md](plans/2026-10-15-5etools-e-traducoes.md)                               | Entregue para magias (#97).                                                                                                                                                             |
+| [configuracao-vida-e-magia.md](plans/2026-10-15-configuracao-vida-e-magia.md)                   | C1 a C5 feitos; C6 sem registro.                                                                                                                                                        |
+| [srd-o-que-falta.md](plans/2026-11-26-srd-o-que-falta.md)                                       | Levantamento de 26/11: fontes oficiais do SRD 5.1 e 5.2.1 e o que falta, por prioridade. Lacunas abertas como #277 a #289; Magias Assinatura e Fúria Implacável já entregues (#296).    |
+| [especies-em-arquivo.md](plans/2026-11-29-especies-em-arquivo.md)                               | #207, parte 1 entregue (#321): raças do 5.1 e espécies do 5.2 em `species.json`, sem mudar a ficha. A #207 fechou com a criação em 2024 (#323). Decisões do Claude a conferir no plano. |
+| [antecedentes-e-talentos-em-arquivo.md](plans/2026-11-30-antecedentes-e-talentos-em-arquivo.md) | #278 e #279, parte 1: antecedentes e talentos em arquivo, sem mudar a ficha. Decisões do Claude a conferir no plano.                                                                    |
+| [Revisão das telas](revisao-telas/README.md)                                                    | Fases 1 a 4 com resultados e correções ([plano](revisao-telas/plano-por-tela.md)).                                                                                                      |
 
 **Só ideia ou planejamento, nada implementado:**
 
@@ -103,6 +100,7 @@ Estado tirado do cabeçalho de cada plano e do histórico do git, em 2026-11-25.
 - [exclusao-de-conta.md](plans/2026-11-03-exclusao-de-conta.md) (#147)
 - [r1-fronteira-do-sistema.md](plans/2026-11-26-r1-fronteira-do-sistema.md) (#298): registro de sistemas, id `dnd5e`, mapper de ficha por sistema e catraca de imports.
 - [r2-conteudo-com-manifesto.md](plans/2026-11-28-r2-conteudo-com-manifesto.md) (#320): manifesto `source.json` por fonte, fornecedores, carregador e catálogo genéricos, índice e NOTICE gerados; fechou a #289. Desenho: [spec](superpowers/specs/2026-11-28-r2-conteudo-com-manifesto-design.md).
+- [criacao-2024.md](plans/2026-11-29-criacao-2024.md) (#323): criação em 2024 com a classe (PV, proficiências, escolhas), conferida contra o SRD 5.2.1; fechou a #178 e a #207. Decisões do Claude a conferir no plano.
 
 **Processo:** [roadmap.md](plans/2026-10-20-roadmap.md).
 
@@ -145,4 +143,3 @@ Aprovadas no mapa de classes: 1, 2, 3, 7, 8, 9 e 10 (2026-11-15).
 - O porquê dos dois padrões de edição (seção acima) não está nos docs.
 - As regras de idioma de código, docs e commits são prática, não estão escritas (seção "Idioma de trabalho").
 - `src/frontend/components/ui/` não tem catálogo dos componentes.
-- O CONTRIBUTING §4 contradiz as revisões de tela (seção "Como o app deve parecer").
