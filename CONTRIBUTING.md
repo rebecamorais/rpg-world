@@ -93,8 +93,10 @@ Utilizamos **Conventional Commits** para manter um histórico legível:
 ## 🎨 4. Design System (Tailwind v4)
 
 - **Cores Dinâmicas**: Use variáveis proxy do personagem (ex: `text-character-flare`, `bg-character-surface`).
-- **Escala de Fonte**: Siga estritamente a escala do Tailwind (`text-sm`, `text-xs`). Evite valores arbitrários.
-- **Aesthetic Premium**: Utilize glassmorphism, sombras suaves e micro-animações.
+- **Tokens**: só as cores de `app/globals.css` (o tema escuro é o `:root`, o claro é `[data-theme='light']`). O teste `src/frontend/styles/design-tokens.unit.test.ts` barra cor crua e cor arbitrária nos componentes.
+- **Tipografia por papel**: `text-display`, `text-title`, `text-heading`, `text-body`, `text-label` e `text-caption`, definidas em `app/globals.css`. `text-label` (caixa alta) é só para rótulos curtos; frase de ajuda vai em `text-caption`.
+- **Superfícies**: painéis sólidos, sem glassmorphism.
+- **Regras completas**: [componentes-e-design-system.md](docs/revisao-telas/componentes-e-design-system.md) (cores, tipografia, alinhamento) e [acoes-destrutivas.md](docs/revisao-telas/acoes-destrutivas.md).
 
 ---
 
