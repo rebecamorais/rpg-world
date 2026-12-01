@@ -39,6 +39,7 @@
     "content:species": "npx tsx scripts/content/import-5etools-species.ts",
     "content:feats": "npx tsx scripts/content/import-5etools-feats.ts",
     "content:backgrounds": "npx tsx scripts/content/import-5etools-backgrounds.ts",
+    "content:optional-features": "npx tsx scripts/content/import-5etools-optional-features.ts",
     "content:foundry-class-names": "npx tsx scripts/content/import-foundry-class-names.ts",
     "content:index": "npx tsx scripts/content/content-index.ts",
     "content:notice": "npx tsx scripts/content/notice.ts"

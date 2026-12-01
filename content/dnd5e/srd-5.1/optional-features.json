@@ -1,0 +1,119 @@
+[
+  { "id": "agonizing-blast", "categories": ["EI"], "prerequisite": { "spell": "eldritch-blast" } },
+  { "id": "archery", "categories": ["FS:F", "FS:R"] },
+  { "id": "armor-of-shadows", "categories": ["EI"], "spells": [{ "id": "mage-armor" }] },
+  {
+    "id": "ascendant-step",
+    "categories": ["EI"],
+    "prerequisite": { "level": 9 },
+    "spells": [{ "id": "levitate" }]
+  },
+  { "id": "beast-speech", "categories": ["EI"], "spells": [{ "id": "speak-with-animals" }] },
+  { "id": "beguiling-influence", "categories": ["EI"], "skills": ["DECEPTION", "PERSUASION"] },
+  {
+    "id": "bewitching-whispers",
+    "categories": ["EI"],
+    "prerequisite": { "level": 7 },
+    "spells": [{ "id": "compulsion", "daily": 1 }]
+  },
+  { "id": "book-of-ancient-secrets", "categories": ["EI"], "prerequisite": { "pact": "tome" } },
+  { "id": "careful-spell", "categories": ["MM"], "cost": { "sorceryPoints": 1 } },
+  {
+    "id": "chains-of-carceri",
+    "categories": ["EI"],
+    "prerequisite": { "level": 15, "pact": "chain" },
+    "spells": [{ "id": "hold-monster", "daily": 1 }]
+  },
+  { "id": "defense", "categories": ["FS:F", "FS:P", "FS:R"] },
+  { "id": "devil-s-sight", "categories": ["EI"] },
+  { "id": "distant-spell", "categories": ["MM"], "cost": { "sorceryPoints": 1 } },
+  {
+    "id": "dreadful-word",
+    "categories": ["EI"],
+    "prerequisite": { "level": 7 },
+    "spells": [{ "id": "confusion", "daily": 1 }]
+  },
+  { "id": "dueling", "categories": ["FS:F", "FS:B", "FS:P", "FS:R"] },
+  { "id": "eldritch-sight", "categories": ["EI"], "spells": [{ "id": "detect-magic" }] },
+  { "id": "eldritch-spear", "categories": ["EI"], "prerequisite": { "spell": "eldritch-blast" } },
+  { "id": "empowered-spell", "categories": ["MM"], "cost": { "sorceryPoints": 1 } },
+  { "id": "extended-spell", "categories": ["MM"], "cost": { "sorceryPoints": 1 } },
+  { "id": "eyes-of-the-rune-keeper", "categories": ["EI"] },
+  { "id": "fiendish-vigor", "categories": ["EI"], "spells": [{ "id": "false-life" }] },
+  { "id": "gaze-of-two-minds", "categories": ["EI"] },
+  { "id": "great-weapon-fighting", "categories": ["FS:F", "FS:P"] },
+  { "id": "heightened-spell", "categories": ["MM"], "cost": { "sorceryPoints": 3 } },
+  { "id": "lifedrinker", "categories": ["EI"], "prerequisite": { "level": 12, "pact": "blade" } },
+  { "id": "mask-of-many-faces", "categories": ["EI"], "spells": [{ "id": "disguise-self" }] },
+  {
+    "id": "master-of-myriad-forms",
+    "categories": ["EI"],
+    "prerequisite": { "level": 15 },
+    "spells": [{ "id": "alter-self" }]
+  },
+  {
+    "id": "minions-of-chaos",
+    "categories": ["EI"],
+    "prerequisite": { "level": 9 },
+    "spells": [{ "id": "conjure-elemental", "daily": 1 }]
+  },
+  {
+    "id": "mire-the-mind",
+    "categories": ["EI"],
+    "prerequisite": { "level": 5 },
+    "spells": [{ "id": "slow", "daily": 1 }]
+  },
+  { "id": "misty-visions", "categories": ["EI"], "spells": [{ "id": "silent-image" }] },
+  { "id": "one-with-shadows", "categories": ["EI"], "prerequisite": { "level": 5 } },
+  {
+    "id": "otherworldly-leap",
+    "categories": ["EI"],
+    "prerequisite": { "level": 9 },
+    "spells": [{ "id": "jump" }]
+  },
+  { "id": "pact-of-the-blade", "categories": ["PB"] },
+  {
+    "id": "pact-of-the-chain",
+    "categories": ["PB"],
+    "spells": [{ "id": "find-familiar", "ritual": true }]
+  },
+  { "id": "pact-of-the-tome", "categories": ["PB"] },
+  { "id": "protection", "categories": ["FS:F", "FS:P"] },
+  { "id": "quickened-spell", "categories": ["MM"], "cost": { "sorceryPoints": 2 } },
+  { "id": "repelling-blast", "categories": ["EI"], "prerequisite": { "spell": "eldritch-blast" } },
+  {
+    "id": "sculptor-of-flesh",
+    "categories": ["EI"],
+    "prerequisite": { "level": 7 },
+    "spells": [{ "id": "polymorph", "daily": 1 }]
+  },
+  {
+    "id": "sign-of-ill-omen",
+    "categories": ["EI"],
+    "prerequisite": { "level": 5 },
+    "spells": [{ "id": "bestow-curse", "daily": 1 }]
+  },
+  { "id": "subtle-spell", "categories": ["MM"], "cost": { "sorceryPoints": 1 } },
+  { "id": "thief-of-five-fates", "categories": ["EI"], "spells": [{ "id": "bane", "daily": 1 }] },
+  {
+    "id": "thirsting-blade",
+    "categories": ["EI"],
+    "prerequisite": { "level": 5, "pact": "blade" }
+  },
+  { "id": "twinned-spell", "categories": ["MM"], "cost": { "sorceryPoints": "spell-level" } },
+  { "id": "two-weapon-fighting", "categories": ["FS:F", "FS:B", "FS:R"] },
+  {
+    "id": "visions-of-distant-realms",
+    "categories": ["EI"],
+    "prerequisite": { "level": 15 },
+    "spells": [{ "id": "arcane-eye" }]
+  },
+  { "id": "voice-of-the-chain-master", "categories": ["EI"], "prerequisite": { "pact": "chain" } },
+  {
+    "id": "whispers-of-the-grave",
+    "categories": ["EI"],
+    "prerequisite": { "level": 9 },
+    "spells": [{ "id": "speak-with-dead" }]
+  },
+  { "id": "witch-sight", "categories": ["EI"], "prerequisite": { "level": 15 } }
+]

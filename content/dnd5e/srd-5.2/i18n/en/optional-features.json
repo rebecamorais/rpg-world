@@ -1,0 +1,154 @@
+{
+  "agonizing-blast": {
+    "name": "Agonizing Blast",
+    "description": "Choose one of your known {@filter Warlock cantrips|spells|level=0|class=Warlock|damage type=acid;bludgeoning;cold;fire;force;lightning;necrotic;piercing;poison;psychic;radiant;slashing;thunder} that deals damage. You can add your Charisma modifier to that spell's damage rolls.\nRepeatable. You can gain this invocation more than once. Each time you do so, choose a different eligible cantrip."
+  },
+  "armor-of-shadows": {
+    "name": "Armor of Shadows",
+    "description": "You can cast {@spell Mage Armor|XPHB} on yourself without expending a spell slot."
+  },
+  "ascendant-step": {
+    "name": "Ascendant Step",
+    "description": "You can cast {@spell Levitate|XPHB} on yourself without expending a spell slot."
+  },
+  "careful-spell": {
+    "name": "Careful Spell",
+    "description": "When you cast a spell that forces other creatures to make a saving throw, you can protect some of those creatures from the spell's full force. To do so, spend 1 Sorcery Point and choose a number of those creatures up to your Charisma modifier (minimum of one creature). A chosen creature automatically succeeds on its saving throw against the spell, and it takes no damage if it would normally take half damage on a successful save."
+  },
+  "devil-s-sight": {
+    "name": "Devil's Sight",
+    "description": "You can see normally in {@variantrule Dim Light|XPHB} and {@variantrule Darkness|XPHB}—both magical and nonmagical—within 120 feet of yourself."
+  },
+  "devouring-blade": {
+    "name": "Devouring Blade",
+    "description": "The Extra Attack of your {@optfeature Thirsting Blade|XPHB} invocation confers two extra attacks rather than one."
+  },
+  "distant-spell": {
+    "name": "Distant Spell",
+    "description": "When you cast a spell that has a range of at least 5 feet, you can spend 1 Sorcery Point to double the spell's range. Or when you cast a spell that has a range of Touch, you can spend 1 Sorcery Point to make the spell's range 30 feet."
+  },
+  "eldritch-mind": {
+    "name": "Eldritch Mind",
+    "description": "You have {@variantrule Advantage|XPHB} on Constitution saving throws that you make to maintain {@status Concentration|XPHB}."
+  },
+  "eldritch-smite": {
+    "name": "Eldritch Smite",
+    "description": "Once per turn when you hit a creature with your pact weapon, you can expend a Pact Magic spell slot to deal an extra {@damage 1d8} Force damage to the target, plus another {@dice 1d8} per level of the spell slot, and you can give the target the {@condition Prone|XPHB} condition if it is Huge or smaller."
+  },
+  "eldritch-spear": {
+    "name": "Eldritch Spear",
+    "description": "Choose one of your known {@filter Warlock cantrips|spells|level=0|class=Warlock|damage type=acid;bludgeoning;cold;fire;force;lightning;necrotic;piercing;poison;psychic;radiant;slashing;thunder|range=point} that deals damage and has a range of 10+ feet. When you cast that spell, its range increases by a number of feet equal to 30 times your Warlock level.\nRepeatable. You can gain this invocation more than once. Each time you do so, choose a different eligible cantrip."
+  },
+  "empowered-spell": {
+    "name": "Empowered Spell",
+    "description": "When you roll damage for a spell, you can spend 1 Sorcery Point to reroll a number of the damage dice up to your Charisma modifier (minimum of one), and you must use the new rolls.\nYou can use Empowered Spell even if you've already used a different Metamagic option during the casting of the spell."
+  },
+  "extended-spell": {
+    "name": "Extended Spell",
+    "description": "When you cast a spell that has a duration of 1 minute or longer, you can spend 1 Sorcery Point to double its duration to a maximum duration of 24 hours.\nIf the affected spell requires {@status Concentration|XPHB}, you have {@variantrule Advantage|XPHB} on any saving throw you make to maintain that {@status Concentration|XPHB}."
+  },
+  "fiendish-vigor": {
+    "name": "Fiendish Vigor",
+    "description": "You can cast {@spell False Life|XPHB} on yourself without expending a spell slot. When you cast the spell with this feature, you don't roll the die for the {@variantrule Temporary Hit Points|XPHB}; you automatically get the highest number on the die."
+  },
+  "gaze-of-two-minds": {
+    "name": "Gaze of Two Minds",
+    "description": "You can use a {@variantrule Bonus Action|XPHB} to touch a willing creature and perceive through its senses until the end of your next turn. As long as the creature is on the same plane of existence as you, you can take a {@variantrule Bonus Action|XPHB} on subsequent turns to maintain this connection, extending the duration until the end of your next turn. The connection ends if you don't maintain it in this way.\nWhile perceiving through the other creature's senses, you benefit from any special senses possessed by that creature, and you can cast spells as if you were in your space or the other creature's space if the two of you are within 60 feet of each other."
+  },
+  "gift-of-the-depths": {
+    "name": "Gift of the Depths",
+    "description": "You can breathe underwater, and you gain a {@variantrule Swim Speed|XPHB} equal to your {@variantrule Speed|XPHB}.\nYou can also cast {@spell Water Breathing|XPHB} once without expending a spell slot. You regain the ability to cast it in this way again when you finish a {@variantrule Long Rest|XPHB}."
+  },
+  "gift-of-the-protectors": {
+    "name": "Gift of the Protectors",
+    "description": "A new page appears in your Book of Shadows when you conjure it. With your permission, a creature can take an action to write its name on that page, which can contain a number of names equal to your Charisma modifier (minimum of one name).\nWhen any creature whose name is on the page is reduced to 0 {@variantrule Hit Points|XPHB} but not killed outright, the creature magically drops to 1 {@variantrule Hit Points|XPHB|Hit Point} instead. Once this magic is triggered, no creature can benefit from it until you finish a {@variantrule Long Rest|XPHB}.\nAs a {@action Magic|XPHB} action, you can erase a name on the page by touching it."
+  },
+  "heightened-spell": {
+    "name": "Heightened Spell",
+    "description": "When you cast a spell that forces a creature to make a saving throw, you can spend 2 Sorcery Points to give one target of the spell {@variantrule Disadvantage|XPHB} on saves against the spell."
+  },
+  "investment-of-the-chain-master": {
+    "name": "Investment of the Chain Master",
+    "description": "When you cast {@spell Find Familiar|XPHB}, you infuse the summoned familiar with a measure of your eldritch power, granting the creature the following benefits.\nAerial or Aquatic. The familiar gains either a {@variantrule Fly Speed|XPHB} or a {@variantrule Swim Speed|XPHB} (your choice) of 40 feet.\nQuick Attack. As a {@variantrule Bonus Action|XPHB}, you can command the familiar to take the {@action Attack|XPHB} action.\nNecrotic or Radiant Damage. Whenever the familiar deals Bludgeoning, Piercing, or Slashing damage, you can make it deal Necrotic or Radiant damage instead.\nYour Save DC. If the familiar forces a creature to make a saving throw, it uses your spell save DC.\nResistance. When the familiar takes damage, you can take a {@variantrule Reaction|XPHB} to grant it {@variantrule Resistance|XPHB} against that damage."
+  },
+  "lessons-of-the-first-ones": {
+    "name": "Lessons of the First Ones",
+    "description": "You have received knowledge from an elder entity of the multiverse, allowing you to gain one {@filter Origin feat|feats|category=o} of your choice.\nRepeatable. You can gain this invocation more than once. Each time you do so, choose a different Origin feat."
+  },
+  "lifedrinker": {
+    "name": "Lifedrinker",
+    "description": "Once per turn when you hit a creature with your pact weapon, you can deal an extra {@damage 1d6} Necrotic, Psychic, or Radiant damage (your choice) to the creature, and you can expend one of your {@variantrule Hit Point Dice|XPHB} to roll it and regain a number of {@variantrule Hit Points|XPHB} equal to the roll plus your Constitution modifier (minimum of 1 {@variantrule Hit Points|XPHB|Hit Point})."
+  },
+  "mask-of-many-faces": {
+    "name": "Mask of Many Faces",
+    "description": "You can cast {@spell Disguise Self|XPHB} without expending a spell slot."
+  },
+  "master-of-myriad-forms": {
+    "name": "Master of Myriad Forms",
+    "description": "You can cast {@spell Alter Self|XPHB} without expending a spell slot."
+  },
+  "misty-visions": {
+    "name": "Misty Visions",
+    "description": "You can cast {@spell Silent Image|XPHB} without expending a spell slot."
+  },
+  "one-with-shadows": {
+    "name": "One with Shadows",
+    "description": "While you're in an area of {@variantrule Dim Light|XPHB} or {@variantrule Darkness|XPHB}, you can cast {@spell Invisibility|XPHB} on yourself without expending a spell slot."
+  },
+  "otherworldly-leap": {
+    "name": "Otherworldly Leap",
+    "description": "You can cast {@spell Jump|XPHB} on yourself without expending a spell slot."
+  },
+  "pact-of-the-blade": {
+    "name": "Pact of the Blade",
+    "description": "As a {@variantrule Bonus Action|XPHB}, you can conjure a pact weapon in your hand—a Simple or Martial Melee weapon of your choice with which you bond—or create a bond with a magic weapon you touch; you can't bond with a magic weapon if someone else is attuned to it or another Warlock is bonded with it. Until the bond ends, you have proficiency with the weapon, and you can use it as a {@variantrule Spellcasting Focus|XPHB}.\nWhenever you attack with the bonded weapon, you can use your Charisma modifier for the attack and damage rolls instead of using Strength or Dexterity; and you can cause the weapon to deal Necrotic, Psychic, or Radiant damage or its normal damage type.\nYour bond with the weapon ends if you use this feature's {@variantrule Bonus Action|XPHB} again, if the weapon is more than 5 feet away from you for 1 minute or more, or if you die. A conjured weapon disappears when the bond ends."
+  },
+  "pact-of-the-chain": {
+    "name": "Pact of the Chain",
+    "description": "You learn the {@spell Find Familiar|XPHB} spell and can cast it as a {@action Magic|XPHB} action without expending a spell slot.\nWhen you cast the spell, you choose one of the normal forms for your familiar or one of the following special forms: {@creature Imp|XMM}, {@creature Pseudodragon|XMM}, {@creature Quasit|XMM}, {@creature Skeleton|XMM}, {@creature Slaad Tadpole|XMM}, {@creature Sphinx of Wonder|XMM}, {@creature Sprite|XMM}, or {@creature Venomous Snake|XMM} (see appendix B for the familiar's stat block).\nAdditionally, when you take the {@action Attack|XPHB} action, you can forgo one of your own attacks to allow your familiar to make one attack of its own with its {@variantrule Reaction|XPHB}."
+  },
+  "pact-of-the-tome": {
+    "name": "Pact of the Tome",
+    "description": "Stitching together strands of shadow, you conjure forth a book in your hand at the end of a {@variantrule Short Rest|XPHB|Short} or {@variantrule Long Rest|XPHB}. This Book of Shadows (you determine its appearance) contains eldritch magic that only you can access, granting you the benefits below. The book disappears if you conjure another book with this feature or if you die.\nCantrips and Rituals. When the book appears, choose three {@filter cantrips|spells|level=0}, and choose two {@filter level 1 spells|spells|level=1|components & miscellaneous=ritual} that have the {@variantrule Ritual|XPHB} tag. The spells can be from any class's spell list, and they must be spells you don't already have prepared. While the book is on your person, you have the chosen spells prepared, and they function as Warlock spells for you.\nSpellcasting Focus. You can use the book as a {@variantrule Spellcasting Focus|XPHB}."
+  },
+  "quickened-spell": {
+    "name": "Quickened Spell",
+    "description": "When you cast a spell that has a casting time of an action, you can spend 2 Sorcery Points to change the casting time to a {@variantrule Bonus Action|XPHB} for this casting. You can't modify a spell in this way if you've already cast a level 1+ spell on the current turn, nor can you cast a level 1+ spell on this turn after modifying a spell in this way."
+  },
+  "repelling-blast": {
+    "name": "Repelling Blast",
+    "description": "Choose one of your known {@filter Warlock cantrips|spells|level=0|class=Warlock|spell attack=m;r;o} that requires an attack roll. When you hit a Large or smaller creature with that cantrip, you can push the creature up to 10 feet straight away from you.\nRepeatable. You can gain this invocation more than once. Each time you do so, choose a different eligible cantrip."
+  },
+  "seeking-spell": {
+    "name": "Seeking Spell",
+    "description": "If you make an attack roll for a spell and miss, you can spend 1 Sorcery Point to reroll the {@dice d20}, and you must use the new roll.\nYou can use Seeking Spell even if you've already used a different Metamagic option during the casting of the spell."
+  },
+  "subtle-spell": {
+    "name": "Subtle Spell",
+    "description": "When you cast a spell, you can spend 1 Sorcery Point to cast it without any Verbal, Somatic, or Material components, except Material components that are consumed by the spell or that have a cost specified in the spell."
+  },
+  "thirsting-blade": {
+    "name": "Thirsting Blade",
+    "description": "You gain the Extra Attack feature for your pact weapon only. With that feature, you can attack twice with the weapon instead of once when you take the {@action Attack|XPHB} action on your turn."
+  },
+  "transmuted-spell": {
+    "name": "Transmuted Spell",
+    "description": "When you cast a spell that deals a type of damage from the following list, you can spend 1 Sorcery Point to change that damage type to one of the other listed types: Acid, Cold, Fire, Lightning, Poison, Thunder."
+  },
+  "twinned-spell": {
+    "name": "Twinned Spell",
+    "description": "When you cast a spell, such as {@spell Charm Person|XPHB}, that can be cast with a higher-level spell slot to target an additional creature, you can spend 1 Sorcery Point to increase the spell's effective level by 1."
+  },
+  "visions-of-distant-realms": {
+    "name": "Visions of Distant Realms",
+    "description": "You can cast {@spell Arcane Eye|XPHB} without expending a spell slot."
+  },
+  "whispers-of-the-grave": {
+    "name": "Whispers of the Grave",
+    "description": "You can cast {@spell Speak with Dead|XPHB} without expending a spell slot."
+  },
+  "witch-sight": {
+    "name": "Witch Sight",
+    "description": "You have {@sense Truesight|XPHB} with a range of 30 feet."
+  }
+}
