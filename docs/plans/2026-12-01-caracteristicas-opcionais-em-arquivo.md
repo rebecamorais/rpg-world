@@ -25,7 +25,7 @@ Do Claude (conferir):
 
 1. **Categorias com os códigos do 5etools** (`EI`, `MM`, `PB`, `FS:F`, `FS:B`, `FS:P`, `FS:R`), como o `classes.json` já guarda em `choices[].categories`. Um teste liga os dois.
 2. **Pré-requisito:** nível de Bruxo; pacto (2014: `blade`, `chain`, `tome`); invocação exigida (2024: `pact-of-the-blade`, `thirsting-blade`…); magia exigida (2014: `eldritch-blast`); truque de Bruxo que causa dano (2024), com ou sem jogada de ataque (`cantrip: 'damage' | 'attack-roll'`).
-3. **Magias concedidas:** só as fixas (Armadura de Sombras → `mage-armor`), com `daily: 1` quando é uma vez por descanso longo e `ritual: true` quando é só como ritual. As magias que a pessoa escolhe (Livro de Segredos Antigos, Pacto do Tomo) ficam no texto.
+3. **Magias concedidas:** só as fixas (Armadura de Sombras → `mage-armor`), com `daily: 1` quando é uma vez por descanso longo e `ritual: true` quando é só como ritual. As magias que a pessoa escolhe (Livro de Segredos Antigos, Pacto do Tomo) ficam no texto. Duas correções sobre o 5etools, conferidas no texto do SRD: Grilhões de Carceri (2014) é à vontade (o limite do descanso longo é por criatura), e o Pacto da Corrente (2024) conjura sem espaço de magia, não como ritual. Se o 5etools mudar, o importador para.
 4. **Custo da Metamagia** em pontos de feitiçaria: `cost: { sorceryPoints: n }`, com 1 quando o 5etools não dá número. A Magia Gêmea de 2014 custa o círculo da magia (mínimo 1): `cost: { sorceryPoints: 'spell-level' }`.
 5. **Outros dados de regra:** as perícias da Influência Enganadora (2014) e o talento de origem das Lições dos Primeiros (2024, `featChoice: 'origin'`). A visão verdadeira da Visão de Bruxa fica no texto.
 6. **O importador para em campo que não conhece**, como o de talentos.
@@ -37,6 +37,7 @@ Do Claude (conferir):
 - Filtrar por pré-requisito (nível, pacto, invocação, truque).
 - Gastar pontos de feitiçaria pela Metamagia e a Conjuração Flexível (#204).
 - Magias concedidas no Grimório como fonte adicional (FICHA-6).
+- `daily: 1` não diz se a conjuração gasta um espaço de Bruxo (2014: Sussurros Enfeitiçantes e as outras) ou não (2024: Dádiva das Profundezas); a ficha lê isso do texto ou ganha um campo.
 - Traduções pelo Weblate.
 
 ## Restrições globais

@@ -98,11 +98,7 @@
     "spells": [{ "id": "jump" }]
   },
   { "id": "pact-of-the-blade", "categories": ["EI"] },
-  {
-    "id": "pact-of-the-chain",
-    "categories": ["EI"],
-    "spells": [{ "id": "find-familiar", "ritual": true }]
-  },
+  { "id": "pact-of-the-chain", "categories": ["EI"], "spells": [{ "id": "find-familiar" }] },
   { "id": "pact-of-the-tome", "categories": ["EI"] },
   { "id": "quickened-spell", "categories": ["MM"], "cost": { "sorceryPoints": 2 } },
   {

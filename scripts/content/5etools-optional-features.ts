@@ -140,8 +140,47 @@ function toPrerequisite(name: string, alternatives: Prerequisite[] | undefined) 
 type GrantedSpell = NonNullable<OptionalFeatureData['spells']>[number];
 
 /** Fixed spells only; a `choose` is the player's pick and stays in the text. */
-const fixed = (refs: SpellRef[], extra: Omit<GrantedSpell, 'id'> = {}): GrantedSpell[] =>
-  refs.filter((ref) => typeof ref === 'string').map((ref) => ({ id: idFromRef(ref), ...extra }));
+function fixed(name: string, refs: SpellRef[], extra: Omit<GrantedSpell, 'id'> = {}) {
+  if (refs.some((ref) => typeof ref !== 'string' && typeof ref.choose !== 'string'))
+    throw new Error(`${name}: spells the importer doesn't know: an object that isn't a choice`);
+  return refs
+    .filter((ref) => typeof ref === 'string')
+    .map((ref): GrantedSpell => ({ id: idFromRef(ref), ...extra }));
+}
+
+/** `{ _: … }`: the same spells at every level. A level-gated key ("5") would be lost. */
+function everyLevel<T>(name: string, field: string, value: { _: T } | undefined): T | undefined {
+  const unknown = Object.keys(value ?? {}).filter((key) => key !== '_');
+  if (unknown.length)
+    throw new Error(`${name}: spells the importer doesn't know: ${field}.${unknown}`);
+  return value?._;
+}
+
+/*
+ * 5etools encodes these two differently from the SRD text: Chains of Carceri (2014) is at will
+ * (the long-rest limit is per creature), and Pact of the Chain (2024) is cast without a spell
+ * slot, not as a ritual. Each correction checks it still finds what it fixes, so a 5etools fix
+ * stops the import instead of being overwritten.
+ */
+const SPELL_CORRECTIONS: Record<string, { from: GrantedSpell[]; to: GrantedSpell[] }> = {
+  'Chains of Carceri|PHB': {
+    from: [{ id: 'hold-monster', daily: 1 }],
+    to: [{ id: 'hold-monster' }],
+  },
+  'Pact of the Chain|XPHB': {
+    from: [{ id: 'find-familiar', ritual: true }],
+    to: [{ id: 'find-familiar' }],
+  },
+};
+
+function corrected(feature: FiveToolsOptionalFeature, spells: GrantedSpell[] | undefined) {
+  const key = `${feature.name}|${feature.source}`;
+  if (!Object.hasOwn(SPELL_CORRECTIONS, key)) return spells;
+  const { from, to } = SPELL_CORRECTIONS[key];
+  if (JSON.stringify(spells) !== JSON.stringify(from))
+    throw new Error(`${feature.name}: the spell correction no longer matches 5etools`);
+  return to;
+}
 
 function toSpells(name: string, entries: AdditionalSpells[] | undefined) {
   if (!entries?.length) return undefined;
@@ -152,13 +191,18 @@ function toSpells(name: string, entries: AdditionalSpells[] | undefined) {
   );
   if (unknown.length) throw new Error(`${name}: spells the importer doesn't know: ${unknown}`);
   // A fixed spell in known/prepared would be lost: only the player's picks may be there
-  for (const refs of [entry.known?._, entry.prepared?._])
-    if (refs?.some((ref) => typeof ref === 'string'))
-      throw new Error(`${name}: fixed known or prepared spells the importer doesn't know`);
+  if (entry.ability !== undefined && entry.ability !== 'cha')
+    throw new Error(`${name}: spellcasting ability the importer doesn't know: ${entry.ability}`);
+  for (const field of ['known', 'prepared'] as const) {
+    const refs = everyLevel(name, field, entry[field]) ?? [];
+    // A fixed spell here would be lost: only the player's picks may be there
+    if (fixed(name, refs).length)
+      throw new Error(`${name}: fixed ${field} spells the importer doesn't know`);
+  }
 
-  const innate = entry.innate?._;
+  const innate = everyLevel(name, 'innate', entry.innate);
   let spells: GrantedSpell[] = [];
-  if (Array.isArray(innate)) spells = fixed(innate);
+  if (Array.isArray(innate)) spells = fixed(name, innate);
   else if (innate) {
     const unknownInnate = Object.keys(innate).filter((key) => !['daily', 'ritual'].includes(key));
     const unknownDaily = Object.keys(innate.daily ?? {}).filter((key) => key !== '1e');
@@ -167,8 +211,8 @@ function toSpells(name: string, entries: AdditionalSpells[] | undefined) {
         `${name}: spells the importer doesn't know: ${[...unknownInnate, ...unknownDaily]}`,
       );
     spells = [
-      ...fixed(innate.daily?.['1e'] ?? [], { daily: 1 }),
-      ...fixed(innate.ritual ?? [], { ritual: true }),
+      ...fixed(name, innate.daily?.['1e'] ?? [], { daily: 1 }),
+      ...fixed(name, innate.ritual ?? [], { ritual: true }),
     ];
   }
   return spells.length ? spells : undefined;
@@ -222,7 +266,7 @@ export function toOptionalFeature(feature: FiveToolsOptionalFeature): {
     throw new Error(`${feature.name}: fields the importer doesn't know: ${unknown}`);
 
   const prerequisite = toPrerequisite(feature.name, feature.prerequisite);
-  const spells = toSpells(feature.name, feature.additionalSpells);
+  const spells = corrected(feature, toSpells(feature.name, feature.additionalSpells));
   const cost = toCost(feature.name, feature.consumes);
   const skills = toSkills(feature.name, feature.skillProficiencies);
   const featChoice = toFeatChoice(feature.name, feature.featProgression);

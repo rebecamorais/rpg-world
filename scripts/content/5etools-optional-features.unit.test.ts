@@ -130,6 +130,36 @@ describe('toOptionalFeature', () => {
     ).toBeUndefined();
   });
 
+  it('corrige o que o 5etools codifica diferente do SRD, e para se o 5etools mudar', () => {
+    expect(
+      toOptionalFeature(
+        feature({
+          name: 'Chains of Carceri',
+          source: 'PHB',
+          srd: true,
+          srd52: undefined,
+          additionalSpells: [{ innate: { _: { daily: { '1e': ['hold monster'] } } } }],
+        }),
+      ).data.spells,
+    ).toEqual([{ id: 'hold-monster' }]);
+    expect(
+      toOptionalFeature(
+        feature({
+          name: 'Pact of the Chain',
+          additionalSpells: [{ ability: 'cha', innate: { _: { ritual: ['find familiar|xphb'] } } }],
+        }),
+      ).data.spells,
+    ).toEqual([{ id: 'find-familiar' }]);
+    expect(() =>
+      toOptionalFeature(
+        feature({
+          name: 'Pact of the Chain',
+          additionalSpells: [{ innate: { _: ['find familiar|xphb'] } }],
+        }),
+      ),
+    ).toThrow(/no longer matches/);
+  });
+
   it('custo da Metamagia', () => {
     const cost = (consumes: FiveToolsOptionalFeature['consumes']) =>
       toOptionalFeature(feature({ featureType: ['MM'], consumes })).data.cost;
@@ -188,6 +218,17 @@ describe('toOptionalFeature', () => {
       ),
     ).toThrow(/spells/);
     expect(() => toOptionalFeature(feature({ consumes: { name: 'Ki Point' } }))).toThrow(/cost/);
+    const badSpells = (additionalSpells: unknown) => () =>
+      toOptionalFeature(
+        feature({
+          additionalSpells: additionalSpells as FiveToolsOptionalFeature['additionalSpells'],
+        }),
+      );
+    expect(badSpells([{ innate: { _: ['jump'], 5: ['fly'] } }])).toThrow(/innate\.5/);
+    expect(badSpells([{ innate: { _: [{ name: 'fly' }] } }])).toThrow(/isn't a choice/);
+    expect(badSpells([{ known: { _: ['light'] } }])).toThrow(/fixed known/);
+    expect(badSpells([{ ability: 'int', innate: { _: ['jump'] } }])).toThrow(/ability/);
+
     expect(() =>
       toOptionalFeature(
         feature({

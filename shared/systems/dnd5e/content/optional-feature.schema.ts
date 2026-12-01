@@ -34,7 +34,8 @@ export const optionalFeatureDataSchema = z.object({
   prerequisite: prerequisiteSchema.optional(),
   /**
    * Fixed spells the option grants: at will, once per long rest (`daily: 1`) or only as a ritual.
-   * Spells the player picks (Pact of the Tome) stay in the text.
+   * Whether the daily cast spends a Warlock spell slot (2014) or not (2024) is in the text. Spells
+   * the player picks (Pact of the Tome) stay in the text.
    */
   spells: z
     .array(

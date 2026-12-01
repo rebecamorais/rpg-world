@@ -22,7 +22,7 @@
     "id": "chains-of-carceri",
     "categories": ["EI"],
     "prerequisite": { "level": 15, "pact": "chain" },
-    "spells": [{ "id": "hold-monster", "daily": 1 }]
+    "spells": [{ "id": "hold-monster" }]
   },
   { "id": "defense", "categories": ["FS:F", "FS:P", "FS:R"] },
   { "id": "devil-s-sight", "categories": ["EI"] },
