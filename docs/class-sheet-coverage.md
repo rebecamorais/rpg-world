@@ -22,6 +22,8 @@ A matriz abaixo é do SRD 5.1. Desde a revisão da decisão 9 (2026-11-15), cada
 
 Proficiências e escolhas foram liberadas em 2024 em 2026-11-29 (#178), depois de conferidas nas 12 classes contra o SRD 5.2.1 ([plano](plans/2026-11-29-criacao-2024.md)).
 
+Os dados da progressão de magia de 2024 já estão no `classes.json` do SRD 5.2 desde 2026-12-01 (#277, [plano](plans/2026-12-01-contagens-e-tabelas-2024.md)): truques, preparadas pela tabela da classe e grimório do Mago, além de Dano de Fúria, Artes Marciais, Movimento sem Armadura e Ataque Furtivo, conferidos no PDF do SRD 5.2.1. Os espaços de magia de 2024 são conferidos a cada importação pelo `checkSlots` (`scripts/content/5etools-classes.ts`). A ficha ainda não usa nada disso: a linha continua "pendente".
+
 "Pendente" quer dizer que a ficha de 2024 continua manual nessa parte: ela **não** recebe a regra de 2014. Salvaguardas e dado de vida são iguais nas 12 classes dos dois livros, mas cada ficha lê o livro da própria edição. Ficha sem edição não segue nada.
 
 A matriz cobre **todas** as características de `content/dnd5e/srd-5.1/classes.json`, pelo `id` (o mesmo em qualquer idioma). Um script conferiu que nenhum `id` ficou sem destino nem apareceu duas vezes.
