@@ -2,7 +2,7 @@
 
 > **Para agentes:** use superpowers:subagent-driven-development ou superpowers:executing-plans, tarefa por tarefa. Os passos usam caixas (`- [ ]`).
 
-**Estado:** plano aprovado em conversa (01/12), não implementado. Só os dados; a ficha fica para o fim, depois de todo o conteúdo do SRD estar em arquivo (decisão da Rebeca, 30/11).
+**Estado:** em revisão. Só os dados; a ficha fica para o fim, depois de todo o conteúdo do SRD estar em arquivo (decisão da Rebeca, 30/11).
 
 **Objetivo:** trazer para `content/` o texto e os dados de regra das Invocações Místicas, da Metamagia e, só em 2014, dos Estilos de Luta e das Dádivas de Pacto, no mesmo formato dos talentos ([antecedentes-e-talentos-em-arquivo](2026-11-30-antecedentes-e-talentos-em-arquivo.md)).
 
@@ -72,7 +72,7 @@ Do Claude (conferir):
   - `interface FiveToolsOptionalFeature`, `type OptionalFeatureBook = 'srd-5.1' | 'srd-5.2'`, `isSrdOptionalFeature(feature, book): boolean`, `toOptionalFeature(feature): { data: OptionalFeatureData; text: OptionalFeatureText }`.
 - Usa: `contentIdFromName` (`@shared/content/content-key`) e `renderEntries` (`./5etools-spells`).
 
-- [ ] **Passo 1: testes que falham**, em `5etools-optional-features.unit.test.ts`, com um `feature({...})` de fábrica como o de `5etools-feats.unit.test.ts`:
+- [x] **Passo 1: testes que falham**, em `5etools-optional-features.unit.test.ts`, com um `feature({...})` de fábrica como o de `5etools-feats.unit.test.ts`:
   - `'categorias, id pelo nome e texto'`: `Agonizing Blast` 2014 (`featureType: ['EI']`, `prerequisite: [{ spell: ['eldritch blast#c'] }]`) → `{ id: 'agonizing-blast', categories: ['EI'], prerequisite: { spell: 'eldritch-blast' } }`.
   - `'pacto e nível de Bruxo (2014)'`: `[{ pact: 'Blade', level: { level: 12, class: { name: 'Warlock' } } }]` → `{ level: 12, pact: 'blade' }`.
   - `'invocação exigida e truque de Bruxo (2024)'`: `optionalfeature: ['pact of the blade|xphb']` → `invocation: 'pact-of-the-blade'`; `spell: [{ choose: 'level=0|class=Warlock', … }]` → `cantrip: 'damage'`; com `|spell attack=m;r;o` → `cantrip: 'attack-roll'`.
@@ -81,10 +81,10 @@ Do Claude (conferir):
   - `'perícias fixas e talento de origem'`: `skillProficiencies: [{ deception: true, persuasion: true }]` → `skills: ['DECEPTION', 'PERSUASION']`; `featProgression` com `category: ['O']` → `featChoice: 'origin'`.
   - `'para em campo, pré-requisito, magia ou custo que não conhece'`: `toThrow` para um campo `foo`, um pré-requisito `{ race: … }`, `additionalSpells: [{ expanded: … }]` e `consumes: { name: 'Ki Point' }`.
   - `'filtra pelo livro e pela marca do SRD'`: `isSrdOptionalFeature` aceita PHB+`srd` em `srd-5.1` e XPHB+`srd52` em `srd-5.2`, e recusa o cruzado.
-- [ ] **Passo 2:** `npx vitest run scripts/content/5etools-optional-features.unit.test.ts` falha (módulo não existe).
-- [ ] **Passo 3:** escrever o schema e `toOptionalFeature`. Campos lidos: `name`, `source`, `srd`, `srd52`, `featureType`, `prerequisite`, `additionalSpells`, `consumes`, `skillProficiencies`, `featProgression`, `entries`. Ignorados de propósito: `page`, `reprintedAs`, `otherSources`, `senses` (Visão de Bruxa, no texto). Ids de magia e invocação: tirar o `|livro` e o `#c` e passar por `contentIdFromName`.
-- [ ] **Passo 4:** o mesmo comando passa, e `npx tsc --noEmit` não reclama.
-- [ ] **Passo 5: commit** `feat(conteudo): schema e conversão das características opcionais / optional features schema and conversion (#285, #204)`.
+- [x] **Passo 2:** `npx vitest run scripts/content/5etools-optional-features.unit.test.ts` falha (módulo não existe).
+- [x] **Passo 3:** escrever o schema e `toOptionalFeature`. Campos lidos: `name`, `source`, `srd`, `srd52`, `featureType`, `prerequisite`, `additionalSpells`, `consumes`, `skillProficiencies`, `featProgression`, `entries`. Ignorados de propósito: `page`, `reprintedAs`, `otherSources`, `senses` (Visão de Bruxa, no texto). Ids de magia e invocação: tirar o `|livro` e o `#c` e passar por `contentIdFromName`.
+- [x] **Passo 4:** o mesmo comando passa, e `npx tsc --noEmit` não reclama.
+- [x] **Passo 5: commit** `feat(conteudo): schema e conversão das características opcionais / optional features schema and conversion (#285, #204)`.
 
 ### Tarefa 2: importar, registrar e conferir os arquivos
 
@@ -99,15 +99,15 @@ Do Claude (conferir):
 
 - Usa: tudo o que a tarefa 1 produz; `loadSources` de `./load-source`.
 
-- [ ] **Passo 1: testes que falham**, pelo `loadSources('optional-feature', …)`:
+- [x] **Passo 1: testes que falham**, pelo `loadSources('optional-feature', …)`:
   - `'as duas fontes carregam e passam nos schemas, em en e pt'`: `[['srd-5.1', 49, ['pt']], ['srd-5.2', 38, ['pt']]]`.
   - `'toda categoria que uma classe oferece tem opções na mesma fonte'`: para cada `choices[]` com `kind: 'optional-feature'` no `classes.json` da fonte, cada categoria aparece em ao menos uma característica.
   - `'magias concedidas existem no spells.json da mesma fonte'`.
   - `'invocações exigidas existem no arquivo'`.
-- [ ] **Passo 2:** `npx vitest run src/backend/shared/content/optional-features-content.unit.test.ts` falha (tipo sem arquivo).
-- [ ] **Passo 3:** escrever o importador e registrar o tipo; rodar `npm run content:optional-features`, depois `npm run content:index` e `npm run content:notice`. Saída esperada: `Optional features: SRD 5.2 38, SRD 5.1 49, from 5etools v2.38.0`.
-- [ ] **Passo 4:** o teste passa; rodar também `npx vitest run scripts/content src/backend/shared/content shared/content` (manifesto, NOTICE e índice).
-- [ ] **Passo 5: commit** `feat(conteudo): características opcionais do SRD 5.1 e 5.2 em arquivo / SRD 5.1 and 5.2 optional features in content files (#285, #204)`.
+- [x] **Passo 2:** `npx vitest run src/backend/shared/content/optional-features-content.unit.test.ts` falha (tipo sem arquivo).
+- [x] **Passo 3:** escrever o importador e registrar o tipo; rodar `npm run content:optional-features`, depois `npm run content:index` e `npm run content:notice`. Saída esperada: `Optional features: SRD 5.2 38, SRD 5.1 49, from 5etools v2.38.0`.
+- [x] **Passo 4:** o teste passa; rodar também `npx vitest run scripts/content src/backend/shared/content shared/content` (manifesto, NOTICE e índice).
+- [x] **Passo 5: commit** `feat(conteudo): características opcionais do SRD 5.1 e 5.2 em arquivo / SRD 5.1 and 5.2 optional features in content files (#285, #204)`.
 
 ### Tarefa 3: docs
 
@@ -115,6 +115,6 @@ Do Claude (conferir):
 
 - Modificar: `docs/INDEX.md` (linha em "Regras do jogo" e na tabela de planos), este plano (`Estado`).
 
-- [ ] **Passo 1:** em "Regras do jogo", depois de "Antecedentes e talentos": `optional-features.json` nas duas fontes (`npm run content:optional-features`), categorias com os códigos de `classes.json`, a ficha ainda não usa. Na tabela de planos, a linha deste plano.
-- [ ] **Passo 2:** `npx vitest run docs-index` passa.
-- [ ] **Passo 3: commit** `docs(conteudo): índice e plano das características opcionais / optional features index and plan (#285, #204)`.
+- [x] **Passo 1:** em "Regras do jogo", depois de "Antecedentes e talentos": `optional-features.json` nas duas fontes (`npm run content:optional-features`), categorias com os códigos de `classes.json`, a ficha ainda não usa. Na tabela de planos, a linha deste plano.
+- [x] **Passo 2:** `npx vitest run docs-index` passa.
+- [x] **Passo 3: commit** `docs(conteudo): índice e plano das características opcionais / optional features index and plan (#285, #204)`.
