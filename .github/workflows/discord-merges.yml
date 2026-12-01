@@ -11,7 +11,9 @@ on:
     branches:
       - main
 
-permissions: {}
+permissions:
+  # Só para listar os arquivos do PR e saber se ele tem migrations
+  pull-requests: read
 
 jobs:
   notify:
@@ -22,6 +24,8 @@ jobs:
       - name: Post to Discord
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
           NUMBER: ${{ github.event.pull_request.number }}
           TITLE: ${{ github.event.pull_request.title }}
           BODY: ${{ github.event.pull_request.body }}
@@ -46,6 +50,14 @@ jobs:
             | perl -0pe 's/<!--.*?-->//gs; s/^\s*- \[[ xX]\].*\n?//mg; s/\n{3,}/\n\n/g; s/^\s+|\s+$//g')
           if [ "${#SUMMARY}" -gt 400 ]; then
             SUMMARY="${SUMMARY:0:400}…"
+          fi
+
+          # As migrations vão para produção em outro workflow, depois deste anúncio. Se falharem, o
+          # deploy-migrations.yml posta o aviso à parte. Sem conseguir listar os arquivos, não diz nada.
+          FILES=$(gh api --paginate "repos/$REPO/pulls/$NUMBER/files" --jq '.[].filename' || true)
+          if grep -q '^database/migrations/' <<< "$FILES"; then
+            SUMMARY=$(printf '%s\n\n%s' "$SUMMARY" "🗄️ Tem migrações: se falharem em produção, o aviso vem à parte.")
+            SUMMARY="${SUMMARY#$'\n\n'}"
           fi
 
           jq -n \
