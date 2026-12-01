@@ -1,0 +1,131 @@
+[
+  {
+    "id": "agonizing-blast",
+    "categories": ["EI"],
+    "prerequisite": { "level": 2, "cantrip": "damage" }
+  },
+  { "id": "armor-of-shadows", "categories": ["EI"], "spells": [{ "id": "mage-armor" }] },
+  {
+    "id": "ascendant-step",
+    "categories": ["EI"],
+    "prerequisite": { "level": 5 },
+    "spells": [{ "id": "levitate" }]
+  },
+  { "id": "careful-spell", "categories": ["MM"], "cost": { "sorceryPoints": 1 } },
+  { "id": "devil-s-sight", "categories": ["EI"], "prerequisite": { "level": 2 } },
+  {
+    "id": "devouring-blade",
+    "categories": ["EI"],
+    "prerequisite": { "level": 12, "invocation": "thirsting-blade" }
+  },
+  { "id": "distant-spell", "categories": ["MM"], "cost": { "sorceryPoints": 1 } },
+  { "id": "eldritch-mind", "categories": ["EI"] },
+  {
+    "id": "eldritch-smite",
+    "categories": ["EI"],
+    "prerequisite": { "level": 5, "invocation": "pact-of-the-blade" }
+  },
+  {
+    "id": "eldritch-spear",
+    "categories": ["EI"],
+    "prerequisite": { "level": 2, "cantrip": "damage" }
+  },
+  { "id": "empowered-spell", "categories": ["MM"], "cost": { "sorceryPoints": 1 } },
+  { "id": "extended-spell", "categories": ["MM"], "cost": { "sorceryPoints": 1 } },
+  {
+    "id": "fiendish-vigor",
+    "categories": ["EI"],
+    "prerequisite": { "level": 2 },
+    "spells": [{ "id": "false-life" }]
+  },
+  { "id": "gaze-of-two-minds", "categories": ["EI"], "prerequisite": { "level": 5 } },
+  {
+    "id": "gift-of-the-depths",
+    "categories": ["EI"],
+    "prerequisite": { "level": 5 },
+    "spells": [{ "id": "water-breathing", "daily": 1 }]
+  },
+  {
+    "id": "gift-of-the-protectors",
+    "categories": ["EI"],
+    "prerequisite": { "level": 9, "invocation": "pact-of-the-tome" }
+  },
+  { "id": "heightened-spell", "categories": ["MM"], "cost": { "sorceryPoints": 2 } },
+  {
+    "id": "investment-of-the-chain-master",
+    "categories": ["EI"],
+    "prerequisite": { "level": 5, "invocation": "pact-of-the-chain" }
+  },
+  {
+    "id": "lessons-of-the-first-ones",
+    "categories": ["EI"],
+    "prerequisite": { "level": 2 },
+    "featChoice": "origin"
+  },
+  {
+    "id": "lifedrinker",
+    "categories": ["EI"],
+    "prerequisite": { "level": 9, "invocation": "pact-of-the-blade" }
+  },
+  {
+    "id": "mask-of-many-faces",
+    "categories": ["EI"],
+    "prerequisite": { "level": 2 },
+    "spells": [{ "id": "disguise-self" }]
+  },
+  {
+    "id": "master-of-myriad-forms",
+    "categories": ["EI"],
+    "prerequisite": { "level": 5 },
+    "spells": [{ "id": "alter-self" }]
+  },
+  {
+    "id": "misty-visions",
+    "categories": ["EI"],
+    "prerequisite": { "level": 2 },
+    "spells": [{ "id": "silent-image" }]
+  },
+  {
+    "id": "one-with-shadows",
+    "categories": ["EI"],
+    "prerequisite": { "level": 5 },
+    "spells": [{ "id": "invisibility" }]
+  },
+  {
+    "id": "otherworldly-leap",
+    "categories": ["EI"],
+    "prerequisite": { "level": 2 },
+    "spells": [{ "id": "jump" }]
+  },
+  { "id": "pact-of-the-blade", "categories": ["EI"] },
+  { "id": "pact-of-the-chain", "categories": ["EI"], "spells": [{ "id": "find-familiar" }] },
+  { "id": "pact-of-the-tome", "categories": ["EI"] },
+  { "id": "quickened-spell", "categories": ["MM"], "cost": { "sorceryPoints": 2 } },
+  {
+    "id": "repelling-blast",
+    "categories": ["EI"],
+    "prerequisite": { "level": 2, "cantrip": "attack-roll" }
+  },
+  { "id": "seeking-spell", "categories": ["MM"], "cost": { "sorceryPoints": 1 } },
+  { "id": "subtle-spell", "categories": ["MM"], "cost": { "sorceryPoints": 1 } },
+  {
+    "id": "thirsting-blade",
+    "categories": ["EI"],
+    "prerequisite": { "level": 5, "invocation": "pact-of-the-blade" }
+  },
+  { "id": "transmuted-spell", "categories": ["MM"], "cost": { "sorceryPoints": 1 } },
+  { "id": "twinned-spell", "categories": ["MM"], "cost": { "sorceryPoints": 1 } },
+  {
+    "id": "visions-of-distant-realms",
+    "categories": ["EI"],
+    "prerequisite": { "level": 9 },
+    "spells": [{ "id": "arcane-eye" }]
+  },
+  {
+    "id": "whispers-of-the-grave",
+    "categories": ["EI"],
+    "prerequisite": { "level": 7 },
+    "spells": [{ "id": "speak-with-dead" }]
+  },
+  { "id": "witch-sight", "categories": ["EI"], "prerequisite": { "level": 15 } }
+]

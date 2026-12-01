@@ -41,6 +41,7 @@ const TYPE_NAME: Readonly<Record<string, string>> = {
   species: 'espécies',
   background: 'antecedentes',
   feat: 'talentos',
+  'optional-feature': 'características opcionais',
 };
 
 const LICENSE_LINE: Readonly<Record<string, string>> = {
