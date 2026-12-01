@@ -14,7 +14,10 @@ import type { AttributeKey } from './types';
  * follow them (`CLASS_AUTOMATION`).
  */
 
-/** Slots of a full caster by class level (rows) and spell level, 1st first (SRD 5.1 class tables). */
+/**
+ * Slots of a full caster by class level (rows) and spell level, 1st first (SRD 5.1 class tables;
+ * the SRD 5.2 ones are the same, checked by the importer).
+ */
 const FULL_CASTER_SLOTS: readonly (readonly number[])[] = [
   [2],
   [3],

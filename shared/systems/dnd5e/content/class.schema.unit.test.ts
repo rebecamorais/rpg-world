@@ -131,6 +131,15 @@ describe('schema das classes', () => {
         spellcasting: { ...spellcasting, prepared: { levelDivisor: 3 } },
       }).success,
     ).toBe(false);
+    // 2024: prepared by the class table; never both forms at once
+    const byLevel = [{ level: 1, value: 4 }];
+    const prepared = (value: unknown) =>
+      classDataSchema.safeParse({
+        ...barbarian,
+        spellcasting: { ...spellcasting, prepared: value },
+      }).success;
+    expect(prepared({ byLevel })).toBe(true);
+    expect(prepared({ levelDivisor: 1, byLevel })).toBe(false);
   });
 
   it('texto em inglês exige nome e descrição; a tradução pode faltar campos', () => {
