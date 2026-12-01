@@ -1,0 +1,8 @@
+[
+  {
+    "id": "acolyte",
+    "skills": ["INSIGHT", "RELIGION"],
+    "tools": [],
+    "languages": { "anyStandard": 2 }
+  }
+]

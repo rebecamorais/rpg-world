@@ -1,0 +1,95 @@
+[
+  {
+    "id": "ability-score-improvement",
+    "category": "general",
+    "prerequisite": { "level": 4 },
+    "repeatable": true,
+    "abilityIncrease": {
+      "from": ["STR", "DEX", "CON", "INT", "WIS", "CHA"],
+      "max": 20,
+      "split": true
+    }
+  },
+  { "id": "alert", "category": "origin" },
+  {
+    "id": "archery",
+    "category": "fighting-style",
+    "prerequisite": { "feature": "fighting-style" }
+  },
+  {
+    "id": "boon-of-combat-prowess",
+    "category": "epic-boon",
+    "prerequisite": { "level": 19 },
+    "abilityIncrease": { "from": ["STR", "DEX", "CON", "INT", "WIS", "CHA"], "max": 30 }
+  },
+  {
+    "id": "boon-of-dimensional-travel",
+    "category": "epic-boon",
+    "prerequisite": { "level": 19 },
+    "abilityIncrease": { "from": ["STR", "DEX", "CON", "INT", "WIS", "CHA"], "max": 30 }
+  },
+  {
+    "id": "boon-of-fate",
+    "category": "epic-boon",
+    "prerequisite": { "level": 19 },
+    "abilityIncrease": { "from": ["STR", "DEX", "CON", "INT", "WIS", "CHA"], "max": 30 }
+  },
+  {
+    "id": "boon-of-irresistible-offense",
+    "category": "epic-boon",
+    "prerequisite": { "level": 19 },
+    "abilityIncrease": { "from": ["STR", "DEX"], "max": 30 }
+  },
+  {
+    "id": "boon-of-spell-recall",
+    "category": "epic-boon",
+    "prerequisite": { "level": 19, "spellcasting": true },
+    "abilityIncrease": { "from": ["INT", "WIS", "CHA"], "max": 30 }
+  },
+  {
+    "id": "boon-of-the-night-spirit",
+    "category": "epic-boon",
+    "prerequisite": { "level": 19 },
+    "abilityIncrease": { "from": ["STR", "DEX", "CON", "INT", "WIS", "CHA"], "max": 30 }
+  },
+  {
+    "id": "boon-of-truesight",
+    "category": "epic-boon",
+    "prerequisite": { "level": 19 },
+    "abilityIncrease": { "from": ["STR", "DEX", "CON", "INT", "WIS", "CHA"], "max": 30 }
+  },
+  {
+    "id": "defense",
+    "category": "fighting-style",
+    "prerequisite": { "feature": "fighting-style" }
+  },
+  {
+    "id": "grappler",
+    "category": "general",
+    "prerequisite": { "level": 4, "abilities": [{ "STR": 13 }, { "DEX": 13 }] },
+    "abilityIncrease": { "from": ["STR", "DEX"], "max": 20 }
+  },
+  {
+    "id": "great-weapon-fighting",
+    "category": "fighting-style",
+    "prerequisite": { "feature": "fighting-style" }
+  },
+  {
+    "id": "magic-initiate",
+    "category": "origin",
+    "repeatable": true,
+    "spellLists": ["cleric", "druid", "wizard"]
+  },
+  { "id": "savage-attacker", "category": "origin" },
+  {
+    "id": "skilled",
+    "category": "origin",
+    "repeatable": true,
+    "proficiencyChoice": { "count": 3, "from": ["skill", "tool"] }
+  },
+  {
+    "id": "two-weapon-fighting",
+    "category": "fighting-style",
+    "prerequisite": { "feature": "fighting-style" }
+  }
+]

@@ -1,0 +1,18 @@
+{
+  "acolyte": {
+    "name": "Acolyte",
+    "description": "• Ability Scores: Intelligence, Wisdom, Charisma\n• Feat: {@feat Magic Initiate|XPHB} (Cleric)\n• Skill Proficiencies: {@skill Insight|XPHB}, {@skill Religion|XPHB}\n• Tool Proficiency: {@item Calligrapher's Supplies|XPHB}\n• Equipment: Choose A or B: (A) {@item Calligrapher's Supplies|XPHB}, {@item Book|XPHB|Book (prayers)}, {@item Holy Symbol|XPHB}, {@item Parchment|XPHB} (10 sheets), {@item Robe|xphb}, 8 GP; or (B) 50 GP"
+  },
+  "criminal": {
+    "name": "Criminal",
+    "description": "• Ability Scores: Dexterity, Constitution, Intelligence\n• Feat: {@feat Alert|XPHB}\n• Skill Proficiencies: {@skill Sleight of Hand|XPHB}, {@skill Stealth|XPHB}\n• Tool Proficiency: {@item Thieves' Tools|XPHB}\n• Equipment: Choose A or B: (A) {@item Dagger|XPHB|2 Daggers}, {@item Thieves' Tools|XPHB}, {@item Crowbar|XPHB}, {@item Pouch|XPHB|2 Pouches}, {@item Traveler's Clothes|XPHB}, 16 GP; or (B) 50 GP"
+  },
+  "sage": {
+    "name": "Sage",
+    "description": "• Ability Scores: Constitution, Intelligence, Wisdom\n• Feat: {@feat Magic Initiate|XPHB} (Wizard)\n• Skill Proficiencies: {@skill Arcana|XPHB}, {@skill History|XPHB}\n• Tool Proficiency: {@item Calligrapher's Supplies|XPHB}\n• Equipment: Choose A or B: (A) {@item Quarterstaff|XPHB}, {@item Calligrapher's Supplies|XPHB}, {@item Book|XPHB} (history), {@item Parchment|XPHB} (8 sheets), {@item Robe|XPHB}, 8 GP; or (B) 50 GP"
+  },
+  "soldier": {
+    "name": "Soldier",
+    "description": "• Ability Scores: Strength, Dexterity, Constitution\n• Feat: {@feat Savage Attacker|XPHB}\n• Skill Proficiencies: {@skill Athletics|XPHB}, {@skill Intimidation|XPHB}\n• Tool Proficiency: Choose one kind of {@item Gaming Set|XPHB}\n• Equipment: Choose A or B: (A) {@item Spear|XPHB}, {@item Shortbow|XPHB}, {@item Arrow|XPHB|20 Arrows}, {@item Gaming Set|XPHB} (same as above), {@item Healer's Kit|XPHB}, {@item Quiver|XPHB}, {@item Traveler's Clothes|XPHB}, 14 GP; or (B) 50 GP"
+  }
+}

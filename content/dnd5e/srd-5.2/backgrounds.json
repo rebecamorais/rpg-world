@@ -1,0 +1,31 @@
+[
+  {
+    "id": "acolyte",
+    "abilityScores": ["INT", "WIS", "CHA"],
+    "feat": { "id": "magic-initiate", "spellList": "cleric" },
+    "skills": ["INSIGHT", "RELIGION"],
+    "tools": ["calligrapher-s-supplies"]
+  },
+  {
+    "id": "criminal",
+    "abilityScores": ["DEX", "CON", "INT"],
+    "feat": { "id": "alert" },
+    "skills": ["SLEIGHT_OF_HAND", "STEALTH"],
+    "tools": ["thieves-tools"]
+  },
+  {
+    "id": "sage",
+    "abilityScores": ["CON", "INT", "WIS"],
+    "feat": { "id": "magic-initiate", "spellList": "wizard" },
+    "skills": ["ARCANA", "HISTORY"],
+    "tools": ["calligrapher-s-supplies"]
+  },
+  {
+    "id": "soldier",
+    "abilityScores": ["STR", "DEX", "CON"],
+    "feat": { "id": "savage-attacker" },
+    "skills": ["ATHLETICS", "INTIMIDATION"],
+    "tools": [],
+    "toolChoice": { "count": 1, "from": ["gaming-set"] }
+  }
+]

@@ -10,7 +10,7 @@
   },
   "alchemist-s-supplies": {
     "name": "Alchemist's Supplies",
-    "description": "• Ability:. Intelligence\n• Utilize:. Identify a substance ({@dc 15}), or start a fire ({@dc 15})\n• Craft:. {@item Acid|XPHB}, {@item Alchemist's Fire|XPHB}, {@item Component Pouch|XPHB}, {@item Oil|XPHB}, {@item Paper|XPHB}, {@item Perfume|XPHB}"
+    "description": "• Ability: Intelligence\n• Utilize: Identify a substance ({@dc 15}), or start a fire ({@dc 15})\n• Craft: {@item Acid|XPHB}, {@item Alchemist's Fire|XPHB}, {@item Component Pouch|XPHB}, {@item Oil|XPHB}, {@item Paper|XPHB}, {@item Perfume|XPHB}"
   },
   "ale-mug": { "name": "Ale (mug)" },
   "amulet": {
@@ -35,7 +35,7 @@
   },
   "bagpipes": {
     "name": "Bagpipes",
-    "description": "• Ability:. Charisma\n• Utilize:. Play a known tune ({@dc 10}), or improvise a song ({@dc 15})"
+    "description": "• Ability: Charisma\n• Utilize: Play a known tune ({@dc 10}), or improvise a song ({@dc 15})"
   },
   "ball-bearings": {
     "name": "Ball Bearings",
@@ -87,7 +87,7 @@
   "breastplate": { "name": "Breastplate" },
   "brewer-s-supplies": {
     "name": "Brewer's Supplies",
-    "description": "• Ability:. Intelligence\n• Utilize:. Detect poisoned drink ({@dc 15}), or identify alcohol ({@dc 10})\n• Craft:. {@item Antitoxin|XPHB}"
+    "description": "• Ability: Intelligence\n• Utilize: Detect poisoned drink ({@dc 15}), or identify alcohol ({@dc 10})\n• Craft: {@item Antitoxin|XPHB}"
   },
   "bucket": {
     "name": "Bucket",
@@ -103,7 +103,7 @@
   },
   "calligrapher-s-supplies": {
     "name": "Calligrapher's Supplies",
-    "description": "• Ability:. Dexterity\n• Utilize:. Write text with impressive flourishes that guard against forgery ({@dc 15})\n• Craft:. {@item Ink|XPHB}, {@item Spell Scroll|XDMG}"
+    "description": "• Ability: Dexterity\n• Utilize: Write text with impressive flourishes that guard against forgery ({@dc 15})\n• Craft: {@item Ink|XPHB}, {@item Spell Scroll|XDMG}"
   },
   "caltrops": {
     "name": "Caltrops",
@@ -116,13 +116,13 @@
   },
   "carpenter-s-tools": {
     "name": "Carpenter's Tools",
-    "description": "• Ability:. Strength\n• Utilize:. Seal or pry open a door or container ({@dc 20})\n• Craft:. {@item Club|XPHB}, {@item Greatclub|XPHB}, {@item Quarterstaff|XPHB}, {@item Barrel|XPHB}, {@item Chest|XPHB}, {@item Ladder|XPHB}, {@item Pole|XPHB}, {@item Portable Ram|XPHB}, {@item Torch|XPHB}"
+    "description": "• Ability: Strength\n• Utilize: Seal or pry open a door or container ({@dc 20})\n• Craft: {@item Club|XPHB}, {@item Greatclub|XPHB}, {@item Quarterstaff|XPHB}, {@item Barrel|XPHB}, {@item Chest|XPHB}, {@item Ladder|XPHB}, {@item Pole|XPHB}, {@item Portable Ram|XPHB}, {@item Torch|XPHB}"
   },
   "carriage": { "name": "Carriage" },
   "cart": { "name": "Cart" },
   "cartographer-s-tools": {
     "name": "Cartographer's Tools",
-    "description": "• Ability:. Wisdom\n• Utilize:. Draft a map of a small area ({@dc 15})\n• Craft:. {@item Map|XPHB}"
+    "description": "• Ability: Wisdom\n• Utilize: Draft a map of a small area ({@dc 15})\n• Craft: {@item Map|XPHB}"
   },
   "chain": {
     "name": "Chain",
@@ -140,7 +140,7 @@
   "club": { "name": "Club" },
   "cobbler-s-tools": {
     "name": "Cobbler's Tools",
-    "description": "• Ability:. Dexterity\n• Utilize:. Modify footwear to give {@variantrule Advantage|XPHB} on the wearer's next Dexterity ({@skill Acrobatics|XPHB}) check ({@dc 10})\n• Craft:. {@item Climber's Kit|XPHB}"
+    "description": "• Ability: Dexterity\n• Utilize: Modify footwear to give {@variantrule Advantage|XPHB} on the wearer's next Dexterity ({@skill Acrobatics|XPHB}) check ({@dc 10})\n• Craft: {@item Climber's Kit|XPHB}"
   },
   "common-wine-bottle": { "name": "Common Wine (bottle)" },
   "component-pouch": {
@@ -149,7 +149,7 @@
   },
   "cook-s-utensils": {
     "name": "Cook's Utensils",
-    "description": "• Ability:. Wisdom\n• Utilize:. Improve food's flavor ({@dc 10}), or detect spoiled or poisoned food ({@dc 15})\n• Craft:. {@item Rations|XPHB}"
+    "description": "• Ability: Wisdom\n• Utilize: Improve food's flavor ({@dc 10}), or detect spoiled or poisoned food ({@dc 15})\n• Craft: {@item Rations|XPHB}"
   },
   "costume": {
     "name": "Costume",
@@ -168,7 +168,7 @@
   "dart": { "name": "Dart" },
   "dice-set": {
     "name": "Dice Set",
-    "description": "• Ability:. Wisdom\n• Utilize:. Discern whether someone is cheating ({@dc 10}), or win the game ({@dc 20})"
+    "description": "• Ability: Wisdom\n• Utilize: Discern whether someone is cheating ({@dc 10}), or win the game ({@dc 20})"
   },
   "diplomat-s-pack": {
     "name": "Diplomat's Pack",
@@ -176,20 +176,20 @@
   },
   "disguise-kit": {
     "name": "Disguise Kit",
-    "description": "• Ability:. Charisma\n• Utilize:. Apply makeup ({@dc 10})\n• Craft:. {@item Costume|XPHB}"
+    "description": "• Ability: Charisma\n• Utilize: Apply makeup ({@dc 10})\n• Craft: {@item Costume|XPHB}"
   },
   "draft-horse": { "name": "Draft Horse" },
   "dragonchess-set": {
     "name": "Dragonchess Set",
-    "description": "• Ability:. Wisdom\n• Utilize:. Discern whether someone is cheating ({@dc 10}), or win the game ({@dc 20})"
+    "description": "• Ability: Wisdom\n• Utilize: Discern whether someone is cheating ({@dc 10}), or win the game ({@dc 20})"
   },
   "drum": {
     "name": "Drum",
-    "description": "• Ability:. Charisma\n• Utilize:. Play a known tune ({@dc 10}), or improvise a song ({@dc 15})"
+    "description": "• Ability: Charisma\n• Utilize: Play a known tune ({@dc 10}), or improvise a song ({@dc 15})"
   },
   "dulcimer": {
     "name": "Dulcimer",
-    "description": "• Ability:. Charisma\n• Utilize:. Play a known tune ({@dc 10}), or improvise a song ({@dc 15})"
+    "description": "• Ability: Charisma\n• Utilize: Play a known tune ({@dc 10}), or improvise a song ({@dc 15})"
   },
   "dungeoneer-s-pack": {
     "name": "Dungeoneer's Pack",
@@ -230,18 +230,18 @@
   "flask": { "name": "Flask", "description": "A Flask holds up to 1 pint." },
   "flute": {
     "name": "Flute",
-    "description": "• Ability:. Charisma\n• Utilize:. Play a known tune ({@dc 10}), or improvise a song ({@dc 15})"
+    "description": "• Ability: Charisma\n• Utilize: Play a known tune ({@dc 10}), or improvise a song ({@dc 15})"
   },
   "forgery-kit": {
     "name": "Forgery Kit",
-    "description": "• Ability:. Dexterity\n• Utilize:. Mimic 10 or fewer words of someone else's handwriting ({@dc 15}), or duplicate a wax seal ({@dc 20})"
+    "description": "• Ability: Dexterity\n• Utilize: Mimic 10 or fewer words of someone else's handwriting ({@dc 15}), or duplicate a wax seal ({@dc 20})"
   },
   "galley": { "name": "Galley" },
   "glaive": { "name": "Glaive" },
   "glass-bottle": { "name": "Glass Bottle", "description": "A Glass Bottle holds up to 1½ pints." },
   "glassblower-s-tools": {
     "name": "Glassblower's Tools",
-    "description": "• Ability:. Intelligence\n• Utilize:. Discern what a glass object held in the past 24 hours ({@dc 15})\n• Craft:. {@item Glass Bottle|XPHB}, {@item Magnifying Glass|XPHB}, {@item Spyglass|XPHB}, {@item Vial|XPHB}"
+    "description": "• Ability: Intelligence\n• Utilize: Discern what a glass object held in the past 24 hours ({@dc 15})\n• Craft: {@item Glass Bottle|XPHB}, {@item Magnifying Glass|XPHB}, {@item Spyglass|XPHB}, {@item Vial|XPHB}"
   },
   "grappling-hook": {
     "name": "Grappling Hook",
@@ -261,7 +261,7 @@
   "heavy-crossbow": { "name": "Heavy Crossbow" },
   "herbalism-kit": {
     "name": "Herbalism Kit",
-    "description": "• Ability:. Intelligence\n• Utilize:. Identify a plant ({@dc 10})\n• Craft:. {@item Antitoxin|XPHB}, {@item Candle|XPHB}, {@item Healer's Kit|XPHB}, {@item Potion of Healing|XDMG}"
+    "description": "• Ability: Intelligence\n• Utilize: Identify a plant ({@dc 10})\n• Craft: {@item Antitoxin|XPHB}, {@item Candle|XPHB}, {@item Healer's Kit|XPHB}, {@item Potion of Healing|XDMG}"
   },
   "hide-armor": { "name": "Hide Armor" },
   "holy-water": {
@@ -274,7 +274,7 @@
   },
   "horn": {
     "name": "Horn",
-    "description": "• Ability:. Charisma\n• Utilize:. Play a known tune ({@dc 10}), or improvise a song ({@dc 15})"
+    "description": "• Ability: Charisma\n• Utilize: Play a known tune ({@dc 10}), or improvise a song ({@dc 15})"
   },
   "hunting-trap": {
     "name": "Hunting Trap",
@@ -300,7 +300,7 @@
   "javelin": { "name": "Javelin" },
   "jeweler-s-tools": {
     "name": "Jeweler's Tools",
-    "description": "• Ability:. Intelligence\n• Utilize:. Discern a gem's value ({@dc 15})\n• Craft:. {@item Arcane Focus|XPHB}, {@item Holy Symbol|XPHB}"
+    "description": "• Ability: Intelligence\n• Utilize: Discern a gem's value ({@dc 15})\n• Craft: {@item Arcane Focus|XPHB}, {@item Holy Symbol|XPHB}"
   },
   "jug": { "name": "Jug", "description": "A Jug holds up to 1 gallon." },
   "keelboat": { "name": "Keelboat" },
@@ -319,7 +319,7 @@
   "leather-armor": { "name": "Leather Armor" },
   "leatherworker-s-tools": {
     "name": "Leatherworker's Tools",
-    "description": "• Ability:. Dexterity\n• Utilize:. Add a design to a leather item ({@dc 10})\n• Craft:. {@item Sling|XPHB}, {@item Whip|XPHB}, {@item Hide Armor|XPHB}, {@item Leather Armor|XPHB}, {@item Studded Leather Armor|XPHB}, {@item Backpack|XPHB}, {@item Crossbow Bolt Case|XPHB}, {@item Map or Scroll Case|XPHB}, {@item Parchment|XPHB}, {@item Pouch|XPHB}, {@item Quiver|XPHB}, {@item Waterskin|XPHB}"
+    "description": "• Ability: Dexterity\n• Utilize: Add a design to a leather item ({@dc 10})\n• Craft: {@item Sling|XPHB}, {@item Whip|XPHB}, {@item Hide Armor|XPHB}, {@item Leather Armor|XPHB}, {@item Studded Leather Armor|XPHB}, {@item Backpack|XPHB}, {@item Crossbow Bolt Case|XPHB}, {@item Map or Scroll Case|XPHB}, {@item Parchment|XPHB}, {@item Pouch|XPHB}, {@item Quiver|XPHB}, {@item Waterskin|XPHB}"
   },
   "light-crossbow": { "name": "Light Crossbow" },
   "light-hammer": { "name": "Light Hammer" },
@@ -332,11 +332,11 @@
   "longsword": { "name": "Longsword" },
   "lute": {
     "name": "Lute",
-    "description": "• Ability:. Charisma\n• Utilize:. Play a known tune ({@dc 10}), or improvise a song ({@dc 15})"
+    "description": "• Ability: Charisma\n• Utilize: Play a known tune ({@dc 10}), or improvise a song ({@dc 15})"
   },
   "lyre": {
     "name": "Lyre",
-    "description": "• Ability:. Charisma\n• Utilize:. Play a known tune ({@dc 10}), or improvise a song ({@dc 15})"
+    "description": "• Ability: Charisma\n• Utilize: Play a known tune ({@dc 10}), or improvise a song ({@dc 15})"
   },
   "mace": { "name": "Mace" },
   "magnifying-glass": {
@@ -357,7 +357,7 @@
   },
   "mason-s-tools": {
     "name": "Mason's Tools",
-    "description": "• Ability:. Strength\n• Utilize:. Chisel a symbol or hole in stone ({@dc 10})\n• Craft:. {@item Block and Tackle|XPHB}"
+    "description": "• Ability: Strength\n• Utilize: Chisel a symbol or hole in stone ({@dc 10})\n• Craft: {@item Block and Tackle|XPHB}"
   },
   "mastiff": { "name": "Mastiff" },
   "maul": { "name": "Maul" },
@@ -374,7 +374,7 @@
   "musket": { "name": "Musket" },
   "navigator-s-tools": {
     "name": "Navigator's Tools",
-    "description": "• Ability:. Wisdom\n• Utilize:. Plot a course ({@dc 10}), or determine position by stargazing ({@dc 15})"
+    "description": "• Ability: Wisdom\n• Utilize: Plot a course ({@dc 10}), or determine position by stargazing ({@dc 15})"
   },
   "needle": {
     "name": "Needle",
@@ -396,11 +396,11 @@
   "padded-armor": { "name": "Padded Armor" },
   "painter-s-supplies": {
     "name": "Painter's Supplies",
-    "description": "• Ability:. Wisdom\n• Utilize:. Paint a recognizable image of something you've seen ({@dc 10})\n• Craft:. {@item Druidic Focus|XPHB}, {@item Holy Symbol|XPHB}"
+    "description": "• Ability: Wisdom\n• Utilize: Paint a recognizable image of something you've seen ({@dc 10})\n• Craft: {@item Druidic Focus|XPHB}, {@item Holy Symbol|XPHB}"
   },
   "pan-flute": {
     "name": "Pan Flute",
-    "description": "• Ability:. Charisma\n• Utilize:. Play a known tune ({@dc 10}), or improvise a song ({@dc 15})"
+    "description": "• Ability: Charisma\n• Utilize: Play a known tune ({@dc 10}), or improvise a song ({@dc 15})"
   },
   "paper": {
     "name": "Paper",
@@ -419,11 +419,11 @@
   "plate-armor": { "name": "Plate Armor" },
   "playing-cards": {
     "name": "Playing Cards",
-    "description": "• Ability:. Wisdom\n• Utilize:. Discern whether someone is cheating ({@dc 10}), or win the game ({@dc 20})"
+    "description": "• Ability: Wisdom\n• Utilize: Discern whether someone is cheating ({@dc 10}), or win the game ({@dc 20})"
   },
   "poisoner-s-kit": {
     "name": "Poisoner's Kit",
-    "description": "• Ability:. Intelligence\n• Utilize:. Detect a poisoned object ({@dc 10})\n• Craft:. {@item Basic Poison|XPHB}"
+    "description": "• Ability: Intelligence\n• Utilize: Detect a poisoned object ({@dc 10})\n• Craft: {@item Basic Poison|XPHB}"
   },
   "pole": {
     "name": "Pole",
@@ -436,7 +436,7 @@
   },
   "potter-s-tools": {
     "name": "Potter's Tools",
-    "description": "• Ability:. Intelligence\n• Utilize:. Discern what a ceramic object held in the past 24 hours ({@dc 15})\n• Craft:. {@item Jug|XPHB}, {@item Lamp|XPHB}"
+    "description": "• Ability: Intelligence\n• Utilize: Discern what a ceramic object held in the past 24 hours ({@dc 15})\n• Craft: {@item Jug|XPHB}, {@item Lamp|XPHB}"
   },
   "pouch": {
     "name": "Pouch",
@@ -483,7 +483,7 @@
   "scimitar": { "name": "Scimitar" },
   "shawm": {
     "name": "Shawm",
-    "description": "• Ability:. Charisma\n• Utilize:. Play a known tune ({@dc 10}), or improvise a song ({@dc 15})"
+    "description": "• Ability: Charisma\n• Utilize: Play a known tune ({@dc 10}), or improvise a song ({@dc 15})"
   },
   "shield": { "name": "Shield" },
   "shortbow": { "name": "Shortbow" },
@@ -509,7 +509,7 @@
   },
   "smith-s-tools": {
     "name": "Smith's Tools",
-    "description": "• Ability:. Strength\n• Utilize:. Pry open a door or container ({@dc 20})\n• Craft:. Any Melee weapon (except {@item Club|XPHB}, {@item Greatclub|XPHB}, {@item Quarterstaff|XPHB}, and {@item Whip|XPHB}), Medium armor (except {@item Hide Armor|XPHB|Hide}), Heavy armor, {@item Ball Bearings|XPHB}, {@item Bucket|XPHB}, {@item Caltrops|XPHB}, {@item Chain|XPHB}, {@item Crowbar|XPHB}, {@item Firearm Bullets (10)|XPHB|Firearm Bullets}, {@item Grappling Hook|XPHB}, {@item Iron Pot|XPHB}, {@item Iron Spikes|XPHB}, {@item Sling Bullets (20)|XPHB|Sling Bullets}"
+    "description": "• Ability: Strength\n• Utilize: Pry open a door or container ({@dc 20})\n• Craft: Any Melee weapon (except {@item Club|XPHB}, {@item Greatclub|XPHB}, {@item Quarterstaff|XPHB}, and {@item Whip|XPHB}), Medium armor (except {@item Hide Armor|XPHB|Hide}), Heavy armor, {@item Ball Bearings|XPHB}, {@item Bucket|XPHB}, {@item Caltrops|XPHB}, {@item Chain|XPHB}, {@item Crowbar|XPHB}, {@item Firearm Bullets (10)|XPHB|Firearm Bullets}, {@item Grappling Hook|XPHB}, {@item Iron Pot|XPHB}, {@item Iron Spikes|XPHB}, {@item Sling Bullets (20)|XPHB|Sling Bullets}"
   },
   "spear": { "name": "Spear" },
   "splint-armor": { "name": "Splint Armor" },
@@ -528,11 +528,11 @@
   "tent": { "name": "Tent", "description": "A Tent sleeps up to two Small or Medium creatures." },
   "thieves-tools": {
     "name": "Thieves' Tools",
-    "description": "• Ability:. Dexterity\n• Utilize:. Pick a lock ({@dc 15}), or disarm a trap ({@dc 15})"
+    "description": "• Ability: Dexterity\n• Utilize: Pick a lock ({@dc 15}), or disarm a trap ({@dc 15})"
   },
   "three-dragon-ante-set": {
     "name": "Three-Dragon Ante Set",
-    "description": "• Ability:. Wisdom\n• Utilize:. Discern whether someone is cheating ({@dc 10}), or win the game ({@dc 20})"
+    "description": "• Ability: Wisdom\n• Utilize: Discern whether someone is cheating ({@dc 10}), or win the game ({@dc 20})"
   },
   "tinderbox": {
     "name": "Tinderbox",
@@ -540,7 +540,7 @@
   },
   "tinker-s-tools": {
     "name": "Tinker's Tools",
-    "description": "• Ability:. Dexterity\n• Utilize:. Assemble a Tiny item composed of scrap, which falls apart in 1 minute ({@dc 20})\n• Craft:. {@item Musket|XPHB}, {@item Pistol|XPHB}, {@item Bell|XPHB}, {@item Bullseye Lantern|XPHB}, {@item Flask|XPHB}, {@item Hooded Lantern|XPHB}, {@item Hunting Trap|XPHB}, {@item Lock|XPHB}, {@item Manacles|XPHB}, {@item Mirror|XPHB}, {@item Shovel|XPHB}, {@item Signal Whistle|XPHB}, {@item Tinderbox|XPHB}"
+    "description": "• Ability: Dexterity\n• Utilize: Assemble a Tiny item composed of scrap, which falls apart in 1 minute ({@dc 20})\n• Craft: {@item Musket|XPHB}, {@item Pistol|XPHB}, {@item Bell|XPHB}, {@item Bullseye Lantern|XPHB}, {@item Flask|XPHB}, {@item Hooded Lantern|XPHB}, {@item Hunting Trap|XPHB}, {@item Lock|XPHB}, {@item Manacles|XPHB}, {@item Mirror|XPHB}, {@item Shovel|XPHB}, {@item Signal Whistle|XPHB}, {@item Tinderbox|XPHB}"
   },
   "torch": {
     "name": "Torch",
@@ -558,7 +558,7 @@
   "vial": { "name": "Vial", "description": "A Vial holds up to 4 ounces." },
   "viol": {
     "name": "Viol",
-    "description": "• Ability:. Charisma\n• Utilize:. Play a known tune ({@dc 10}), or improvise a song ({@dc 15})"
+    "description": "• Ability: Charisma\n• Utilize: Play a known tune ({@dc 10}), or improvise a song ({@dc 15})"
   },
   "wagon": { "name": "Wagon" },
   "wand": { "name": "Wand" },
@@ -572,12 +572,12 @@
   },
   "weaver-s-tools": {
     "name": "Weaver's Tools",
-    "description": "• Ability:. Dexterity\n• Utilize:. Mend a tear in clothing ({@dc 10}), or sew a Tiny design ({@dc 10})\n• Craft:. {@item Padded Armor|XPHB}, {@item Basket|XPHB}, {@item Bedroll|XPHB}, {@item Blanket|XPHB}, {@item Fine Clothes|XPHB}, {@item Net|XPHB}, {@item Robe|XPHB}, {@item Rope|XPHB}, {@item Sack|XPHB}, {@item String|XPHB}, {@item Tent|XPHB}, {@item Traveler's Clothes|XPHB}"
+    "description": "• Ability: Dexterity\n• Utilize: Mend a tear in clothing ({@dc 10}), or sew a Tiny design ({@dc 10})\n• Craft: {@item Padded Armor|XPHB}, {@item Basket|XPHB}, {@item Bedroll|XPHB}, {@item Blanket|XPHB}, {@item Fine Clothes|XPHB}, {@item Net|XPHB}, {@item Robe|XPHB}, {@item Rope|XPHB}, {@item Sack|XPHB}, {@item String|XPHB}, {@item Tent|XPHB}, {@item Traveler's Clothes|XPHB}"
   },
   "whip": { "name": "Whip" },
   "woodcarver-s-tools": {
     "name": "Woodcarver's Tools",
-    "description": "• Ability:. Dexterity\n• Utilize:. Carve a pattern in wood ({@dc 10})\n• Craft:. {@item Club|XPHB}, {@item Greatclub|XPHB}, {@item Quarterstaff|XPHB}, Ranged weapons (except {@item Pistol|XPHB}, {@item Musket|XPHB}, and {@item Sling|XPHB}), {@item Arcane Focus|XPHB}, {@item Arrows (20)|XPHB|Arrows}, {@item Bolts (20)|XPHB|Bolts}, {@item Druidic Focus|XPHB}, {@item Ink Pen|XPHB}, {@item Needles (50)|XPHB|Needles}"
+    "description": "• Ability: Dexterity\n• Utilize: Carve a pattern in wood ({@dc 10})\n• Craft: {@item Club|XPHB}, {@item Greatclub|XPHB}, {@item Quarterstaff|XPHB}, Ranged weapons (except {@item Pistol|XPHB}, {@item Musket|XPHB}, and {@item Sling|XPHB}), {@item Arcane Focus|XPHB}, {@item Arrows (20)|XPHB|Arrows}, {@item Bolts (20)|XPHB|Bolts}, {@item Druidic Focus|XPHB}, {@item Ink Pen|XPHB}, {@item Needles (50)|XPHB|Needles}"
   },
   "wooden-staff": { "name": "Wooden Staff" },
   "yew-wand": { "name": "Yew Wand" }
