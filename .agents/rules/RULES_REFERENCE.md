@@ -135,6 +135,21 @@ Como as migrations são compartilhadas entre **Dev** e **Test**, utilize sempre 
 3. **Gerar Tipos TypeScript**:
    Sempre rode `npm run infra up` após qualquer alteração no schema: ele gera os tipos (`lib/types/database.ts`, o `@database-types`) no passo "Update Types" de `scripts/infra.ts`.
 
+### Compatibilidade com o deploy (expand/contract)
+
+No merge, `deploy-migrations.yml` aplica as migrations em produção e a Vercel publica o app ao mesmo tempo, sem ordem entre os dois. Por um tempo, código novo roda com o schema velho e código velho roda com o schema novo. Se o `db push` falhar, o código novo fica no ar com o schema velho até alguém corrigir. Por isso:
+
+1. **Migration só adiciona.** Tabela, coluna (que aceita nulo ou tem valor padrão), índice, função, policy. Nada que o código no ar hoje use some ou muda de forma.
+2. **O código que usa o que é novo tolera a ausência** (coluna que ainda não existe, valor nulo), ou entra no PR seguinte, depois que a migration chegou em produção.
+3. **Remover ou renomear vai em PR próprio,** depois que nenhum código no ar usa o que sai. Isso vale para `DROP COLUMN`, `DROP TABLE`, `RENAME`, `DELETE` de dados e mudança de tipo.
+
+Exemplo, renomear a coluna `nome_antigo` para `nome_novo`:
+
+- **PR 1 (expand):** a migration cria `nome_novo`, copia os valores de `nome_antigo` e mantém as duas em sincronia (trigger, ou o código grava nas duas). O código lê `nome_novo` e cai em `nome_antigo` quando vier vazia.
+- **PR 2 (contract), depois que o PR 1 está em produção:** o código para de ler e gravar `nome_antigo`, e a migration remove `nome_antigo` e o trigger.
+
+Os dados que a pessoa salvou nunca se perdem no meio do caminho: copie antes de remover.
+
 ## 10. Arquitetura Server-First & Uso de Client Components
 
 O projeto adota uma mentalidade **Server-First**. O objetivo é manter o processamento e a lógica de dados no servidor, minimizando o _client-side bundle_ para garantir performance, segurança e uma hidratação mais eficiente.

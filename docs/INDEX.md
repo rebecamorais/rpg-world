@@ -20,7 +20,7 @@ Prática observada, ainda não escrita em lugar nenhum:
 - **O que fazer agora:** o [Project Roadmap](https://github.com/users/rebecamorais/projects/1) (Status e Priority). Os planos daqui não guardam prioridade.
 - **Passo a passo de uma feature:** [roadmap.md](plans/2026-10-20-roadmap.md#processo-por-feature) (brainstorm → plano → branch → TDD → conferir no app → `/code-review` → PR).
 - **Ambiente, comandos e testes:** [CONTRIBUTING.md](../CONTRIBUTING.md) e [ambiente-local.md](ambiente-local.md) (logins e mesa pronta).
-- **Regras sempre ativas para agentes:** [MAP_AND_STRUCTURE.md](../.agents/rules/MAP_AND_STRUCTURE.md) (pastas e camadas), [RULES_REFERENCE.md](../.agents/rules/RULES_REFERENCE.md) (arquitetura, auth, i18n, testes) e [STYLES.md](../.agents/rules/STYLES.md) (estilo).
+- **Regras sempre ativas para agentes:** [MAP_AND_STRUCTURE.md](../.agents/rules/MAP_AND_STRUCTURE.md) (pastas e camadas), [RULES_REFERENCE.md](../.agents/rules/RULES_REFERENCE.md) (arquitetura, auth, i18n, testes; migrations só adicionam, remover vai em PR próprio: [§9](../.agents/rules/RULES_REFERENCE.md#compatibilidade-com-o-deploy-expandcontract)) e [STYLES.md](../.agents/rules/STYLES.md) (estilo).
 - **Suporte:** [modo manutenção](suporte/manutencao.md), [mesa sem mestre](suporte/mesa-sem-mestre.md).
 
 ## Como o app deve parecer
