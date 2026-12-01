@@ -50,3 +50,34 @@ jobs:
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+
+      # A Vercel publica o app em paralelo: se o push falhar, o código novo fica no ar com o schema
+      # velho até alguém corrigir. Sem este aviso, a única notícia é o e-mail padrão do GitHub.
+      - name: Alert Discord on failure
+        if: failure()
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SHA: ${{ github.sha }}
+          SUBJECT: ${{ github.event.head_commit.message }}
+        run: |
+          set -euo pipefail
+          if [ -z "$DISCORD_WEBHOOK_URL" ]; then
+            echo "Secret DISCORD_WEBHOOK_URL não configurado. Nada a postar."
+            exit 0
+          fi
+
+          DESC=$(printf 'Commit `%s`: %s\nO app pode estar no ar com o schema antigo. Veja o log da execução.' \
+            "${SHA:0:8}" "$(printf '%s' "${SUBJECT:-}" | head -n 1 | head -c 300)")
+
+          jq -n \
+            --arg title "🚨 Migrações não foram aplicadas em produção" \
+            --arg url "$RUN_URL" \
+            --arg desc "$DESC" \
+            '{
+              allowed_mentions: { parse: [] },
+              embeds: [{ title: $title, url: $url, description: $desc, color: 15548997 }]
+            }' > payload.json
+
+          curl -fsS -X POST -H 'Content-Type: application/json' \
+            --data @payload.json "$DISCORD_WEBHOOK_URL"
