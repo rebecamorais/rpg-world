@@ -307,3 +307,108 @@ describe('quem tem meia proficiência', () => {
     }
   });
 });
+
+/*
+ * SRD 5.2 (2024): every caster prepares spells from a fixed table, and there are no spells known.
+ * The numbers were typed from the SRD 5.2.1 PDF class tables.
+ */
+describe('contagens e números da tabela (SRD 5.2)', () => {
+  const classes52 = JSON.parse(
+    readFileSync(join(process.cwd(), 'content/dnd5e/srd-5.2/classes.json'), 'utf8'),
+  ) as ClassData[];
+  const class52 = (id: string) => {
+    const found = classes52.find((c) => c.id === id);
+    if (!found) throw new Error(`no class ${id}`);
+    return found;
+  };
+  const counts52 = (id: string, attributes = ATTRS) => {
+    const { spellcasting } = class52(id);
+    if (!spellcasting) throw new Error(`${id} casts no spells`);
+    return LEVELS.map((level) => spellCounts(spellcasting, level, attributes));
+  };
+  const FULL_PREPARED = [4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22];
+  const HALF_PREPARED = [2, 3, 4, 5, 6, 6, 7, 7, 9, 9, 10, 10, 11, 11, 12, 12, 14, 14, 15, 15];
+
+  it('a tabela de preparadas não depende do atributo', () => {
+    const casting = {
+      ability: 'WIS' as const,
+      progression: 'full' as const,
+      prepared: {
+        byLevel: [
+          { level: 1, value: 4 },
+          { level: 2, value: 5 },
+        ],
+      },
+    };
+    expect(spellCounts(casting, 1, { ...ATTRS, WIS: 20 }).prepared).toBe(4);
+    expect(spellCounts(casting, 3, { ...ATTRS, WIS: 1 }).prepared).toBe(5);
+  });
+
+  it.each([
+    ['bard', [2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4], FULL_PREPARED],
+    ['cleric', [3, 3, 3, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5], FULL_PREPARED],
+    ['druid', [2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4], FULL_PREPARED],
+    [
+      'sorcerer',
+      [4, 4, 4, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6],
+      [2, 4, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22],
+    ],
+    [
+      'warlock',
+      [2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
+      [2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15],
+    ],
+    [
+      'wizard',
+      [3, 3, 3, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5],
+      [4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 18, 19, 21, 22, 23, 24, 25],
+    ],
+    ['paladin', Array.from({ length: 20 }, () => 0), HALF_PREPARED],
+    ['ranger', Array.from({ length: 20 }, () => 0), HALF_PREPARED],
+  ])('%s: truques e preparadas pela tabela, sem conhecidas', (id, cantrips, prepared) => {
+    const result = counts52(id, { ...ATTRS, CHA: 20, WIS: 20, INT: 20 });
+    expect(result.map((c) => c.cantrips)).toEqual(cantrips);
+    expect(result.map((c) => c.prepared)).toEqual(prepared);
+    expect(result.every((c) => c.known === null)).toBe(true);
+  });
+
+  it('mago: o grimório tem 6 magias no nível 1 e ganha 2 por nível', () => {
+    expect(counts52('wizard').map((c) => c.spellbook)).toEqual(
+      LEVELS.map((level) => 4 + 2 * level),
+    );
+  });
+
+  const values52 = (classId: string, id: string) => {
+    const found = class52(classId).tables?.find((t) => t.id === id);
+    if (!found) throw new Error(`no table ${classId}/${id}`);
+    return { kind: found.kind, values: LEVELS.map((level) => tableValue(found, level)) };
+  };
+
+  it('dano de fúria: +2, +3 no nível 9, +4 no 16', () => {
+    expect(values52('barbarian', 'rage-damage')).toEqual({
+      kind: 'bonus',
+      values: [2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4],
+    });
+  });
+
+  it('Artes Marciais: d6, d8 no nível 5, d10 no 11, d12 no 17', () => {
+    expect(values52('monk', 'martial-arts')).toEqual({
+      kind: 'die',
+      values: [6, 6, 6, 6, 8, 8, 8, 8, 8, 8, 10, 10, 10, 10, 10, 10, 12, 12, 12, 12],
+    });
+  });
+
+  it('Movimento sem Armadura: em pés, do nível 2 em diante', () => {
+    expect(values52('monk', 'unarmored-movement')).toEqual({
+      kind: 'speed',
+      values: [null, 10, 10, 10, 10, 15, 15, 15, 15, 20, 20, 20, 20, 25, 25, 25, 25, 30, 30, 30],
+    });
+  });
+
+  it('Ataque Furtivo: um d6 a mais a cada nível ímpar', () => {
+    expect(class52('rogue').tables?.[0]).toMatchObject({ kind: 'dice', faces: 6 });
+    expect(values52('rogue', 'sneak-attack').values).toEqual(
+      LEVELS.map((level) => Math.ceil(level / 2)),
+    );
+  });
+});

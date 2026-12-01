@@ -90,7 +90,12 @@ export function spellCounts(
     known: spellsKnown ? (stepValue(spellsKnown, level)?.value ?? 0) : null,
     prepared:
       prepared && casts
-        ? Math.max(1, getModifier(attributes[ability]) + Math.floor(level / prepared.levelDivisor))
+        ? 'byLevel' in prepared
+          ? (stepValue(prepared.byLevel, level)?.value ?? 0)
+          : Math.max(
+              1,
+              getModifier(attributes[ability]) + Math.floor(level / prepared.levelDivisor),
+            )
         : null,
     spellbook:
       spellbook && level >= 1 ? spellbook.initial + spellbook.perLevel * (level - 1) : null,

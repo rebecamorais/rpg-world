@@ -57,8 +57,10 @@ export interface FiveToolsClass {
   spellsKnownProgression?: number[];
   /** Spells added to the spellbook at each level (wizard). */
   spellsKnownProgressionFixed?: number[];
-  /** A formula: `<$level$> + <$wis_mod$>`, `<$level$> / 2 + <$cha_mod$>`. */
+  /** SRD 5.1, a formula: `<$level$> + <$wis_mod$>`, `<$level$> / 2 + <$cha_mod$>`. */
   preparedSpells?: string;
+  /** SRD 5.2: spells prepared by class level, 1 to 20. */
+  preparedSpellsProgression?: number[];
   classTableGroups?: {
     title?: string;
     colLabels: string[];
@@ -510,11 +512,21 @@ function checkSlots(c: FiveToolsClass, progression: ClassSpellcasting['progressi
 
 const PREPARED = /^<\$level\$>( \/ 2)? \+ <\$(\w+)_mod\$>$/;
 
-/** How many cantrips and spells the class has by level: only where 5etools gives the 2014 fields. */
-function toSpellCounts(c: FiveToolsClass): Partial<ClassSpellcasting> {
+/** How many cantrips and spells the class has by level. */
+function toSpellCounts(c: FiveToolsClass, book: ClassBook): Partial<ClassSpellcasting> {
+  if (c.preparedSpells && c.preparedSpellsProgression) {
+    throw new Error(`${c.name}: prepared spells by a formula and a table`);
+  }
+  // 2024 has no spells known: every caster prepares from the table (#277)
+  if (book === 'srd-5.2' && (c.spellsKnownProgression || c.preparedSpells)) {
+    throw new Error(`${c.name} (${c.source}): spells known or a prepared formula, as in 2014`);
+  }
   const counts: Partial<ClassSpellcasting> = {};
   if (c.cantripProgression) counts.cantrips = toSteps(c.cantripProgression);
   if (c.spellsKnownProgression) counts.spellsKnown = toSteps(c.spellsKnownProgression);
+  if (c.preparedSpellsProgression) {
+    counts.prepared = { byLevel: toSteps(c.preparedSpellsProgression) };
+  }
   if (c.preparedSpells) {
     const formula = PREPARED.exec(c.preparedSpells);
     if (!formula || formula[2] !== c.spellcastingAbility) {
@@ -544,8 +556,7 @@ export function toSpellcasting(
     spellcasting: {
       ability: upper(c.spellcastingAbility),
       progression,
-      // The sheet only follows the class on the 2014 edition (#181): 5.2 keeps what it had
-      ...(book === 'srd-5.1' ? toSpellCounts(c) : {}),
+      ...toSpellCounts(c, book),
     },
   };
 }

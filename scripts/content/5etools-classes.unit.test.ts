@@ -471,12 +471,47 @@ describe('conjuração', () => {
     expect(() => convert(caster({ preparedSpells: '<$level$> + <$cha_mod$>' }))).toThrow('formula');
   });
 
-  it('só o SRD 5.1 ganha as contagens', () => {
-    const c = caster({ cantripProgression: [3, 3, 3, 4] });
+  it('SRD 5.2: truques, preparadas pela tabela e grimório', () => {
+    const c = caster({
+      cantripProgression: [3, 3, 3, 4],
+      preparedSpellsProgression: [4, 5, 6, 7, 9],
+      spellsKnownProgressionFixed: [6, 2, 2, 2],
+    });
     expect(toSpellcasting(c, 'srd-5.2').spellcasting).toEqual({
       ability: 'WIS',
       progression: 'full',
+      cantrips: [
+        { level: 1, value: 3 },
+        { level: 4, value: 4 },
+      ],
+      prepared: {
+        byLevel: [
+          { level: 1, value: 4 },
+          { level: 2, value: 5 },
+          { level: 3, value: 6 },
+          { level: 4, value: 7 },
+          { level: 5, value: 9 },
+        ],
+      },
+      spellbook: { initial: 6, perLevel: 2 },
     });
+  });
+
+  it('recusa fórmula e tabela de preparadas juntas', () => {
+    const both = caster({
+      preparedSpells: '<$level$> + <$wis_mod$>',
+      preparedSpellsProgression: [4, 5],
+    });
+    expect(() => toSpellcasting(both, 'srd-5.1')).toThrow('formula and a table');
+  });
+
+  it('SRD 5.2 não tem magias conhecidas nem a fórmula de 2014', () => {
+    expect(() => toSpellcasting(caster({ spellsKnownProgression: [2, 3] }), 'srd-5.2')).toThrow(
+      '2014',
+    );
+    expect(() =>
+      toSpellcasting(caster({ preparedSpells: '<$level$> + <$wis_mod$>' }), 'srd-5.2'),
+    ).toThrow('2014');
   });
 
   it('recusa uma tabela de espaços diferente da que a ficha calcula', () => {

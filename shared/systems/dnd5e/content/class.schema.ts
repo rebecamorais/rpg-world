@@ -116,10 +116,16 @@ const spellcastingSchema = z.object({
   /** Classes that learn a fixed number of spells: how many, by level. */
   spellsKnown: steps(z.number().int().min(1)).optional(),
   /**
-   * Classes that prepare spells: the ability modifier plus the class level over `levelDivisor`
-   * (rounded down), never under 1. Cleric: 1; paladin: 2.
+   * Classes that prepare spells. SRD 5.1: the ability modifier plus the class level over
+   * `levelDivisor` (rounded down), never under 1 (cleric: 1; paladin: 2). SRD 5.2: a fixed number
+   * by level, from the class table (`byLevel`).
    */
-  prepared: z.object({ levelDivisor: z.union([z.literal(1), z.literal(2)]) }).optional(),
+  prepared: z
+    .union([
+      z.strictObject({ levelDivisor: z.union([z.literal(1), z.literal(2)]) }),
+      z.strictObject({ byLevel: steps(z.number().int().min(1)) }),
+    ])
+    .optional(),
   /** Wizard: spells in the spellbook at level 1, and how many each later level adds. */
   spellbook: z
     .object({ initial: z.number().int().min(1), perLevel: z.number().int().min(1) })
