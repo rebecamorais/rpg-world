@@ -14,7 +14,7 @@ Para garantir a consistência entre os desenvolvedores, seguimos um ambiente rig
 ### Pré-requisitos
 
 - **Sistema Operacional**: WSL2 (Ubuntu).
-- **Node.js**: `v24.14.0` (Use o [NVM](https://github.com/nvm-sh/nvm) para gerenciar).
+- **Node.js**: 26 LTS, a versão do `.nvmrc` (use o [NVM](https://github.com/nvm-sh/nvm) para gerenciar).
 - **Docker**: Necessário para rodar o Supabase localmente.
 
 ### Setup Inicial
