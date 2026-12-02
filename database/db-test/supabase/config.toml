@@ -4,6 +4,8 @@
 # working directory name when running `supabase init`.
 project_id = "rpg-world-test"
 
+# The ports of this stack must stay within 54420-54435: CI reserves that range so no outbound
+# connection takes one first ("Reserve Supabase Test Ports" in .github/workflows/).
 [api]
 enabled = true
 # Port to use for the API URL.
