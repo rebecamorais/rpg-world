@@ -47,7 +47,7 @@ updates:
           - 'minor'
           - 'patch'
     ignore:
-      # Mantido na linha 24.x para acompanhar engines.node
+      # Mantido na linha 26.x para acompanhar engines.node
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']
       # Os plugins do eslint-config-next ainda não suportam ESLint 10
