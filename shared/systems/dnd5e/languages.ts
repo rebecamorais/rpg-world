@@ -4,7 +4,10 @@
  * feature gives them (see `proficiencies.ts`), but the player can still add them by hand.
  */
 
-/** Kept in step with content/dnd5e/srd-5.1/languages.json by `languages.unit.test.ts`. */
+/**
+ * Kept in step with content/dnd5e/srd-5.1/languages.json by `languages.unit.test.ts`. Exported for
+ * that test only: the sheet keeps reading `LANGUAGE_IDS` until the sheet PR moves it to the files.
+ */
 export const LANGUAGE_GROUPS = {
   standard: ['common', 'dwarvish', 'elvish', 'giant', 'gnomish', 'goblin', 'halfling', 'orc'],
   exotic: [
