@@ -1,0 +1,21 @@
+[
+  { "id": "attack", "time": "action", "seeAlso": ["grapple", "shove", "two-weapon-fighting"] },
+  { "id": "cast-a-spell", "time": "varies" },
+  { "id": "dash", "time": "action" },
+  { "id": "disengage", "time": "action" },
+  { "id": "dodge", "time": "action" },
+  { "id": "don-or-doff-a-shield", "time": "action" },
+  { "id": "end-concentration", "time": "free" },
+  { "id": "escape-a-grapple", "time": "action", "seeAlso": ["grapple"] },
+  { "id": "grapple", "time": "action", "seeAlso": ["escape-a-grapple"] },
+  { "id": "help", "time": "action" },
+  { "id": "hide", "time": "action" },
+  { "id": "opportunity-attack", "time": "reaction" },
+  { "id": "other-activity", "time": "varies" },
+  { "id": "ready", "time": "action" },
+  { "id": "search", "time": "action" },
+  { "id": "shove", "time": "action", "seeAlso": ["attack"] },
+  { "id": "stabilize-a-creature", "time": "action" },
+  { "id": "two-weapon-fighting", "time": "bonus", "seeAlso": ["attack"] },
+  { "id": "use-an-object", "time": "action" }
+]

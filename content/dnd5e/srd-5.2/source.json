@@ -21,7 +21,10 @@
     "feat": "feats",
     "optional-feature": "optional-features",
     "language": "languages",
-    "weapon-mastery": "weapon-masteries"
+    "weapon-mastery": "weapon-masteries",
+    "rule": "rules",
+    "action": "actions",
+    "status": "statuses"
   },
   "servedLocales": ["en", "pt"],
   "credits": [
@@ -38,7 +41,10 @@
         "feat",
         "optional-feature",
         "language",
-        "weapon-mastery"
+        "weapon-mastery",
+        "rule",
+        "action",
+        "status"
       ]
     },
     {
@@ -66,7 +72,10 @@
         "feat",
         "optional-feature",
         "language",
-        "weapon-mastery"
+        "weapon-mastery",
+        "rule",
+        "action",
+        "status"
       ]
     },
     {
