@@ -44,6 +44,9 @@ const TYPE_NAME: Readonly<Record<string, string>> = {
   'optional-feature': 'características opcionais',
   language: 'idiomas',
   'weapon-mastery': 'maestrias de armas',
+  rule: 'glossário de regras',
+  action: 'ações',
+  status: 'estados',
 };
 
 const LICENSE_LINE: Readonly<Record<string, string>> = {

@@ -26,7 +26,9 @@
     "background": "backgrounds",
     "feat": "feats",
     "optional-feature": "optional-features",
-    "language": "languages"
+    "language": "languages",
+    "action": "actions",
+    "status": "statuses"
   },
   "servedLocales": ["en", "pt"],
   "credits": [
@@ -51,7 +53,9 @@
         "background",
         "feat",
         "optional-feature",
-        "language"
+        "language",
+        "action",
+        "status"
       ]
     },
     {
@@ -70,7 +74,9 @@
         "background",
         "feat",
         "optional-feature",
-        "language"
+        "language",
+        "action",
+        "status"
       ]
     },
     {

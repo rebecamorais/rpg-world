@@ -1,0 +1,19 @@
+[
+  { "id": "attack", "time": "action", "seeAlso": ["two-weapon-fighting"] },
+  { "id": "dash", "time": "action" },
+  { "id": "disengage", "time": "action" },
+  { "id": "dodge", "time": "action" },
+  { "id": "don-or-doff-a-shield", "time": "action" },
+  { "id": "end-concentration", "time": "free" },
+  { "id": "escape-a-grapple", "time": "action" },
+  { "id": "help", "time": "action" },
+  { "id": "hide", "time": "action" },
+  { "id": "influence", "time": "action" },
+  { "id": "magic", "time": "action" },
+  { "id": "opportunity-attack", "time": "reaction" },
+  { "id": "ready", "time": "action" },
+  { "id": "search", "time": "action" },
+  { "id": "study", "time": "action" },
+  { "id": "two-weapon-fighting", "time": "bonus", "seeAlso": ["attack"] },
+  { "id": "utilize", "time": "action" }
+]

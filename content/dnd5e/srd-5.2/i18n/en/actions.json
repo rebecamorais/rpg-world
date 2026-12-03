@@ -1,0 +1,70 @@
+{
+  "attack": {
+    "name": "Attack",
+    "description": "When you take the Attack action, you can make one attack roll with a weapon or an {@variantrule Unarmed Strike|XPHB}.\nEquipping and Unequipping Weapons. You can either equip or unequip one weapon when you make an attack as part of this action. You do so either before or after the attack. If you equip a weapon before an attack, you don't need to use it for that attack. Equipping a weapon includes drawing it from a sheath or picking it up. Unequipping a weapon includes sheathing, stowing, or dropping it.\nMoving Between Attacks. If you move on your turn and have a feature, such as Extra Attack, that gives you more than one attack as part of the Attack action, you can use some or all of that movement to move between those attacks."
+  },
+  "dash": {
+    "name": "Dash",
+    "description": "When you take the Dash action, you gain extra movement for the current turn. The increase equals your {@variantrule Speed|XPHB} after applying any modifiers. With a {@variantrule Speed|XPHB} of 30 feet, for example, you can move up to 60 feet on your turn if you Dash. If your {@variantrule Speed|XPHB} of 30 feet is reduced to 15 feet, you can move up to 30 feet this turn if you Dash.\nIf you have a special speed, such as a {@variantrule Fly Speed|XPHB} or {@variantrule Swim Speed|XPHB}, you can use that speed instead of your {@variantrule Speed|XPHB} when you take this action. You choose which speed to use each time you take it."
+  },
+  "disengage": {
+    "name": "Disengage",
+    "description": "If you take the Disengage action, your movement doesn't provoke {@action Opportunity Attack|XPHB|Opportunity Attacks} for the rest of the current turn."
+  },
+  "dodge": {
+    "name": "Dodge",
+    "description": "If you take the Dodge action, you gain the following benefits: until the start of your next turn, any attack roll made against you has {@variantrule Disadvantage|XPHB} if you can see the attacker, and you make Dexterity {@variantrule Saving Throw|XPHB|saving throws} with {@variantrule Advantage|XPHB}.\nYou lose these benefits if you have the {@condition Incapacitated|XPHB} condition or if your {@variantrule Speed|XPHB} is 0."
+  },
+  "don-or-doff-a-shield": {
+    "name": "Don or Doff a Shield",
+    "description": "{@item Shield|XPHB} (Utilize Action to Don or Doff)."
+  },
+  "end-concentration": {
+    "name": "End Concentration",
+    "description": "Some spells and other effects require Concentration to remain active, as specified in their descriptions. The creator can end Concentration at any time (no action required)."
+  },
+  "escape-a-grapple": {
+    "name": "Escape a Grapple",
+    "description": "A Grappled creature can use its action to make a Strength ({@skill Athletics|XPHB}) or Dexterity ({@skill Acrobatics|XPHB}) check against the grapple's escape DC, ending the {@variantrule Condition|XPHB|condition} on itself on a success. The {@variantrule Condition|XPHB|condition} also ends if the grappler has the {@condition Incapacitated|XPHB} condition or if the distance between the Grappled target and the grappler exceeds the grapple's range."
+  },
+  "help": {
+    "name": "Help",
+    "description": "When you take the Help action, you do one of the following.\nAssist an Ability Check. Choose one of your skill or tool proficiencies and one ally who is near enough for you to assist verbally or physically when they make an ability check. That ally has {@variantrule Advantage|XPHB} on the next ability check they make with the chosen skill or tool. This benefit expires if the ally doesn't use it before the start of your next turn. The DM has final say on whether your assistance is possible.\nAssist an Attack Roll. You momentarily distract an enemy within 5 feet of you, giving {@variantrule Advantage|XPHB} to the next attack roll by one of your allies against that enemy. This benefit expires at the start of your next turn."
+  },
+  "hide": {
+    "name": "Hide",
+    "description": "With the Hide action, you try to hide yourself. To do so, you must succeed on a {@dc 15} Dexterity ({@skill Stealth|XPHB}) check while you're {@variantrule Heavily Obscured|XPHB} or behind {@variantrule Cover|XPHB|Three-Quarters Cover or Total Cover}, and you must be out of any enemy's line of sight; if you can see a creature, you can discern whether it can see you.\nOn a successful check, you have the {@condition Invisible|XPHB} condition while hidden. Make note of your check's total, which is the DC for a creature to find you with a Wisdom ({@skill Perception|XPHB}) check.\nYou stop being hidden immediately after any of the following occurs: you make a sound louder than a whisper, an enemy finds you, you make an attack roll, or you cast a spell with a Verbal component."
+  },
+  "influence": {
+    "name": "Influence",
+    "description": "With the Influence action, you urge a monster to do something. Describe or roleplay how you're communicating with the monster. Are you trying to deceive, intimidate, amuse, or gently persuade? The DM then determines whether the monster feels willing, unwilling, or hesitant due to your interaction; this determination establishes whether an ability check is necessary, as explained below.\nWilling. If your urging aligns with the monster's desires, no ability check is necessary; the monster fulfills your request in a way it prefers.\nUnwilling. If your urging is repugnant to the monster or counter to its alignment, no ability check is necessary; it doesn't comply.\nHesitant. If you urge the monster to do something that it is hesitant to do, you must make an ability check, which is affected by the monster's attitude: Indifferent, Friendly, or Hostile, each of which is defined in this glossary. The Influence Checks table suggests which ability check to make based on how you're interacting with the monster. The DM chooses the check, which has a default DC equal to 15 or the monster's Intelligence score, whichever is higher. On a successful check, the monster does as urged. On a failed check, you must wait 24 hours (or a duration set by the DM) before urging it in the same way again.\nInfluence Checks\nAbility Check | Interaction\nCharisma ({@skill Deception|XPHB}) | Deceiving a monster that understands you\nCharisma ({@skill Intimidation|XPHB}) | Intimidating a monster\nCharisma ({@skill Performance|XPHB}) | Amusing a monster\nCharisma ({@skill Persuasion|XPHB}) | Persuading a monster that understands you\nWisdom ({@skill Animal Handling|XPHB}) | Gently coaxing a Beast or Monstrosity"
+  },
+  "magic": {
+    "name": "Magic",
+    "description": "When you take the {@action Magic|XPHB} action, you cast a spell that has a casting time of an action or use a feature or magic item that requires a {@action Magic|XPHB} action to be activated.\nIf you cast a spell that has a casting time of 1 minute or longer, you must take the {@action Magic|XPHB} action on each turn of that casting, and you must maintain {@status Concentration|XPHB} while you do so. If your {@status Concentration|XPHB} is broken, the spell fails, but you don't expend a spell slot."
+  },
+  "opportunity-attack": {
+    "name": "Opportunity Attack",
+    "description": "You can make an Opportunity Attack when a creature that you can see leaves your reach using its action, its {@variantrule Bonus Action|XPHB}, its {@variantrule Reaction|XPHB}, or one of its speeds. To make the Opportunity Attack, take a {@variantrule Reaction|XPHB} to make one melee attack with a weapon or an {@variantrule Unarmed Strike|XPHB} against the provoking creature. The attack occurs right before the creature leaves your reach."
+  },
+  "ready": {
+    "name": "Ready",
+    "description": "You take the Ready action to wait for a particular circumstance before you act. To do so, you take this action on your turn, which lets you act by taking a {@variantrule Reaction|XPHB} before the start of your next turn.\nFirst, you decide what perceivable circumstance will trigger your {@variantrule Reaction|XPHB}. Then, you choose the action you will take in response to that trigger, or you choose to move up to your {@variantrule Speed|XPHB} in response to it. Examples include \"If the cultist steps on the trapdoor, I'll pull the lever that opens it,\" and \"If the zombie steps next to me, I move away.\"\nWhen the trigger occurs, you can either take your {@variantrule Reaction|XPHB} right after the trigger finishes or ignore the trigger.\nWhen you Ready a spell, you cast it as normal (expending any resources used to cast it) but hold its energy, which you release with your {@variantrule Reaction|XPHB} when the trigger occurs. To be readied, a spell must have a casting time of an action, and holding on to the spell's magic requires {@status Concentration|XPHB}, which you can maintain up to the start of your next turn. If your {@status Concentration|XPHB} is broken, the spell dissipates without taking effect."
+  },
+  "search": {
+    "name": "Search",
+    "description": "When you take the Search action, you make a Wisdom check to discern something that isn't obvious. The Search table suggests which skills are applicable when you take this action, depending on what you're trying to detect.\nSearch\nSkill | Thing to Detect\n{@skill Insight|XPHB} | Creature's state of mind\n{@skill Medicine|XPHB} | Creature's ailment or cause of death\n{@skill Perception|XPHB} | Concealed creature or object\n{@skill Survival|XPHB} | Tracks or food"
+  },
+  "study": {
+    "name": "Study",
+    "description": "When you take the Study action, you make an Intelligence check to study your memory, a book, a clue, or another source of knowledge and call to mind an important piece of information about it.\nThe Areas of Knowledge table suggests which skills are applicable to various areas of knowledge.\nAreas of Knowledge\nSkill | Areas\n{@skill Arcana|XPHB} | Spells, magic items, eldritch symbols, magical traditions, planes of existence, and certain creatures (Aberrations, Constructs, Elementals, Fey, and Monstrosities)\n{@skill History|XPHB} | Historic events and people, ancient civilizations, wars, and certain creatures (Giants and Humanoids)\n{@skill Investigation|XPHB} | Traps, ciphers, riddles, and gadgetry\n{@skill Nature|XPHB} | Terrain, flora, weather, and certain creatures (Beasts, Dragons, Oozes, and Plants)\n{@skill Religion|XPHB} | Deities, religious hierarchies and rites, holy symbols, cults, and certain creatures (Celestials, Fiends, and Undead)"
+  },
+  "two-weapon-fighting": {
+    "name": "Two-Weapon Fighting",
+    "description": "When you take the {@action Attack|XPHB} action on your turn and attack with a Light weapon, you can make one extra attack as a {@variantrule Bonus Action|XPHB} later on the same turn. That extra attack must be made with a different Light weapon, and you don't add your ability modifier to the extra attack's damage unless that modifier is negative. For example, you can attack with a {@item Shortsword|XPHB} in one hand and a {@item Dagger|XPHB} in the other using the {@action Attack|XPHB} action and a {@variantrule Bonus Action|XPHB}, but you don't add your Strength or Dexterity modifier to the damage roll of the {@variantrule Bonus Action|XPHB} unless that modifier is negative."
+  },
+  "utilize": {
+    "name": "Utilize",
+    "description": "You normally interact with an object while doing something else, such as when you draw a sword as part of the {@action Attack|XPHB} action. When an object requires an action for its use, you take the Utilize action."
+  }
+}
