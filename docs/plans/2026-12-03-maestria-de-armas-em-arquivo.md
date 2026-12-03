@@ -2,7 +2,7 @@
 
 > **Para agentes:** use superpowers:executing-plans, tarefa por tarefa. Os passos usam caixas (`- [ ]`).
 
-**Estado:** em revisão. Só os dados; a ficha fica para o fim, depois de todo o conteúdo do SRD estar em arquivo (decisão da Rebeca, 30/11).
+**Estado:** entregue (#347). Só os dados; a ficha fica para o fim, depois de todo o conteúdo do SRD estar em arquivo (decisão da Rebeca, 30/11).
 
 **Objetivo:** trazer para `content/` a maestria de armas de 2024: a propriedade de maestria de cada arma, o texto das 8 propriedades (Cleave, Graze, Nick, Push, Sap, Slow, Topple, Vex) e quantos tipos de arma o Bárbaro, o Guerreiro, o Paladino, o Patrulheiro e o Ladino dominam por nível. Só no SRD 5.2; o 5.1 não tem maestria.
 
