@@ -55,3 +55,12 @@ primeira checagem. Em produção, sem store conectado a rota também responde 50
 
 A rota não tem limite de requisições: o app só limita o login e os e-mails de autenticação (tabelas
 `auth_login_throttle` e `auth_email_throttle`), não as rotas públicas da API em geral.
+
+## Erros em produção
+
+Erros do servidor (páginas, API que responde 500, Server Actions, proxy e o cron dos avatares) vão
+para um canal privado do Discord, sem e-mail, id ou query. Erros iguais em 60 s viram um aviso só, por
+instância. Para ligar, crie um webhook no canal e ponha a URL em `DISCORD_ALERTS_WEBHOOK_URL` na Vercel
+(só Production). Sem ela nada é enviado e os erros ficam só nos logs da Vercel. O digest que a tela de
+erro mostra é o mesmo do aviso. Código em `instrumentation.ts` e
+`src/backend/shared/infrastructure/alerts/error-alert.ts`.
