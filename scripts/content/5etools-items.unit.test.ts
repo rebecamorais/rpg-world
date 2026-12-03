@@ -2,10 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import {
   type FiveToolsItem,
+  type FiveToolsItemMastery,
   isCommonSrdItem,
+  isSrdWeaponMastery,
   toItemData,
   toItemId,
   toItemText,
+  toWeaponMastery,
 } from './5etools-items';
 
 // Real 5etools objects (v2.38.0), without the fields the conversion ignores.
@@ -195,5 +198,62 @@ describe('conversão de itens do 5etools', () => {
 
   it('o id vem do nome em inglês', () => {
     expect(toItemId(arrows)).toBe('arrows-20');
+  });
+});
+
+const cleave: FiveToolsItemMastery = {
+  name: 'Cleave',
+  source: 'XPHB',
+  srd52: true,
+  entries: [
+    "If you hit a creature with a melee attack roll using this weapon, you can make a melee attack roll with the weapon against a second creature within 5 feet of the first that is also within your reach. On a hit, the second creature takes the weapon's damage, but don't add your ability modifier to that damage unless that modifier is negative. You can make this extra attack only once per turn.",
+  ],
+};
+
+const sap: FiveToolsItemMastery = {
+  name: 'Sap',
+  source: 'XPHB',
+  srd52: true,
+  entries: [
+    'If you hit a creature with this weapon, that creature has {@variantrule Disadvantage|XPHB} on its next attack roll before the start of your next turn.',
+  ],
+};
+
+describe('maestria de armas (2024)', () => {
+  it('a arma guarda o id da maestria, sem o livro', () => {
+    expect(toItemData({ ...longsword, mastery: ['Sap|XPHB'] })).toMatchObject({
+      id: 'longsword',
+      mastery: 'sap',
+    });
+  });
+
+  it('arma sem maestria não ganha o campo', () => {
+    expect(toItemData(longsword)).not.toHaveProperty('mastery');
+  });
+
+  it('para com mais de uma maestria', () => {
+    expect(() => toItemData({ ...longsword, mastery: ['Sap|XPHB', 'Vex|XPHB'] })).toThrow(
+      'mastery',
+    );
+  });
+
+  it('converte a propriedade: id pelo nome e texto com as tags', () => {
+    expect(toWeaponMastery(cleave)).toEqual({
+      data: { id: 'cleave' },
+      text: { name: 'Cleave', description: cleave.entries[0] },
+    });
+    expect(toWeaponMastery(sap).text.description).toContain('{@variantrule Disadvantage|XPHB}');
+  });
+
+  it('só aceita a propriedade do SRD 5.2', () => {
+    expect(isSrdWeaponMastery(cleave)).toBe(true);
+    expect(isSrdWeaponMastery({ ...cleave, srd52: undefined })).toBe(false);
+    expect(isSrdWeaponMastery({ ...cleave, source: 'XDMG' })).toBe(false);
+  });
+
+  it('para em campo da propriedade que não conhece', () => {
+    expect(() => toWeaponMastery({ ...cleave, foo: 1 } as FiveToolsItemMastery)).toThrow(
+      "fields the importer doesn't know",
+    );
   });
 });

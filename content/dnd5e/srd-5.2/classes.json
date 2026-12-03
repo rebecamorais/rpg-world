@@ -91,6 +91,16 @@
           { "level": 9, "value": 3 },
           { "level": 16, "value": 4 }
         ]
+      },
+      {
+        "id": "weapon-mastery",
+        "feature": "weapon-mastery",
+        "kind": "count",
+        "values": [
+          { "level": 1, "value": 2 },
+          { "level": 4, "value": 3 },
+          { "level": 10, "value": 4 }
+        ]
       }
     ],
     "choices": [
@@ -602,6 +612,19 @@
         "recovery": [{ "rest": "long", "amount": "all" }]
       }
     ],
+    "tables": [
+      {
+        "id": "weapon-mastery",
+        "feature": "weapon-mastery",
+        "kind": "count",
+        "values": [
+          { "level": 1, "value": 3 },
+          { "level": 4, "value": 4 },
+          { "level": 10, "value": 5 },
+          { "level": 16, "value": 6 }
+        ]
+      }
+    ],
     "choices": [
       {
         "id": "fighting-style",
@@ -875,6 +898,14 @@
         "recovery": [{ "rest": "long", "amount": "all" }]
       }
     ],
+    "tables": [
+      {
+        "id": "weapon-mastery",
+        "feature": "weapon-mastery",
+        "kind": "count",
+        "values": [{ "level": 1, "value": 2 }]
+      }
+    ],
     "choices": [
       {
         "id": "fighting-style",
@@ -1013,6 +1044,14 @@
         "recovery": [{ "rest": "long", "amount": "all" }]
       }
     ],
+    "tables": [
+      {
+        "id": "weapon-mastery",
+        "feature": "weapon-mastery",
+        "kind": "count",
+        "values": [{ "level": 1, "value": 2 }]
+      }
+    ],
     "choices": [
       {
         "id": "fighting-style",
@@ -1124,6 +1163,12 @@
           { "level": 17, "value": 9 },
           { "level": 19, "value": 10 }
         ]
+      },
+      {
+        "id": "weapon-mastery",
+        "feature": "weapon-mastery",
+        "kind": "count",
+        "values": [{ "level": 1, "value": 2 }]
       }
     ],
     "choices": [

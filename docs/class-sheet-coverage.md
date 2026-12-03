@@ -24,6 +24,8 @@ Proficiências e escolhas foram liberadas em 2024 em 2026-11-29 (#178), depois d
 
 Os dados da progressão de magia de 2024 já estão no `classes.json` do SRD 5.2 desde 2026-12-01 (#277, [plano](plans/2026-12-01-contagens-e-tabelas-2024.md)): truques, preparadas pela tabela da classe e grimório do Mago, além de Dano de Fúria, Artes Marciais, Movimento sem Armadura e Ataque Furtivo, conferidos no PDF do SRD 5.2.1. Os espaços de magia de 2024 são conferidos a cada importação pelo `checkSlots` (`scripts/content/5etools-classes.ts`). A ficha ainda não usa nada disso: a linha continua "pendente".
 
+A maestria de armas de 2024 está nos dados desde 2026-12-03 (#282, [plano](plans/2026-12-03-maestria-de-armas-em-arquivo.md)): quantos tipos de arma o Bárbaro, o Guerreiro, o Paladino, o Patrulheiro e o Ladino dominam por nível (`tables`, `weapon-mastery`), a propriedade de cada arma e o texto das 8 propriedades. A ficha ainda não escolhe nem mostra.
+
 "Pendente" quer dizer que a ficha de 2024 continua manual nessa parte: ela **não** recebe a regra de 2014. Salvaguardas e dado de vida são iguais nas 12 classes dos dois livros, mas cada ficha lê o livro da própria edição. Ficha sem edição não segue nada.
 
 A matriz cobre **todas** as características de `content/dnd5e/srd-5.1/classes.json`, pelo `id` (o mesmo em qualquer idioma). Um script conferiu que nenhum `id` ficou sem destino nem apareceu duas vezes.

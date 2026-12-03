@@ -388,6 +388,60 @@ describe('números da tabela que não são recurso', () => {
     });
   });
 
+  it('a maestria de armas vem da coluna, como contagem', () => {
+    const fighter = {
+      ...barbarian,
+      classTableGroups: [
+        {
+          colLabels: ['Weapon Mastery'],
+          rows: [['3'], ['3'], ['3'], ['4']],
+        },
+      ],
+    };
+    const spec = {
+      id: 'weapon-mastery',
+      feature: 'rage',
+      kind: 'count' as const,
+      column: 'Weapon Mastery',
+    };
+    expect(toTable(spec, fighter, features)).toEqual({
+      id: 'weapon-mastery',
+      feature: 'rage',
+      kind: 'count',
+      values: [
+        { level: 1, value: 3 },
+        { level: 4, value: 4 },
+      ],
+    });
+  });
+
+  it('sem coluna, o número fixo do texto vale do nível da característica em diante', () => {
+    const spec = {
+      id: 'weapon-mastery',
+      feature: 'rage',
+      kind: 'count' as const,
+      value: 2,
+      label: 'Weapon Mastery',
+    };
+    expect(toTable(spec, barbarian, [{ id: 'rage', level: 3 }])).toEqual({
+      id: 'weapon-mastery',
+      feature: 'rage',
+      kind: 'count',
+      values: [{ level: 3, value: 2 }],
+    });
+  });
+
+  it('número fixo numa classe que tem a coluna para o importador', () => {
+    const spec = {
+      id: 'rage-damage',
+      feature: 'rage',
+      kind: 'bonus' as const,
+      value: 2,
+      label: 'Rage Damage',
+    };
+    expect(() => toTable(spec, barbarian, features)).toThrow('has a table column');
+  });
+
   it('recusa característica que não existe, coluna que não existe e "Unlimited"', () => {
     const spec = { id: 'x', feature: 'rage', kind: 'bonus' as const, column: 'Rage Damage' };
     expect(() => toTable({ ...spec, feature: 'nope' }, barbarian, features)).toThrow('no feature');

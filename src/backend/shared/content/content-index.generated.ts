@@ -41,6 +41,7 @@ import srd_5_2_language_en from '../../../../content/dnd5e/srd-5.2/i18n/en/langu
 import srd_5_2_optional_feature_en from '../../../../content/dnd5e/srd-5.2/i18n/en/optional-features.json';
 import srd_5_2_species_en from '../../../../content/dnd5e/srd-5.2/i18n/en/species.json';
 import srd_5_2_spell_en from '../../../../content/dnd5e/srd-5.2/i18n/en/spells.json';
+import srd_5_2_weapon_mastery_en from '../../../../content/dnd5e/srd-5.2/i18n/en/weapon-masteries.json';
 import srd_5_2_background_pt from '../../../../content/dnd5e/srd-5.2/i18n/pt/backgrounds.json';
 import srd_5_2_class_pt from '../../../../content/dnd5e/srd-5.2/i18n/pt/classes.json';
 import srd_5_2_condition_pt from '../../../../content/dnd5e/srd-5.2/i18n/pt/conditions.json';
@@ -50,11 +51,13 @@ import srd_5_2_language_pt from '../../../../content/dnd5e/srd-5.2/i18n/pt/langu
 import srd_5_2_optional_feature_pt from '../../../../content/dnd5e/srd-5.2/i18n/pt/optional-features.json';
 import srd_5_2_species_pt from '../../../../content/dnd5e/srd-5.2/i18n/pt/species.json';
 import srd_5_2_spell_pt from '../../../../content/dnd5e/srd-5.2/i18n/pt/spells.json';
+import srd_5_2_weapon_mastery_pt from '../../../../content/dnd5e/srd-5.2/i18n/pt/weapon-masteries.json';
 import srd_5_2_item_data from '../../../../content/dnd5e/srd-5.2/items.json';
 import srd_5_2_language_data from '../../../../content/dnd5e/srd-5.2/languages.json';
 import srd_5_2_optional_feature_data from '../../../../content/dnd5e/srd-5.2/optional-features.json';
 import srd_5_2_species_data from '../../../../content/dnd5e/srd-5.2/species.json';
 import srd_5_2_spell_data from '../../../../content/dnd5e/srd-5.2/spells.json';
+import srd_5_2_weapon_mastery_data from '../../../../content/dnd5e/srd-5.2/weapon-masteries.json';
 
 export type ContentFile = {
   data: unknown;
@@ -155,6 +158,11 @@ export const CONTENT_FILES: Readonly<Record<string, Readonly<Record<string, Cont
       data: srd_5_2_language_data,
       texts: srd_5_2_language_en,
       translations: { pt: srd_5_2_language_pt },
+    },
+    'weapon-mastery': {
+      data: srd_5_2_weapon_mastery_data,
+      texts: srd_5_2_weapon_mastery_en,
+      translations: { pt: srd_5_2_weapon_mastery_pt },
     },
   },
 };
