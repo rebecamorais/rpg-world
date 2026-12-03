@@ -108,7 +108,7 @@ describe('inventory use cases', () => {
       expect(warn).toHaveBeenCalledOnce();
       const message = warn.mock.calls[0].join(' ');
       expect(message.split(GONE)).toHaveLength(2);
-      expect(message).toContain('1');
+      expect(message).toContain('(1)');
       expect(message).not.toContain('char-1');
       warn.mockRestore();
     });

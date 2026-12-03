@@ -21,6 +21,6 @@ export function warnUnknownContentKeys(
     .map((key) => JSON.stringify(key.slice(0, MAX_KEY_LENGTH)));
   const rest = unknown.length - listed.length;
   console.warn(
-    `Unknown ${kind} content keys in a sheet (${unknown.length}), hidden from it: ${listed.join(', ')}${rest ? ` and ${rest} more` : ''}`,
+    `Unknown ${kind} content keys in a sheet or party chest (${unknown.length}), hidden from it: ${listed.join(', ')}${rest ? ` and ${rest} more` : ''}`,
   );
 }
