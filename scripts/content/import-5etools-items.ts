@@ -4,7 +4,8 @@
  *   npm run content:items
  *
  * Only mundane entries 5etools marks as SRD (`srd`, `srd52`). Rewrites the rules data and the
- * English texts, keeping the 5etools tags in the text. Translations (i18n/<locale>/) come from
+ * English texts, keeping the 5etools tags in the text. The SRD 5.2 also gets the weapon mastery
+ * properties (weapon-masteries.json), which its weapons name in `mastery` (#282). Translations (i18n/<locale>/) come from
  * Weblate and are never touched, apart from creating an empty file for Portuguese the first time.
  */
 import { existsSync } from 'node:fs';
@@ -12,15 +13,22 @@ import path from 'node:path';
 import { z } from 'zod';
 
 import { itemDataSchema, itemTextSchema } from '@shared/systems/dnd5e/content/item.schema';
+import {
+  weaponMasteryDataSchema,
+  weaponMasteryTextSchema,
+} from '@shared/systems/dnd5e/content/weapon-mastery.schema';
 
 import { writeFormatted } from '../write-formatted';
 import {
   type FiveToolsItem,
+  type FiveToolsItemMastery,
   type ItemBook,
   isCommonSrdItem,
+  isSrdWeaponMastery,
   toItemData,
   toItemId,
   toItemText,
+  toWeaponMastery,
 } from './5etools-items';
 import { VERSION, fetchJson } from './5etools-source';
 
@@ -28,7 +36,29 @@ const ROOT = path.join(import.meta.dirname, '../../content/dnd5e');
 
 const write = (file: string, data: unknown) => writeFormatted(file, JSON.stringify(data));
 
-async function importBook(book: ItemBook, all: FiveToolsItem[]) {
+const writeTexts = async (out: string, name: string, texts: Record<string, unknown>) => {
+  await write(path.join(out, `i18n/en/${name}.json`), texts);
+  const pt = path.join(out, `i18n/pt/${name}.json`);
+  if (!existsSync(pt)) await write(pt, {});
+};
+
+/** Writes the SRD 5.2 mastery properties and returns their ids. */
+async function importMasteries(all: FiveToolsItemMastery[]) {
+  const converted = all
+    .filter(isSrdWeaponMastery)
+    .map(toWeaponMastery)
+    .sort((a, b) => a.data.id.localeCompare(b.data.id));
+  const data = z.array(weaponMasteryDataSchema).parse(converted.map((c) => c.data));
+  const texts = Object.fromEntries(
+    converted.map((c) => [c.data.id, weaponMasteryTextSchema.parse(c.text)]),
+  );
+  const out = path.join(ROOT, 'srd-5.2');
+  await write(path.join(out, 'weapon-masteries.json'), data);
+  await writeTexts(out, 'weapon-masteries', texts);
+  return new Set(data.map((m) => m.id));
+}
+
+async function importBook(book: ItemBook, all: FiveToolsItem[], masteries: Set<string>) {
   const items = all.filter((item) => isCommonSrdItem(item, book));
   const sorted = [...items].sort((a, b) => toItemId(a).localeCompare(toItemId(b)));
   const ids = new Set<string>();
@@ -38,27 +68,37 @@ async function importBook(book: ItemBook, all: FiveToolsItem[]) {
     ids.add(id);
   }
   const data = z.array(itemDataSchema).parse(sorted.map(toItemData));
+  // Weapon mastery is 2024 only: the SRD 5.1 has no file for it
+  const unknown = data.filter(
+    (item) => item.mastery && (book === 'srd-5.1' || !masteries.has(item.mastery)),
+  );
+  if (unknown.length) {
+    throw new Error(`${book}: mastery not in weapon-masteries.json: ${unknown.map((i) => i.id)}`);
+  }
   const texts = Object.fromEntries(
     sorted.map((item) => [toItemId(item), itemTextSchema.parse(toItemText(item))]),
   );
 
   const out = path.join(ROOT, book);
   await write(path.join(out, 'items.json'), data);
-  await write(path.join(out, 'i18n/en/items.json'), texts);
-  const pt = path.join(out, 'i18n/pt/items.json');
-  if (!existsSync(pt)) await write(pt, {});
+  await writeTexts(out, 'items', texts);
   return data.length;
 }
 
 async function main() {
-  const [{ baseitem }, { item }] = await Promise.all([
-    fetchJson<{ baseitem: FiveToolsItem[] }>('items-base.json'),
+  const [{ baseitem, itemMastery }, { item }] = await Promise.all([
+    fetchJson<{ baseitem: FiveToolsItem[]; itemMastery: FiveToolsItemMastery[] }>(
+      'items-base.json',
+    ),
     fetchJson<{ item: FiveToolsItem[] }>('items.json'),
   ]);
   const all = [...baseitem, ...item];
-  const n52 = await importBook('srd-5.2', all);
-  const n51 = await importBook('srd-5.1', all);
-  console.log(`Items: SRD 5.2 ${n52}, SRD 5.1 ${n51}, from 5etools ${VERSION}`);
+  const masteries = await importMasteries(itemMastery);
+  const n52 = await importBook('srd-5.2', all, masteries);
+  const n51 = await importBook('srd-5.1', all, masteries);
+  console.log(
+    `Items: SRD 5.2 ${n52} (${masteries.size} weapon masteries), SRD 5.1 ${n51}, from 5etools ${VERSION}`,
+  );
 }
 
 await main();

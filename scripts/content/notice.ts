@@ -43,6 +43,7 @@ const TYPE_NAME: Readonly<Record<string, string>> = {
   feat: 'talentos',
   'optional-feature': 'características opcionais',
   language: 'idiomas',
+  'weapon-mastery': 'maestrias de armas',
 };
 
 const LICENSE_LINE: Readonly<Record<string, string>> = {

@@ -142,13 +142,16 @@ export interface ResourceSpec {
   replacedBy?: string[];
 }
 
-/** A number of the class table that is not spent (Rage Damage, Sneak Attack…), read from `column`. */
-export interface TableSpec {
-  id: string;
-  feature: string;
-  kind: ClassTable['kind'];
-  column: string;
-}
+/** A number of the class table that is not spent (Rage Damage, Sneak Attack…). */
+export type TableSpec = { id: string; feature: string; kind: ClassTable['kind'] } & (
+  | { column: string }
+  /**
+   * Where the class table has no column for it (Paladin's Weapon Mastery), the number from the
+   * feature's text, from the feature's level on. `label` is the column it would be: if 5etools
+   * gains it, the importer stops.
+   */
+  | { value: number; label: string }
+);
 
 export interface ResourceSpecs {
   class: ResourceSpec[];
@@ -350,6 +353,9 @@ export function toSteps<T>(values: T[]): Steps<T> {
   return steps;
 }
 
+const hasColumn = (c: FiveToolsClass, label: string) =>
+  (c.classTableGroups ?? []).some((group) => group.colLabels.some((l) => stripTags(l) === label));
+
 /** The cells of a column of the class table, found by its label (tags stripped). */
 function columnCells(c: FiveToolsClass, label: string): TableCell[] {
   for (const group of c.classTableGroups ?? []) {
@@ -376,10 +382,15 @@ function diceColumn(c: FiveToolsClass, label: string) {
 }
 
 export function toTable(spec: TableSpec, c: FiveToolsClass, features: ClassFeature[]): ClassTable {
-  if (!features.some((f) => f.id === spec.feature)) {
-    throw new Error(`${c.name}, ${spec.id}: no feature "${spec.feature}"`);
-  }
+  const owner = features.find((f) => f.id === spec.feature);
+  if (!owner) throw new Error(`${c.name}, ${spec.id}: no feature "${spec.feature}"`);
   const { id, feature, kind } = spec;
+  if ('value' in spec) {
+    if (hasColumn(c, spec.label)) {
+      throw new Error(`${c.name}, ${spec.id}: has a table column "${spec.label}", read it`);
+    }
+    return { id, feature, kind, values: [{ level: owner.level, value: spec.value }] };
+  }
   if (kind === 'dice') return { id, feature, kind, ...diceColumn(c, spec.column) };
   const values = columnSteps(c, spec.column);
   if (values.some((step) => step.value === null)) {

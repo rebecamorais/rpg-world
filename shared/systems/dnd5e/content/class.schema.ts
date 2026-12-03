@@ -91,14 +91,15 @@ const choiceSchema = z.object({
 /**
  * A number of the class table that is not spent: Rage Damage, Martial Arts, Sneak Attack… What the
  * value is depends on `kind`: a `bonus`, the faces of one `die`, how many `dice` of `faces` faces,
- * or a `speed` bonus in feet (as the book has it; the sheet shows metres).
+ * a `speed` bonus in feet (as the book has it; the sheet shows metres), or a `count` of things the
+ * class has (Weapon Mastery 2024: how many kinds of weapons it masters).
  */
 const tableSchema = z
   .object({
     id,
     /** The feature the number belongs to, in the same class. */
     feature: id,
-    kind: z.enum(['bonus', 'die', 'dice', 'speed']),
+    kind: z.enum(['bonus', 'die', 'dice', 'speed', 'count']),
     /** Only for `dice`: the faces of each die (Sneak Attack rolls d6s). */
     faces: z.number().int().min(2).optional(),
     values: steps(z.number().int().min(1)),
