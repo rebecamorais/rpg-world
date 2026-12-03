@@ -110,6 +110,13 @@ describe('checkMaintenanceStore', () => {
     await expect(check()).rejects.toThrow();
   });
 
+  it('falha em produção sem store conectado: a manutenção não teria como ligar', async () => {
+    vi.stubEnv('VERCEL_ENV', 'production');
+    const check = await loadCheck('');
+
+    await expect(check()).rejects.toThrow(/No flag store/);
+  });
+
   // Dev, CI and the tests have no store: nothing to check there
   it('passa sem GLOBAL_CONFIG nem EDGE_CONFIG, sem consultar o store', async () => {
     const check = await loadCheck('');
