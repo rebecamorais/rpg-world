@@ -1,11 +1,9 @@
-import { NextRequest, NextResponse, after } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 
 import 'server-only';
 import { z } from 'zod';
 
 import { getApi } from '@api';
-
-import { reportError } from '@backend/shared/infrastructure/alerts/error-alert';
 
 import type { User } from '@shared/types/user';
 
@@ -79,31 +77,11 @@ function toResponse(result: unknown, status: number) {
 }
 
 /**
- * A 500 here is a caught bug or infrastructure failure, so Next's onRequestError never sees it:
- * alert from here instead. `after` sends it once the response is out; outside a request scope
- * (tests) it throws, and the alert goes out unawaited. reportError never rejects.
- */
-function alertUnexpected(err: unknown, req?: Request) {
-  const send = () =>
-    reportError(err, {
-      source: 'api',
-      path: req ? new URL(req.url).pathname : undefined,
-      method: req?.method,
-    });
-  try {
-    after(send);
-  } catch {
-    void send();
-  }
-}
-
-/**
  * JSON error response for routes that can't use withHandler/withAuth (e.g. multipart uploads).
  * Pass the request so an unexpected error's alert says which route failed.
  */
 export function errorResponse(err: unknown, req?: Request) {
-  const { status, body } = errorToHttp(err);
-  if (status >= 500) alertUnexpected(err, req);
+  const { status, body } = errorToHttp(err, { req });
   return NextResponse.json(body, { status });
 }
 

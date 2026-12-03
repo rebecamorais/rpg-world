@@ -62,8 +62,8 @@ export async function GET(req: Request) {
     const path = inLocale(DESTINATIONS[type], requestUrl.searchParams.get('locale'));
     return NextResponse.redirect(new URL(path, requestUrl.origin));
   } catch (err: unknown) {
-    // Expected failures (e.g. expired or reused link) keep their code; anything else is logged
-    // and shown as the generic error
-    return redirectToError(errorCode(err), requestUrl, type);
+    // Expected failures (e.g. expired or reused link) keep their code; anything else is logged,
+    // alerted and shown as the generic error
+    return redirectToError(errorCode(err, { req }), requestUrl, type);
   }
 }

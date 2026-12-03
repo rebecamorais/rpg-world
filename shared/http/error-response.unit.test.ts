@@ -2,7 +2,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { AppError } from '@backend/shared/domain/AppError';
 
-import { UNEXPECTED_ERROR, errorCode, errorToHttp } from './error-response';
+import { UNEXPECTED_ERROR } from './error-codes';
+import { errorCode, errorToHttp } from './error-response';
+
+const reportError = vi.fn();
+
+vi.mock('@backend/shared/infrastructure/alerts/error-alert', () => ({
+  reportError: (...args: unknown[]) => reportError(...args),
+}));
 
 describe('errorToHttp', () => {
   afterEach(() => vi.restoreAllMocks());
@@ -52,5 +59,55 @@ describe('errorCode', () => {
     expect(errorCode(new AppError('auth_error_x'))).toBe('auth_error_x');
     expect(errorCode(new Error('db exploded'))).toBe(UNEXPECTED_ERROR);
     vi.restoreAllMocks();
+  });
+});
+
+describe('aviso de erro inesperado', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    reportError.mockReset();
+  });
+
+  it('avisa uma vez, com o caminho e o método da requisição', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const error = new Error('db exploded');
+
+    errorToHttp(error, { req: new Request('http://localhost/api/auth/callback?code=secret') });
+
+    expect(reportError).toHaveBeenCalledTimes(1);
+    expect(reportError).toHaveBeenCalledWith(error, {
+      source: 'api',
+      path: '/api/auth/callback',
+      method: 'GET',
+    });
+  });
+
+  it('numa Server Action, diz qual ação falhou', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const error = new Error('db exploded');
+
+    expect(errorCode(error, { action: 'signUpAction' })).toBe(UNEXPECTED_ERROR);
+    expect(reportError).toHaveBeenCalledWith(error, {
+      source: 'action',
+      routePath: 'signUpAction',
+    });
+  });
+
+  it('não avisa sobre erros esperados', () => {
+    errorCode(new AppError('auth_error_x'), { action: 'signUpAction' });
+    errorToHttp(new AppError('some_code', 'conflict'));
+
+    expect(reportError).not.toHaveBeenCalled();
+  });
+
+  it('nunca lança, nem com uma requisição de URL inválida', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const req = { url: 'not a url', method: 'GET' } as Request;
+
+    expect(errorToHttp(new Error('x'), { req })).toEqual({
+      status: 500,
+      body: { error: UNEXPECTED_ERROR },
+    });
+    expect(reportError).toHaveBeenCalledWith(expect.any(Error), { source: 'api', method: 'GET' });
   });
 });
