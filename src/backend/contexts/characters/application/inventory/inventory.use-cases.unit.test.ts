@@ -89,8 +89,10 @@ describe('inventory use cases', () => {
         items: [
           { id: 'i1', containerId: 'bag', ref: GONE, quantity: 1 },
           { id: 'i2', containerId: 'bag', ref: ROPE, quantity: 3 },
+          { id: 'i3', containerId: 'chest', ref: GONE, quantity: 1 },
         ],
       });
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
       const inventory = await new GetInventoryUseCase(characters, repo, catalog).execute(
         'char-1',
@@ -100,7 +102,28 @@ describe('inventory use cases', () => {
       expect(inventory.items.map((i) => [i.ref, i.item])).toEqual([
         [GONE, null],
         [ROPE, rope],
+        [GONE, null],
       ]);
+      // Each unknown key once, with the count, and nothing that identifies the player (#307).
+      expect(warn).toHaveBeenCalledOnce();
+      const message = warn.mock.calls[0].join(' ');
+      expect(message.split(GONE)).toHaveLength(2);
+      expect(message).toContain('1');
+      expect(message).not.toContain('char-1');
+      warn.mockRestore();
+    });
+
+    it('não avisa nada quando todos os itens estão no catálogo', async () => {
+      repo.find.mockResolvedValue({
+        containers: [],
+        items: [{ id: 'i2', containerId: 'bag', ref: ROPE, quantity: 3 }],
+      });
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+      await new GetInventoryUseCase(characters, repo, catalog).execute('char-1', 'owner-1');
+
+      expect(warn).not.toHaveBeenCalled();
+      warn.mockRestore();
     });
 
     it('quem não é dono recebe not found, sem ler o repositório', async () => {

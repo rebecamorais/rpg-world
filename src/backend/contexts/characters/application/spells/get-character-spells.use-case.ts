@@ -5,6 +5,7 @@ import {
   SpellLookup,
 } from '../../domain/repository/character-spell.repo';
 import { assertOwnsCharacter } from '../find-owned-character';
+import { warnUnknownContentKeys } from '../warn-unknown-content-keys';
 
 export class GetCharacterSpellsUseCase {
   constructor(
@@ -24,7 +25,7 @@ export class GetCharacterSpellsUseCase {
   }
 }
 
-/** The character's spells from the catalog; one no longer in the catalog is left out. */
+/** The character's spells from the catalog; one no longer in the catalog is left out (and logged). */
 export async function listCharacterSpells(
   spellRepository: CharacterSpellRepo,
   spells: SpellLookup,
@@ -37,6 +38,11 @@ export async function listCharacterSpells(
     locale,
   );
   const byKey = new Map(links.map((link) => [link.ref, link]));
+  warnUnknownContentKeys(
+    'spell',
+    links.map((link) => link.ref),
+    found.map((spell) => spell.id),
+  );
 
   return found.map((spell) => ({
     ...spell,
