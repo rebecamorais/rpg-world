@@ -12,9 +12,9 @@ Conferido pela CLI em 2026-12-03 (`npx supabase backups list --project-ref <ref>
 - **PITR desligado** (`"pitr_enabled": false`).
 - O projeto está ativo.
 
-Isso bate com o plano Free, mas o plano em si **não foi conferido**: veja em Organization → Billing no painel.
+O projeto está no plano **Free** (confirmado pela dona em 2026-12-03).
 
-O que a documentação do Supabase descreve por plano (**a conferir no painel** antes de contar com isso):
+O que a documentação do Supabase descreve por plano, para o caso de um upgrade:
 
 | Plano      | Backup diário                                 | Retenção    | PITR (recuperar até um instante)            |
 | ---------- | --------------------------------------------- | ----------- | ------------------------------------------- |
@@ -25,7 +25,7 @@ O que a documentação do Supabase descreve por plano (**a conferir no painel** 
 
 Os backups do Supabase são do **banco**. Arquivos do Storage (imagens dos personagens) não entram neles nem no `db dump` abaixo.
 
-**Enquanto o projeto estiver no Free, o único backup é o dump que a dona faz na máquina dela.**
+**No Free, o único backup é o dump que a dona faz na máquina dela.** A restauração pelo painel (abaixo) só existe depois de um upgrade.
 
 ## Onde mora o risco
 
