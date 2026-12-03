@@ -3,9 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GET } from './route';
 
 const execute = vi.fn();
+const reportError = vi.fn();
 
 vi.mock('server-only', () => ({}));
 vi.mock('@lib/supabase', () => ({ SupabaseFactory: { createAdmin: () => ({}) } }));
+vi.mock('@backend/shared/infrastructure/alerts/error-alert', () => ({
+  reportError: (...args: unknown[]) => reportError(...args),
+}));
 vi.mock('@backend/shared/application/cleanup-orphan-avatars.use-case', () => ({
   CleanupOrphanAvatarsUseCase: class {
     execute = execute;
@@ -62,5 +66,24 @@ describe('GET /api/cron/cleanup-avatars', () => {
 
     expect(res.status).toBe(500);
     expect(await res.json()).toEqual({ error: 'Cleanup failed' });
+  });
+
+  it('avisa no Discord quando a limpeza falha', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const error = new Error('relation storage.objects does not exist');
+    execute.mockRejectedValue(error);
+
+    await call('Bearer cron-secret');
+
+    expect(reportError).toHaveBeenCalledWith(error, {
+      source: 'cron',
+      path: '/api/cron/cleanup-avatars',
+    });
+  });
+
+  it('não avisa quando a limpeza dá certo', async () => {
+    await call('Bearer cron-secret');
+
+    expect(reportError).not.toHaveBeenCalled();
   });
 });

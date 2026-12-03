@@ -42,6 +42,6 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
     return NextResponse.json({ url: publicUrl }, { status: 200 });
   } catch (err: unknown) {
-    return errorResponse(err);
+    return errorResponse(err, req);
   }
 }

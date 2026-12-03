@@ -30,6 +30,6 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     const url = await charactersApi.uploadSheetBackground(id, user.id, file);
     return NextResponse.json({ url }, { status: 200 });
   } catch (err: unknown) {
-    return errorResponse(err);
+    return errorResponse(err, req);
   }
 }
