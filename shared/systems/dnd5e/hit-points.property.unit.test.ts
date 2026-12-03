@@ -1,16 +1,8 @@
+import { hitPoints } from '@tests/helpers/dnd5e-arbitraries';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { applyHitPoints } from './hit-points';
-
-/** Hit points as a sheet may hold them, the current ones even above the maximum. */
-const hitPoints = () =>
-  fc.record({
-    hpCurrent: fc.nat(400),
-    hpMax: fc.nat(300),
-    hpTemp: fc.option(fc.nat(100), { nil: undefined }),
-    deathSaves: fc.record({ successes: fc.nat(3), failures: fc.nat(3) }),
-  });
 
 /** Whatever the person types: negative, zero, fractions. */
 const amount = () =>
