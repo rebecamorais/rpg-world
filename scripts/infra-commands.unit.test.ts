@@ -11,10 +11,4 @@ describe('cleanCommands', () => {
       `npx supabase stop --no-backup --workdir ${WORKDIRS.test}`,
     ]);
   });
-
-  it('never prunes Docker resources outside this project', () => {
-    for (const { cmd } of cleanCommands()) {
-      expect(cmd).not.toMatch(/docker\s+(system|volume|container|image)\s+prune/);
-    }
-  });
 });

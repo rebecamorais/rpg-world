@@ -10,7 +10,7 @@ Conferido pela CLI em 2026-12-03 (`npx supabase backups list --project-ref <ref>
 
 - **Nenhum backup listado** (`"backups": null`).
 - **PITR desligado** (`"pitr_enabled": false`).
-- O projeto está ativo, na região `sa-east-1`.
+- O projeto está ativo.
 
 Isso bate com o plano Free, mas o plano em si **não foi conferido**: veja em Organization → Billing no painel.
 
@@ -46,10 +46,12 @@ Os dumps têm dados das pessoas: ficam **fora do repositório** e **nunca** vão
    npx supabase db dump --db-url "$DB_URL" -f roles.sql --role-only
    npx supabase db dump --db-url "$DB_URL" -f schema.sql
    npx supabase db dump --db-url "$DB_URL" -f data.sql --use-copy --data-only
+   npx supabase db dump --db-url "$DB_URL" -f history-schema.sql --schema supabase_migrations
+   npx supabase db dump --db-url "$DB_URL" -f history.sql --use-copy --data-only --schema supabase_migrations
    unset DB_URL
    ```
 
-3. Confira que os três arquivos não estão vazios.
+3. Confira que os cinco arquivos não estão vazios. Os dois `history*.sql` são o histórico das migrations: os outros dumps deixam o schema `supabase_migrations` de fora.
 
 Quando fazer: antes de aprovar uma migration destrutiva, antes de upgrade do Supabase e, sem isso, de vez em quando (a frequência é decisão da dona).
 
@@ -80,8 +82,19 @@ O jeito seguro é restaurar num **projeto novo** e trocar as variáveis na Verce
    unset NEW_DB_URL
    ```
 
-4. Refaça no projeto novo o que não está no banco: Storage (buckets e arquivos), configurações de Auth (URLs de redirect, provedores, SMTP) e os secrets.
-5. Troque na Vercel as variáveis do Supabase (URL e chaves) e os secrets do GitHub usados pelo `deploy-migrations.yml` (`SUPABASE_PROJECT_ID`, `SUPABASE_DB_PASSWORD`); faça um redeploy.
-6. Confira login e abrir uma ficha numa aba anônima; desligue a manutenção.
+4. Ainda na pasta do dump, traga o histórico das migrations. Sem ele, o próximo `db push` do `deploy-migrations.yml` tenta aplicar todas as migrations de novo por cima do schema restaurado e quebra no primeiro `CREATE`:
+
+   ```sh
+   read -s NEW_DB_URL; export NEW_DB_URL
+   psql --single-transaction --variable ON_ERROR_STOP=1 \
+     --file history-schema.sql --file history.sql --dbname "$NEW_DB_URL"
+   unset NEW_DB_URL
+   ```
+
+   Sem esses dois arquivos, o mesmo resultado sai de `npx supabase migration repair --status applied <versão>` para cada migration de `database/migrations/`, com o projeto novo linkado.
+
+5. Refaça no projeto novo o que não está no banco: Storage (buckets e arquivos), configurações de Auth (URLs de redirect, provedores, SMTP) e os secrets.
+6. Troque na Vercel as variáveis do Supabase (URL e chaves) e os secrets do GitHub usados pelo `deploy-migrations.yml` (`SUPABASE_PROJECT_ID`, `SUPABASE_DB_PASSWORD`); faça um redeploy.
+7. Confira login e abrir uma ficha numa aba anônima; desligue a manutenção.
 
 **Ainda não ensaiado:** nenhuma restauração foi testada de ponta a ponta. Os comandos seguem o guia "Backup and restore using the CLI" do Supabase; o primeiro uso deve ser um ensaio num projeto descartável.
