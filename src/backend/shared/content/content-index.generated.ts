@@ -10,6 +10,7 @@ import srd_5_1_class_en from '../../../../content/dnd5e/srd-5.1/i18n/en/classes.
 import srd_5_1_condition_en from '../../../../content/dnd5e/srd-5.1/i18n/en/conditions.json';
 import srd_5_1_feat_en from '../../../../content/dnd5e/srd-5.1/i18n/en/feats.json';
 import srd_5_1_item_en from '../../../../content/dnd5e/srd-5.1/i18n/en/items.json';
+import srd_5_1_language_en from '../../../../content/dnd5e/srd-5.1/i18n/en/languages.json';
 import srd_5_1_optional_feature_en from '../../../../content/dnd5e/srd-5.1/i18n/en/optional-features.json';
 import srd_5_1_species_en from '../../../../content/dnd5e/srd-5.1/i18n/en/species.json';
 import srd_5_1_spell_en from '../../../../content/dnd5e/srd-5.1/i18n/en/spells.json';
@@ -18,10 +19,12 @@ import srd_5_1_class_pt from '../../../../content/dnd5e/srd-5.1/i18n/pt/classes.
 import srd_5_1_condition_pt from '../../../../content/dnd5e/srd-5.1/i18n/pt/conditions.json';
 import srd_5_1_feat_pt from '../../../../content/dnd5e/srd-5.1/i18n/pt/feats.json';
 import srd_5_1_item_pt from '../../../../content/dnd5e/srd-5.1/i18n/pt/items.json';
+import srd_5_1_language_pt from '../../../../content/dnd5e/srd-5.1/i18n/pt/languages.json';
 import srd_5_1_optional_feature_pt from '../../../../content/dnd5e/srd-5.1/i18n/pt/optional-features.json';
 import srd_5_1_species_pt from '../../../../content/dnd5e/srd-5.1/i18n/pt/species.json';
 import srd_5_1_spell_pt from '../../../../content/dnd5e/srd-5.1/i18n/pt/spells.json';
 import srd_5_1_item_data from '../../../../content/dnd5e/srd-5.1/items.json';
+import srd_5_1_language_data from '../../../../content/dnd5e/srd-5.1/languages.json';
 import srd_5_1_optional_feature_data from '../../../../content/dnd5e/srd-5.1/optional-features.json';
 import srd_5_1_species_data from '../../../../content/dnd5e/srd-5.1/species.json';
 import srd_5_1_spell_data from '../../../../content/dnd5e/srd-5.1/spells.json';
@@ -34,6 +37,7 @@ import srd_5_2_class_en from '../../../../content/dnd5e/srd-5.2/i18n/en/classes.
 import srd_5_2_condition_en from '../../../../content/dnd5e/srd-5.2/i18n/en/conditions.json';
 import srd_5_2_feat_en from '../../../../content/dnd5e/srd-5.2/i18n/en/feats.json';
 import srd_5_2_item_en from '../../../../content/dnd5e/srd-5.2/i18n/en/items.json';
+import srd_5_2_language_en from '../../../../content/dnd5e/srd-5.2/i18n/en/languages.json';
 import srd_5_2_optional_feature_en from '../../../../content/dnd5e/srd-5.2/i18n/en/optional-features.json';
 import srd_5_2_species_en from '../../../../content/dnd5e/srd-5.2/i18n/en/species.json';
 import srd_5_2_spell_en from '../../../../content/dnd5e/srd-5.2/i18n/en/spells.json';
@@ -42,10 +46,12 @@ import srd_5_2_class_pt from '../../../../content/dnd5e/srd-5.2/i18n/pt/classes.
 import srd_5_2_condition_pt from '../../../../content/dnd5e/srd-5.2/i18n/pt/conditions.json';
 import srd_5_2_feat_pt from '../../../../content/dnd5e/srd-5.2/i18n/pt/feats.json';
 import srd_5_2_item_pt from '../../../../content/dnd5e/srd-5.2/i18n/pt/items.json';
+import srd_5_2_language_pt from '../../../../content/dnd5e/srd-5.2/i18n/pt/languages.json';
 import srd_5_2_optional_feature_pt from '../../../../content/dnd5e/srd-5.2/i18n/pt/optional-features.json';
 import srd_5_2_species_pt from '../../../../content/dnd5e/srd-5.2/i18n/pt/species.json';
 import srd_5_2_spell_pt from '../../../../content/dnd5e/srd-5.2/i18n/pt/spells.json';
 import srd_5_2_item_data from '../../../../content/dnd5e/srd-5.2/items.json';
+import srd_5_2_language_data from '../../../../content/dnd5e/srd-5.2/languages.json';
 import srd_5_2_optional_feature_data from '../../../../content/dnd5e/srd-5.2/optional-features.json';
 import srd_5_2_species_data from '../../../../content/dnd5e/srd-5.2/species.json';
 import srd_5_2_spell_data from '../../../../content/dnd5e/srd-5.2/spells.json';
@@ -98,6 +104,11 @@ export const CONTENT_FILES: Readonly<Record<string, Readonly<Record<string, Cont
       texts: srd_5_1_optional_feature_en,
       translations: { pt: srd_5_1_optional_feature_pt },
     },
+    language: {
+      data: srd_5_1_language_data,
+      texts: srd_5_1_language_en,
+      translations: { pt: srd_5_1_language_pt },
+    },
   },
   'srd-5.2': {
     spell: {
@@ -139,6 +150,11 @@ export const CONTENT_FILES: Readonly<Record<string, Readonly<Record<string, Cont
       data: srd_5_2_optional_feature_data,
       texts: srd_5_2_optional_feature_en,
       translations: { pt: srd_5_2_optional_feature_pt },
+    },
+    language: {
+      data: srd_5_2_language_data,
+      texts: srd_5_2_language_en,
+      translations: { pt: srd_5_2_language_pt },
     },
   },
 };

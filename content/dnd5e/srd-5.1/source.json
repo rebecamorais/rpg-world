@@ -25,7 +25,8 @@
     "species": "species",
     "background": "backgrounds",
     "feat": "feats",
-    "optional-feature": "optional-features"
+    "optional-feature": "optional-features",
+    "language": "languages"
   },
   "servedLocales": ["en", "pt"],
   "credits": [
@@ -42,7 +43,16 @@
     {
       "provider": "5etools",
       "locale": "en",
-      "types": ["item", "condition", "class", "species", "background", "feat", "optional-feature"]
+      "types": [
+        "item",
+        "condition",
+        "class",
+        "species",
+        "background",
+        "feat",
+        "optional-feature",
+        "language"
+      ]
     },
     {
       "provider": "foundry-brasil",
@@ -52,7 +62,16 @@
     {
       "provider": "rpg-world-community",
       "locale": "pt",
-      "types": ["spell", "item", "class", "species", "background", "feat", "optional-feature"]
+      "types": [
+        "spell",
+        "item",
+        "class",
+        "species",
+        "background",
+        "feat",
+        "optional-feature",
+        "language"
+      ]
     },
     {
       "provider": "rpg-world-community",

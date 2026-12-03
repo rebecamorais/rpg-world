@@ -1,0 +1,21 @@
+[
+  { "id": "abyssal", "type": "rare" },
+  { "id": "celestial", "type": "rare" },
+  { "id": "common", "type": "standard" },
+  { "id": "common-sign-language", "type": "standard" },
+  { "id": "deep-speech", "type": "rare" },
+  { "id": "draconic", "type": "standard" },
+  { "id": "druidic", "type": "rare" },
+  { "id": "dwarvish", "type": "standard" },
+  { "id": "elvish", "type": "standard" },
+  { "id": "giant", "type": "standard" },
+  { "id": "gnomish", "type": "standard" },
+  { "id": "goblin", "type": "standard" },
+  { "id": "halfling", "type": "standard" },
+  { "id": "infernal", "type": "rare" },
+  { "id": "orc", "type": "standard" },
+  { "id": "primordial", "type": "rare", "dialects": ["auran", "aquan", "ignan", "terran"] },
+  { "id": "sylvan", "type": "rare" },
+  { "id": "thieves-cant", "type": "rare" },
+  { "id": "undercommon", "type": "rare" }
+]
