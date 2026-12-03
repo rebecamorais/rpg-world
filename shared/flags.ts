@@ -12,11 +12,30 @@ import { flag } from 'flags/next';
  * GLOBAL_CONFIG (EDGE_CONFIG on stores connected before the rename, which the adapter also reads).
  * The adapter is only built when one of them exists, since it throws without it.
  */
+const hasStore = Boolean(process.env.GLOBAL_CONFIG || process.env.EDGE_CONFIG);
+
 export const maintenanceFlag = flag<boolean>({
   key: 'maintenance',
   description: 'Shows the maintenance screen on every page',
   defaultValue: false,
-  ...(process.env.GLOBAL_CONFIG || process.env.EDGE_CONFIG
-    ? { adapter: globalConfigAdapter }
-    : { decide: () => false }),
+  ...(hasStore ? { adapter: globalConfigAdapter } : { decide: () => false }),
 });
+
+/**
+ * For the health route (app/api/health): reads the same store as the flag, but throws where the
+ * flag falls back to off without a word (store unreachable, item or key missing, a value that isn't
+ * a boolean). The flag itself keeps its silent fallback. Passes when no store is connected (dev,
+ * CI, tests), where there is nothing to check.
+ */
+export async function checkMaintenanceStore(): Promise<void> {
+  if (!hasStore) return;
+  // The adapter only uses the headers as a per-request cache key; a fresh object reads the store
+  const value: unknown = await globalConfigAdapter<boolean, never>().decide({
+    key: maintenanceFlag.key,
+    headers: new Headers() as never,
+    cookies: {} as never,
+  });
+  if (typeof value !== 'boolean') {
+    throw new Error(`Flag "${maintenanceFlag.key}" is not a boolean`);
+  }
+}

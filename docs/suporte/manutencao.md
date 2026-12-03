@@ -34,3 +34,22 @@ ficha numa aba anônima.
 ## Avisar
 
 Poste no Discord antes de ligar e depois de desligar. A tela de manutenção aponta para lá.
+
+## Saber que caiu (rota de saúde)
+
+`GET /api/health` responde 200 (`{ "status": "ok" }`) quando o banco lê uma linha de verdade (o
+projeto do Supabase não está pausado nem fora) e o store da flag responde com `maintenance` booleano;
+senão, 503 (`{ "status": "unavailable" }`), sempre com `Cache-Control: no-store`. O corpo não diz o que
+falhou; o motivo fica no log da função na Vercel. Ela é pública e fica fora do `proxy.ts`, então
+continua respondendo com a manutenção ligada (e responde 503 se o banco estiver parado). O store fora
+do ar, sem o item `flags` ou com `maintenance` em texto dá 503, porque nesses casos a flag cai em
+desligada sem avisar e não daria para ligar a manutenção. Sem store conectado (dev, CI), só o banco
+conta. Código em `app/api/health/route.ts`.
+
+Falta a dona configurar (uma vez) um monitor externo gratuito, como o UptimeRobot ou o Better Stack:
+checar `https://rpgworldapp.com/api/health` a cada 5 minutos e avisar no Discord (webhook de um canal
+de alertas) uma vez quando cai e uma vez quando volta, não a cada checagem. Durante uma manutenção
+planejada, pause o monitor antes de ligar a flag.
+
+A rota não tem limite de requisições: o app só limita o login e os e-mails de autenticação (tabelas
+`auth_login_throttle` e `auth_email_throttle`), não as rotas públicas da API em geral.
