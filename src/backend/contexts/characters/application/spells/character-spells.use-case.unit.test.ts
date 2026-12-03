@@ -82,9 +82,29 @@ describe('character spells use cases', () => {
       ]);
       const useCase = new GetCharacterSpellsUseCase(characterRepo, spellRepo, catalog);
 
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
       const spells = await useCase.execute('char-1', 'owner-1');
 
       expect(spells.map((s) => s.id)).toEqual([FIREBALL]);
+      // Only the key and the count: nothing that identifies the player (#307).
+      expect(warn).toHaveBeenCalledOnce();
+      expect(warn.mock.calls[0].join(' ')).toContain('dnd5e:srd-5.1:spell:gone');
+      expect(warn.mock.calls[0].join(' ')).not.toContain('char-1');
+      warn.mockRestore();
+    });
+
+    it('não avisa nada quando todas as magias estão no catálogo', async () => {
+      spellRepo.findByCharacterId.mockResolvedValue([{ ref: FIREBALL, isPrepared: false }]);
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+      await new GetCharacterSpellsUseCase(characterRepo, spellRepo, catalog).execute(
+        'char-1',
+        'owner-1',
+      );
+
+      expect(warn).not.toHaveBeenCalled();
+      warn.mockRestore();
     });
 
     it('responde not found para outro usuário sem consultar as magias', async () => {

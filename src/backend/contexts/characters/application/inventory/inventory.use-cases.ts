@@ -11,6 +11,7 @@ import {
   InventoryRepo,
 } from '../../domain/repository/inventory.repo';
 import { assertOwnsCharacter } from '../find-owned-character';
+import { warnUnknownContentKeys } from '../warn-unknown-content-keys';
 
 /** Where the items themselves come from (the content catalog). */
 export type ItemLookup = Pick<ItemCatalog, 'find' | 'findByKeys'>;
@@ -23,7 +24,10 @@ export interface AddInventoryItemInput {
   key?: string;
 }
 
-/** The character's containers and entries; an entry whose item left the catalog has `item: null`. */
+/**
+ * The character's containers and entries; an entry whose item left the catalog has `item: null`
+ * (and its key is logged).
+ */
 export async function loadInventory(
   inventory: InventoryRepo,
   items: ItemLookup,
@@ -31,14 +35,9 @@ export async function loadInventory(
   locale?: string,
 ): Promise<InventoryDto> {
   const { containers, items: entries } = await inventory.find(characterId);
-  const byKey = new Map(
-    items
-      .findByKeys(
-        entries.map((entry) => entry.ref),
-        locale,
-      )
-      .map((item) => [item.key, item]),
-  );
+  const refs = entries.map((entry) => entry.ref);
+  const byKey = new Map(items.findByKeys(refs, locale).map((item) => [item.key, item]));
+  warnUnknownContentKeys('item', refs, byKey.keys());
   return {
     containers,
     items: entries.map((entry) => ({ ...entry, item: byKey.get(entry.ref) ?? null })),
