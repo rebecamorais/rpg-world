@@ -20,7 +20,8 @@
     "background": "backgrounds",
     "feat": "feats",
     "optional-feature": "optional-features",
-    "language": "languages"
+    "language": "languages",
+    "weapon-mastery": "weapon-masteries"
   },
   "servedLocales": ["en", "pt"],
   "credits": [
@@ -36,7 +37,8 @@
         "background",
         "feat",
         "optional-feature",
-        "language"
+        "language",
+        "weapon-mastery"
       ]
     },
     {
@@ -63,7 +65,8 @@
         "background",
         "feat",
         "optional-feature",
-        "language"
+        "language",
+        "weapon-mastery"
       ]
     },
     {

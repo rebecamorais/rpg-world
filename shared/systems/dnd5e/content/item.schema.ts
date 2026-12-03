@@ -39,6 +39,11 @@ export const itemDataSchema = z.object({
   properties: z.array(z.string().min(1)).optional(),
   /** Normal/long range in feet, e.g. `80/320`. */
   range: z.string().min(1).optional(),
+  /** SRD 5.2 weapons: id of the mastery property, in `weapon-masteries.json`, e.g. `sap`. */
+  mastery: z
+    .string()
+    .regex(/^[a-z0-9-]+$/)
+    .optional(),
 });
 
 /** English texts of an item. */

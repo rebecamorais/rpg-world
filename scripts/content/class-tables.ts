@@ -3,8 +3,27 @@ import type { ClassBook, TableSpec } from './5etools-classes';
 /*
  * Numbers of the class table that are not spent, so they are not resources: the sheet only shows
  * them. Each is read from its column of the table. SRD 5.2 checked against the SRD 5.2.1 PDF on
- * 2026-12-01 (#277). Weapon Mastery is left to #282; Invocations are already in `choices`.
+ * 2026-12-01 (#277); Invocations are already in `choices`.
+ *
+ * Weapon Mastery (SRD 5.2, #282): Barbarian and Fighter have the column; Paladin, Ranger and Rogue
+ * master two kinds of weapons at every level, said only in the feature's text (checked 2026-12-03).
  */
+
+const WEAPON_MASTERY_COLUMN: TableSpec = {
+  id: 'weapon-mastery',
+  feature: 'weapon-mastery',
+  kind: 'count',
+  column: 'Weapon Mastery',
+};
+
+const WEAPON_MASTERY_TWO: TableSpec = {
+  id: 'weapon-mastery',
+  feature: 'weapon-mastery',
+  kind: 'count',
+  value: 2,
+  label: 'Weapon Mastery',
+};
+
 export const CLASS_TABLES: Record<ClassBook, Record<string, TableSpec[]>> = {
   'srd-5.1': {
     barbarian: [{ id: 'rage-damage', feature: 'rage', kind: 'bonus', column: 'Rage Damage' }],
@@ -20,7 +39,11 @@ export const CLASS_TABLES: Record<ClassBook, Record<string, TableSpec[]>> = {
     rogue: [{ id: 'sneak-attack', feature: 'sneak-attack', kind: 'dice', column: 'Sneak Attack' }],
   },
   'srd-5.2': {
-    barbarian: [{ id: 'rage-damage', feature: 'rage', kind: 'bonus', column: 'Rage Damage' }],
+    barbarian: [
+      { id: 'rage-damage', feature: 'rage', kind: 'bonus', column: 'Rage Damage' },
+      WEAPON_MASTERY_COLUMN,
+    ],
+    fighter: [WEAPON_MASTERY_COLUMN],
     monk: [
       { id: 'martial-arts', feature: 'martial-arts', kind: 'die', column: 'Martial Arts' },
       {
@@ -30,6 +53,11 @@ export const CLASS_TABLES: Record<ClassBook, Record<string, TableSpec[]>> = {
         column: 'Unarmored Movement',
       },
     ],
-    rogue: [{ id: 'sneak-attack', feature: 'sneak-attack', kind: 'dice', column: 'Sneak Attack' }],
+    paladin: [WEAPON_MASTERY_TWO],
+    ranger: [WEAPON_MASTERY_TWO],
+    rogue: [
+      { id: 'sneak-attack', feature: 'sneak-attack', kind: 'dice', column: 'Sneak Attack' },
+      WEAPON_MASTERY_TWO,
+    ],
   },
 };

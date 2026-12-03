@@ -21,7 +21,8 @@
     "weight": 4,
     "damage": { "dice": "1d8", "type": "slashing" },
     "versatile": "1d10",
-    "properties": ["V"]
+    "properties": ["V"],
+    "mastery": "topple"
   },
   { "id": "bedroll", "category": "gear", "value": 100, "weight": 7 },
   { "id": "bell", "category": "gear", "value": 100 },
@@ -34,7 +35,8 @@
     "weight": 1,
     "damage": { "dice": "1", "type": "piercing" },
     "properties": ["A", "LD"],
-    "range": "25/100"
+    "range": "25/100",
+    "mastery": "vex"
   },
   { "id": "bolt", "category": "ammunition", "value": 5, "weight": 0.075 },
   { "id": "bolts-20", "category": "ammunition", "value": 100, "weight": 1.5 },
@@ -74,7 +76,8 @@
     "value": 10,
     "weight": 2,
     "damage": { "dice": "1d4", "type": "bludgeoning" },
-    "properties": ["L"]
+    "properties": ["L"],
+    "mastery": "slow"
   },
   { "id": "cobbler-s-tools", "category": "tool", "value": 500, "weight": 5 },
   { "id": "common-wine-bottle", "category": "food", "value": 20 },
@@ -91,7 +94,8 @@
     "weight": 1,
     "damage": { "dice": "1d4", "type": "piercing" },
     "properties": ["F", "L", "T"],
-    "range": "20/60"
+    "range": "20/60",
+    "mastery": "nick"
   },
   {
     "id": "dart",
@@ -100,7 +104,8 @@
     "weight": 0.25,
     "damage": { "dice": "1d4", "type": "piercing" },
     "properties": ["F", "T"],
-    "range": "20/60"
+    "range": "20/60",
+    "mastery": "vex"
   },
   { "id": "dice-set", "category": "tool", "value": 10 },
   { "id": "diplomat-s-pack", "category": "kit", "value": 3900, "weight": 39 },
@@ -125,7 +130,8 @@
     "category": "weapon",
     "value": 1000,
     "weight": 2,
-    "damage": { "dice": "1d8", "type": "bludgeoning" }
+    "damage": { "dice": "1d8", "type": "bludgeoning" },
+    "mastery": "sap"
   },
   { "id": "flask", "category": "gear", "value": 2, "weight": 1 },
   { "id": "flute", "category": "instrument", "value": 200, "weight": 1 },
@@ -137,7 +143,8 @@
     "value": 2000,
     "weight": 6,
     "damage": { "dice": "1d10", "type": "slashing" },
-    "properties": ["H", "R", "2H"]
+    "properties": ["H", "R", "2H"],
+    "mastery": "graze"
   },
   { "id": "glass-bottle", "category": "gear", "value": 200, "weight": 2 },
   { "id": "glassblower-s-tools", "category": "tool", "value": 3000, "weight": 5 },
@@ -148,7 +155,8 @@
     "value": 3000,
     "weight": 7,
     "damage": { "dice": "1d12", "type": "slashing" },
-    "properties": ["H", "2H"]
+    "properties": ["H", "2H"],
+    "mastery": "cleave"
   },
   {
     "id": "greatclub",
@@ -156,7 +164,8 @@
     "value": 20,
     "weight": 10,
     "damage": { "dice": "1d8", "type": "bludgeoning" },
-    "properties": ["2H"]
+    "properties": ["2H"],
+    "mastery": "push"
   },
   {
     "id": "greatsword",
@@ -164,7 +173,8 @@
     "value": 5000,
     "weight": 6,
     "damage": { "dice": "2d6", "type": "slashing" },
-    "properties": ["H", "2H"]
+    "properties": ["H", "2H"],
+    "mastery": "graze"
   },
   {
     "id": "halberd",
@@ -172,7 +182,8 @@
     "value": 2000,
     "weight": 6,
     "damage": { "dice": "1d10", "type": "slashing" },
-    "properties": ["H", "R", "2H"]
+    "properties": ["H", "R", "2H"],
+    "mastery": "cleave"
   },
   {
     "id": "half-plate-armor",
@@ -189,7 +200,8 @@
     "weight": 3,
     "damage": { "dice": "1d6", "type": "piercing" },
     "properties": ["A", "L", "LD"],
-    "range": "30/120"
+    "range": "30/120",
+    "mastery": "vex"
   },
   {
     "id": "handaxe",
@@ -198,7 +210,8 @@
     "weight": 2,
     "damage": { "dice": "1d6", "type": "slashing" },
     "properties": ["L", "T"],
-    "range": "20/60"
+    "range": "20/60",
+    "mastery": "vex"
   },
   { "id": "healer-s-kit", "category": "gear", "value": 500, "weight": 3 },
   {
@@ -208,7 +221,8 @@
     "weight": 18,
     "damage": { "dice": "1d10", "type": "piercing" },
     "properties": ["A", "H", "LD", "2H"],
-    "range": "100/400"
+    "range": "100/400",
+    "mastery": "push"
   },
   { "id": "herbalism-kit", "category": "tool", "value": 500, "weight": 3 },
   { "id": "hide-armor", "category": "armor", "value": 1000, "weight": 12, "ac": 12 },
@@ -228,7 +242,8 @@
     "weight": 2,
     "damage": { "dice": "1d6", "type": "piercing" },
     "properties": ["T"],
-    "range": "30/120"
+    "range": "30/120",
+    "mastery": "slow"
   },
   { "id": "jeweler-s-tools", "category": "tool", "value": 2500, "weight": 2 },
   { "id": "jug", "category": "gear", "value": 2, "weight": 4 },
@@ -241,7 +256,8 @@
     "value": 1000,
     "weight": 6,
     "damage": { "dice": "1d10", "type": "piercing" },
-    "properties": ["H", "R", "2H"]
+    "properties": ["H", "R", "2H"],
+    "mastery": "topple"
   },
   { "id": "leather-armor", "category": "armor", "value": 1000, "weight": 10, "ac": 11 },
   { "id": "leatherworker-s-tools", "category": "tool", "value": 500, "weight": 5 },
@@ -252,7 +268,8 @@
     "weight": 5,
     "damage": { "dice": "1d8", "type": "piercing" },
     "properties": ["A", "LD", "2H"],
-    "range": "80/320"
+    "range": "80/320",
+    "mastery": "slow"
   },
   {
     "id": "light-hammer",
@@ -261,7 +278,8 @@
     "weight": 2,
     "damage": { "dice": "1d4", "type": "bludgeoning" },
     "properties": ["L", "T"],
-    "range": "20/60"
+    "range": "20/60",
+    "mastery": "nick"
   },
   { "id": "lock", "category": "gear", "value": 1000, "weight": 1 },
   {
@@ -271,7 +289,8 @@
     "weight": 2,
     "damage": { "dice": "1d8", "type": "piercing" },
     "properties": ["A", "H", "2H"],
-    "range": "150/600"
+    "range": "150/600",
+    "mastery": "slow"
   },
   { "id": "longship", "category": "vehicle", "value": 1000000 },
   {
@@ -281,7 +300,8 @@
     "weight": 3,
     "damage": { "dice": "1d8", "type": "slashing" },
     "versatile": "1d10",
-    "properties": ["V"]
+    "properties": ["V"],
+    "mastery": "sap"
   },
   { "id": "lute", "category": "instrument", "value": 3500, "weight": 2 },
   { "id": "lyre", "category": "instrument", "value": 3000, "weight": 2 },
@@ -290,7 +310,8 @@
     "category": "weapon",
     "value": 500,
     "weight": 4,
-    "damage": { "dice": "1d6", "type": "bludgeoning" }
+    "damage": { "dice": "1d6", "type": "bludgeoning" },
+    "mastery": "sap"
   },
   { "id": "magnifying-glass", "category": "gear", "value": 10000 },
   { "id": "manacles", "category": "gear", "value": 200, "weight": 6 },
@@ -304,7 +325,8 @@
     "value": 1000,
     "weight": 10,
     "damage": { "dice": "2d6", "type": "bludgeoning" },
-    "properties": ["H", "2H"]
+    "properties": ["H", "2H"],
+    "mastery": "topple"
   },
   { "id": "military-saddle", "category": "mount", "value": 2000, "weight": 30 },
   { "id": "mirror", "category": "gear", "value": 500, "weight": 0.5 },
@@ -313,7 +335,8 @@
     "category": "weapon",
     "value": 1500,
     "weight": 4,
-    "damage": { "dice": "1d8", "type": "piercing" }
+    "damage": { "dice": "1d8", "type": "piercing" },
+    "mastery": "sap"
   },
   { "id": "mule", "category": "mount", "value": 800 },
   {
@@ -323,7 +346,8 @@
     "weight": 10,
     "damage": { "dice": "1d12", "type": "piercing" },
     "properties": ["A", "LD", "2H"],
-    "range": "40/120"
+    "range": "40/120",
+    "mastery": "slow"
   },
   { "id": "navigator-s-tools", "category": "tool", "value": 2500, "weight": 2 },
   { "id": "needle", "category": "ammunition", "value": 2, "weight": 0.02 },
@@ -350,7 +374,8 @@
     "value": 500,
     "weight": 18,
     "damage": { "dice": "1d10", "type": "piercing" },
-    "properties": ["H", "R", "2H"]
+    "properties": ["H", "R", "2H"],
+    "mastery": "push"
   },
   {
     "id": "pistol",
@@ -359,7 +384,8 @@
     "weight": 3,
     "damage": { "dice": "1d10", "type": "piercing" },
     "properties": ["A", "LD"],
-    "range": "30/90"
+    "range": "30/90",
+    "mastery": "vex"
   },
   {
     "id": "plate-armor",
@@ -385,7 +411,8 @@
     "weight": 4,
     "damage": { "dice": "1d6", "type": "bludgeoning" },
     "versatile": "1d8",
-    "properties": ["V"]
+    "properties": ["V"],
+    "mastery": "topple"
   },
   { "id": "quiver", "category": "gear", "value": 100, "weight": 1 },
   {
@@ -394,7 +421,8 @@
     "value": 2500,
     "weight": 2,
     "damage": { "dice": "1d8", "type": "piercing" },
-    "properties": ["F"]
+    "properties": ["F"],
+    "mastery": "vex"
   },
   { "id": "rations", "category": "gear", "value": 50, "weight": 2 },
   { "id": "reliquary", "category": "focus", "value": 500, "weight": 2 },
@@ -429,7 +457,8 @@
     "value": 2500,
     "weight": 3,
     "damage": { "dice": "1d6", "type": "slashing" },
-    "properties": ["F", "L"]
+    "properties": ["F", "L"],
+    "mastery": "nick"
   },
   { "id": "shawm", "category": "instrument", "value": 200, "weight": 1 },
   { "id": "shield", "category": "shield", "value": 1000, "weight": 6, "ac": 2 },
@@ -440,7 +469,8 @@
     "weight": 2,
     "damage": { "dice": "1d6", "type": "piercing" },
     "properties": ["A", "2H"],
-    "range": "80/320"
+    "range": "80/320",
+    "mastery": "vex"
   },
   {
     "id": "shortsword",
@@ -448,7 +478,8 @@
     "value": 1000,
     "weight": 2,
     "damage": { "dice": "1d6", "type": "piercing" },
-    "properties": ["F", "L"]
+    "properties": ["F", "L"],
+    "mastery": "vex"
   },
   { "id": "shovel", "category": "gear", "value": 200, "weight": 5 },
   {
@@ -457,7 +488,8 @@
     "value": 100,
     "weight": 2,
     "damage": { "dice": "1d4", "type": "slashing" },
-    "properties": ["L"]
+    "properties": ["L"],
+    "mastery": "nick"
   },
   { "id": "signal-whistle", "category": "gear", "value": 5 },
   { "id": "sled", "category": "vehicle", "value": 2000, "weight": 300 },
@@ -467,7 +499,8 @@
     "value": 10,
     "damage": { "dice": "1d4", "type": "bludgeoning" },
     "properties": ["A"],
-    "range": "30/120"
+    "range": "30/120",
+    "mastery": "slow"
   },
   { "id": "sling-bullet", "category": "ammunition", "value": 0.2, "weight": 0.075 },
   { "id": "sling-bullets-20", "category": "ammunition", "value": 4, "weight": 1.5 },
@@ -480,7 +513,8 @@
     "damage": { "dice": "1d6", "type": "piercing" },
     "versatile": "1d8",
     "properties": ["T", "V"],
-    "range": "20/60"
+    "range": "20/60",
+    "mastery": "sap"
   },
   {
     "id": "splint-armor",
@@ -501,7 +535,8 @@
     "weight": 4,
     "damage": { "dice": "1d6", "type": "bludgeoning" },
     "versatile": "1d8",
-    "properties": ["V"]
+    "properties": ["V"],
+    "mastery": "topple"
   },
   { "id": "string", "category": "gear", "value": 10 },
   { "id": "studded-leather-armor", "category": "armor", "value": 4500, "weight": 13, "ac": 12 },
@@ -520,7 +555,8 @@
     "damage": { "dice": "1d8", "type": "piercing" },
     "versatile": "1d10",
     "properties": ["T", "V"],
-    "range": "20/60"
+    "range": "20/60",
+    "mastery": "topple"
   },
   { "id": "trinket", "category": "gear" },
   { "id": "vial", "category": "gear", "value": 100 },
@@ -534,7 +570,8 @@
     "weight": 2,
     "damage": { "dice": "1d8", "type": "piercing" },
     "versatile": "1d10",
-    "properties": ["V"]
+    "properties": ["V"],
+    "mastery": "sap"
   },
   {
     "id": "warhammer",
@@ -543,7 +580,8 @@
     "weight": 5,
     "damage": { "dice": "1d8", "type": "bludgeoning" },
     "versatile": "1d10",
-    "properties": ["V"]
+    "properties": ["V"],
+    "mastery": "push"
   },
   { "id": "warhorse", "category": "mount", "value": 40000 },
   { "id": "warship", "category": "vehicle", "value": 2500000 },
@@ -555,7 +593,8 @@
     "value": 200,
     "weight": 3,
     "damage": { "dice": "1d4", "type": "slashing" },
-    "properties": ["F", "R"]
+    "properties": ["F", "R"],
+    "mastery": "slow"
   },
   { "id": "woodcarver-s-tools", "category": "tool", "value": 100, "weight": 5 },
   {
@@ -565,7 +604,8 @@
     "weight": 4,
     "damage": { "dice": "1d6", "type": "bludgeoning" },
     "versatile": "1d8",
-    "properties": ["V"]
+    "properties": ["V"],
+    "mastery": "topple"
   },
   { "id": "yew-wand", "category": "focus", "value": 1000, "weight": 1 }
 ]
