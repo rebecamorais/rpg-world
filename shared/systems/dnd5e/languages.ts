@@ -4,7 +4,8 @@
  * feature gives them (see `proficiencies.ts`), but the player can still add them by hand.
  */
 
-const LANGUAGE_GROUPS = {
+/** Kept in step with content/dnd5e/srd-5.1/languages.json by `languages.unit.test.ts`. */
+export const LANGUAGE_GROUPS = {
   standard: ['common', 'dwarvish', 'elvish', 'giant', 'gnomish', 'goblin', 'halfling', 'orc'],
   exotic: [
     'abyssal',
