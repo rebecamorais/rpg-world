@@ -22,4 +22,3 @@ export const weaponMasteryTranslationSchema = z
 
 export type WeaponMasteryData = z.infer<typeof weaponMasteryDataSchema>;
 export type WeaponMasteryText = z.infer<typeof weaponMasteryTextSchema>;
-export type WeaponMasteryTranslation = z.infer<typeof weaponMasteryTranslationSchema>;
