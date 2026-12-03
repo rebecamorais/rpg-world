@@ -67,6 +67,15 @@ export const foreignSpellKey = () =>
     fc.string({ maxLength: 12 }),
   );
 
+/** Hit points as a sheet may hold them, the current ones even above the maximum. */
+export const hitPoints = () =>
+  fc.record({
+    hpCurrent: fc.nat(400),
+    hpMax: fc.nat(300),
+    hpTemp: fc.option(fc.nat(100), { nil: undefined }),
+    deathSaves: fc.record({ successes: fc.nat(3), failures: fc.nat(3) }),
+  });
+
 export const coin = () => fc.constantFrom<Coin>(...COINS);
 
 /** A purse with up to `max` of each coin. */
