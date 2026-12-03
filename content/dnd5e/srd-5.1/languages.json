@@ -1,0 +1,25 @@
+[
+  { "id": "abyssal", "type": "exotic", "script": "infernal" },
+  { "id": "celestial", "type": "exotic", "script": "celestial" },
+  { "id": "common", "type": "standard", "script": "common" },
+  { "id": "deep-speech", "type": "exotic" },
+  { "id": "draconic", "type": "exotic", "script": "draconic" },
+  { "id": "druidic", "type": "secret" },
+  { "id": "dwarvish", "type": "standard", "script": "dwarvish" },
+  { "id": "elvish", "type": "standard", "script": "elvish" },
+  { "id": "giant", "type": "standard", "script": "dwarvish" },
+  { "id": "gnomish", "type": "standard", "script": "dwarvish" },
+  { "id": "goblin", "type": "standard", "script": "dwarvish" },
+  { "id": "halfling", "type": "standard", "script": "common" },
+  { "id": "infernal", "type": "exotic", "script": "infernal" },
+  { "id": "orc", "type": "standard", "script": "dwarvish" },
+  {
+    "id": "primordial",
+    "type": "exotic",
+    "script": "dwarvish",
+    "dialects": ["auran", "aquan", "ignan", "terran"]
+  },
+  { "id": "sylvan", "type": "exotic", "script": "elvish" },
+  { "id": "thieves-cant", "type": "secret" },
+  { "id": "undercommon", "type": "exotic", "script": "elvish" }
+]

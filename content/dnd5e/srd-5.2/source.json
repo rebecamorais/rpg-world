@@ -19,7 +19,8 @@
     "species": "species",
     "background": "backgrounds",
     "feat": "feats",
-    "optional-feature": "optional-features"
+    "optional-feature": "optional-features",
+    "language": "languages"
   },
   "servedLocales": ["en", "pt"],
   "credits": [
@@ -34,7 +35,8 @@
         "species",
         "background",
         "feat",
-        "optional-feature"
+        "optional-feature",
+        "language"
       ]
     },
     {
@@ -60,7 +62,8 @@
         "species",
         "background",
         "feat",
-        "optional-feature"
+        "optional-feature",
+        "language"
       ]
     },
     {

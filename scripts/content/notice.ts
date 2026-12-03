@@ -42,6 +42,7 @@ const TYPE_NAME: Readonly<Record<string, string>> = {
   background: 'antecedentes',
   feat: 'talentos',
   'optional-feature': 'características opcionais',
+  language: 'idiomas',
 };
 
 const LICENSE_LINE: Readonly<Record<string, string>> = {
