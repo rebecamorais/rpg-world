@@ -23,6 +23,11 @@ import {
 
 import type { ClassBook } from '../../scripts/content/5etools-classes';
 import { CLASS_RESOURCES } from '../../scripts/content/class-resources';
+import {
+  SAVED_CONTENT_KEYS_FILE,
+  readSavedKeys,
+  servedContentKeys,
+} from '../../scripts/content/saved-content-keys';
 
 const read = (source: string, file: string): unknown =>
   JSON.parse(readFileSync(path.join(import.meta.dirname, source, file), 'utf8'));
@@ -439,6 +444,44 @@ describe.each(SOURCES)('chaves salvas nas fichas do %s', (source) => {
         specs[c.id].subclass,
         texts[c.id].subclasses[sub.id].resources,
       );
+    }
+  });
+});
+
+/*
+ * Sheets save spells and items by key (`dnd5e:<source>:spell:<id>`, `dnd5e:<source>:item:<id>`) in
+ * TEXT columns without a foreign key, and the catalog skips a key it does not know: a key that
+ * disappears hides that spell or item from every sheet that saved it, with no error (#307). The
+ * list in saved-content-keys.json only grows (`npm run content:saved-keys` appends, never removes);
+ * removing or renaming a key needs its own plan that moves the saved keys.
+ *
+ * The ids come from the English name in 5etools, by two slug rules that are not the same and are
+ * kept apart on purpose. Items use `contentIdFromName` (shared/content/content-key.ts), where an
+ * apostrophe is a separator like a space: "Healer's Kit" -> `healer-s-kit`. Spells use `toSpellId`
+ * (scripts/content/5etools-spells.ts), which drops apostrophes first: "Hunter's Mark" ->
+ * `hunters-mark`. Unifying them would rename saved keys, so a change to either rule shows up here
+ * as missing keys.
+ */
+describe('chaves de magias e itens salvas nas fichas', () => {
+  const saved = readSavedKeys(
+    path.join(import.meta.dirname, path.basename(SAVED_CONTENT_KEYS_FILE)),
+  );
+  const served = servedContentKeys(import.meta.dirname);
+
+  it.each(['spell', 'item'] as const)('toda chave de %s já salva continua existindo', (type) => {
+    const missing = saved[type].filter((key) => !served[type].includes(key));
+    expect(missing, 'chaves que sumiram do conteúdo (renomeadas ou removidas)').toEqual([]);
+  });
+
+  it.each(['spell', 'item'] as const)('toda chave de %s servida está na lista', (type) => {
+    const unlisted = served[type].filter((key) => !saved[type].includes(key));
+    expect(unlisted, 'chaves novas fora da lista: rode npm run content:saved-keys').toEqual([]);
+  });
+
+  it('a lista cobre as duas edições', () => {
+    for (const source of SOURCES) {
+      expect(saved.spell.some((key) => key.startsWith(`dnd5e:${source}:spell:`))).toBe(true);
+      expect(saved.item.some((key) => key.startsWith(`dnd5e:${source}:item:`))).toBe(true);
     }
   });
 });
