@@ -15,7 +15,7 @@ export const ruleDataSchema = z.object({
 });
 
 /** What an action takes. `free` costs nothing (End Concentration); `varies` (Cast a Spell, 2014). */
-export const ACTION_TIMES = ['action', 'bonus', 'reaction', 'free', 'varies'] as const;
+const ACTION_TIMES = ['action', 'bonus', 'reaction', 'free', 'varies'] as const;
 
 /** Rules data of an action (Dash, Help…). */
 export const actionDataSchema = z.object({

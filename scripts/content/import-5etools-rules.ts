@@ -34,6 +34,7 @@ import {
   toAction,
   toRule,
   toStatus,
+  unusedSrdFixes,
 } from './5etools-rules';
 import { VERSION, fetchJson } from './5etools-source';
 
@@ -70,19 +71,30 @@ async function main() {
 
   const counts: string[] = [];
   for (const book of ['srd-5.2', 'srd-5.1'] as const) {
-    const rules = variantrule.filter((r) => isSrdRule(r, book)).map(toRule);
+    const srdRules = variantrule.filter((r) => isSrdRule(r, book));
+    const srdActions = action.filter((a) => isSrdRule(a, book));
+    const srdStatuses = status.filter((s) => isSrdRule(s, book));
+    const unused = unusedSrdFixes(book, [
+      ...srdRules.map(({ name }) => ({ kind: 'rule' as const, name })),
+      ...srdActions.map(({ name }) => ({ kind: 'action' as const, name })),
+      ...srdStatuses.map(({ name }) => ({ kind: 'status' as const, name })),
+    ]);
+    if (unused.length)
+      throw new Error(`${book}: SRD fixes for entries 5etools no longer has: ${unused.join(', ')}`);
+
+    const rules = srdRules.map((r) => toRule(r, book));
     const nRules = rules.length ? await writeFiles(book, 'rules.json', ruleDataSchema, rules) : 0;
     const nActions = await writeFiles(
       book,
       'actions.json',
       actionDataSchema,
-      action.filter((a) => isSrdRule(a, book)).map((a) => toAction(a, book)),
+      srdActions.map((a) => toAction(a, book)),
     );
     const nStatuses = await writeFiles(
       book,
       'statuses.json',
       statusDataSchema,
-      status.filter((s) => isSrdRule(s, book)).map(toStatus),
+      srdStatuses.map((s) => toStatus(s, book)),
     );
     counts.push(`SRD ${book.slice(4)} ${nRules} rules, ${nActions} actions, ${nStatuses} statuses`);
   }

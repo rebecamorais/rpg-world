@@ -8,6 +8,7 @@ import {
   toAction,
   toRule,
   toStatus,
+  unusedSrdFixes,
 } from './5etools-rules';
 
 const rule = (fields: Partial<FiveToolsRule>): FiveToolsRule => ({
@@ -42,7 +43,7 @@ const status = (fields: Partial<FiveToolsStatus>): FiveToolsStatus => ({
 
 describe('toRule', () => {
   it('id pelo nome, texto com as tags do 5etools', () => {
-    expect(toRule(rule({}))).toEqual({
+    expect(toRule(rule({}), 'srd-5.2')).toEqual({
       data: { id: 'bloodied' },
       text: {
         name: 'Bloodied',
@@ -54,7 +55,9 @@ describe('toRule', () => {
 
   it('a etiqueta entre colchetes entra no id, como a tag a escreve', () => {
     // {@variantrule Cone [Area of Effect]|XPHB|Cone}
-    expect(toRule(rule({ name: 'Cone [Area of Effect]' })).data.id).toBe('cone-area-of-effect');
+    expect(toRule(rule({ name: 'Cone [Area of Effect]' }), 'srd-5.2').data.id).toBe(
+      'cone-area-of-effect',
+    );
   });
 
   it('o dado que pede um número vira o texto que o SRD mostra', () => {
@@ -70,12 +73,46 @@ describe('toRule', () => {
           },
         ],
       }),
+      'srd-5.2',
     );
     expect(text.description).toBe('Creature Size | Carry\nTiny | Str. × 7.5 lb.');
   });
 
+  it('5.2: troca pelo texto do SRD o que cita os livros pagos', () => {
+    const statBlock = rule({
+      name: 'Stat Block',
+      entries: [
+        'Size. A monster is Tiny, Small, Med ium, Large, Huge, or Gargantuan.',
+        'Ability Scores. Modifiers, all of which are detailed in {@book chapter 1|XPHB|1}.',
+        'AC. Hit Points, which are detailed in {@book chapter 1|XPHB|1}.',
+        'CR. Challenge Rating summarizes the threat a monster poses and is detailed in the {@book Monster Manual|XMM}.',
+      ],
+    });
+    expect(toRule(statBlock, 'srd-5.2').text.description).toBe(
+      [
+        'Size. A monster is Tiny, Small, Medium, Large, Huge, or Gargantuan.',
+        'Ability Scores. Modifiers, all of which are detailed in "Playing the Game."',
+        'AC. Hit Points, which are detailed in "Playing the Game."',
+        'CR. Challenge Rating summarizes the threat a monster poses and is detailed in "Monsters."',
+      ].join('\n'),
+    );
+  });
+
+  it('o link externo do 5etools vira só o texto', () => {
+    const { text } = toRule(
+      rule({
+        name: 'Player Character',
+        entries: [
+          'A player character is a character controlled by a {@link player|https://coveryourtracks.eff.org}.',
+        ],
+      }),
+      'srd-5.2',
+    );
+    expect(text.description).toBe('A player character is a character controlled by a player.');
+  });
+
   it('para em campo que não conhece', () => {
-    expect(() => toRule(rule({ foo: 1 } as Partial<FiveToolsRule>))).toThrow(
+    expect(() => toRule(rule({ foo: 1 } as Partial<FiveToolsRule>), 'srd-5.2')).toThrow(
       /fields the importer doesn't know: foo/,
     );
   });
@@ -110,23 +147,44 @@ describe('toAction', () => {
     ).toEqual(['two-weapon-fighting']);
   });
 
-  it('5.1: tira a frase da errata do PHB que o SRD não tem', () => {
-    const grapple = action({
-      name: 'Grapple',
+  it('veja também: para em livro que não conhece', () => {
+    expect(() => toAction(action({ seeAlsoAction: ['hide|xge'] }), 'srd-5.2')).toThrow(
+      /Dash: see also from a book the importer doesn't know: hide\|xge/,
+    );
+  });
+
+  it('5.1: troca pelo texto do SRD o que vem do PHB e da errata', () => {
+    const ready = action({
+      name: 'Ready',
       source: 'PHB',
       srd: true,
       srd52: undefined,
+      time: [{ number: 1, unit: 'action' }],
       entries: [
-        'Using at least one free hand, you try to seize the target. You succeed automatically if the target is {@condition incapacitated}. If you succeed, you subject the target to the {@condition grappled} condition.',
+        "To be readied, a spell must have a casting time of 1 action, and holding onto the spell's magic requires {@status concentration} (explained in {@book chapter 10|phb|10|concentration}).",
+        'You have until the start of your next turn to use a readied action.',
       ],
     });
-    expect(toAction(grapple, 'srd-5.1').text.description).toBe(
-      'Using at least one free hand, you try to seize the target. If you succeed, you subject the target to the {@condition grappled} condition.',
+    expect(toAction(ready, 'srd-5.1').text.description).toBe(
+      "To be readied, a spell must have a casting time of 1 action, and holding onto the spell's magic requires {@status concentration}.",
     );
-    // If 5etools drops the sentence, the fix has nothing to remove: stop instead of guessing
-    expect(() =>
-      toAction({ ...grapple, entries: ['Using at least one free hand.'] }, 'srd-5.1'),
-    ).toThrow(/Grapple/);
+    // If 5etools changes the text, the fix no longer knows what it replaces: stop instead of guessing
+    expect(() => toAction({ ...ready, entries: [ready.entries[0] as string] }, 'srd-5.1')).toThrow(
+      /Ready: the text to replace with the SRD's is no longer in the 5etools text/,
+    );
+  });
+
+  it('5.2: tira a nota editorial do 5etools ({@note})', () => {
+    const help = action({
+      name: 'Help',
+      entries: [
+        'When you take the Help action, you do one of the following.',
+        '{@note Additionally, the Help action may be used to {@book stabilize a creature|XPHB|1|Stabilizing a Character}.}',
+      ],
+    });
+    expect(toAction(help, 'srd-5.2').text.description).toBe(
+      'When you take the Help action, you do one of the following.',
+    );
   });
 
   it('para em campo que não conhece', () => {
@@ -138,7 +196,7 @@ describe('toAction', () => {
 
 describe('toStatus', () => {
   it('id pelo nome e texto', () => {
-    expect(toStatus(status({}))).toEqual({
+    expect(toStatus(status({}), 'srd-5.2')).toEqual({
       data: { id: 'surprised' },
       text: {
         name: 'Surprised',
@@ -160,5 +218,15 @@ describe('isSrdRule', () => {
       false,
     );
     expect(isSrdRule(rule({ srd52: undefined }), 'srd-5.2')).toBe(false);
+  });
+});
+
+describe('unusedSrdFixes', () => {
+  it('aponta a correção de um verbete que o 5etools não tem mais', () => {
+    const seen = [{ kind: 'rule' as const, name: 'Stat Block' }];
+    expect(unusedSrdFixes('srd-5.2', seen)).not.toContain('rule:Stat Block');
+    expect(unusedSrdFixes('srd-5.2', seen)).toContain('rule:Unarmed Strike');
+    // Same name, other kind: the 5.2 glossary has no Hide, the action does
+    expect(unusedSrdFixes('srd-5.2', [{ kind: 'rule', name: 'Hide' }])).toContain('action:Hide');
   });
 });

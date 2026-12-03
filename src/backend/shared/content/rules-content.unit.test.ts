@@ -50,6 +50,19 @@ describe('glossário, ações e estados pelo carregador', () => {
     ]);
   });
 
+  it('só texto do SRD: nenhum texto cita os livros pagos', () => {
+    // The SRD (CC-BY) never names them; the 5etools PHB/XPHB texts sometimes do (decision 6 of the plan)
+    const books = /Player's Handbook|Dungeon Master's Guide|Monster Manual/;
+    const cited = [rules, actions, statuses].flatMap((sources) =>
+      sources.flatMap((source) =>
+        Object.entries(source.texts)
+          .filter(([, text]) => books.test(`${text.name}\n${text.description}`))
+          .map(([id]) => `${source.source}/${id}`),
+      ),
+    );
+    expect(cited).toEqual([]);
+  });
+
   it('o veja também de uma ação aponta para uma ação da mesma fonte', () => {
     for (const source of actions) {
       const ids = new Set(source.data.map((a) => a.id));
