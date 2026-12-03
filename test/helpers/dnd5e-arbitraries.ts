@@ -5,10 +5,11 @@ import type { ClassSpellcasting } from '@shared/systems/dnd5e/content/class.sche
 import { EDITIONS, type Edition } from '@shared/systems/dnd5e/content/editions';
 
 /*
- * Generators for property tests of the D&D 5e rules (fast-check), and the run settings they share.
+ * Generators for property tests of the D&D 5e rules (fast-check).
  *
- * Every run uses a fixed seed and few runs, so CI is fast and a failure is the same on every
- * machine. To explore more cases locally, change the seed or raise the runs:
+ * The run settings (fixed seed, number of runs) are set for every unit test in
+ * `test/setup-unit.ts`, so a property test gets them even without importing this file. A failure
+ * is the same on every machine. To explore more cases locally, change the seed or raise the runs:
  *
  *   FC_SEED=123 FC_NUM_RUNS=2000 npx vitest run --config ./test/vitest.config.unit.ts <file>
  *
@@ -25,19 +26,6 @@ import { EDITIONS, type Edition } from '@shared/systems/dnd5e/content/editions';
  * (or run the file again with `FC_SEED=<seed>`: same seed, same cases).
  */
 
-const DEFAULT_SEED = 20261203;
-const DEFAULT_NUM_RUNS = 100;
-
-const fromEnv = (name: string, fallback: number) => {
-  const value = Number(process.env[name]);
-  return Number.isInteger(value) ? value : fallback;
-};
-
-fc.configureGlobal({
-  seed: fromEnv('FC_SEED', DEFAULT_SEED),
-  numRuns: fromEnv('FC_NUM_RUNS', DEFAULT_NUM_RUNS),
-});
-
 /** A character level the rules cover: 1 to 20. */
 export const level = () => fc.integer({ min: 1, max: 20 });
 
@@ -48,7 +36,7 @@ export const anyLevel = () => fc.integer({ min: -10, max: 1000 });
 export const casterProgression = () =>
   fc.constantFrom<ClassSpellcasting['progression']>('full', 'half', 'half-round-up', 'pact');
 
-export const edition = () => fc.constantFrom<Edition>(...EDITIONS);
+const edition = () => fc.constantFrom<Edition>(...EDITIONS);
 
 /** The SRD book of each edition, as spell keys carry it. */
 const EDITION_SOURCE: Record<Edition, string> = { '2014': 'srd-5.1', '2024': 'srd-5.2' };
