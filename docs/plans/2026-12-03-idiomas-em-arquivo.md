@@ -2,7 +2,7 @@
 
 > **Para agentes:** use superpowers:subagent-driven-development ou superpowers:executing-plans, tarefa por tarefa. Os passos usam caixas (`- [ ]`).
 
-**Estado:** em revisão. Só os dados; a ficha fica para o fim, depois de todo o conteúdo do SRD estar em arquivo (decisão da Rebeca, 30/11). A metade "raças e antecedentes por edição" da #288 muda a ficha e fica fora deste PR.
+**Estado:** entregue (#346). Só os dados; a ficha fica para o fim, depois de todo o conteúdo do SRD estar em arquivo (decisão da Rebeca, 30/11). A metade "raças e antecedentes por edição" da #288 muda a ficha e fica fora deste PR.
 
 **Objetivo:** trazer para `content/` os idiomas das duas edições, com o tipo de cada um (padrão, exótico, raro, secreto), para que a ficha de 2024 possa oferecer a Língua de Sinais Comum. Hoje `shared/systems/dnd5e/languages.ts` é a lista do 5.1 e serve às fichas das duas edições.
 
