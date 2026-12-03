@@ -51,12 +51,12 @@ Para garantir a consistência entre os desenvolvedores, seguimos um ambiente rig
 
 ### Comandos de Operação
 
-| Comando            | Função                                              |
-| :----------------- | :-------------------------------------------------- |
-| `npm run dev`      | Inicia o servidor Next.js.                          |
-| `npm run infra up` | Sobe Docker, Sync de pastas e gera tipos.           |
-| `npm run test`     | Pipeline completo (Unit + Integração).              |
-| `npm run clean`    | **Botão de Pânico**: Hard reset do banco e volumes. |
+| Comando            | Função                                                                                                                       |
+| :----------------- | :--------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`      | Inicia o servidor Next.js.                                                                                                   |
+| `npm run infra up` | Sobe Docker, Sync de pastas e gera tipos.                                                                                    |
+| `npm run test`     | Pipeline completo (Unit + Integração).                                                                                       |
+| `npm run clean`    | **Botão de Pânico**: apaga os bancos locais deste projeto (Dev e Test) e sobe de novo; não mexe em outros volumes do Docker. |
 
 ### Padronização de Commits
 

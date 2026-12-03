@@ -4,6 +4,8 @@ import { existsSync } from 'fs';
 import path from 'path';
 import sade from 'sade';
 
+import { WORKDIRS, cleanCommands } from './infra-commands';
+
 const loadEnv = (file: string) => {
   const fullPath = path.resolve(process.cwd(), file);
   if (existsSync(fullPath)) {
@@ -11,11 +13,6 @@ const loadEnv = (file: string) => {
       process.loadEnvFile(fullPath);
     }
   }
-};
-
-const WORKDIRS = {
-  dev: 'database/db-dev',
-  test: 'database/db-test',
 };
 
 const run = (cmd: string, stepName: string) => {
@@ -60,9 +57,8 @@ const actions = {
 
   clean: () => {
     console.log(chalk.magenta('🧹 Limpeza profunda...'));
-    run(`npx supabase stop --no-backup --workdir ${WORKDIRS.dev}`, 'Reset Dev');
-    run(`npx supabase stop --no-backup --workdir ${WORKDIRS.test}`, 'Reset Test');
-    run('docker system prune --volumes -f', 'Docker Prune');
+    // Only this project's stacks: a machine-wide `docker system prune` would also wipe other projects' volumes.
+    for (const { cmd, stepName } of cleanCommands()) run(cmd, stepName);
     actions.up(); // O up já vai chamar o sync automaticamente
   },
 };
@@ -75,7 +71,10 @@ prog.command('up').describe('Sobe a infraestrutura local (Dev e Test)').action(a
 
 prog.command('down').describe('Para a infraestrutura local').action(actions.down);
 
-prog.command('clean').describe('Gera um reset total e sobe novamente').action(actions.clean);
+prog
+  .command('clean')
+  .describe('Apaga os bancos locais deste projeto (Dev e Test) e sobe novamente')
+  .action(actions.clean);
 
 prog.command('sync').describe('Sincroniza symlinks de migrations e seeds').action(actions.sync);
 

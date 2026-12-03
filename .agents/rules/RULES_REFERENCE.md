@@ -113,12 +113,12 @@ O ciclo de vida do banco de dados no **RPG World** é estritamente controlado vi
 
 ### Comandos de Operação (npm)
 
-| Comando            | Função                                             | Quando usar?                                           |
-| ------------------ | -------------------------------------------------- | ------------------------------------------------------ |
-| `npm run infra up` | Sobe Docker, Sync de pastas e gera tipos.          | Início do dia ou após trocar de branch.                |
-| `npm run clean`    | Hard Reset: apaga volumes e recria o banco.        | **Botão de pânico:** Erros de schema ou Auth corrupto. |
-| `npm run db:ui`    | Abre o Studio (DB) e o Inbucket (E-mails).         | Debugar dados ou fluxos de confirmação de conta.       |
-| `npm run test`     | Pipeline de teste completo (Unit + Infra + Integ). | Antes de abrir um Pull Request.                        |
+| Comando            | Função                                                                                                                                | Quando usar?                                           |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `npm run infra up` | Sobe Docker, Sync de pastas e gera tipos.                                                                                             | Início do dia ou após trocar de branch.                |
+| `npm run clean`    | Hard Reset: apaga os volumes do Supabase local deste projeto (Dev e Test) e recria o banco; outros projetos no Docker ficam intactos. | **Botão de pânico:** Erros de schema ou Auth corrupto. |
+| `npm run db:ui`    | Abre o Studio (DB) e o Inbucket (E-mails).                                                                                            | Debugar dados ou fluxos de confirmação de conta.       |
+| `npm run test`     | Pipeline de teste completo (Unit + Infra + Integ).                                                                                    | Antes de abrir um Pull Request.                        |
 
 ### Fluxo de Criação de Migrations
 
