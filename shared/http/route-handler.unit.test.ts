@@ -5,7 +5,7 @@ import { z } from 'zod';
 
 import { AppError } from '@backend/shared/domain/AppError';
 
-import { UNEXPECTED_ERROR } from './error-response';
+import { UNEXPECTED_ERROR } from './error-codes';
 import { errorResponse, withAuth, withHandler } from './route-handler';
 import { INVALID_REQUEST, uuidParamsSchema } from './validation';
 
@@ -195,6 +195,7 @@ describe('withHandler', () => {
 
     await route(request(), context());
 
+    expect(reportError).toHaveBeenCalledTimes(1);
     expect(reportError).toHaveBeenCalledWith(error, {
       source: 'api',
       path: '/api/test',

@@ -2,7 +2,9 @@ import { NextResponse } from 'next/server';
 
 import { getApi } from '@api';
 
-export async function GET() {
+import { reportUnexpected } from '@shared/http/error-response';
+
+export async function GET(req: Request) {
   try {
     const { authApi } = await getApi();
     const user = await authApi.getSessionUser();
@@ -13,7 +15,8 @@ export async function GET() {
 
     return NextResponse.json(user, { status: 200 });
   } catch (error) {
-    console.error('Session API Error:', error);
+    // No session answers null, never throws: anything thrown here is unexpected
+    reportUnexpected(error, { req });
     return NextResponse.json(null, { status: 500 });
   }
 }

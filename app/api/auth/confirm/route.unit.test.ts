@@ -7,6 +7,12 @@ import { GET } from './route';
 
 vi.mock('@api', () => import('@tests/helpers/mock-api'));
 
+const reportError = vi.fn();
+
+vi.mock('@backend/shared/infrastructure/alerts/error-alert', () => ({
+  reportError: (...args: unknown[]) => reportError(...args),
+}));
+
 const ORIGIN = 'https://rpg.test';
 
 async function confirm(query: string) {
@@ -15,7 +21,10 @@ async function confirm(query: string) {
 }
 
 describe('GET /api/auth/confirm', () => {
-  beforeEach(() => resetApi(null));
+  beforeEach(() => {
+    resetApi(null);
+    reportError.mockReset();
+  });
 
   it('confirma o cadastro e leva para os personagens', async () => {
     const { status, location } = await confirm('token_hash=abc&type=signup');
@@ -70,6 +79,7 @@ describe('GET /api/auth/confirm', () => {
     const { location } = await confirm('token_hash=abc&type=signup');
 
     expect(location).toBe(`${ORIGIN}/auth/error?message=auth_error_link_expired&type=signup`);
+    expect(reportError).not.toHaveBeenCalled();
   });
 
   it('abre a página no idioma em que o e-mail foi pedido', async () => {
@@ -103,5 +113,11 @@ describe('GET /api/auth/confirm', () => {
     const { location } = await confirm('token_hash=abc&type=recovery');
 
     expect(location).toBe(`${ORIGIN}/auth/error?message=common_error_unexpected&type=recovery`);
+    expect(reportError).toHaveBeenCalledTimes(1);
+    expect(reportError).toHaveBeenCalledWith(expect.any(Error), {
+      source: 'api',
+      path: '/api/auth/confirm',
+      method: 'GET',
+    });
   });
 });
