@@ -67,3 +67,54 @@ describe('maintenanceFlag', () => {
     await expect(evaluate(flag)).resolves.toBe(false);
   });
 });
+
+/** The health route's view of the same store: what the flag hides behind "off", it reports. */
+async function loadCheck(globalConfig: string, edgeConfig = '') {
+  vi.stubEnv('GLOBAL_CONFIG', globalConfig);
+  vi.stubEnv('EDGE_CONFIG', edgeConfig);
+  vi.resetModules();
+  return (await import('./flags')).checkMaintenanceStore;
+}
+
+describe('checkMaintenanceStore', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    get.mockReset();
+  });
+
+  it.each([true, false])('passa quando o store devolve maintenance = %s', async (value) => {
+    get.mockResolvedValue({ maintenance: value });
+    const check = await loadCheck(STORE);
+
+    await expect(check()).resolves.toBeUndefined();
+    expect(get).toHaveBeenCalledWith('flags');
+  });
+
+  it.each([
+    ['sem a chave', () => get.mockResolvedValue({})],
+    ['sem o item flags', () => get.mockResolvedValue(undefined)],
+    ['com o store fora do ar', () => get.mockRejectedValue(new Error('unreachable'))],
+    // A typo the proxy reads as off: only `true` turns maintenance on
+    ['com maintenance em texto', () => get.mockResolvedValue({ maintenance: 'true' })],
+  ])('falha %s, onde a flag cairia em desligada sem avisar', async (_case, arrange) => {
+    arrange();
+    const check = await loadCheck(STORE);
+
+    await expect(check()).rejects.toThrow();
+  });
+
+  it('lê o store pela variável antiga EDGE_CONFIG', async () => {
+    get.mockRejectedValue(new Error('unreachable'));
+    const check = await loadCheck('', 'https://edge-config.vercel.com/ecfg_test?token=t');
+
+    await expect(check()).rejects.toThrow();
+  });
+
+  // Dev, CI and the tests have no store: nothing to check there
+  it('passa sem GLOBAL_CONFIG nem EDGE_CONFIG, sem consultar o store', async () => {
+    const check = await loadCheck('');
+
+    await expect(check()).resolves.toBeUndefined();
+    expect(get).not.toHaveBeenCalled();
+  });
+});
