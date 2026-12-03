@@ -25,10 +25,14 @@ export const maintenanceFlag = flag<boolean>({
  * For the health route (app/api/health): reads the same store as the flag, but throws where the
  * flag falls back to off without a word (store unreachable, item or key missing, a value that isn't
  * a boolean). The flag itself keeps its silent fallback. Passes when no store is connected (dev,
- * CI, tests), where there is nothing to check.
+ * CI, tests), where there is nothing to check, but not in production: there a missing store means
+ * maintenance can't be turned on.
  */
 export async function checkMaintenanceStore(): Promise<void> {
-  if (!hasStore) return;
+  if (!hasStore) {
+    if (process.env.VERCEL_ENV === 'production') throw new Error('No flag store connected');
+    return;
+  }
   // The adapter only uses the headers as a per-request cache key; a fresh object reads the store
   const value: unknown = await globalConfigAdapter<boolean, never>().decide({
     key: maintenanceFlag.key,

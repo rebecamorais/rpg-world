@@ -49,7 +49,9 @@ conta. Código em `app/api/health/route.ts`.
 Falta a dona configurar (uma vez) um monitor externo gratuito, como o UptimeRobot ou o Better Stack:
 checar `https://rpgworldapp.com/api/health` a cada 5 minutos e avisar no Discord (webhook de um canal
 de alertas) uma vez quando cai e uma vez quando volta, não a cada checagem. Durante uma manutenção
-planejada, pause o monitor antes de ligar a flag.
+planejada, pause o monitor antes de ligar a flag. Antes de ligar o monitor, confira que o store de
+produção tem o item `flags` com `{ "maintenance": false }`: sem ele a rota responde 503 desde a
+primeira checagem. Em produção, sem store conectado a rota também responde 503.
 
 A rota não tem limite de requisições: o app só limita o login e os e-mails de autenticação (tabelas
 `auth_login_throttle` e `auth_email_throttle`), não as rotas públicas da API em geral.
