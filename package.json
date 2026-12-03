@@ -42,7 +42,8 @@
     "content:optional-features": "npx tsx scripts/content/import-5etools-optional-features.ts",
     "content:foundry-class-names": "npx tsx scripts/content/import-foundry-class-names.ts",
     "content:index": "npx tsx scripts/content/content-index.ts",
-    "content:notice": "npx tsx scripts/content/notice.ts"
+    "content:notice": "npx tsx scripts/content/notice.ts",
+    "content:saved-keys": "npx tsx scripts/content/saved-content-keys.ts"
   },
   "dependencies": {
     "@flags-sdk/global-config": "0.3.1",
