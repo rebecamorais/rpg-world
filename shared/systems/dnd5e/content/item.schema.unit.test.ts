@@ -21,8 +21,19 @@ describe('schema dos itens', () => {
     ['id com maiúscula', { ...plate, id: 'Plate-Armor' }],
     ['categoria fora da lista', { ...plate, category: 'potion' }],
     ['valor negativo', { ...plate, value: -1 }],
+    ['raridade fora da lista', { ...plate, rarity: 'very rare' }],
+    ['sintonização falsa', { ...plate, attunement: false }],
+    ['tipo de veneno fora da lista', { ...plate, poisonType: 'magic' }],
   ])('recusa %s', (_, data) => {
     expect(itemDataSchema.safeParse(data).success).toBe(false);
+  });
+
+  it('aceita raridade e sintonização de item mágico, e o tipo do veneno', () => {
+    const potion = { id: 'potion-of-supreme-healing', category: 'gear', rarity: 'very-rare' };
+    expect(itemDataSchema.safeParse(potion).success).toBe(true);
+    expect(itemDataSchema.safeParse({ ...potion, attunement: true }).success).toBe(true);
+    const poison = { id: 'malice', category: 'gear', value: 25000, poisonType: 'inhaled' };
+    expect(itemDataSchema.safeParse(poison).success).toBe(true);
   });
 
   it('texto exige nome, descrição é opcional', () => {
