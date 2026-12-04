@@ -2,7 +2,21 @@
   { "id": "blinded" },
   { "id": "charmed" },
   { "id": "deafened" },
-  { "id": "exhaustion", "maxLevel": 6 },
+  {
+    "id": "exhaustion",
+    "maxLevel": 6,
+    "exhaustion": {
+      "kind": "table",
+      "levels": [
+        ["ability-check-disadvantage"],
+        ["speed-halved"],
+        ["attack-disadvantage", "saving-throw-disadvantage"],
+        ["hp-max-halved"],
+        ["speed-zero"],
+        ["death"]
+      ]
+    }
+  },
   { "id": "frightened" },
   { "id": "grappled" },
   { "id": "incapacitated" },
