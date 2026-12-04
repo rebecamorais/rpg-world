@@ -14,12 +14,73 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# The jobs below run side by side; the PR waits only for the slowest one. The ruleset requires the
+# checks named `test` and `e2e`, so those two are gate jobs at the end that pass only when every job
+# they cover passed. A new job that must block the merge goes in one of their `needs`.
 jobs:
-  test:
+  checks:
     # Drafts skip CI (a skipped job counts as passing for the ruleset, and a draft can't merge)
     if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js 26
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Type Check
+        run: npx tsc --noEmit
+
+      - name: Run Lint
+        run: npm run lint
+
+      # Unused files, exports and dependencies (config in knip.json)
+      - name: Check Dead Code
+        run: npm run knip
+
+  unit:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: http://localhost:54421
+      SUPABASE_URL: http://localhost:54421
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_test
+      SUPABASE_SERVICE_ROLE_KEY: sb_secret_test
+      GOOGLE_CLIENT_ID: mock
+      GOOGLE_CLIENT_SECRET: mock
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js 26
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm ci
+
+      # Same unit tests, plus the coverage floor from test/vitest.config.unit.ts
+      - name: Run Unit Tests (with coverage floor)
+        run: npm run test:coverage
+
+  integration:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     env:
       NEXT_PUBLIC_SUPABASE_URL: http://localhost:54421
@@ -49,22 +110,6 @@ jobs:
       - name: Install Dependencies
         run: npm ci
 
-      - name: Type Check
-        run: npx tsc --noEmit
-
-      - name: Run Lint
-        run: npm run lint
-
-      # Unused files, exports and dependencies (config in knip.json)
-      - name: Check Dead Code
-        run: npm run knip
-
-      # 1. Rodar Testes Unitários Primeiro (Fail Fast)
-      # Same unit tests, plus the coverage floor from test/vitest.config.unit.ts
-      - name: Run Unit Tests (with coverage floor)
-        run: npm run test:coverage
-
-      # 2. Preparar Infraestrutura de Integração
       - name: Initialize Database Structure (Symlinks)
         run: npm run infra sync
 
@@ -78,22 +123,25 @@ jobs:
           npx prettier --write lib/types/database.ts
           git diff --exit-code lib/types/database.ts || (echo "::error::lib/types/database.ts está desatualizado. Rode 'npm run infra up' e commite o arquivo." && exit 1)
 
-      # 3. Rodar Testes de Integração
       - name: Run Integration Tests
         run: npm run test:integration
 
-  # Ponta a ponta com Playwright: build de produção + Supabase de teste.
-  # Informativo por enquanto: não está entre os checks obrigatórios do ruleset.
-  e2e:
+  # Ponta a ponta com Playwright: build de produção + Supabase de teste, dividido em shards que
+  # rodam em paralelo (cada um com seu build e seu banco).
+  e2e-shard:
     if: github.event.pull_request.draft == false
+    name: e2e (${{ matrix.shard }}/3)
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 20
+
+    strategy:
+      # One failing shard doesn't cancel the others, so a run shows every failing test at once
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
 
     steps:
-      # The test stack's ports (54420-54435, database/db-test/supabase/config.toml) sit inside Linux's
-      # ephemeral range (32768-60999): an outbound connection made earlier in the job can take one,
-      # and `supabase start` then fails with "address already in use". From this step on, reserved
-      # ports are never handed out as a connection's local port.
+      # Same reason as in the integration job
       - name: Reserve Supabase Test Ports
         run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54420-54435
 
@@ -137,14 +185,38 @@ jobs:
         run: npx supabase start --workdir database/db-test
 
       - name: Run E2E Tests
-        run: npm run test:e2e
+        run: npm run test:e2e -- --shard=${{ matrix.shard }}/3
 
       - name: Upload Playwright Report
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: |
             playwright-report/
             test-results/
           retention-days: 7
+
+  # Gate jobs: the names the ruleset requires. `always()` makes them run (and fail) when a job they
+  # need failed or was cancelled, instead of being skipped, which would count as passing.
+  test:
+    if: always() && github.event.pull_request.draft == false
+    needs: [checks, unit, integration]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: All test jobs passed
+        run: |
+          echo '${{ toJSON(needs) }}'
+          [ "${{ needs.checks.result }}" = success ] &&
+          [ "${{ needs.unit.result }}" = success ] &&
+          [ "${{ needs.integration.result }}" = success ]
+
+  e2e:
+    if: always() && github.event.pull_request.draft == false
+    needs: [e2e-shard]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: All e2e shards passed
+        run: '[ "${{ needs.e2e-shard.result }}" = success ]'
