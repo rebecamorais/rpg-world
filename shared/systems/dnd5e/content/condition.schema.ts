@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /** One effect of a 2014 exhaustion level (SRD 5.1, "Exhaustion" table). */
-export const exhaustionEffectSchema = z.enum([
+const exhaustionEffectSchema = z.enum([
   'ability-check-disadvantage',
   'speed-halved',
   'attack-disadvantage',
@@ -18,7 +18,7 @@ export const exhaustionEffectSchema = z.enum([
  * - `per-level` (2024): each level takes `d20TestPenalty` from every D20 Test and
  *   `speedPenaltyFt` feet from Speed; the creature dies at `deathAt`.
  */
-export const exhaustionRulesSchema = z.discriminatedUnion('kind', [
+const exhaustionRulesSchema = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('table'),
     levels: z.array(z.array(exhaustionEffectSchema).min(1)).length(6),
@@ -62,7 +62,6 @@ export const conditionTranslationSchema = z
   .object({ name: z.string(), description: z.string() })
   .partial();
 
-export type ExhaustionEffect = z.infer<typeof exhaustionEffectSchema>;
 export type ExhaustionRules = z.infer<typeof exhaustionRulesSchema>;
 export type ConditionData = z.infer<typeof conditionDataSchema>;
 export type ConditionText = z.infer<typeof conditionTextSchema>;
