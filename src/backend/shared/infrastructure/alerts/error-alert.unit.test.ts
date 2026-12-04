@@ -14,6 +14,11 @@ const MAX_MESSAGE = 500;
 const WEBHOOK = 'https://discord.com/api/webhooks/1/token';
 const UUID = '3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b';
 
+// Wall-clock ceiling for the "linear time" tests. A linear pass over these inputs takes a few
+// milliseconds locally and 60 to 80 ms on a CI runner with coverage on (a 50 ms limit failed
+// there); a backtracking regex on the same inputs takes about 3 s.
+const SLOW_MS = 1000;
+
 describe('redact', () => {
   it('tira e-mails, uuids e números longos do texto', () => {
     const text = redact(
@@ -58,7 +63,7 @@ describe('redact', () => {
     const input = unit.repeat(times);
     const start = performance.now();
     redact(input);
-    expect(performance.now() - start).toBeLessThan(50);
+    expect(performance.now() - start).toBeLessThan(SLOW_MS);
   });
 });
 
@@ -381,7 +386,7 @@ describe('createErrorAlerter', () => {
     await send({ ...ALERT, message: 'a-'.repeat(500_000) });
     await send({ ...ALERT, message: 'a'.repeat(1_000_000) });
 
-    expect(performance.now() - start).toBeLessThan(50);
+    expect(performance.now() - start).toBeLessThan(SLOW_MS);
   });
 
   describe('o webhook do ambiente', () => {
