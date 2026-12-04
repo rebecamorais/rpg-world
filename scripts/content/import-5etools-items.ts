@@ -23,6 +23,7 @@ import {
 import { writeFormatted } from '../write-formatted';
 import {
   type FiveToolsItem,
+  type FiveToolsItemEntry,
   type FiveToolsItemMastery,
   type ItemBook,
   isSrdItem,
@@ -32,6 +33,7 @@ import {
   toItemText,
   toWeaponMastery,
   unseenListedItems,
+  withItemEntries,
 } from './5etools-items';
 import { VERSION, fetchJson } from './5etools-source';
 
@@ -61,8 +63,13 @@ async function importMasteries(all: FiveToolsItemMastery[]) {
   return new Set(data.map((m) => m.id));
 }
 
-async function importBook(book: ItemBook, all: FiveToolsItem[], masteries: Set<string>) {
-  const items = all.filter((item) => isSrdItem(item, book));
+async function importBook(
+  book: ItemBook,
+  all: FiveToolsItem[],
+  withShared: (items: FiveToolsItem[]) => FiveToolsItem[],
+  masteries: Set<string>,
+) {
+  const items = withShared(all.filter((item) => isSrdItem(item, book)));
   const unseen = unseenListedItems(book, items);
   if (unseen.length) throw new Error(`${book}: listed items 5etools no longer has: ${unseen}`);
   const sorted = [...items].sort((a, b) => toItemId(a).localeCompare(toItemId(b)));
@@ -91,16 +98,19 @@ async function importBook(book: ItemBook, all: FiveToolsItem[], masteries: Set<s
 }
 
 async function main() {
-  const [{ baseitem, itemMastery }, { item }] = await Promise.all([
-    fetchJson<{ baseitem: FiveToolsItem[]; itemMastery: FiveToolsItemMastery[] }>(
-      'items-base.json',
-    ),
+  const [{ baseitem, itemMastery, itemEntry }, { item }] = await Promise.all([
+    fetchJson<{
+      baseitem: FiveToolsItem[];
+      itemMastery: FiveToolsItemMastery[];
+      itemEntry: FiveToolsItemEntry[];
+    }>('items-base.json'),
     fetchJson<{ item: FiveToolsItem[] }>('items.json'),
   ]);
   const all = [...baseitem, ...item];
+  const withShared = (items: FiveToolsItem[]) => items.map((i) => withItemEntries(i, itemEntry));
   const masteries = await importMasteries(itemMastery);
-  const n52 = await importBook('srd-5.2', all, masteries);
-  const n51 = await importBook('srd-5.1', all, masteries);
+  const n52 = await importBook('srd-5.2', all, withShared, masteries);
+  const n51 = await importBook('srd-5.1', all, withShared, masteries);
   console.log(
     `Items: SRD 5.2 ${n52} (${masteries.size} weapon masteries), SRD 5.1 ${n51}, from 5etools ${VERSION}`,
   );

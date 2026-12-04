@@ -233,31 +233,31 @@ describe('content catalog characterization', () => {
         },
         "list __proto__": {
           "count": 734,
-          "sha256": "559a8942a860720a07c07d25989a398ee2c194bc83660b6ce03d8809ae72c933",
+          "sha256": "f967d5e82d9fdb448e7084904c6d78986fd5b527d7ec9a7dbcc7fd428e524038",
         },
         "list en": {
           "count": 734,
-          "sha256": "559a8942a860720a07c07d25989a398ee2c194bc83660b6ce03d8809ae72c933",
+          "sha256": "f967d5e82d9fdb448e7084904c6d78986fd5b527d7ec9a7dbcc7fd428e524038",
         },
         "list es": {
           "count": 734,
-          "sha256": "559a8942a860720a07c07d25989a398ee2c194bc83660b6ce03d8809ae72c933",
+          "sha256": "f967d5e82d9fdb448e7084904c6d78986fd5b527d7ec9a7dbcc7fd428e524038",
         },
         "list pt": {
           "count": 734,
-          "sha256": "93ab563fd219687616031afc2aac377f30c07a81bbcbd6c57d91eb18a9f19702",
+          "sha256": "0d55d1c24d0db7cb7c8ee89a17fe21489eabec44dcdcc3db51b92fd66ec77363",
         },
         "list pt_BR": {
           "count": 734,
-          "sha256": "559a8942a860720a07c07d25989a398ee2c194bc83660b6ce03d8809ae72c933",
+          "sha256": "f967d5e82d9fdb448e7084904c6d78986fd5b527d7ec9a7dbcc7fd428e524038",
         },
         "list sv": {
           "count": 734,
-          "sha256": "559a8942a860720a07c07d25989a398ee2c194bc83660b6ce03d8809ae72c933",
+          "sha256": "f967d5e82d9fdb448e7084904c6d78986fd5b527d7ec9a7dbcc7fd428e524038",
         },
         "list undefined": {
           "count": 734,
-          "sha256": "559a8942a860720a07c07d25989a398ee2c194bc83660b6ce03d8809ae72c933",
+          "sha256": "f967d5e82d9fdb448e7084904c6d78986fd5b527d7ec9a7dbcc7fd428e524038",
         },
       }
     `);

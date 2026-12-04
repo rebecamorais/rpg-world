@@ -507,7 +507,7 @@
   },
   "potion-of-acid-resistance": {
     "name": "Potion of Acid Resistance",
-    "description": "{#itemEntry Potion of Resistance|XDMG}"
+    "description": "When you drink this potion, you have {@variantrule Resistance|XPHB} to acid damage for 1 hour."
   },
   "potion-of-animal-friendship": {
     "name": "Potion of Animal Friendship",
@@ -521,25 +521,17 @@
     "name": "Potion of Climbing",
     "description": "When you drink this potion, you gain a {@variantrule Climb Speed|XPHB} equal to your {@variantrule Speed|XPHB} for 1 hour. During this time, you have {@variantrule Advantage|XPHB} on Strength ({@skill Athletics|XPHB}) checks to climb.\nThis potion is separated into brown, silver, and gray layers resembling bands of stone. Shaking the bottle fails to mix the colors."
   },
-  "potion-of-cloud-giant-strength": {
-    "name": "Potion of Cloud Giant Strength",
-    "description": "When you drink this potion, your Strength score changes to 27 for 1 hour. The potion has no effect on you if your Strength is equal to or greater than that score.\nThis potion's transparent liquid has floating in it a sliver of fingernail from a cloud giant."
-  },
   "potion-of-cold-resistance": {
     "name": "Potion of Cold Resistance",
-    "description": "{#itemEntry Potion of Resistance|XDMG}"
+    "description": "When you drink this potion, you have {@variantrule Resistance|XPHB} to cold damage for 1 hour."
   },
   "potion-of-diminution": {
     "name": "Potion of Diminution",
     "description": "When you drink this potion, you gain the \"reduce\" effect of the {@spell Enlarge/Reduce|XPHB} spell for {@dice 1d4} hours (no {@status Concentration|XPHB} required).\nThe red in the potion's liquid continuously contracts to a tiny bead and then expands to color the clear liquid around it. Shaking the bottle fails to interrupt this process."
   },
-  "potion-of-fire-giant-strength": {
-    "name": "Potion of Fire Giant Strength",
-    "description": "When you drink this potion, your Strength score changes to 25 for 1 hour. The potion has no effect on you if your Strength is equal to or greater than that score.\nThis potion's transparent liquid has floating in it a sliver of fingernail from a fire giant."
-  },
   "potion-of-fire-resistance": {
     "name": "Potion of Fire Resistance",
-    "description": "{#itemEntry Potion of Resistance|XDMG}"
+    "description": "When you drink this potion, you have {@variantrule Resistance|XPHB} to fire damage for 1 hour."
   },
   "potion-of-flying": {
     "name": "Potion of Flying",
@@ -547,15 +539,35 @@
   },
   "potion-of-force-resistance": {
     "name": "Potion of Force Resistance",
-    "description": "{#itemEntry Potion of Resistance|XDMG}"
-  },
-  "potion-of-frost-giant-strength": {
-    "name": "Potion of Frost Giant Strength",
-    "description": "When you drink this potion, your Strength score changes to 23 for 1 hour. The potion has no effect on you if your Strength is equal to or greater than that score.\nThis potion's transparent liquid has floating in it a sliver of fingernail from a frost giant."
+    "description": "When you drink this potion, you have {@variantrule Resistance|XPHB} to force damage for 1 hour."
   },
   "potion-of-gaseous-form": {
     "name": "Potion of Gaseous Form",
     "description": "When you drink this potion, you gain the effect of the {@spell Gaseous Form|XPHB} spell for 1 hour (no {@status Concentration|XPHB} required) or until you end the effect as a {@variantrule Bonus Action|XPHB}.\nThis potion's container seems to hold fog that moves and pours like water."
+  },
+  "potion-of-giant-strength-cloud": {
+    "name": "Potion of Giant Strength (cloud)",
+    "description": "When you drink this potion, your Strength score changes to 27 for 1 hour. The potion has no effect on you if your Strength is equal to or greater than that score.\nThis potion's transparent liquid has floating in it a sliver of light resembling a giant's fingernail."
+  },
+  "potion-of-giant-strength-fire": {
+    "name": "Potion of Giant Strength (fire)",
+    "description": "When you drink this potion, your Strength score changes to 25 for 1 hour. The potion has no effect on you if your Strength is equal to or greater than that score.\nThis potion's transparent liquid has floating in it a sliver of light resembling a giant's fingernail."
+  },
+  "potion-of-giant-strength-frost": {
+    "name": "Potion of Giant Strength (frost)",
+    "description": "When you drink this potion, your Strength score changes to 23 for 1 hour. The potion has no effect on you if your Strength is equal to or greater than that score.\nThis potion's transparent liquid has floating in it a sliver of light resembling a giant's fingernail."
+  },
+  "potion-of-giant-strength-hill": {
+    "name": "Potion of Giant Strength (hill)",
+    "description": "When you drink this potion, your Strength score changes to 21 for 1 hour. The potion has no effect on you if your Strength is equal to or greater than that score.\nThis potion's transparent liquid has floating in it a sliver of light resembling a giant's fingernail."
+  },
+  "potion-of-giant-strength-stone": {
+    "name": "Potion of Giant Strength (stone)",
+    "description": "When you drink this potion, your Strength score changes to 23 for 1 hour. The potion has no effect on you if your Strength is equal to or greater than that score.\nThis potion's transparent liquid has floating in it a sliver of light resembling a giant's fingernail."
+  },
+  "potion-of-giant-strength-storm": {
+    "name": "Potion of Giant Strength (storm)",
+    "description": "When you drink this potion, your Strength score changes to 29 for 1 hour. The potion has no effect on you if your Strength is equal to or greater than that score.\nThis potion's transparent liquid has floating in it a sliver of light resembling a giant's fingernail."
   },
   "potion-of-growth": {
     "name": "Potion of Growth",
@@ -581,10 +593,6 @@
     "name": "Potion of Heroism",
     "description": "When you drink this potion, you gain 10 {@variantrule Temporary Hit Points|XPHB} that last for 1 hour. For the same duration, you are under the effect of the {@spell Bless|XPHB} spell (no {@status Concentration|XPHB} required).\nThis potion's blue liquid bubbles and steams as if boiling."
   },
-  "potion-of-hill-giant-strength": {
-    "name": "Potion of Hill Giant Strength",
-    "description": "When you drink this potion, your Strength score changes to 21 for 1 hour. The potion has no effect on you if your Strength is equal to or greater than that score.\nThis potion's transparent liquid has floating in it a sliver of fingernail from a hill giant."
-  },
   "potion-of-invisibility": {
     "name": "Potion of Invisibility",
     "description": "This potion's container looks empty but feels as though it holds liquid. When you drink the potion, you have the {@condition Invisible|XPHB} condition for 1 hour. The effect ends early if you make an attack roll, deal damage, or cast a spell."
@@ -595,7 +603,7 @@
   },
   "potion-of-lightning-resistance": {
     "name": "Potion of Lightning Resistance",
-    "description": "{#itemEntry Potion of Resistance|XDMG}"
+    "description": "When you drink this potion, you have {@variantrule Resistance|XPHB} to lightning damage for 1 hour."
   },
   "potion-of-longevity": {
     "name": "Potion of Longevity",
@@ -607,7 +615,7 @@
   },
   "potion-of-necrotic-resistance": {
     "name": "Potion of Necrotic Resistance",
-    "description": "{#itemEntry Potion of Resistance|XDMG}"
+    "description": "When you drink this potion, you have {@variantrule Resistance|XPHB} to necrotic damage for 1 hour."
   },
   "potion-of-poison": {
     "name": "Potion of Poison",
@@ -615,31 +623,23 @@
   },
   "potion-of-poison-resistance": {
     "name": "Potion of Poison Resistance",
-    "description": "{#itemEntry Potion of Resistance|XDMG}"
+    "description": "When you drink this potion, you have {@variantrule Resistance|XPHB} to poison damage for 1 hour."
   },
   "potion-of-psychic-resistance": {
     "name": "Potion of Psychic Resistance",
-    "description": "{#itemEntry Potion of Resistance|XDMG}"
+    "description": "When you drink this potion, you have {@variantrule Resistance|XPHB} to psychic damage for 1 hour."
   },
   "potion-of-radiant-resistance": {
     "name": "Potion of Radiant Resistance",
-    "description": "{#itemEntry Potion of Resistance|XDMG}"
+    "description": "When you drink this potion, you have {@variantrule Resistance|XPHB} to radiant damage for 1 hour."
   },
   "potion-of-speed": {
     "name": "Potion of Speed",
     "description": "When you drink this potion, you gain the effect of the {@spell Haste|XPHB} spell for 1 minute (no {@status Concentration|XPHB} required) without suffering the wave of lethargy that typically occurs when the effect ends.\nThis potion's yellow fluid is streaked with black and swirls on its own."
   },
-  "potion-of-stone-giant-strength": {
-    "name": "Potion of Stone Giant Strength",
-    "description": "When you drink this potion, your Strength score changes to 23 for 1 hour. The potion has no effect on you if your Strength is equal to or greater than that score.\nThis potion's transparent liquid has floating in it a sliver of fingernail from a stone giant."
-  },
-  "potion-of-storm-giant-strength": {
-    "name": "Potion of Storm Giant Strength",
-    "description": "When you drink this potion, your Strength score changes to 29 for 1 hour. The potion has no effect on you if your Strength is equal to or greater than that score.\nThis potion's transparent liquid has floating in it a sliver of fingernail from a storm giant."
-  },
   "potion-of-thunder-resistance": {
     "name": "Potion of Thunder Resistance",
-    "description": "{#itemEntry Potion of Resistance|XDMG}"
+    "description": "When you drink this potion, you have {@variantrule Resistance|XPHB} to thunder damage for 1 hour."
   },
   "potion-of-vitality": {
     "name": "Potion of Vitality",
@@ -684,7 +684,7 @@
   "ring-mail": { "name": "Ring Mail" },
   "ring-of-acid-resistance": {
     "name": "Ring of Acid Resistance",
-    "description": "{#itemEntry Ring of Resistance|XDMG}"
+    "description": "You have {@variantrule Resistance|XPHB} to acid damage while wearing this ring. The ring is set with pearl."
   },
   "ring-of-animal-influence": {
     "name": "Ring of Animal Influence",
@@ -692,7 +692,7 @@
   },
   "ring-of-cold-resistance": {
     "name": "Ring of Cold Resistance",
-    "description": "{#itemEntry Ring of Resistance|XDMG}"
+    "description": "You have {@variantrule Resistance|XPHB} to cold damage while wearing this ring. The ring is set with tourmaline."
   },
   "ring-of-djinni-summoning": {
     "name": "Ring of Djinni Summoning",
@@ -724,11 +724,11 @@
   },
   "ring-of-fire-resistance": {
     "name": "Ring of Fire Resistance",
-    "description": "{#itemEntry Ring of Resistance|XDMG}"
+    "description": "You have {@variantrule Resistance|XPHB} to fire damage while wearing this ring. The ring is set with garnet."
   },
   "ring-of-force-resistance": {
     "name": "Ring of Force Resistance",
-    "description": "{#itemEntry Ring of Resistance|XDMG}"
+    "description": "You have {@variantrule Resistance|XPHB} to force damage while wearing this ring. The ring is set with sapphire."
   },
   "ring-of-free-action": {
     "name": "Ring of Free Action",
@@ -744,7 +744,7 @@
   },
   "ring-of-lightning-resistance": {
     "name": "Ring of Lightning Resistance",
-    "description": "{#itemEntry Ring of Resistance|XDMG}"
+    "description": "You have {@variantrule Resistance|XPHB} to lightning damage while wearing this ring. The ring is set with citrine."
   },
   "ring-of-mind-shielding": {
     "name": "Ring of Mind Shielding",
@@ -752,11 +752,11 @@
   },
   "ring-of-necrotic-resistance": {
     "name": "Ring of Necrotic Resistance",
-    "description": "{#itemEntry Ring of Resistance|XDMG}"
+    "description": "You have {@variantrule Resistance|XPHB} to necrotic damage while wearing this ring. The ring is set with jet."
   },
   "ring-of-poison-resistance": {
     "name": "Ring of Poison Resistance",
-    "description": "{#itemEntry Ring of Resistance|XDMG}"
+    "description": "You have {@variantrule Resistance|XPHB} to poison damage while wearing this ring. The ring is set with amethyst."
   },
   "ring-of-protection": {
     "name": "Ring of Protection",
@@ -764,11 +764,11 @@
   },
   "ring-of-psychic-resistance": {
     "name": "Ring of Psychic Resistance",
-    "description": "{#itemEntry Ring of Resistance|XDMG}"
+    "description": "You have {@variantrule Resistance|XPHB} to psychic damage while wearing this ring. The ring is set with jade."
   },
   "ring-of-radiant-resistance": {
     "name": "Ring of Radiant Resistance",
-    "description": "{#itemEntry Ring of Resistance|XDMG}"
+    "description": "You have {@variantrule Resistance|XPHB} to radiant damage while wearing this ring. The ring is set with topaz."
   },
   "ring-of-regeneration": {
     "name": "Ring of Regeneration",
@@ -780,7 +780,7 @@
   },
   "ring-of-spell-storing": {
     "name": "Ring of Spell Storing",
-    "description": "This ring stores spells cast into it, holding them until the attuned wearer uses them. The ring can store up to 5 levels worth of spells at a time. When found, it contains {@dice 1d6 - 1} levels of stored spells chosen by the DM.\nAny creature can cast a spell of level 1 through 5 into the ring by touching the ring as the spell is cast. The spell has no effect other than to be stored in the ring. If the ring can't hold the spell, the spell is expended without effect. The level of the slot used to cast the spell determines how much space it uses.\nWhile wearing this ring, you can cast any spell stored in it. The spell uses the slot level, spell save DC, spell attack bonus, and spellcasting ability of the original caster but is otherwise treated as if you cast the spell. The spell cast from the ring is no longer stored in it, freeing up space."
+    "description": "This ring stores spells cast into it, holding them until the attuned wearer uses them. The ring can store up to 5 levels worth of spells at a time. When found, it contains {@dice 1d6 - 1} levels of stored spells chosen by the GM.\nAny creature can cast a spell of level 1 through 5 into the ring by touching the ring as the spell is cast. The spell has no effect other than to be stored in the ring. If the ring can't hold the spell, the spell is expended without effect. The level of the slot used to cast the spell determines how much space it uses.\nWhile wearing this ring, you can cast any spell stored in it. The spell uses the slot level, spell save DC, spell attack bonus, and spellcasting ability of the original caster but is otherwise treated as if you cast the spell. The spell cast from the ring is no longer stored in it, freeing up space."
   },
   "ring-of-spell-turning": {
     "name": "Ring of Spell Turning",
@@ -804,7 +804,7 @@
   },
   "ring-of-thunder-resistance": {
     "name": "Ring of Thunder Resistance",
-    "description": "{#itemEntry Ring of Resistance|XDMG}"
+    "description": "You have {@variantrule Resistance|XPHB} to thunder damage while wearing this ring. The ring is set with spinel."
   },
   "ring-of-warmth": {
     "name": "Ring of Warmth",
@@ -1001,8 +1001,7 @@
   },
   "staff-of-withering": {
     "name": "Staff of Withering",
-    "description": "This staff has 3 charges and regains {@dice 1d3} expended charges daily at dawn.\nThe staff can be wielded as a magic Quarterstaff. On a hit, it deals damage as a normal Quarterstaff, and you can expend 1 charge to deal an extra {@damage 2d10} Necrotic damage to the target and force it to make a {@dc 15} Constitution saving throw. On a failed save, the target has {@variantrule Disadvantage|XPHB} for 1 hour on any ability check or saving throw that uses Strength or Constitution.",
-    "attunementBy": "by a cleric, druid, or warlock"
+    "description": "This staff has 3 charges and regains {@dice 1d3} expended charges daily at dawn.\nThe staff can be wielded as a magic Quarterstaff. On a hit, it deals damage as a normal Quarterstaff, and you can expend 1 charge to deal an extra {@damage 2d10} Necrotic damage to the target and force it to make a {@dc 15} Constitution saving throw. On a failed save, the target has {@variantrule Disadvantage|XPHB} for 1 hour on any ability check or saving throw that uses Strength or Constitution."
   },
   "string": {
     "name": "String",
@@ -1105,7 +1104,7 @@
   },
   "wand-of-wonder": {
     "name": "Wand of Wonder",
-    "description": "This wand has 7 charges. While holding it, you can take a {@action Magic|XPHB} action to expend 1 charge while choosing a point within 120 feet of yourself. That location becomes the point of origin of a spell or other magical effect determined by rolling on the Wand of Wonder Effects table. Spells cast from the wand have a save DC of 15. If a spell's maximum range is normally less than 120 feet, it becomes 120 feet when cast from the wand. If an effect has multiple possible subjects, the DM determines randomly which among them are affected.\nRegaining Charges. The wand regains {@dice 1d6 + 1} expended charges daily at dawn. If you expend the wand's last charge, roll {@dice 1d20}. On a 1, the wand crumbles into dust and is destroyed.\nWand of Wonder Effects\n1d100 | Effect\n01-20 | You cast a spell originating from the chosen point. Roll {@dice 1d10} to determine the spell: on a {@b 1-2}, {@spell Darkness|XPHB}; on a {@b 3-4}, {@spell Faerie Fire|XPHB}; on a {@b 5-6}, {@spell Fireball|XPHB}; on a {@b 7-8}, {@spell Slow|XPHB}; on a {@b 9-10}, {@spell Stinking Cloud|XPHB}.\n21-25 | Nothing happens at the chosen point of origin. Instead, you have the {@condition Stunned|XPHB} condition until the start of your next turn, believing something awesome just happened.\n26-30 | You cast {@spell Gust of Wind|XPHB}. The {@variantrule Line [Area of Effect]|XPHB|Line} created by the spell extends from you to the chosen point of origin.\n31-35 | Nothing happens at the chosen point of origin. Instead, you take {@damage 1d6} Psychic damage.\n36-40 | Heavy rain falls for 1 minute in a 120-foot-high, 60-foot-radius {@variantrule Cylinder [Area of Effect]|XPHB|Cylinder} centered on the chosen point of origin. During that time, the area of effect is {@variantrule Lightly Obscured|XPHB}.\n41-45 | A cloud of 600 oversized butterflies fills a 60-foot-high, 30-foot-radius {@variantrule Cylinder [Area of Effect]|XPHB|Cylinder} centered on the chosen point of origin. The butterflies remain for 10 minutes, during which time the area of effect is {@variantrule Heavily Obscured|XPHB}.\n46-50 | You cast {@spell Lightning Bolt|XPHB}. The {@variantrule Line [Area of Effect]|XPHB|Line} created by the spell extends from you to the chosen point of origin.\n51-55 | The creature closest to the chosen point of origin is enlarged as if you had cast {@spell Enlarge/Reduce|XPHB} on it. If the target isn't you and can't be affected by that spell, you become the target instead.\n56-60 | A magically formed creature appears in an unoccupied space as close to the chosen point of origin as possible. The creature isn't under your control, acts as it normally would, and disappears after 1 hour or when it drops to 0 {@variantrule Hit Points|XPHB}. Roll {@dice 1d4} to determine which creature appears. On a {@b 1}, a {@creature Rhinoceros|XMM} appears; on a {@b 2}, an {@creature Elephant|XMM} appears; and on a {@b 3-4}, a {@creature Rat|XMM} appears.\n61-64 | Grass covers a 60-foot-radius circle of ground, with the center of that circle as close to the chosen point of origin as possible. Grass that's already there grows to ten times its normal size and remains overgrown for 1 minute.\n65-68 | An object of the DM's choice disappears into the Ethereal Plane. The object must be neither worn nor carried, within 120 feet of the chosen point of origin, and no larger than 10 feet in any dimension. If there are no such objects in range, nothing happens.\n69-72 | Nothing happens at the chosen point of origin. Instead, you shrink as if you had cast {@spell Enlarge/Reduce|XPHB} on yourself and remain in that state for 1 minute.\n73-77 | Leaves grow from the creature nearest to the chosen point of origin. Unless they are picked off, the leaves turn brown and fall off after 24 hours.\n78-82 | Nothing happens at the chosen point of origin. Instead, a burst of colorful, shimmering light extends from you in a 30-foot {@variantrule Emanation [Area of Effect]|XPHB|Emanation}. Each creature in the area must succeed on a {@dc 15} Constitution saving throw or have the {@condition Blinded|XPHB} condition for 1 minute. A creature repeats the save at the end of each of its turns, ending the effect on itself on a success.\n83-87 | Nothing happens at the chosen point of origin. Instead, you cast {@spell Invisibility|XPHB} on yourself.\n88-92 | Nothing happens at the chosen point of origin. Instead, a stream of {@dice 1d4 × 10} gems, each worth 1 GP, shoots from the wand's tip in a {@variantrule Line [Area of Effect]|XPHB|Line} 30 feet long and 5 feet wide toward the chosen point of origin. Each gem deals 1 Bludgeoning damage, and the total damage of the gems is divided equally among all creatures in the {@variantrule Line [Area of Effect]|XPHB|Line}.\n93-97 | You cast {@spell Polymorph|XPHB}, targeting the creature closest to the chosen point of origin. Roll {@dice 1d4} to determine the target's new form. On a {@b 1}, the new form is a {@creature Black Bear|XMM}; on a {@b 2}, the new form is a {@creature Giant Wasp|XMM}; on a {@b 3-4}, the new form is a {@creature Frog|XMM}.\n98-00 | The creature closest to the chosen point of origin makes a {@dc 15} Constitution saving throw. On a failed save, the creature has the {@condition Restrained|XPHB} condition and begins to turn to stone. While {@condition Restrained|XPHB} in this way, the creature repeats the save at the end of its next turn. On a successful save, the effect ends. On a failed save, the creature has the {@condition Petrified|XPHB} condition instead of the {@condition Restrained|XPHB} condition. The petrification lasts until the creature is freed by the {@spell Greater Restoration|XPHB} spell or similar magic."
+    "description": "This wand has 7 charges. While holding it, you can take a {@action Magic|XPHB} action to expend 1 charge while choosing a point within 120 feet of yourself. That location becomes the point of origin of a spell or other magical effect determined by rolling on the Wand of Wonder Effects table. Spells cast from the wand have a save DC of 15. If a spell's maximum range is normally less than 120 feet, it becomes 120 feet when cast from the wand. If an effect has multiple possible subjects, the GM determines randomly which among them are affected.\nRegaining Charges. The wand regains {@dice 1d6 + 1} expended charges daily at dawn. If you expend the wand's last charge, roll {@dice 1d20}. On a 1, the wand crumbles into dust and is destroyed.\nWand of Wonder Effects\n1d100 | Effect\n01-20 | You cast a spell originating from the chosen point. Roll {@dice 1d10} to determine the spell: on a {@b 1-2}, {@spell Darkness|XPHB}; on a {@b 3-4}, {@spell Faerie Fire|XPHB}; on a {@b 5-6}, {@spell Fireball|XPHB}; on a {@b 7-8}, {@spell Slow|XPHB}; on a {@b 9-10}, {@spell Stinking Cloud|XPHB}.\n21-25 | Nothing happens at the chosen point of origin. Instead, you have the {@condition Stunned|XPHB} condition until the start of your next turn, believing something awesome just happened.\n26-30 | You cast {@spell Gust of Wind|XPHB}. The {@variantrule Line [Area of Effect]|XPHB|Line} created by the spell extends from you to the chosen point of origin.\n31-35 | Nothing happens at the chosen point of origin. Instead, you take {@damage 1d6} Psychic damage.\n36-40 | Heavy rain falls for 1 minute in a 120-foot-high, 60-foot-radius {@variantrule Cylinder [Area of Effect]|XPHB|Cylinder} centered on the chosen point of origin. During that time, the area of effect is {@variantrule Lightly Obscured|XPHB}.\n41-45 | A cloud of 600 oversized butterflies fills a 60-foot-high, 30-foot-radius {@variantrule Cylinder [Area of Effect]|XPHB|Cylinder} centered on the chosen point of origin. The butterflies remain for 10 minutes, during which time the area of effect is {@variantrule Heavily Obscured|XPHB}.\n46-50 | You cast {@spell Lightning Bolt|XPHB}. The {@variantrule Line [Area of Effect]|XPHB|Line} created by the spell extends from you to the chosen point of origin.\n51-55 | The creature closest to the chosen point of origin is enlarged as if you had cast {@spell Enlarge/Reduce|XPHB} on it. If the target isn't you and can't be affected by that spell, you become the target instead.\n56-60 | A magically formed creature appears in an unoccupied space as close to the chosen point of origin as possible. The creature isn't under your control, acts as it normally would, and disappears after 1 hour or when it drops to 0 {@variantrule Hit Points|XPHB}. Roll {@dice 1d4} to determine which creature appears. On a {@b 1}, a {@creature Rhinoceros|XMM} appears; on a {@b 2}, an {@creature Elephant|XMM} appears; and on a {@b 3-4}, a {@creature Rat|XMM} appears.\n61-64 | Grass covers a 60-foot-radius circle of ground, with the center of that circle as close to the chosen point of origin as possible. Grass that's already there grows to ten times its normal size and remains overgrown for 1 minute.\n65-68 | An object of the GM's choice disappears into the Ethereal Plane. The object must be neither worn nor carried, within 120 feet of the chosen point of origin, and no larger than 10 feet in any dimension. If there are no such objects in range, nothing happens.\n69-72 | Nothing happens at the chosen point of origin. Instead, you shrink as if you had cast {@spell Enlarge/Reduce|XPHB} on yourself and remain in that state for 1 minute.\n73-77 | Leaves grow from the creature nearest to the chosen point of origin. Unless they are picked off, the leaves turn brown and fall off after 24 hours.\n78-82 | Nothing happens at the chosen point of origin. Instead, a burst of colorful, shimmering light extends from you in a 30-foot {@variantrule Emanation [Area of Effect]|XPHB|Emanation}. Each creature in the area must succeed on a {@dc 15} Constitution saving throw or have the {@condition Blinded|XPHB} condition for 1 minute. A creature repeats the save at the end of each of its turns, ending the effect on itself on a success.\n83-87 | Nothing happens at the chosen point of origin. Instead, you cast {@spell Invisibility|XPHB} on yourself.\n88-92 | Nothing happens at the chosen point of origin. Instead, a stream of {@dice 1d4 × 10} gems, each worth 1 GP, shoots from the wand's tip in a {@variantrule Line [Area of Effect]|XPHB|Line} 30 feet long and 5 feet wide toward the chosen point of origin. Each gem deals 1 Bludgeoning damage, and the total damage of the gems is divided equally among all creatures in the {@variantrule Line [Area of Effect]|XPHB|Line}.\n93-97 | You cast {@spell Polymorph|XPHB}, targeting the creature closest to the chosen point of origin. Roll {@dice 1d4} to determine the target's new form. On a {@b 1}, the new form is a {@creature Black Bear|XMM}; on a {@b 2}, the new form is a {@creature Giant Wasp|XMM}; on a {@b 3-4}, the new form is a {@creature Frog|XMM}.\n98-00 | The creature closest to the chosen point of origin makes a {@dc 15} Constitution saving throw. On a failed save, the creature has the {@condition Restrained|XPHB} condition and begins to turn to stone. While {@condition Restrained|XPHB} in this way, the creature repeats the save at the end of its next turn. On a successful save, the effect ends. On a failed save, the creature has the {@condition Petrified|XPHB} condition instead of the {@condition Restrained|XPHB} condition. The petrification lasts until the creature is freed by the {@spell Greater Restoration|XPHB} spell or similar magic."
   },
   "war-pick": { "name": "War Pick" },
   "warhammer": { "name": "Warhammer" },

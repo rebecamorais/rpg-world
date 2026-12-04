@@ -10,6 +10,7 @@ import {
   toItemText,
   toWeaponMastery,
   unseenListedItems,
+  withItemEntries,
 } from './5etools-items';
 
 // Real 5etools objects (v2.38.0), without the fields the conversion ignores.
@@ -662,5 +663,98 @@ describe('maestria de armas (2024)', () => {
     expect(() => toWeaponMastery({ ...cleave, foo: 1 } as FiveToolsItemMastery)).toThrow(
       "fields the importer doesn't know",
     );
+  });
+});
+
+describe('texto compartilhado de um grupo (itemEntry, #280)', () => {
+  const shared = [
+    {
+      name: 'Ring of Resistance',
+      source: 'DMG',
+      entriesTemplate: [
+        'You have resistance to {{item.resist}} damage while wearing this ring. The ring is set with {{item.detail1}}.',
+      ],
+    },
+    {
+      name: 'Potion of Resistance',
+      source: 'XDMG',
+      entriesTemplate: [
+        'When you drink this potion, you have {@variantrule Resistance|XPHB} to {{getFullImmRes item.resist}} damage for 1 hour.',
+      ],
+    },
+  ];
+  const ring: FiveToolsItem = {
+    name: 'Ring of Acid Resistance',
+    source: 'DMG',
+    srd: true,
+    type: 'RG',
+    rarity: 'rare',
+    resist: ['acid'],
+    detail1: 'pearl',
+    entries: ['{#itemEntry Ring of Resistance}'],
+  };
+  const potion: FiveToolsItem = {
+    name: 'Potion of Fire Resistance',
+    source: 'XDMG',
+    srd52: true,
+    type: 'P|XPHB',
+    rarity: 'uncommon',
+    resist: ['fire'],
+    entries: ['{#itemEntry Potion of Resistance|XDMG}'],
+  };
+
+  it('troca a referência pelo texto do grupo, preenchido para o item', () => {
+    expect(toItemText(withItemEntries(ring, shared)).description).toBe(
+      'You have resistance to acid damage while wearing this ring. The ring is set with pearl.',
+    );
+    expect(toItemText(withItemEntries(potion, shared)).description).toBe(
+      'When you drink this potion, you have {@variantrule Resistance|XPHB} to fire damage for 1 hour.',
+    );
+  });
+
+  it('item sem referência fica igual', () => {
+    expect(withItemEntries(rope, shared)).toBe(rope);
+  });
+
+  it('para em grupo que não existe e em campo de molde que não conhece', () => {
+    expect(() =>
+      withItemEntries({ ...ring, entries: ['{#itemEntry Ioun Stone|XDMG}'] }, shared),
+    ).toThrow('Ioun Stone');
+    expect(() => withItemEntries({ ...ring, detail1: undefined }, shared)).toThrow('item.detail1');
+  });
+});
+
+describe('nome e texto do SRD nos itens mágicos da parte 2 (#280)', () => {
+  const staffOfWithering52: FiveToolsItem = {
+    name: 'Staff of Withering',
+    source: 'XDMG',
+    srd52: true,
+    rarity: 'rare',
+    reqAttune: 'by a cleric, druid, or warlock',
+  };
+  const hillGiant52: FiveToolsItem = {
+    name: 'Potion of Hill Giant Strength',
+    source: 'XDMG',
+    srd52: true,
+    type: 'P|XPHB',
+    rarity: 'uncommon',
+    entries: [
+      "This potion's transparent liquid has floating in it a sliver of fingernail from a hill giant.",
+    ],
+  };
+
+  it('o Cajado do Definhamento de 2024 pede sintonização sem restrição, como no SRD 5.2.1', () => {
+    expect(toItemData(staffOfWithering52)).toMatchObject({ attunement: true });
+    expect(toItemText(staffOfWithering52)).not.toHaveProperty('attunementBy');
+    expect(() => toItemText({ ...staffOfWithering52, reqAttune: true })).toThrow('attunement');
+  });
+
+  it('as poções de força de gigante de 2024 usam o nome e o texto da tabela do SRD 5.2.1', () => {
+    expect(toItemId(hillGiant52)).toBe('potion-of-giant-strength-hill');
+    expect(toItemText(hillGiant52)).toEqual({
+      name: 'Potion of Giant Strength (hill)',
+      description:
+        "This potion's transparent liquid has floating in it a sliver of light resembling a giant's fingernail.",
+    });
   });
 });

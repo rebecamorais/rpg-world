@@ -64,6 +64,10 @@ export interface FiveToolsItem {
   bonusSavingThrow?: string;
   bonusSpellAttack?: string;
   bonusWeapon?: string;
+  /** Damage types the item gives resistance to, e.g. `["acid"]`. */
+  resist?: string[];
+  /** The gem or color in the name, e.g. `pearl`. */
+  detail1?: string;
   reqAttuneTags?: unknown[];
   typeAlt?: string;
   weaponCategory?: string;
@@ -115,6 +119,8 @@ const EXPECTED_MAGIC: Readonly<Record<ItemBook, readonly string[]>> = {
   'srd-5.2': ['Potion of Healing', ...scrolls('srd-5.2'), 'Wand of Magic Missiles'],
 };
 
+const GIANTS = ['hill', 'frost', 'stone', 'fire', 'cloud', 'storm'];
+
 /**
  * Items 5etools flags with `true` whose name in the SRD is another: the SRD 5.2.1 names the
  * stronger potions in the Potions of Healing table, "Potion of Healing (greater)".
@@ -125,6 +131,13 @@ const SRD_NAMES: Readonly<Record<ItemBook, Readonly<Record<string, string>>>> = 
     'Potion of Greater Healing': 'Potion of Healing (greater)',
     'Potion of Superior Healing': 'Potion of Healing (superior)',
     'Potion of Supreme Healing': 'Potion of Healing (supreme)',
+    // The Potion of Giant Strength table (p. 235) names frost and stone in one row; each stays an item
+    ...Object.fromEntries(
+      GIANTS.map((giant) => [
+        `Potion of ${giant[0].toUpperCase()}${giant.slice(1)} Giant Strength`,
+        `Potion of Giant Strength (${giant})`,
+      ]),
+    ),
   },
 };
 
@@ -175,6 +188,9 @@ const scrollFixes52 = (level: string): SrdFix[] => [
 const scrollFixes = (book: ItemBook, fixes: (level: string) => SrdFix[]) =>
   Object.fromEntries(SCROLL_LEVELS[book].map((level) => [`Spell Scroll (${level})`, fixes(level)]));
 
+/** The books say "DM"; the SRD 5.1 and 5.2.1 say "GM" (#280, part 2). */
+const GM_FIX: SrdFix = { from: 'the DM', to: 'the GM' };
+
 /**
  * Where the 5etools text (DMG/XDMG) isn't the SRD's: names the SRD doesn't use, a sentence from
  * the paid book and typos, by the item's 5etools name. Each `from` was found by comparing every
@@ -193,12 +209,69 @@ const SRD_FIXES: Readonly<Record<ItemBook, Readonly<Record<string, readonly SrdF
     ],
     Rowboat: [{ from: 'lakes and rivers, If going', to: 'lakes and rivers. If going' }],
     ...scrollFixes('srd-5.1', scrollFixes51),
+    // #280, part 2 (SRD 5.1 pp. 240-250)
+    'Ring of Spell Storing': [GM_FIX],
+    'Ring of the Ram': [
+      {
+        from: 'charges to make a ranged spell attack against one creature',
+        to: 'charges to attack one creature',
+      },
+    ],
+    'Rod of Lordly Might': [
+      {
+        from: 'attack and damage roll made with it. The rod has',
+        to: 'attack and damage rolls made with it. The rod has',
+      },
+      {
+        from: "{@item flame tongue} as a fiery blade sprouts from the end opposite the rod's flanged head (you choose the type of sword).",
+        to: "{@item flame tongue}, as a fiery blade sprouts from the end opposite the rod's flanged head.",
+      },
+      { from: 'the target rakes an extra', to: 'the target takes an extra' },
+    ],
+    'Staff of Power': [
+      { from: 'attack and damage roll but loses', to: 'attack and damage rolls but loses' },
+      {
+        from: 'the staff regain {@dice 1d8 + 2} charges',
+        to: 'the staff regains {@dice 1d8 + 2} charges',
+      },
+    ],
+    'Wand of Fear': [
+      {
+        from: 'an effect that prevent it from moving',
+        to: 'an effect that prevents it from moving',
+      },
+    ],
+    'Wand of Wonder': [GM_FIX],
   },
   'srd-5.2': {
     'Carrion Crawler Mucus': [{ from: 'Carrion Crawler Mucus', to: 'Crawler Mucus' }],
     "Lolth's Sting": [{ from: "Lolth's Sting", to: "Spider's Sting" }],
     ...scrollFixes('srd-5.2', scrollFixes52),
+    // #280, part 2 (SRD 5.2.1 pp. 235, 238 and 251)
+    ...Object.fromEntries(
+      GIANTS.map((giant) => [
+        `Potion of ${giant[0].toUpperCase()}${giant.slice(1)} Giant Strength`,
+        [
+          {
+            from: `a sliver of fingernail from a ${giant} giant.`,
+            to: "a sliver of light resembling a giant's fingernail.",
+          },
+        ],
+      ]),
+    ),
+    'Ring of Spell Storing': [GM_FIX],
+    'Wand of Wonder': [GM_FIX],
   },
+};
+
+/**
+ * Items whose attunement the SRD doesn't restrict, though the book does: the SRD 5.2.1 Staff of
+ * Withering is "Requires Attunement" (p. 249), the XDMG's "by a cleric, druid, or warlock". If
+ * 5etools stops restricting one, the import stops.
+ */
+const SRD_UNRESTRICTED_ATTUNEMENT: Readonly<Record<ItemBook, ReadonlySet<string>>> = {
+  'srd-5.1': new Set(),
+  'srd-5.2': new Set(['Staff of Withering']),
 };
 
 const CATEGORY_BY_TYPE: Record<string, ItemCategory> = {
@@ -351,6 +424,7 @@ export function unseenListedItems(book: ItemBook, seen: FiveToolsItem[]) {
     ...EXPECTED_MAGIC[book],
     ...Object.keys(SRD_NAMES[book]),
     ...Object.keys(SRD_FIXES[book]),
+    ...SRD_UNRESTRICTED_ATTUNEMENT[book],
   ];
   return [...new Set(listed)].filter((name) => !names.has(name));
 }
@@ -408,6 +482,47 @@ function toMagic(
   };
 }
 
+/** A shared text 5etools keeps once for a group of items (`itemEntry` in items-base.json). */
+export interface FiveToolsItemEntry {
+  name: string;
+  source: string;
+  entriesTemplate: Entry[];
+}
+
+const ITEM_ENTRY_REF = /^\{#itemEntry ([^|}]+)(?:\|([^}]+))?\}$/;
+
+/** Fills a template's `{{item.resist}}`, `{{getFullImmRes item.resist}}` and `{{item.detail1}}`. */
+function fillTemplate(item: FiveToolsItem, template: string) {
+  return template.replace(/\{\{([^}]+)\}\}/g, (_, expr: string) => {
+    const field = expr.trim().replace(/^getFullImmRes /, '');
+    const value =
+      field === 'item.resist' ? item.resist : field === 'item.detail1' ? item.detail1 : undefined;
+    if (value === undefined || (Array.isArray(value) && value.length !== 1)) {
+      throw new Error(`${item.name}: template field the importer doesn't know: ${expr}`);
+    }
+    return Array.isArray(value) ? value[0] : value;
+  });
+}
+
+/**
+ * Replaces an entry that points to a shared text, `{#itemEntry Potion of Resistance|XDMG}`, with
+ * that text filled for the item (the Potion and Ring of Resistance, #280). Without a source the
+ * reference is to the 2014 book.
+ */
+export function withItemEntries(item: FiveToolsItem, shared: FiveToolsItemEntry[]): FiveToolsItem {
+  if (!item.entries?.some((e) => typeof e === 'string' && ITEM_ENTRY_REF.test(e))) return item;
+  const entries = item.entries.flatMap((entry) => {
+    const ref = typeof entry === 'string' ? ITEM_ENTRY_REF.exec(entry) : null;
+    if (!ref) return [entry];
+    const [, name, source = 'DMG'] = ref;
+    const found = shared.find((e) => e.name === name && e.source === source);
+    if (!found)
+      throw new Error(`${item.name}: shared text 5etools no longer has: ${name}|${source}`);
+    return found.entriesTemplate.map((t) => (typeof t === 'string' ? fillTemplate(item, t) : t));
+  });
+  return { ...item, entries };
+}
+
 export function toItemData(item: FiveToolsItem): ItemData {
   const data: ItemData = { id: toItemId(item), category: toCategory(item) };
   if (item.value !== undefined) data.value = item.value;
@@ -460,7 +575,12 @@ function srdText(item: FiveToolsItem, description: string) {
 export function toItemText(item: FiveToolsItem): ItemText {
   const text: ItemText = { name: srdName(item) };
   if (item.entries?.length) text.description = srdText(item, renderEntries(item.entries));
-  if (typeof item.reqAttune === 'string') text.attunementBy = item.reqAttune;
+  const book = bookOf(item);
+  if (book && SRD_UNRESTRICTED_ATTUNEMENT[book].has(item.name)) {
+    if (typeof item.reqAttune !== 'string') {
+      throw new Error(`${item.name}: 5etools no longer restricts the attunement`);
+    }
+  } else if (typeof item.reqAttune === 'string') text.attunementBy = item.reqAttune;
   return text;
 }
 

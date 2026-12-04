@@ -620,17 +620,11 @@
   "potion-of-climbing": {
     "name": "Poção de Escalada"
   },
-  "potion-of-cloud-giant-strength": {
-    "name": "Poção de Força do Gigante de Nuvem"
-  },
   "potion-of-cold-resistance": {
     "name": "Poção de Resistência a Frio"
   },
   "potion-of-diminution": {
     "name": "Poção de Diminuição"
-  },
-  "potion-of-fire-giant-strength": {
-    "name": "Poção de Força do Gigante de Fogo"
   },
   "potion-of-fire-resistance": {
     "name": "Poção de Resistência a Fogo"
@@ -641,11 +635,26 @@
   "potion-of-force-resistance": {
     "name": "Poção de Resistência a Dano Força"
   },
-  "potion-of-frost-giant-strength": {
-    "name": "Poção de Força do Gigante de Gelo"
-  },
   "potion-of-gaseous-form": {
     "name": "Poção de Forma Gasosa"
+  },
+  "potion-of-giant-strength-cloud": {
+    "name": "Poção de Força de Gigante (Nuvem)"
+  },
+  "potion-of-giant-strength-fire": {
+    "name": "Poção de Força de Gigante (Fogo)"
+  },
+  "potion-of-giant-strength-frost": {
+    "name": "Poção de Força de Gigante (Gelo)"
+  },
+  "potion-of-giant-strength-hill": {
+    "name": "Poção de Força de Gigante (Colina)"
+  },
+  "potion-of-giant-strength-stone": {
+    "name": "Poção de Força de Gigante (Pedra)"
+  },
+  "potion-of-giant-strength-storm": {
+    "name": "Poção de Força de Gigante (Tempestade)"
   },
   "potion-of-growth": {
     "name": "Poção de Crescimento"
@@ -664,9 +673,6 @@
   },
   "potion-of-heroism": {
     "name": "Poção de Heroísmo"
-  },
-  "potion-of-hill-giant-strength": {
-    "name": "Poção de Força do Gigante de Colina"
   },
   "potion-of-invisibility": {
     "name": "Poção de Invisibilidade"
@@ -700,12 +706,6 @@
   },
   "potion-of-speed": {
     "name": "Poção de Velocidade"
-  },
-  "potion-of-stone-giant-strength": {
-    "name": "Poção de Força do Gigante de Pedra"
-  },
-  "potion-of-storm-giant-strength": {
-    "name": "Poção de Força do Gigante de Tempestade"
   },
   "potion-of-thunder-resistance": {
     "name": "Poção de Resistência a Trovão"

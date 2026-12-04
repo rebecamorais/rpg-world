@@ -430,7 +430,7 @@
   },
   "potion-of-acid-resistance": {
     "name": "Potion of Acid Resistance",
-    "description": "{#itemEntry Potion of Resistance}"
+    "description": "When you drink this potion, you gain resistance to acid damage for 1 hour."
   },
   "potion-of-animal-friendship": {
     "name": "Potion of Animal Friendship",
@@ -450,7 +450,7 @@
   },
   "potion-of-cold-resistance": {
     "name": "Potion of Cold Resistance",
-    "description": "{#itemEntry Potion of Resistance}"
+    "description": "When you drink this potion, you gain resistance to cold damage for 1 hour."
   },
   "potion-of-diminution": {
     "name": "Potion of Diminution",
@@ -462,7 +462,7 @@
   },
   "potion-of-fire-resistance": {
     "name": "Potion of Fire Resistance",
-    "description": "{#itemEntry Potion of Resistance}"
+    "description": "When you drink this potion, you gain resistance to fire damage for 1 hour."
   },
   "potion-of-flying": {
     "name": "Potion of Flying",
@@ -470,7 +470,7 @@
   },
   "potion-of-force-resistance": {
     "name": "Potion of Force Resistance",
-    "description": "{#itemEntry Potion of Resistance}"
+    "description": "When you drink this potion, you gain resistance to force damage for 1 hour."
   },
   "potion-of-frost-giant-strength": {
     "name": "Potion of Frost Giant Strength",
@@ -506,7 +506,7 @@
   },
   "potion-of-lightning-resistance": {
     "name": "Potion of Lightning Resistance",
-    "description": "{#itemEntry Potion of Resistance}"
+    "description": "When you drink this potion, you gain resistance to lightning damage for 1 hour."
   },
   "potion-of-mind-reading": {
     "name": "Potion of Mind Reading",
@@ -514,7 +514,7 @@
   },
   "potion-of-necrotic-resistance": {
     "name": "Potion of Necrotic Resistance",
-    "description": "{#itemEntry Potion of Resistance}"
+    "description": "When you drink this potion, you gain resistance to necrotic damage for 1 hour."
   },
   "potion-of-poison": {
     "name": "Potion of Poison",
@@ -522,15 +522,15 @@
   },
   "potion-of-poison-resistance": {
     "name": "Potion of Poison Resistance",
-    "description": "{#itemEntry Potion of Resistance}"
+    "description": "When you drink this potion, you gain resistance to poison damage for 1 hour."
   },
   "potion-of-psychic-resistance": {
     "name": "Potion of Psychic Resistance",
-    "description": "{#itemEntry Potion of Resistance}"
+    "description": "When you drink this potion, you gain resistance to psychic damage for 1 hour."
   },
   "potion-of-radiant-resistance": {
     "name": "Potion of Radiant Resistance",
-    "description": "{#itemEntry Potion of Resistance}"
+    "description": "When you drink this potion, you gain resistance to radiant damage for 1 hour."
   },
   "potion-of-speed": {
     "name": "Potion of Speed",
@@ -554,7 +554,7 @@
   },
   "potion-of-thunder-resistance": {
     "name": "Potion of Thunder Resistance",
-    "description": "{#itemEntry Potion of Resistance}"
+    "description": "When you drink this potion, you gain resistance to thunder damage for 1 hour."
   },
   "potion-of-water-breathing": {
     "name": "Potion of Water Breathing",
@@ -592,7 +592,7 @@
   },
   "ring-of-acid-resistance": {
     "name": "Ring of Acid Resistance",
-    "description": "{#itemEntry Ring of Resistance}"
+    "description": "You have resistance to acid damage while wearing this ring. The ring is set with pearl."
   },
   "ring-of-air-elemental-command": {
     "name": "Ring of Air Elemental Command",
@@ -604,7 +604,7 @@
   },
   "ring-of-cold-resistance": {
     "name": "Ring of Cold Resistance",
-    "description": "{#itemEntry Ring of Resistance}"
+    "description": "You have resistance to cold damage while wearing this ring. The ring is set with tourmaline."
   },
   "ring-of-djinni-summoning": {
     "name": "Ring of Djinni Summoning",
@@ -628,11 +628,11 @@
   },
   "ring-of-fire-resistance": {
     "name": "Ring of Fire Resistance",
-    "description": "{#itemEntry Ring of Resistance}"
+    "description": "You have resistance to fire damage while wearing this ring. The ring is set with garnet."
   },
   "ring-of-force-resistance": {
     "name": "Ring of Force Resistance",
-    "description": "{#itemEntry Ring of Resistance}"
+    "description": "You have resistance to force damage while wearing this ring. The ring is set with sapphire."
   },
   "ring-of-free-action": {
     "name": "Ring of Free Action",
@@ -648,7 +648,7 @@
   },
   "ring-of-lightning-resistance": {
     "name": "Ring of Lightning Resistance",
-    "description": "{#itemEntry Ring of Resistance}"
+    "description": "You have resistance to lightning damage while wearing this ring. The ring is set with citrine."
   },
   "ring-of-mind-shielding": {
     "name": "Ring of Mind Shielding",
@@ -656,11 +656,11 @@
   },
   "ring-of-necrotic-resistance": {
     "name": "Ring of Necrotic Resistance",
-    "description": "{#itemEntry Ring of Resistance}"
+    "description": "You have resistance to necrotic damage while wearing this ring. The ring is set with jet."
   },
   "ring-of-poison-resistance": {
     "name": "Ring of Poison Resistance",
-    "description": "{#itemEntry Ring of Resistance}"
+    "description": "You have resistance to poison damage while wearing this ring. The ring is set with amethyst."
   },
   "ring-of-protection": {
     "name": "Ring of Protection",
@@ -668,11 +668,11 @@
   },
   "ring-of-psychic-resistance": {
     "name": "Ring of Psychic Resistance",
-    "description": "{#itemEntry Ring of Resistance}"
+    "description": "You have resistance to psychic damage while wearing this ring. The ring is set with jade."
   },
   "ring-of-radiant-resistance": {
     "name": "Ring of Radiant Resistance",
-    "description": "{#itemEntry Ring of Resistance}"
+    "description": "You have resistance to radiant damage while wearing this ring. The ring is set with topaz."
   },
   "ring-of-regeneration": {
     "name": "Ring of Regeneration",
@@ -685,7 +685,7 @@
   },
   "ring-of-spell-storing": {
     "name": "Ring of Spell Storing",
-    "description": "This ring stores spells cast into it, holding them until the attuned wearer uses them. The ring can store up to 5 levels worth of spells at a time. When found, it contains {@dice 1d6 - 1} levels of stored spells chosen by the DM.\nAny creature can cast a spell of 1st through 5th level into the ring by touching the ring as the spell is cast. The spell has no effect, other than to be stored in the ring. If the ring can't hold the spell, the spell is expended without effect. The level of the slot used to cast the spell determines how much space it uses.\nWhile wearing this ring, you can cast any spell stored in it. The spell uses the slot level, spell save DC, spell attack bonus, and spellcasting ability of the original caster, but is otherwise treated as if you cast the spell. The spell cast from the ring is no longer stored in it, freeing up space."
+    "description": "This ring stores spells cast into it, holding them until the attuned wearer uses them. The ring can store up to 5 levels worth of spells at a time. When found, it contains {@dice 1d6 - 1} levels of stored spells chosen by the GM.\nAny creature can cast a spell of 1st through 5th level into the ring by touching the ring as the spell is cast. The spell has no effect, other than to be stored in the ring. If the ring can't hold the spell, the spell is expended without effect. The level of the slot used to cast the spell determines how much space it uses.\nWhile wearing this ring, you can cast any spell stored in it. The spell uses the slot level, spell save DC, spell attack bonus, and spellcasting ability of the original caster, but is otherwise treated as if you cast the spell. The spell cast from the ring is no longer stored in it, freeing up space."
   },
   "ring-of-spell-turning": {
     "name": "Ring of Spell Turning",
@@ -701,7 +701,7 @@
   },
   "ring-of-the-ram": {
     "name": "Ring of the Ram",
-    "description": "This ring has 3 charges, and it regains {@dice 1d3} expended charges daily at dawn. While wearing the ring, you can use an action to expend 1 to 3 of its charges to make a ranged spell attack against one creature you can see within 60 feet of you. The ring produces a spectral ram's head and makes its attack roll with a +7 bonus. On a hit, for each charge you spend, the target takes {@damage 2d10} force damage and is pushed 5 feet away from you.\nAlternatively, you can expend 1 to 3 of the ring's charges as an action to try to break an object you can see within 60 feet of you that isn't being worn or carried. The ring makes a Strength check with a +5 bonus for each charge you spend."
+    "description": "This ring has 3 charges, and it regains {@dice 1d3} expended charges daily at dawn. While wearing the ring, you can use an action to expend 1 to 3 of its charges to attack one creature you can see within 60 feet of you. The ring produces a spectral ram's head and makes its attack roll with a +7 bonus. On a hit, for each charge you spend, the target takes {@damage 2d10} force damage and is pushed 5 feet away from you.\nAlternatively, you can expend 1 to 3 of the ring's charges as an action to try to break an object you can see within 60 feet of you that isn't being worn or carried. The ring makes a Strength check with a +5 bonus for each charge you spend."
   },
   "ring-of-three-wishes": {
     "name": "Ring of Three Wishes",
@@ -709,7 +709,7 @@
   },
   "ring-of-thunder-resistance": {
     "name": "Ring of Thunder Resistance",
-    "description": "{#itemEntry Ring of Resistance}"
+    "description": "You have resistance to thunder damage while wearing this ring. The ring is set with spinel."
   },
   "ring-of-warmth": {
     "name": "Ring of Warmth",
@@ -739,7 +739,7 @@
   },
   "rod-of-lordly-might": {
     "name": "Rod of Lordly Might",
-    "description": "This rod has a flanged head, and it functions as a magic mace that grants a +3 bonus to attack and damage roll made with it. The rod has properties associated with six different buttons that are set in a row along the haft. It has three other properties as well, detailed below.\nSix Buttons. You can press one of the rod's six buttons as a bonus action. A button's effect lasts until you push a different button or until you push the same button again, which causes the rod to revert to its normal form.\nIf you press button 1, the rod becomes a {@item flame tongue} as a fiery blade sprouts from the end opposite the rod's flanged head (you choose the type of sword).\nIf you press button 2, the rod's flanged head folds down and two crescent-shaped blades spring out, transforming the rod into a magic battleaxe that grants a +3 bonus to attack and damage rolls made with it.\nIf you press button 3, the rod's flanged head folds down, a spear point springs from the rod's tip, and the rod's handle lengthens into a 6-foot haft, transforming the rod into a magic spear that grants a +3 bonus to attack and damage rolls made with it.\nIf you press button 4, the rod transforms into a climbing pole up to 50 feet long, as you specify. In surfaces as hard as granite, a spike at the bottom and three hooks at the top anchor the pole. Horizontal bars 3 inches long fold out from the sides, 1 foot apart, forming a ladder. The pole can bear up to 4,000 pounds. More weight or lack of solid anchoring causes the rod to revert to its normal form.\nIf you press button 5, the rod transforms into a handheld battering ram and grants its user a +10 bonus to Strength checks made to break through doors, barricades, and other barriers.\nIf you press button 6, the rod assumes or remains in its normal form and indicates magnetic north. (Nothing happens if this function of the rod is used in a location that has no magnetic north.) The rod also gives you knowledge of your approximate depth beneath the ground or your height above it.\nDrain Life. When you hit a creature with a melee attack using the rod, you can force the target to make a {@dc 17} Constitution saving throw. On a failure, the target rakes an extra {@damage 4d6} necrotic damage, and you regain a number of hit points equal to half that necrotic damage. This property can't be used again until the next dawn.\nParalyze. When you hit a creature with a melee attack using the rod, you can force the target to make a {@dc 17} Strength saving throw. On a failure, the target is {@condition paralyzed} for 1 minute. The target can repeat the saving throw at the end of each of its turns, ending the effect on a success. This property can't be used again until the next dawn.\nTerrify. While holding the rod, you can use an action to force each creature you can see within 30 feet of you to make a {@dc 17} Wisdom saving throw. On a failure, a target is {@condition frightened} of you for 1 minute. A {@condition frightened} target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success. This property can't be used again until the next dawn."
+    "description": "This rod has a flanged head, and it functions as a magic mace that grants a +3 bonus to attack and damage rolls made with it. The rod has properties associated with six different buttons that are set in a row along the haft. It has three other properties as well, detailed below.\nSix Buttons. You can press one of the rod's six buttons as a bonus action. A button's effect lasts until you push a different button or until you push the same button again, which causes the rod to revert to its normal form.\nIf you press button 1, the rod becomes a {@item flame tongue}, as a fiery blade sprouts from the end opposite the rod's flanged head.\nIf you press button 2, the rod's flanged head folds down and two crescent-shaped blades spring out, transforming the rod into a magic battleaxe that grants a +3 bonus to attack and damage rolls made with it.\nIf you press button 3, the rod's flanged head folds down, a spear point springs from the rod's tip, and the rod's handle lengthens into a 6-foot haft, transforming the rod into a magic spear that grants a +3 bonus to attack and damage rolls made with it.\nIf you press button 4, the rod transforms into a climbing pole up to 50 feet long, as you specify. In surfaces as hard as granite, a spike at the bottom and three hooks at the top anchor the pole. Horizontal bars 3 inches long fold out from the sides, 1 foot apart, forming a ladder. The pole can bear up to 4,000 pounds. More weight or lack of solid anchoring causes the rod to revert to its normal form.\nIf you press button 5, the rod transforms into a handheld battering ram and grants its user a +10 bonus to Strength checks made to break through doors, barricades, and other barriers.\nIf you press button 6, the rod assumes or remains in its normal form and indicates magnetic north. (Nothing happens if this function of the rod is used in a location that has no magnetic north.) The rod also gives you knowledge of your approximate depth beneath the ground or your height above it.\nDrain Life. When you hit a creature with a melee attack using the rod, you can force the target to make a {@dc 17} Constitution saving throw. On a failure, the target takes an extra {@damage 4d6} necrotic damage, and you regain a number of hit points equal to half that necrotic damage. This property can't be used again until the next dawn.\nParalyze. When you hit a creature with a melee attack using the rod, you can force the target to make a {@dc 17} Strength saving throw. On a failure, the target is {@condition paralyzed} for 1 minute. The target can repeat the saving throw at the end of each of its turns, ending the effect on a success. This property can't be used again until the next dawn.\nTerrify. While holding the rod, you can use an action to force each creature you can see within 30 feet of you to make a {@dc 17} Wisdom saving throw. On a failure, a target is {@condition frightened} of you for 1 minute. A {@condition frightened} target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success. This property can't be used again until the next dawn."
   },
   "rod-of-rulership": {
     "name": "Rod of Rulership",
@@ -878,7 +878,7 @@
   },
   "staff-of-power": {
     "name": "Staff of Power",
-    "description": "This staff can be wielded as a magic quarterstaff that grants a +2 bonus to attack and damage rolls made with it. While holding it, you gain a +2 bonus to Armor Class, saving throws, and spell attack rolls.\nThe staff has 20 charges for the following properties. The staff regains {@dice 2d8 + 4} expended charges daily at dawn. If you expend the last charge, roll a {@dice d20}. On a 1, the staff retains its +2 bonus to attack and damage roll but loses all other properties. On a 20, the staff regain {@dice 1d8 + 2} charges.\nPower Strike. When you hit with a melee attack using the staff, you can expend 1 charge to deal an extra {@damage 1d6} force damage to the target.\nSpells. While holding this staff, you can use an action to expend 1 or more of its charges to cast one of the following spells from it, using your spell save DC and spell attack bonus: {@spell cone of cold} (5 charges), {@spell fireball} (5th-level version, 5 charges), {@spell globe of invulnerability} (6 charges), {@spell hold monster} (5 charges), {@spell levitate} (2 charges), {@spell lightning bolt} (5th-level version, 5 charges), {@spell magic missile} (1 charge), {@spell ray of enfeeblement} (1 charge), or {@spell wall of force} (5 charges).\nRetributive Strike. You can use an action to break the staff over your knee or against a solid surface, performing a retributive strike. The staff is destroyed and releases its remaining magic in an explosion that expands to fill a 30-foot-radius sphere centered on it.\nYou have a {@chance 50} chance to instantly travel to a random plane of existence, avoiding the explosion. If you fail to avoid the effect, you take force damage equal to 16 × the number of charges in the staff. Every other creature in the area must make a {@dc 17} Dexterity saving throw. On a failed save, a creature takes an amount of damage based on how far away it is from the point of origin, as shown in the following table. On a successful save, a creature takes half as much damage.\nDistance from Origin | Effect\n10 ft. away or closer | 8 × the number of charges in the staff\n11 to 20 ft. away | 6 × the number of charges in the staff\n21 to 30 ft. away | 4 × the number of charges in the staff",
+    "description": "This staff can be wielded as a magic quarterstaff that grants a +2 bonus to attack and damage rolls made with it. While holding it, you gain a +2 bonus to Armor Class, saving throws, and spell attack rolls.\nThe staff has 20 charges for the following properties. The staff regains {@dice 2d8 + 4} expended charges daily at dawn. If you expend the last charge, roll a {@dice d20}. On a 1, the staff retains its +2 bonus to attack and damage rolls but loses all other properties. On a 20, the staff regains {@dice 1d8 + 2} charges.\nPower Strike. When you hit with a melee attack using the staff, you can expend 1 charge to deal an extra {@damage 1d6} force damage to the target.\nSpells. While holding this staff, you can use an action to expend 1 or more of its charges to cast one of the following spells from it, using your spell save DC and spell attack bonus: {@spell cone of cold} (5 charges), {@spell fireball} (5th-level version, 5 charges), {@spell globe of invulnerability} (6 charges), {@spell hold monster} (5 charges), {@spell levitate} (2 charges), {@spell lightning bolt} (5th-level version, 5 charges), {@spell magic missile} (1 charge), {@spell ray of enfeeblement} (1 charge), or {@spell wall of force} (5 charges).\nRetributive Strike. You can use an action to break the staff over your knee or against a solid surface, performing a retributive strike. The staff is destroyed and releases its remaining magic in an explosion that expands to fill a 30-foot-radius sphere centered on it.\nYou have a {@chance 50} chance to instantly travel to a random plane of existence, avoiding the explosion. If you fail to avoid the effect, you take force damage equal to 16 × the number of charges in the staff. Every other creature in the area must make a {@dc 17} Dexterity saving throw. On a failed save, a creature takes an amount of damage based on how far away it is from the point of origin, as shown in the following table. On a successful save, a creature takes half as much damage.\nDistance from Origin | Effect\n10 ft. away or closer | 8 × the number of charges in the staff\n11 to 20 ft. away | 6 × the number of charges in the staff\n21 to 30 ft. away | 4 × the number of charges in the staff",
     "attunementBy": "by a sorcerer, warlock, or wizard"
   },
   "staff-of-striking": {
@@ -963,7 +963,7 @@
   },
   "wand-of-fear": {
     "name": "Wand of Fear",
-    "description": "This wand has 7 charges for the following properties. It regains {@dice 1d6 + 1} expended charges daily at dawn. If you expend the wand's last charge, roll a {@dice d20}. On a 1, the wand crumbles into ashes and is destroyed.\nCommand. While holding the wand, you can use an action to expend 1 charge and command another creature to flee or grovel, as with the {@spell command} spell (save {@dc 15}).\nCone of Fear. While holding the wand, you can use an action to expend 2 charges, causing the wand's tip to emit a 60-foot cone of amber light. Each creature in the cone must succeed on a {@dc 15} Wisdom saving throw or become {@condition frightened} of you for 1 minute. While it is {@condition frightened} in this way, a creature must spend its turns trying to move as far away from you as it can, and it can't willingly move to a space within 30 feet of you. It also can't take reactions. For its action, it can use only the {@action Dash} action or try to escape from an effect that prevent it from moving. If it has nowhere it can move, the creature can use the {@action Dodge} action. At the end of each of its turns, a creature can repeat the saving throw, ending the effect on itself on a success."
+    "description": "This wand has 7 charges for the following properties. It regains {@dice 1d6 + 1} expended charges daily at dawn. If you expend the wand's last charge, roll a {@dice d20}. On a 1, the wand crumbles into ashes and is destroyed.\nCommand. While holding the wand, you can use an action to expend 1 charge and command another creature to flee or grovel, as with the {@spell command} spell (save {@dc 15}).\nCone of Fear. While holding the wand, you can use an action to expend 2 charges, causing the wand's tip to emit a 60-foot cone of amber light. Each creature in the cone must succeed on a {@dc 15} Wisdom saving throw or become {@condition frightened} of you for 1 minute. While it is {@condition frightened} in this way, a creature must spend its turns trying to move as far away from you as it can, and it can't willingly move to a space within 30 feet of you. It also can't take reactions. For its action, it can use only the {@action Dash} action or try to escape from an effect that prevents it from moving. If it has nowhere it can move, the creature can use the {@action Dodge} action. At the end of each of its turns, a creature can repeat the saving throw, ending the effect on itself on a success."
   },
   "wand-of-fireballs": {
     "name": "Wand of Fireballs",
@@ -1004,7 +1004,7 @@
   },
   "wand-of-wonder": {
     "name": "Wand of Wonder",
-    "description": "This wand has 7 charges. While holding it, you can use an action to expend 1 of its charges and choose a target within 120 feet of you. The target can be a creature, an object, or a point in space. Roll {@dice d100} and consult the following table to discover what happens.\nIf the effect causes you to cast a spell from the wand, the spell's save DC is 15. If the spell normally has a range expressed in feet, its range becomes 120 feet if it isn't already.\nIf an effect covers an area, you must center the spell on and include the target. If an effect has multiple possible subjects, the DM randomly determines which ones are affected.\nThe wand regains {@dice 1d6 + 1} expended charges daily at dawn. If you expend the wand's last charge, roll a {@dice d20}. On a 1, the wand crumbles into dust and is destroyed.\n{@dice d100} | Effect\n01-05 | You cast {@spell slow}.\n06-10 | You cast {@spell faerie fire}.\n11-15 | You are {@condition stunned} until the start of your next turn, believing something awesome just happened.\n16-20 | You cast {@spell gust of wind}.\n21-25 | You cast {@spell detect thoughts} on the target you chose. If you didn't target a creature, you instead take {@damage 1d6} psychic damage.\n26-30 | You cast {@spell stinking cloud}.\n31-33 | Heavy rain falls in a 60-foot radius centered on the target. The area becomes lightly obscured. The rain falls until the start of your next turn.\n34-36 | An animal appears in the unoccupied space nearest the target. The animal isn't under your control and acts as it normally would. Roll a {@dice d100} to determine which animal appears. On a 01-25, a {@creature rhinoceros} appears; on a 26-50, an {@creature elephant} appears; and on a 51-100, a {@creature rat} appears.\n37-46 | You cast {@spell lightning bolt}.\n47-49 | A cloud of 600 oversized butterflies fills a 30-foot radius centered on the target. The area becomes heavily obscured. The butterflies remain for 10 minutes.\n50-53 | You enlarge the target as if you had cast {@spell enlarge/reduce}. If the target can't be affected by that spell or if you didn't target a creature, you become the target.\n54-58 | You cast {@spell darkness}.\n59-62 | Grass grows on the ground in a 60-foot radius centered on the target. If grass is already there, it grows to ten times its normal size and remains overgrown for 1 minute.\n63-65 | An object of the DM's choice disappears into the Ethereal Plane. The object must be neither worn nor carried, within 120 feet of the target, and no larger than 10 feet in any dimension.\n66-69 | You shrink yourself as if you had cast {@spell enlarge/reduce} on yourself.\n70-79 | You cast {@spell fireball}.\n80-84 | You cast {@spell invisibility} on yourself.\n85-87 | Leaves grow from the target. If you chose a point in space as the target, leaves sprout from the creature nearest to that point. Unless they are picked off, the leaves turn brown and fall off after 24 hours.\n88-90 | A stream of {@dice 1d4 × 10} gems, each worth 1 gp, shoots from the wand's tip in a line 30 feet long and 5 feet wide. Each gem deals 1 bludgeoning damage, and the total damage of the gems is divided equally among all creatures in the line.\n91-95 | A burst of colorful shimmering light extends from you in a 30-foot radius. You and each creature in the area that can see must succeed on a {@dc 15} Constitution saving throw or become {@condition blinded} for 1 minute. A creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.\n96-97 | The target's skin turns bright blue for {@dice 1d10} days. If you chose a point in space, the creature nearest to that point is affected.\n98-00 | If you targeted a creature, it must make a {@dc 15} Constitution saving throw. If you didn't target a creature, you become the target and must make the saving throw. If the saving throw fails by 5 or more, the target is instantly {@condition petrified}. On any other failed save, the target is {@condition restrained} and begins to turn to stone. While {@condition restrained} in this way, the target must repeat the saving throw at the end of its next turn, becoming {@condition petrified} on a failure or ending the effect on a success. The petrification lasts until the target is freed by the {@spell greater restoration} spell or similar magic.",
+    "description": "This wand has 7 charges. While holding it, you can use an action to expend 1 of its charges and choose a target within 120 feet of you. The target can be a creature, an object, or a point in space. Roll {@dice d100} and consult the following table to discover what happens.\nIf the effect causes you to cast a spell from the wand, the spell's save DC is 15. If the spell normally has a range expressed in feet, its range becomes 120 feet if it isn't already.\nIf an effect covers an area, you must center the spell on and include the target. If an effect has multiple possible subjects, the GM randomly determines which ones are affected.\nThe wand regains {@dice 1d6 + 1} expended charges daily at dawn. If you expend the wand's last charge, roll a {@dice d20}. On a 1, the wand crumbles into dust and is destroyed.\n{@dice d100} | Effect\n01-05 | You cast {@spell slow}.\n06-10 | You cast {@spell faerie fire}.\n11-15 | You are {@condition stunned} until the start of your next turn, believing something awesome just happened.\n16-20 | You cast {@spell gust of wind}.\n21-25 | You cast {@spell detect thoughts} on the target you chose. If you didn't target a creature, you instead take {@damage 1d6} psychic damage.\n26-30 | You cast {@spell stinking cloud}.\n31-33 | Heavy rain falls in a 60-foot radius centered on the target. The area becomes lightly obscured. The rain falls until the start of your next turn.\n34-36 | An animal appears in the unoccupied space nearest the target. The animal isn't under your control and acts as it normally would. Roll a {@dice d100} to determine which animal appears. On a 01-25, a {@creature rhinoceros} appears; on a 26-50, an {@creature elephant} appears; and on a 51-100, a {@creature rat} appears.\n37-46 | You cast {@spell lightning bolt}.\n47-49 | A cloud of 600 oversized butterflies fills a 30-foot radius centered on the target. The area becomes heavily obscured. The butterflies remain for 10 minutes.\n50-53 | You enlarge the target as if you had cast {@spell enlarge/reduce}. If the target can't be affected by that spell or if you didn't target a creature, you become the target.\n54-58 | You cast {@spell darkness}.\n59-62 | Grass grows on the ground in a 60-foot radius centered on the target. If grass is already there, it grows to ten times its normal size and remains overgrown for 1 minute.\n63-65 | An object of the GM's choice disappears into the Ethereal Plane. The object must be neither worn nor carried, within 120 feet of the target, and no larger than 10 feet in any dimension.\n66-69 | You shrink yourself as if you had cast {@spell enlarge/reduce} on yourself.\n70-79 | You cast {@spell fireball}.\n80-84 | You cast {@spell invisibility} on yourself.\n85-87 | Leaves grow from the target. If you chose a point in space as the target, leaves sprout from the creature nearest to that point. Unless they are picked off, the leaves turn brown and fall off after 24 hours.\n88-90 | A stream of {@dice 1d4 × 10} gems, each worth 1 gp, shoots from the wand's tip in a line 30 feet long and 5 feet wide. Each gem deals 1 bludgeoning damage, and the total damage of the gems is divided equally among all creatures in the line.\n91-95 | A burst of colorful shimmering light extends from you in a 30-foot radius. You and each creature in the area that can see must succeed on a {@dc 15} Constitution saving throw or become {@condition blinded} for 1 minute. A creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.\n96-97 | The target's skin turns bright blue for {@dice 1d10} days. If you chose a point in space, the creature nearest to that point is affected.\n98-00 | If you targeted a creature, it must make a {@dc 15} Constitution saving throw. If you didn't target a creature, you become the target and must make the saving throw. If the saving throw fails by 5 or more, the target is instantly {@condition petrified}. On any other failed save, the target is {@condition restrained} and begins to turn to stone. While {@condition restrained} in this way, the target must repeat the saving throw at the end of its next turn, becoming {@condition petrified} on a failure or ending the effect on a success. The petrification lasts until the target is freed by the {@spell greater restoration} spell or similar magic.",
     "attunementBy": "by a spellcaster"
   },
   "war-pick": { "name": "War Pick" },

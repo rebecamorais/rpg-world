@@ -440,20 +440,33 @@
   { "id": "potion-of-animal-friendship", "category": "gear", "weight": 0.5, "rarity": "uncommon" },
   { "id": "potion-of-clairvoyance", "category": "gear", "weight": 0.5, "rarity": "rare" },
   { "id": "potion-of-climbing", "category": "gear", "weight": 0.5, "rarity": "common" },
+  { "id": "potion-of-cold-resistance", "category": "gear", "weight": 0.5, "rarity": "uncommon" },
+  { "id": "potion-of-diminution", "category": "gear", "weight": 0.5, "rarity": "rare" },
+  { "id": "potion-of-fire-resistance", "category": "gear", "weight": 0.5, "rarity": "uncommon" },
+  { "id": "potion-of-flying", "category": "gear", "weight": 0.5, "rarity": "very-rare" },
+  { "id": "potion-of-force-resistance", "category": "gear", "weight": 0.5, "rarity": "uncommon" },
+  { "id": "potion-of-gaseous-form", "category": "gear", "weight": 0.5, "rarity": "rare" },
   {
-    "id": "potion-of-cloud-giant-strength",
+    "id": "potion-of-giant-strength-cloud",
     "category": "gear",
     "weight": 0.5,
     "rarity": "very-rare"
   },
-  { "id": "potion-of-cold-resistance", "category": "gear", "weight": 0.5, "rarity": "uncommon" },
-  { "id": "potion-of-diminution", "category": "gear", "weight": 0.5, "rarity": "rare" },
-  { "id": "potion-of-fire-giant-strength", "category": "gear", "weight": 0.5, "rarity": "rare" },
-  { "id": "potion-of-fire-resistance", "category": "gear", "weight": 0.5, "rarity": "uncommon" },
-  { "id": "potion-of-flying", "category": "gear", "weight": 0.5, "rarity": "very-rare" },
-  { "id": "potion-of-force-resistance", "category": "gear", "weight": 0.5, "rarity": "uncommon" },
-  { "id": "potion-of-frost-giant-strength", "category": "gear", "weight": 0.5, "rarity": "rare" },
-  { "id": "potion-of-gaseous-form", "category": "gear", "weight": 0.5, "rarity": "rare" },
+  { "id": "potion-of-giant-strength-fire", "category": "gear", "weight": 0.5, "rarity": "rare" },
+  { "id": "potion-of-giant-strength-frost", "category": "gear", "weight": 0.5, "rarity": "rare" },
+  {
+    "id": "potion-of-giant-strength-hill",
+    "category": "gear",
+    "weight": 0.5,
+    "rarity": "uncommon"
+  },
+  { "id": "potion-of-giant-strength-stone", "category": "gear", "weight": 0.5, "rarity": "rare" },
+  {
+    "id": "potion-of-giant-strength-storm",
+    "category": "gear",
+    "weight": 0.5,
+    "rarity": "legendary"
+  },
   { "id": "potion-of-growth", "category": "gear", "weight": 0.5, "rarity": "uncommon" },
   {
     "id": "potion-of-healing",
@@ -466,12 +479,6 @@
   { "id": "potion-of-healing-superior", "category": "gear", "weight": 0.5, "rarity": "rare" },
   { "id": "potion-of-healing-supreme", "category": "gear", "weight": 0.5, "rarity": "very-rare" },
   { "id": "potion-of-heroism", "category": "gear", "weight": 0.5, "rarity": "rare" },
-  {
-    "id": "potion-of-hill-giant-strength",
-    "category": "gear",
-    "weight": 0.5,
-    "rarity": "uncommon"
-  },
   { "id": "potion-of-invisibility", "category": "gear", "weight": 0.5, "rarity": "rare" },
   { "id": "potion-of-invulnerability", "category": "gear", "weight": 0.5, "rarity": "rare" },
   {
@@ -493,13 +500,6 @@
   { "id": "potion-of-psychic-resistance", "category": "gear", "weight": 0.5, "rarity": "uncommon" },
   { "id": "potion-of-radiant-resistance", "category": "gear", "weight": 0.5, "rarity": "uncommon" },
   { "id": "potion-of-speed", "category": "gear", "weight": 0.5, "rarity": "very-rare" },
-  { "id": "potion-of-stone-giant-strength", "category": "gear", "weight": 0.5, "rarity": "rare" },
-  {
-    "id": "potion-of-storm-giant-strength",
-    "category": "gear",
-    "weight": 0.5,
-    "rarity": "legendary"
-  },
   { "id": "potion-of-thunder-resistance", "category": "gear", "weight": 0.5, "rarity": "uncommon" },
   { "id": "potion-of-vitality", "category": "gear", "weight": 0.5, "rarity": "very-rare" },
   { "id": "potion-of-water-breathing", "category": "gear", "weight": 0.5, "rarity": "uncommon" },

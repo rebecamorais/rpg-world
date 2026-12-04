@@ -2,7 +2,7 @@
 
 > **Para agentes:** use superpowers:executing-plans, tarefa por tarefa. Os passos usam caixas (`- [ ]`).
 
-**Estado:** aprovado em 04/12; parte 2 em andamento (tarefas 1 e 2 feitas, falta a conferência nos PDFs). Só os dados; a ficha e a Mochila ficam para o fim, depois de todo o conteúdo do SRD estar em arquivo (decisão da Rebeca, 30/11).
+**Estado:** aprovado em 04/12; parte 2 pronta para revisão (importada e conferida nos PDFs). Partes 3 e 4 sem tarefas ainda. Só os dados; a ficha e a Mochila ficam para o fim, depois de todo o conteúdo do SRD estar em arquivo (decisão da Rebeca, 30/11).
 
 **Objetivo:** trazer para `content/` os itens mágicos do SRD que o primeiro passo deixou de fora (o #353 trouxe só a Poção de Cura e o Pergaminho de Magia). São cerca de 300 por edição, então o trabalho vai em três PRs, um por parte, cada um no molde do #353: importar, conferir nos PDFs, decisões no plano.
 
@@ -46,6 +46,32 @@ Itens com a flag do SRD e raridade diferente de "none", no DMG (5.1) e no XDMG (
 - Cajados: categoria `weapon`, com o dano do bordão; no 5.2 com a maestria do bordão (Topple). O teste de maestria agora conta as 38 armas da tabela sem os cajados mágicos.
 - No 5.1 os anéis de comando elemental se chamam "Ring of Air Elemental Command"; no 5.2, "Ring of Elemental Command (Air)". Ids diferentes por edição, como os nomes.
 
+## Conferência da parte 2 nos PDFs (04/12)
+
+Os dois PDFs foram baixados do D&D Beyond e o texto extraído com `pypdf`. Um script (fora do repositório) comparou cada item novo com o texto do PDF, ignorando maiúsculas, pontuação, quebras de linha, hifenização e o cabeçalho das páginas:
+
+- **Nome:** todos os 205 estão no PDF, menos os dos grupos (abaixo).
+- **Raridade e sintonização,** pela linha logo abaixo do nome ("Ring, rare (requires attunement)"): todos batem, menos o Cajado do Definhamento de 2024 (corrigido) e os grupos. O Anel da Natação e o Anel de Andar sobre a Água foram lidos a olho (o script pegava a linha do item seguinte).
+- **Cada frase da descrição** (sem as linhas de tabela): todas estão no PDF depois das trocas da tabela abaixo, menos as dos grupos e uma do Anel das Estrelas Cadentes de 2014 (decisão 9).
+
+### Onde o texto do 5etools não era o do SRD
+
+| Item                             | 5etools                                                                   | SRD (o que ficou)                                        |
+| -------------------------------- | ------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Ring of Spell Storing (5.1, 5.2) | "chosen by the DM"                                                        | "chosen by the GM"                                       |
+| Wand of Wonder (5.1, 5.2)        | "the DM randomly determines", "An object of the DM's choice"              | "the GM", "the GM's choice"                              |
+| Ring of the Ram (5.1)            | "charges to make a ranged spell attack against one creature"              | "charges to attack one creature"                         |
+| Rod of Lordly Might (5.1)        | "damage roll made with it"; "the target rakes"                            | "damage rolls made with it"; "the target takes"          |
+| Rod of Lordly Might (5.1)        | "flame tongue as a fiery blade sprouts … (you choose the type of sword)." | "flame tongue, as a fiery blade sprouts … flanged head." |
+| Staff of Power (5.1)             | "attack and damage roll"; "the staff regain"                              | "attack and damage rolls"; "the staff regains"           |
+| Wand of Fear (5.1)               | "an effect that prevent it"                                               | "an effect that prevents it"                             |
+| Potion of Giant Strength (5.2)   | "a sliver of fingernail from a hill giant" (um gigante por poção)         | "a sliver of light resembling a giant's fingernail"      |
+| Staff of Withering (5.2)         | sintonização "by a cleric, druid, or warlock"                             | "Requires Attunement", sem restrição (p. 249)            |
+
+### Defeito achado na conferência
+
+As 20 poções e os 20 anéis de resistência saíam com a descrição `{#itemEntry Potion of Resistance}`: o 5etools guarda o texto do grupo uma vez só (`itemEntry`, em `items-base.json`), com `{{item.resist}}` no lugar do tipo de dano. O importador agora troca a referência pelo texto preenchido (`withItemEntries`) e para em grupo ou campo de molde que não conhece.
+
 ## Decisões
 
 Do Claude (conferir):
@@ -57,6 +83,11 @@ Do Claude (conferir):
 5. **Campos mecânicos não modelados** (bônus de CA, de ataque, resistências, magias que o item conjura, velocidade, atributo fixo…) ficam só no texto nesta rodada. Cada um vira dado quando a ficha precisar dele; o importador os lista pelo nome para nenhum campo novo passar sem aviso.
 6. **Mesma regra de texto do #353:** onde o 5etools não tem a frase do SRD, vale a redação do PDF, por `SRD_FIXES`. Onde o 5etools juntou uma tabela do SRD numa frase por item (como nas poções), a frase fica se disser só o que a linha da tabela diz.
 7. **Nomes em português feitos à mão,** como no #353: o teste `items-pt.unit.test.ts` exige nome em pt para todo item. São tradução do Claude, a rever; as descrições em pt ficam para o Weblate.
+
+8. **Grupos que o SRD escreve como uma entrada só, com tabela,** viram um item por linha, como a Poção de Cura no #353: Potion of Resistance e Ring of Resistance (um por tipo de dano), Potion of Giant Strength (um por gigante), Wand of the War Mage (+1, +2, +3) e Ring of Elemental Command (um por plano). O texto de cada um é o do 5etools, que troca a tabela pela linha do item ("resistance to acid damage", "+1 bonus"), como na decisão 4 do #353. **É a decisão que mais pede conferência,** porque a chave é salva na ficha:
+   - Nomes: os do 5etools ("Potion of Acid Resistance", "+1 Wand of the War Mage", "Ring of Air Elemental Command" no 5.1 e "Ring of Elemental Command (Air)" no 5.2), porque o SRD não dá nome por linha. A exceção é a força de gigante de 2024: a tabela do SRD 5.2.1 nomeia cada poção, "Potion of Giant Strength (hill)", e esse nome ficou, como a Poção de Cura (greater). O gelo e a pedra dividem uma linha na tabela ("(frost or stone)"); aqui são dois itens, "(frost)" e "(stone)".
+   - A alternativa é um item por grupo, com a tabela no texto. Custa a ficha não saber qual resistência ou qual bônus o item dá.
+9. **Ball Lightning do Anel das Estrelas Cadentes de 2014:** o 5etools troca a tabela de dano por "(4 spheres = 2d4, …)". Ficou assim, porque diz só o que a tabela diz.
 
 ## O que fica para depois
 
@@ -84,10 +115,10 @@ As tarefas são da parte 2. As partes 3 e 4 ganham tarefas neste plano depois qu
 
 ### Tarefa 3: conferir nos PDFs
 
-- [ ] Script (fora do repositório, como no #353): nome, raridade, sintonização, cargas e cada frase da descrição de cada item novo contra o texto dos dois PDFs.
-- [ ] Cada diferença vira uma linha de `SRD_FIXES` ou uma decisão neste plano, com a página do PDF.
-- [ ] Tabela "Onde o texto do 5etools não era o do SRD" neste plano, como no #353.
+- [x] Script (fora do repositório, como no #353): nome, raridade, sintonização, cargas e cada frase da descrição de cada item novo contra o texto dos dois PDFs.
+- [x] Cada diferença vira uma linha de `SRD_FIXES` ou uma decisão neste plano, com a página do PDF.
+- [x] Tabela "Onde o texto do 5etools não era o do SRD" neste plano, como no #353.
 
 ### Tarefa 4: docs
 
-- [ ] Este plano (Estado, o que entrou, conferência) e `docs/INDEX.md` ("Regras do jogo", linha dos itens, e a tabela de planos).
+- [x] Este plano (Estado, o que entrou, conferência) e `docs/INDEX.md` ("Regras do jogo", linha dos itens, e a tabela de planos).
