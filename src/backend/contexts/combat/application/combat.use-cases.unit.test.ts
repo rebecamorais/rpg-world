@@ -682,6 +682,38 @@ describe('UpdateParticipantUseCase', () => {
       new UpdateParticipantUseCase(repo).execute('party-1', 'other', { initiative: 3 }),
     ).rejects.toMatchObject({ code: CombatErrorCodes.NOT_FOUND });
   });
+
+  // The three below came from mutants that survived Stryker (#305)
+  it('a linha de um jogador aceita o que não é ajuste de NPC, como a iniciativa', async () => {
+    const repo = makeRepo();
+    repo.findEncounter.mockResolvedValue({
+      round: 1,
+      currentParticipantId: null,
+      participants: [participant()],
+    });
+
+    await new UpdateParticipantUseCase(repo).execute('party-1', 'p-hero', { initiative: 18 });
+
+    expect(repo.updateParticipant).toHaveBeenCalledWith('party-1', 'p-hero', { initiative: 18 });
+  });
+
+  it('sem combate na mesa: NOT_FOUND', async () => {
+    const repo = makeRepo();
+    repo.findEncounter.mockResolvedValue(null);
+
+    await expect(
+      new UpdateParticipantUseCase(repo).execute('party-1', 'p-g', { initiative: 3 }),
+    ).rejects.toMatchObject({ code: CombatErrorCodes.NOT_FOUND });
+  });
+
+  it('o repositório devolvendo false vira NOT_FOUND', async () => {
+    const repo = withGoblin();
+    repo.updateParticipant.mockResolvedValue(false);
+
+    await expect(
+      new UpdateParticipantUseCase(repo).execute('party-1', 'p-g', { initiative: 3 }),
+    ).rejects.toMatchObject({ code: CombatErrorCodes.NOT_FOUND });
+  });
 });
 
 describe('EncounterCommands', () => {
