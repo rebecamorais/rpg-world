@@ -7,6 +7,12 @@ import { signUpAction } from './sign-up-action';
 
 const signUp = vi.fn();
 
+const reportError = vi.fn();
+
+vi.mock('@backend/shared/infrastructure/alerts/error-alert', () => ({
+  reportError: (...args: unknown[]) => reportError(...args),
+}));
+
 // The links carry the language the e-mail was asked in
 vi.mock('next-intl/server', () => ({ getLocale: async () => 'pt' }));
 
@@ -90,15 +96,21 @@ describe('signUpAction', () => {
     const result = await signUpAction(form(VALID));
 
     expect(result).toEqual({ success: false, error: 'auth_error_signup_duplicate_email' });
+    expect(reportError).not.toHaveBeenCalled();
   });
 
   it('hides unexpected error details', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     verify.mockResolvedValue({ success: true });
-    signUp.mockRejectedValue(new Error('smtp: connection refused'));
+    const error = new Error('smtp: connection refused');
+    signUp.mockRejectedValue(error);
 
     const result = await signUpAction(form(VALID));
 
     expect(result).toEqual({ success: false, error: 'common_error_unexpected' });
+    expect(reportError).toHaveBeenCalledWith(error, {
+      source: 'action',
+      routePath: 'signUpAction',
+    });
   });
 });

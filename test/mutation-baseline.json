@@ -1,0 +1,142 @@
+{
+  "date": "2026-12-03",
+  "versions": { "stryker": "10.1.1", "vitest": "5.1.2", "node": "v26.14.0" },
+  "concurrency": 4,
+  "durationSeconds": 87,
+  "total": { "killed": 1920, "survived": 176, "timeout": 17, "noCoverage": 36, "score": 90.13 },
+  "modules": {
+    "shared/systems/dnd5e/calculations.ts": {
+      "killed": 34,
+      "survived": 0,
+      "timeout": 0,
+      "noCoverage": 0,
+      "score": 100
+    },
+    "shared/systems/dnd5e/class-progression.ts": {
+      "killed": 124,
+      "survived": 6,
+      "timeout": 0,
+      "noCoverage": 0,
+      "score": 95.38
+    },
+    "shared/systems/dnd5e/class-resources.ts": {
+      "killed": 275,
+      "survived": 20,
+      "timeout": 0,
+      "noCoverage": 0,
+      "score": 93.22
+    },
+    "shared/systems/dnd5e/coins.ts": {
+      "killed": 71,
+      "survived": 3,
+      "timeout": 2,
+      "noCoverage": 0,
+      "score": 96.05
+    },
+    "shared/systems/dnd5e/hit-dice.ts": {
+      "killed": 45,
+      "survived": 2,
+      "timeout": 0,
+      "noCoverage": 0,
+      "score": 95.74
+    },
+    "shared/systems/dnd5e/hit-points.ts": {
+      "killed": 29,
+      "survived": 2,
+      "timeout": 0,
+      "noCoverage": 0,
+      "score": 93.55
+    },
+    "src/backend/contexts/characters/application": {
+      "killed": 457,
+      "survived": 50,
+      "timeout": 8,
+      "noCoverage": 3,
+      "score": 89.77
+    },
+    "src/backend/contexts/characters/domain": {
+      "killed": 59,
+      "survived": 15,
+      "timeout": 0,
+      "noCoverage": 6,
+      "score": 73.75
+    },
+    "src/backend/contexts/combat/application": {
+      "killed": 202,
+      "survived": 15,
+      "timeout": 0,
+      "noCoverage": 5,
+      "score": 90.99
+    },
+    "src/backend/contexts/combat/domain": {
+      "killed": 53,
+      "survived": 8,
+      "timeout": 0,
+      "noCoverage": 1,
+      "score": 85.48
+    },
+    "src/backend/contexts/feedback/application": {
+      "killed": 18,
+      "survived": 4,
+      "timeout": 0,
+      "noCoverage": 0,
+      "score": 81.82
+    },
+    "src/backend/contexts/feedback/domain": {
+      "killed": 2,
+      "survived": 1,
+      "timeout": 0,
+      "noCoverage": 0,
+      "score": 66.67
+    },
+    "src/backend/contexts/lore/application": {
+      "killed": 15,
+      "survived": 0,
+      "timeout": 0,
+      "noCoverage": 0,
+      "score": 100
+    },
+    "src/backend/contexts/lore/domain": {
+      "killed": 3,
+      "survived": 3,
+      "timeout": 0,
+      "noCoverage": 1,
+      "score": 42.86
+    },
+    "src/backend/contexts/parties/application": {
+      "killed": 220,
+      "survived": 9,
+      "timeout": 0,
+      "noCoverage": 7,
+      "score": 93.22
+    },
+    "src/backend/contexts/parties/domain": {
+      "killed": 37,
+      "survived": 8,
+      "timeout": 0,
+      "noCoverage": 0,
+      "score": 82.22
+    },
+    "src/backend/contexts/spells/application": {
+      "killed": 1,
+      "survived": 0,
+      "timeout": 0,
+      "noCoverage": 0,
+      "score": 100
+    },
+    "src/backend/contexts/users/application": {
+      "killed": 265,
+      "survived": 26,
+      "timeout": 7,
+      "noCoverage": 13,
+      "score": 87.46
+    },
+    "src/backend/contexts/users/domain": {
+      "killed": 10,
+      "survived": 4,
+      "timeout": 0,
+      "noCoverage": 0,
+      "score": 71.43
+    }
+  }
+}

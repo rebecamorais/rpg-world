@@ -39,6 +39,6 @@ export async function submitFeedbackAction(formData: {
     await api.feedbackApi.submitFeedback({ ...feedback, userId: user?.id });
     return { success: true };
   } catch (error: unknown) {
-    return { success: false, error: errorCode(error) };
+    return { success: false, error: errorCode(error, { action: 'submitFeedbackAction' }) };
   }
 }

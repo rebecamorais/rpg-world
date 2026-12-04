@@ -15,7 +15,7 @@ export default defineConfig({
     server: { deps: { inline: ['next-intl'] } },
     coverage: {
       provider: 'v8',
-      include: ['app/**', 'src/**', 'shared/**', 'lib/**', 'proxy.ts'],
+      include: ['app/**', 'src/**', 'shared/**', 'lib/**', 'proxy.ts', 'instrumentation.ts'],
       exclude: ['**/*.test.{ts,tsx}', '**/*.d.ts', 'lib/types/**'],
       reporter: ['text-summary', 'html'],
       // Floor a little under the current numbers: CI fails if coverage drops. Raise it as it grows.

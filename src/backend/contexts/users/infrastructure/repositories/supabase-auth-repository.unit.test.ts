@@ -252,15 +252,18 @@ describe('SupabaseAuthRepository', () => {
       );
     });
 
-    it.each(['otp_expired', 'flow_state_expired', 'flow_state_not_found'])(
-      'exchangeCodeForSession: %s vira AUTH_LINK_EXPIRED',
-      async (code) => {
-        vi.mocked(mockAuthClient.auth.exchangeCodeForSession).mockResolvedValueOnce(failWith(code));
-        await expect(repository.exchangeCodeForSession('code')).rejects.toThrow(
-          UserErrorCodes.AUTH_LINK_EXPIRED,
-        );
-      },
-    );
+    it.each([
+      'otp_expired',
+      'flow_state_expired',
+      'flow_state_not_found',
+      'pkce_code_verifier_not_found',
+      'bad_code_verifier',
+    ])('exchangeCodeForSession: %s vira AUTH_LINK_EXPIRED', async (code) => {
+      vi.mocked(mockAuthClient.auth.exchangeCodeForSession).mockResolvedValueOnce(failWith(code));
+      await expect(repository.exchangeCodeForSession('code')).rejects.toThrow(
+        UserErrorCodes.AUTH_LINK_EXPIRED,
+      );
+    });
 
     it('erros desconhecidos continuam sendo Error comum (viram 500)', async () => {
       vi.mocked(mockAuthClient.auth.signInWithPassword).mockResolvedValueOnce(
