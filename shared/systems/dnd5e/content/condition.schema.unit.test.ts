@@ -45,6 +45,15 @@ describe('schema das condições', () => {
     ).toBe(false);
   });
 
+  it.each([
+    ['tabela maior que o nível máximo', table],
+    ['morte acima do nível máximo da condição', perLevel],
+  ])('recusa %s', (_, exhaustion) => {
+    expect(
+      conditionDataSchema.safeParse({ id: 'exhaustion', maxLevel: 5, exhaustion }).success,
+    ).toBe(false);
+  });
+
   it('o efeito da exaustão só vale para a condição com nível', () => {
     expect(conditionDataSchema.safeParse({ id: 'prone', exhaustion: perLevel }).success).toBe(
       false,

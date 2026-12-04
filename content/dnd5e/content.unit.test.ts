@@ -146,6 +146,9 @@ describe.each(SOURCES)('condições do %s', (source) => {
   it('só a exaustão tem nível, de 1 a 6', () => {
     expect(conditions.find((c) => c.id === 'exhaustion')?.maxLevel).toBe(6);
     expect(conditions.filter((c) => c.maxLevel && c.id !== 'exhaustion')).toEqual([]);
+    expect(conditions.find((c) => c.id === 'exhaustion')?.exhaustion?.kind).toBe(
+      source === 'srd-5.1' ? 'table' : 'per-level',
+    );
   });
 });
 

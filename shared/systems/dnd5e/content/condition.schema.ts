@@ -41,10 +41,15 @@ export const conditionDataSchema = z
     /** Only exhaustion: what each level does. */
     exhaustion: exhaustionRulesSchema.optional(),
   })
-  .refine((c) => c.exhaustion === undefined || c.maxLevel !== undefined, {
-    message: 'exhaustion effects need maxLevel',
-    path: ['exhaustion'],
-  });
+  .refine(
+    ({ exhaustion, maxLevel }) =>
+      exhaustion === undefined ||
+      (maxLevel !== undefined &&
+        (exhaustion.kind === 'table'
+          ? exhaustion.levels.length === maxLevel
+          : exhaustion.deathAt <= maxLevel)),
+    { message: 'exhaustion effects must fit maxLevel', path: ['exhaustion'] },
+  );
 
 /** English texts of a condition. */
 export const conditionTextSchema = z.object({
