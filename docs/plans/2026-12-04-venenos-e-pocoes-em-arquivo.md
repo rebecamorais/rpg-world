@@ -52,7 +52,7 @@ Os dois PDFs foram baixados do D&D Beyond e o texto extraído com `pypdf` (o `pd
 
 **O que não é frase literal do SRD** (conferido, e mantido de propósito; decisão 4):
 
-- Poções maior, superior e suprema, nas duas edições: "You regain 4d4 + 4 hit points when you drink this potion." O SRD tem uma frase geral ("You regain hit points when you drink this potion. The number of hit points depends on the potion's rarity…") e a tabela. O 5etools junta as duas por poção. Os dados de cada uma foram conferidos na tabela. A poção comum tem texto literal nas duas edições (o do equipamento, p. 68 no 5.1 e p. 99 no 5.2.1).
+- Poções maior, superior e suprema, nas duas edições: "You regain 4d4 + 4 hit points when you drink this potion." O SRD tem uma frase geral ("You regain hit points when you drink this potion. The number of hit points depends on the potion's rarity…") e a tabela. O 5etools junta as duas por poção. Os dados de cada uma foram conferidos na tabela. A poção comum tem texto literal nas duas edições (o do equipamento, p. 68 no 5.1 e p. 99 no 5.2.1). Uma exceção pequena: "The potion's red liquid glimmers when agitated." é a frase do SRD sem o começo "Whatever its potency,".
 - Pergaminhos: a frase com a CD e o bônus de ataque do nível. No 5.1 é redação do 5etools ("A spell cast from this scroll has a save DC of 13 and an attack bonus of +5."). No 5.2 a frase é a do SRD para Cantrip e Level 1 (p. 99), com os números da tabela nos níveis 2 a 9. Os números foram conferidos na tabela.
 
 **O que não foi conferido:** as traduções em português (não existe SRD oficial em pt). O peso de 1/2 lb. das poções maior, superior e suprema de 2024 não está no SRD (decisão 6).
@@ -96,7 +96,7 @@ Do Claude (conferir):
 
 ## O que fica para depois
 
-- **Mochila (PR da ficha):** a lista de adicionar item mostra todo o catálogo, então os 62 itens novos **já aparecem** na Mochila, na categoria "Equipamento de aventura" (navios em veículos), sem raridade nem tipo de veneno na tela. O `ItemDto` não leva os campos novos. Mostrar raridade, sintonização e tipo, e talvez filtrar itens mágicos, fica para o PR da ficha.
+- **Mochila (PR da ficha):** a lista de adicionar item mostra todo o catálogo, então os 62 itens novos **já aparecem** na Mochila, na categoria "Equipamento de aventura" (navios em veículos), sem raridade nem tipo de veneno na tela. O `ItemDto` não leva os campos novos. Mostrar raridade, sintonização e tipo, e talvez filtrar itens mágicos, fica para o PR da ficha. Dois efeitos na tela que este PR já causa, sem mudar código de tela: o texto da lista ainda diz "itens comuns do SRD", e a menção à Poção de Cura na descrição do Kit de Herbalismo de 2024 passa a abrir a dica do item.
 - **Resto da #280:** os outros itens mágicos do SRD (313 + 41 variantes no 5.1, 320 + 51 no 5.2), com cargas, variantes genéricas, restrição de sintonização e os nomes que o SRD troca (13 no 5.1 e 14 no 5.2: Handy Haversack, Efficient Quiver, Mysterious Deck…). O caminho da flag como texto já está pronto; falta aumentar `MAGIC_ITEMS` ou tirar a lista.
 - **Usar a poção:** curar ao beber e gastar o item é da ficha. Em 2014 beber é uma ação e em 2024 é ação bônus; as duas regras estão no texto da poção comum, não em dado.
 - **Tags clicáveis:** `{@creature drow}`, `{@creature purple worm}` e `{@spell zone of truth}` continuam nos textos como tags, sem link.
