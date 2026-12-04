@@ -47,9 +47,31 @@ export interface FiveToolsItem {
   poisonTypes?: string[];
   packContents?: unknown[];
   entries?: Entry[];
+  /** Magic items with charges: how many. */
+  charges?: number;
+  /** When the charges come back: always `dawn` in the SRD. */
+  recharge?: string;
+  /** How many come back: a die roll with its tag, `{@dice 1d6 + 1}`, or a number. */
+  rechargeAmount?: string | number;
+  /** The 2014 staffs have no type, only this flag. */
+  staff?: boolean;
   /** Magic items: fields the conversion knows and doesn't use. */
   tier?: string;
   spellScrollLevel?: number;
+  /** Magic items: mechanics the text already describes, not modeled yet (see NOT_MODELED). */
+  attachedSpells?: unknown;
+  bonusAc?: string;
+  bonusSavingThrow?: string;
+  bonusSpellAttack?: string;
+  bonusWeapon?: string;
+  /** Damage types the item gives resistance to, e.g. `["acid"]`. */
+  resist?: string[];
+  /** The gem or color in the name, e.g. `pearl`. */
+  detail1?: string;
+  reqAttuneTags?: unknown[];
+  typeAlt?: string;
+  weaponCategory?: string;
+  baseItem?: string;
 }
 
 /**
@@ -81,22 +103,23 @@ const SCROLL_LEVELS = {
 
 const scrolls = (book: ItemBook) => SCROLL_LEVELS[book].map((level) => `Spell Scroll (${level})`);
 
-const HEALING_POTIONS = [
-  'Potion of Healing',
-  'Potion of Greater Healing',
-  'Potion of Superior Healing',
-  'Potion of Supreme Healing',
-];
-
 /**
- * The magic items imported so far, by their 5etools name: the Potion of Healing and Spell Scroll
- * families (#280, first step). The other SRD magic items wait for the full import (charges,
- * variants, who can attune).
+ * The magic items imported so far, by 5etools type: potions, spell scrolls, rings, rods and wands,
+ * and the staffs, which the 2014 book flags instead of typing (#280, parts 1 and 2). Magic weapons
+ * and armor, and the wondrous items, come in the next parts (plan 2026-12-04-itens-magicos).
  */
-const MAGIC_ITEMS: Readonly<Record<ItemBook, ReadonlySet<string>>> = {
-  'srd-5.1': new Set([...HEALING_POTIONS, ...scrolls('srd-5.1')]),
-  'srd-5.2': new Set([...HEALING_POTIONS, ...scrolls('srd-5.2')]),
+const MAGIC_TYPES = new Set(['P', 'SC', 'RG', 'RD', 'WD']);
+
+const isImportedMagic = (item: FiveToolsItem) =>
+  Boolean(item.staff) || (item.type !== undefined && MAGIC_TYPES.has(withoutSource(item.type)));
+
+/** Magic items the import must see in both books: if one goes missing, the import stops. */
+const EXPECTED_MAGIC: Readonly<Record<ItemBook, readonly string[]>> = {
+  'srd-5.1': ['Potion of Healing', ...scrolls('srd-5.1'), 'Wand of Magic Missiles'],
+  'srd-5.2': ['Potion of Healing', ...scrolls('srd-5.2'), 'Wand of Magic Missiles'],
 };
+
+const GIANTS = ['hill', 'frost', 'stone', 'fire', 'cloud', 'storm'];
 
 /**
  * Items 5etools flags with `true` whose name in the SRD is another: the SRD 5.2.1 names the
@@ -108,6 +131,13 @@ const SRD_NAMES: Readonly<Record<ItemBook, Readonly<Record<string, string>>>> = 
     'Potion of Greater Healing': 'Potion of Healing (greater)',
     'Potion of Superior Healing': 'Potion of Healing (superior)',
     'Potion of Supreme Healing': 'Potion of Healing (supreme)',
+    // The Potion of Giant Strength table (p. 235) names frost and stone in one row; each stays an item
+    ...Object.fromEntries(
+      GIANTS.map((giant) => [
+        `Potion of ${giant[0].toUpperCase()}${giant.slice(1)} Giant Strength`,
+        `Potion of Giant Strength (${giant})`,
+      ]),
+    ),
   },
 };
 
@@ -158,6 +188,9 @@ const scrollFixes52 = (level: string): SrdFix[] => [
 const scrollFixes = (book: ItemBook, fixes: (level: string) => SrdFix[]) =>
   Object.fromEntries(SCROLL_LEVELS[book].map((level) => [`Spell Scroll (${level})`, fixes(level)]));
 
+/** The books say "DM"; the SRD 5.1 and 5.2.1 say "GM" (#280, part 2). */
+const GM_FIX: SrdFix = { from: 'the DM', to: 'the GM' };
+
 /**
  * Where the 5etools text (DMG/XDMG) isn't the SRD's: names the SRD doesn't use, a sentence from
  * the paid book and typos, by the item's 5etools name. Each `from` was found by comparing every
@@ -176,12 +209,69 @@ const SRD_FIXES: Readonly<Record<ItemBook, Readonly<Record<string, readonly SrdF
     ],
     Rowboat: [{ from: 'lakes and rivers, If going', to: 'lakes and rivers. If going' }],
     ...scrollFixes('srd-5.1', scrollFixes51),
+    // #280, part 2 (SRD 5.1 pp. 240-250)
+    'Ring of Spell Storing': [GM_FIX],
+    'Ring of the Ram': [
+      {
+        from: 'charges to make a ranged spell attack against one creature',
+        to: 'charges to attack one creature',
+      },
+    ],
+    'Rod of Lordly Might': [
+      {
+        from: 'attack and damage roll made with it. The rod has',
+        to: 'attack and damage rolls made with it. The rod has',
+      },
+      {
+        from: "{@item flame tongue} as a fiery blade sprouts from the end opposite the rod's flanged head (you choose the type of sword).",
+        to: "{@item flame tongue}, as a fiery blade sprouts from the end opposite the rod's flanged head.",
+      },
+      { from: 'the target rakes an extra', to: 'the target takes an extra' },
+    ],
+    'Staff of Power': [
+      { from: 'attack and damage roll but loses', to: 'attack and damage rolls but loses' },
+      {
+        from: 'the staff regain {@dice 1d8 + 2} charges',
+        to: 'the staff regains {@dice 1d8 + 2} charges',
+      },
+    ],
+    'Wand of Fear': [
+      {
+        from: 'an effect that prevent it from moving',
+        to: 'an effect that prevents it from moving',
+      },
+    ],
+    'Wand of Wonder': [GM_FIX],
   },
   'srd-5.2': {
     'Carrion Crawler Mucus': [{ from: 'Carrion Crawler Mucus', to: 'Crawler Mucus' }],
     "Lolth's Sting": [{ from: "Lolth's Sting", to: "Spider's Sting" }],
     ...scrollFixes('srd-5.2', scrollFixes52),
+    // #280, part 2 (SRD 5.2.1 pp. 235, 238 and 251)
+    ...Object.fromEntries(
+      GIANTS.map((giant) => [
+        `Potion of ${giant[0].toUpperCase()}${giant.slice(1)} Giant Strength`,
+        [
+          {
+            from: `a sliver of fingernail from a ${giant} giant.`,
+            to: "a sliver of light resembling a giant's fingernail.",
+          },
+        ],
+      ]),
+    ),
+    'Ring of Spell Storing': [GM_FIX],
+    'Wand of Wonder': [GM_FIX],
   },
+};
+
+/**
+ * Items whose attunement the SRD doesn't restrict, though the book does: the SRD 5.2.1 Staff of
+ * Withering is "Requires Attunement" (p. 249), the XDMG's "by a cleric, druid, or warlock". If
+ * 5etools stops restricting one, the import stops.
+ */
+const SRD_UNRESTRICTED_ATTUNEMENT: Readonly<Record<ItemBook, ReadonlySet<string>>> = {
+  'srd-5.1': new Set(),
+  'srd-5.2': new Set(['Staff of Withering']),
 };
 
 const CATEGORY_BY_TYPE: Record<string, ItemCategory> = {
@@ -210,6 +300,10 @@ const CATEGORY_BY_TYPE: Record<string, ItemCategory> = {
   // The SRD lists the Potion of Healing and the Spell Scroll with the adventuring gear
   P: 'gear',
   SC: 'gear',
+  // No category of their own yet: a new one needs a label and an icon in the Backpack (plan decision 4)
+  RG: 'other',
+  RD: 'other',
+  WD: 'other',
 };
 
 const DAMAGE_TYPES: Record<string, string> = { B: 'bludgeoning', P: 'piercing', S: 'slashing' };
@@ -223,6 +317,36 @@ const RARITIES: Record<string, NonNullable<ItemData['rarity']>> = {
   artifact: 'artifact',
 };
 
+/**
+ * Mechanics the item's text already describes and the sheet doesn't use yet: bonuses, resistances,
+ * spells the item casts, speed, a fixed ability score… Each becomes data when the sheet needs it
+ * (plan decision 5). `reqAttuneTags` is the attunement restriction, kept as text in `attunementBy`;
+ * `detail1` is the gem or color in a ring's or armor's name; `optionalfeatures` and `classFeatures`
+ * point to the Artificer's replicate magic item, which isn't in the SRD; `typeAlt` is the Rod of
+ * Lordly Might's mace form, in its text.
+ */
+const NOT_MODELED = [
+  'ability',
+  'attachedSpells',
+  'baseItem',
+  'bonusAc',
+  'bonusSavingThrow',
+  'bonusSpellAttack',
+  'bonusWeapon',
+  'classFeatures',
+  'detail1',
+  'grantsLanguage',
+  'hasRefs',
+  'immune',
+  'light',
+  'modifySpeed',
+  'optionalfeatures',
+  'reqAttuneTags',
+  'resist',
+  'typeAlt',
+  'weaponCategory',
+];
+
 /** Magic item fields the conversion reads, and the ones it knows it can leave out. */
 const MAGIC_READ = new Set([
   'name',
@@ -235,6 +359,20 @@ const MAGIC_READ = new Set([
   'value',
   'weight',
   'entries',
+  'charges',
+  'recharge',
+  'rechargeAmount',
+  'staff',
+  // Read by toItemData, as for a mundane item (the staffs are quarterstaffs)
+  'ac',
+  'strength',
+  'stealth',
+  'dmg1',
+  'dmg2',
+  'dmgType',
+  'property',
+  'range',
+  'mastery',
 ]);
 const MAGIC_IGNORED = new Set([
   'page',
@@ -248,6 +386,7 @@ const MAGIC_IGNORED = new Set([
   'hasFluffImages',
   'tier',
   'spellScrollLevel',
+  ...NOT_MODELED,
 ]);
 
 /** Drops the source after the `|` of a code, e.g. `V|XPHB` -> `V`. */
@@ -271,33 +410,62 @@ export const toItemId = (item: FiveToolsItem) => contentIdFromName(srdName(item)
 
 /**
  * The SRD items imported for the book: every mundane one, from the player's or the master's book,
- * and only the listed magic ones.
+ * and the magic ones of the types imported so far.
  */
 export const isSrdItem = (item: FiveToolsItem, book: ItemBook) =>
   isFrom(item, book) &&
   Boolean(item[BOOKS[book].flag]) &&
-  (isMundane(item) || MAGIC_ITEMS[book].has(item.name));
+  (isMundane(item) || isImportedMagic(item));
 
 /** Listed names (magic items, SRD names, text fixes) the import didn't see: renamed or dropped. */
 export function unseenListedItems(book: ItemBook, seen: FiveToolsItem[]) {
   const names = new Set(seen.map((item) => item.name));
   const listed = [
-    ...MAGIC_ITEMS[book],
+    ...EXPECTED_MAGIC[book],
     ...Object.keys(SRD_NAMES[book]),
     ...Object.keys(SRD_FIXES[book]),
+    ...SRD_UNRESTRICTED_ATTUNEMENT[book],
   ];
   return [...new Set(listed)].filter((name) => !names.has(name));
 }
 
 function toCategory(item: FiveToolsItem): ItemCategory {
-  if (!item.type) return 'gear';
+  if (!item.type) return item.staff ? 'weapon' : 'gear';
   const type = withoutSource(item.type);
   if (type === 'G' && item.packContents) return 'kit';
   return CATEGORY_BY_TYPE[type] ?? 'other';
 }
 
-/** Rarity and attunement. Stops on anything else a magic item has, so nothing is dropped unseen. */
-function toMagic(item: FiveToolsItem): Pick<ItemData, 'rarity' | 'attunement'> {
+/** `{@dice 1d6 + 1}` -> `1d6 + 1`; a number stays a number. */
+function toRechargeAmount(item: FiveToolsItem) {
+  const amount = item.rechargeAmount;
+  if (amount === undefined || typeof amount === 'number') return amount;
+  const dice = /^\{@dice (\d+d\d+(?: \+ \d+)?)\}$/.exec(amount);
+  if (!dice) throw new Error(`${item.name}: recharge amount the importer doesn't know: ${amount}`);
+  return dice[1];
+}
+
+/** Charges and how they come back. */
+function toCharges(item: FiveToolsItem): Pick<ItemData, 'charges' | 'recharge'> {
+  if (item.charges === undefined) return {};
+  if (item.recharge === undefined) return { charges: item.charges };
+  if (item.recharge !== 'dawn') {
+    throw new Error(`${item.name}: recharge the importer doesn't know: ${item.recharge}`);
+  }
+  const amount = toRechargeAmount(item);
+  return {
+    charges: item.charges,
+    recharge: amount === undefined ? { at: 'dawn' } : { at: 'dawn', amount },
+  };
+}
+
+/**
+ * Rarity, attunement and charges. Stops on anything else a magic item has, so nothing is dropped
+ * unseen.
+ */
+function toMagic(
+  item: FiveToolsItem,
+): Pick<ItemData, 'rarity' | 'attunement' | 'charges' | 'recharge'> {
   const unknown = Object.keys(item).filter(
     (key) => !MAGIC_READ.has(key) && !MAGIC_IGNORED.has(key),
   );
@@ -306,10 +474,53 @@ function toMagic(item: FiveToolsItem): Pick<ItemData, 'rarity' | 'attunement'> {
   }
   const rarity = RARITIES[item.rarity ?? ''];
   if (!rarity) throw new Error(`${item.name}: rarity the importer doesn't know: ${item.rarity}`);
-  if (typeof item.reqAttune === 'string') {
-    throw new Error(`${item.name}: attunement with a restriction isn't imported yet`);
-  }
-  return item.reqAttune ? { rarity, attunement: true } : { rarity };
+  // Who can attune, when the SRD says, is text: toItemText
+  return {
+    rarity,
+    ...(item.reqAttune ? { attunement: true as const } : {}),
+    ...toCharges(item),
+  };
+}
+
+/** A shared text 5etools keeps once for a group of items (`itemEntry` in items-base.json). */
+export interface FiveToolsItemEntry {
+  name: string;
+  source: string;
+  entriesTemplate: Entry[];
+}
+
+const ITEM_ENTRY_REF = /^\{#itemEntry ([^|}]+)(?:\|([^}]+))?\}$/;
+
+/** Fills a template's `{{item.resist}}`, `{{getFullImmRes item.resist}}` and `{{item.detail1}}`. */
+function fillTemplate(item: FiveToolsItem, template: string) {
+  return template.replace(/\{\{([^}]+)\}\}/g, (_, expr: string) => {
+    const field = expr.trim().replace(/^getFullImmRes /, '');
+    const value =
+      field === 'item.resist' ? item.resist : field === 'item.detail1' ? item.detail1 : undefined;
+    if (value === undefined || (Array.isArray(value) && value.length !== 1)) {
+      throw new Error(`${item.name}: template field the importer doesn't know: ${expr}`);
+    }
+    return Array.isArray(value) ? value[0] : value;
+  });
+}
+
+/**
+ * Replaces an entry that points to a shared text, `{#itemEntry Potion of Resistance|XDMG}`, with
+ * that text filled for the item (the Potion and Ring of Resistance, #280). Without a source the
+ * reference is to the 2014 book.
+ */
+export function withItemEntries(item: FiveToolsItem, shared: FiveToolsItemEntry[]): FiveToolsItem {
+  if (!item.entries?.some((e) => typeof e === 'string' && ITEM_ENTRY_REF.test(e))) return item;
+  const entries = item.entries.flatMap((entry) => {
+    const ref = typeof entry === 'string' ? ITEM_ENTRY_REF.exec(entry) : null;
+    if (!ref) return [entry];
+    const [, name, source = 'DMG'] = ref;
+    const found = shared.find((e) => e.name === name && e.source === source);
+    if (!found)
+      throw new Error(`${item.name}: shared text 5etools no longer has: ${name}|${source}`);
+    return found.entriesTemplate.map((t) => (typeof t === 'string' ? fillTemplate(item, t) : t));
+  });
+  return { ...item, entries };
 }
 
 export function toItemData(item: FiveToolsItem): ItemData {
@@ -362,10 +573,15 @@ function srdText(item: FiveToolsItem, description: string) {
 }
 
 export function toItemText(item: FiveToolsItem): ItemText {
-  const name = srdName(item);
-  return item.entries?.length
-    ? { name, description: srdText(item, renderEntries(item.entries)) }
-    : { name };
+  const text: ItemText = { name: srdName(item) };
+  if (item.entries?.length) text.description = srdText(item, renderEntries(item.entries));
+  const book = bookOf(item);
+  if (book && SRD_UNRESTRICTED_ATTUNEMENT[book].has(item.name)) {
+    if (typeof item.reqAttune !== 'string') {
+      throw new Error(`${item.name}: 5etools no longer restricts the attunement`);
+    }
+  } else if (typeof item.reqAttune === 'string') text.attunementBy = item.reqAttune;
+  return text;
 }
 
 // --- Weapon mastery properties (SRD 5.2 only) ---------------------------------------------------

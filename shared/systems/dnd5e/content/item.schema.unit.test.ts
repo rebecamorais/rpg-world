@@ -36,6 +36,37 @@ describe('schema dos itens', () => {
     expect(itemDataSchema.safeParse(poison).success).toBe(true);
   });
 
+  it('aceita cargas, com e sem recarga ao amanhecer', () => {
+    const wand = {
+      id: 'wand-of-magic-missiles',
+      category: 'other',
+      rarity: 'uncommon',
+      charges: 7,
+    };
+    expect(itemDataSchema.safeParse(wand).success).toBe(true);
+    for (const amount of ['1d6 + 1', '1d20', 3]) {
+      const data = { ...wand, recharge: { at: 'dawn', amount } };
+      expect(itemDataSchema.safeParse(data).success).toBe(true);
+    }
+    expect(itemDataSchema.safeParse({ ...wand, recharge: { at: 'dawn' } }).success).toBe(true);
+  });
+
+  it.each([
+    ['carga zero', { charges: 0 }],
+    ['carga fracionada', { charges: 1.5 }],
+    ['recarga ao anoitecer', { charges: 3, recharge: { at: 'dusk' } }],
+    ['recarga com tag do 5etools', { charges: 3, recharge: { at: 'dawn', amount: '{@dice 1d3}' } }],
+  ])('recusa %s', (_, extra) => {
+    const data = { id: 'wand', category: 'other', rarity: 'rare', ...extra };
+    expect(itemDataSchema.safeParse(data).success).toBe(false);
+  });
+
+  it('texto aceita a restrição de sintonização', () => {
+    const text = { name: 'Staff of the Woodlands', attunementBy: 'by a druid' };
+    expect(itemTextSchema.safeParse(text).success).toBe(true);
+    expect(itemTextSchema.safeParse({ ...text, attunementBy: '' }).success).toBe(false);
+  });
+
   it('texto exige nome, descrição é opcional', () => {
     expect(itemTextSchema.safeParse({ name: 'Rope' }).success).toBe(true);
     expect(itemTextSchema.safeParse({ name: '' }).success).toBe(false);

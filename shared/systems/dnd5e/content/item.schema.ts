@@ -25,6 +25,9 @@ const ITEM_RARITIES = ['common', 'uncommon', 'rare', 'very-rare', 'legendary', '
 /** How a poison is delivered (the SRD's four poison types). */
 const POISON_TYPES = ['contact', 'ingested', 'inhaled', 'injury'] as const;
 
+/** A die roll, e.g. `1d6 + 1` or `1d20`. */
+const DICE = /^\d+d\d+( \+ \d+)?$/;
+
 /** Rules data of an item, the same in every language. */
 export const itemDataSchema = z.object({
   /** Unique within its source, e.g. `plate-armor`. */
@@ -53,10 +56,22 @@ export const itemDataSchema = z.object({
   /** Magic items only: a mundane item has no rarity. */
   rarity: z.enum(ITEM_RARITIES).optional(),
   /**
-   * Magic items that require attunement. Only `true` today; who can attune ("by a cleric") is text
-   * and will come with the full magic item import, without renaming this field.
+   * Magic items that require attunement. Who can attune ("by a cleric"), when the SRD says, is text:
+   * `attunementBy` in the item's texts.
    */
   attunement: z.literal(true).optional(),
+  /** Magic items with charges: how many the item has. */
+  charges: z.number().int().min(1).optional(),
+  /**
+   * How the charges come back, when they do: always at dawn in the SRD, by a die roll (`1d6 + 1`)
+   * or a fixed number.
+   */
+  recharge: z
+    .object({
+      at: z.literal('dawn'),
+      amount: z.union([z.string().regex(DICE), z.number().int().min(1)]).optional(),
+    })
+    .optional(),
   /** Poisons only. */
   poisonType: z.enum(POISON_TYPES).optional(),
 });
@@ -65,11 +80,13 @@ export const itemDataSchema = z.object({
 export const itemTextSchema = z.object({
   name: z.string().min(1),
   description: z.string().min(1).optional(),
+  /** Who can attune to the item, as the SRD writes it, e.g. `by a druid`. */
+  attunementBy: z.string().min(1).optional(),
 });
 
 /** Texts of an item in a translated language: a field may be missing or "" (see spells). */
 export const itemTranslationSchema = z
-  .object({ name: z.string(), description: z.string() })
+  .object({ name: z.string(), description: z.string(), attunementBy: z.string() })
   .partial();
 
 export type ItemData = z.infer<typeof itemDataSchema>;

@@ -1,4 +1,13 @@
 {
+  "1-wand-of-the-war-mage": {
+    "name": "Varinha do Mago de Guerra +1"
+  },
+  "2-wand-of-the-war-mage": {
+    "name": "Varinha do Mago de Guerra +2"
+  },
+  "3-wand-of-the-war-mage": {
+    "name": "Varinha do Mago de Guerra +3"
+  },
   "abacus": {
     "name": "Ábaco"
   },
@@ -415,6 +424,9 @@
     "name": "Armadilha de Caça",
     "description": "Ao usar sua ação para preparar uma armadilha, você forma um anel com dentes de aço que se fecham quando uma criatura pisa em uma placa de pressão no centro. A armadilha é presa por uma corrente pesada a um objeto imóvel, como uma árvore ou um piquete encravado no chão. A criatura que pisar na placa deve ser bem-sucedida em uma salvaguarda de Destreza com {@dc 13|CD 13} ou sofrerá {@damage 1d4} pontos de dano perfurante e cessará seu movimento. Daí em diante, até que a criatura se liberte da armadilha, seu movimento ficará limitado pelo comprimento da corrente (normalmente 3 metros). Uma criatura pode usar uma ação em um teste de Força com {@dc 13|CD 13} para se libertar ou para libertar outra criatura dentro do alcance, em caso de sucesso. Cada falha no teste causa 1 ponto de dano perfurante na criatura aprisionada."
   },
+  "immovable-rod": {
+    "name": "Bastão Imóvel"
+  },
   "ink-1-ounce-bottle": {
     "name": "Tinta (frasco de 30 gramas)"
   },
@@ -560,6 +572,15 @@
     "name": "Óleo (frasco)",
     "description": "Óleo costuma ser vendido em frascos de argila de 500 mililitros. Com uma ação, você pode derramar o conteúdo deste frasco em uma criatura que esteja a até 1,5 metro de distância ou arremessar o frasco a até 6 metros, quebrando-o com o impacto. Faça um ataque à distância contra uma criatura ou objeto, tratando o óleo como uma arma improvisada. Com um acerto, o alvo ficará coberto de óleo. Caso ele receba qualquer dano ígneo antes de o óleo secar (após 1 minuto), ele sofre 5 pontos de dano ígneo devido ao óleo fervente. Você também pode despejar um frasco de óleo no chão para cobrir uma área de 1,5 metro, desde que a superfície seja nivelada. Se incendiado, o óleo queimará durante 2 rodadas e causará 5 pontos de dano ígneo a qualquer criatura que entre na área ou termine seu turno dentro dela. Uma criatura pode receber este dano apenas uma vez durante o seu turno."
   },
+  "oil-of-etherealness": {
+    "name": "Óleo da Etereabilidade"
+  },
+  "oil-of-sharpness": {
+    "name": "Óleo Afiado"
+  },
+  "oil-of-slipperiness": {
+    "name": "Óleo Escorregadio"
+  },
   "oil-of-taggit": {
     "name": "Óleo de Taggit"
   },
@@ -596,6 +617,9 @@
   },
   "perfume-vial": {
     "name": "Perfume (frasco)"
+  },
+  "philter-of-love": {
+    "name": "Filtro do Amor"
   },
   "pig": {
     "name": "Porco"
@@ -634,17 +658,104 @@
     "name": "Aríete Portátil",
     "description": "Você pode usar um aríete portátil para quebrar portas. Ao fazer isso, ganha um bônus de +4 no teste de Força. Outro personagem pode ajudar você a usar o aríete, dando-lhe vantagem neste teste."
   },
+  "potion-of-acid-resistance": {
+    "name": "Poção de Resistência a Ácido"
+  },
+  "potion-of-animal-friendship": {
+    "name": "Poção de Amizade Animal"
+  },
+  "potion-of-clairvoyance": {
+    "name": "Poção de Clarividência"
+  },
+  "potion-of-climbing": {
+    "name": "Poção de Escalada"
+  },
+  "potion-of-cloud-giant-strength": {
+    "name": "Poção de Força do Gigante de Nuvem"
+  },
+  "potion-of-cold-resistance": {
+    "name": "Poção de Resistência a Frio"
+  },
+  "potion-of-diminution": {
+    "name": "Poção de Diminuição"
+  },
+  "potion-of-fire-giant-strength": {
+    "name": "Poção de Força do Gigante de Fogo"
+  },
+  "potion-of-fire-resistance": {
+    "name": "Poção de Resistência a Fogo"
+  },
+  "potion-of-flying": {
+    "name": "Poção de Voo"
+  },
+  "potion-of-force-resistance": {
+    "name": "Poção de Resistência a Dano Força"
+  },
+  "potion-of-frost-giant-strength": {
+    "name": "Poção de Força do Gigante de Gelo"
+  },
+  "potion-of-gaseous-form": {
+    "name": "Poção de Forma Gasosa"
+  },
   "potion-of-greater-healing": {
     "name": "Poção de Cura Maior"
   },
+  "potion-of-growth": {
+    "name": "Poção de Crescimento"
+  },
   "potion-of-healing": {
     "name": "Poção de Cura"
+  },
+  "potion-of-heroism": {
+    "name": "Poção de Heroísmo"
+  },
+  "potion-of-hill-giant-strength": {
+    "name": "Poção de Força do Gigante de Colina"
+  },
+  "potion-of-invisibility": {
+    "name": "Poção de Invisibilidade"
+  },
+  "potion-of-lightning-resistance": {
+    "name": "Poção de Resistência a Dano Elétrico"
+  },
+  "potion-of-mind-reading": {
+    "name": "Poção de Leitura da Mente"
+  },
+  "potion-of-necrotic-resistance": {
+    "name": "Poção de Resistência a Dano Necrótico"
+  },
+  "potion-of-poison": {
+    "name": "Poção de Veneno"
+  },
+  "potion-of-poison-resistance": {
+    "name": "Poção de Resistência a Veneno"
+  },
+  "potion-of-psychic-resistance": {
+    "name": "Poção de Resistência a Dano Psíquico"
+  },
+  "potion-of-radiant-resistance": {
+    "name": "Poção de Resistência a Dano Radiante"
+  },
+  "potion-of-speed": {
+    "name": "Poção de Velocidade"
+  },
+  "potion-of-stone-giant-strength": {
+    "name": "Poção de Força do Gigante de Pedra"
+  },
+  "potion-of-storm-giant-strength": {
+    "name": "Poção de Força do Gigante de Tempestade"
   },
   "potion-of-superior-healing": {
     "name": "Poção de Cura Superior"
   },
   "potion-of-supreme-healing": {
     "name": "Poção de Cura Suprema"
+  },
+  "potion-of-thunder-resistance": {
+    "name": "Poção de Resistência a Trovão"
+  },
+  "potion-of-water-breathing": {
+    "name": "Poção de Respirar na Água"
   },
   "potter-s-tools": {
     "name": "Ferramentas de Oleiro"
@@ -687,11 +798,128 @@
     "name": "Cota de Anéis",
     "description": "Trata-se de uma armadura de couro com anéis pesados costurados em toda a sua extensão. Os anéis ajudam a reforçar a armadura contra golpes de espadas e machado. A cota de anéis é inferior à cota de malha, em geral sendo usada apenas por aqueles que não podem comprar uma armadura melhor."
   },
+  "ring-of-acid-resistance": {
+    "name": "Anel de Resistência a Ácido"
+  },
+  "ring-of-air-elemental-command": {
+    "name": "Anel de Comando Elemental do Ar"
+  },
+  "ring-of-animal-influence": {
+    "name": "Anel de Influência Animal"
+  },
+  "ring-of-cold-resistance": {
+    "name": "Anel de Resistência a Frio"
+  },
+  "ring-of-djinni-summoning": {
+    "name": "Anel de Invocar Djinni"
+  },
+  "ring-of-earth-elemental-command": {
+    "name": "Anel de Comando Elemental da Terra"
+  },
+  "ring-of-evasion": {
+    "name": "Anel da Evasão"
+  },
+  "ring-of-feather-falling": {
+    "name": "Anel de Queda de Pena"
+  },
+  "ring-of-fire-elemental-command": {
+    "name": "Anel de Comando Elemental do Fogo"
+  },
+  "ring-of-fire-resistance": {
+    "name": "Anel de Resistência a Fogo"
+  },
+  "ring-of-force-resistance": {
+    "name": "Anel de Resistência a Dano Força"
+  },
+  "ring-of-free-action": {
+    "name": "Anel de Ação Livre"
+  },
+  "ring-of-invisibility": {
+    "name": "Anel da Invisibilidade"
+  },
+  "ring-of-jumping": {
+    "name": "Anel do Salto"
+  },
+  "ring-of-lightning-resistance": {
+    "name": "Anel de Resistência a Dano Elétrico"
+  },
+  "ring-of-mind-shielding": {
+    "name": "Anel de Proteção Mental"
+  },
+  "ring-of-necrotic-resistance": {
+    "name": "Anel de Resistência a Dano Necrótico"
+  },
+  "ring-of-poison-resistance": {
+    "name": "Anel de Resistência a Veneno"
+  },
+  "ring-of-protection": {
+    "name": "Anel de Proteção"
+  },
+  "ring-of-psychic-resistance": {
+    "name": "Anel de Resistência a Dano Psíquico"
+  },
+  "ring-of-radiant-resistance": {
+    "name": "Anel de Resistência a Dano Radiante"
+  },
+  "ring-of-regeneration": {
+    "name": "Anel da Regeneração"
+  },
+  "ring-of-shooting-stars": {
+    "name": "Anel das Estrelas Cadentes"
+  },
+  "ring-of-spell-storing": {
+    "name": "Anel de Armazenar Magias"
+  },
+  "ring-of-spell-turning": {
+    "name": "Anel de Refletir Magias"
+  },
+  "ring-of-swimming": {
+    "name": "Anel da Natação"
+  },
+  "ring-of-telekinesis": {
+    "name": "Anel da Telecinese"
+  },
+  "ring-of-the-ram": {
+    "name": "Anel do Carneiro"
+  },
+  "ring-of-three-wishes": {
+    "name": "Anel dos Três Desejos"
+  },
+  "ring-of-thunder-resistance": {
+    "name": "Anel de Resistência a Trovão"
+  },
+  "ring-of-warmth": {
+    "name": "Anel do Calor"
+  },
+  "ring-of-water-elemental-command": {
+    "name": "Anel de Comando Elemental da Água"
+  },
+  "ring-of-water-walking": {
+    "name": "Anel de Andar sobre a Água"
+  },
+  "ring-of-x-ray-vision": {
+    "name": "Anel da Visão de Raios X"
+  },
   "robes": {
     "name": "Vestes"
   },
   "rod": {
     "name": "Bastão"
+  },
+  "rod-of-absorption": {
+    "name": "Bastão da Absorção"
+  },
+  "rod-of-alertness": {
+    "name": "Bastão do Alerta"
+  },
+  "rod-of-lordly-might": {
+    "name": "Bastão do Poder Senhorial"
+  },
+  "rod-of-rulership": {
+    "name": "Bastão do Domínio"
+  },
+  "rod-of-security": {
+    "name": "Bastão da Segurança"
   },
   "rowboat": {
     "name": "Bote a Remo"
@@ -842,6 +1070,42 @@
   "staff": {
     "name": "Cajado"
   },
+  "staff-of-charming": {
+    "name": "Cajado do Encanto"
+  },
+  "staff-of-fire": {
+    "name": "Cajado do Fogo"
+  },
+  "staff-of-frost": {
+    "name": "Cajado do Gelo"
+  },
+  "staff-of-healing": {
+    "name": "Cajado da Cura"
+  },
+  "staff-of-power": {
+    "name": "Cajado do Poder"
+  },
+  "staff-of-striking": {
+    "name": "Cajado do Golpe"
+  },
+  "staff-of-swarming-insects": {
+    "name": "Cajado do Enxame de Insetos"
+  },
+  "staff-of-the-magi": {
+    "name": "Cajado dos Magos"
+  },
+  "staff-of-the-python": {
+    "name": "Cajado da Píton"
+  },
+  "staff-of-the-woodlands": {
+    "name": "Cajado das Florestas"
+  },
+  "staff-of-thunder-and-lightning": {
+    "name": "Cajado do Trovão e Relâmpago"
+  },
+  "staff-of-withering": {
+    "name": "Cajado do Definhamento"
+  },
   "steel-mirror": {
     "name": "Espelho de Aço"
   },
@@ -899,6 +1163,42 @@
   },
   "wand": {
     "name": "Varinha"
+  },
+  "wand-of-binding": {
+    "name": "Varinha da Amarração"
+  },
+  "wand-of-enemy-detection": {
+    "name": "Varinha de Detectar Inimigos"
+  },
+  "wand-of-fear": {
+    "name": "Varinha do Medo"
+  },
+  "wand-of-fireballs": {
+    "name": "Varinha de Bolas de Fogo"
+  },
+  "wand-of-lightning-bolts": {
+    "name": "Varinha de Relâmpagos"
+  },
+  "wand-of-magic-detection": {
+    "name": "Varinha de Detectar Magia"
+  },
+  "wand-of-magic-missiles": {
+    "name": "Varinha de Mísseis Mágicos"
+  },
+  "wand-of-paralysis": {
+    "name": "Varinha da Paralisia"
+  },
+  "wand-of-polymorph": {
+    "name": "Varinha da Metamorfose"
+  },
+  "wand-of-secrets": {
+    "name": "Varinha dos Segredos"
+  },
+  "wand-of-web": {
+    "name": "Varinha da Teia"
+  },
+  "wand-of-wonder": {
+    "name": "Varinha das Maravilhas"
   },
   "war-pick": {
     "name": "Picareta de Guerra"

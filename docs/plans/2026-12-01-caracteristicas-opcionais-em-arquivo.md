@@ -2,7 +2,7 @@
 
 > **Para agentes:** use superpowers:subagent-driven-development ou superpowers:executing-plans, tarefa por tarefa. Os passos usam caixas (`- [ ]`).
 
-**Estado:** em revisão. Só os dados; a ficha fica para o fim, depois de todo o conteúdo do SRD estar em arquivo (decisão da Rebeca, 30/11).
+**Estado:** parte 1 entregue (#333). Só os dados; a ficha fica para o fim, depois de todo o conteúdo do SRD estar em arquivo (decisão da Rebeca, 30/11).
 
 **Objetivo:** trazer para `content/` o texto e os dados de regra das Invocações Místicas, da Metamagia e, só em 2014, dos Estilos de Luta e das Dádivas de Pacto, no mesmo formato dos talentos ([antecedentes-e-talentos-em-arquivo](2026-11-30-antecedentes-e-talentos-em-arquivo.md)).
 

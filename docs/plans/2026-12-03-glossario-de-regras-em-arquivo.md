@@ -2,7 +2,7 @@
 
 > **Para agentes:** use superpowers:subagent-driven-development ou superpowers:executing-plans, tarefa por tarefa. Os passos usam caixas (`- [ ]`).
 
-**Estado:** em revisão. Só os dados; a ficha e as telas ficam para depois, quando todo o conteúdo do SRD estiver em arquivo (decisão da Rebeca, 30/11).
+**Estado:** parte 1 entregue (#348). Só os dados; a ficha e as telas ficam para depois, quando todo o conteúdo do SRD estiver em arquivo (decisão da Rebeca, 30/11).
 
 **Objetivo:** trazer para `content/` o Glossário de Regras do SRD 5.2.1, as ações (Atacar, Disparada, Ajudar…) e os estados (Sangrando, Concentração, Surpreso) das duas edições, com o texto em inglês e as tags do 5etools intactas, para que um PR seguinte torne `{@variantrule}`, `{@action}` e `{@status}` clicáveis como já é `{@condition}`.
 

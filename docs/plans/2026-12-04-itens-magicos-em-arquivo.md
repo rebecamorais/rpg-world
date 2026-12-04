@@ -1,0 +1,124 @@
+# Itens mágicos do SRD em arquivo (#280, partes 2 a 4)
+
+> **Para agentes:** use superpowers:executing-plans, tarefa por tarefa. Os passos usam caixas (`- [ ]`).
+
+**Estado:** aprovado em 04/12; parte 2 pronta para revisão (importada e conferida nos PDFs). Partes 3 e 4 sem tarefas ainda. Só os dados; a ficha e a Mochila ficam para o fim, depois de todo o conteúdo do SRD estar em arquivo (decisão da Rebeca, 30/11).
+
+**Objetivo:** trazer para `content/` os itens mágicos do SRD que o primeiro passo deixou de fora (o #353 trouxe só a Poção de Cura e o Pergaminho de Magia). São cerca de 300 por edição, então o trabalho vai em três PRs, um por parte, cada um no molde do #353: importar, conferir nos PDFs, decisões no plano.
+
+**Por quê:** a #280 pede os itens mágicos do SRD. Sem eles a Mochila não tem anel, varinha, arma +1 nem Bolsa Prestativa, e a ficha não tem de onde tirar cargas e sintonização quando chegar a vez dela.
+
+**Arquitetura:** a mesma do #353 (`scripts/content/5etools-items.ts`).
+
+- `MAGIC_ITEMS` deixa de ser lista de nomes e vira filtro por grupo: cada PR libera um grupo (poções, anéis, varinhas, bastões e cajados; depois armas e armaduras; depois os maravilhosos). Na parte 4 o filtro some e entra todo item mágico do SRD.
+- O importador continua parando em campo que não conhece. Os campos mecânicos que o texto já descreve e que a ficha ainda não usa (`attachedSpells`, `resist`, `bonusAc`, `bonusWeapon`, `ability`, `modifySpeed`…) entram numa lista nomeada de "conhecidos, ainda não modelados", com comentário. Um campo novo do 5etools continua parando a importação.
+- `SRD_NAMES` e `SRD_FIXES` continuam o caminho para nome e texto que o SRD escreve diferente.
+- Conferência nos PDFs por script, como no #353: nome, raridade, sintonização e cada frase da descrição contra o texto do PDF.
+
+**Tecnologia:** TypeScript, zod, vitest. Fonte: `items.json` do 5etools fixado (v2.38.0) e os PDFs oficiais: [SRD 5.1](https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1.pdf) e [SRD 5.2.1](https://media.dndbeyond.com/compendium-images/srd/5.2/SRD_CC_v5.2.1.pdf).
+
+## O que o 5etools tem (levantamento de 04/12)
+
+Itens com a flag do SRD e raridade diferente de "none", no DMG (5.1) e no XDMG (5.2):
+
+| Grupo                                      | 5.1 | 5.2 | Parte              |
+| ------------------------------------------ | --- | --- | ------------------ |
+| Poção de Cura e Pergaminho de Magia        | 14  | 14  | 1, entregue (#353) |
+| Poções, anéis, varinhas, bastões e cajados | 100 | 105 | **2**              |
+| Armas e armaduras mágicas com item base    | 39  | 34  | 3                  |
+| Variantes genéricas (`magicvariants.json`) | 41  | 51  | 3                  |
+| Maravilhosos e o resto                     | 147 | 153 | 4                  |
+| Renomeados pelo SRD                        | 13  | 14  | 4                  |
+
+- **Variantes genéricas:** as armas e armaduras +1, +2 e +3, a Armadura de Resistência e parecidas, que o 5etools guarda como molde aplicado a cada item base.
+- **Renomeados:** Apparatus of Kwalish → Apparatus of the Crab, Deck of Many Things → Mysterious Deck (só 5.2), Heward's Handy Haversack → Handy Haversack, as Quaal's Feather Token → Feather Token… Todos são maravilhosos. O caminho da flag como texto já funciona; falta tirar o nome antigo do texto (`SRD_FIXES`).
+- **Sintonização com restrição** (texto): 27 itens no 5.1 e 23 no 5.2, de "by a druid" a "outdoors at night". Uma do 5.2 traz uma tag (`{@item Belt of Dwarvenkind|XDMG}`).
+- **Cargas:** 48 itens no 5.1 e 51 no 5.2. Todo `charges` é número; `recharge` é sempre `dawn`; `rechargeAmount` é dado (`{@dice 1d6 + 1}`) ou número, e falta nos itens que não recarregam.
+
+## O que entrou na parte 2
+
+| Edição         | Antes | Depois | Novos                                           |
+| -------------- | ----- | ------ | ----------------------------------------------- |
+| SRD 5.1 (2014) | 285   | 385    | 100: poções, anéis, varinhas, bastões e cajados |
+| SRD 5.2 (2024) | 244   | 349    | 105: poções, anéis, varinhas, bastões e cajados |
+
+- `saved-content-keys.json` ganhou as 205 chaves; nenhuma antiga mudou.
+- Cajados: categoria `weapon`, com o dano do bordão; no 5.2 com a maestria do bordão (Topple). O teste de maestria agora conta as 38 armas da tabela sem os cajados mágicos.
+- No 5.1 os anéis de comando elemental se chamam "Ring of Air Elemental Command"; no 5.2, "Ring of Elemental Command (Air)". Ids diferentes por edição, como os nomes.
+
+## Conferência da parte 2 nos PDFs (04/12)
+
+Os dois PDFs foram baixados do D&D Beyond e o texto extraído com `pypdf`. Um script (fora do repositório) comparou cada item novo com o texto do PDF, ignorando maiúsculas, pontuação, quebras de linha, hifenização e o cabeçalho das páginas:
+
+- **Nome:** todos os 205 estão no PDF, menos os dos grupos (abaixo).
+- **Raridade e sintonização,** pela linha logo abaixo do nome ("Ring, rare (requires attunement)"): todos batem, menos o Cajado do Definhamento de 2024 (corrigido) e os grupos. O Anel da Natação e o Anel de Andar sobre a Água foram lidos a olho (o script pegava a linha do item seguinte).
+- **Cada frase da descrição** (sem as linhas de tabela): todas estão no PDF depois das trocas da tabela abaixo, menos as dos grupos e uma do Anel das Estrelas Cadentes de 2014 (decisão 9).
+
+### Onde o texto do 5etools não era o do SRD
+
+| Item                             | 5etools                                                                   | SRD (o que ficou)                                        |
+| -------------------------------- | ------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Ring of Spell Storing (5.1, 5.2) | "chosen by the DM"                                                        | "chosen by the GM"                                       |
+| Wand of Wonder (5.1, 5.2)        | "the DM randomly determines", "An object of the DM's choice"              | "the GM", "the GM's choice"                              |
+| Ring of the Ram (5.1)            | "charges to make a ranged spell attack against one creature"              | "charges to attack one creature"                         |
+| Rod of Lordly Might (5.1)        | "damage roll made with it"; "the target rakes"                            | "damage rolls made with it"; "the target takes"          |
+| Rod of Lordly Might (5.1)        | "flame tongue as a fiery blade sprouts … (you choose the type of sword)." | "flame tongue, as a fiery blade sprouts … flanged head." |
+| Staff of Power (5.1)             | "attack and damage roll"; "the staff regain"                              | "attack and damage rolls"; "the staff regains"           |
+| Wand of Fear (5.1)               | "an effect that prevent it"                                               | "an effect that prevents it"                             |
+| Potion of Giant Strength (5.2)   | "a sliver of fingernail from a hill giant" (um gigante por poção)         | "a sliver of light resembling a giant's fingernail"      |
+| Staff of Withering (5.2)         | sintonização "by a cleric, druid, or warlock"                             | "Requires Attunement", sem restrição (p. 249)            |
+
+### Defeito achado na conferência
+
+As 20 poções e os 20 anéis de resistência saíam com a descrição `{#itemEntry Potion of Resistance}`: o 5etools guarda o texto do grupo uma vez só (`itemEntry`, em `items-base.json`), com `{{item.resist}}` no lugar do tipo de dano. O importador agora troca a referência pelo texto preenchido (`withItemEntries`) e para em grupo ou campo de molde que não conhece.
+
+## Decisões
+
+Do Claude (conferir):
+
+1. **Três PRs, por grupo de item,** e não um só. Cada parte tem de 70 a 300 itens somando as duas edições, e a conferência nos PDFs é por frase. Um PR de 600 itens seria difícil de revisar. A ordem vai do mais simples (poções, anéis…: quase só texto) para o mais trabalhoso (maravilhosos, com os renomeados e os itens com tabelas).
+2. **Sintonização com restrição no arquivo de textos,** campo `attunementBy` ("by a druid"), porque é frase e precisa de tradução. Nos dados `attunement: true` continua igual, como o schema já prometia ("sem renomear o campo"). A tag do 5.2 fica no texto, como nas descrições.
+3. **Cargas nos dados:** `charges` (número) e `recharge` (`{ at: 'dawn', amount?: '1d6 + 1' }`). É o que a ficha vai precisar para os contadores (#213), e o 5etools já dá separado. O texto do item continua dizendo o mesmo. Item com cargas que não recarregam fica só com `charges`.
+4. **Sem categoria nova:** poção continua `gear` (decisão 5 do #353); anel, varinha e bastão vão para `other`; cajado segue o item base (o 5etools marca como arma, com dano). Categoria nova pede rótulo e ícone na Mochila (`item-visuals.ts`, `messages/`), e isso é tela: fica para o PR da ficha, que pode mudar a categoria sem mudar a chave.
+5. **Campos mecânicos não modelados** (bônus de CA, de ataque, resistências, magias que o item conjura, velocidade, atributo fixo…) ficam só no texto nesta rodada. Cada um vira dado quando a ficha precisar dele; o importador os lista pelo nome para nenhum campo novo passar sem aviso.
+6. **Mesma regra de texto do #353:** onde o 5etools não tem a frase do SRD, vale a redação do PDF, por `SRD_FIXES`. Onde o 5etools juntou uma tabela do SRD numa frase por item (como nas poções), a frase fica se disser só o que a linha da tabela diz.
+7. **Nomes em português feitos à mão,** como no #353: o teste `items-pt.unit.test.ts` exige nome em pt para todo item. São tradução do Claude, a rever; as descrições em pt ficam para o Weblate.
+
+8. **Grupos que o SRD escreve como uma entrada só, com tabela,** viram um item por linha, como a Poção de Cura no #353: Potion of Resistance e Ring of Resistance (um por tipo de dano), Potion of Giant Strength (um por gigante), Wand of the War Mage (+1, +2, +3) e Ring of Elemental Command (um por plano). O texto de cada um é o do 5etools, que troca a tabela pela linha do item ("resistance to acid damage", "+1 bonus"), como na decisão 4 do #353. **É a decisão que mais pede conferência,** porque a chave é salva na ficha:
+   - Nomes: os do 5etools ("Potion of Acid Resistance", "+1 Wand of the War Mage", "Ring of Air Elemental Command" no 5.1 e "Ring of Elemental Command (Air)" no 5.2), porque o SRD não dá nome por linha. A exceção é a força de gigante de 2024: a tabela do SRD 5.2.1 nomeia cada poção, "Potion of Giant Strength (hill)", e esse nome ficou, como a Poção de Cura (greater). O gelo e a pedra dividem uma linha na tabela ("(frost or stone)"); aqui são dois itens, "(frost)" e "(stone)".
+   - A alternativa é um item por grupo, com a tabela no texto. Custa a ficha não saber qual resistência ou qual bônus o item dá.
+9. **Ball Lightning do Anel das Estrelas Cadentes de 2014:** o 5etools troca a tabela de dano por "(4 spheres = 2d4, …)". Ficou assim, porque diz só o que a tabela diz.
+
+## O que fica para depois
+
+- **Mochila e ficha:** mostrar raridade, sintonização e cargas, filtrar itens mágicos, gastar e recuperar carga. Os itens novos já aparecem na lista de adicionar item da Mochila assim que entram, como aconteceu no #353.
+- **Grupos do 5etools** (`itemGroup`: Bag of Tricks, Ioun Stone, Figurine of Wondrous Power…): a parte 4 decide se entram como um item por variante (como as poções) ou um item com tabela, depois de olhar o PDF.
+- **Tags clicáveis** (`{@spell}`, `{@item}`, `{@creature}`) e **traduções das descrições.**
+
+## Tarefas
+
+As tarefas são da parte 2. As partes 3 e 4 ganham tarefas neste plano depois que a parte 2 entrar, com o que ela ensinar.
+
+### Tarefa 1: schema e conversão da parte 2
+
+- [x] Testes em `item.schema.unit.test.ts`: `charges` (inteiro ≥ 1), `recharge` (`at: 'dawn'`, `amount` opcional) e `attunementBy` no texto.
+- [x] Testes em `scripts/content/5etools-items.unit.test.ts`: poção, anel, varinha, bastão e cajado entram; arma mágica e maravilhoso ainda não; cargas com e sem recarga; recarga em número e em dado; sintonização com restrição vai para o texto; campo conhecido e não modelado não para; campo desconhecido para.
+- [x] `charges`, `recharge` e `attunementBy` em `item.schema.ts`.
+- [x] Em `5etools-items.ts`: o filtro por grupo no lugar de `MAGIC_ITEMS`, a lista de campos não modelados, cargas e sintonização com restrição.
+
+### Tarefa 2: importar a parte 2
+
+- [x] `npm run content:items`, `content:index`, `content:notice` e `content:saved-keys` (só acrescenta chaves).
+- [x] Nomes em pt dos itens novos.
+- [x] Snapshot de `content-characterization.unit.test.ts` (contagem e hash da lista de itens).
+- [x] Teste pelo carregador no molde de `dmg-items-content.unit.test.ts`: raridade e cargas de uma amostra fixa (Ring of Protection, Wand of Magic Missiles, Staff of the Magi) nas duas edições.
+
+### Tarefa 3: conferir nos PDFs
+
+- [x] Script (fora do repositório, como no #353): nome, raridade, sintonização, cargas e cada frase da descrição de cada item novo contra o texto dos dois PDFs.
+- [x] Cada diferença vira uma linha de `SRD_FIXES` ou uma decisão neste plano, com a página do PDF.
+- [x] Tabela "Onde o texto do 5etools não era o do SRD" neste plano, como no #353.
+
+### Tarefa 4: docs
+
+- [x] Este plano (Estado, o que entrou, conferência) e `docs/INDEX.md` ("Regras do jogo", linha dos itens, e a tabela de planos).

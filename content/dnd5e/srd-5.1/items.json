@@ -1,4 +1,25 @@
 [
+  {
+    "id": "1-wand-of-the-war-mage",
+    "category": "other",
+    "weight": 1,
+    "rarity": "uncommon",
+    "attunement": true
+  },
+  {
+    "id": "2-wand-of-the-war-mage",
+    "category": "other",
+    "weight": 1,
+    "rarity": "rare",
+    "attunement": true
+  },
+  {
+    "id": "3-wand-of-the-war-mage",
+    "category": "other",
+    "weight": 1,
+    "rarity": "very-rare",
+    "attunement": true
+  },
   { "id": "abacus", "category": "gear", "value": 200, "weight": 2 },
   { "id": "acid-vial", "category": "gear", "value": 2500, "weight": 1 },
   { "id": "alchemist-s-fire-flask", "category": "gear", "value": 5000, "weight": 1 },
@@ -242,6 +263,7 @@
   { "id": "hourglass", "category": "gear", "value": 2500, "weight": 1 },
   { "id": "hunk-of-cheese", "category": "food", "value": 10 },
   { "id": "hunting-trap", "category": "gear", "value": 500, "weight": 25 },
+  { "id": "immovable-rod", "category": "other", "weight": 2, "rarity": "uncommon" },
   { "id": "ink-1-ounce-bottle", "category": "gear", "value": 1000 },
   { "id": "ink-pen", "category": "gear", "value": 2 },
   { "id": "iron", "category": "trade-good", "value": 10, "weight": 1 },
@@ -358,6 +380,9 @@
     "range": "5/15"
   },
   { "id": "oil-flask", "category": "gear", "value": 10, "weight": 1 },
+  { "id": "oil-of-etherealness", "category": "gear", "rarity": "rare" },
+  { "id": "oil-of-sharpness", "category": "gear", "rarity": "very-rare" },
+  { "id": "oil-of-slipperiness", "category": "gear", "rarity": "uncommon" },
   { "id": "oil-of-taggit", "category": "gear", "value": 40000, "poisonType": "contact" },
   { "id": "orb", "category": "focus", "value": 2000, "weight": 3 },
   { "id": "ox", "category": "trade-good", "value": 1500 },
@@ -377,6 +402,7 @@
   { "id": "parchment-one-sheet", "category": "gear", "value": 10 },
   { "id": "pepper", "category": "trade-good", "value": 200, "weight": 1 },
   { "id": "perfume-vial", "category": "gear", "value": 500 },
+  { "id": "philter-of-love", "category": "gear", "rarity": "uncommon" },
   { "id": "pig", "category": "trade-good", "value": 300 },
   {
     "id": "pike",
@@ -403,7 +429,21 @@
   { "id": "pole-10-foot", "category": "gear", "value": 5, "weight": 7 },
   { "id": "pony", "category": "mount", "value": 3000 },
   { "id": "portable-ram", "category": "gear", "value": 400, "weight": 35 },
+  { "id": "potion-of-acid-resistance", "category": "gear", "rarity": "uncommon" },
+  { "id": "potion-of-animal-friendship", "category": "gear", "rarity": "uncommon" },
+  { "id": "potion-of-clairvoyance", "category": "gear", "rarity": "rare" },
+  { "id": "potion-of-climbing", "category": "gear", "rarity": "common" },
+  { "id": "potion-of-cloud-giant-strength", "category": "gear", "rarity": "very-rare" },
+  { "id": "potion-of-cold-resistance", "category": "gear", "rarity": "uncommon" },
+  { "id": "potion-of-diminution", "category": "gear", "rarity": "rare" },
+  { "id": "potion-of-fire-giant-strength", "category": "gear", "rarity": "rare" },
+  { "id": "potion-of-fire-resistance", "category": "gear", "rarity": "uncommon" },
+  { "id": "potion-of-flying", "category": "gear", "rarity": "very-rare" },
+  { "id": "potion-of-force-resistance", "category": "gear", "rarity": "uncommon" },
+  { "id": "potion-of-frost-giant-strength", "category": "gear", "rarity": "rare" },
+  { "id": "potion-of-gaseous-form", "category": "gear", "rarity": "rare" },
   { "id": "potion-of-greater-healing", "category": "gear", "rarity": "uncommon" },
+  { "id": "potion-of-growth", "category": "gear", "rarity": "uncommon" },
   {
     "id": "potion-of-healing",
     "category": "gear",
@@ -411,8 +451,23 @@
     "weight": 0.5,
     "rarity": "common"
   },
+  { "id": "potion-of-heroism", "category": "gear", "rarity": "rare" },
+  { "id": "potion-of-hill-giant-strength", "category": "gear", "rarity": "uncommon" },
+  { "id": "potion-of-invisibility", "category": "gear", "rarity": "very-rare" },
+  { "id": "potion-of-lightning-resistance", "category": "gear", "rarity": "uncommon" },
+  { "id": "potion-of-mind-reading", "category": "gear", "rarity": "rare" },
+  { "id": "potion-of-necrotic-resistance", "category": "gear", "rarity": "uncommon" },
+  { "id": "potion-of-poison", "category": "gear", "rarity": "uncommon" },
+  { "id": "potion-of-poison-resistance", "category": "gear", "rarity": "uncommon" },
+  { "id": "potion-of-psychic-resistance", "category": "gear", "rarity": "uncommon" },
+  { "id": "potion-of-radiant-resistance", "category": "gear", "rarity": "uncommon" },
+  { "id": "potion-of-speed", "category": "gear", "rarity": "very-rare" },
+  { "id": "potion-of-stone-giant-strength", "category": "gear", "rarity": "rare" },
+  { "id": "potion-of-storm-giant-strength", "category": "gear", "rarity": "legendary" },
   { "id": "potion-of-superior-healing", "category": "gear", "rarity": "rare" },
   { "id": "potion-of-supreme-healing", "category": "gear", "rarity": "very-rare" },
+  { "id": "potion-of-thunder-resistance", "category": "gear", "rarity": "uncommon" },
+  { "id": "potion-of-water-breathing", "category": "gear", "rarity": "uncommon" },
   { "id": "potter-s-tools", "category": "tool", "value": 1000, "weight": 3 },
   { "id": "pouch", "category": "gear", "value": 50, "weight": 1 },
   { "id": "priest-s-pack", "category": "kit", "value": 1900, "weight": 24 },
@@ -447,8 +502,141 @@
     "stealthDisadvantage": true,
     "ac": 14
   },
+  { "id": "ring-of-acid-resistance", "category": "other", "rarity": "rare", "attunement": true },
+  {
+    "id": "ring-of-air-elemental-command",
+    "category": "other",
+    "rarity": "legendary",
+    "attunement": true,
+    "charges": 5,
+    "recharge": { "at": "dawn", "amount": "1d4 + 1" }
+  },
+  {
+    "id": "ring-of-animal-influence",
+    "category": "other",
+    "rarity": "rare",
+    "charges": 3,
+    "recharge": { "at": "dawn", "amount": "1d3" }
+  },
+  { "id": "ring-of-cold-resistance", "category": "other", "rarity": "rare", "attunement": true },
+  {
+    "id": "ring-of-djinni-summoning",
+    "category": "other",
+    "rarity": "legendary",
+    "attunement": true
+  },
+  {
+    "id": "ring-of-earth-elemental-command",
+    "category": "other",
+    "rarity": "legendary",
+    "attunement": true,
+    "charges": 5,
+    "recharge": { "at": "dawn", "amount": "1d4 + 1" }
+  },
+  {
+    "id": "ring-of-evasion",
+    "category": "other",
+    "rarity": "rare",
+    "attunement": true,
+    "charges": 3,
+    "recharge": { "at": "dawn", "amount": "1d3" }
+  },
+  { "id": "ring-of-feather-falling", "category": "other", "rarity": "rare", "attunement": true },
+  {
+    "id": "ring-of-fire-elemental-command",
+    "category": "other",
+    "rarity": "legendary",
+    "attunement": true,
+    "charges": 5,
+    "recharge": { "at": "dawn", "amount": "1d4 + 1" }
+  },
+  { "id": "ring-of-fire-resistance", "category": "other", "rarity": "rare", "attunement": true },
+  { "id": "ring-of-force-resistance", "category": "other", "rarity": "rare", "attunement": true },
+  { "id": "ring-of-free-action", "category": "other", "rarity": "rare", "attunement": true },
+  { "id": "ring-of-invisibility", "category": "other", "rarity": "legendary", "attunement": true },
+  { "id": "ring-of-jumping", "category": "other", "rarity": "uncommon", "attunement": true },
+  {
+    "id": "ring-of-lightning-resistance",
+    "category": "other",
+    "rarity": "rare",
+    "attunement": true
+  },
+  { "id": "ring-of-mind-shielding", "category": "other", "rarity": "uncommon", "attunement": true },
+  {
+    "id": "ring-of-necrotic-resistance",
+    "category": "other",
+    "rarity": "rare",
+    "attunement": true
+  },
+  { "id": "ring-of-poison-resistance", "category": "other", "rarity": "rare", "attunement": true },
+  { "id": "ring-of-protection", "category": "other", "rarity": "rare", "attunement": true },
+  { "id": "ring-of-psychic-resistance", "category": "other", "rarity": "rare", "attunement": true },
+  { "id": "ring-of-radiant-resistance", "category": "other", "rarity": "rare", "attunement": true },
+  { "id": "ring-of-regeneration", "category": "other", "rarity": "very-rare", "attunement": true },
+  {
+    "id": "ring-of-shooting-stars",
+    "category": "other",
+    "rarity": "very-rare",
+    "attunement": true,
+    "charges": 6,
+    "recharge": { "at": "dawn", "amount": "1d6" }
+  },
+  { "id": "ring-of-spell-storing", "category": "other", "rarity": "rare", "attunement": true },
+  { "id": "ring-of-spell-turning", "category": "other", "rarity": "legendary", "attunement": true },
+  { "id": "ring-of-swimming", "category": "other", "rarity": "uncommon" },
+  { "id": "ring-of-telekinesis", "category": "other", "rarity": "very-rare", "attunement": true },
+  {
+    "id": "ring-of-the-ram",
+    "category": "other",
+    "rarity": "rare",
+    "attunement": true,
+    "charges": 3,
+    "recharge": { "at": "dawn", "amount": "1d3" }
+  },
+  { "id": "ring-of-three-wishes", "category": "other", "rarity": "legendary" },
+  { "id": "ring-of-thunder-resistance", "category": "other", "rarity": "rare", "attunement": true },
+  { "id": "ring-of-warmth", "category": "other", "rarity": "uncommon", "attunement": true },
+  {
+    "id": "ring-of-water-elemental-command",
+    "category": "other",
+    "rarity": "legendary",
+    "attunement": true,
+    "charges": 5,
+    "recharge": { "at": "dawn", "amount": "1d4 + 1" }
+  },
+  { "id": "ring-of-water-walking", "category": "other", "rarity": "uncommon" },
+  { "id": "ring-of-x-ray-vision", "category": "other", "rarity": "rare", "attunement": true },
   { "id": "robes", "category": "gear", "value": 100, "weight": 4 },
   { "id": "rod", "category": "focus", "value": 1000, "weight": 2 },
+  {
+    "id": "rod-of-absorption",
+    "category": "other",
+    "weight": 2,
+    "rarity": "very-rare",
+    "attunement": true
+  },
+  {
+    "id": "rod-of-alertness",
+    "category": "other",
+    "weight": 2,
+    "rarity": "very-rare",
+    "attunement": true
+  },
+  {
+    "id": "rod-of-lordly-might",
+    "category": "other",
+    "weight": 2,
+    "rarity": "legendary",
+    "attunement": true
+  },
+  {
+    "id": "rod-of-rulership",
+    "category": "other",
+    "weight": 2,
+    "rarity": "rare",
+    "attunement": true
+  },
+  { "id": "rod-of-security", "category": "other", "weight": 2, "rarity": "very-rare" },
   { "id": "rowboat", "category": "vehicle", "value": 5000, "weight": 100 },
   { "id": "sack", "category": "gear", "value": 1, "weight": 0.5 },
   { "id": "saddlebags", "category": "mount", "value": 400, "weight": 8 },
@@ -564,6 +752,144 @@
     "versatile": "1d8",
     "properties": ["V"]
   },
+  {
+    "id": "staff-of-charming",
+    "category": "weapon",
+    "weight": 4,
+    "damage": { "dice": "1d6", "type": "bludgeoning" },
+    "versatile": "1d8",
+    "properties": ["V"],
+    "rarity": "rare",
+    "attunement": true
+  },
+  {
+    "id": "staff-of-fire",
+    "category": "weapon",
+    "weight": 4,
+    "damage": { "dice": "1d6", "type": "bludgeoning" },
+    "versatile": "1d8",
+    "properties": ["V"],
+    "rarity": "very-rare",
+    "attunement": true,
+    "charges": 10,
+    "recharge": { "at": "dawn", "amount": "1d6 + 4" }
+  },
+  {
+    "id": "staff-of-frost",
+    "category": "weapon",
+    "weight": 4,
+    "damage": { "dice": "1d6", "type": "bludgeoning" },
+    "versatile": "1d8",
+    "properties": ["V"],
+    "rarity": "very-rare",
+    "attunement": true,
+    "charges": 10,
+    "recharge": { "at": "dawn", "amount": "1d6 + 4" }
+  },
+  {
+    "id": "staff-of-healing",
+    "category": "weapon",
+    "weight": 4,
+    "damage": { "dice": "1d6", "type": "bludgeoning" },
+    "versatile": "1d8",
+    "properties": ["V"],
+    "rarity": "rare",
+    "attunement": true,
+    "charges": 10,
+    "recharge": { "at": "dawn", "amount": "1d6 + 4" }
+  },
+  {
+    "id": "staff-of-power",
+    "category": "weapon",
+    "weight": 4,
+    "damage": { "dice": "1d6", "type": "bludgeoning" },
+    "versatile": "1d8",
+    "properties": ["V"],
+    "rarity": "very-rare",
+    "attunement": true,
+    "charges": 20,
+    "recharge": { "at": "dawn", "amount": "2d8 + 4" }
+  },
+  {
+    "id": "staff-of-striking",
+    "category": "weapon",
+    "weight": 4,
+    "damage": { "dice": "1d6", "type": "bludgeoning" },
+    "versatile": "1d8",
+    "properties": ["V"],
+    "rarity": "very-rare",
+    "attunement": true,
+    "charges": 10,
+    "recharge": { "at": "dawn", "amount": "1d6 + 4" }
+  },
+  {
+    "id": "staff-of-swarming-insects",
+    "category": "weapon",
+    "weight": 4,
+    "damage": { "dice": "1d6", "type": "bludgeoning" },
+    "versatile": "1d8",
+    "properties": ["V"],
+    "rarity": "rare",
+    "attunement": true,
+    "charges": 10,
+    "recharge": { "at": "dawn", "amount": "1d6 + 4" }
+  },
+  {
+    "id": "staff-of-the-magi",
+    "category": "weapon",
+    "weight": 4,
+    "damage": { "dice": "1d6", "type": "bludgeoning" },
+    "versatile": "1d8",
+    "properties": ["V"],
+    "rarity": "legendary",
+    "attunement": true,
+    "charges": 50,
+    "recharge": { "at": "dawn", "amount": "4d6 + 2" }
+  },
+  {
+    "id": "staff-of-the-python",
+    "category": "weapon",
+    "weight": 4,
+    "damage": { "dice": "1d6", "type": "bludgeoning" },
+    "versatile": "1d8",
+    "properties": ["V"],
+    "rarity": "uncommon",
+    "attunement": true
+  },
+  {
+    "id": "staff-of-the-woodlands",
+    "category": "weapon",
+    "weight": 4,
+    "damage": { "dice": "1d6", "type": "bludgeoning" },
+    "versatile": "1d8",
+    "properties": ["V"],
+    "rarity": "rare",
+    "attunement": true,
+    "charges": 10,
+    "recharge": { "at": "dawn", "amount": "1d6 + 4" }
+  },
+  {
+    "id": "staff-of-thunder-and-lightning",
+    "category": "weapon",
+    "weight": 4,
+    "damage": { "dice": "1d6", "type": "bludgeoning" },
+    "versatile": "1d8",
+    "properties": ["V"],
+    "rarity": "very-rare",
+    "attunement": true
+  },
+  {
+    "id": "staff-of-withering",
+    "category": "weapon",
+    "weight": 4,
+    "damage": { "dice": "1d6", "type": "bludgeoning" },
+    "versatile": "1d8",
+    "properties": ["V"],
+    "rarity": "rare",
+    "attunement": true,
+    "charges": 3,
+    "recharge": { "at": "dawn", "amount": "1d3" }
+  },
   { "id": "steel-mirror", "category": "gear", "value": 500, "weight": 0.5 },
   { "id": "studded-leather-armor", "category": "armor", "value": 4500, "weight": 13, "ac": 12 },
   { "id": "tankard", "category": "gear", "value": 2, "weight": 1 },
@@ -590,6 +916,111 @@
   { "id": "viol", "category": "instrument", "value": 3000, "weight": 1 },
   { "id": "wagon", "category": "vehicle", "value": 3500, "weight": 400 },
   { "id": "wand", "category": "focus", "value": 1000, "weight": 1 },
+  {
+    "id": "wand-of-binding",
+    "category": "other",
+    "weight": 1,
+    "rarity": "rare",
+    "attunement": true,
+    "charges": 7,
+    "recharge": { "at": "dawn", "amount": "1d6 + 1" }
+  },
+  {
+    "id": "wand-of-enemy-detection",
+    "category": "other",
+    "weight": 1,
+    "rarity": "rare",
+    "attunement": true,
+    "charges": 7,
+    "recharge": { "at": "dawn", "amount": "1d6 + 1" }
+  },
+  {
+    "id": "wand-of-fear",
+    "category": "other",
+    "weight": 1,
+    "rarity": "rare",
+    "attunement": true,
+    "charges": 7,
+    "recharge": { "at": "dawn", "amount": "1d6 + 1" }
+  },
+  {
+    "id": "wand-of-fireballs",
+    "category": "other",
+    "weight": 1,
+    "rarity": "rare",
+    "attunement": true,
+    "charges": 7,
+    "recharge": { "at": "dawn", "amount": "1d6 + 1" }
+  },
+  {
+    "id": "wand-of-lightning-bolts",
+    "category": "other",
+    "weight": 1,
+    "rarity": "rare",
+    "attunement": true,
+    "charges": 7,
+    "recharge": { "at": "dawn", "amount": "1d6 + 1" }
+  },
+  {
+    "id": "wand-of-magic-detection",
+    "category": "other",
+    "weight": 1,
+    "rarity": "uncommon",
+    "charges": 3,
+    "recharge": { "at": "dawn", "amount": "1d3" }
+  },
+  {
+    "id": "wand-of-magic-missiles",
+    "category": "other",
+    "weight": 1,
+    "rarity": "uncommon",
+    "charges": 7,
+    "recharge": { "at": "dawn", "amount": "1d6 + 1" }
+  },
+  {
+    "id": "wand-of-paralysis",
+    "category": "other",
+    "weight": 1,
+    "rarity": "rare",
+    "attunement": true,
+    "charges": 7,
+    "recharge": { "at": "dawn", "amount": "1d6 + 1" }
+  },
+  {
+    "id": "wand-of-polymorph",
+    "category": "other",
+    "weight": 1,
+    "rarity": "very-rare",
+    "attunement": true,
+    "charges": 7,
+    "recharge": { "at": "dawn", "amount": "1d6 + 1" }
+  },
+  {
+    "id": "wand-of-secrets",
+    "category": "other",
+    "weight": 1,
+    "rarity": "uncommon",
+    "charges": 3,
+    "recharge": { "at": "dawn", "amount": "1d3" }
+  },
+  {
+    "id": "wand-of-web",
+    "category": "other",
+    "weight": 1,
+    "rarity": "uncommon",
+    "attunement": true,
+    "charges": 7,
+    "recharge": { "at": "dawn", "amount": "1d6 + 1" }
+  },
+  {
+    "id": "wand-of-wonder",
+    "category": "other",
+    "weight": 1,
+    "rarity": "rare",
+    "attunement": true,
+    "charges": 7,
+    "recharge": { "at": "dawn", "amount": "1d6 + 1" }
+  },
   {
     "id": "war-pick",
     "category": "weapon",

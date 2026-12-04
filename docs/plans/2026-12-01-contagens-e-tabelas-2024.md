@@ -2,7 +2,7 @@
 
 > **Para agentes:** use superpowers:executing-plans, tarefa por tarefa. Os passos usam caixas (`- [ ]`).
 
-**Estado:** em revisão. Só os dados; a ficha fica para o fim, depois de todo o conteúdo do SRD estar em arquivo (decisão da Rebeca, 30/11). `CLASS_AUTOMATION.spellProgression` continua só em 2014.
+**Estado:** parte 1 entregue (#335). Só os dados; a ficha fica para o fim, depois de todo o conteúdo do SRD estar em arquivo (decisão da Rebeca, 30/11). `CLASS_AUTOMATION.spellProgression` continua só em 2014.
 
 **Objetivo:** o `classes.json` do SRD 5.2 passa a ter as contagens de magias (truques, preparadas, grimório do Mago) e os números da tabela da classe que não são recurso (Dano de Fúria, Artes Marciais, Movimento sem Armadura, Ataque Furtivo), como o do 5.1 já tem.
 
