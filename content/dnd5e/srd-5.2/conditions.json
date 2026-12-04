@@ -2,7 +2,11 @@
   { "id": "blinded" },
   { "id": "charmed" },
   { "id": "deafened" },
-  { "id": "exhaustion", "maxLevel": 6 },
+  {
+    "id": "exhaustion",
+    "maxLevel": 6,
+    "exhaustion": { "kind": "per-level", "d20TestPenalty": 2, "speedPenaltyFt": 5, "deathAt": 6 }
+  },
   { "id": "frightened" },
   { "id": "grappled" },
   { "id": "incapacitated" },

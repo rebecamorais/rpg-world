@@ -12,6 +12,45 @@ describe('schema das condições', () => {
     expect(conditionDataSchema.safeParse({ id: 'exhaustion', maxLevel: 6 }).success).toBe(true);
   });
 
+  const table = {
+    kind: 'table',
+    levels: [
+      ['ability-check-disadvantage'],
+      ['speed-halved'],
+      ['attack-disadvantage', 'saving-throw-disadvantage'],
+      ['hp-max-halved'],
+      ['speed-zero'],
+      ['death'],
+    ],
+  };
+  const perLevel = { kind: 'per-level', d20TestPenalty: 2, speedPenaltyFt: 5, deathAt: 6 };
+
+  it('aceita o efeito da exaustão nos dois modelos (2014 por tabela, 2024 por nível)', () => {
+    for (const exhaustion of [table, perLevel]) {
+      expect(
+        conditionDataSchema.safeParse({ id: 'exhaustion', maxLevel: 6, exhaustion }).success,
+      ).toBe(true);
+    }
+  });
+
+  it.each([
+    ['tabela com 5 níveis', { ...table, levels: table.levels.slice(0, 5) }],
+    ['nível da tabela sem efeito', { ...table, levels: [...table.levels.slice(0, 5), []] }],
+    ['efeito desconhecido', { ...table, levels: [...table.levels.slice(0, 5), ['sleepy']] }],
+    ['penalidade zero', { ...perLevel, d20TestPenalty: 0 }],
+    ['morte acima do nível máximo', { ...perLevel, deathAt: 7 }],
+  ])('recusa efeito da exaustão com %s', (_, exhaustion) => {
+    expect(
+      conditionDataSchema.safeParse({ id: 'exhaustion', maxLevel: 6, exhaustion }).success,
+    ).toBe(false);
+  });
+
+  it('o efeito da exaustão só vale para a condição com nível', () => {
+    expect(conditionDataSchema.safeParse({ id: 'prone', exhaustion: perLevel }).success).toBe(
+      false,
+    );
+  });
+
   it.each([
     ['nível acima de 6', { id: 'exhaustion', maxLevel: 7 }],
     ['nível zero', { id: 'exhaustion', maxLevel: 0 }],
