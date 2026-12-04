@@ -29,7 +29,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ par
     const { partiesApi } = await getApi();
     return NextResponse.json(await partiesApi.uploadImage(partyId, user.id, file));
   } catch (err: unknown) {
-    return errorResponse(err);
+    return errorResponse(err, req);
   }
 }
 

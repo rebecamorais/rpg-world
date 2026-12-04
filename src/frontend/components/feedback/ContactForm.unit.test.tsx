@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { submitFeedbackAction } from '@frontend/actions/feedback/submit-feedback-action';
 
-import { UNEXPECTED_ERROR } from '@shared/http/error-response';
+import { UNEXPECTED_ERROR } from '@shared/http/error-codes';
 
 import ContactForm from './ContactForm';
 
