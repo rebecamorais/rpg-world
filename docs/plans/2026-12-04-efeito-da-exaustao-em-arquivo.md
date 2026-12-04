@@ -2,7 +2,7 @@
 
 > **Para agentes:** use superpowers:subagent-driven-development ou superpowers:executing-plans, tarefa por tarefa. Os passos usam caixas (`- [ ]`).
 
-**Estado:** em revisão. Só os dados; a ficha e o combate ficam para o fim, depois de todo o conteúdo do SRD estar em arquivo (decisão da Rebeca, 30/11).
+**Estado:** parte 1 entregue (#356). Só os dados; a ficha e o combate ficam para o fim, depois de todo o conteúdo do SRD estar em arquivo (decisão da Rebeca, 30/11).
 
 **Objetivo:** dizer em `content/` o que cada nível de Exaustão faz, nas duas edições, para que a ficha e o combate possam aplicar o efeito depois. Hoje o `conditions.json` só tem `maxLevel: 6`; o efeito está apenas no texto em inglês.
 
