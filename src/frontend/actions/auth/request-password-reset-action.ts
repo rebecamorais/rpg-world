@@ -39,6 +39,6 @@ export async function requestPasswordResetAction(
     );
     return { success: true };
   } catch (error: unknown) {
-    return { success: false, error: errorCode(error) };
+    return { success: false, error: errorCode(error, { action: 'requestPasswordResetAction' }) };
   }
 }

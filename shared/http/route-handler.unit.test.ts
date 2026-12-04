@@ -5,11 +5,16 @@ import { z } from 'zod';
 
 import { AppError } from '@backend/shared/domain/AppError';
 
-import { UNEXPECTED_ERROR } from './error-response';
+import { UNEXPECTED_ERROR } from './error-codes';
 import { errorResponse, withAuth, withHandler } from './route-handler';
 import { INVALID_REQUEST, uuidParamsSchema } from './validation';
 
 const getSessionUser = vi.fn();
+const reportError = vi.fn();
+
+vi.mock('@backend/shared/infrastructure/alerts/error-alert', () => ({
+  reportError: (...args: unknown[]) => reportError(...args),
+}));
 
 vi.mock('@api', () => ({
   getApi: async () => ({ authApi: { getSessionUser } }),
@@ -178,6 +183,35 @@ describe('withHandler', () => {
 
     expect(res.status).toBe(500);
     expect(await res.json()).toEqual({ error: UNEXPECTED_ERROR });
+  });
+
+  it('avisa no Discord sobre o erro inesperado, com o caminho e o método', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    reportError.mockReset();
+    const error = new Error('relation "characters" does not exist');
+    const route = withHandler(async () => {
+      throw error;
+    });
+
+    await route(request(), context());
+
+    expect(reportError).toHaveBeenCalledTimes(1);
+    expect(reportError).toHaveBeenCalledWith(error, {
+      source: 'api',
+      path: '/api/test',
+      method: 'GET',
+    });
+  });
+
+  it('não avisa sobre erros esperados (AppError)', async () => {
+    reportError.mockReset();
+    const route = withHandler(async () => {
+      throw new AppError('some_error_code', 'not_found');
+    });
+
+    await route(request(), context());
+
+    expect(reportError).not.toHaveBeenCalled();
   });
 });
 

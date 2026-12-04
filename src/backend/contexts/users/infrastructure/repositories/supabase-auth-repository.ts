@@ -26,6 +26,10 @@ const EXPECTED_AUTH_ERRORS: Record<string, UserErrorCode> = {
   otp_expired: UserErrorCodes.AUTH_LINK_EXPIRED,
   flow_state_expired: UserErrorCodes.AUTH_LINK_EXPIRED,
   flow_state_not_found: UserErrorCodes.AUTH_LINK_EXPIRED,
+  // Link opened in another browser (no PKCE verifier cookie), or a made-up `code`: anyone can send
+  // one, so it must not count as a server error
+  pkce_code_verifier_not_found: UserErrorCodes.AUTH_LINK_EXPIRED,
+  bad_code_verifier: UserErrorCodes.AUTH_LINK_EXPIRED,
 };
 
 function authFailure(error: AuthError, context: string): Error {

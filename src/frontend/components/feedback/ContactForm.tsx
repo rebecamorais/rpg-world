@@ -37,7 +37,7 @@ import { Textarea } from '@frontend/components/ui/textarea';
 import { useErrorMessage } from '@frontend/hooks/useErrorMessage';
 import { isNetworkError } from '@frontend/lib/error-message';
 
-import { UNEXPECTED_ERROR } from '@shared/http/error-response';
+import { UNEXPECTED_ERROR } from '@shared/http/error-codes';
 
 /** Same minimum the feedback action enforces on the server. */
 const MESSAGE_MIN_LENGTH = 10;
