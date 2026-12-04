@@ -9,6 +9,7 @@
   { "id": "antitoxin-vial", "category": "gear", "value": 5000 },
   { "id": "arrow", "category": "ammunition", "value": 5, "weight": 0.05 },
   { "id": "arrows-20", "category": "ammunition", "value": 100, "weight": 1 },
+  { "id": "assassin-s-blood", "category": "gear", "value": 15000, "poisonType": "ingested" },
   { "id": "backpack", "category": "gear", "value": 200, "weight": 5 },
   { "id": "bagpipes", "category": "instrument", "value": 3000, "weight": 6 },
   { "id": "ball-bearing", "category": "gear", "value": 0.1, "weight": 0.002 },
@@ -47,6 +48,7 @@
   { "id": "bucket", "category": "gear", "value": 5, "weight": 2 },
   { "id": "bullseye-lantern", "category": "gear", "value": 1000, "weight": 2 },
   { "id": "burglar-s-pack", "category": "kit", "value": 1600, "weight": 44.5 },
+  { "id": "burnt-othur-fumes", "category": "gear", "value": 50000, "poisonType": "inhaled" },
   { "id": "calligrapher-s-supplies", "category": "tool", "value": 1000, "weight": 5 },
   { "id": "caltrop", "category": "gear", "value": 5, "weight": 0.1 },
   { "id": "caltrops-bag-of-20", "category": "kit", "value": 100, "weight": 2 },
@@ -93,6 +95,7 @@
   { "id": "costume-clothes", "category": "gear", "value": 500, "weight": 4 },
   { "id": "cotton-cloth-1-sq-yd", "category": "trade-good", "value": 50 },
   { "id": "cow", "category": "trade-good", "value": 1000 },
+  { "id": "crawler-mucus", "category": "gear", "value": 20000, "poisonType": "contact" },
   { "id": "crossbow-bolt", "category": "ammunition", "value": 5, "weight": 0.075 },
   { "id": "crossbow-bolt-case", "category": "gear", "value": 100, "weight": 1 },
   { "id": "crossbow-bolts-20", "category": "ammunition", "value": 100, "weight": 1.5 },
@@ -121,12 +124,14 @@
   { "id": "disguise-kit", "category": "tool", "value": 2500, "weight": 3 },
   { "id": "donkey", "category": "mount", "value": 800 },
   { "id": "draft-horse", "category": "mount", "value": 5000 },
+  { "id": "drow-poison", "category": "gear", "value": 20000, "poisonType": "injury" },
   { "id": "drum", "category": "instrument", "value": 600, "weight": 3 },
   { "id": "dulcimer", "category": "instrument", "value": 2500, "weight": 10 },
   { "id": "dungeoneer-s-pack", "category": "kit", "value": 1200, "weight": 61.5 },
   { "id": "elephant", "category": "mount", "value": 20000 },
   { "id": "emblem", "category": "focus", "value": 500 },
   { "id": "entertainer-s-pack", "category": "kit", "value": 4000, "weight": 38 },
+  { "id": "essence-of-ether", "category": "gear", "value": 30000, "poisonType": "inhaled" },
   { "id": "exotic-saddle", "category": "mount", "value": 6000, "weight": 40 },
   { "id": "explorer-s-pack", "category": "kit", "value": 1000, "weight": 59 },
   { "id": "feed-per-day", "category": "mount", "value": 5, "weight": 10 },
@@ -144,6 +149,7 @@
   { "id": "flour", "category": "trade-good", "value": 2, "weight": 1 },
   { "id": "flute", "category": "instrument", "value": 200, "weight": 1 },
   { "id": "forgery-kit", "category": "tool", "value": 1500, "weight": 5 },
+  { "id": "galley", "category": "vehicle", "value": 3000000 },
   { "id": "ginger", "category": "trade-good", "value": 100, "weight": 1 },
   {
     "id": "glaive",
@@ -253,6 +259,7 @@
   },
   { "id": "jeweler-s-tools", "category": "tool", "value": 2500, "weight": 2 },
   { "id": "jug", "category": "gear", "value": 2, "weight": 4 },
+  { "id": "keelboat", "category": "vehicle", "value": 300000 },
   { "id": "ladder-10-foot", "category": "gear", "value": 10, "weight": 25 },
   { "id": "lamp", "category": "gear", "value": 50, "weight": 1 },
   {
@@ -295,6 +302,7 @@
     "properties": ["A", "H", "2H"],
     "range": "150/600"
   },
+  { "id": "longship", "category": "vehicle", "value": 1000000 },
   {
     "id": "longsword",
     "category": "weapon",
@@ -314,6 +322,7 @@
     "damage": { "dice": "1d6", "type": "bludgeoning" }
   },
   { "id": "magnifying-glass", "category": "gear", "value": 10000 },
+  { "id": "malice", "category": "gear", "value": 25000, "poisonType": "inhaled" },
   { "id": "manacles", "category": "gear", "value": 200, "weight": 6 },
   { "id": "map-or-scroll-case", "category": "gear", "value": 100, "weight": 1 },
   { "id": "mason-s-tools", "category": "tool", "value": 1000, "weight": 8 },
@@ -328,6 +337,7 @@
   },
   { "id": "merchant-s-scale", "category": "gear", "value": 500, "weight": 3 },
   { "id": "mess-kit", "category": "gear", "value": 20, "weight": 1 },
+  { "id": "midnight-tears", "category": "gear", "value": 150000, "poisonType": "ingested" },
   { "id": "military-saddle", "category": "mount", "value": 2000, "weight": 30 },
   { "id": "miner-s-pick", "category": "gear", "value": 200, "weight": 10 },
   {
@@ -348,6 +358,7 @@
     "range": "5/15"
   },
   { "id": "oil-flask", "category": "gear", "value": 10, "weight": 1 },
+  { "id": "oil-of-taggit", "category": "gear", "value": 40000, "poisonType": "contact" },
   { "id": "orb", "category": "focus", "value": 2000, "weight": 3 },
   { "id": "ox", "category": "trade-good", "value": 1500 },
   { "id": "pack-saddle", "category": "mount", "value": 500, "weight": 15 },
@@ -360,6 +371,7 @@
     "ac": 11
   },
   { "id": "painter-s-supplies", "category": "tool", "value": 1000, "weight": 5 },
+  { "id": "pale-tincture", "category": "gear", "value": 25000, "poisonType": "ingested" },
   { "id": "pan-flute", "category": "instrument", "value": 1200, "weight": 2 },
   { "id": "paper-one-sheet", "category": "gear", "value": 20 },
   { "id": "parchment-one-sheet", "category": "gear", "value": 10 },
@@ -391,9 +403,20 @@
   { "id": "pole-10-foot", "category": "gear", "value": 5, "weight": 7 },
   { "id": "pony", "category": "mount", "value": 3000 },
   { "id": "portable-ram", "category": "gear", "value": 400, "weight": 35 },
+  { "id": "potion-of-greater-healing", "category": "gear", "rarity": "uncommon" },
+  {
+    "id": "potion-of-healing",
+    "category": "gear",
+    "value": 5000,
+    "weight": 0.5,
+    "rarity": "common"
+  },
+  { "id": "potion-of-superior-healing", "category": "gear", "rarity": "rare" },
+  { "id": "potion-of-supreme-healing", "category": "gear", "rarity": "very-rare" },
   { "id": "potter-s-tools", "category": "tool", "value": 1000, "weight": 3 },
   { "id": "pouch", "category": "gear", "value": 50, "weight": 1 },
   { "id": "priest-s-pack", "category": "kit", "value": 1900, "weight": 24 },
+  { "id": "purple-worm-poison", "category": "gear", "value": 200000, "poisonType": "injury" },
   {
     "id": "quarterstaff",
     "category": "weapon",
@@ -426,9 +449,11 @@
   },
   { "id": "robes", "category": "gear", "value": 100, "weight": 4 },
   { "id": "rod", "category": "focus", "value": 1000, "weight": 2 },
+  { "id": "rowboat", "category": "vehicle", "value": 5000, "weight": 100 },
   { "id": "sack", "category": "gear", "value": 1, "weight": 0.5 },
   { "id": "saddlebags", "category": "mount", "value": 400, "weight": 8 },
   { "id": "saffron", "category": "trade-good", "value": 1500, "weight": 1 },
+  { "id": "sailing-ship", "category": "vehicle", "value": 1000000 },
   { "id": "salt", "category": "trade-good", "value": 5, "weight": 1 },
   {
     "id": "scale-mail",
@@ -448,6 +473,7 @@
     "properties": ["F", "L"]
   },
   { "id": "sealing-wax", "category": "gear", "value": 50 },
+  { "id": "serpent-venom", "category": "gear", "value": 20000, "poisonType": "injury" },
   { "id": "shawm", "category": "instrument", "value": 200, "weight": 1 },
   { "id": "sheep", "category": "trade-good", "value": 200 },
   { "id": "shield", "category": "shield", "value": 1000, "weight": 6, "ac": 2 },
@@ -506,6 +532,16 @@
     "properties": ["T", "V"],
     "range": "20/60"
   },
+  { "id": "spell-scroll-1st-level", "category": "gear", "rarity": "common" },
+  { "id": "spell-scroll-2nd-level", "category": "gear", "rarity": "uncommon" },
+  { "id": "spell-scroll-3rd-level", "category": "gear", "rarity": "uncommon" },
+  { "id": "spell-scroll-4th-level", "category": "gear", "rarity": "rare" },
+  { "id": "spell-scroll-5th-level", "category": "gear", "rarity": "rare" },
+  { "id": "spell-scroll-6th-level", "category": "gear", "rarity": "very-rare" },
+  { "id": "spell-scroll-7th-level", "category": "gear", "rarity": "very-rare" },
+  { "id": "spell-scroll-8th-level", "category": "gear", "rarity": "very-rare" },
+  { "id": "spell-scroll-9th-level", "category": "gear", "rarity": "legendary" },
+  { "id": "spell-scroll-cantrip", "category": "gear", "rarity": "common" },
   { "id": "spellbook", "category": "gear", "value": 5000, "weight": 3 },
   {
     "id": "splint-armor",
@@ -535,6 +571,7 @@
   { "id": "tinderbox", "category": "gear", "value": 50, "weight": 1 },
   { "id": "tinker-s-tools", "category": "tool", "value": 5000, "weight": 10 },
   { "id": "torch", "category": "gear", "value": 1, "weight": 1 },
+  { "id": "torpor", "category": "gear", "value": 60000, "poisonType": "ingested" },
   { "id": "totem", "category": "focus", "value": 100 },
   { "id": "traveler-s-clothes", "category": "gear", "value": 200, "weight": 4 },
   {
@@ -547,6 +584,7 @@
     "properties": ["T", "V"],
     "range": "20/60"
   },
+  { "id": "truth-serum", "category": "gear", "value": 15000, "poisonType": "ingested" },
   { "id": "two-person-tent", "category": "gear", "value": 200, "weight": 20 },
   { "id": "vial", "category": "gear", "value": 100 },
   { "id": "viol", "category": "instrument", "value": 3000, "weight": 1 },
@@ -569,6 +607,7 @@
     "properties": ["V"]
   },
   { "id": "warhorse", "category": "mount", "value": 40000 },
+  { "id": "warship", "category": "vehicle", "value": 2500000 },
   { "id": "waterskin", "category": "gear", "value": 20, "weight": 5 },
   { "id": "weaver-s-tools", "category": "tool", "value": 100, "weight": 5 },
   { "id": "wheat", "category": "trade-good", "value": 1, "weight": 1 },
@@ -591,5 +630,6 @@
     "versatile": "1d8",
     "properties": ["V"]
   },
+  { "id": "wyvern-poison", "category": "gear", "value": 120000, "poisonType": "injury" },
   { "id": "yew-wand", "category": "focus", "value": 1000, "weight": 1 }
 ]

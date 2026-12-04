@@ -8,6 +8,7 @@
   { "id": "antitoxin", "category": "gear", "value": 5000 },
   { "id": "arrow", "category": "ammunition", "value": 5, "weight": 0.05 },
   { "id": "arrows-20", "category": "ammunition", "value": 100, "weight": 1 },
+  { "id": "assassin-s-blood", "category": "gear", "value": 15000, "poisonType": "ingested" },
   { "id": "backpack", "category": "gear", "value": 200, "weight": 5 },
   { "id": "bagpipes", "category": "instrument", "value": 3000, "weight": 6 },
   { "id": "ball-bearings", "category": "gear", "value": 100, "weight": 2 },
@@ -47,6 +48,7 @@
   { "id": "bucket", "category": "gear", "value": 5, "weight": 2 },
   { "id": "bullseye-lantern", "category": "gear", "value": 1000, "weight": 2 },
   { "id": "burglar-s-pack", "category": "kit", "value": 1600, "weight": 47.5 },
+  { "id": "burnt-othur-fumes", "category": "gear", "value": 50000, "poisonType": "inhaled" },
   { "id": "calligrapher-s-supplies", "category": "tool", "value": 1000, "weight": 5 },
   { "id": "caltrops", "category": "gear", "value": 100, "weight": 2 },
   { "id": "camel", "category": "mount", "value": 5000 },
@@ -84,6 +86,7 @@
   { "id": "component-pouch", "category": "gear", "value": 2500, "weight": 2 },
   { "id": "cook-s-utensils", "category": "tool", "value": 100, "weight": 8 },
   { "id": "costume", "category": "gear", "value": 500, "weight": 4 },
+  { "id": "crawler-mucus", "category": "gear", "value": 20000, "poisonType": "contact" },
   { "id": "crossbow-bolt-case", "category": "gear", "value": 100, "weight": 1 },
   { "id": "crowbar", "category": "gear", "value": 200, "weight": 5 },
   { "id": "crystal", "category": "focus", "value": 1000, "weight": 1 },
@@ -118,6 +121,7 @@
   { "id": "elephant", "category": "mount", "value": 20000 },
   { "id": "emblem", "category": "focus", "value": 500 },
   { "id": "entertainer-s-pack", "category": "kit", "value": 4000, "weight": 58.5 },
+  { "id": "essence-of-ether", "category": "gear", "value": 30000, "poisonType": "inhaled" },
   { "id": "exotic-saddle", "category": "mount", "value": 6000, "weight": 40 },
   { "id": "explorer-s-pack", "category": "kit", "value": 1000, "weight": 55 },
   { "id": "feed-per-day", "category": "mount", "value": 5, "weight": 10 },
@@ -314,6 +318,7 @@
     "mastery": "sap"
   },
   { "id": "magnifying-glass", "category": "gear", "value": 10000 },
+  { "id": "malice", "category": "gear", "value": 25000, "poisonType": "inhaled" },
   { "id": "manacles", "category": "gear", "value": 200, "weight": 6 },
   { "id": "map", "category": "gear", "value": 100 },
   { "id": "map-or-scroll-case", "category": "gear", "value": 100, "weight": 1 },
@@ -328,6 +333,7 @@
     "properties": ["H", "2H"],
     "mastery": "topple"
   },
+  { "id": "midnight-tears", "category": "gear", "value": 150000, "poisonType": "ingested" },
   { "id": "military-saddle", "category": "mount", "value": 2000, "weight": 30 },
   { "id": "mirror", "category": "gear", "value": 500, "weight": 0.5 },
   {
@@ -354,6 +360,7 @@
   { "id": "needles-50", "category": "ammunition", "value": 100, "weight": 1 },
   { "id": "net", "category": "gear", "value": 100, "weight": 3 },
   { "id": "oil", "category": "gear", "value": 10, "weight": 1 },
+  { "id": "oil-of-taggit", "category": "gear", "value": 40000, "poisonType": "contact" },
   { "id": "orb", "category": "focus", "value": 2000, "weight": 3 },
   {
     "id": "padded-armor",
@@ -364,6 +371,7 @@
     "ac": 11
   },
   { "id": "painter-s-supplies", "category": "tool", "value": 1000, "weight": 5 },
+  { "id": "pale-tincture", "category": "gear", "value": 25000, "poisonType": "ingested" },
   { "id": "pan-flute", "category": "instrument", "value": 1200, "weight": 2 },
   { "id": "paper", "category": "gear", "value": 20 },
   { "id": "parchment", "category": "gear", "value": 10 },
@@ -401,9 +409,20 @@
   { "id": "pole", "category": "gear", "value": 5, "weight": 7 },
   { "id": "pony", "category": "mount", "value": 3000 },
   { "id": "portable-ram", "category": "gear", "value": 400, "weight": 35 },
+  {
+    "id": "potion-of-healing",
+    "category": "gear",
+    "value": 5000,
+    "weight": 0.5,
+    "rarity": "common"
+  },
+  { "id": "potion-of-healing-greater", "category": "gear", "weight": 0.5, "rarity": "uncommon" },
+  { "id": "potion-of-healing-superior", "category": "gear", "weight": 0.5, "rarity": "rare" },
+  { "id": "potion-of-healing-supreme", "category": "gear", "weight": 0.5, "rarity": "very-rare" },
   { "id": "potter-s-tools", "category": "tool", "value": 1000, "weight": 3 },
   { "id": "pouch", "category": "gear", "value": 50, "weight": 1 },
   { "id": "priest-s-pack", "category": "kit", "value": 3300, "weight": 29 },
+  { "id": "purple-worm-poison", "category": "gear", "value": 200000, "poisonType": "injury" },
   {
     "id": "quarterstaff",
     "category": "weapon",
@@ -460,6 +479,7 @@
     "properties": ["F", "L"],
     "mastery": "nick"
   },
+  { "id": "serpent-venom", "category": "gear", "value": 20000, "poisonType": "injury" },
   { "id": "shawm", "category": "instrument", "value": 200, "weight": 1 },
   { "id": "shield", "category": "shield", "value": 1000, "weight": 6, "ac": 2 },
   {
@@ -516,6 +536,17 @@
     "range": "20/60",
     "mastery": "sap"
   },
+  { "id": "spell-scroll-cantrip", "category": "gear", "value": 3000, "rarity": "common" },
+  { "id": "spell-scroll-level-1", "category": "gear", "value": 5000, "rarity": "common" },
+  { "id": "spell-scroll-level-2", "category": "gear", "rarity": "uncommon" },
+  { "id": "spell-scroll-level-3", "category": "gear", "rarity": "uncommon" },
+  { "id": "spell-scroll-level-4", "category": "gear", "rarity": "rare" },
+  { "id": "spell-scroll-level-5", "category": "gear", "rarity": "rare" },
+  { "id": "spell-scroll-level-6", "category": "gear", "rarity": "very-rare" },
+  { "id": "spell-scroll-level-7", "category": "gear", "rarity": "very-rare" },
+  { "id": "spell-scroll-level-8", "category": "gear", "rarity": "very-rare" },
+  { "id": "spell-scroll-level-9", "category": "gear", "rarity": "legendary" },
+  { "id": "spider-s-sting", "category": "gear", "value": 20000, "poisonType": "injury" },
   {
     "id": "splint-armor",
     "category": "armor",
@@ -546,6 +577,7 @@
   { "id": "tinderbox", "category": "gear", "value": 50, "weight": 1 },
   { "id": "tinker-s-tools", "category": "tool", "value": 5000, "weight": 10 },
   { "id": "torch", "category": "gear", "value": 1, "weight": 1 },
+  { "id": "torpor", "category": "gear", "value": 60000, "poisonType": "ingested" },
   { "id": "traveler-s-clothes", "category": "gear", "value": 200, "weight": 4 },
   {
     "id": "trident",
@@ -559,6 +591,7 @@
     "mastery": "topple"
   },
   { "id": "trinket", "category": "gear" },
+  { "id": "truth-serum", "category": "gear", "value": 15000, "poisonType": "ingested" },
   { "id": "vial", "category": "gear", "value": 100 },
   { "id": "viol", "category": "instrument", "value": 3000, "weight": 1 },
   { "id": "wagon", "category": "vehicle", "value": 3500, "weight": 400 },
@@ -607,5 +640,6 @@
     "properties": ["V"],
     "mastery": "topple"
   },
+  { "id": "wyvern-poison", "category": "gear", "value": 120000, "poisonType": "injury" },
   { "id": "yew-wand", "category": "focus", "value": 1000, "weight": 1 }
 ]
