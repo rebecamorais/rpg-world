@@ -104,7 +104,7 @@ function bounded(alert: ErrorAlert): ErrorAlert {
 }
 
 const routeOf = (alert: ErrorAlert) =>
-  alert.routePath ?? (alert.path ? safePath(alert.path) : 'unknown');
+  alert.routePath || (alert.path ? safePath(alert.path) : 'unknown');
 
 const SOURCE_LABEL: Record<ErrorAlert['source'], string> = {
   request: 'Erro no servidor',
@@ -147,14 +147,13 @@ export function formatErrorAlert(alert: ErrorAlert, suppressed = 0) {
 }
 
 interface RateLimiterOptions {
-  /** The same key passes at most once per window. */
+  /** Length of the window `maxPerWindow` counts in. */
   windowMs: number;
   /** Cap on all alerts in one window, so a storm of different errors can't flood the channel. */
   maxPerWindow: number;
   /**
-   * A key that keeps happening (seen again less than a window after its previous occurrence)
-   * passes once per `repeatMs` instead of once per window, so a sustained outage doesn't post
-   * every minute.
+   * The same key passes at most once per `repeatMs`, however far apart its occurrences are, so a
+   * sustained outage on a quiet app (one hit a minute) doesn't post every minute.
    */
   repeatMs: number;
   now?: () => number;
@@ -183,13 +182,13 @@ export function createRateLimiter({
   let windowStart = -Infinity;
   let sentInWindow = 0;
   let suppressed = 0;
-  const keys = new Map<string, { lastSent: number; lastSeen: number }>();
+  const keys = new Map<string, { lastSent: number }>();
 
   function startWindow(t: number) {
     windowStart = t;
     sentInWindow = 0;
     for (const [key, entry] of keys) {
-      if (t - entry.lastSeen >= repeatMs) keys.delete(key);
+      if (t - entry.lastSent >= repeatMs) keys.delete(key);
     }
     if (keys.size > MAX_KEYS) keys.clear();
   }
@@ -200,18 +199,14 @@ export function createRateLimiter({
       if (t - windowStart >= windowMs) startWindow(t);
 
       let entry = keys.get(key);
-      const previousSeen = entry?.lastSeen ?? -Infinity;
       if (!entry) {
         // A burst of distinct errors inside one window must not grow the map without limit
         if (keys.size >= MAX_KEYS) keys.clear();
-        entry = { lastSent: -Infinity, lastSeen: t };
+        entry = { lastSent: -Infinity };
         keys.set(key, entry);
       }
-      entry.lastSeen = t;
 
-      const sinceSent = t - entry.lastSent;
-      const ongoing = t - previousSeen < windowMs;
-      if (sinceSent < windowMs || (ongoing && sinceSent < repeatMs)) return undefined;
+      if (t - entry.lastSent < repeatMs) return undefined;
 
       if (sentInWindow >= maxPerWindow) {
         suppressed++;

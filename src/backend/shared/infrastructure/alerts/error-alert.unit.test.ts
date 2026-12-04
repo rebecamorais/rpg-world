@@ -165,7 +165,23 @@ describe('createRateLimiter', () => {
     expect(results.filter(Boolean)).toHaveLength(1);
 
     now = 2 * 60_000;
+    expect(limiter.admit('same')).toBeUndefined();
+
+    now = 15 * 60_000;
     expect(limiter.admit('same')).toBeTruthy();
+  });
+
+  it('um erro espaçado (um a cada 61 s) também espera o intervalo maior', () => {
+    let now = 0;
+    const limiter = createRateLimiter({ ...OPTIONS, now: () => now });
+
+    const passed: number[] = [];
+    // A quiet app during an outage: one occurrence every 61 s for an hour
+    for (now = 0; now <= 60 * 60_000; now += 61_000) {
+      if (limiter.admit('outage')) passed.push(now);
+    }
+
+    expect(passed).toHaveLength(4);
   });
 
   it('erros diferentes passam separados, até o teto da janela', () => {

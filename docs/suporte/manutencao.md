@@ -68,9 +68,8 @@ e-mail repetido, validação) não avisam.
 O texto vai mascarado, não anonimizado: e-mails, ids, tokens, números longos e a query saem, mas
 texto livre de uma mensagem de erro (o nome de um personagem, por exemplo) pode passar.
 
-Limites, por instância: o mesmo erro avisa uma vez por minuto e, se continuar acontecendo, uma vez a
-cada 15 min; no máximo 10 avisos por minuto, e os que passarem do teto são contados e aparecem no
-rodapé do próximo aviso. Se o Discord responder 429, o aviso perdido pode ser tentado de novo na
+Limites, por instância: o mesmo erro avisa no máximo uma vez a cada 15 min; no máximo 10 avisos por
+minuto no total, e os que passarem do teto são contados e aparecem no rodapé do próximo aviso. Se o Discord responder 429, o aviso perdido pode ser tentado de novo na
 próxima ocorrência.
 
 Para ligar, crie um webhook no canal e ponha a URL em `DISCORD_ALERTS_WEBHOOK_URL` na Vercel (só

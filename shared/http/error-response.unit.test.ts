@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AppError } from '@backend/shared/domain/AppError';
 
@@ -9,6 +9,14 @@ const reportError = vi.fn();
 
 vi.mock('@backend/shared/infrastructure/alerts/error-alert', () => ({
   reportError: (...args: unknown[]) => reportError(...args),
+}));
+
+// Outside a request scope the real `after` throws; `afterImpl` lets a test stand in for Vercel's
+const afterImpl = vi.fn<(task: () => unknown) => void>();
+
+vi.mock('next/server', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('next/server')>()),
+  after: (task: () => unknown) => afterImpl(task),
 }));
 
 describe('errorToHttp', () => {
@@ -63,9 +71,16 @@ describe('errorCode', () => {
 });
 
 describe('aviso de erro inesperado', () => {
+  beforeEach(() => {
+    afterImpl.mockImplementation(() => {
+      throw new Error('`after` was called outside a request scope');
+    });
+  });
+
   afterEach(() => {
     vi.restoreAllMocks();
     reportError.mockReset();
+    afterImpl.mockReset();
   });
 
   it('avisa uma vez, com o caminho e o método da requisição', () => {
@@ -78,6 +93,25 @@ describe('aviso de erro inesperado', () => {
     expect(reportError).toHaveBeenCalledWith(error, {
       source: 'api',
       path: '/api/auth/callback',
+      method: 'GET',
+    });
+  });
+
+  it('dentro de uma requisição, o aviso sai pelo after, depois da resposta', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const tasks: Array<() => unknown> = [];
+    afterImpl.mockImplementation((task) => void tasks.push(task));
+    const error = new Error('db exploded');
+
+    errorToHttp(error, { req: new Request('http://localhost/api/parties') });
+
+    expect(reportError).not.toHaveBeenCalled();
+    expect(tasks).toHaveLength(1);
+
+    tasks[0]();
+    expect(reportError).toHaveBeenCalledExactlyOnceWith(error, {
+      source: 'api',
+      path: '/api/parties',
       method: 'GET',
     });
   });
