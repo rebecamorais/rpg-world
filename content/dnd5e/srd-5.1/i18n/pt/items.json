@@ -32,6 +32,9 @@
   "arrows-20": {
     "name": "Flechas (20)"
   },
+  "assassin-s-blood": {
+    "name": "Sangue de Assassino"
+  },
   "backpack": {
     "name": "Mochila",
     "description": "Uma mochila pode conter 30 litros ou 15 quilos de equipamento. Você também pode amarrar outros itens, como um saco de dormir ou um rolo de corda, do lado de fora de uma mochila."
@@ -109,6 +112,9 @@
   "burglar-s-pack": {
     "name": "Kit de Ladrão",
     "description": ""
+  },
+  "burnt-othur-fumes": {
+    "name": "Fumaça de Othur Queimado"
   },
   "calligrapher-s-supplies": {
     "name": "Suprimentos de Calígrafo"
@@ -212,6 +218,9 @@
   "cow": {
     "name": "Vaca"
   },
+  "crawler-mucus": {
+    "name": "Muco de Rastejador"
+  },
   "crossbow-bolt": {
     "name": "Virote de Besta"
   },
@@ -252,6 +261,9 @@
   "draft-horse": {
     "name": "Cavalo de Tração"
   },
+  "drow-poison": {
+    "name": "Veneno Drow"
+  },
   "drum": {
     "name": "Tambor"
   },
@@ -271,6 +283,9 @@
   "entertainer-s-pack": {
     "name": "Kit de Artista",
     "description": ""
+  },
+  "essence-of-ether": {
+    "name": "Essência de Éter"
   },
   "exotic-saddle": {
     "name": "Sela Exótica",
@@ -309,6 +324,9 @@
   "forgery-kit": {
     "name": "Kit de Falsificação",
     "description": "Esta caixa pequena contém uma variedade de papéis e pergaminhos, penas e tintas, selos e cera de lacre, folhas de ouro e prata e outros suprimentos necessários para a criação de falsificações convincentes de documentos. A proficiência com este kit permite que você adicione seu bônus de proficiência a qualquer teste de atributo usado na falsificação de um documento."
+  },
+  "galley": {
+    "name": "Galé"
   },
   "ginger": {
     "name": "Gengibre"
@@ -426,6 +444,9 @@
     "name": "Jarro",
     "description": "Um jarro ou ânfora comporta 4 litros de líquido."
   },
+  "keelboat": {
+    "name": "Barco de Quilha"
+  },
   "ladder-10-foot": {
     "name": "Escada (3 metros)",
     "description": ""
@@ -464,6 +485,9 @@
   "longbow": {
     "name": "Arco Longo"
   },
+  "longship": {
+    "name": "Navio Longo"
+  },
   "longsword": {
     "name": "Espada Longa"
   },
@@ -479,6 +503,9 @@
   "magnifying-glass": {
     "name": "Lupa",
     "description": "Esta lente permite um olhar mais próximo sobre pequenos objetos. Ela também é útil como um substituto para a pederneira e isqueiro ao atear fogo. Acender fogo com uma lupa requer uma luz brilhante como a do sol para fazer foco, um material inflamável para queimar e cerca de 5 minutos para criar a chama. Uma lupa concede vantagem em qualquer teste de atributo feito para avaliar ou inspecionar um item que seja pequeno ou muito detalhado."
+  },
+  "malice": {
+    "name": "Malícia"
   },
   "manacles": {
     "name": "Algemas",
@@ -505,6 +532,9 @@
     "name": "Kit de Refeição",
     "description": "Este recipiente de lata contém uma caneca e talheres simples. O recipiente e a tampa se fecham com um encaixe, sendo possível usar um lado como panela para cozinhar e o outro como prato ou tigela rasa."
   },
+  "midnight-tears": {
+    "name": "Lágrimas da Meia-Noite"
+  },
   "military-saddle": {
     "name": "Sela Militar",
     "description": "Uma sela militar mantém o cavaleiro no lugar, ajudando-o a ficar sentado em uma montaria ativa em batalha. Ela lhe dá vantagem em qualquer teste que fizer para permanecer montado."
@@ -530,6 +560,9 @@
     "name": "Óleo (frasco)",
     "description": "Óleo costuma ser vendido em frascos de argila de 500 mililitros. Com uma ação, você pode derramar o conteúdo deste frasco em uma criatura que esteja a até 1,5 metro de distância ou arremessar o frasco a até 6 metros, quebrando-o com o impacto. Faça um ataque à distância contra uma criatura ou objeto, tratando o óleo como uma arma improvisada. Com um acerto, o alvo ficará coberto de óleo. Caso ele receba qualquer dano ígneo antes de o óleo secar (após 1 minuto), ele sofre 5 pontos de dano ígneo devido ao óleo fervente. Você também pode despejar um frasco de óleo no chão para cobrir uma área de 1,5 metro, desde que a superfície seja nivelada. Se incendiado, o óleo queimará durante 2 rodadas e causará 5 pontos de dano ígneo a qualquer criatura que entre na área ou termine seu turno dentro dela. Uma criatura pode receber este dano apenas uma vez durante o seu turno."
   },
+  "oil-of-taggit": {
+    "name": "Óleo de Taggit"
+  },
   "orb": {
     "name": "Orbe"
   },
@@ -545,6 +578,9 @@
   },
   "painter-s-supplies": {
     "name": "Suprimentos de Pintor"
+  },
+  "pale-tincture": {
+    "name": "Tintura Pálida"
   },
   "pan-flute": {
     "name": "Flauta de Pã"
@@ -598,6 +634,18 @@
     "name": "Aríete Portátil",
     "description": "Você pode usar um aríete portátil para quebrar portas. Ao fazer isso, ganha um bônus de +4 no teste de Força. Outro personagem pode ajudar você a usar o aríete, dando-lhe vantagem neste teste."
   },
+  "potion-of-greater-healing": {
+    "name": "Poção de Cura Maior"
+  },
+  "potion-of-healing": {
+    "name": "Poção de Cura"
+  },
+  "potion-of-superior-healing": {
+    "name": "Poção de Cura Superior"
+  },
+  "potion-of-supreme-healing": {
+    "name": "Poção de Cura Suprema"
+  },
   "potter-s-tools": {
     "name": "Ferramentas de Oleiro"
   },
@@ -608,6 +656,9 @@
   "priest-s-pack": {
     "name": "Kit de Sacerdote",
     "description": ""
+  },
+  "purple-worm-poison": {
+    "name": "Veneno de Verme Púrpura"
   },
   "quarterstaff": {
     "name": "Bordão"
@@ -642,6 +693,9 @@
   "rod": {
     "name": "Bastão"
   },
+  "rowboat": {
+    "name": "Bote a Remo"
+  },
   "sack": {
     "name": "Saco",
     "description": "Uma saca é capaz de armazenar 30 litros ou 15 quilos de equipamento."
@@ -651,6 +705,9 @@
   },
   "saffron": {
     "name": "Açafrão"
+  },
+  "sailing-ship": {
+    "name": "Veleiro"
   },
   "salt": {
     "name": "Sal"
@@ -668,6 +725,9 @@
   },
   "sealing-wax": {
     "name": "Cera de Selar"
+  },
+  "serpent-venom": {
+    "name": "Veneno de Serpente"
   },
   "shawm": {
     "name": "Charamela"
@@ -731,6 +791,36 @@
   "spear": {
     "name": "Lança"
   },
+  "spell-scroll-1st-level": {
+    "name": "Pergaminho de Magia (1º Nível)"
+  },
+  "spell-scroll-2nd-level": {
+    "name": "Pergaminho de Magia (2º Nível)"
+  },
+  "spell-scroll-3rd-level": {
+    "name": "Pergaminho de Magia (3º Nível)"
+  },
+  "spell-scroll-4th-level": {
+    "name": "Pergaminho de Magia (4º Nível)"
+  },
+  "spell-scroll-5th-level": {
+    "name": "Pergaminho de Magia (5º Nível)"
+  },
+  "spell-scroll-6th-level": {
+    "name": "Pergaminho de Magia (6º Nível)"
+  },
+  "spell-scroll-7th-level": {
+    "name": "Pergaminho de Magia (7º Nível)"
+  },
+  "spell-scroll-8th-level": {
+    "name": "Pergaminho de Magia (8º Nível)"
+  },
+  "spell-scroll-9th-level": {
+    "name": "Pergaminho de Magia (9º Nível)"
+  },
+  "spell-scroll-cantrip": {
+    "name": "Pergaminho de Magia (Truque)"
+  },
   "spellbook": {
     "name": "Grimório",
     "description": "Essencial para magos, um livro de magias é um tomo encadernado em couro com 100 páginas de velino em branco, adequadas para a inscrição de magias."
@@ -778,6 +868,9 @@
     "name": "Tocha",
     "description": "Uma tocha queima durante 1 hora, projetando luz plena em um raio de 6 metros e meia-luz por mais 6 metros. Se você fizer um ataque corpo a corpo com uma tocha acesa e acertar, ela causa 1 ponto de dano ígneo."
   },
+  "torpor": {
+    "name": "Torpor"
+  },
   "totem": {
     "name": "Totem"
   },
@@ -786,6 +879,9 @@
   },
   "trident": {
     "name": "Tridente"
+  },
+  "truth-serum": {
+    "name": "Soro da Verdade"
   },
   "two-person-tent": {
     "name": "Tenda para Duas Pessoas",
@@ -813,6 +909,9 @@
   "warhorse": {
     "name": "Cavalo de Guerra"
   },
+  "warship": {
+    "name": "Navio de Guerra"
+  },
   "waterskin": {
     "name": "Odre",
     "description": ""
@@ -834,6 +933,9 @@
   },
   "wooden-staff": {
     "name": "Cajado de Madeira"
+  },
+  "wyvern-poison": {
+    "name": "Veneno de Wyvern"
   },
   "yew-wand": {
     "name": "Varinha de Teixo"

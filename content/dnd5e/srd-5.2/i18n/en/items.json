@@ -29,6 +29,10 @@
     "name": "Arrows (20)",
     "description": "Arrows are used with a weapon that has the ammunition property to make a ranged attack. Each time you attack with the weapon, you expend one piece of ammunition. Drawing the ammunition from a quiver, case, or other container is part of the attack (you need a free hand to load a one-handed weapon). At the end of the battle, you can recover half your expended ammunition by taking a minute to search the battlefield.\nArrows are typically stored in a {@item Quiver|XPHB} (bought separately)."
   },
+  "assassin-s-blood": {
+    "name": "Assassin's Blood",
+    "description": "A creature subjected to Assassin's Blood makes a {@dc 10} Constitution saving throw. On a failed save, the creature takes 6 ({@damage 1d12}) Poison damage and has the {@condition Poisoned|XPHB} condition for 24 hours. On a successful save, the creature takes half as much damage only."
+  },
   "backpack": {
     "name": "Backpack",
     "description": "A Backpack holds up to 30 pounds within 1 cubic foot. It can also serve as a saddlebag."
@@ -101,6 +105,10 @@
     "name": "Burglar's Pack",
     "description": "A Burglar's Pack contains the following items: {@item Backpack|XPHB}, {@item Ball Bearings|XPHB}, {@item Bell|XPHB}, 10 {@item Candle|XPHB|Candles}, {@item Crowbar|XPHB}, {@item Hooded Lantern|XPHB}, 7 flasks of {@item Oil|XPHB}, 5 days of {@item Rations|XPHB}, {@item Rope|XPHB}, {@item Tinderbox|XPHB}, and {@item Waterskin|XPHB}."
   },
+  "burnt-othur-fumes": {
+    "name": "Burnt Othur Fumes",
+    "description": "A creature subjected to Burnt Othur Fumes must succeed on a {@dc 13} Constitution saving throw or take 10 ({@damage 3d6}) Poison damage, and it must repeat the save at the start of each of its turns. On each successive failed save, the creature takes 3 ({@damage 1d6}) Poison damage. After three successful saves, the poison ends."
+  },
   "calligrapher-s-supplies": {
     "name": "Calligrapher's Supplies",
     "description": "• Ability: Dexterity\n• Utilize: Write text with impressive flourishes that guard against forgery ({@dc 15})\n• Craft: {@item Ink|XPHB}, {@item Spell Scroll|XDMG}"
@@ -155,6 +163,10 @@
     "name": "Costume",
     "description": "While wearing a Costume, you have {@variantrule Advantage|XPHB} on any ability check you make to impersonate the person or type of person it represents."
   },
+  "crawler-mucus": {
+    "name": "Crawler Mucus",
+    "description": "A creature subjected to Crawler Mucus must succeed on a {@dc 13} Constitution saving throw or have the {@condition Poisoned|XPHB} condition for 1 minute. The creature also has the {@condition Paralyzed|XPHB} condition while {@condition Poisoned|XPHB} in this way. The creature repeats the save at the end of each of its turns, ending the effect on itself on a success."
+  },
   "crossbow-bolt-case": {
     "name": "Crossbow Bolt Case",
     "description": "A {@item Crossbow Bolt Case|XPHB} holds up to 20 Bolts."
@@ -203,6 +215,10 @@
   "entertainer-s-pack": {
     "name": "Entertainer's Pack",
     "description": "An Entertainer's Pack contains the following items: {@item Backpack|XPHB}, {@item Bedroll|XPHB}, {@item Bell|XPHB}, {@item Bullseye Lantern|XPHB}, 3 {@item Costume|XPHB|Costumes}, {@item Mirror|XPHB}, 8 flasks of {@item Oil|XPHB}, 9 days of {@item Rations|XPHB}, {@item Tinderbox|XPHB}, and {@item Waterskin|XPHB}."
+  },
+  "essence-of-ether": {
+    "name": "Essence of Ether",
+    "description": "A creature subjected to Essence of Ether must succeed on a {@dc 15} Constitution saving throw or have the {@condition Poisoned|XPHB} condition for 8 hours. The creature also has the {@condition Unconscious|XPHB} condition while {@condition Poisoned|XPHB} in this way. The creature wakes up if it takes damage or if another creature takes an action to shake it awake."
   },
   "exotic-saddle": {
     "name": "Exotic Saddle",
@@ -343,6 +359,10 @@
     "name": "Magnifying Glass",
     "description": "A Magnifying Glass grants {@variantrule Advantage|XPHB} on any ability check made to appraise or inspect a highly detailed item. Lighting a fire with a Magnifying Glass requires light as bright as sunlight to focus, tinder to ignite, and about 5 minutes for the fire to ignite."
   },
+  "malice": {
+    "name": "Malice",
+    "description": "A creature subjected to Malice must succeed on a {@dc 15} Constitution saving throw or have the {@condition Poisoned|XPHB} condition for 1 hour. The creature also has the {@condition Blinded|XPHB} condition while {@condition Poisoned|XPHB} in this way."
+  },
   "manacles": {
     "name": "Manacles",
     "description": "As a {@action Utilize|XPHB} action, you can use Manacles to bind an unwilling Small or Medium creature within 5 feet of yourself that has the {@condition Grappled|XPHB}, {@condition Incapacitated|XPHB}, or {@condition Restrained|XPHB} condition if you succeed on a {@dc 13} Dexterity ({@skill Sleight of Hand|XPHB}) check. While bound, a creature has {@variantrule Disadvantage|XPHB} on attack rolls, and the creature is {@condition Restrained|XPHB} if the Manacles are attached to a chain or hook that is fixed in place. Escaping the Manacles requires a successful {@dc 20} Dexterity ({@skill Sleight of Hand|XPHB}) check as an action. Bursting them requires a successful {@dc 25} Strength ({@skill Athletics|XPHB}) check as an action.\nEach set of Manacles comes with a key. Without the key, a creature can use {@item Thieves' Tools|XPHB} to pick the Manacles' lock with a successful {@dc 15} Dexterity ({@skill Sleight of Hand|XPHB}) check."
@@ -361,6 +381,10 @@
   },
   "mastiff": { "name": "Mastiff" },
   "maul": { "name": "Maul" },
+  "midnight-tears": {
+    "name": "Midnight Tears",
+    "description": "A creature that ingests Midnight Tears suffers no effect until the stroke of midnight. Any effect that ends the {@condition Poisoned|XPHB} condition neutralizes this poison. If the poison hasn't been neutralized before midnight, the creature makes a {@dc 17} Constitution saving throw, taking 31 ({@damage 9d6}) Poison damage on a failed save or half as much damage on a successful one."
+  },
   "military-saddle": {
     "name": "Military Saddle",
     "description": "A saddle comes with a bit, a bridle, reins, and any other equipment needed to use the saddle. A Military Saddle gives {@variantrule Advantage|XPHB} on any ability check you make to remain mounted."
@@ -392,11 +416,19 @@
     "name": "Oil",
     "description": "You can douse a creature, object, or space with Oil or use it as fuel, as detailed below.\nDousing a Creature or an Object. When you take the {@action Attack|XPHB} action, you can replace one of your attacks with throwing an Oil flask. Target one creature or object within 20 feet of yourself. The target must succeed on a Dexterity saving throw ({@dc 8} plus your Dexterity modifier and {@variantrule Proficiency|XPHB|Proficiency Bonus}) or be covered in oil. If the target takes Fire damage before the oil dries (after 1 minute), the target takes an extra 5 Fire damage from burning oil.\nDousing a Space. You can take the {@action Utilize|XPHB} action to pour an Oil flask on level ground to cover a 5-foot-square area within 5 feet of yourself. If lit, the oil burns until the end of the turn 2 rounds from when the oil was lit (or 12 seconds) and deals 5 Fire damage to any creature that enters the area or ends its turn there. A creature can take this damage only once per turn.\nFuel. Oil serves as fuel for Lamps and Lanterns. Once lit, a flask of Oil burns for 6 hours in a Lamp or Lantern. That duration doesn't need to be consecutive; you can extinguish the burning Oil (as a {@action Utilize|XPHB} action) and rekindle it again until it has burned for a total of 6 hours."
   },
+  "oil-of-taggit": {
+    "name": "Oil of Taggit",
+    "description": "A creature subjected to Oil of Taggit must succeed on a {@dc 13} Constitution saving throw or have the {@condition Poisoned|XPHB} condition for 24 hours. The creature also has the {@condition Unconscious|XPHB} condition while {@condition Poisoned|XPHB} in this way. It wakes up if it takes damage."
+  },
   "orb": { "name": "Orb" },
   "padded-armor": { "name": "Padded Armor" },
   "painter-s-supplies": {
     "name": "Painter's Supplies",
     "description": "• Ability: Wisdom\n• Utilize: Paint a recognizable image of something you've seen ({@dc 10})\n• Craft: {@item Druidic Focus|XPHB}, {@item Holy Symbol|XPHB}"
+  },
+  "pale-tincture": {
+    "name": "Pale Tincture",
+    "description": "A creature subjected to Pale Tincture must succeed on a {@dc 16} Constitution saving throw or take 3 ({@damage 1d6}) Poison damage and have the {@condition Poisoned|XPHB} condition. The {@condition Poisoned|XPHB} creature repeats the save every 24 hours, taking 3 ({@damage 1d6}) Poison damage on a failed save. The damage the poison deals can't be healed by any means while the creature remains {@condition Poisoned|XPHB}. After seven successful saves against the poison, the creature is no longer {@condition Poisoned|XPHB}."
   },
   "pan-flute": {
     "name": "Pan Flute",
@@ -434,6 +466,22 @@
     "name": "Portable Ram",
     "description": "You can use a Portable Ram to break down doors. When doing so, you gain a +4 bonus to the Strength check. One other character can help you use the ram, giving you {@variantrule Advantage|XPHB} on this check."
   },
+  "potion-of-healing": {
+    "name": "Potion of Healing",
+    "description": "This potion is a magic item. As a {@variantrule Bonus Action|XPHB}, you can drink it or administer it to another creature within 5 feet of yourself. The creature that drinks the magical red fluid in this vial regains {@dice 2d4 + 2} {@variantrule Hit Points|XPHB}. The potion's red liquid glimmers when agitated."
+  },
+  "potion-of-healing-greater": {
+    "name": "Potion of Healing (greater)",
+    "description": "You regain {@dice 4d4 + 4} {@variantrule Hit Points|XPHB} when you drink this potion. The potion's red liquid glimmers when agitated."
+  },
+  "potion-of-healing-superior": {
+    "name": "Potion of Healing (superior)",
+    "description": "You regain {@dice 8d4 + 8} {@variantrule Hit Points|XPHB} when you drink this potion. The potion's red liquid glimmers when agitated."
+  },
+  "potion-of-healing-supreme": {
+    "name": "Potion of Healing (supreme)",
+    "description": "You regain {@dice 10d4 + 20} {@variantrule Hit Points|XPHB} when you drink this potion. The potion's red liquid glimmers when agitated."
+  },
   "potter-s-tools": {
     "name": "Potter's Tools",
     "description": "• Ability: Intelligence\n• Utilize: Discern what a ceramic object held in the past 24 hours ({@dc 15})\n• Craft: {@item Jug|XPHB}, {@item Lamp|XPHB}"
@@ -445,6 +493,10 @@
   "priest-s-pack": {
     "name": "Priest's Pack",
     "description": "A Priest's Pack contains the following items: {@item Backpack|XPHB}, {@item Blanket|XPHB}, {@item Holy Water|XPHB}, {@item Lamp|XPHB}, 7 days of {@item Rations|XPHB}, {@item Robe|XPHB}, and {@item Tinderbox|XPHB}."
+  },
+  "purple-worm-poison": {
+    "name": "Purple Worm Poison",
+    "description": "A creature subjected to Purple Worm Poison makes a {@dc 21} Constitution saving throw, taking 35 ({@damage 10d6}) Poison damage on a failed save or half as much damage on a successful one."
   },
   "quarterstaff": { "name": "Quarterstaff" },
   "quiver": { "name": "Quiver", "description": "A Quiver holds up to 20 Arrows." },
@@ -481,6 +533,10 @@
     "description": "A Scholar's Pack contains the following items: {@item Backpack|XPHB}, {@item Book|XPHB}, {@item Ink|XPHB}, {@item Ink Pen|XPHB}, {@item Lamp|XPHB}, 10 flasks of {@item Oil|XPHB}, 10 sheets of {@item Parchment|XPHB}, and {@item Tinderbox|XPHB}."
   },
   "scimitar": { "name": "Scimitar" },
+  "serpent-venom": {
+    "name": "Serpent Venom",
+    "description": "A creature subjected to Serpent Venom must succeed on a {@dc 11} Constitution saving throw, taking 10 ({@damage 3d6}) Poison damage on a failed save or half as much damage on a successful one."
+  },
   "shawm": {
     "name": "Shawm",
     "description": "• Ability: Charisma\n• Utilize: Play a known tune ({@dc 10}), or improvise a song ({@dc 15})"
@@ -512,6 +568,50 @@
     "description": "• Ability: Strength\n• Utilize: Pry open a door or container ({@dc 20})\n• Craft: Any Melee weapon (except {@item Club|XPHB}, {@item Greatclub|XPHB}, {@item Quarterstaff|XPHB}, and {@item Whip|XPHB}), Medium armor (except {@item Hide Armor|XPHB|Hide}), Heavy armor, {@item Ball Bearings|XPHB}, {@item Bucket|XPHB}, {@item Caltrops|XPHB}, {@item Chain|XPHB}, {@item Crowbar|XPHB}, {@item Firearm Bullets (10)|XPHB|Firearm Bullets}, {@item Grappling Hook|XPHB}, {@item Iron Pot|XPHB}, {@item Iron Spikes|XPHB}, {@item Sling Bullets (20)|XPHB|Sling Bullets}"
   },
   "spear": { "name": "Spear" },
+  "spell-scroll-cantrip": {
+    "name": "Spell Scroll (Cantrip)",
+    "description": "A Spell Scroll bears the words of a single spell, written in a mystical cipher. If the spell is on your spell list, you can read the scroll and cast its spell without Material components. Otherwise, the scroll is unintelligible. Casting the spell by reading the scroll requires the spell's normal casting time. Once the spell is cast, the scroll crumbles to dust. If the casting is interrupted, the scroll isn't lost.\nIf the spell is on your spell list but of a higher level than you can normally cast, you make an ability check using your spellcasting ability to determine whether you cast the spell. The DC equals 10 plus the spell's level. On a failed check, the spell disappears from the scroll with no other effect.\nIf the spell requires a saving throw or an attack roll, the spell save DC is 13, and the attack bonus is {@hit 5}."
+  },
+  "spell-scroll-level-1": {
+    "name": "Spell Scroll (Level 1)",
+    "description": "A Spell Scroll bears the words of a single spell, written in a mystical cipher. If the spell is on your spell list, you can read the scroll and cast its spell without Material components. Otherwise, the scroll is unintelligible. Casting the spell by reading the scroll requires the spell's normal casting time. Once the spell is cast, the scroll crumbles to dust. If the casting is interrupted, the scroll isn't lost.\nIf the spell is on your spell list but of a higher level than you can normally cast, you make an ability check using your spellcasting ability to determine whether you cast the spell. The DC equals 10 plus the spell's level. On a failed check, the spell disappears from the scroll with no other effect.\nIf the spell requires a saving throw or an attack roll, the spell save DC is 13, and the attack bonus is {@hit 5}.\nCopying a Scroll into a Spellbook. A Wizard spell on a Spell Scroll can be copied into a spellbook. When a spell is copied in this way, the copier must succeed on an Intelligence ({@skill Arcana|XPHB}) check with a DC equal to 10 plus the spell's level. On a successful check, the spell is copied. Whether the check succeeds or fails, the Spell Scroll is destroyed."
+  },
+  "spell-scroll-level-2": {
+    "name": "Spell Scroll (Level 2)",
+    "description": "A Spell Scroll bears the words of a single spell, written in a mystical cipher. If the spell is on your spell list, you can read the scroll and cast its spell without Material components. Otherwise, the scroll is unintelligible. Casting the spell by reading the scroll requires the spell's normal casting time. Once the spell is cast, the scroll crumbles to dust. If the casting is interrupted, the scroll isn't lost.\nIf the spell is on your spell list but of a higher level than you can normally cast, you make an ability check using your spellcasting ability to determine whether you cast the spell. The DC equals 10 plus the spell's level. On a failed check, the spell disappears from the scroll with no other effect.\nIf the spell requires a saving throw or an attack roll, the spell save DC is 13, and the attack bonus is {@hit 5}.\nCopying a Scroll into a Spellbook. A Wizard spell on a Spell Scroll can be copied into a spellbook. When a spell is copied in this way, the copier must succeed on an Intelligence ({@skill Arcana|XPHB}) check with a DC equal to 10 plus the spell's level. On a successful check, the spell is copied. Whether the check succeeds or fails, the Spell Scroll is destroyed."
+  },
+  "spell-scroll-level-3": {
+    "name": "Spell Scroll (Level 3)",
+    "description": "A Spell Scroll bears the words of a single spell, written in a mystical cipher. If the spell is on your spell list, you can read the scroll and cast its spell without Material components. Otherwise, the scroll is unintelligible. Casting the spell by reading the scroll requires the spell's normal casting time. Once the spell is cast, the scroll crumbles to dust. If the casting is interrupted, the scroll isn't lost.\nIf the spell is on your spell list but of a higher level than you can normally cast, you make an ability check using your spellcasting ability to determine whether you cast the spell. The DC equals 10 plus the spell's level. On a failed check, the spell disappears from the scroll with no other effect.\nIf the spell requires a saving throw or an attack roll, the spell save DC is 15, and the attack bonus is {@hit 7}.\nCopying a Scroll into a Spellbook. A Wizard spell on a Spell Scroll can be copied into a spellbook. When a spell is copied in this way, the copier must succeed on an Intelligence ({@skill Arcana|XPHB}) check with a DC equal to 10 plus the spell's level. On a successful check, the spell is copied. Whether the check succeeds or fails, the Spell Scroll is destroyed."
+  },
+  "spell-scroll-level-4": {
+    "name": "Spell Scroll (Level 4)",
+    "description": "A Spell Scroll bears the words of a single spell, written in a mystical cipher. If the spell is on your spell list, you can read the scroll and cast its spell without Material components. Otherwise, the scroll is unintelligible. Casting the spell by reading the scroll requires the spell's normal casting time. Once the spell is cast, the scroll crumbles to dust. If the casting is interrupted, the scroll isn't lost.\nIf the spell is on your spell list but of a higher level than you can normally cast, you make an ability check using your spellcasting ability to determine whether you cast the spell. The DC equals 10 plus the spell's level. On a failed check, the spell disappears from the scroll with no other effect.\nIf the spell requires a saving throw or an attack roll, the spell save DC is 15, and the attack bonus is {@hit 7}.\nCopying a Scroll into a Spellbook. A Wizard spell on a Spell Scroll can be copied into a spellbook. When a spell is copied in this way, the copier must succeed on an Intelligence ({@skill Arcana|XPHB}) check with a DC equal to 10 plus the spell's level. On a successful check, the spell is copied. Whether the check succeeds or fails, the Spell Scroll is destroyed."
+  },
+  "spell-scroll-level-5": {
+    "name": "Spell Scroll (Level 5)",
+    "description": "A Spell Scroll bears the words of a single spell, written in a mystical cipher. If the spell is on your spell list, you can read the scroll and cast its spell without Material components. Otherwise, the scroll is unintelligible. Casting the spell by reading the scroll requires the spell's normal casting time. Once the spell is cast, the scroll crumbles to dust. If the casting is interrupted, the scroll isn't lost.\nIf the spell is on your spell list but of a higher level than you can normally cast, you make an ability check using your spellcasting ability to determine whether you cast the spell. The DC equals 10 plus the spell's level. On a failed check, the spell disappears from the scroll with no other effect.\nIf the spell requires a saving throw or an attack roll, the spell save DC is 17, and the attack bonus is {@hit 9}.\nCopying a Scroll into a Spellbook. A Wizard spell on a Spell Scroll can be copied into a spellbook. When a spell is copied in this way, the copier must succeed on an Intelligence ({@skill Arcana|XPHB}) check with a DC equal to 10 plus the spell's level. On a successful check, the spell is copied. Whether the check succeeds or fails, the Spell Scroll is destroyed."
+  },
+  "spell-scroll-level-6": {
+    "name": "Spell Scroll (Level 6)",
+    "description": "A Spell Scroll bears the words of a single spell, written in a mystical cipher. If the spell is on your spell list, you can read the scroll and cast its spell without Material components. Otherwise, the scroll is unintelligible. Casting the spell by reading the scroll requires the spell's normal casting time. Once the spell is cast, the scroll crumbles to dust. If the casting is interrupted, the scroll isn't lost.\nIf the spell is on your spell list but of a higher level than you can normally cast, you make an ability check using your spellcasting ability to determine whether you cast the spell. The DC equals 10 plus the spell's level. On a failed check, the spell disappears from the scroll with no other effect.\nIf the spell requires a saving throw or an attack roll, the spell save DC is 17, and the attack bonus is {@hit 9}.\nCopying a Scroll into a Spellbook. A Wizard spell on a Spell Scroll can be copied into a spellbook. When a spell is copied in this way, the copier must succeed on an Intelligence ({@skill Arcana|XPHB}) check with a DC equal to 10 plus the spell's level. On a successful check, the spell is copied. Whether the check succeeds or fails, the Spell Scroll is destroyed."
+  },
+  "spell-scroll-level-7": {
+    "name": "Spell Scroll (Level 7)",
+    "description": "A Spell Scroll bears the words of a single spell, written in a mystical cipher. If the spell is on your spell list, you can read the scroll and cast its spell without Material components. Otherwise, the scroll is unintelligible. Casting the spell by reading the scroll requires the spell's normal casting time. Once the spell is cast, the scroll crumbles to dust. If the casting is interrupted, the scroll isn't lost.\nIf the spell is on your spell list but of a higher level than you can normally cast, you make an ability check using your spellcasting ability to determine whether you cast the spell. The DC equals 10 plus the spell's level. On a failed check, the spell disappears from the scroll with no other effect.\nIf the spell requires a saving throw or an attack roll, the spell save DC is 18, and the attack bonus is {@hit 10}.\nCopying a Scroll into a Spellbook. A Wizard spell on a Spell Scroll can be copied into a spellbook. When a spell is copied in this way, the copier must succeed on an Intelligence ({@skill Arcana|XPHB}) check with a DC equal to 10 plus the spell's level. On a successful check, the spell is copied. Whether the check succeeds or fails, the Spell Scroll is destroyed."
+  },
+  "spell-scroll-level-8": {
+    "name": "Spell Scroll (Level 8)",
+    "description": "A Spell Scroll bears the words of a single spell, written in a mystical cipher. If the spell is on your spell list, you can read the scroll and cast its spell without Material components. Otherwise, the scroll is unintelligible. Casting the spell by reading the scroll requires the spell's normal casting time. Once the spell is cast, the scroll crumbles to dust. If the casting is interrupted, the scroll isn't lost.\nIf the spell is on your spell list but of a higher level than you can normally cast, you make an ability check using your spellcasting ability to determine whether you cast the spell. The DC equals 10 plus the spell's level. On a failed check, the spell disappears from the scroll with no other effect.\nIf the spell requires a saving throw or an attack roll, the spell save DC is 18, and the attack bonus is {@hit 10}.\nCopying a Scroll into a Spellbook. A Wizard spell on a Spell Scroll can be copied into a spellbook. When a spell is copied in this way, the copier must succeed on an Intelligence ({@skill Arcana|XPHB}) check with a DC equal to 10 plus the spell's level. On a successful check, the spell is copied. Whether the check succeeds or fails, the Spell Scroll is destroyed."
+  },
+  "spell-scroll-level-9": {
+    "name": "Spell Scroll (Level 9)",
+    "description": "A Spell Scroll bears the words of a single spell, written in a mystical cipher. If the spell is on your spell list, you can read the scroll and cast its spell without Material components. Otherwise, the scroll is unintelligible. Casting the spell by reading the scroll requires the spell's normal casting time. Once the spell is cast, the scroll crumbles to dust. If the casting is interrupted, the scroll isn't lost.\nIf the spell is on your spell list but of a higher level than you can normally cast, you make an ability check using your spellcasting ability to determine whether you cast the spell. The DC equals 10 plus the spell's level. On a failed check, the spell disappears from the scroll with no other effect.\nIf the spell requires a saving throw or an attack roll, the spell save DC is 19, and the attack bonus is {@hit 11}.\nCopying a Scroll into a Spellbook. A Wizard spell on a Spell Scroll can be copied into a spellbook. When a spell is copied in this way, the copier must succeed on an Intelligence ({@skill Arcana|XPHB}) check with a DC equal to 10 plus the spell's level. On a successful check, the spell is copied. Whether the check succeeds or fails, the Spell Scroll is destroyed."
+  },
+  "spider-s-sting": {
+    "name": "Spider's Sting",
+    "description": "A creature subjected to Spider's Sting must succeed on a {@dc 13} Constitution saving throw or have the {@condition Poisoned|XPHB} condition for 1 hour. If the creature fails the save by 5 or more, the creature also has the {@condition Unconscious|XPHB} condition while {@condition Poisoned|XPHB} in this way. The creature wakes up if it takes damage or if another creature takes an action to shake it awake."
+  },
   "splint-armor": { "name": "Splint Armor" },
   "sprig-of-mistletoe": { "name": "Sprig of Mistletoe" },
   "spyglass": {
@@ -546,6 +646,10 @@
     "name": "Torch",
     "description": "A Torch burns for 1 hour, casting {@variantrule Bright Light|XPHB} in a 20-foot radius and {@variantrule Dim Light|XPHB} for an additional 20 feet. When you take the {@action Attack|XPHB} action, you can attack with the Torch, using it as a Simple Melee weapon. On a hit, the target takes 1 Fire damage."
   },
+  "torpor": {
+    "name": "Torpor",
+    "description": "A creature subjected to Torpor poison must succeed on a {@dc 15} Constitution saving throw or have the {@condition Poisoned|XPHB} condition for {@dice 4d6} hours. The creature's {@variantrule Speed|XPHB} is halved while the creature is {@condition Poisoned|XPHB} in this way."
+  },
   "traveler-s-clothes": {
     "name": "Traveler's Clothes",
     "description": "Traveler's Clothes are resilient garments designed for travel in various environments."
@@ -554,6 +658,10 @@
   "trinket": {
     "name": "Trinket",
     "description": "When you make your character, you can roll once on the Trinkets table to gain a Tiny trinket, a simple item lightly touched by mystery. The DM might also use this table. It can help stock a room in a dungeon or fill a creature's pockets.\nTrinkets\n{@dice 1d100} | Trinket\n01 | A mummified goblin hand\n02 | A crystal that faintly glows in moonlight\n03 | A gold coin minted in an unknown land\n04 | A diary written in a language you don't know\n05 | A brass ring that never tarnishes\n06 | An old chess piece made from glass\n07 | A pair of knucklebone dice, each with a skull symbol on the side that would normally show six pips\n08 | A small idol depicting a nightmarish creature that gives you unsettling dreams when you sleep near it\n09 | A lock of someone's hair\n10 | The deed for a parcel of land in a realm unknown to you\n11 | A 1-ounce block made from an unknown material\n12 | A small cloth doll skewered with needles\n13 | A tooth from an unknown beast\n14 | An enormous scale, perhaps from a dragon\n15 | A bright-green feather\n16 | An old divination card bearing your likeness\n17 | A glass orb filled with moving smoke\n18 | A 1-pound egg with a bright-red shell\n19 | A pipe that blows bubbles\n20 | A glass jar containing a bit of flesh floating in pickling fluid\n21 | A gnome-crafted music box that plays a song you dimly remember from your childhood\n22 | A wooden statuette of a smug halfling\n23 | A brass orb etched with strange runes\n24 | A multicolored stone disk\n25 | A silver icon of a raven\n26 | A bag containing forty-seven teeth, one of which is rotten\n27 | A shard of obsidian that always feels warm to the touch\n28 | A dragon's talon strung on a leather necklace\n29 | A pair of old socks\n30 | A blank book whose pages refuse to hold ink, chalk, graphite, or any other marking\n31 | A silver badge that is a five-pointed star\n32 | A knife that belonged to a relative\n33 | A glass vial filled with nail clippings\n34 | A rectangular metal device with two tiny metal cups on one end that throws sparks when wet\n35 | A white, sequined glove sized for a human\n36 | A vest with one hundred tiny pockets\n37 | A weightless stone\n38 | A sketch of a goblin\n39 | An empty glass vial that smells of perfume\n40 | A gemstone that looks like a lump of coal when examined by anyone but you\n41 | A scrap of cloth from an old banner\n42 | A rank insignia from a lost legionnaire\n43 | A silver bell without a clapper\n44 | A mechanical canary inside a lamp\n45 | A miniature chest carved to look like it has numerous feet on the bottom\n46 | A dead sprite inside a clear glass bottle\n47 | A metal can that has no opening but sounds as if it is filled with liquid, sand, spiders, or broken glass (your choice)\n48 | A glass orb filled with water, in which swims a clockwork goldfish\n49 | A silver spoon with an M engraved on the handle\n50 | A whistle made from gold-colored wood\n51 | A dead scarab beetle the size of your hand\n52 | Two toy soldiers, one missing a head\n53 | A small box filled with different-sized buttons\n54 | A candle that can't be lit\n55 | A miniature cage with no door\n56 | An old key\n57 | An indecipherable treasure map\n58 | A hilt from a broken sword\n59 | A rabbit's foot\n60 | A glass eye\n61 | A cameo of a hideous person\n62 | A silver skull the size of a coin\n63 | An alabaster mask\n64 | A cone of sticky black incense that stinks\n65 | A nightcap that gives you pleasant dreams when you wear it\n66 | A single caltrop made from bone\n67 | A gold monocle frame without the lens\n68 | A 1-inch cube, each side a different color\n69 | A crystal doorknob\n70 | A packet filled with pink dust\n71 | A fragment of a beautiful song, written as musical notes on two pieces of parchment\n72 | A silver teardrop earring containing a real teardrop\n73 | An eggshell painted with scenes of misery in disturbing detail\n74 | A fan that, when unfolded, shows a sleepy cat\n75 | A set of bone pipes\n76 | A four-leaf clover pressed inside a book discussing manners and etiquette\n77 | A sheet of parchment upon which is drawn a mechanical contraption\n78 | An ornate scabbard that fits no blade you have found\n79 | An invitation to a party where a murder happened\n80 | A bronze pentacle with an etching of a rat's head in its center\n81 | A purple handkerchief embroidered with the name of an archmage\n82 | Half a floor plan for a temple, a castle, or another structure\n83 | A bit of folded cloth that, when unfolded, turns into a stylish cap\n84 | A receipt of deposit at a bank in a far-off city\n85 | A diary with seven missing pages\n86 | An empty silver snuffbox bearing the inscription \"dreams\" on its lid\n87 | An iron holy symbol devoted to an unknown god\n88 | A book about a legendary hero's rise and fall, with the last chapter missing\n89 | A vial of dragon blood\n90 | An ancient arrow of elven design\n91 | A needle that never bends\n92 | An ornate brooch of dwarven design\n93 | An empty wine bottle bearing a pretty label that says, \"The Wizard of Wines Winery, Red Dragon Crush, 331422-W\"\n94 | A mosaic tile with a multicolored, glazed surface\n95 | A petrified mouse\n96 | A black pirate flag adorned with a dragon's skull and crossbones\n97 | A tiny mechanical crab or spider that moves about when it's not being observed\n98 | A glass jar containing lard with a label that reads, \"Griffon Grease\"\n99 | A wooden box with a ceramic bottom that holds a living worm with a head on each end of its body\n00 | A metal urn containing the ashes of a hero"
+  },
+  "truth-serum": {
+    "name": "Truth Serum",
+    "description": "A creature subjected to Truth Serum must succeed on a {@dc 11} Constitution saving throw or have the {@condition Poisoned|XPHB} condition for 1 hour. The {@condition Poisoned|XPHB} creature can't knowingly communicate a lie."
   },
   "vial": { "name": "Vial", "description": "A Vial holds up to 4 ounces." },
   "viol": {
@@ -580,5 +688,9 @@
     "description": "• Ability: Dexterity\n• Utilize: Carve a pattern in wood ({@dc 10})\n• Craft: {@item Club|XPHB}, {@item Greatclub|XPHB}, {@item Quarterstaff|XPHB}, Ranged weapons (except {@item Pistol|XPHB}, {@item Musket|XPHB}, and {@item Sling|XPHB}), {@item Arcane Focus|XPHB}, {@item Arrows (20)|XPHB|Arrows}, {@item Bolts (20)|XPHB|Bolts}, {@item Druidic Focus|XPHB}, {@item Ink Pen|XPHB}, {@item Needles (50)|XPHB|Needles}"
   },
   "wooden-staff": { "name": "Wooden Staff" },
+  "wyvern-poison": {
+    "name": "Wyvern Poison",
+    "description": "A creature subjected to Wyvern Poison makes a {@dc 14} Constitution saving throw, taking 24 ({@damage 7d6}) Poison damage on a failed save or half as much damage on a successful one."
+  },
   "yew-wand": { "name": "Yew Wand" }
 }

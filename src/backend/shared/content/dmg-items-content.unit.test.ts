@@ -1,0 +1,129 @@
+import { describe, expect, it, vi } from 'vitest';
+
+import {
+  itemDataSchema,
+  itemTextSchema,
+  itemTranslationSchema,
+} from '@shared/systems/dnd5e/content/item.schema';
+
+import { loadSources } from './load-source';
+
+vi.mock('server-only', () => ({}));
+
+const items = loadSources(
+  'item',
+  { data: itemDataSchema, text: itemTextSchema, translation: itemTranslationSchema },
+  (value) => value,
+);
+
+const bySource = (source: string) => {
+  const found = items.find((s) => s.source === source);
+  if (!found) throw new Error(`no ${source}`);
+  return found;
+};
+
+const POISONS = [
+  'assassin-s-blood',
+  'burnt-othur-fumes',
+  'crawler-mucus',
+  'essence-of-ether',
+  'malice',
+  'midnight-tears',
+  'oil-of-taggit',
+  'pale-tincture',
+  'purple-worm-poison',
+  'serpent-venom',
+  'torpor',
+  'truth-serum',
+  'wyvern-poison',
+];
+
+// The 14th poison has one name per SRD: Drow Poison (5.1) became Spider's Sting (5.2.1)
+const POISONS_BY_SOURCE: Record<string, string[]> = {
+  'srd-5.1': [...POISONS, 'drow-poison'].sort(),
+  'srd-5.2': [...POISONS, 'spider-s-sting'].sort(),
+};
+
+// SRD 5.1 "Potions of Healing" and "Spell Scroll" tables; SRD 5.2.1 pp. 236 and 244
+const RARITY_BY_SOURCE: Record<string, Record<string, string>> = {
+  'srd-5.1': {
+    'potion-of-greater-healing': 'uncommon',
+    'potion-of-healing': 'common',
+    'potion-of-superior-healing': 'rare',
+    'potion-of-supreme-healing': 'very-rare',
+    'spell-scroll-1st-level': 'common',
+    'spell-scroll-2nd-level': 'uncommon',
+    'spell-scroll-3rd-level': 'uncommon',
+    'spell-scroll-4th-level': 'rare',
+    'spell-scroll-5th-level': 'rare',
+    'spell-scroll-6th-level': 'very-rare',
+    'spell-scroll-7th-level': 'very-rare',
+    'spell-scroll-8th-level': 'very-rare',
+    'spell-scroll-9th-level': 'legendary',
+    'spell-scroll-cantrip': 'common',
+  },
+  'srd-5.2': {
+    'potion-of-healing': 'common',
+    'potion-of-healing-greater': 'uncommon',
+    'potion-of-healing-superior': 'rare',
+    'potion-of-healing-supreme': 'very-rare',
+    'spell-scroll-cantrip': 'common',
+    'spell-scroll-level-1': 'common',
+    'spell-scroll-level-2': 'uncommon',
+    'spell-scroll-level-3': 'uncommon',
+    'spell-scroll-level-4': 'rare',
+    'spell-scroll-level-5': 'rare',
+    'spell-scroll-level-6': 'very-rare',
+    'spell-scroll-level-7': 'very-rare',
+    'spell-scroll-level-8': 'very-rare',
+    'spell-scroll-level-9': 'legendary',
+  },
+};
+
+const SHIPS = ['galley', 'keelboat', 'longship', 'rowboat', 'sailing-ship', 'warship'];
+
+// The sheet doesn't read rarity or poison type yet (it comes last): this keeps a bad hand edit out of CI
+describe.each(['srd-5.1', 'srd-5.2'])('itens do livro do mestre no %s', (source) => {
+  const { data, texts } = bySource(source);
+
+  it('os 14 venenos do SRD, cada um com o tipo', () => {
+    const poisons = data.filter((i) => i.poisonType);
+    expect(poisons.map((i) => i.id)).toEqual(POISONS_BY_SOURCE[source]);
+    expect(poisons.filter((i) => i.category !== 'gear' || !i.value)).toEqual([]);
+  });
+
+  it('os seis navios', () => {
+    const vehicles = new Set(data.filter((i) => i.category === 'vehicle').map((i) => i.id));
+    expect(SHIPS.filter((id) => !vehicles.has(id))).toEqual([]);
+  });
+
+  it('só a Poção de Cura e o Pergaminho de Magia têm raridade, a da tabela do SRD', () => {
+    const rarities = Object.fromEntries(data.filter((i) => i.rarity).map((i) => [i.id, i.rarity]));
+    expect(rarities).toEqual(RARITY_BY_SOURCE[source]);
+    expect(data.filter((i) => i.attunement)).toEqual([]);
+  });
+
+  it('a Poção de Cura custa 50 po e pesa meia libra', () => {
+    expect(data.find((i) => i.id === 'potion-of-healing')).toMatchObject({
+      value: 5000,
+      weight: 0.5,
+    });
+  });
+
+  it('os textos não trazem os nomes que o SRD trocou', () => {
+    const all = JSON.stringify(texts);
+    expect(all).not.toMatch(/lolth|carrion/i);
+    expect(texts['crawler-mucus'].name).toBe('Crawler Mucus');
+  });
+});
+
+describe('nomes do SRD 5.2.1 que não são os do 5etools', () => {
+  const { texts } = bySource('srd-5.2');
+
+  it("Spider's Sting e as poções pela tabela", () => {
+    expect(texts['spider-s-sting'].name).toBe("Spider's Sting");
+    expect(texts['potion-of-healing-greater'].name).toBe('Potion of Healing (greater)');
+    expect(texts['potion-of-healing-superior'].name).toBe('Potion of Healing (superior)');
+    expect(texts['potion-of-healing-supreme'].name).toBe('Potion of Healing (supreme)');
+  });
+});
