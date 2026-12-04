@@ -158,7 +158,8 @@ jobs:
         run: npm ci
 
       # The browser is cached per Playwright version; only the system libraries are installed on a
-      # hit. Downloading Chromium on every run sometimes hung for 10+ minutes.
+      # hit. Downloading Chromium on every run sometimes hung for 10+ minutes. The cache is saved on
+      # main by ci-cache.yml, which repeats these steps: keep path and key identical there.
       - name: Playwright version
         id: playwright
         run: echo "version=$(npx playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"

@@ -1,0 +1,88 @@
+name: CI Cache
+
+# Keeps the Actions cache small and warm (#309). A PR can read caches saved on its base branch, but
+# never the ones of another PR. The CI only runs on pull requests, so without this workflow nothing
+# was ever saved on main and every PR stored its own npm (~230 MB) and Chromium (~290 MB) copies,
+# until the repository passed the 10 GB limit and GitHub started evicting entries.
+#
+# - warm: on every push to main, saves the npm and Playwright caches on main. A PR that doesn't
+#   touch package-lock.json then gets an exact hit, and an exact hit is never saved again.
+# - cleanup: when a PR closes, deletes the caches that PR saved (the ones that changed
+#   package-lock.json still save their own).
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [closed]
+  # To warm by hand, e.g. after deleting caches
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  warm:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    # The steps below must stay identical to the ones in test.yml (job e2e-shard) and in
+    # e2e-flake-hunt.yml: same runner, same setup-node inputs, same cache path and key. Any
+    # difference changes the key and the PRs stop hitting.
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      # Saves ~/.npm under a key made of the runner OS and the hash of package-lock.json
+      - name: Setup Node.js 26
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Playwright version
+        id: playwright
+        run: echo "version=$(npx playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright Browser
+        id: playwright-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-chromium
+
+      # No --with-deps: the system libraries are not part of the cache
+      - name: Install Playwright Browser
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install chromium
+
+  cleanup:
+    # A PR from a fork gets a read-only token and could not delete; its caches expire by themselves
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+
+    steps:
+      - name: Delete the caches of the closed PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          REF: refs/pull/${{ github.event.pull_request.number }}/merge
+        run: |
+          set -euo pipefail
+          ids=$(gh cache list --ref "$REF" --limit 100 --json id --jq '.[].id')
+          if [ -z "$ids" ]; then
+            echo "No caches for $REF."
+            exit 0
+          fi
+          for id in $ids; do
+            # A cache evicted between the list and the delete is not a failure
+            gh cache delete "$id" || echo "::warning::could not delete cache $id"
+          done
