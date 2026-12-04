@@ -1,23 +1,32 @@
 // Mutation testing (npm run test:mutation): Stryker changes the code on purpose (flips
 // conditions, removes calls...) and checks that some test fails. Coverage only shows that a
-// line ran; a surviving mutant shows an assertion that is missing. Slow, so it runs on demand.
+// line ran; a surviving mutant shows an assertion that is missing. Runs on demand, not in CI.
 /** @type {import('@stryker-mutator/api/core').PartialStrykerOptions} */
 const config = {
-  // The vitest runner doesn't activate mutants under Vitest 5 (every mutant "survives"), so each
-  // mutant reruns the Node unit tests through the command runner: slower, but correct
-  testRunner: 'command',
-  commandRunner: { command: 'npx vitest run --config test/vitest.config.mutation.ts' },
-  coverageAnalysis: 'off',
-  // The rules of the game: domain, use cases and the D&D calculations
+  // The Vitest runner activates mutants under Vitest 5 since 10.1 (before, every mutant
+  // "survived"). With perTest coverage each mutant runs only the tests that reach it (about 7
+  // instead of the whole suite), and a mutant no test reaches is reported as "no coverage".
+  // Measured on 2026-12-03 (#305): 2,149 mutants in about 1.5 minutes.
+  testRunner: 'vitest',
+  vitest: { configFile: 'test/vitest.config.mutation.ts' },
+  coverageAnalysis: 'perTest',
+  // The rules of the game: domain, use cases and the D&D rules that have their own tests.
+  // npm run test:mutation:baseline rewrites the score per module in test/mutation-baseline.json
   mutate: [
     'src/backend/contexts/*/domain/**/*.ts',
     'src/backend/contexts/*/application/**/*.ts',
     'shared/systems/dnd5e/calculations.ts',
+    'shared/systems/dnd5e/class-progression.ts',
+    'shared/systems/dnd5e/class-resources.ts',
+    'shared/systems/dnd5e/coins.ts',
+    'shared/systems/dnd5e/hit-dice.ts',
+    'shared/systems/dnd5e/hit-points.ts',
     '!**/*.test.ts',
     '!**/*.repo.ts',
   ],
-  reporters: ['clear-text', 'progress', 'html'],
+  reporters: ['clear-text', 'progress', 'html', 'json'],
   htmlReporter: { fileName: 'reports/mutation/index.html' },
+  jsonReporter: { fileName: 'reports/mutation/mutation.json' },
   tempDirName: '.stryker-tmp',
   // Keep the sandbox copy small: builds, local tooling and the database stacks aren't needed
   ignorePatterns: [
