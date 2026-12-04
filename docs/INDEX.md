@@ -111,6 +111,7 @@ Estado tirado do cabeçalho de cada plano e do histórico do git, em 2026-12-03.
 - [r1-fronteira-do-sistema.md](plans/2026-11-26-r1-fronteira-do-sistema.md) (#298): registro de sistemas, id `dnd5e`, mapper de ficha por sistema e catraca de imports.
 - [r2-conteudo-com-manifesto.md](plans/2026-11-28-r2-conteudo-com-manifesto.md) (#320): manifesto `source.json` por fonte, fornecedores, carregador e catálogo genéricos, índice e NOTICE gerados; fechou a #289. Desenho: [spec](superpowers/specs/2026-11-28-r2-conteudo-com-manifesto-design.md).
 - [criacao-2024.md](plans/2026-11-29-criacao-2024.md) (#323): criação em 2024 com a classe (PV, proficiências, escolhas), conferida contra o SRD 5.2.1; fechou a #178 e a #207. Decisões do Claude a conferir no plano.
+- [e2e-instaveis.md](plans/2026-12-04-e2e-instaveis.md) (#306): reprodução dos e2e reincidentes (140/140 na `main` de 04/12) e o único localizador frágil que sobrou
 
 **Processo:** [roadmap.md](plans/2026-10-20-roadmap.md).
 
