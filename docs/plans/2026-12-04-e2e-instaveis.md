@@ -2,7 +2,7 @@
 
 > **Para agentes:** use superpowers:executing-plans, tarefa por tarefa. Os passos usam caixas (`- [ ]`). Os títulos das tarefas ficam como `### Task N` para o lote do `work-batch` contar as tarefas.
 
-**Estado:** rascunho do Claude (04/12), esperando a aprovação da Rebeca.
+**Estado:** a Rebeca mandou começar em 04/12; Task 1 feita no mesmo dia (20/20 com o gancho novo). Falta só o critério das 4 semanas da caça semanal.
 
 **Objetivo:** fechar o que ainda falta da #306 sem mudar `retries` nem `failOnFlakyTests` (fora do escopo da issue).
 
@@ -47,9 +47,9 @@ Do Claude (conferir):
 
 **Arquivos:** `src/frontend/components/character/stats/CombatStatsSection.tsx`, `e2e/layout-bars.mobile.spec.ts`.
 
-- [ ] **Passo 1:** em `CombatStatsSection.tsx`, pôr `data-testid="combat-stats"` no elemento raiz da grade que contém os `StatBlock` (o `return` que começa com o comentário "Columns by the card's own width").
-- [ ] **Passo 2:** em `layout-bars.mobile.spec.ts`, no teste `os números do card de combate cabem inteiros`, trocar `page.locator('#sheet-hit-dice').locator('xpath=../..')` por `page.getByTestId('combat-stats')`. O resto do teste não muda.
-- [ ] **Passo 3:** rodar `npm run test:unit -- CombatStatsSection` e `npx tsc --noEmit`. Esperado: verde.
-- [ ] **Passo 4:** rodar, pela fila, `npm run test:e2e:ci-like -- e2e/layout-bars.mobile.spec.ts:150 --repeat-each=20 --retries=0`. Esperado: 20/20.
+- [x] **Passo 1:** em `CombatStatsSection.tsx`, pôr `data-testid="combat-stats"` no elemento raiz da grade que contém os `StatBlock` (o `return` que começa com o comentário "Columns by the card's own width").
+- [x] **Passo 2:** em `layout-bars.mobile.spec.ts`, no teste `os números do card de combate cabem inteiros`, trocar `page.locator('#sheet-hit-dice').locator('xpath=../..')` por `page.getByTestId('combat-stats')`. O resto do teste não muda.
+- [x] **Passo 3:** rodar `npm run test:unit -- CombatStatsSection` e `npx tsc --noEmit`. Esperado: verde.
+- [x] **Passo 4:** rodar, pela fila, `npm run test:e2e:ci-like -- e2e/layout-bars.mobile.spec.ts:150 --repeat-each=20 --retries=0`. Esperado: 20/20.
 - [ ] **Passo 5:** rodar `npm run test:visual` para o card de combate (ou a suíte visual inteira, se não der para filtrar). Esperado: nenhuma baseline muda.
 - [ ] **Passo 6:** commit `test(e2e): card de combate por um gancho estável, não pela profundidade do DOM / combat card through a stable hook, not DOM depth (#306)`.

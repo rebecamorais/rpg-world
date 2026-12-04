@@ -81,7 +81,10 @@ const CombatHeader = () => {
     // fit from 28rem. The hit dice block holds three things ("5/5 d8"): two columns while there
     // are three, a wider one once all five sit side by side
     <CardHeader className="border-border bg-muted/30 @container border-b px-4 py-4 md:px-6 md:py-3">
-      <div className="grid grid-cols-3 gap-3 @md:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,1.7fr)_minmax(0,1fr)]">
+      <div
+        data-testid="combat-stats"
+        className="grid grid-cols-3 gap-3 @md:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,1.7fr)_minmax(0,1fr)]"
+      >
         <StatBlock icon="shoulder-armor" label={t('armorClass')} hint={t('hints.armorClass')}>
           <NumberInput
             ghost
