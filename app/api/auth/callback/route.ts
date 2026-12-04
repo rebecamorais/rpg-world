@@ -47,8 +47,8 @@ export async function GET(req: Request) {
     // Redirect to the intended page or default system dashboard
     return NextResponse.redirect(new URL(next, requestUrl.origin));
   } catch (err: unknown) {
-    // Expected failures (e.g. expired link) keep their code; anything else is logged
+    // Expected failures (e.g. expired link) keep their code; anything else is logged, alerted
     // and shown as the generic error
-    return redirectToError(errorCode(err), requestUrl.origin);
+    return redirectToError(errorCode(err, { req }), requestUrl.origin);
   }
 }

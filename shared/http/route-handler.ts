@@ -76,9 +76,12 @@ function toResponse(result: unknown, status: number) {
   return NextResponse.json(result, { status });
 }
 
-/** JSON error response for routes that can't use withHandler/withAuth (e.g. multipart uploads). */
-export function errorResponse(err: unknown) {
-  const { status, body } = errorToHttp(err);
+/**
+ * JSON error response for routes that can't use withHandler/withAuth (e.g. multipart uploads).
+ * Pass the request so an unexpected error's alert says which route failed.
+ */
+export function errorResponse(err: unknown, req?: Request) {
+  const { status, body } = errorToHttp(err, { req });
   return NextResponse.json(body, { status });
 }
 
@@ -95,7 +98,7 @@ export function withHandler<B extends Schema = undefined, P extends Schema = und
       const input = await parseRequest(req, ctx, options);
       return toResponse(await handler(input), options.status ?? 200);
     } catch (err: unknown) {
-      return errorResponse(err);
+      return errorResponse(err, req);
     }
   };
 }
@@ -120,7 +123,7 @@ export function withAuth<B extends Schema = undefined, P extends Schema = undefi
       const input = await parseRequest(req, ctx, options);
       return toResponse(await handler({ ...input, user }), options.status ?? 200);
     } catch (err: unknown) {
-      return errorResponse(err);
+      return errorResponse(err, req);
     }
   };
 }

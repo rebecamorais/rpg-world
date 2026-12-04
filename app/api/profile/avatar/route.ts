@@ -33,6 +33,6 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ url: avatarUrl }, { status: 200 });
   } catch (err: unknown) {
-    return errorResponse(err);
+    return errorResponse(err, req);
   }
 }

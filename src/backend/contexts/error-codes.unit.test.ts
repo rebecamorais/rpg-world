@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { UNEXPECTED_ERROR } from '@shared/http/error-response';
+import { UNEXPECTED_ERROR } from '@shared/http/error-codes';
 import { INVALID_REQUEST } from '@shared/http/validation';
 
 import en from '../../../messages/en.json';

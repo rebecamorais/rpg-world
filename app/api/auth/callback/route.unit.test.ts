@@ -7,6 +7,12 @@ import { GET } from './route';
 
 vi.mock('@api', () => import('@tests/helpers/mock-api'));
 
+const reportError = vi.fn();
+
+vi.mock('@backend/shared/infrastructure/alerts/error-alert', () => ({
+  reportError: (...args: unknown[]) => reportError(...args),
+}));
+
 const ORIGIN = 'https://rpg.test';
 
 async function callback(query: string) {
@@ -15,7 +21,10 @@ async function callback(query: string) {
 }
 
 describe('GET /api/auth/callback', () => {
-  beforeEach(() => resetApi(null));
+  beforeEach(() => {
+    resetApi(null);
+    reportError.mockReset();
+  });
 
   it('troca o código pela sessão e redireciona para o destino pedido', async () => {
     const { status, location } = await callback('code=abc&next=/characters/123');
@@ -50,6 +59,7 @@ describe('GET /api/auth/callback', () => {
     );
 
     expect(location).toBe(`${ORIGIN}/auth/error?message=auth_error_link_expired`);
+    expect(reportError).not.toHaveBeenCalled();
   });
 
   it('manda para a página de erro quando falta o código', async () => {
@@ -73,5 +83,11 @@ describe('GET /api/auth/callback', () => {
     const { location } = await callback('code=abc');
 
     expect(location).toBe(`${ORIGIN}/auth/error?message=common_error_unexpected`);
+    expect(reportError).toHaveBeenCalledTimes(1);
+    expect(reportError).toHaveBeenCalledWith(expect.any(Error), {
+      source: 'api',
+      path: '/api/auth/callback',
+      method: 'GET',
+    });
   });
 });
