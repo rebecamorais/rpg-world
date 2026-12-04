@@ -2,7 +2,7 @@
 
 > **Para agentes:** use superpowers:executing-plans, tarefa por tarefa. Os passos usam caixas (`- [ ]`).
 
-**Estado:** plano, aguardando aprovação. Só os dados; a ficha e a Mochila ficam para o fim, depois de todo o conteúdo do SRD estar em arquivo (decisão da Rebeca, 30/11).
+**Estado:** aprovado em 04/12; parte 2 em andamento (tarefas 1 e 2 feitas, falta a conferência nos PDFs). Só os dados; a ficha e a Mochila ficam para o fim, depois de todo o conteúdo do SRD estar em arquivo (decisão da Rebeca, 30/11).
 
 **Objetivo:** trazer para `content/` os itens mágicos do SRD que o primeiro passo deixou de fora (o #353 trouxe só a Poção de Cura e o Pergaminho de Magia). São cerca de 300 por edição, então o trabalho vai em três PRs, um por parte, cada um no molde do #353: importar, conferir nos PDFs, decisões no plano.
 
@@ -35,6 +35,17 @@ Itens com a flag do SRD e raridade diferente de "none", no DMG (5.1) e no XDMG (
 - **Sintonização com restrição** (texto): 27 itens no 5.1 e 23 no 5.2, de "by a druid" a "outdoors at night". Uma do 5.2 traz uma tag (`{@item Belt of Dwarvenkind|XDMG}`).
 - **Cargas:** 48 itens no 5.1 e 51 no 5.2. Todo `charges` é número; `recharge` é sempre `dawn`; `rechargeAmount` é dado (`{@dice 1d6 + 1}`) ou número, e falta nos itens que não recarregam.
 
+## O que entrou na parte 2
+
+| Edição         | Antes | Depois | Novos                                           |
+| -------------- | ----- | ------ | ----------------------------------------------- |
+| SRD 5.1 (2014) | 285   | 385    | 100: poções, anéis, varinhas, bastões e cajados |
+| SRD 5.2 (2024) | 244   | 349    | 105: poções, anéis, varinhas, bastões e cajados |
+
+- `saved-content-keys.json` ganhou as 205 chaves; nenhuma antiga mudou.
+- Cajados: categoria `weapon`, com o dano do bordão; no 5.2 com a maestria do bordão (Topple). O teste de maestria agora conta as 38 armas da tabela sem os cajados mágicos.
+- No 5.1 os anéis de comando elemental se chamam "Ring of Air Elemental Command"; no 5.2, "Ring of Elemental Command (Air)". Ids diferentes por edição, como os nomes.
+
 ## Decisões
 
 Do Claude (conferir):
@@ -59,17 +70,17 @@ As tarefas são da parte 2. As partes 3 e 4 ganham tarefas neste plano depois qu
 
 ### Tarefa 1: schema e conversão da parte 2
 
-- [ ] Testes em `item.schema.unit.test.ts`: `charges` (inteiro ≥ 1), `recharge` (`at: 'dawn'`, `amount` opcional) e `attunementBy` no texto.
-- [ ] Testes em `scripts/content/5etools-items.unit.test.ts`: poção, anel, varinha, bastão e cajado entram; arma mágica e maravilhoso ainda não; cargas com e sem recarga; recarga em número e em dado; sintonização com restrição vai para o texto; campo conhecido e não modelado não para; campo desconhecido para.
-- [ ] `charges`, `recharge` e `attunementBy` em `item.schema.ts`.
-- [ ] Em `5etools-items.ts`: o filtro por grupo no lugar de `MAGIC_ITEMS`, a lista de campos não modelados, cargas e sintonização com restrição.
+- [x] Testes em `item.schema.unit.test.ts`: `charges` (inteiro ≥ 1), `recharge` (`at: 'dawn'`, `amount` opcional) e `attunementBy` no texto.
+- [x] Testes em `scripts/content/5etools-items.unit.test.ts`: poção, anel, varinha, bastão e cajado entram; arma mágica e maravilhoso ainda não; cargas com e sem recarga; recarga em número e em dado; sintonização com restrição vai para o texto; campo conhecido e não modelado não para; campo desconhecido para.
+- [x] `charges`, `recharge` e `attunementBy` em `item.schema.ts`.
+- [x] Em `5etools-items.ts`: o filtro por grupo no lugar de `MAGIC_ITEMS`, a lista de campos não modelados, cargas e sintonização com restrição.
 
 ### Tarefa 2: importar a parte 2
 
-- [ ] `npm run content:items`, `content:index`, `content:notice` e `content:saved-keys` (só acrescenta chaves).
-- [ ] Nomes em pt dos itens novos.
-- [ ] Snapshot de `content-characterization.unit.test.ts` (contagem e hash da lista de itens).
-- [ ] Teste pelo carregador no molde de `dmg-items-content.unit.test.ts`: raridade e cargas de uma amostra fixa (Ring of Protection, Wand of Magic Missiles, Staff of the Magi) nas duas edições.
+- [x] `npm run content:items`, `content:index`, `content:notice` e `content:saved-keys` (só acrescenta chaves).
+- [x] Nomes em pt dos itens novos.
+- [x] Snapshot de `content-characterization.unit.test.ts` (contagem e hash da lista de itens).
+- [x] Teste pelo carregador no molde de `dmg-items-content.unit.test.ts`: raridade e cargas de uma amostra fixa (Ring of Protection, Wand of Magic Missiles, Staff of the Magi) nas duas edições.
 
 ### Tarefa 3: conferir nos PDFs
 

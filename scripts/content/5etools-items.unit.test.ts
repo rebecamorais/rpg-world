@@ -388,6 +388,82 @@ describe('itens do livro do mestre (DMG/XDMG, #281)', () => {
   });
 });
 
+// Part 2 of #280: the SRD 5.1 and 5.2 fields these tests read, from 5etools v2.38.0
+const wandOfMagicMissiles: FiveToolsItem = {
+  name: 'Wand of Magic Missiles',
+  source: 'XDMG',
+  srd52: true,
+  type: 'WD|XDMG',
+  rarity: 'uncommon',
+  weight: 1,
+  charges: 7,
+  recharge: 'dawn',
+  rechargeAmount: '{@dice 1d6 + 1}',
+  attachedSpells: ['magic missile|xphb'],
+};
+
+const ringOfProtection: FiveToolsItem = {
+  name: 'Ring of Protection',
+  source: 'DMG',
+  srd: true,
+  type: 'RG',
+  rarity: 'rare',
+  reqAttune: true,
+  bonusAc: '+1',
+  bonusSavingThrow: '+1',
+};
+
+const staffOfTheWoodlands51: FiveToolsItem = {
+  name: 'Staff of the Woodlands',
+  source: 'DMG',
+  srd: true,
+  rarity: 'rare',
+  reqAttune: 'by a druid',
+  reqAttuneTags: [{ class: 'druid' }],
+  weight: 4,
+  weaponCategory: 'simple',
+  property: ['V'],
+  dmg1: '1d6',
+  dmgType: 'B',
+  dmg2: '1d8',
+  bonusWeapon: '+2',
+  bonusSpellAttack: '+2',
+  staff: true,
+  charges: 10,
+  recharge: 'dawn',
+  rechargeAmount: '{@dice 1d6 + 4}',
+  entries: ['This staff can be wielded as a magic quarterstaff.'],
+};
+
+const potionOfHillGiantStrength: FiveToolsItem = {
+  name: 'Potion of Hill Giant Strength',
+  source: 'XDMG',
+  srd52: true,
+  type: 'P|XDMG',
+  rarity: 'uncommon',
+  weight: 0.5,
+};
+
+const rodOfLordlyMight: FiveToolsItem = {
+  name: 'Rod of Lordly Might',
+  source: 'DMG',
+  srd: true,
+  type: 'RD',
+  typeAlt: 'M',
+  rarity: 'legendary',
+  reqAttune: true,
+  weight: 2,
+};
+
+const flameTongue: FiveToolsItem = {
+  name: 'Flame Tongue Longsword',
+  source: 'XDMG',
+  srd52: true,
+  baseItem: 'longsword|xphb',
+  type: 'M|XPHB',
+  rarity: 'rare',
+};
+
 describe('itens mágicos: só as famílias da lista (#280)', () => {
   it('aceita a Poção de Cura e o Pergaminho de Magia nas duas edições', () => {
     expect(isSrdItem(healing, 'srd-5.2')).toBe(true);
@@ -397,9 +473,56 @@ describe('itens mágicos: só as famílias da lista (#280)', () => {
     expect(isSrdItem(scroll1of51, 'srd-5.1')).toBe(true);
   });
 
-  it('os outros itens mágicos do SRD ficam de fora', () => {
+  it('aceita poção, anel, varinha, bastão e cajado (parte 2)', () => {
+    expect(isSrdItem(wandOfMagicMissiles, 'srd-5.2')).toBe(true);
+    expect(isSrdItem(ringOfProtection, 'srd-5.1')).toBe(true);
+    expect(isSrdItem(staffOfTheWoodlands51, 'srd-5.1')).toBe(true);
+    expect(isSrdItem(potionOfHillGiantStrength, 'srd-5.2')).toBe(true);
+    expect(isSrdItem(rodOfLordlyMight, 'srd-5.1')).toBe(true);
+  });
+
+  it('arma mágica e item maravilhoso ainda ficam de fora', () => {
     expect(isSrdItem(cloak, 'srd-5.2')).toBe(false);
     expect(isSrdItem(haversack, 'srd-5.2')).toBe(false);
+    expect(isSrdItem(flameTongue, 'srd-5.2')).toBe(false);
+  });
+
+  it('anel, varinha e bastão são "outro"; poção é equipamento; cajado é arma', () => {
+    expect(toItemData(ringOfProtection).category).toBe('other');
+    expect(toItemData(wandOfMagicMissiles).category).toBe('other');
+    expect(toItemData(rodOfLordlyMight).category).toBe('other');
+    expect(toItemData(potionOfHillGiantStrength).category).toBe('gear');
+    // The 2014 staffs have no type in 5etools, only the staff flag
+    expect(toItemData(staffOfTheWoodlands51)).toMatchObject({
+      category: 'weapon',
+      damage: { dice: '1d6', type: 'bludgeoning' },
+      versatile: '1d8',
+      properties: ['V'],
+    });
+  });
+
+  it('guarda as cargas e a recarga ao amanhecer, sem a tag do dado', () => {
+    expect(toItemData(wandOfMagicMissiles)).toMatchObject({
+      charges: 7,
+      recharge: { at: 'dawn', amount: '1d6 + 1' },
+    });
+    const fixed = { ...wandOfMagicMissiles, rechargeAmount: 3 };
+    expect(toItemData(fixed).recharge).toEqual({ at: 'dawn', amount: 3 });
+    const none = { ...wandOfMagicMissiles, recharge: undefined, rechargeAmount: undefined };
+    expect(toItemData(none)).toMatchObject({ charges: 7 });
+    expect(toItemData(none)).not.toHaveProperty('recharge');
+  });
+
+  it('para em recarga que não é ao amanhecer ou em quantidade que não é dado', () => {
+    expect(() => toItemData({ ...wandOfMagicMissiles, recharge: 'dusk' })).toThrow('recharge');
+    expect(() =>
+      toItemData({ ...wandOfMagicMissiles, rechargeAmount: 'half the charges' }),
+    ).toThrow('recharge');
+  });
+
+  it('campo mecânico que o texto já descreve não para a importação', () => {
+    expect(() => toItemData(ringOfProtection)).not.toThrow();
+    expect(() => toItemData(staffOfTheWoodlands51)).not.toThrow();
   });
 
   it('item mágico da lista sem a flag do SRD fica de fora', () => {
@@ -422,18 +545,24 @@ describe('itens mágicos: só as famílias da lista (#280)', () => {
     expect(() => toItemData({ ...healing, rarity: 'varies' })).toThrow('rarity');
   });
 
-  it('guarda a sintonização, e para na que tem restrição', () => {
+  it('guarda a sintonização; a restrição vai para o texto', () => {
     expect(toItemData(cloak)).toMatchObject({ rarity: 'uncommon', attunement: true });
     expect(toItemData(healing)).not.toHaveProperty('attunement');
-    expect(() => toItemData({ ...cloak, reqAttune: 'by a cleric' })).toThrow('attunement');
+    expect(toItemData(staffOfTheWoodlands51)).toMatchObject({ attunement: true });
+    expect(toItemText(staffOfTheWoodlands51)).toEqual({
+      name: 'Staff of the Woodlands',
+      description: 'This staff can be wielded as a magic quarterstaff.',
+      attunementBy: 'by a druid',
+    });
+    expect(toItemText(cloak)).not.toHaveProperty('attunementBy');
   });
 
   it('para em campo de item mágico que não conhece', () => {
-    expect(() => toItemData({ ...healing, charges: 3 } as FiveToolsItem)).toThrow(
+    expect(() => toItemData({ ...healing, sentient: true } as FiveToolsItem)).toThrow(
       "fields the importer doesn't know",
     );
     // A mundane item is not checked: its other fields were never read
-    expect(() => toItemData({ ...plate, charges: 3 } as FiveToolsItem)).not.toThrow();
+    expect(() => toItemData({ ...plate, sentient: true } as FiveToolsItem)).not.toThrow();
   });
 
   it('as poções de 2024 usam o nome da tabela do SRD 5.2.1', () => {

@@ -97,10 +97,13 @@ describe.each(['srd-5.1', 'srd-5.2'])('itens do livro do mestre no %s', (source)
     expect(SHIPS.filter((id) => !vehicles.has(id))).toEqual([]);
   });
 
-  it('só a Poção de Cura e o Pergaminho de Magia têm raridade, a da tabela do SRD', () => {
+  it('a Poção de Cura e o Pergaminho de Magia têm a raridade da tabela do SRD', () => {
     const rarities = Object.fromEntries(data.filter((i) => i.rarity).map((i) => [i.id, i.rarity]));
-    expect(rarities).toEqual(RARITY_BY_SOURCE[source]);
-    expect(data.filter((i) => i.attunement)).toEqual([]);
+    expect(rarities).toMatchObject(RARITY_BY_SOURCE[source]);
+  });
+
+  it('só item mágico tem sintonização ou cargas', () => {
+    expect(data.filter((i) => (i.attunement || i.charges) && !i.rarity)).toEqual([]);
   });
 
   it('a Poção de Cura custa 50 po e pesa meia libra', () => {
@@ -127,3 +130,47 @@ describe('nomes do SRD 5.2.1 que não são os do 5etools', () => {
     expect(texts['potion-of-healing-supreme'].name).toBe('Potion of Healing (supreme)');
   });
 });
+
+// #280, part 2: a fixed sample, checked against the SRD 5.1 and 5.2.1 PDFs
+describe.each(['srd-5.1', 'srd-5.2'])(
+  'poções, anéis, varinhas, bastões e cajados no %s',
+  (source) => {
+    const { data, texts } = bySource(source);
+    const item = (id: string) => data.find((i) => i.id === id);
+
+    it('o Anel de Proteção é raro e pede sintonização', () => {
+      expect(item('ring-of-protection')).toEqual({
+        id: 'ring-of-protection',
+        category: 'other',
+        rarity: 'rare',
+        attunement: true,
+      });
+    });
+
+    it('a Varinha de Mísseis Mágicos tem 7 cargas e recupera 1d6 + 1 ao amanhecer', () => {
+      expect(item('wand-of-magic-missiles')).toMatchObject({
+        rarity: 'uncommon',
+        charges: 7,
+        recharge: { at: 'dawn', amount: '1d6 + 1' },
+      });
+      expect(item('wand-of-magic-missiles')).not.toHaveProperty('attunement');
+    });
+
+    it('o Cajado dos Magos é um bordão lendário com 50 cargas, só para conjuradores', () => {
+      expect(item('staff-of-the-magi')).toMatchObject({
+        category: 'weapon',
+        damage: { dice: '1d6', type: 'bludgeoning' },
+        rarity: 'legendary',
+        attunement: true,
+        charges: 50,
+        recharge: { at: 'dawn', amount: '4d6 + 2' },
+      });
+      expect(texts['staff-of-the-magi'].attunementBy).toBe('by a sorcerer, warlock, or wizard');
+    });
+
+    it('item mágico de grupo ainda não importado fica de fora', () => {
+      expect(item('bag-of-holding')).toBeUndefined();
+      expect(item('flame-tongue-longsword')).toBeUndefined();
+    });
+  },
+);

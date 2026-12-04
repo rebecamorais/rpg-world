@@ -47,9 +47,27 @@ export interface FiveToolsItem {
   poisonTypes?: string[];
   packContents?: unknown[];
   entries?: Entry[];
+  /** Magic items with charges: how many. */
+  charges?: number;
+  /** When the charges come back: always `dawn` in the SRD. */
+  recharge?: string;
+  /** How many come back: a die roll with its tag, `{@dice 1d6 + 1}`, or a number. */
+  rechargeAmount?: string | number;
+  /** The 2014 staffs have no type, only this flag. */
+  staff?: boolean;
   /** Magic items: fields the conversion knows and doesn't use. */
   tier?: string;
   spellScrollLevel?: number;
+  /** Magic items: mechanics the text already describes, not modeled yet (see NOT_MODELED). */
+  attachedSpells?: unknown;
+  bonusAc?: string;
+  bonusSavingThrow?: string;
+  bonusSpellAttack?: string;
+  bonusWeapon?: string;
+  reqAttuneTags?: unknown[];
+  typeAlt?: string;
+  weaponCategory?: string;
+  baseItem?: string;
 }
 
 /**
@@ -81,21 +99,20 @@ const SCROLL_LEVELS = {
 
 const scrolls = (book: ItemBook) => SCROLL_LEVELS[book].map((level) => `Spell Scroll (${level})`);
 
-const HEALING_POTIONS = [
-  'Potion of Healing',
-  'Potion of Greater Healing',
-  'Potion of Superior Healing',
-  'Potion of Supreme Healing',
-];
-
 /**
- * The magic items imported so far, by their 5etools name: the Potion of Healing and Spell Scroll
- * families (#280, first step). The other SRD magic items wait for the full import (charges,
- * variants, who can attune).
+ * The magic items imported so far, by 5etools type: potions, spell scrolls, rings, rods and wands,
+ * and the staffs, which the 2014 book flags instead of typing (#280, parts 1 and 2). Magic weapons
+ * and armor, and the wondrous items, come in the next parts (plan 2026-12-04-itens-magicos).
  */
-const MAGIC_ITEMS: Readonly<Record<ItemBook, ReadonlySet<string>>> = {
-  'srd-5.1': new Set([...HEALING_POTIONS, ...scrolls('srd-5.1')]),
-  'srd-5.2': new Set([...HEALING_POTIONS, ...scrolls('srd-5.2')]),
+const MAGIC_TYPES = new Set(['P', 'SC', 'RG', 'RD', 'WD']);
+
+const isImportedMagic = (item: FiveToolsItem) =>
+  Boolean(item.staff) || (item.type !== undefined && MAGIC_TYPES.has(withoutSource(item.type)));
+
+/** Magic items the import must see in both books: if one goes missing, the import stops. */
+const EXPECTED_MAGIC: Readonly<Record<ItemBook, readonly string[]>> = {
+  'srd-5.1': ['Potion of Healing', ...scrolls('srd-5.1'), 'Wand of Magic Missiles'],
+  'srd-5.2': ['Potion of Healing', ...scrolls('srd-5.2'), 'Wand of Magic Missiles'],
 };
 
 /**
@@ -210,6 +227,10 @@ const CATEGORY_BY_TYPE: Record<string, ItemCategory> = {
   // The SRD lists the Potion of Healing and the Spell Scroll with the adventuring gear
   P: 'gear',
   SC: 'gear',
+  // No category of their own yet: a new one needs a label and an icon in the Backpack (plan decision 4)
+  RG: 'other',
+  RD: 'other',
+  WD: 'other',
 };
 
 const DAMAGE_TYPES: Record<string, string> = { B: 'bludgeoning', P: 'piercing', S: 'slashing' };
@@ -223,6 +244,36 @@ const RARITIES: Record<string, NonNullable<ItemData['rarity']>> = {
   artifact: 'artifact',
 };
 
+/**
+ * Mechanics the item's text already describes and the sheet doesn't use yet: bonuses, resistances,
+ * spells the item casts, speed, a fixed ability score… Each becomes data when the sheet needs it
+ * (plan decision 5). `reqAttuneTags` is the attunement restriction, kept as text in `attunementBy`;
+ * `detail1` is the gem or color in a ring's or armor's name; `optionalfeatures` and `classFeatures`
+ * point to the Artificer's replicate magic item, which isn't in the SRD; `typeAlt` is the Rod of
+ * Lordly Might's mace form, in its text.
+ */
+const NOT_MODELED = [
+  'ability',
+  'attachedSpells',
+  'baseItem',
+  'bonusAc',
+  'bonusSavingThrow',
+  'bonusSpellAttack',
+  'bonusWeapon',
+  'classFeatures',
+  'detail1',
+  'grantsLanguage',
+  'hasRefs',
+  'immune',
+  'light',
+  'modifySpeed',
+  'optionalfeatures',
+  'reqAttuneTags',
+  'resist',
+  'typeAlt',
+  'weaponCategory',
+];
+
 /** Magic item fields the conversion reads, and the ones it knows it can leave out. */
 const MAGIC_READ = new Set([
   'name',
@@ -235,6 +286,20 @@ const MAGIC_READ = new Set([
   'value',
   'weight',
   'entries',
+  'charges',
+  'recharge',
+  'rechargeAmount',
+  'staff',
+  // Read by toItemData, as for a mundane item (the staffs are quarterstaffs)
+  'ac',
+  'strength',
+  'stealth',
+  'dmg1',
+  'dmg2',
+  'dmgType',
+  'property',
+  'range',
+  'mastery',
 ]);
 const MAGIC_IGNORED = new Set([
   'page',
@@ -248,6 +313,7 @@ const MAGIC_IGNORED = new Set([
   'hasFluffImages',
   'tier',
   'spellScrollLevel',
+  ...NOT_MODELED,
 ]);
 
 /** Drops the source after the `|` of a code, e.g. `V|XPHB` -> `V`. */
@@ -271,18 +337,18 @@ export const toItemId = (item: FiveToolsItem) => contentIdFromName(srdName(item)
 
 /**
  * The SRD items imported for the book: every mundane one, from the player's or the master's book,
- * and only the listed magic ones.
+ * and the magic ones of the types imported so far.
  */
 export const isSrdItem = (item: FiveToolsItem, book: ItemBook) =>
   isFrom(item, book) &&
   Boolean(item[BOOKS[book].flag]) &&
-  (isMundane(item) || MAGIC_ITEMS[book].has(item.name));
+  (isMundane(item) || isImportedMagic(item));
 
 /** Listed names (magic items, SRD names, text fixes) the import didn't see: renamed or dropped. */
 export function unseenListedItems(book: ItemBook, seen: FiveToolsItem[]) {
   const names = new Set(seen.map((item) => item.name));
   const listed = [
-    ...MAGIC_ITEMS[book],
+    ...EXPECTED_MAGIC[book],
     ...Object.keys(SRD_NAMES[book]),
     ...Object.keys(SRD_FIXES[book]),
   ];
@@ -290,14 +356,42 @@ export function unseenListedItems(book: ItemBook, seen: FiveToolsItem[]) {
 }
 
 function toCategory(item: FiveToolsItem): ItemCategory {
-  if (!item.type) return 'gear';
+  if (!item.type) return item.staff ? 'weapon' : 'gear';
   const type = withoutSource(item.type);
   if (type === 'G' && item.packContents) return 'kit';
   return CATEGORY_BY_TYPE[type] ?? 'other';
 }
 
-/** Rarity and attunement. Stops on anything else a magic item has, so nothing is dropped unseen. */
-function toMagic(item: FiveToolsItem): Pick<ItemData, 'rarity' | 'attunement'> {
+/** `{@dice 1d6 + 1}` -> `1d6 + 1`; a number stays a number. */
+function toRechargeAmount(item: FiveToolsItem) {
+  const amount = item.rechargeAmount;
+  if (amount === undefined || typeof amount === 'number') return amount;
+  const dice = /^\{@dice (\d+d\d+(?: \+ \d+)?)\}$/.exec(amount);
+  if (!dice) throw new Error(`${item.name}: recharge amount the importer doesn't know: ${amount}`);
+  return dice[1];
+}
+
+/** Charges and how they come back. */
+function toCharges(item: FiveToolsItem): Pick<ItemData, 'charges' | 'recharge'> {
+  if (item.charges === undefined) return {};
+  if (item.recharge === undefined) return { charges: item.charges };
+  if (item.recharge !== 'dawn') {
+    throw new Error(`${item.name}: recharge the importer doesn't know: ${item.recharge}`);
+  }
+  const amount = toRechargeAmount(item);
+  return {
+    charges: item.charges,
+    recharge: amount === undefined ? { at: 'dawn' } : { at: 'dawn', amount },
+  };
+}
+
+/**
+ * Rarity, attunement and charges. Stops on anything else a magic item has, so nothing is dropped
+ * unseen.
+ */
+function toMagic(
+  item: FiveToolsItem,
+): Pick<ItemData, 'rarity' | 'attunement' | 'charges' | 'recharge'> {
   const unknown = Object.keys(item).filter(
     (key) => !MAGIC_READ.has(key) && !MAGIC_IGNORED.has(key),
   );
@@ -306,10 +400,12 @@ function toMagic(item: FiveToolsItem): Pick<ItemData, 'rarity' | 'attunement'> {
   }
   const rarity = RARITIES[item.rarity ?? ''];
   if (!rarity) throw new Error(`${item.name}: rarity the importer doesn't know: ${item.rarity}`);
-  if (typeof item.reqAttune === 'string') {
-    throw new Error(`${item.name}: attunement with a restriction isn't imported yet`);
-  }
-  return item.reqAttune ? { rarity, attunement: true } : { rarity };
+  // Who can attune, when the SRD says, is text: toItemText
+  return {
+    rarity,
+    ...(item.reqAttune ? { attunement: true as const } : {}),
+    ...toCharges(item),
+  };
 }
 
 export function toItemData(item: FiveToolsItem): ItemData {
@@ -362,10 +458,10 @@ function srdText(item: FiveToolsItem, description: string) {
 }
 
 export function toItemText(item: FiveToolsItem): ItemText {
-  const name = srdName(item);
-  return item.entries?.length
-    ? { name, description: srdText(item, renderEntries(item.entries)) }
-    : { name };
+  const text: ItemText = { name: srdName(item) };
+  if (item.entries?.length) text.description = srdText(item, renderEntries(item.entries));
+  if (typeof item.reqAttune === 'string') text.attunementBy = item.reqAttune;
+  return text;
 }
 
 // --- Weapon mastery properties (SRD 5.2 only) ---------------------------------------------------

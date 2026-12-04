@@ -4,8 +4,8 @@
  *   npm run content:items
  *
  * The mundane entries 5etools marks as SRD (`srd`, `srd52`), from the player's and the master's
- * books (#281), and the magic items listed in 5etools-items.ts: so far the Potion of Healing and
- * the Spell Scroll (#280). An entry the SRD calls by another name gets the SRD's. Rewrites the
+ * books (#281), and the magic items of the types 5etools-items.ts imports so far: potions, spell
+ * scrolls, rings, rods, wands and staffs (#280). An entry the SRD calls by another name gets the SRD's. Rewrites the
  * rules data and the English texts, keeping the 5etools tags in the text. The SRD 5.2 also gets the weapon mastery
  * properties (weapon-masteries.json), which its weapons name in `mastery` (#282). Translations (i18n/<locale>/) come from
  * Weblate and are never touched, apart from creating an empty file for Portuguese the first time.
