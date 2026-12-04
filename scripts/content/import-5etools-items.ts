@@ -1,10 +1,12 @@
 /**
- * Imports the common SRD items from 5etools into content/dnd5e/srd-5.1/ and srd-5.2/.
+ * Imports the SRD items from 5etools into content/dnd5e/srd-5.1/ and srd-5.2/.
  *
  *   npm run content:items
  *
- * Only mundane entries 5etools marks as SRD (`srd`, `srd52`). Rewrites the rules data and the
- * English texts, keeping the 5etools tags in the text. The SRD 5.2 also gets the weapon mastery
+ * The mundane entries 5etools marks as SRD (`srd`, `srd52`), from the player's and the master's
+ * books (#281), and the magic items listed in 5etools-items.ts: so far the Potion of Healing and
+ * the Spell Scroll (#280). An entry the SRD calls by another name gets the SRD's. Rewrites the
+ * rules data and the English texts, keeping the 5etools tags in the text. The SRD 5.2 also gets the weapon mastery
  * properties (weapon-masteries.json), which its weapons name in `mastery` (#282). Translations (i18n/<locale>/) come from
  * Weblate and are never touched, apart from creating an empty file for Portuguese the first time.
  */
@@ -23,12 +25,13 @@ import {
   type FiveToolsItem,
   type FiveToolsItemMastery,
   type ItemBook,
-  isCommonSrdItem,
+  isSrdItem,
   isSrdWeaponMastery,
   toItemData,
   toItemId,
   toItemText,
   toWeaponMastery,
+  unseenListedItems,
 } from './5etools-items';
 import { VERSION, fetchJson } from './5etools-source';
 
@@ -59,7 +62,9 @@ async function importMasteries(all: FiveToolsItemMastery[]) {
 }
 
 async function importBook(book: ItemBook, all: FiveToolsItem[], masteries: Set<string>) {
-  const items = all.filter((item) => isCommonSrdItem(item, book));
+  const items = all.filter((item) => isSrdItem(item, book));
+  const unseen = unseenListedItems(book, items);
+  if (unseen.length) throw new Error(`${book}: listed items 5etools no longer has: ${unseen}`);
   const sorted = [...items].sort((a, b) => toItemId(a).localeCompare(toItemId(b)));
   const ids = new Set<string>();
   for (const item of sorted) {

@@ -16,12 +16,14 @@ import { type Entry, renderEntries } from './5etools-spells';
 export interface FiveToolsItem {
   name: string;
   source: string;
-  /** The SRD 5.2 item (on the 2024 book's). */
-  srd52?: boolean;
-  /** The SRD 5.1 item (on the 2014 book's). */
-  srd?: boolean;
+  /** The SRD 5.2 item (on the 2024 books'). A text when the SRD calls it by another name. */
+  srd52?: boolean | string;
+  /** The SRD 5.1 item (on the 2014 books'). A text when the SRD calls it by another name. */
+  srd?: boolean | string;
   /** `none` or missing for mundane items. */
   rarity?: string;
+  /** `true`, or who can attune, e.g. `"by a cleric"`. */
+  reqAttune?: boolean | string;
   /** Item type code, with the source after a `|` in the 2024 book, e.g. `HA|XPHB`. */
   type?: string;
   /** In copper pieces. */
@@ -40,17 +42,147 @@ export interface FiveToolsItem {
   range?: string;
   /** 2024 weapons: the mastery property, with its source, e.g. `["Sap|XPHB"]`. */
   mastery?: string[];
+  poison?: boolean;
+  /** How the poison is delivered, e.g. `["ingested"]`. */
+  poisonTypes?: string[];
   packContents?: unknown[];
   entries?: Entry[];
+  /** Magic items: fields the conversion knows and doesn't use. */
+  tier?: string;
+  spellScrollLevel?: number;
 }
 
-/** The SRD books the items are imported for: content folder -> 5etools source and SRD flag. */
+/**
+ * The SRD books the items are imported for: content folder -> 5etools sources and SRD flag. The
+ * player's book has the common items; the master's has the poisons, the 2014 ships and the magic
+ * items.
+ */
 const BOOKS = {
-  'srd-5.1': { source: 'PHB', flag: 'srd' },
-  'srd-5.2': { source: 'XPHB', flag: 'srd52' },
+  'srd-5.1': { sources: ['PHB', 'DMG'], flag: 'srd' },
+  'srd-5.2': { sources: ['XPHB', 'XDMG'], flag: 'srd52' },
 } as const;
 
 export type ItemBook = keyof typeof BOOKS;
+
+const BOOK_IDS = Object.keys(BOOKS) as ItemBook[];
+
+const isFrom = (item: FiveToolsItem, book: ItemBook) =>
+  (BOOKS[book].sources as readonly string[]).includes(item.source);
+
+const bookOf = (item: FiveToolsItem) => BOOK_IDS.find((book) => isFrom(item, book));
+
+const SCROLL_LEVELS = {
+  'srd-5.1': [
+    'Cantrip',
+    ...['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th'].map((n) => `${n} Level`),
+  ],
+  'srd-5.2': ['Cantrip', ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `Level ${n}`)],
+} as const satisfies Record<ItemBook, readonly string[]>;
+
+const scrolls = (book: ItemBook) => SCROLL_LEVELS[book].map((level) => `Spell Scroll (${level})`);
+
+const HEALING_POTIONS = [
+  'Potion of Healing',
+  'Potion of Greater Healing',
+  'Potion of Superior Healing',
+  'Potion of Supreme Healing',
+];
+
+/**
+ * The magic items imported so far, by their 5etools name: the Potion of Healing and Spell Scroll
+ * families (#280, first step). The other SRD magic items wait for the full import (charges,
+ * variants, who can attune).
+ */
+const MAGIC_ITEMS: Readonly<Record<ItemBook, ReadonlySet<string>>> = {
+  'srd-5.1': new Set([...HEALING_POTIONS, ...scrolls('srd-5.1')]),
+  'srd-5.2': new Set([...HEALING_POTIONS, ...scrolls('srd-5.2')]),
+};
+
+/**
+ * Items 5etools flags with `true` whose name in the SRD is another: the SRD 5.2.1 names the
+ * stronger potions in the Potions of Healing table, "Potion of Healing (greater)".
+ */
+const SRD_NAMES: Readonly<Record<ItemBook, Readonly<Record<string, string>>>> = {
+  'srd-5.1': {},
+  'srd-5.2': {
+    'Potion of Greater Healing': 'Potion of Healing (greater)',
+    'Potion of Superior Healing': 'Potion of Healing (superior)',
+    'Potion of Supreme Healing': 'Potion of Healing (supreme)',
+  },
+};
+
+interface SrdFix {
+  /** A pattern replaces its first match; a text replaces every occurrence. */
+  from: string | RegExp;
+  to: string;
+}
+
+/*
+ * 5etools writes one Spell Scroll per spell level, with that level's numbers in the text; the SRD
+ * has one entry and a table. The save DC and attack bonus stay per level (the table's row); the two
+ * DCs the SRD gives as a formula go back to the SRD's sentence.
+ */
+const scrollFixes51 = (level: string): SrdFix[] => [
+  { from: 'written as a mystical cipher', to: 'written in a mystical cipher' },
+  { from: /The DC is \d+\./, to: "The DC equals 10 + the spell's level." },
+  {
+    from: '\nOnce the spell is cast, the words on the scroll fade, and the scroll itself crumbles to dust.',
+    to: '',
+  },
+  // 5etools leaves the copying paragraph out of the cantrip scroll
+  ...(level === 'Cantrip'
+    ? []
+    : [
+        {
+          from: /succeed on a \{@dc \d+\} Intelligence \(\{@skill Arcana\}\) check\./,
+          to: "succeed on an Intelligence ({@skill Arcana}) check with a DC equal to 10 + the spell's level.",
+        },
+      ]),
+];
+
+const scrollFixes52 = (level: string): SrdFix[] => [
+  {
+    from: /you make a \{@dc \d+\} ability check using your spellcasting ability to determine whether you cast the spell\./,
+    to: "you make an ability check using your spellcasting ability to determine whether you cast the spell. The DC equals 10 plus the spell's level.",
+  },
+  ...(level === 'Cantrip'
+    ? []
+    : [
+        {
+          from: /When a level \d spell is copied in this way, the copier must succeed on a \{@dc \d+\} Intelligence \(\{@skill Arcana\|XPHB\}\)\./,
+          to: "When a spell is copied in this way, the copier must succeed on an Intelligence ({@skill Arcana|XPHB}) check with a DC equal to 10 plus the spell's level.",
+        },
+      ]),
+];
+
+const scrollFixes = (book: ItemBook, fixes: (level: string) => SrdFix[]) =>
+  Object.fromEntries(SCROLL_LEVELS[book].map((level) => [`Spell Scroll (${level})`, fixes(level)]));
+
+/**
+ * Where the 5etools text (DMG/XDMG) isn't the SRD's: names the SRD doesn't use, a sentence from
+ * the paid book and typos, by the item's 5etools name. Each `from` was found by comparing every
+ * sentence with the SRD 5.1 and 5.2.1 PDFs (plan 2026-12-04-venenos-e-pocoes-em-arquivo). If
+ * 5etools stops having one, the import stops.
+ */
+const SRD_FIXES: Readonly<Record<ItemBook, Readonly<Record<string, readonly SrdFix[]>>>> = {
+  'srd-5.1': {
+    'Carrion Crawler Mucus': [{ from: '{@creature carrion crawler}', to: 'crawler' }],
+    // The SRD 5.1 describes the common potion with the adventuring gear, as the XDMG entry does
+    'Potion of Healing': [
+      {
+        from: 'You regain {@dice 2d4 + 2} hit points when you drink this potion.',
+        to: 'A character who drinks the magical red fluid in this vial regains {@dice 2d4 + 2} hit points. Drinking or administering a potion takes an action.',
+      },
+    ],
+    Rowboat: [{ from: 'lakes and rivers, If going', to: 'lakes and rivers. If going' }],
+    ...scrollFixes('srd-5.1', scrollFixes51),
+  },
+  'srd-5.2': {
+    'Carrion Crawler Mucus': [{ from: 'Carrion Crawler Mucus', to: 'Crawler Mucus' }],
+    "Lolth's Sting": [{ from: "Lolth's Sting", to: "Spider's Sting" }],
+    ...scrollFixes('srd-5.2', scrollFixes52),
+  },
+};
 
 const CATEGORY_BY_TYPE: Record<string, ItemCategory> = {
   M: 'weapon',
@@ -75,25 +207,109 @@ const CATEGORY_BY_TYPE: Record<string, ItemCategory> = {
   TG: 'trade-good',
   $: 'trade-good',
   G: 'gear',
+  // The SRD lists the Potion of Healing and the Spell Scroll with the adventuring gear
+  P: 'gear',
+  SC: 'gear',
 };
 
 const DAMAGE_TYPES: Record<string, string> = { B: 'bludgeoning', P: 'piercing', S: 'slashing' };
 
+const RARITIES: Record<string, NonNullable<ItemData['rarity']>> = {
+  common: 'common',
+  uncommon: 'uncommon',
+  rare: 'rare',
+  'very rare': 'very-rare',
+  legendary: 'legendary',
+  artifact: 'artifact',
+};
+
+/** Magic item fields the conversion reads, and the ones it knows it can leave out. */
+const MAGIC_READ = new Set([
+  'name',
+  'source',
+  'srd',
+  'srd52',
+  'rarity',
+  'reqAttune',
+  'type',
+  'value',
+  'weight',
+  'entries',
+]);
+const MAGIC_IGNORED = new Set([
+  'page',
+  'basicRules',
+  'basicRules2024',
+  'referenceSources',
+  'otherSources',
+  'reprintedAs',
+  'lootTables',
+  'miscTags',
+  'hasFluffImages',
+  'tier',
+  'spellScrollLevel',
+]);
+
 /** Drops the source after the `|` of a code, e.g. `V|XPHB` -> `V`. */
 const withoutSource = (code: string) => code.split('|')[0];
 
-export const toItemId = (item: FiveToolsItem) => contentIdFromName(item.name);
+const isMundane = (item: FiveToolsItem) => (item.rarity ?? 'none') === 'none';
 
-export const isCommonSrdItem = (item: FiveToolsItem, book: ItemBook) => {
-  const { source, flag } = BOOKS[book];
-  return item.source === source && item[flag] === true && (item.rarity ?? 'none') === 'none';
-};
+/** The item's name in the SRD, which can differ from the book's. */
+function srdName(item: FiveToolsItem) {
+  const book = bookOf(item);
+  if (!book) return item.name;
+  const flag = item[BOOKS[book].flag];
+  if (typeof flag !== 'string' || !flag) return SRD_NAMES[book][item.name] ?? item.name;
+  // The SRD 5.1 heading of a poison ends with its type, "Crawler Mucus (Contact)": not the name
+  const [type] = item.poisonTypes ?? [];
+  const suffix = type ? ` (${type[0].toUpperCase()}${type.slice(1)})` : undefined;
+  return suffix && flag.endsWith(suffix) ? flag.slice(0, -suffix.length) : flag;
+}
+
+export const toItemId = (item: FiveToolsItem) => contentIdFromName(srdName(item));
+
+/**
+ * The SRD items imported for the book: every mundane one, from the player's or the master's book,
+ * and only the listed magic ones.
+ */
+export const isSrdItem = (item: FiveToolsItem, book: ItemBook) =>
+  isFrom(item, book) &&
+  Boolean(item[BOOKS[book].flag]) &&
+  (isMundane(item) || MAGIC_ITEMS[book].has(item.name));
+
+/** Listed names (magic items, SRD names, text fixes) the import didn't see: renamed or dropped. */
+export function unseenListedItems(book: ItemBook, seen: FiveToolsItem[]) {
+  const names = new Set(seen.map((item) => item.name));
+  const listed = [
+    ...MAGIC_ITEMS[book],
+    ...Object.keys(SRD_NAMES[book]),
+    ...Object.keys(SRD_FIXES[book]),
+  ];
+  return [...new Set(listed)].filter((name) => !names.has(name));
+}
 
 function toCategory(item: FiveToolsItem): ItemCategory {
   if (!item.type) return 'gear';
   const type = withoutSource(item.type);
   if (type === 'G' && item.packContents) return 'kit';
   return CATEGORY_BY_TYPE[type] ?? 'other';
+}
+
+/** Rarity and attunement. Stops on anything else a magic item has, so nothing is dropped unseen. */
+function toMagic(item: FiveToolsItem): Pick<ItemData, 'rarity' | 'attunement'> {
+  const unknown = Object.keys(item).filter(
+    (key) => !MAGIC_READ.has(key) && !MAGIC_IGNORED.has(key),
+  );
+  if (unknown.length) {
+    throw new Error(`${item.name}: fields the importer doesn't know: ${unknown}`);
+  }
+  const rarity = RARITIES[item.rarity ?? ''];
+  if (!rarity) throw new Error(`${item.name}: rarity the importer doesn't know: ${item.rarity}`);
+  if (typeof item.reqAttune === 'string') {
+    throw new Error(`${item.name}: attunement with a restriction isn't imported yet`);
+  }
+  return item.reqAttune ? { rarity, attunement: true } : { rarity };
 }
 
 export function toItemData(item: FiveToolsItem): ItemData {
@@ -114,13 +330,42 @@ export function toItemData(item: FiveToolsItem): ItemData {
     if (item.mastery.length > 1) throw new Error(`${item.name}: more than one mastery`);
     data.mastery = contentIdFromName(withoutSource(item.mastery[0]));
   }
+  if (!isMundane(item)) Object.assign(data, toMagic(item));
+  if (item.poisonTypes?.length) {
+    if (item.poisonTypes.length > 1) throw new Error(`${item.name}: more than one poison type`);
+    // The schema checks the value when the import writes the file
+    data.poisonType = item.poisonTypes[0] as ItemData['poisonType'];
+  }
   return data;
 }
 
+/** The rendered text with the SRD's wording where the book's differs. */
+function srdText(item: FiveToolsItem, description: string) {
+  const book = bookOf(item);
+  const fixes = (book && SRD_FIXES[book][item.name]) ?? [];
+  const text = fixes.reduce((fixed, { from, to }) => {
+    const found = typeof from === 'string' ? fixed.includes(from) : from.test(fixed);
+    if (!found) {
+      throw new Error(
+        `${item.name}: the text to replace with the SRD's is no longer in the 5etools text`,
+      );
+    }
+    return typeof from === 'string' ? fixed.replaceAll(from, to) : fixed.replace(from, to);
+  }, description);
+  // The SRD renamed the item: the book's name can't stay in the text either
+  if (srdName(item) !== item.name && text.toLowerCase().includes(item.name.toLowerCase())) {
+    throw new Error(
+      `${item.name}: the text still has the 5etools name; the SRD calls it "${srdName(item)}"`,
+    );
+  }
+  return text;
+}
+
 export function toItemText(item: FiveToolsItem): ItemText {
+  const name = srdName(item);
   return item.entries?.length
-    ? { name: item.name, description: renderEntries(item.entries) }
-    : { name: item.name };
+    ? { name, description: srdText(item, renderEntries(item.entries)) }
+    : { name };
 }
 
 // --- Weapon mastery properties (SRD 5.2 only) ---------------------------------------------------
@@ -136,7 +381,7 @@ const MASTERY_READ = new Set(['name', 'source', 'srd52', 'entries']);
 const MASTERY_IGNORED = new Set(['page', 'basicRules2024']);
 
 export const isSrdWeaponMastery = (mastery: FiveToolsItemMastery) =>
-  mastery.source === BOOKS['srd-5.2'].source && mastery.srd52 === true;
+  mastery.source === 'XPHB' && mastery.srd52 === true;
 
 export function toWeaponMastery(mastery: FiveToolsItemMastery): {
   data: WeaponMasteryData;

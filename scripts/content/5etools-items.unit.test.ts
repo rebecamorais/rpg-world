@@ -3,12 +3,13 @@ import { describe, expect, it } from 'vitest';
 import {
   type FiveToolsItem,
   type FiveToolsItemMastery,
-  isCommonSrdItem,
+  isSrdItem,
   isSrdWeaponMastery,
   toItemData,
   toItemId,
   toItemText,
   toWeaponMastery,
+  unseenListedItems,
 } from './5etools-items';
 
 // Real 5etools objects (v2.38.0), without the fields the conversion ignores.
@@ -120,12 +121,131 @@ const dart: FiveToolsItem = {
 
 const healing: FiveToolsItem = {
   name: 'Potion of Healing',
-  source: 'XPHB',
+  source: 'XDMG',
   srd52: true,
   type: 'P|XPHB',
   rarity: 'common',
   weight: 0.5,
   value: 5000,
+  entries: [
+    "This potion is a magic item. As a {@variantrule Bonus Action|XPHB}, you can drink it or administer it to another creature within 5 feet of yourself. The creature that drinks the magical red fluid in this vial regains {@dice 2d4 + 2} {@variantrule Hit Points|XPHB}. The potion's red liquid glimmers when agitated.",
+  ],
+};
+
+const greaterHealing: FiveToolsItem = {
+  name: 'Potion of Greater Healing',
+  source: 'XDMG',
+  srd52: true,
+  type: 'P|XPHB',
+  rarity: 'uncommon',
+  weight: 0.5,
+  entries: [
+    "You regain {@dice 4d4 + 4} {@variantrule Hit Points|XPHB} when you drink this potion. The potion's red liquid glimmers when agitated.",
+  ],
+};
+
+const supremeHealing51: FiveToolsItem = {
+  name: 'Potion of Supreme Healing',
+  source: 'DMG',
+  srd: true,
+  type: 'P',
+  tier: 'minor',
+  rarity: 'very rare',
+  entries: [
+    "You regain {@dice 10d4 + 20} hit points when you drink this potion. The potion's red liquid glimmers when agitated.",
+  ],
+};
+
+const scroll1of51: FiveToolsItem = {
+  name: 'Spell Scroll (1st Level)',
+  source: 'DMG',
+  srd: true,
+  type: 'SC|DMG',
+  tier: 'minor',
+  rarity: 'common',
+  entries: [
+    "A spell scroll bears the words of a single spell, written as a mystical cipher. If the spell is on your class's spell list, you can read the scroll and cast its spell without providing any material components. Otherwise, the scroll is unintelligible. Casting the spell by reading the scroll requires the spell's normal casting time. Once the spell is cast, the words on the scroll fade, and it crumbles to dust. If the casting is interrupted, the scroll is not lost.",
+    "If the spell is on your class's spell list but of a higher level than you can normally cast, you must make an ability check using your spellcasting ability to determine whether you cast it successfully. The DC is 11. On a failed check, the spell disappears from the scroll with no other effect.",
+    'Once the spell is cast, the words on the scroll fade, and the scroll itself crumbles to dust.',
+    'A spell cast from this scroll has a save DC of 13 and an attack bonus of {@hit 5}.',
+    'A wizard spell on a spell scroll can be copied just as spells in spellbooks can be copied. When a spell is copied from a spell scroll, the copier must succeed on a {@dc 11} Intelligence ({@skill Arcana}) check. If the check succeeds, the spell is successfully copied. Whether the check succeeds or fails, the spell scroll is destroyed.',
+  ],
+  spellScrollLevel: 1,
+};
+
+const scroll1of52: FiveToolsItem = {
+  name: 'Spell Scroll (Level 1)',
+  source: 'XDMG',
+  srd52: true,
+  type: 'SC|XPHB',
+  rarity: 'common',
+  value: 5000,
+  entries: [
+    "A Spell Scroll bears the words of a single spell, written in a mystical cipher. If the spell is on your spell list, you can read the scroll and cast its spell without Material components. Otherwise, the scroll is unintelligible. Casting the spell by reading the scroll requires the spell's normal casting time. Once the spell is cast, the scroll crumbles to dust. If the casting is interrupted, the scroll isn't lost.",
+    'If the spell is on your spell list but of a higher level than you can normally cast, you make a {@dc 11} ability check using your spellcasting ability to determine whether you cast the spell. On a failed check, the spell disappears from the scroll with no other effect.',
+    'If the spell requires a saving throw or an attack roll, the spell save DC is 13, and the attack bonus is {@hit 5}.',
+    {
+      type: 'entries',
+      name: 'Copying a Scroll into a Spellbook',
+      entries: [
+        'A Wizard spell on a Spell Scroll can be copied into a spellbook. When a level 1 spell is copied in this way, the copier must succeed on a {@dc 11} Intelligence ({@skill Arcana|XPHB}). On a successful check, the spell is copied. Whether the check succeeds or fails, the Spell Scroll is destroyed.',
+      ],
+    },
+  ],
+  spellScrollLevel: 1,
+};
+
+// Not a real 5etools object: only the fields these tests read
+const cloak: FiveToolsItem = {
+  name: 'Cloak of Protection',
+  source: 'XDMG',
+  srd52: true,
+  rarity: 'uncommon',
+  reqAttune: true,
+};
+
+const haversack: FiveToolsItem = {
+  name: "Heward's Handy Haversack",
+  source: 'XDMG',
+  srd52: 'Handy Haversack',
+  rarity: 'rare',
+};
+
+const lolthsSting: FiveToolsItem = {
+  name: "Lolth's Sting",
+  source: 'XDMG',
+  srd52: "Spider's Sting",
+  type: 'G|XPHB',
+  rarity: 'none',
+  value: 20000,
+  poison: true,
+  poisonTypes: ['injury'],
+  entries: [
+    "A creature subjected to Lolth's Sting must succeed on a {@dc 13} Constitution saving throw or have the {@condition Poisoned|XPHB} condition for 1 hour.",
+  ],
+};
+
+const crawlerMucus51: FiveToolsItem = {
+  name: 'Carrion Crawler Mucus',
+  source: 'DMG',
+  srd: 'Crawler Mucus (Contact)',
+  type: 'G',
+  rarity: 'none',
+  value: 20000,
+  poison: true,
+  poisonTypes: ['contact'],
+  entries: [
+    'This poison must be harvested from a dead or {@condition incapacitated} {@creature carrion crawler}. A creature subjected to this poison must succeed on a {@dc 13} Constitution saving throw or be {@condition poisoned} for 1 minute.',
+  ],
+};
+
+const galley51: FiveToolsItem = {
+  name: 'Galley',
+  source: 'DMG',
+  srd: true,
+  type: 'SHP',
+  rarity: 'none',
+  value: 3000000,
 };
 
 describe('conversão de itens do 5etools', () => {
@@ -175,12 +295,12 @@ describe('conversão de itens do 5etools', () => {
   });
 
   it('só aceita item comum do SRD do livro pedido', () => {
-    expect(isCommonSrdItem(plate, 'srd-5.2')).toBe(true);
-    expect(isCommonSrdItem(plate, 'srd-5.1')).toBe(false);
-    expect(isCommonSrdItem(shield, 'srd-5.1')).toBe(true);
-    expect(isCommonSrdItem({ ...shield, rarity: undefined }, 'srd-5.1')).toBe(true);
-    expect(isCommonSrdItem({ ...shield, srd: undefined }, 'srd-5.1')).toBe(false);
-    expect(isCommonSrdItem(healing, 'srd-5.2')).toBe(false);
+    expect(isSrdItem(plate, 'srd-5.2')).toBe(true);
+    expect(isSrdItem(plate, 'srd-5.1')).toBe(false);
+    expect(isSrdItem(shield, 'srd-5.1')).toBe(true);
+    expect(isSrdItem({ ...shield, rarity: undefined }, 'srd-5.1')).toBe(true);
+    expect(isSrdItem({ ...shield, srd: undefined }, 'srd-5.1')).toBe(false);
+    expect(isSrdItem({ ...shield, source: 'TCE' }, 'srd-5.1')).toBe(false);
   });
 
   it('o texto mantém as tags do 5etools', () => {
@@ -198,6 +318,164 @@ describe('conversão de itens do 5etools', () => {
 
   it('o id vem do nome em inglês', () => {
     expect(toItemId(arrows)).toBe('arrows-20');
+  });
+});
+
+describe('itens do livro do mestre (DMG/XDMG, #281)', () => {
+  it('aceita item comum do SRD que vem do livro do mestre', () => {
+    expect(isSrdItem(galley51, 'srd-5.1')).toBe(true);
+    expect(isSrdItem(galley51, 'srd-5.2')).toBe(false);
+    expect(isSrdItem(lolthsSting, 'srd-5.2')).toBe(true);
+    expect(toItemData(galley51)).toEqual({ id: 'galley', category: 'vehicle', value: 3000000 });
+  });
+
+  it('aceita a flag do SRD como texto', () => {
+    expect(isSrdItem(crawlerMucus51, 'srd-5.1')).toBe(true);
+    expect(isSrdItem({ ...lolthsSting, srd52: '' }, 'srd-5.2')).toBe(false);
+  });
+
+  it('flag como texto: o nome e o id são os do SRD', () => {
+    expect(toItemId(lolthsSting)).toBe('spider-s-sting');
+    expect(toItemText(lolthsSting).name).toBe("Spider's Sting");
+  });
+
+  it('no 5.1 a flag do veneno traz o tipo entre parênteses, que não é do nome', () => {
+    expect(toItemId(crawlerMucus51)).toBe('crawler-mucus');
+    expect(toItemText(crawlerMucus51).name).toBe('Crawler Mucus');
+  });
+
+  it('flag como texto: o nome do 5etools sai do texto', () => {
+    expect(toItemText(lolthsSting).description).toBe(
+      "A creature subjected to Spider's Sting must succeed on a {@dc 13} Constitution saving throw or have the {@condition Poisoned|XPHB} condition for 1 hour.",
+    );
+    expect(toItemText(crawlerMucus51).description).toContain(
+      'dead or {@condition incapacitated} crawler.',
+    );
+  });
+
+  it('flag como texto: recusa o nome que não é do SRD se ele sobrar no texto', () => {
+    const unknown: FiveToolsItem = {
+      ...lolthsSting,
+      name: "Vecna's Tears",
+      srd52: 'Lich Tears',
+      entries: ["A creature subjected to vecna's tears is {@condition Poisoned|XPHB}."],
+    };
+    expect(toItemText({ ...unknown, entries: undefined }).name).toBe('Lich Tears');
+    expect(() => toItemText(unknown)).toThrow("Vecna's Tears");
+  });
+
+  it('para quando o texto a trocar pelo do SRD sumiu do 5etools', () => {
+    expect(() => toItemText({ ...lolthsSting, entries: ['Another text.'] })).toThrow(
+      'no longer in the 5etools text',
+    );
+  });
+
+  it('o veneno guarda o tipo', () => {
+    expect(toItemData(lolthsSting)).toEqual({
+      id: 'spider-s-sting',
+      category: 'gear',
+      value: 20000,
+      poisonType: 'injury',
+    });
+    expect(() => toItemData({ ...lolthsSting, poisonTypes: ['injury', 'contact'] })).toThrow(
+      'poison type',
+    );
+  });
+
+  it('lista o item esperado que a importação não viu', () => {
+    expect(unseenListedItems('srd-5.2', [lolthsSting])).toContain('Carrion Crawler Mucus');
+    expect(unseenListedItems('srd-5.2', [lolthsSting])).not.toContain("Lolth's Sting");
+  });
+});
+
+describe('itens mágicos: só as famílias da lista (#280)', () => {
+  it('aceita a Poção de Cura e o Pergaminho de Magia nas duas edições', () => {
+    expect(isSrdItem(healing, 'srd-5.2')).toBe(true);
+    expect(isSrdItem(greaterHealing, 'srd-5.2')).toBe(true);
+    expect(isSrdItem(scroll1of52, 'srd-5.2')).toBe(true);
+    expect(isSrdItem(supremeHealing51, 'srd-5.1')).toBe(true);
+    expect(isSrdItem(scroll1of51, 'srd-5.1')).toBe(true);
+  });
+
+  it('os outros itens mágicos do SRD ficam de fora', () => {
+    expect(isSrdItem(cloak, 'srd-5.2')).toBe(false);
+    expect(isSrdItem(haversack, 'srd-5.2')).toBe(false);
+  });
+
+  it('item mágico da lista sem a flag do SRD fica de fora', () => {
+    expect(isSrdItem({ ...healing, srd52: undefined }, 'srd-5.2')).toBe(false);
+  });
+
+  it('guarda a raridade', () => {
+    expect(toItemData(healing)).toEqual({
+      id: 'potion-of-healing',
+      category: 'gear',
+      value: 5000,
+      weight: 0.5,
+      rarity: 'common',
+    });
+    expect(toItemData(supremeHealing51)).toMatchObject({ rarity: 'very-rare' });
+    expect(toItemData(plate)).not.toHaveProperty('rarity');
+  });
+
+  it('para em raridade que não conhece', () => {
+    expect(() => toItemData({ ...healing, rarity: 'varies' })).toThrow('rarity');
+  });
+
+  it('guarda a sintonização, e para na que tem restrição', () => {
+    expect(toItemData(cloak)).toMatchObject({ rarity: 'uncommon', attunement: true });
+    expect(toItemData(healing)).not.toHaveProperty('attunement');
+    expect(() => toItemData({ ...cloak, reqAttune: 'by a cleric' })).toThrow('attunement');
+  });
+
+  it('para em campo de item mágico que não conhece', () => {
+    expect(() => toItemData({ ...healing, charges: 3 } as FiveToolsItem)).toThrow(
+      "fields the importer doesn't know",
+    );
+    // A mundane item is not checked: its other fields were never read
+    expect(() => toItemData({ ...plate, charges: 3 } as FiveToolsItem)).not.toThrow();
+  });
+
+  it('as poções de 2024 usam o nome da tabela do SRD 5.2.1', () => {
+    expect(toItemText(greaterHealing).name).toBe('Potion of Healing (greater)');
+    expect(toItemId(greaterHealing)).toBe('potion-of-healing-greater');
+    expect(toItemId(supremeHealing51)).toBe('potion-of-supreme-healing');
+  });
+
+  it('a Poção de Cura de 2014 fica com o texto do equipamento do SRD 5.1', () => {
+    const healing51: FiveToolsItem = {
+      ...supremeHealing51,
+      name: 'Potion of Healing',
+      rarity: 'common',
+      entries: [
+        "You regain {@dice 2d4 + 2} hit points when you drink this potion. The potion's red liquid glimmers when agitated.",
+      ],
+    };
+    expect(toItemText(healing51).description).toBe(
+      "A character who drinks the magical red fluid in this vial regains {@dice 2d4 + 2} hit points. Drinking or administering a potion takes an action. The potion's red liquid glimmers when agitated.",
+    );
+  });
+
+  it('o pergaminho de 2014 fica com a redação do SRD 5.1', () => {
+    const { description } = toItemText(scroll1of51);
+    expect(description).toContain('written in a mystical cipher');
+    expect(description).toContain("The DC equals 10 + the spell's level.");
+    expect(description).not.toContain('the scroll itself crumbles to dust');
+    expect(description).toContain(
+      "the copier must succeed on an Intelligence ({@skill Arcana}) check with a DC equal to 10 + the spell's level.",
+    );
+    expect(description).toContain('save DC of 13 and an attack bonus of {@hit 5}');
+  });
+
+  it('o pergaminho de 2024 fica com a redação do SRD 5.2.1', () => {
+    const { description } = toItemText(scroll1of52);
+    expect(description).toContain(
+      "you make an ability check using your spellcasting ability to determine whether you cast the spell. The DC equals 10 plus the spell's level.",
+    );
+    expect(description).toContain(
+      "When a spell is copied in this way, the copier must succeed on an Intelligence ({@skill Arcana|XPHB}) check with a DC equal to 10 plus the spell's level.",
+    );
+    expect(description).not.toContain('{@dc');
   });
 });
 

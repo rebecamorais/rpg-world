@@ -19,7 +19,13 @@ export const ITEM_CATEGORIES = [
 
 export type ItemCategory = (typeof ITEM_CATEGORIES)[number];
 
-/** Rules data of a common item, the same in every language. */
+/** Rarity of a magic item, from the SRD's rarity line ("Potion, very rare"). */
+const ITEM_RARITIES = ['common', 'uncommon', 'rare', 'very-rare', 'legendary', 'artifact'] as const;
+
+/** How a poison is delivered (the SRD's four poison types). */
+const POISON_TYPES = ['contact', 'ingested', 'inhaled', 'injury'] as const;
+
+/** Rules data of an item, the same in every language. */
 export const itemDataSchema = z.object({
   /** Unique within its source, e.g. `plate-armor`. */
   id: z.string().regex(/^[a-z0-9-]+$/),
@@ -44,6 +50,15 @@ export const itemDataSchema = z.object({
     .string()
     .regex(/^[a-z0-9-]+$/)
     .optional(),
+  /** Magic items only: a mundane item has no rarity. */
+  rarity: z.enum(ITEM_RARITIES).optional(),
+  /**
+   * Magic items that require attunement. Only `true` today; who can attune ("by a cleric") is text
+   * and will come with the full magic item import, without renaming this field.
+   */
+  attunement: z.literal(true).optional(),
+  /** Poisons only. */
+  poisonType: z.enum(POISON_TYPES).optional(),
 });
 
 /** English texts of an item. */

@@ -33,6 +33,9 @@
     "name": "Flechas (20)",
     "description": ""
   },
+  "assassin-s-blood": {
+    "name": "Sangue de Assassino"
+  },
   "backpack": {
     "name": "Mochila",
     "description": ""
@@ -113,6 +116,9 @@
     "name": "Kit de Ladrão",
     "description": ""
   },
+  "burnt-othur-fumes": {
+    "name": "Fumaça de Othur Queimado"
+  },
   "calligrapher-s-supplies": {
     "name": "Suprimentos de Calígrafo",
     "description": ""
@@ -188,6 +194,9 @@
     "name": "Fantasia",
     "description": ""
   },
+  "crawler-mucus": {
+    "name": "Muco de Rastejador"
+  },
   "crossbow-bolt-case": {
     "name": "Estojo de Virotes",
     "description": ""
@@ -246,6 +255,9 @@
   "entertainer-s-pack": {
     "name": "Kit de Artista",
     "description": ""
+  },
+  "essence-of-ether": {
+    "name": "Essência de Éter"
   },
   "exotic-saddle": {
     "name": "Sela Exótica",
@@ -444,6 +456,9 @@
     "name": "Lupa",
     "description": ""
   },
+  "malice": {
+    "name": "Malícia"
+  },
   "manacles": {
     "name": "Algemas",
     "description": ""
@@ -465,6 +480,9 @@
   },
   "maul": {
     "name": "Malho"
+  },
+  "midnight-tears": {
+    "name": "Lágrimas da Meia-Noite"
   },
   "military-saddle": {
     "name": "Sela Militar",
@@ -503,6 +521,9 @@
     "name": "Óleo",
     "description": ""
   },
+  "oil-of-taggit": {
+    "name": "Óleo de Taggit"
+  },
   "orb": {
     "name": "Orbe"
   },
@@ -512,6 +533,9 @@
   "painter-s-supplies": {
     "name": "Suprimentos de Pintor",
     "description": ""
+  },
+  "pale-tincture": {
+    "name": "Tintura Pálida"
   },
   "pan-flute": {
     "name": "Flauta de Pã",
@@ -557,6 +581,18 @@
     "name": "Aríete Portátil",
     "description": ""
   },
+  "potion-of-healing": {
+    "name": "Poção de Cura"
+  },
+  "potion-of-healing-greater": {
+    "name": "Poção de Cura (maior)"
+  },
+  "potion-of-healing-superior": {
+    "name": "Poção de Cura (superior)"
+  },
+  "potion-of-healing-supreme": {
+    "name": "Poção de Cura (suprema)"
+  },
   "potter-s-tools": {
     "name": "Ferramentas de Oleiro",
     "description": ""
@@ -568,6 +604,9 @@
   "priest-s-pack": {
     "name": "Kit de Sacerdote",
     "description": ""
+  },
+  "purple-worm-poison": {
+    "name": "Veneno de Verme Púrpura"
   },
   "quarterstaff": {
     "name": "Bordão"
@@ -628,6 +667,9 @@
   "scimitar": {
     "name": "Cimitarra"
   },
+  "serpent-venom": {
+    "name": "Veneno de Serpente"
+  },
   "shawm": {
     "name": "Charamela",
     "description": ""
@@ -672,6 +714,39 @@
   },
   "spear": {
     "name": "Lança"
+  },
+  "spell-scroll-cantrip": {
+    "name": "Pergaminho de Magia (Truque)"
+  },
+  "spell-scroll-level-1": {
+    "name": "Pergaminho de Magia (Nível 1)"
+  },
+  "spell-scroll-level-2": {
+    "name": "Pergaminho de Magia (Nível 2)"
+  },
+  "spell-scroll-level-3": {
+    "name": "Pergaminho de Magia (Nível 3)"
+  },
+  "spell-scroll-level-4": {
+    "name": "Pergaminho de Magia (Nível 4)"
+  },
+  "spell-scroll-level-5": {
+    "name": "Pergaminho de Magia (Nível 5)"
+  },
+  "spell-scroll-level-6": {
+    "name": "Pergaminho de Magia (Nível 6)"
+  },
+  "spell-scroll-level-7": {
+    "name": "Pergaminho de Magia (Nível 7)"
+  },
+  "spell-scroll-level-8": {
+    "name": "Pergaminho de Magia (Nível 8)"
+  },
+  "spell-scroll-level-9": {
+    "name": "Pergaminho de Magia (Nível 9)"
+  },
+  "spider-s-sting": {
+    "name": "Ferrão de Aranha"
   },
   "splint-armor": {
     "name": "Armadura de Talas"
@@ -720,6 +795,9 @@
     "name": "Tocha",
     "description": ""
   },
+  "torpor": {
+    "name": "Torpor"
+  },
   "traveler-s-clothes": {
     "name": "Roupas de Viajante",
     "description": ""
@@ -730,6 +808,9 @@
   "trinket": {
     "name": "Bugiganga",
     "description": ""
+  },
+  "truth-serum": {
+    "name": "Soro da Verdade"
   },
   "vial": {
     "name": "Ampola",
@@ -774,6 +855,9 @@
   },
   "wooden-staff": {
     "name": "Cajado de Madeira"
+  },
+  "wyvern-poison": {
+    "name": "Veneno de Wyvern"
   },
   "yew-wand": {
     "name": "Varinha de Teixo"
