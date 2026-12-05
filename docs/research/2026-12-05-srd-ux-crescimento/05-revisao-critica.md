@@ -53,6 +53,8 @@ Objetivo: derrubar cada opção pelo jeito mais barato, achar o requisito que el
 
 ### A8. Risco jurídico no texto de SEO: a OGL das traduções pt (média)
 
+> **Pergunta de conformidade em aberto, não conclusão (revisão do PR #371).** O que segue é uma leitura de memória da OGL 1.0a, sem o texto relido e sem parecer jurídico. Não decide nada: antes de publicar página ou post com o texto pt, a licença tem que ser conferida no texto oficial (e, se for o caso, com quem entende do assunto).
+
 - **O que o 04 não viu:** o pt vem do Foundry VTT Brasil sob **OGL 1.0a** (`providers.json`, `messages/pt.json:1088`), não CC-BY. A seção 7 da OGL 1.0a proíbe indicar compatibilidade com marca registrada "in conjunction with a work containing Open Game Content" sem acordo à parte. O argumento de uso nominativo do 04 (F6) vale para o conteúdo CC-BY; não afasta a cláusula contratual da OGL sobre o texto pt. Uma página "Ficha de **D&D** 5e em português" que vende justamente o texto OGL é o caso mais exposto.
 - **Também:** "2024" no título sugere o Livro do Jogador de 2024 inteiro; o app só tem o SRD 5.2.1.
 - **Mais simples:** nas páginas e posts novos, "ficha para a 5ª edição", "SRD 5.1 / 5.2.1" e "compatível com a 5ª edição"; não usar "D&D" no título dessas páginas. Não é parecer jurídico; o título atual do site ("fichas de D&D 5e grátis") fica como pergunta para ela.

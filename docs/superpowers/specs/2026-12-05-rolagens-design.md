@@ -70,14 +70,29 @@ tag    := [A-Z]+                           só as tags que o sistema declara
 - **Entrada localizada:** a tela aceita aliases traduzidos (`DES`, `SAB`, `prof`, em qualquer caixa), e o parser do sistema os troca pela tag canônica **antes** de salvar ou mandar ao servidor. O que se salva e trafega é sempre canônico (`DEX`, `WIS`, `PROF`). A tela mostra traduzido.
 - **Versão da sintaxe:** toda fórmula salva leva `v: 1`.
 
+### Tipo da rolagem (revisão do PR #371)
+
+Toda rolagem tem um tipo explícito, que vem de onde ela nasce (o `what` da rota, seção 7), nunca do texto da fórmula: `check` (teste de atributo, perícia, iniciativa), `save`, `attack`, `damage` ou `free`. O tipo decide a validação e os modos aceitos:
+
+| Tipo                      | Dado principal        | Modos aceitos                         |
+| ------------------------- | --------------------- | ------------------------------------- |
+| `check`, `save`, `attack` | exatamente um, sempre | `normal`, `advantage`, `disadvantage` |
+| `damage`                  | nenhum                | `normal`, `critical`                  |
+| `free`                    | zero ou um            | vantagem só com um; nunca `critical`  |
+
+Um modo fora da linha do tipo é recusado com erro tipado, sem rolar.
+
 ### O dado principal e as transformações (revisão, M3)
 
-- **O dado principal** é o único termo `1d20` com sinal `+` de um teste (teste de atributo, perícia, salvaguarda, iniciativa, acerto de ataque).
-  - Uma fórmula de teste que não tenha exatamente um `1d20` positivo é recusada ao salvar.
-  - Na fórmula livre, vantagem e desvantagem só ficam disponíveis quando ela tem exatamente um `1d20` positivo.
+- **O dado principal** é definido pela estrutura, não por comparação de texto: depois do parser, é o único nó de dado da árvore com quantidade 1, 20 faces e sinal `+`. `1d20`, `d20` e `1D20` dão o mesmo nó.
+  - Uma fórmula de `check`, `save` ou `attack` que não tenha exatamente um nó assim é recusada ao salvar e ao rolar.
+  - Uma fórmula de `damage` com um nó assim é aceita, mas ele é só um dado de dano: não ganha vantagem nem marcadores de 20 e 1.
+  - Na fórmula livre, vantagem e desvantagem só ficam disponíveis quando ela tem exatamente um nó assim.
+- **Total negativo:** o motor não corta, e devolve a soma como ela é (`1d4 - 3` pode dar −2). Quem corta é o sistema, pelo tipo: em D&D, o dano mostra no mínimo 0, com a soma inteira à vista; testes e a fórmula livre mostram o número negativo **(Claude)**.
 - **Vantagem e desvantagem:** o dado principal vira dois d20, e vale o maior ou o menor. A soma mostra os dois, com o que vale marcado. Nada mais muda.
 - **Mínimo do d20 (Talento Confiável):** só no dado principal, depois de vantagem ou desvantagem: o d20 que vale, se for 9 ou menos, passa a 10. A soma mostra "d20 7→10 (Talento Confiável)".
 - **Crítico:** só em rolagem de dano. Dobra a quantidade de todos os termos de dado da fórmula de dano; os números e as tags não dobram.
+- **Faixa de crítico:** o motor não sabe o que é crítico no acerto. Recebe do sistema um `critThreshold` (20 por padrão) e marca o resultado do acerto como crítico quando o d20 que vale é maior ou igual a ele. O 1 natural continua só um marcador.
 - **Limites depois das transformações (revisão):** o motor confere os limites (até 100 dados por termo e 100 no total) **depois** de aplicar crítico e vantagem. Um dano com 60 dados que vira 120 no crítico é recusado com erro tipado, e a tela mostra o motivo.
 - **Outros limites:** fórmula de até 120 caracteres e 12 termos.
 
@@ -144,7 +159,21 @@ Conferidas no texto do SRD em `content/dnd5e/srd-5.1/i18n/en/classes.json` e `sr
 
 - **Atributo (dona):** o ataque com acuidade usa o maior entre FOR e DES por padrão, e a ação permite escolher FOR ou DES. Arma à distância usa DES. Arma de arremesso sem acuidade usa FOR, também quando arremessada.
 - **Proficiência (revisão, M1):** a fórmula padrão só inclui `PROF` quando a ficha tem proficiência na arma, pelas proficiências calculadas (`effectiveProficiencies`), não pelo item. Sem proficiência, a soma mostra "sem proficiência nesta arma".
-- **Crítico:** num 20 natural no acerto, o dano dobra os dados, nas duas edições (seção 1).
+- **Faixa de crítico (revisão do PR #371):** o sistema calcula a faixa pela ficha e pela edição e a entrega ao motor (seção 1). Conferido no texto do Campeão nas duas fontes:
+
+  | Característica               | Edição | Nível | Faixa   |
+  | ---------------------------- | ------ | ----- | ------- |
+  | nenhuma                      | ambas  |       | 20      |
+  | Crítico Aprimorado (Campeão) | 2014   | 3     | 19 e 20 |
+  | Crítico Aprimorado (Campeão) | 2024   | 3     | 19 e 20 |
+  | Crítico Superior (Campeão)   | 2014   | 15    | 18 a 20 |
+  | Crítico Superior (Campeão)   | 2024   | 15    | 18 a 20 |
+  - Em 2014 vale para ataques com arma; em 2024, para ataques com arma e Ataque Desarmado. Na v1, as duas valem para as ações de arma e para a ação salva marcada como Ataque Desarmado; a fórmula livre não tem faixa.
+  - Quando valem duas, vale a menor faixa (o Crítico Superior substitui o Aprimorado).
+  - Níveis conferidos em `classes.json` de cada fonte (`improved-critical` 3, `superior-critical` 15) e faixas no texto: "18-20" (5.1) e "18–20" (5.2).
+  - A soma do acerto diz "crítico (19–20, Crítico Aprimorado)" quando a faixa não é a padrão.
+
+- **Crítico no dano:** um acerto dentro da faixa marca "crítico" no dano daquela ação (seção 11), e o dano dobra os dados, nas duas edições (seção 1).
 
 ## 5. Itens equipados
 
@@ -166,6 +195,7 @@ Conferidas no texto do SRD em `content/dnd5e/srd-5.1/i18n/en/classes.json` e `sr
 
   Cada linha tem teste de integração.
 
+- **Limite conhecido (revisão do PR #371):** dentro de uma pilha, as cópias não se distinguem. Três adagas numa pilha equipada são "as adagas à mão"; não dá para dizer que uma está equipada e duas não, nem guardar algo por cópia (cargas, munição, encantamento). Se isso for preciso, vira uma migration própria (linha por cópia, ou uma coluna `equipped_count`), com plano e decisão da dona.
 - **Itens de hoje:** `item_ref` é sempre uma chave de conteúdo do SRD; não existe item próprio. O homebrew futuro (`homebrew:<uuid>`) segue o mesmo caminho.
 
 ## 6. Ações
@@ -186,6 +216,19 @@ Toda arma equipada gera na hora as suas ações padrão, sem salvar nada **(Clau
   - Acerto: `1d20 + [PROF] + <atributo>` (seção 4).
   - Dano: `<dados do item> + <atributo>`, com o tipo de dano.
 - Correções do SRD chegam sozinhas às ações geradas.
+
+### Propriedades da arma (revisão do PR #371)
+
+A ação gerada carrega as propriedades do item como dados estruturados (`properties`, os códigos do `items.json`, e `mastery` em 2024), não como texto. Na v1, cada propriedade tem um de três tratamentos:
+
+| Tratamento             | Propriedades                                                                          | O que acontece                                                             |
+| ---------------------- | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Reconhecida e aplicada | acuidade, à distância, arremesso, versátil, proficiência na arma                      | Muda a fórmula padrão ou gera outra forma de uso (seções 4 e 6)            |
+| Mostrada como lembrete | munição, recarga, alcance, pesada, leve, maestria (2024)                              | Aparece na ação com o nome; não muda a fórmula nem a rolagem               |
+| Não suportada          | contagem de munição, efeitos de maestria, luta com duas armas, desvantagem por pesada | Listada como "não aplicada" na soma (seção 8) quando pode afetar a rolagem |
+
+- Uma propriedade que o app não conhece (um código novo no conteúdo) vira lembrete com o código, nunca erro e nunca efeito.
+- Passar uma propriedade de lembrete para aplicada é mudança de regra, com plano próprio.
 
 ### Ações salvas
 
@@ -328,6 +371,10 @@ Toda soma que poderia ser afetada por algo que o app não aplica diz isso, com n
 - **Repetição aceita:** sem banco, o servidor não sabe se um recibo já foi revelado, e o mesmo recibo pode ser revelado de novo até vencer.
   - Aceito, porque o total é sempre o mesmo e só o mestre tem o recibo.
   - Os clientes deduplicam pelo `rollId`, e o aparelho do mestre marca a rolagem como revelada e esconde o botão.
+- **Entrega (revisão do PR #371):** a revelação é "pelo menos uma vez", e a deduplicação é de melhor esforço.
+  - O mesmo `rollId` pode chegar mais de uma vez (o mestre revela de dois aparelhos, ou repete depois de um erro de rede); cada cliente mostra uma vez só, pelo histórico dele.
+  - Um cliente que apagou o histórico, ou outro aparelho, pode mostrar de novo uma revelação repetida. É aceito: o total é o mesmo.
+  - Quem entra no canal depois da revelação não a recebe. Não há reenvio nem consulta de revelações passadas, porque nada é gravado.
 
 ## 10. Histórico e rolagem local
 
@@ -338,6 +385,10 @@ Toda soma que poderia ser afetada por algo que o app não aplica diz isso, com n
 - **Logout:** a chave da conta é apagada.
 - **Deduplicação:** pelo `rollId`, que vem do servidor. Guarda as rolagens próprias e as da mesa recebidas pelo canal.
 - Toda leitura e escrita vai em `try/catch`; sem `localStorage`, o app funciona sem histórico.
+- **Efêmero de propósito, não auditável (dona; revisão do PR #371):** é um rolador de dados com memória curta no aparelho, não um registro da mesa.
+  - Ninguém consegue provar depois o que foi rolado: o histórico é local, pode ser apagado e cada aparelho tem o seu. A prova que existe é a do momento: o servidor rolou e publicou na mesa (seção 7), e o recibo da rolagem escondida vale 12 horas (seção 9).
+  - Na v1 não há log que o mestre consulte depois, nem disputa de rolagem resolvida pelo app.
+  - Um log persistente ou auditável pede desenho próprio (tabela, limite de linhas, visibilidade, plano Free sem backup), e fica fora do escopo (início deste desenho).
 
 ### Rolagem local (dona)
 
@@ -363,7 +414,7 @@ Toda soma que poderia ser afetada por algo que o app não aplica diz isso, com n
   - Um 20 ou 1 natural tem destaque discreto.
   - O resultado é anunciado com `aria-live="polite"`, sem animação com "reduzir movimento", e as cores vêm dos tokens.
 - **Dano (dona):** acerto e dano são rolagens separadas.
-  - Depois de um acerto com 20 natural, o botão de dano daquela ação já vem com "crítico" marcado, e a pessoa pode desmarcar.
+  - Depois de um acerto dentro da faixa de crítico da ficha (seção 4: 20, ou 19–20 e 18–20 para o Campeão), o botão de dano daquela ação já vem com "crítico" marcado, e a pessoa pode desmarcar.
   - A pessoa também pode marcar "crítico" sozinha antes de rolar o dano.
 - **Iniciativa (dona; caminhos pela revisão M8):** quando o destino é `party:X` e o personagem está no combate ativo de X, o resultado tem "aplicar ao combate", que só acontece com esse toque. São dois caminhos, cada um com a permissão que já existe:
   - **Jogador, no próprio personagem:** `set_my_initiative` (`20261109130000_encounter_player_initiative.sql`), que exige ser o dono do personagem jogador, membro ativo, com o personagem levado à mesa. Aceita de −10 a 99.
@@ -389,7 +440,7 @@ Toda soma que poderia ser afetada por algo que o app não aplica diz isso, com n
 
 ### Segurança do bot: desenho próprio antes da fase do bot (revisão, B3)
 
-**Itens que o desenho de segurança tem que fechar (revisão, F15):** o tamanho e o conteúdo do identificador do botão "mostrar no canal" (o `custom_id` do Discord tem limite de tamanho, então o recibo pode não caber nele); o vínculo do recibo ao contexto de publicação (canal, servidor, interação de origem); recibos do Discord separados dos da web (chaves ou `kid` distintos, e um recibo de um nunca aceito pelo outro); e o que acontece num segundo clique no mesmo botão.
+**Itens que o desenho de segurança tem que fechar (revisão, F15):** o tamanho e o conteúdo do identificador do botão "mostrar no canal" (o `custom_id` do Discord tem limite de tamanho, então o recibo pode não caber nele); o vínculo do recibo ao contexto de publicação (canal, servidor, interação de origem); recibos do Discord separados dos da web (chaves ou `kid` distintos, e um recibo de um nunca aceito pelo outro); e o que acontece num segundo clique no mesmo botão. **Da revisão do PR #371, também:** o prazo de 3 segundos para a primeira resposta do Discord (o adiamento tipo 5 tem que sair antes de qualquer leitura lenta); o prazo do token de resposta (15 minutos) e o que a pessoa vê quando o `after()` passa dele; o que acontece quando o Discord reenvia a mesma interação (idempotência pelo id da interação, sem rolar duas vezes); a nova tentativa do follow-up quando a chamada ao Discord falha; e se `after()` e a verificação Ed25519 funcionam no runtime em que a rota roda (Node ou edge, na Vercel).
 
 Este desenho **não** decide como o bot age em nome da pessoa. **Etapa formal:** antes de qualquer código do bot, um desenho de segurança próprio escolhe e justifica o caminho e precisa de **aprovação independente** (revisão independente aprovando, depois a dona). Sem essa aprovação a fase do bot não começa. Ela não bloqueia as fases 1 a 6. O que já fica fixado:
 
@@ -472,19 +523,26 @@ Os nomes exatos das rotas, dos tipos e das funções; o limite de rolagens por m
 
 Cada achado foi conferido; nenhum foi recusado.
 
-| Achado                 | Conferido em                                                                                                                                                                                                                                              | Resultado                                                                                                            |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| B1 vantagem depois     | Desenho anterior (resultado com "rolar o segundo d20")                                                                                                                                                                                                    | Procede: com o servidor rolando, escolher depois permite rolar de novo só quando o primeiro foi ruim. Agora é antes. |
-| B2 entre mesas         | `party_characters` (PK `(party_id, character_id)`) e leitura do mestre por mesa (`20261031155739_party_gm_reads_characters.sql`)                                                                                                                          | Procede: ler por uma mesa não pode autorizar publicar em outra. Tabela na seção 7.                                   |
-| B3 Discord             | `get-container.ts:19`, `lib/supabase.ts:24-31`                                                                                                                                                                                                            | Procede: virou desenho próprio antes da fase 7.                                                                      |
-| M1 PROF na arma        | Fórmula padrão anterior (`d20 + PROF + DEX` sempre)                                                                                                                                                                                                       | Procede.                                                                                                             |
-| M2 personalizada       | Desenho anterior não dizia se somava                                                                                                                                                                                                                      | Procede: agora substitui.                                                                                            |
-| M3 dado principal      | Desenho anterior                                                                                                                                                                                                                                          | Procede: seção 1.                                                                                                    |
-| M4 ids                 | Desenho anterior não tinha id para geradas                                                                                                                                                                                                                | Procede: `gen:<itemRef>:<forma>`.                                                                                    |
-| M5 várias ações        | Adaga no `srd-5.1/items.json`: propriedades `F`, `L`, `T` (acuidade, leve, arremesso), alcance `20/60`                                                                                                                                                    | Procede: uma ação por forma de uso, mais as salvas.                                                                  |
-| M6 duas regras         | `srd-5.1/i18n/en/classes.json` (Pau para Toda Obra, "rounded down", qualquer teste; Atleta Extraordinário, "round up", FOR/DES/CON, nível 7); `srd-5.2` (Pau para Toda Obra só perícia sem proficiência; Atleta Extraordinário com outro efeito, ver F12) | Procede: tabela na seção 4.                                                                                          |
-| M7 visibilidade adiada | Regra do Discord para resposta adiada                                                                                                                                                                                                                     | Procede: decidida antes de adiar.                                                                                    |
-| M8 iniciativa          | `20261109130000_encounter_player_initiative.sql` (jogador por `set_my_initiative`; mestre pela coluna, política de UPDATE só dele)                                                                                                                        | Procede: dois caminhos na seção 11.                                                                                  |
-| Talento Confiável      | `srd-5.1` nível 11, "ability check that lets you add your proficiency bonus"; `srd-5.2` nível 7, "skill or tool proficiencies"                                                                                                                            | Confirma a seção 4.                                                                                                  |
-| F12 Atleta 2024        | `srd-5.2/i18n/en/classes.json`, texto do Campeão: "Remarkable Athlete… Advantage on Initiative rolls and Strength (Athletics) checks"                                                                                                                     | Procede: a característica existe em 2024 com outro efeito; o desenho dizia que não existia. Corrigido na seção 4.    |
-| F13 a F17              | Desenho em `d4de9b24`                                                                                                                                                                                                                                     | Procedem: lacunas de contrato, fechadas nas seções 5, 6, 7 e 13.                                                     |
+| Achado                    | Conferido em                                                                                                                                                                                                                                              | Resultado                                                                                                            |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| B1 vantagem depois        | Desenho anterior (resultado com "rolar o segundo d20")                                                                                                                                                                                                    | Procede: com o servidor rolando, escolher depois permite rolar de novo só quando o primeiro foi ruim. Agora é antes. |
+| B2 entre mesas            | `party_characters` (PK `(party_id, character_id)`) e leitura do mestre por mesa (`20261031155739_party_gm_reads_characters.sql`)                                                                                                                          | Procede: ler por uma mesa não pode autorizar publicar em outra. Tabela na seção 7.                                   |
+| B3 Discord                | `get-container.ts:19`, `lib/supabase.ts:24-31`                                                                                                                                                                                                            | Procede: virou desenho próprio antes da fase 7.                                                                      |
+| M1 PROF na arma           | Fórmula padrão anterior (`d20 + PROF + DEX` sempre)                                                                                                                                                                                                       | Procede.                                                                                                             |
+| M2 personalizada          | Desenho anterior não dizia se somava                                                                                                                                                                                                                      | Procede: agora substitui.                                                                                            |
+| M3 dado principal         | Desenho anterior                                                                                                                                                                                                                                          | Procede: seção 1.                                                                                                    |
+| M4 ids                    | Desenho anterior não tinha id para geradas                                                                                                                                                                                                                | Procede: `gen:<itemRef>:<forma>`.                                                                                    |
+| M5 várias ações           | Adaga no `srd-5.1/items.json`: propriedades `F`, `L`, `T` (acuidade, leve, arremesso), alcance `20/60`                                                                                                                                                    | Procede: uma ação por forma de uso, mais as salvas.                                                                  |
+| M6 duas regras            | `srd-5.1/i18n/en/classes.json` (Pau para Toda Obra, "rounded down", qualquer teste; Atleta Extraordinário, "round up", FOR/DES/CON, nível 7); `srd-5.2` (Pau para Toda Obra só perícia sem proficiência; Atleta Extraordinário com outro efeito, ver F12) | Procede: tabela na seção 4.                                                                                          |
+| M7 visibilidade adiada    | Regra do Discord para resposta adiada                                                                                                                                                                                                                     | Procede: decidida antes de adiar.                                                                                    |
+| M8 iniciativa             | `20261109130000_encounter_player_initiative.sql` (jogador por `set_my_initiative`; mestre pela coluna, política de UPDATE só dele)                                                                                                                        | Procede: dois caminhos na seção 11.                                                                                  |
+| Talento Confiável         | `srd-5.1` nível 11, "ability check that lets you add your proficiency bonus"; `srd-5.2` nível 7, "skill or tool proficiencies"                                                                                                                            | Confirma a seção 4.                                                                                                  |
+| F12 Atleta 2024           | `srd-5.2/i18n/en/classes.json`, texto do Campeão: "Remarkable Athlete… Advantage on Initiative rolls and Strength (Athletics) checks"                                                                                                                     | Procede: a característica existe em 2024 com outro efeito; o desenho dizia que não existia. Corrigido na seção 4.    |
+| F13 a F17                 | Desenho em `d4de9b24`                                                                                                                                                                                                                                     | Procedem: lacunas de contrato, fechadas nas seções 5, 6, 7 e 13.                                                     |
+| PR #371: faixa de crítico | `srd-5.1/i18n/en/classes.json`: "Improved Critical… a roll of 19 or 20" (Campeão, 3º nível) e "Superior Critical"; `srd-5.2`: "Improved Critical… on a roll of 19 or 20", com Ataque Desarmado, e "Superior Critical"                                     | Procede: o desenho só falava de 20 natural. Faixa pela ficha e pela edição, seções 1, 4 e 11.                        |
+| PR #371: histórico        | Seção 10                                                                                                                                                                                                                                                  | Procede: não dizia que é efêmero e não auditável. Agora diz, e o log fica fora do escopo.                            |
+| PR #371: repetir recibo   | Seção 9                                                                                                                                                                                                                                                   | Procede: entrega "pelo menos uma vez", deduplicação de melhor esforço e quem entra depois não recebe.                |
+| PR #371: tipo da rolagem  | Seção 1 (o dado principal era achado pelo texto `1d20`)                                                                                                                                                                                                   | Procede: tipo explícito, dado principal pela árvore, total negativo definido.                                        |
+| PR #371: propriedades     | Seção 6; adaga com `F`, `L`, `T` no `srd-5.1/items.json`; `mastery` nas armas do 5.2                                                                                                                                                                      | Procede: tabela de aplicada, lembrete e não suportada.                                                               |
+| PR #371: pilha            | `inventory.sql:66-70`                                                                                                                                                                                                                                     | Procede como limite: anotado na seção 5, sem mudar R1.                                                               |
+| PR #371: Discord          | Seção 13                                                                                                                                                                                                                                                  | Procede: prazos, nova tentativa, idempotência e runtime entram na lista do desenho de segurança (#369).              |
