@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SupabaseEmailService } from './supabase-email-service';
 
@@ -10,6 +10,49 @@ vi.mock('nodemailer', () => ({
 
 const EMAIL = 'hero@example.com';
 const LINK = 'https://rpg.test/en/delete-account?token=the-secret-token';
+
+const METHODS = [
+  'sendConfirmationEmail',
+  'sendPasswordResetEmail',
+  'sendMagicLinkEmail',
+  'sendAccountExistsEmail',
+  'sendAccountDeletionEmail',
+  'sendPasswordChangedEmail',
+  'sendFinishSignUpEmail',
+] as const;
+
+// Development only (local Inbucket): every e-mail arrives with the link, and an SMTP that is down
+// never breaks the flow that sent it.
+describe.each(METHODS)('SupabaseEmailService.%s', (method) => {
+  beforeEach(() => {
+    sendMail.mockReset();
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('envia o HTML com o link para a conta', async () => {
+    await new SupabaseEmailService('from@rpg.test')[method](EMAIL, LINK);
+
+    const mail = sendMail.mock.calls[0][0];
+    expect(mail.from).toBe('from@rpg.test');
+    expect(mail.to).toBe(EMAIL);
+    expect(mail.subject).toMatch(/- RPG World$/);
+    expect(mail.html).toContain('the-secret-token');
+  });
+
+  it('não falha quando o SMTP local está fora do ar', async () => {
+    sendMail.mockRejectedValue(new Error('ECONNREFUSED'));
+
+    await expect(
+      new SupabaseEmailService('from@rpg.test')[method](EMAIL, LINK),
+    ).resolves.toBeUndefined();
+    expect(console.warn).toHaveBeenCalled();
+  });
+});
 
 describe('SupabaseEmailService.sendAccountDeletionEmail', () => {
   beforeEach(() => {
