@@ -1,6 +1,6 @@
 # Rolagens: motor de dados, aba Batalha, mestre e bot do Discord
 
-**Estado:** **arquitetura aprovada** pela revisão independente final de 05/12 (sobre o commit `d4de9b24`), com as correções F12 a F17 incorporadas abaixo, sem mudança de arquitetura. **Falta a dona:** confirmar R0 a R5 e R00 e aprovar o desenho. A aprovação da arquitetura não autoriza implementar: a ordem segue depois do conteúdo do SRD. Nada implementado, nenhum PR de código. Substitui a proposta [rolagens-na-ficha](../../plans/2026-12-05-rolagens-na-ficha.md), que rolava só no navegador. Pesquisa: [síntese de 05/12](../../research/2026-12-05-srd-ux-crescimento/README.md).
+**Estado:** **arquitetura aprovada** pela revisão independente final de 05/12 (sobre o commit `d4de9b24`), com as correções F12 a F17 incorporadas abaixo, sem mudança de arquitetura. **Aprovado pela dona em 05/12** (R0 a R5, R00 e o desenho). A aprovação da arquitetura não autoriza implementar: a ordem segue depois do conteúdo do SRD. Nada implementado, nenhum PR de código. Substitui a proposta [rolagens-na-ficha](../../plans/2026-12-05-rolagens-na-ficha.md), que rolava só no navegador. Pesquisa: [síntese de 05/12](../../research/2026-12-05-srd-ux-crescimento/README.md).
 
 Revisões: primeira revisão independente (achados F1 a F11), leitura de construtor e segunda revisão independente (bloqueios B1 a B3, maiores M1 a M8, menores), terceira leitura (botão "mostrar no canal", chave do item no id, confirmação de R0 a R5, etapa de segurança) e revisão final (F12 a F17, arquitetura aprovada), todas em 05/12. Cada achado foi conferido no código e no texto do SRD em `content/`; todos procederam (evidência na seção "Conferência da segunda revisão", no fim).
 
@@ -130,7 +130,7 @@ Conferidas no texto do SRD em `content/dnd5e/srd-5.1/i18n/en/classes.json` e `sr
 - **Opção na ficha (dona):** uma opção por regra, ligada por padrão **(Claude)**.
   - Fica em `system_data.settings.halfProficiency`, um objeto pelo id da regra (`{ "jack-of-all-trades": false }`). Sem a chave, vale ligada, então nenhuma ficha existente muda.
   - Desligada, some o `(+2)`, e a rolagem e a passiva não somam aquela regra.
-- **Percepção passiva (revisor, R4, a confirmar):** passa a ser 10 + o modificador do teste de Percepção pela regra da edição, incluindo a meia proficiência quando ela vale. Hoje é 10 + o valor mostrado, sem ela (`calculations.ts:55-62`).
+- **Percepção passiva (dona, R4):** passa a ser 10 + o modificador do teste de Percepção pela regra da edição, incluindo a meia proficiência quando ela vale. Hoje é 10 + o valor mostrado, sem ela (`calculations.ts:55-62`).
   - Muda o número mostrado para Bardos (e Campeões não valem: Percepção é SAB).
   - É valor calculado: nada salvo muda.
 
@@ -149,7 +149,7 @@ Conferidas no texto do SRD em `content/dnd5e/srd-5.1/i18n/en/classes.json` e `sr
 ## 5. Itens equipados
 
 - **Campo novo:** `inventory_items.equipped boolean NOT NULL DEFAULT false`, migration só de adição (`RULES_REFERENCE.md` §9). Nenhuma entrada existente muda.
-- **Booleano por pilha (revisor, R1, a confirmar):** a mochila guarda pilhas (`UNIQUE (container_id, item_ref)` com `quantity`, `inventory.sql:66-70`). "Equipado" quer dizer "esta pilha está à mão".
+- **Booleano por pilha (dona, R1):** a mochila guarda pilhas (`UNIQUE (container_id, item_ref)` com `quantity`, `inventory.sql:66-70`). "Equipado" quer dizer "esta pilha está à mão".
 - **O que se equipa (dona):** armas, armaduras e escudos. A CA não muda sozinha (FICHA-12); não há slots.
 - **Onde:** só nos containers do personagem (`backpack`, `chest`). O baú da mesa (`party_chest`) não tem a opção, e mover uma pilha para lá a desequipa.
 - **Onde se edita:** na Mochila. A Batalha só mostra.
@@ -266,7 +266,7 @@ A rota confere tudo junto, na mesma consulta, antes de rolar:
 - **O resultado registra separado** quem rolou e por qual personagem: "Mestre rolou Furtividade por Ana: 17" **(dona)**.
 - **Testes de integração** cobrem cada linha da tabela, mais a de membro que saiu da mesa e a de personagem retirado da mesa.
 
-### Para qual mesa (revisor, R0, a confirmar)
+### Para qual mesa (dona, R0)
 
 - **Seletor de destino na Batalha:** aparece só quando o personagem está em alguma mesa.
 - **Escolha inicial:**
@@ -301,8 +301,8 @@ A rota confere tudo junto, na mesma consulta, antes de rolar:
 
 Toda soma que poderia ser afetada por algo que o app não aplica diz isso, com nome.
 
-- **Condições (revisor, R2, a confirmar):** com destino `party:X`, o servidor lê as condições do personagem no combate ativo de X (`encounter_participants.conditions`), e só de X, e lista as que afetam aquela rolagem, por exemplo "Exaustão nível 2: não aplicada". Com destino `self`, não há contexto de mesa e nada é lido. Na v1 nada é aplicado sozinho.
-- **Iniciativa (revisor, R3, a confirmar):** usa a iniciativa salva na ficha (`types.ts:31`), que a pessoa digita, sem somar nada de novo. A soma diz "iniciativa da ficha".
+- **Condições (dona, R2):** com destino `party:X`, o servidor lê as condições do personagem no combate ativo de X (`encounter_participants.conditions`), e só de X, e lista as que afetam aquela rolagem, por exemplo "Exaustão nível 2: não aplicada". Com destino `self`, não há contexto de mesa e nada é lido. Na v1 nada é aplicado sozinho.
+- **Iniciativa (dona, R3):** usa a iniciativa salva na ficha (`types.ts:31`), que a pessoa digita, sem somar nada de novo. A soma diz "iniciativa da ficha".
   - Em 2014, quando o Pau para Toda Obra valeria, ela avisa que ele não foi somado, porque o campo pode já incluí-lo.
 - **Rolagem local** (seção 10): marcada "local, não verificada".
 
@@ -316,7 +316,7 @@ Toda soma que poderia ser afetada por algo que o app não aplica diz isso, com n
   - A chave fica só no servidor, em variáveis de ambiente: `ROLL_RECEIPT_KEYS`, uma lista `kid:segredo`. A primeira assina; todas verificam.
   - Para trocar: põe a nova na frente, mantém a antiga por 12 horas (a validade do recibo) e depois a remove.
   - Recibo com `kid` desconhecido é recusado.
-- **Validade (revisor, R5, a confirmar):** 12 horas desde a emissão.
+- **Validade (dona, R5):** 12 horas desde a emissão.
 - **Revelar: `POST /api/parties/<id>/rolls/reveal { receipt }`.** O servidor:
   1. confere a assinatura e a validade;
   2. confere que a mesa do recibo é a do endereço;
@@ -415,7 +415,7 @@ Este desenho **não** decide como o bot age em nome da pessoa. **Etapa formal:**
 - `/check what:<perícia, salvaguarda ou atributo> character:<personagem> mode:<normal/advantage/disadvantage> public:<sim/não>`
 - `/sheet character:<personagem>`
 
-**Visibilidade (revisor, R00, a confirmar):**
+**Visibilidade (dona, R00):**
 
 | Comando  | Padrão  | Pode mudar?                                                                                                               |
 | -------- | ------- | ------------------------------------------------------------------------------------------------------------------------- |
@@ -425,7 +425,7 @@ Este desenho **não** decide como o bot age em nome da pessoa. **Etapa formal:**
 
 - **Autocompletar (revisão):** o valor é o id estável do personagem e o rótulo é o nome, e a lista traz só os personagens que a pessoa pode ler pelas mesmas permissões. O mestre vê os da mesa dele.
 - **Idioma:** as respostas seguem o idioma que o Discord manda em cada interação (`locale`), com inglês quando não for en nem pt. O app não guarda idioma por conta (só o cookie `NEXT_LOCALE`), e assim não precisa de migration **(Claude)**.
-- **Instalação (revisor, R00, a confirmar):**
+- **Instalação (dona, R00):**
   - em qualquer servidor e também como app pessoal (instalação de usuário);
   - os comandos são registrados globalmente, nos dois contextos;
   - não há canal ligado a mesa: o bot não publica nada sozinho, só responde a comandos.
@@ -444,9 +444,9 @@ Este desenho **não** decide como o bot age em nome da pessoa. **Etapa formal:**
 
 Cada entrega tem seu plano, seu PR e seu "conferir no app".
 
-## Decisões R0 a R5: recomendação do revisor, a confirmar pela dona
+## Decisões R0 a R5 e R00 (dona, 05/12)
 
-Estas respostas vieram da segunda revisão independente. **Ainda não foram confirmadas pela dona**; no texto acima elas aparecem como "(revisor, R…, a confirmar)". Quando ela confirmar, viram "(dona, R…)".
+Vieram da segunda revisão independente como recomendação e foram **confirmadas pela dona em 05/12**.
 
 - **R0. Destino:** seletor; uma única mesa com combate ativo vem marcada; com mais de uma, "só para mim" até escolher; ficha aberta de dentro de uma mesa usa essa mesa, se autorizado.
 - **R00. Bot:** em qualquer servidor e instalação pessoal; `/roll` público por padrão; `/check` privado por padrão, com público explícito só para a dona da ficha; `/sheet` sempre privado; mestre pela ficha de outra pessoa no Discord recebe resposta privada.
@@ -460,7 +460,7 @@ Estas respostas vieram da segunda revisão independente. **Ainda não foram conf
 
 - **Arquitetura:** aprovada pela revisão independente final de 05/12, sobre `d4de9b24`, com correções pontuais (F12 a F17) incorporadas sem mudança de arquitetura.
 - **Revisão independente encerrada** em 05/12, sobre `fc46db38`: 0 bloqueios, 0 achados pendentes, sem novo ciclo de arquitetura. As próximas revisões avaliam os planos e os PRs de cada fase, sem reabrir decisões encerradas salvo evidência concreta de erro, incompatibilidade ou risco. Aprovar o desenho não aprova código futuro.
-- **Dona:** pendente (R0 a R5, R00 e o desenho).
+- **Dona:** aprovado em 05/12: R0 a R5, R00 e o desenho completo (commit `fc46db38`), o épico com as oito sub-issues e a ordem depois do conteúdo do SRD.
 - **Desenho de segurança do bot:** pendente; etapa formal antes da fase 8.
 
 ## O que fica com o construtor
