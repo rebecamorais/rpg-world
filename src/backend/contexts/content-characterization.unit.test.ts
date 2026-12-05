@@ -232,32 +232,32 @@ describe('content catalog characterization', () => {
           "sha256": "432d5ce2007fc06e8ce883e41918a1a4ba1c9712202f303c1ef1eb7682459454",
         },
         "list __proto__": {
-          "count": 734,
-          "sha256": "f967d5e82d9fdb448e7084904c6d78986fd5b527d7ec9a7dbcc7fd428e524038",
+          "count": 888,
+          "sha256": "79e7f60e92daa82d9f65d479ee2630d2944e4375735273535fc8d6fb9ed40084",
         },
         "list en": {
-          "count": 734,
-          "sha256": "f967d5e82d9fdb448e7084904c6d78986fd5b527d7ec9a7dbcc7fd428e524038",
+          "count": 888,
+          "sha256": "79e7f60e92daa82d9f65d479ee2630d2944e4375735273535fc8d6fb9ed40084",
         },
         "list es": {
-          "count": 734,
-          "sha256": "f967d5e82d9fdb448e7084904c6d78986fd5b527d7ec9a7dbcc7fd428e524038",
+          "count": 888,
+          "sha256": "79e7f60e92daa82d9f65d479ee2630d2944e4375735273535fc8d6fb9ed40084",
         },
         "list pt": {
-          "count": 734,
-          "sha256": "0d55d1c24d0db7cb7c8ee89a17fe21489eabec44dcdcc3db51b92fd66ec77363",
+          "count": 888,
+          "sha256": "a4f9b461df3816545ae762f7aa07222b92348ef0047d086be54da722f0a27ed6",
         },
         "list pt_BR": {
-          "count": 734,
-          "sha256": "f967d5e82d9fdb448e7084904c6d78986fd5b527d7ec9a7dbcc7fd428e524038",
+          "count": 888,
+          "sha256": "79e7f60e92daa82d9f65d479ee2630d2944e4375735273535fc8d6fb9ed40084",
         },
         "list sv": {
-          "count": 734,
-          "sha256": "f967d5e82d9fdb448e7084904c6d78986fd5b527d7ec9a7dbcc7fd428e524038",
+          "count": 888,
+          "sha256": "79e7f60e92daa82d9f65d479ee2630d2944e4375735273535fc8d6fb9ed40084",
         },
         "list undefined": {
-          "count": 734,
-          "sha256": "f967d5e82d9fdb448e7084904c6d78986fd5b527d7ec9a7dbcc7fd428e524038",
+          "count": 888,
+          "sha256": "79e7f60e92daa82d9f65d479ee2630d2944e4375735273535fc8d6fb9ed40084",
         },
       }
     `);

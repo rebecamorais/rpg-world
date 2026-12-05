@@ -1,11 +1,38 @@
 [
   {
+    "id": "1-ammunition",
+    "category": "ammunition",
+    "rarity": "uncommon",
+    "appliesTo": { "kind": "ammunition" }
+  },
+  { "id": "1-armor", "category": "armor", "rarity": "rare", "appliesTo": { "kind": "armor" } },
+  {
+    "id": "1-shield",
+    "category": "shield",
+    "rarity": "uncommon",
+    "appliesTo": { "kind": "shield" }
+  },
+  {
     "id": "1-wand-of-the-war-mage",
     "category": "other",
     "weight": 1,
     "rarity": "uncommon",
     "attunement": true
   },
+  {
+    "id": "1-weapon",
+    "category": "weapon",
+    "rarity": "uncommon",
+    "appliesTo": { "kind": "weapon", "except": ["net"] }
+  },
+  {
+    "id": "2-ammunition",
+    "category": "ammunition",
+    "rarity": "rare",
+    "appliesTo": { "kind": "ammunition" }
+  },
+  { "id": "2-armor", "category": "armor", "rarity": "very-rare", "appliesTo": { "kind": "armor" } },
+  { "id": "2-shield", "category": "shield", "rarity": "rare", "appliesTo": { "kind": "shield" } },
   {
     "id": "2-wand-of-the-war-mage",
     "category": "other",
@@ -14,21 +41,199 @@
     "attunement": true
   },
   {
+    "id": "2-weapon",
+    "category": "weapon",
+    "rarity": "rare",
+    "appliesTo": { "kind": "weapon", "except": ["net"] }
+  },
+  {
+    "id": "3-ammunition",
+    "category": "ammunition",
+    "rarity": "very-rare",
+    "appliesTo": { "kind": "ammunition" }
+  },
+  { "id": "3-armor", "category": "armor", "rarity": "legendary", "appliesTo": { "kind": "armor" } },
+  {
+    "id": "3-shield",
+    "category": "shield",
+    "rarity": "very-rare",
+    "appliesTo": { "kind": "shield" }
+  },
+  {
     "id": "3-wand-of-the-war-mage",
     "category": "other",
     "weight": 1,
     "rarity": "very-rare",
     "attunement": true
   },
+  {
+    "id": "3-weapon",
+    "category": "weapon",
+    "rarity": "very-rare",
+    "appliesTo": { "kind": "weapon", "except": ["net"] }
+  },
   { "id": "abacus", "category": "gear", "value": 200, "weight": 2 },
   { "id": "acid-vial", "category": "gear", "value": 2500, "weight": 1 },
+  {
+    "id": "adamantine-armor",
+    "category": "armor",
+    "rarity": "uncommon",
+    "appliesTo": {
+      "kind": "armor",
+      "only": [
+        "breastplate",
+        "chain-mail",
+        "chain-shirt",
+        "half-plate-armor",
+        "plate-armor",
+        "ring-mail",
+        "scale-mail",
+        "splint-armor"
+      ]
+    }
+  },
   { "id": "alchemist-s-fire-flask", "category": "gear", "value": 5000, "weight": 1 },
   { "id": "alchemist-s-supplies", "category": "tool", "value": 5000, "weight": 8 },
   { "id": "ale-gallon", "category": "food", "value": 20 },
   { "id": "ale-mug", "category": "food", "value": 4 },
   { "id": "amulet", "category": "focus", "value": 500, "weight": 1 },
+  {
+    "id": "animated-shield",
+    "category": "shield",
+    "weight": 6,
+    "ac": 2,
+    "rarity": "very-rare",
+    "attunement": true
+  },
   { "id": "antitoxin-vial", "category": "gear", "value": 5000 },
+  {
+    "id": "armor-of-acid-resistance",
+    "category": "armor",
+    "rarity": "rare",
+    "attunement": true,
+    "appliesTo": { "kind": "armor" }
+  },
+  {
+    "id": "armor-of-cold-resistance",
+    "category": "armor",
+    "rarity": "rare",
+    "attunement": true,
+    "appliesTo": { "kind": "armor" }
+  },
+  {
+    "id": "armor-of-fire-resistance",
+    "category": "armor",
+    "rarity": "rare",
+    "attunement": true,
+    "appliesTo": { "kind": "armor" }
+  },
+  {
+    "id": "armor-of-force-resistance",
+    "category": "armor",
+    "rarity": "rare",
+    "attunement": true,
+    "appliesTo": { "kind": "armor" }
+  },
+  {
+    "id": "armor-of-invulnerability",
+    "category": "armor",
+    "weight": 65,
+    "strength": 15,
+    "stealthDisadvantage": true,
+    "ac": 18,
+    "rarity": "legendary",
+    "attunement": true
+  },
+  {
+    "id": "armor-of-lightning-resistance",
+    "category": "armor",
+    "rarity": "rare",
+    "attunement": true,
+    "appliesTo": { "kind": "armor" }
+  },
+  {
+    "id": "armor-of-necrotic-resistance",
+    "category": "armor",
+    "rarity": "rare",
+    "attunement": true,
+    "appliesTo": { "kind": "armor" }
+  },
+  {
+    "id": "armor-of-poison-resistance",
+    "category": "armor",
+    "rarity": "rare",
+    "attunement": true,
+    "appliesTo": { "kind": "armor" }
+  },
+  {
+    "id": "armor-of-psychic-resistance",
+    "category": "armor",
+    "rarity": "rare",
+    "attunement": true,
+    "appliesTo": { "kind": "armor" }
+  },
+  {
+    "id": "armor-of-radiant-resistance",
+    "category": "armor",
+    "rarity": "rare",
+    "attunement": true,
+    "appliesTo": { "kind": "armor" }
+  },
+  {
+    "id": "armor-of-thunder-resistance",
+    "category": "armor",
+    "rarity": "rare",
+    "attunement": true,
+    "appliesTo": { "kind": "armor" }
+  },
+  {
+    "id": "armor-of-vulnerability-bludgeoning",
+    "category": "armor",
+    "weight": 65,
+    "strength": 15,
+    "stealthDisadvantage": true,
+    "ac": 18,
+    "rarity": "rare",
+    "attunement": true
+  },
+  {
+    "id": "armor-of-vulnerability-piercing",
+    "category": "armor",
+    "weight": 65,
+    "strength": 15,
+    "stealthDisadvantage": true,
+    "ac": 18,
+    "rarity": "rare",
+    "attunement": true
+  },
+  {
+    "id": "armor-of-vulnerability-slashing",
+    "category": "armor",
+    "weight": 65,
+    "strength": 15,
+    "stealthDisadvantage": true,
+    "ac": 18,
+    "rarity": "rare",
+    "attunement": true
+  },
   { "id": "arrow", "category": "ammunition", "value": 5, "weight": 0.05 },
+  {
+    "id": "arrow-catching-shield",
+    "category": "shield",
+    "weight": 6,
+    "ac": 2,
+    "rarity": "rare",
+    "attunement": true
+  },
+  {
+    "id": "arrow-of-slaying",
+    "category": "ammunition",
+    "rarity": "very-rare",
+    "appliesTo": {
+      "kind": "ammunition",
+      "only": ["arrow", "arrows-20", "crossbow-bolt", "crossbow-bolts-20"]
+    }
+  },
   { "id": "arrows-20", "category": "ammunition", "value": 100, "weight": 1 },
   { "id": "assassin-s-blood", "category": "gear", "value": 15000, "poisonType": "ingested" },
   { "id": "backpack", "category": "gear", "value": 200, "weight": 5 },
@@ -49,7 +254,23 @@
   },
   { "id": "bedroll", "category": "gear", "value": 100, "weight": 7 },
   { "id": "bell", "category": "gear", "value": 100 },
+  {
+    "id": "berserker-axe",
+    "category": "weapon",
+    "rarity": "rare",
+    "attunement": true,
+    "appliesTo": { "kind": "weapon", "only": ["battleaxe", "greataxe", "handaxe"] }
+  },
   { "id": "bit-and-bridle", "category": "mount", "value": 200, "weight": 1 },
+  {
+    "id": "black-dragon-scale-mail",
+    "category": "armor",
+    "weight": 45,
+    "stealthDisadvantage": true,
+    "ac": 14,
+    "rarity": "very-rare",
+    "attunement": true
+  },
   { "id": "blanket", "category": "gear", "value": 50, "weight": 3 },
   { "id": "block-and-tackle", "category": "gear", "value": 100, "weight": 5 },
   {
@@ -63,9 +284,36 @@
   },
   { "id": "blowgun-needle", "category": "ammunition", "value": 2, "weight": 0.02 },
   { "id": "blowgun-needles-50", "category": "ammunition", "value": 100, "weight": 1 },
+  {
+    "id": "blue-dragon-scale-mail",
+    "category": "armor",
+    "weight": 45,
+    "stealthDisadvantage": true,
+    "ac": 14,
+    "rarity": "very-rare",
+    "attunement": true
+  },
   { "id": "book", "category": "gear", "value": 2500, "weight": 5 },
+  {
+    "id": "brass-dragon-scale-mail",
+    "category": "armor",
+    "weight": 45,
+    "stealthDisadvantage": true,
+    "ac": 14,
+    "rarity": "very-rare",
+    "attunement": true
+  },
   { "id": "breastplate", "category": "armor", "value": 40000, "weight": 20, "ac": 14 },
   { "id": "brewer-s-supplies", "category": "tool", "value": 2000, "weight": 9 },
+  {
+    "id": "bronze-dragon-scale-mail",
+    "category": "armor",
+    "weight": 45,
+    "stealthDisadvantage": true,
+    "ac": 14,
+    "rarity": "very-rare",
+    "attunement": true
+  },
   { "id": "bucket", "category": "gear", "value": 5, "weight": 2 },
   { "id": "bullseye-lantern", "category": "gear", "value": 1000, "weight": 2 },
   { "id": "burglar-s-pack", "category": "kit", "value": 1600, "weight": 44.5 },
@@ -113,6 +361,15 @@
   { "id": "component-pouch", "category": "gear", "value": 2500, "weight": 2 },
   { "id": "cook-s-utensils", "category": "tool", "value": 100, "weight": 8 },
   { "id": "copper", "category": "trade-good", "value": 50, "weight": 1 },
+  {
+    "id": "copper-dragon-scale-mail",
+    "category": "armor",
+    "weight": 45,
+    "stealthDisadvantage": true,
+    "ac": 14,
+    "rarity": "very-rare",
+    "attunement": true
+  },
   { "id": "costume-clothes", "category": "gear", "value": 500, "weight": 4 },
   { "id": "cotton-cloth-1-sq-yd", "category": "trade-good", "value": 50 },
   { "id": "cow", "category": "trade-good", "value": 1000 },
@@ -132,6 +389,25 @@
     "range": "20/60"
   },
   {
+    "id": "dagger-of-venom",
+    "category": "weapon",
+    "weight": 1,
+    "damage": { "dice": "1d4", "type": "piercing" },
+    "properties": ["F", "L", "T"],
+    "range": "20/60",
+    "rarity": "rare"
+  },
+  {
+    "id": "dancing-sword",
+    "category": "weapon",
+    "rarity": "very-rare",
+    "attunement": true,
+    "appliesTo": {
+      "kind": "weapon",
+      "only": ["greatsword", "longsword", "rapier", "scimitar", "shortsword"]
+    }
+  },
+  {
     "id": "dart",
     "category": "weapon",
     "value": 5,
@@ -140,16 +416,66 @@
     "properties": ["F", "T"],
     "range": "20/60"
   },
+  {
+    "id": "defender",
+    "category": "weapon",
+    "rarity": "legendary",
+    "attunement": true,
+    "appliesTo": {
+      "kind": "weapon",
+      "only": ["greatsword", "longsword", "rapier", "scimitar", "shortsword"]
+    }
+  },
+  {
+    "id": "demon-armor",
+    "category": "armor",
+    "weight": 65,
+    "strength": 15,
+    "stealthDisadvantage": true,
+    "ac": 18,
+    "rarity": "very-rare",
+    "attunement": true
+  },
   { "id": "dice-set", "category": "tool", "value": 10 },
   { "id": "diplomat-s-pack", "category": "kit", "value": 3900, "weight": 36 },
   { "id": "disguise-kit", "category": "tool", "value": 2500, "weight": 3 },
   { "id": "donkey", "category": "mount", "value": 800 },
   { "id": "draft-horse", "category": "mount", "value": 5000 },
+  {
+    "id": "dragon-slayer",
+    "category": "weapon",
+    "rarity": "rare",
+    "appliesTo": {
+      "kind": "weapon",
+      "only": ["greatsword", "longsword", "rapier", "scimitar", "shortsword"]
+    }
+  },
   { "id": "drow-poison", "category": "gear", "value": 20000, "poisonType": "injury" },
   { "id": "drum", "category": "instrument", "value": 600, "weight": 3 },
   { "id": "dulcimer", "category": "instrument", "value": 2500, "weight": 10 },
   { "id": "dungeoneer-s-pack", "category": "kit", "value": 1200, "weight": 61.5 },
+  {
+    "id": "dwarven-plate",
+    "category": "armor",
+    "weight": 65,
+    "strength": 15,
+    "stealthDisadvantage": true,
+    "ac": 18,
+    "rarity": "very-rare"
+  },
+  {
+    "id": "dwarven-thrower",
+    "category": "weapon",
+    "weight": 2,
+    "damage": { "dice": "1d8", "type": "bludgeoning" },
+    "versatile": "1d10",
+    "properties": ["T", "V"],
+    "range": "20/60",
+    "rarity": "very-rare",
+    "attunement": true
+  },
   { "id": "elephant", "category": "mount", "value": 20000 },
+  { "id": "elven-chain", "category": "armor", "weight": 20, "ac": 13, "rarity": "rare" },
   { "id": "emblem", "category": "focus", "value": 500 },
   { "id": "entertainer-s-pack", "category": "kit", "value": 4000, "weight": 38 },
   { "id": "essence-of-ether", "category": "gear", "value": 30000, "poisonType": "inhaled" },
@@ -166,11 +492,49 @@
     "weight": 2,
     "damage": { "dice": "1d8", "type": "bludgeoning" }
   },
+  {
+    "id": "flame-tongue",
+    "category": "weapon",
+    "rarity": "rare",
+    "attunement": true,
+    "appliesTo": {
+      "kind": "weapon",
+      "only": ["greatsword", "longsword", "rapier", "scimitar", "shortsword"]
+    }
+  },
   { "id": "flask", "category": "gear", "value": 2, "weight": 1 },
   { "id": "flour", "category": "trade-good", "value": 2, "weight": 1 },
   { "id": "flute", "category": "instrument", "value": 200, "weight": 1 },
   { "id": "forgery-kit", "category": "tool", "value": 1500, "weight": 5 },
+  {
+    "id": "frost-brand",
+    "category": "weapon",
+    "rarity": "very-rare",
+    "attunement": true,
+    "appliesTo": {
+      "kind": "weapon",
+      "only": ["greatsword", "longsword", "rapier", "scimitar", "shortsword"]
+    }
+  },
   { "id": "galley", "category": "vehicle", "value": 3000000 },
+  {
+    "id": "giant-slayer",
+    "category": "weapon",
+    "rarity": "rare",
+    "appliesTo": {
+      "kind": "weapon",
+      "only": [
+        "battleaxe",
+        "greataxe",
+        "greatsword",
+        "handaxe",
+        "longsword",
+        "rapier",
+        "scimitar",
+        "shortsword"
+      ]
+    }
+  },
   { "id": "ginger", "category": "trade-good", "value": 100, "weight": 1 },
   {
     "id": "glaive",
@@ -180,10 +544,26 @@
     "damage": { "dice": "1d10", "type": "slashing" },
     "properties": ["H", "R", "2H"]
   },
+  {
+    "id": "glamoured-studded-leather",
+    "category": "armor",
+    "weight": 13,
+    "ac": 12,
+    "rarity": "rare"
+  },
   { "id": "glass-bottle", "category": "gear", "value": 200, "weight": 2 },
   { "id": "glassblower-s-tools", "category": "tool", "value": 3000, "weight": 5 },
   { "id": "goat", "category": "trade-good", "value": 100 },
   { "id": "gold", "category": "trade-good", "value": 5000, "weight": 1 },
+  {
+    "id": "gold-dragon-scale-mail",
+    "category": "armor",
+    "weight": 45,
+    "stealthDisadvantage": true,
+    "ac": 14,
+    "rarity": "very-rare",
+    "attunement": true
+  },
   { "id": "grappling-hook", "category": "gear", "value": 200, "weight": 4 },
   {
     "id": "greataxe",
@@ -210,6 +590,15 @@
     "properties": ["H", "2H"]
   },
   {
+    "id": "green-dragon-scale-mail",
+    "category": "armor",
+    "weight": 45,
+    "stealthDisadvantage": true,
+    "ac": 14,
+    "rarity": "very-rare",
+    "attunement": true
+  },
+  {
     "id": "halberd",
     "category": "weapon",
     "value": 2000,
@@ -226,6 +615,16 @@
     "ac": 15
   },
   { "id": "hammer", "category": "gear", "value": 100, "weight": 3 },
+  {
+    "id": "hammer-of-thunderbolts",
+    "category": "weapon",
+    "weight": 10,
+    "damage": { "dice": "2d6", "type": "bludgeoning" },
+    "properties": ["H", "2H"],
+    "rarity": "legendary",
+    "charges": 5,
+    "recharge": { "at": "dawn", "amount": "1d4 + 1" }
+  },
   {
     "id": "hand-crossbow",
     "category": "weapon",
@@ -257,6 +656,16 @@
   { "id": "hempen-rope-50-feet", "category": "gear", "value": 100, "weight": 10 },
   { "id": "herbalism-kit", "category": "tool", "value": 500, "weight": 3 },
   { "id": "hide-armor", "category": "armor", "value": 1000, "weight": 12, "ac": 12 },
+  {
+    "id": "holy-avenger",
+    "category": "weapon",
+    "rarity": "legendary",
+    "attunement": true,
+    "appliesTo": {
+      "kind": "weapon",
+      "only": ["greatsword", "longsword", "rapier", "scimitar", "shortsword"]
+    }
+  },
   { "id": "holy-water-flask", "category": "gear", "value": 2500, "weight": 1 },
   { "id": "hooded-lantern", "category": "gear", "value": 500, "weight": 2 },
   { "id": "horn", "category": "instrument", "value": 300, "weight": 2 },
@@ -278,6 +687,15 @@
     "damage": { "dice": "1d6", "type": "piercing" },
     "properties": ["T"],
     "range": "30/120"
+  },
+  {
+    "id": "javelin-of-lightning",
+    "category": "weapon",
+    "weight": 2,
+    "damage": { "dice": "1d6", "type": "piercing" },
+    "properties": ["T"],
+    "range": "30/120",
+    "rarity": "uncommon"
   },
   { "id": "jeweler-s-tools", "category": "tool", "value": 2500, "weight": 2 },
   { "id": "jug", "category": "gear", "value": 2, "weight": 4 },
@@ -334,6 +752,16 @@
     "versatile": "1d10",
     "properties": ["V"]
   },
+  {
+    "id": "luck-blade",
+    "category": "weapon",
+    "rarity": "legendary",
+    "attunement": true,
+    "appliesTo": {
+      "kind": "weapon",
+      "only": ["greatsword", "longsword", "rapier", "scimitar", "shortsword"]
+    }
+  },
   { "id": "lute", "category": "instrument", "value": 3500, "weight": 2 },
   { "id": "lyre", "category": "instrument", "value": 3000, "weight": 2 },
   {
@@ -342,6 +770,31 @@
     "value": 500,
     "weight": 4,
     "damage": { "dice": "1d6", "type": "bludgeoning" }
+  },
+  {
+    "id": "mace-of-disruption",
+    "category": "weapon",
+    "weight": 4,
+    "damage": { "dice": "1d6", "type": "bludgeoning" },
+    "rarity": "rare",
+    "attunement": true
+  },
+  {
+    "id": "mace-of-smiting",
+    "category": "weapon",
+    "weight": 4,
+    "damage": { "dice": "1d6", "type": "bludgeoning" },
+    "rarity": "rare"
+  },
+  {
+    "id": "mace-of-terror",
+    "category": "weapon",
+    "weight": 4,
+    "damage": { "dice": "1d6", "type": "bludgeoning" },
+    "rarity": "rare",
+    "attunement": true,
+    "charges": 3,
+    "recharge": { "at": "dawn", "amount": "1d3" }
   },
   { "id": "magnifying-glass", "category": "gear", "value": 10000 },
   { "id": "malice", "category": "gear", "value": 25000, "poisonType": "inhaled" },
@@ -363,6 +816,24 @@
   { "id": "military-saddle", "category": "mount", "value": 2000, "weight": 30 },
   { "id": "miner-s-pick", "category": "gear", "value": 200, "weight": 10 },
   {
+    "id": "mithral-armor",
+    "category": "armor",
+    "rarity": "uncommon",
+    "appliesTo": {
+      "kind": "armor",
+      "only": [
+        "breastplate",
+        "chain-mail",
+        "chain-shirt",
+        "half-plate-armor",
+        "plate-armor",
+        "ring-mail",
+        "scale-mail",
+        "splint-armor"
+      ]
+    }
+  },
+  {
     "id": "morningstar",
     "category": "weapon",
     "value": 1500,
@@ -378,6 +849,26 @@
     "weight": 3,
     "properties": ["S", "T"],
     "range": "5/15"
+  },
+  {
+    "id": "nine-lives-stealer",
+    "category": "weapon",
+    "rarity": "very-rare",
+    "attunement": true,
+    "appliesTo": {
+      "kind": "weapon",
+      "only": ["greatsword", "longsword", "rapier", "scimitar", "shortsword"]
+    }
+  },
+  {
+    "id": "oathbow",
+    "category": "weapon",
+    "weight": 2,
+    "damage": { "dice": "1d8", "type": "piercing" },
+    "properties": ["A", "H", "2H"],
+    "range": "150/600",
+    "rarity": "very-rare",
+    "attunement": true
   },
   { "id": "oil-flask", "category": "gear", "value": 10, "weight": 1 },
   { "id": "oil-of-etherealness", "category": "gear", "rarity": "rare" },
@@ -422,6 +913,16 @@
     "strength": 15,
     "stealthDisadvantage": true,
     "ac": 18
+  },
+  {
+    "id": "plate-armor-of-etherealness",
+    "category": "armor",
+    "weight": 65,
+    "strength": 15,
+    "stealthDisadvantage": true,
+    "ac": 18,
+    "rarity": "legendary",
+    "attunement": true
   },
   { "id": "platinum", "category": "trade-good", "value": 50000, "weight": 1 },
   { "id": "playing-card-set", "category": "tool", "value": 50 },
@@ -491,6 +992,15 @@
     "properties": ["F"]
   },
   { "id": "rations-1-day", "category": "gear", "value": 50, "weight": 2 },
+  {
+    "id": "red-dragon-scale-mail",
+    "category": "armor",
+    "weight": 45,
+    "stealthDisadvantage": true,
+    "ac": 14,
+    "rarity": "very-rare",
+    "attunement": true
+  },
   { "id": "reliquary", "category": "focus", "value": 500, "weight": 2 },
   { "id": "riding-horse", "category": "mount", "value": 7500 },
   { "id": "riding-saddle", "category": "mount", "value": 1000, "weight": 25 },
@@ -660,11 +1170,28 @@
     "damage": { "dice": "1d6", "type": "slashing" },
     "properties": ["F", "L"]
   },
+  {
+    "id": "scimitar-of-speed",
+    "category": "weapon",
+    "weight": 3,
+    "damage": { "dice": "1d6", "type": "slashing" },
+    "properties": ["F", "L"],
+    "rarity": "very-rare",
+    "attunement": true
+  },
   { "id": "sealing-wax", "category": "gear", "value": 50 },
   { "id": "serpent-venom", "category": "gear", "value": 20000, "poisonType": "injury" },
   { "id": "shawm", "category": "instrument", "value": 200, "weight": 1 },
   { "id": "sheep", "category": "trade-good", "value": 200 },
   { "id": "shield", "category": "shield", "value": 1000, "weight": 6, "ac": 2 },
+  {
+    "id": "shield-of-missile-attraction",
+    "category": "shield",
+    "weight": 6,
+    "ac": 2,
+    "rarity": "rare",
+    "attunement": true
+  },
   {
     "id": "shortbow",
     "category": "weapon",
@@ -696,6 +1223,15 @@
   { "id": "silk-1-sq-yd", "category": "trade-good", "value": 1000 },
   { "id": "silk-rope-50-feet", "category": "gear", "value": 1000, "weight": 5 },
   { "id": "silver", "category": "trade-good", "value": 500, "weight": 1 },
+  {
+    "id": "silver-dragon-scale-mail",
+    "category": "armor",
+    "weight": 45,
+    "stealthDisadvantage": true,
+    "ac": 14,
+    "rarity": "very-rare",
+    "attunement": true
+  },
   { "id": "sled", "category": "vehicle", "value": 2000, "weight": 300 },
   { "id": "sledgehammer", "category": "gear", "value": 200, "weight": 10 },
   {
@@ -731,6 +1267,14 @@
   { "id": "spell-scroll-9th-level", "category": "gear", "rarity": "legendary" },
   { "id": "spell-scroll-cantrip", "category": "gear", "rarity": "common" },
   { "id": "spellbook", "category": "gear", "value": 5000, "weight": 3 },
+  {
+    "id": "spellguard-shield",
+    "category": "shield",
+    "weight": 6,
+    "ac": 2,
+    "rarity": "very-rare",
+    "attunement": true
+  },
   {
     "id": "splint-armor",
     "category": "armor",
@@ -892,6 +1436,43 @@
   },
   { "id": "steel-mirror", "category": "gear", "value": 500, "weight": 0.5 },
   { "id": "studded-leather-armor", "category": "armor", "value": 4500, "weight": 13, "ac": 12 },
+  {
+    "id": "sun-blade",
+    "category": "weapon",
+    "weight": 3,
+    "damage": { "dice": "1d8", "type": "radiant" },
+    "versatile": "1d10",
+    "properties": ["F", "V"],
+    "rarity": "rare",
+    "attunement": true
+  },
+  {
+    "id": "sword-of-life-stealing",
+    "category": "weapon",
+    "rarity": "rare",
+    "attunement": true,
+    "appliesTo": {
+      "kind": "weapon",
+      "only": ["greatsword", "longsword", "rapier", "scimitar", "shortsword"]
+    }
+  },
+  {
+    "id": "sword-of-sharpness",
+    "category": "weapon",
+    "rarity": "very-rare",
+    "attunement": true,
+    "appliesTo": { "kind": "weapon", "only": ["greatsword", "longsword", "scimitar"] }
+  },
+  {
+    "id": "sword-of-wounding",
+    "category": "weapon",
+    "rarity": "rare",
+    "attunement": true,
+    "appliesTo": {
+      "kind": "weapon",
+      "only": ["greatsword", "longsword", "rapier", "scimitar", "shortsword"]
+    }
+  },
   { "id": "tankard", "category": "gear", "value": 2, "weight": 1 },
   { "id": "thieves-tools", "category": "tool", "value": 2500, "weight": 1 },
   { "id": "tinderbox", "category": "gear", "value": 50, "weight": 1 },
@@ -910,10 +1491,36 @@
     "properties": ["T", "V"],
     "range": "20/60"
   },
+  {
+    "id": "trident-of-fish-command",
+    "category": "weapon",
+    "weight": 4,
+    "damage": { "dice": "1d6", "type": "piercing" },
+    "versatile": "1d8",
+    "properties": ["T", "V"],
+    "range": "20/60",
+    "rarity": "uncommon",
+    "attunement": true,
+    "charges": 3,
+    "recharge": { "at": "dawn", "amount": "1d3" }
+  },
   { "id": "truth-serum", "category": "gear", "value": 15000, "poisonType": "ingested" },
   { "id": "two-person-tent", "category": "gear", "value": 200, "weight": 20 },
   { "id": "vial", "category": "gear", "value": 100 },
+  {
+    "id": "vicious-weapon",
+    "category": "weapon",
+    "rarity": "rare",
+    "appliesTo": { "kind": "weapon", "except": ["net"] }
+  },
   { "id": "viol", "category": "instrument", "value": 3000, "weight": 1 },
+  {
+    "id": "vorpal-sword",
+    "category": "weapon",
+    "rarity": "legendary",
+    "attunement": true,
+    "appliesTo": { "kind": "weapon", "only": ["greatsword", "longsword", "scimitar"] }
+  },
   { "id": "wagon", "category": "vehicle", "value": 3500, "weight": 400 },
   { "id": "wand", "category": "focus", "value": 1000, "weight": 1 },
   {
@@ -1050,6 +1657,15 @@
     "weight": 3,
     "damage": { "dice": "1d4", "type": "slashing" },
     "properties": ["F", "R"]
+  },
+  {
+    "id": "white-dragon-scale-mail",
+    "category": "armor",
+    "weight": 45,
+    "stealthDisadvantage": true,
+    "ac": 14,
+    "rarity": "very-rare",
+    "attunement": true
   },
   { "id": "woodcarver-s-tools", "category": "tool", "value": 100, "weight": 5 },
   {

@@ -1,12 +1,48 @@
 {
+  "1-ammunition": {
+    "name": "Munição +1"
+  },
+  "1-armor": {
+    "name": "Armadura +1"
+  },
+  "1-shield": {
+    "name": "Escudo +1"
+  },
   "1-wand-of-the-war-mage": {
     "name": "Varinha do Mago de Guerra +1"
+  },
+  "1-weapon": {
+    "name": "Arma +1"
+  },
+  "2-ammunition": {
+    "name": "Munição +2"
+  },
+  "2-armor": {
+    "name": "Armadura +2"
+  },
+  "2-shield": {
+    "name": "Escudo +2"
   },
   "2-wand-of-the-war-mage": {
     "name": "Varinha do Mago de Guerra +2"
   },
+  "2-weapon": {
+    "name": "Arma +2"
+  },
+  "3-ammunition": {
+    "name": "Munição +3"
+  },
+  "3-armor": {
+    "name": "Armadura +3"
+  },
+  "3-shield": {
+    "name": "Escudo +3"
+  },
   "3-wand-of-the-war-mage": {
     "name": "Varinha do Mago de Guerra +3"
+  },
+  "3-weapon": {
+    "name": "Arma +3"
   },
   "abacus": {
     "name": "Ábaco"
@@ -14,6 +50,9 @@
   "acid-vial": {
     "name": "Ácido (frasco)",
     "description": "Com uma ação, você pode derramar o conteúdo deste frasco sobre uma criatura que esteja a até 1,5 metro de distância, ou arremessar o frasco a até 6 metros, quebrando-o com o impacto. Em ambos os casos, faça um ataque à distância contra uma criatura ou objeto, tratando o ácido como uma arma improvisada. Com um acerto, o alvo sofre {@damage 2d6} pontos de dano ácido."
+  },
+  "adamantine-armor": {
+    "name": "Armadura de Adamante"
   },
   "alchemist-s-fire-flask": {
     "name": "Fogo de Alquimista (frasco)",
@@ -31,12 +70,63 @@
   "amulet": {
     "name": "Amuleto"
   },
+  "animated-shield": {
+    "name": "Escudo Animado"
+  },
   "antitoxin-vial": {
     "name": "Antitoxina (frasco)",
     "description": "Uma criatura que beber o líquido deste frasco passa a ter vantagem nas salvaguardas contra veneno por 1 hora. Este benefício não funciona para mortos-vivos ou constructos."
   },
+  "armor-of-acid-resistance": {
+    "name": "Armadura de Resistência a Ácido"
+  },
+  "armor-of-cold-resistance": {
+    "name": "Armadura de Resistência a Frio"
+  },
+  "armor-of-fire-resistance": {
+    "name": "Armadura de Resistência a Fogo"
+  },
+  "armor-of-force-resistance": {
+    "name": "Armadura de Resistência a Dano Força"
+  },
+  "armor-of-invulnerability": {
+    "name": "Armadura de Invulnerabilidade"
+  },
+  "armor-of-lightning-resistance": {
+    "name": "Armadura de Resistência a Dano Elétrico"
+  },
+  "armor-of-necrotic-resistance": {
+    "name": "Armadura de Resistência a Dano Necrótico"
+  },
+  "armor-of-poison-resistance": {
+    "name": "Armadura de Resistência a Veneno"
+  },
+  "armor-of-psychic-resistance": {
+    "name": "Armadura de Resistência a Dano Psíquico"
+  },
+  "armor-of-radiant-resistance": {
+    "name": "Armadura de Resistência a Dano Radiante"
+  },
+  "armor-of-thunder-resistance": {
+    "name": "Armadura de Resistência a Trovão"
+  },
+  "armor-of-vulnerability-bludgeoning": {
+    "name": "Armadura de Vulnerabilidade (Concussão)"
+  },
+  "armor-of-vulnerability-piercing": {
+    "name": "Armadura de Vulnerabilidade (Perfuração)"
+  },
+  "armor-of-vulnerability-slashing": {
+    "name": "Armadura de Vulnerabilidade (Corte)"
+  },
   "arrow": {
     "name": "Flecha"
+  },
+  "arrow-catching-shield": {
+    "name": "Escudo Apanha-Flechas"
+  },
+  "arrow-of-slaying": {
+    "name": "Flecha Assassina"
   },
   "arrows-20": {
     "name": "Flechas (20)"
@@ -80,8 +170,14 @@
   "bell": {
     "name": "Sino"
   },
+  "berserker-axe": {
+    "name": "Machado do Berserker"
+  },
   "bit-and-bridle": {
     "name": "Freio e rédeas"
+  },
+  "black-dragon-scale-mail": {
+    "name": "Cota de Escamas de Dragão Negro"
   },
   "blanket": {
     "name": "Cobertor"
@@ -99,9 +195,15 @@
   "blowgun-needles-50": {
     "name": "Agulhas de Zarabatana (50)"
   },
+  "blue-dragon-scale-mail": {
+    "name": "Cota de Escamas de Dragão Azul"
+  },
   "book": {
     "name": "Livro",
     "description": "Um livro pode conter poemas, relatos históricos, informações referentes a um determinado campo de conhecimento, diagramas e notas sobre engenhocas gnômicas ou versar sobre qualquer outras coisa que possa ser representada usando texto ou imagens. Um livro que contém magias é um {@item spellbook|phb|grimório} ou simplesmente um livro de magias."
+  },
+  "brass-dragon-scale-mail": {
+    "name": "Cota de Escamas de Dragão de Latão"
   },
   "breastplate": {
     "name": "Peitoral",
@@ -109,6 +211,9 @@
   },
   "brewer-s-supplies": {
     "name": "Suprimentos de Cervejeiro"
+  },
+  "bronze-dragon-scale-mail": {
+    "name": "Cota de Escamas de Dragão de Bronze"
   },
   "bucket": {
     "name": "Balde",
@@ -218,6 +323,9 @@
   "copper": {
     "name": "Cobre"
   },
+  "copper-dragon-scale-mail": {
+    "name": "Cota de Escamas de Dragão de Cobre"
+  },
   "costume-clothes": {
     "name": "Roupas de Fantasia"
   },
@@ -250,8 +358,20 @@
   "dagger": {
     "name": "Adaga"
   },
+  "dagger-of-venom": {
+    "name": "Adaga Venenosa"
+  },
+  "dancing-sword": {
+    "name": "Espada Dançante"
+  },
   "dart": {
     "name": "Dardo"
+  },
+  "defender": {
+    "name": "Defensora"
+  },
+  "demon-armor": {
+    "name": "Armadura Demoníaca"
   },
   "dice-set": {
     "name": "Conjunto de Dados"
@@ -270,6 +390,9 @@
   "draft-horse": {
     "name": "Cavalo de Tração"
   },
+  "dragon-slayer": {
+    "name": "Matadora de Dragões"
+  },
   "drow-poison": {
     "name": "Veneno Drow"
   },
@@ -283,8 +406,17 @@
     "name": "Kit de Aventureiro de Masmorra",
     "description": ""
   },
+  "dwarven-plate": {
+    "name": "Placas Anãs"
+  },
+  "dwarven-thrower": {
+    "name": "Arremessador Anão"
+  },
   "elephant": {
     "name": "Elefante"
+  },
+  "elven-chain": {
+    "name": "Cota de Malha Élfica"
   },
   "emblem": {
     "name": "Emblema"
@@ -320,6 +452,9 @@
   "flail": {
     "name": "Mangual"
   },
+  "flame-tongue": {
+    "name": "Língua Flamejante"
+  },
   "flask": {
     "name": "Frasco",
     "description": ""
@@ -334,14 +469,23 @@
     "name": "Kit de Falsificação",
     "description": "Esta caixa pequena contém uma variedade de papéis e pergaminhos, penas e tintas, selos e cera de lacre, folhas de ouro e prata e outros suprimentos necessários para a criação de falsificações convincentes de documentos. A proficiência com este kit permite que você adicione seu bônus de proficiência a qualquer teste de atributo usado na falsificação de um documento."
   },
+  "frost-brand": {
+    "name": "Marca Gélida"
+  },
   "galley": {
     "name": "Galé"
+  },
+  "giant-slayer": {
+    "name": "Matadora de Gigantes"
   },
   "ginger": {
     "name": "Gengibre"
   },
   "glaive": {
     "name": "Glaive"
+  },
+  "glamoured-studded-leather": {
+    "name": "Couro Batido Encantado"
   },
   "glass-bottle": {
     "name": "Garrafa de Vidro",
@@ -356,6 +500,9 @@
   "gold": {
     "name": "Ouro"
   },
+  "gold-dragon-scale-mail": {
+    "name": "Cota de Escamas de Dragão de Ouro"
+  },
   "grappling-hook": {
     "name": "Gancho de Escalada"
   },
@@ -368,6 +515,9 @@
   "greatsword": {
     "name": "Espada Grande"
   },
+  "green-dragon-scale-mail": {
+    "name": "Cota de Escamas de Dragão Verde"
+  },
   "halberd": {
     "name": "Alabarda"
   },
@@ -377,6 +527,9 @@
   },
   "hammer": {
     "name": "Martelo"
+  },
+  "hammer-of-thunderbolts": {
+    "name": "Martelo dos Raios"
   },
   "hand-crossbow": {
     "name": "Besta de Mão"
@@ -402,6 +555,9 @@
   "hide-armor": {
     "name": "Armadura de Peles",
     "description": "Esta armadura rústica consiste em peles e couros grossos. Geralmente é usada por tribos bárbaras, humanoides malignos e outros povos que não têm acesso às ferramentas e materiais necessários para a criação de armaduras melhores."
+  },
+  "holy-avenger": {
+    "name": "Vingadora Sagrada"
   },
   "holy-water-flask": {
     "name": "Água Benta (frasco)",
@@ -448,6 +604,9 @@
   },
   "javelin": {
     "name": "Azagaia"
+  },
+  "javelin-of-lightning": {
+    "name": "Azagaia do Relâmpago"
   },
   "jeweler-s-tools": {
     "name": "Ferramentas de Joalheiro"
@@ -503,6 +662,9 @@
   "longsword": {
     "name": "Espada Longa"
   },
+  "luck-blade": {
+    "name": "Lâmina da Sorte"
+  },
   "lute": {
     "name": "Alaúde"
   },
@@ -511,6 +673,15 @@
   },
   "mace": {
     "name": "Maça"
+  },
+  "mace-of-disruption": {
+    "name": "Maça da Ruptura"
+  },
+  "mace-of-smiting": {
+    "name": "Maça do Golpe Certeiro"
+  },
+  "mace-of-terror": {
+    "name": "Maça do Terror"
   },
   "magnifying-glass": {
     "name": "Lupa",
@@ -554,6 +725,9 @@
   "miner-s-pick": {
     "name": "Picareta de Mineiro"
   },
+  "mithral-armor": {
+    "name": "Armadura de Mithral"
+  },
   "morningstar": {
     "name": "Maça Estrela"
   },
@@ -567,6 +741,12 @@
   "net": {
     "name": "Rede",
     "description": "Especial. Uma criatura de tamanho Grande ou menor atingida por uma rede estará {@condition restrained||contida} até ser libertada. A rede não tem efeito em criaturas que não possuem forma ou naquelas de tamanho Enorme ou maior. Uma criatura pode usar sua ação para fazer um teste de Força com {@dc 10|CD 10}, libertando-se ou libertando outra criatura dentro de seu alcance em caso de sucesso. Causar 5 pontos de dano cortante à rede (CA 10) também liberta a criatura sem machucá-la, destruindo a rede. Ao usar uma ação, ação bônus ou reação para atacar com uma rede, você pode realizar apenas um ataque, independentemente do número de ataques que você pode fazer normalmente."
+  },
+  "nine-lives-stealer": {
+    "name": "Ladra de Nove Vidas"
+  },
+  "oathbow": {
+    "name": "Arco do Juramento"
   },
   "oil-flask": {
     "name": "Óleo (frasco)",
@@ -637,6 +817,9 @@
   "plate-armor": {
     "name": "Armadura de Placas",
     "description": "Esta armadura consiste em placas de metal moldadas e conectadas de modo a cobrir todo o corpo do usuário. O conjunto de placas inclui manoplas, pesadas botas de couro, um elmo com visor e espessas camadas de enchimento por baixo da armadura. Cintas e fivelas ajudam a distribuir o seu peso pelo corpo."
+  },
+  "plate-armor-of-etherealness": {
+    "name": "Armadura de Placas Etérea"
   },
   "platinum": {
     "name": "Platina"
@@ -784,6 +967,9 @@
   "rations-1-day": {
     "name": "Rações (1 dia)",
     "description": "Rações consistem em alimentos secos adequados para viagens longas, incluindo charque, frutas secas, biscoito seco e nozes."
+  },
+  "red-dragon-scale-mail": {
+    "name": "Cota de Escamas de Dragão Vermelho"
   },
   "reliquary": {
     "name": "Relicário"
@@ -951,6 +1137,9 @@
   "scimitar": {
     "name": "Cimitarra"
   },
+  "scimitar-of-speed": {
+    "name": "Cimitarra da Velocidade"
+  },
   "sealing-wax": {
     "name": "Cera de Selar"
   },
@@ -966,6 +1155,9 @@
   "shield": {
     "name": "Escudo",
     "description": "Um escudo pode ser feito de madeira ou metal e pode ser carregado em uma das mãos. Empunhar um escudo aumenta sua Classe de Armadura em 2. Você só recebe este benefício por um único escudo empunhado."
+  },
+  "shield-of-missile-attraction": {
+    "name": "Escudo de Atração de Projéteis"
   },
   "shortbow": {
     "name": "Arco Curto"
@@ -994,6 +1186,9 @@
   },
   "silver": {
     "name": "Prata"
+  },
+  "silver-dragon-scale-mail": {
+    "name": "Cota de Escamas de Dragão de Prata"
   },
   "sled": {
     "name": "Trenó"
@@ -1052,6 +1247,9 @@
   "spellbook": {
     "name": "Grimório",
     "description": "Essencial para magos, um livro de magias é um tomo encadernado em couro com 100 páginas de velino em branco, adequadas para a inscrição de magias."
+  },
+  "spellguard-shield": {
+    "name": "Escudo Guarda-Magia"
   },
   "splint-armor": {
     "name": "Armadura de Talas",
@@ -1113,6 +1311,18 @@
     "name": "Armadura de Couro Batido",
     "description": "Feita de um couro mais rígido, porém flexível, reforçado com rebites próximos uns dos outros ou com cravos."
   },
+  "sun-blade": {
+    "name": "Lâmina Solar"
+  },
+  "sword-of-life-stealing": {
+    "name": "Espada Ladra de Vida"
+  },
+  "sword-of-sharpness": {
+    "name": "Espada Afiada"
+  },
+  "sword-of-wounding": {
+    "name": "Espada Ferina"
+  },
   "tankard": {
     "name": "Caneca",
     "description": ""
@@ -1144,6 +1354,9 @@
   "trident": {
     "name": "Tridente"
   },
+  "trident-of-fish-command": {
+    "name": "Tridente de Comando dos Peixes"
+  },
   "truth-serum": {
     "name": "Soro da Verdade"
   },
@@ -1155,8 +1368,14 @@
     "name": "Ampola",
     "description": "Um frasco pode conter até 150 mililitros de líquido."
   },
+  "vicious-weapon": {
+    "name": "Arma Cruel"
+  },
   "viol": {
     "name": "Viola"
+  },
+  "vorpal-sword": {
+    "name": "Espada Vorpal"
   },
   "wagon": {
     "name": "Carroção"
@@ -1227,6 +1446,9 @@
   },
   "whip": {
     "name": "Chicote"
+  },
+  "white-dragon-scale-mail": {
+    "name": "Cota de Escamas de Dragão Branco"
   },
   "woodcarver-s-tools": {
     "name": "Ferramentas de Entalhador"
