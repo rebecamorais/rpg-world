@@ -1075,11 +1075,14 @@ describe('variantes genéricas (#280, parte 3)', () => {
   });
 
   it('base que é toda arma vira só o tipo; a exceção vai em except', () => {
-    const item = toVariantItem(plus1Weapon51, bases51);
-    expect(toItemData(item)).toMatchObject({
-      id: '1-weapon',
-      appliesTo: { kind: 'weapon', except: ['net'] },
+    // A variant the SRD doesn't correct (the "+1 Weapon" of 2014 is "any", see below)
+    const anyButNet = { ...plus1Weapon51, name: 'Weapon of Testing' };
+    expect(toItemData(toVariantItem(anyButNet, bases51)).appliesTo).toEqual({
+      kind: 'weapon',
+      except: ['net'],
     });
+    const item = toVariantItem(plus1Weapon51, bases51);
+    expect(toItemData(item)).toMatchObject({ id: '1-weapon' });
     expect(toItemText(item).description).toBe(
       'You have a +1 bonus to attack and damage rolls made with this magic weapon.',
     );
@@ -1166,5 +1169,85 @@ describe('variantes genéricas (#280, parte 3)', () => {
         bases51,
       ),
     ).toThrow(/weird/);
+  });
+});
+
+describe('texto do SRD nas armas e armaduras da parte 3 (#280)', () => {
+  it('2014: o dano crítico é o do SRD 5.1 (2d6), sem a nota do 5etools', () => {
+    const mace: FiveToolsItem = {
+      name: 'Mace of Smiting',
+      source: 'DMG',
+      srd: true,
+      type: 'M',
+      rarity: 'rare',
+      entries: [
+        "When you roll a 20 on an attack roll made with this weapon, the target takes an extra 7 bludgeoning damage, or an extra 14 bludgeoning damage if it's a construct. If a construct has 25 hit points or fewer after taking this damage, it is destroyed.",
+        '{@note Note: According to the SRD, it is an extra {@damage 2d6} and {@damage 4d6} bludgeoning damage, although {@link this is incorrect|https://rpg.stackexchange.com/a/174522/53884}}.',
+      ],
+    };
+    expect(toItemText(mace).description).toBe(
+      "When you roll a 20 on an attack roll made with this weapon, the target takes an extra {@damage 2d6} bludgeoning damage, or {@damage 4d6} bludgeoning damage if it's a construct. If a construct has 25 hit points or fewer after taking this damage, it is destroyed.",
+    );
+  });
+
+  it('2024: "a propriedade Arremesso", como o SRD 5.2.1 escreve', () => {
+    const thrower: FiveToolsItem = {
+      name: 'Dwarven Thrower',
+      source: 'XDMG',
+      srd52: true,
+      type: 'M|XPHB',
+      rarity: 'very rare',
+      entries: [
+        'It has {@itemProperty T|XPHB|Thrown} with a normal range of 20 feet and a long range of 60 feet.',
+      ],
+    };
+    expect(toItemText(thrower).description).toBe(
+      'It has the {@itemProperty T|XPHB|Thrown} property with a normal range of 20 feet and a long range of 60 feet.',
+    );
+  });
+
+  it('2024: a munição +1 sem o preço que o 5etools acrescenta', () => {
+    const ammo = toVariantItem(
+      {
+        name: '+1 Ammunition',
+        type: 'GV|XDMG',
+        requires: [{ type: 'A|XPHB' }],
+        entries: [
+          'You have a +1 bonus to attack and damage rolls made with this piece of magic ammunition.',
+          'Ten pieces of this ammunition are equivalent in value to a potion of the same rarity {@note ({@table Magic Item Values by Rarity; Magic Item Rarities and Values|XDMG|200 GP})}.',
+        ],
+        inherits: { source: 'XDMG', srd52: true, rarity: 'uncommon', bonusWeapon: '+1' },
+      },
+      [{ name: 'Arrow', source: 'XPHB', srd52: true, type: 'A|XPHB', arrow: true }],
+    );
+    expect(toItemText(ammo).description).toBe(
+      'You have a +1 bonus to attack rolls and damage rolls made with this piece of magic ammunition.\nTen pieces of this ammunition are equivalent in value to a potion of the same rarity.',
+    );
+  });
+});
+
+describe('base da variante como o SRD escreve (#280, parte 3)', () => {
+  it('2014: Arma +1 é "Weapon (any)", com a rede; a Flecha Assassina é só flecha', () => {
+    expect(toItemData(toVariantItem(plus1Weapon51, bases51)).appliesTo).toEqual({ kind: 'weapon' });
+    const arrowOfSlaying: FiveToolsMagicVariant = {
+      name: 'Arrow of Slaying (*)',
+      type: 'GV|DMG',
+      requires: [{ arrow: true }, { bolt: true }],
+      inherits: { source: 'DMG', srd: true, rarity: 'very rare', entries: ['An arrow.'] },
+    };
+    const ammo: FiveToolsItem[] = [
+      { name: 'Arrows (20)', source: 'PHB', srd: true, type: 'A', arrow: true },
+      { name: 'Crossbow Bolts (20)', source: 'PHB', srd: true, type: 'A', bolt: true },
+    ];
+    expect(toItemData(toVariantItem(arrowOfSlaying, ammo)).appliesTo).toEqual({
+      kind: 'ammunition',
+      only: ['arrows-20'],
+    });
+  });
+
+  it('a lista do SRD entra na lista de nomes que a importação precisa ver', () => {
+    expect(unseenListedItems('srd-5.1', [])).toEqual(
+      expect.arrayContaining(['Arrow of Slaying', '+1 Weapon', 'Vicious Weapon']),
+    );
   });
 });

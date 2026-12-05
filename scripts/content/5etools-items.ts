@@ -225,6 +225,34 @@ const scrollFixes = (book: ItemBook, fixes: (level: string) => SrdFix[]) =>
 const GM_FIX: SrdFix = { from: 'the DM', to: 'the GM' };
 
 /**
+ * 5etools writes the DMG errata's fixed damage on a 20 and a note that the SRD 5.1 gives dice; the
+ * SRD 5.1 is the one that stays (#280, part 3).
+ */
+const SRD51_DICE_NOTE: SrdFix = { from: /\n\{@note Note: According to the SRD[^\n]*/, to: '' };
+
+/** The SRD 5.2.1 writes "the Thrown property" where 5etools has the tag alone. */
+const propertyFix = (code: string, name: string): SrdFix => ({
+  from: `{@itemProperty ${code}|XPHB|${name}}`,
+  to: `the {@itemProperty ${code}|XPHB|${name}} property`,
+});
+
+/** The +1, +2 and +3 rows of the SRD 5.2.1 tables, in its words (pp. 209, 210 and 253). */
+const bonusFixes52 = Object.fromEntries(
+  [1, 2, 3].flatMap((n) => [
+    [
+      `+${n} Ammunition`,
+      [
+        { from: 'attack and damage rolls', to: 'attack rolls and damage rolls' },
+        // 5etools adds the price from the paid book's table
+        { from: / \{@note \(\{@table Magic Item Values[^}]*\}\)\}/, to: '' },
+      ],
+    ],
+    [`+${n} Weapon`, [{ from: 'attack and damage rolls', to: 'attack rolls and damage rolls' }]],
+    [`+${n} Armor`, [{ from: 'bonus to AC', to: 'bonus to Armor Class' }]],
+  ]),
+) as Record<string, SrdFix[]>;
+
+/**
  * Where the 5etools text (DMG/XDMG) isn't the SRD's: names the SRD doesn't use, a sentence from
  * the paid book and typos, by the item's 5etools name. Each `from` was found by comparing every
  * sentence with the SRD 5.1 and 5.2.1 PDFs (plan 2026-12-04-venenos-e-pocoes-em-arquivo). If
@@ -275,6 +303,41 @@ const SRD_FIXES: Readonly<Record<ItemBook, Readonly<Record<string, readonly SrdF
       },
     ],
     'Wand of Wonder': [GM_FIX],
+    // #280, part 3 (SRD 5.1 pp. 219, 229, 246 and 248)
+    'Demon Armor': [
+      { from: 'attack and damage rolls and', to: 'attack rolls and damage rolls and' },
+    ],
+    'Mace of Smiting': [
+      {
+        from: 'takes an extra 7 bludgeoning damage, or an extra 14 bludgeoning damage',
+        to: 'takes an extra {@damage 2d6} bludgeoning damage, or {@damage 4d6} bludgeoning damage',
+      },
+      SRD51_DICE_NOTE,
+    ],
+    'Sword of Life Stealing': [
+      {
+        from: "takes an extra 10 necrotic damage if it isn't a construct or an undead. You also gain 10 temporary hit points.",
+        to: "takes an extra {@damage 3d6} necrotic damage, provided that the target isn't a construct or an undead. You gain temporary hit points equal to the extra damage dealt.",
+      },
+      SRD51_DICE_NOTE,
+    ],
+    'Sword of Sharpness': [
+      {
+        from: 'takes an extra 14 slashing damage',
+        to: 'takes an extra {@damage 4d6} slashing damage',
+      },
+      GM_FIX,
+      SRD51_DICE_NOTE,
+      { from: "speak the sword's command to", to: "speak the sword's command word to" },
+    ],
+    'Vicious Weapon': [
+      {
+        from: "When you roll a 20 with this magic weapon, the target takes an extra 7 damage of the weapon's type.",
+        to: "When you roll a 20 on your attack roll with this magic weapon, your critical hit deals an extra {@damage 2d6} damage of the weapon's type.",
+      },
+      SRD51_DICE_NOTE,
+    ],
+    'Vorpal Sword': [GM_FIX],
   },
   'srd-5.2': {
     'Carrion Crawler Mucus': [{ from: 'Carrion Crawler Mucus', to: 'Crawler Mucus' }],
@@ -294,6 +357,20 @@ const SRD_FIXES: Readonly<Record<ItemBook, Readonly<Record<string, readonly SrdF
     ),
     'Ring of Spell Storing': [GM_FIX],
     'Wand of Wonder': [GM_FIX],
+    // #280, part 3 (SRD 5.2.1 pp. 209-253)
+    ...bonusFixes52,
+    'Ammunition of Slaying': [GM_FIX],
+    'Dwarven Thrower': [propertyFix('T', 'Thrown')],
+    'Hammer of Thunderbolts': [propertyFix('T', 'Thrown')],
+    'Mithral Armor': [
+      {
+        from: 'A mithral chain shirt or breastplate can be worn under normal clothes.',
+        to: 'Armor made of this substance can be worn under normal clothes.',
+      },
+    ],
+    'Quarterstaff of the Acrobat': [propertyFix('T', 'Thrown')],
+    'Sun Blade': [propertyFix('F', 'Finesse')],
+    'Vorpal Sword': [GM_FIX],
   },
 };
 
@@ -480,6 +557,7 @@ export function unseenListedItems(book: ItemBook, seen: FiveToolsItem[]) {
     ...Object.keys(SRD_NAMES[book]),
     ...Object.keys(SRD_FIXES[book]),
     ...SRD_UNRESTRICTED_ATTUNEMENT[book],
+    ...Object.keys(SRD_BASES[book]),
   ];
   return [...new Set(listed)].filter((name) => !names.has(name));
 }
@@ -716,6 +794,38 @@ const VARIANT_KINDS: Partial<Record<ItemCategory, NonNullable<ItemData['appliesT
 const GENERIC_MARK = / \(\*\)$/;
 const GENERIC_NOTE = /^\{@note \* This generic variant/;
 
+/**
+ * Where the SRD's base line isn't 5etools' `requires`/`excludes`, by the variant's name: the SRD
+ * 5.1 "+1 Weapon" and Vicious Weapon are "Weapon (any)", the Net included (pp. 248 and 250), and
+ * its Arrow of Slaying is "Weapon (arrow)", without the bolts (p. 209). If 5etools stops having the
+ * difference, the import stops.
+ */
+const SRD_BASES: Readonly<
+  Record<ItemBook, Readonly<Record<string, { requires?: VariantMatch[]; anyBase?: true }>>>
+> = {
+  'srd-5.1': {
+    ...Object.fromEntries(['+1', '+2', '+3'].map((n) => [`${n} Weapon`, { anyBase: true }])),
+    'Vicious Weapon': { anyBase: true },
+    'Arrow of Slaying': { requires: [{ arrow: true }] },
+  },
+  'srd-5.2': {},
+};
+
+/** The variant with the SRD's base line, where it isn't 5etools'. */
+function withSrdBases(variant: FiveToolsMagicVariant, name: string): FiveToolsMagicVariant {
+  const book = bookOf(variant.inherits as FiveToolsItem);
+  const fix = book && SRD_BASES[book][name];
+  if (!fix) return variant;
+  if (fix.anyBase && !variant.excludes) {
+    throw new Error(`${variant.name}: 5etools no longer leaves a base out`);
+  }
+  return {
+    ...variant,
+    requires: fix.requires ?? variant.requires,
+    excludes: fix.anyBase ? undefined : variant.excludes,
+  };
+}
+
 export const isSrdVariant = (variant: FiveToolsMagicVariant, book: ItemBook) =>
   // A few 2024 adventure variants have no `inherits`: none is in the SRD
   variant.inherits !== undefined &&
@@ -804,11 +914,12 @@ export function toVariantItem(
   const entries = variant.entries
     ? variant.entries.filter((e) => !(typeof e === 'string' && GENERIC_NOTE.test(e)))
     : inherited.entries?.map((e) => fillVariantText(variant, e));
+  const name = variant.name.replace(GENERIC_MARK, '');
   return {
     ...inherited,
-    name: variant.name.replace(GENERIC_MARK, ''),
+    name,
     entries,
-    appliesTo: toAppliesTo(variant, bases),
+    appliesTo: toAppliesTo(withSrdBases(variant, name), bases),
   };
 }
 

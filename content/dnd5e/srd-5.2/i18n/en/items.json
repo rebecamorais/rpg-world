@@ -1,11 +1,11 @@
 {
   "1-ammunition": {
     "name": "+1 Ammunition",
-    "description": "You have a +1 bonus to attack and damage rolls made with this piece of magic ammunition. Once it hits a target, the ammunition is no longer magical.\nThis ammunition is typically found or sold in quantities of ten or twenty pieces. Ten pieces of this ammunition are equivalent in value to a potion of the same rarity {@note ({@table Magic Item Values by Rarity; Magic Item Rarities and Values|XDMG|200 GP})}."
+    "description": "You have a +1 bonus to attack rolls and damage rolls made with this piece of magic ammunition. Once it hits a target, the ammunition is no longer magical.\nThis ammunition is typically found or sold in quantities of ten or twenty pieces. Ten pieces of this ammunition are equivalent in value to a potion of the same rarity."
   },
   "1-armor": {
     "name": "+1 Armor",
-    "description": "You have a +1 bonus to AC while wearing this armor."
+    "description": "You have a +1 bonus to Armor Class while wearing this armor."
   },
   "1-shield": {
     "name": "+1 Shield",
@@ -18,15 +18,15 @@
   },
   "1-weapon": {
     "name": "+1 Weapon",
-    "description": "You have a +1 bonus to attack and damage rolls made with this magic weapon."
+    "description": "You have a +1 bonus to attack rolls and damage rolls made with this magic weapon."
   },
   "2-ammunition": {
     "name": "+2 Ammunition",
-    "description": "You have a +2 bonus to attack and damage rolls made with this piece of magic ammunition. Once it hits a target, the ammunition is no longer magical.\nThis ammunition is typically found or sold in quantities of ten or twenty pieces. Ten pieces of this ammunition are equivalent in value to a potion of the same rarity {@note ({@table Magic Item Values by Rarity; Magic Item Rarities and Values|XDMG|2,000 GP})}."
+    "description": "You have a +2 bonus to attack rolls and damage rolls made with this piece of magic ammunition. Once it hits a target, the ammunition is no longer magical.\nThis ammunition is typically found or sold in quantities of ten or twenty pieces. Ten pieces of this ammunition are equivalent in value to a potion of the same rarity."
   },
   "2-armor": {
     "name": "+2 Armor",
-    "description": "You have a +2 bonus to AC while wearing this armor."
+    "description": "You have a +2 bonus to Armor Class while wearing this armor."
   },
   "2-shield": {
     "name": "+2 Shield",
@@ -39,15 +39,15 @@
   },
   "2-weapon": {
     "name": "+2 Weapon",
-    "description": "You have a +2 bonus to attack and damage rolls made with this magic weapon."
+    "description": "You have a +2 bonus to attack rolls and damage rolls made with this magic weapon."
   },
   "3-ammunition": {
     "name": "+3 Ammunition",
-    "description": "You have a +3 bonus to attack and damage rolls made with this piece of magic ammunition. Once it hits a target, the ammunition is no longer magical.\nThis ammunition is typically found or sold in quantities of ten or twenty pieces. Ten pieces of this ammunition are equivalent in value to a potion of the same rarity {@note ({@table Magic Item Values by Rarity; Magic Item Rarities and Values|XDMG|20,000 GP})}."
+    "description": "You have a +3 bonus to attack rolls and damage rolls made with this piece of magic ammunition. Once it hits a target, the ammunition is no longer magical.\nThis ammunition is typically found or sold in quantities of ten or twenty pieces. Ten pieces of this ammunition are equivalent in value to a potion of the same rarity."
   },
   "3-armor": {
     "name": "+3 Armor",
-    "description": "You have a +3 bonus to AC while wearing this armor."
+    "description": "You have a +3 bonus to Armor Class while wearing this armor."
   },
   "3-shield": {
     "name": "+3 Shield",
@@ -60,7 +60,7 @@
   },
   "3-weapon": {
     "name": "+3 Weapon",
-    "description": "You have a +3 bonus to attack and damage rolls made with this magic weapon."
+    "description": "You have a +3 bonus to attack rolls and damage rolls made with this magic weapon."
   },
   "acid": {
     "name": "Acid",
@@ -82,7 +82,7 @@
   "ale-mug": { "name": "Ale (mug)" },
   "ammunition-of-slaying": {
     "name": "Ammunition of Slaying",
-    "description": "This magic ammunition is meant to slay creatures of a particular type, which the DM chooses or determines randomly by rolling on the table below. If a creature of that type takes damage from the ammunition, the creature makes a {@dc 17} Constitution saving throw, taking an extra {@damage 6d10} Force damage on a failed save or half as much extra damage on a successful one.\nAfter dealing its extra damage to a creature, the ammunition becomes nonmagical.\n1d100 | Creature Type\n01-10 | Aberrations\n11-15 | Beasts\n16-20 | Celestials\n21-25 | Constructs\n26-35 | Dragons\n36-45 | Elementals\n46-50 | Humanoids\n51-60 | Fey\n61-70 | Fiends\n71-75 | Giants\n76-80 | Monstrosities\n81-85 | Oozes\n86-90 | Plants\n91-00 | Undead"
+    "description": "This magic ammunition is meant to slay creatures of a particular type, which the GM chooses or determines randomly by rolling on the table below. If a creature of that type takes damage from the ammunition, the creature makes a {@dc 17} Constitution saving throw, taking an extra {@damage 6d10} Force damage on a failed save or half as much extra damage on a successful one.\nAfter dealing its extra damage to a creature, the ammunition becomes nonmagical.\n1d100 | Creature Type\n01-10 | Aberrations\n11-15 | Beasts\n16-20 | Celestials\n21-25 | Constructs\n26-35 | Dragons\n36-45 | Elementals\n46-50 | Humanoids\n51-60 | Fey\n61-70 | Fiends\n71-75 | Giants\n76-80 | Monstrosities\n81-85 | Oozes\n86-90 | Plants\n91-00 | Undead"
   },
   "amulet": {
     "name": "Amulet",
@@ -392,7 +392,7 @@
   },
   "dwarven-thrower": {
     "name": "Dwarven Thrower",
-    "description": "You gain a +3 bonus to attack rolls and damage rolls made with this magic weapon. It has {@itemProperty T|XPHB|Thrown} with a normal range of 20 feet and a long range of 60 feet. When you hit with a ranged attack using this weapon, it deals an extra {@damage 1d8} Force damage, or an extra {@damage 2d8} Force damage if the target is a Giant. Immediately after hitting or missing, the weapon flies back to your hand.",
+    "description": "You gain a +3 bonus to attack rolls and damage rolls made with this magic weapon. It has the {@itemProperty T|XPHB|Thrown} property with a normal range of 20 feet and a long range of 60 feet. When you hit with a ranged attack using this weapon, it deals an extra {@damage 1d8} Force damage, or an extra {@damage 2d8} Force damage if the target is a Giant. Immediately after hitting or missing, the weapon flies back to your hand.",
     "attunementBy": "by a Dwarf or a Creature Attuned to a {@item Belt of Dwarvenkind|XDMG}"
   },
   "elephant": { "name": "Elephant" },
@@ -494,7 +494,7 @@
   "half-plate-armor": { "name": "Half Plate Armor" },
   "hammer-of-thunderbolts": {
     "name": "Hammer of Thunderbolts",
-    "description": "You gain a +1 bonus to attack rolls and damage rolls made with this magic weapon.\nThe weapon has 5 charges. You can expend 1 charge and make a ranged attack with the weapon, hurling it as if it had {@itemProperty T|XPHB|Thrown} with a normal range of 20 feet and a long range of 60 feet.\nIf the attack hits, the weapon unleashes a thunderclap audible out to 300 feet. The target and every creature within 30 feet of it other than you must succeed on a {@dc 17} Constitution saving throw or have the {@condition Stunned|XPHB} condition until the end of your next turn. Immediately after hitting or missing, the weapon flies back to your hand. The weapon regains {@dice 1d4 + 1} expended charges daily at dawn.\nGiant's Bane. While you are attuned to the weapon and wearing either a {@item Belt of Giant Strength|XDMG} or {@item Gauntlets of Ogre Power|XDMG} to which you are also attuned, you gain the following benefits:\n• Giants' Bane. When you roll a 20 on the {@dice d20} for an attack roll made with this weapon against a Giant, the creature must succeed on a {@dc 17} Constitution saving throw or die.\n• Might of Giants. The Strength score bestowed by your {@item Belt of Giant Strength|XDMG} or {@item Gauntlets of Ogre Power|XDMG} increases by 4, to a maximum of 30."
+    "description": "You gain a +1 bonus to attack rolls and damage rolls made with this magic weapon.\nThe weapon has 5 charges. You can expend 1 charge and make a ranged attack with the weapon, hurling it as if it had the {@itemProperty T|XPHB|Thrown} property with a normal range of 20 feet and a long range of 60 feet.\nIf the attack hits, the weapon unleashes a thunderclap audible out to 300 feet. The target and every creature within 30 feet of it other than you must succeed on a {@dc 17} Constitution saving throw or have the {@condition Stunned|XPHB} condition until the end of your next turn. Immediately after hitting or missing, the weapon flies back to your hand. The weapon regains {@dice 1d4 + 1} expended charges daily at dawn.\nGiant's Bane. While you are attuned to the weapon and wearing either a {@item Belt of Giant Strength|XDMG} or {@item Gauntlets of Ogre Power|XDMG} to which you are also attuned, you gain the following benefits:\n• Giants' Bane. When you roll a 20 on the {@dice d20} for an attack roll made with this weapon against a Giant, the creature must succeed on a {@dc 17} Constitution saving throw or die.\n• Might of Giants. The Strength score bestowed by your {@item Belt of Giant Strength|XDMG} or {@item Gauntlets of Ogre Power|XDMG} increases by 4, to a maximum of 30."
   },
   "hand-crossbow": { "name": "Hand Crossbow" },
   "handaxe": { "name": "Handaxe" },
@@ -652,7 +652,7 @@
   },
   "mithral-armor": {
     "name": "Mithral Armor",
-    "description": "Mithral is a light, flexible metal. A mithral chain shirt or breastplate can be worn under normal clothes.\nIf the armor normally imposes disadvantage on Dexterity ({@skill Stealth|XPHB}) checks or has a Strength requirement, the mithral version of the armor doesn't."
+    "description": "Mithral is a light, flexible metal. Armor made of this substance can be worn under normal clothes.\nIf the armor normally imposes disadvantage on Dexterity ({@skill Stealth|XPHB}) checks or has a Strength requirement, the mithral version of the armor doesn't."
   },
   "morningstar": { "name": "Morningstar" },
   "mule": { "name": "Mule" },
@@ -918,7 +918,7 @@
   "quarterstaff": { "name": "Quarterstaff" },
   "quarterstaff-of-the-acrobat": {
     "name": "Quarterstaff of the Acrobat",
-    "description": "You have a +2 bonus to attack rolls and damage rolls made with this magic weapon.\nWhile holding this weapon, you can cause it to emit green {@variantrule Dim Light|XPHB} out to 10 feet, either as a {@variantrule Bonus Action|XPHB} or after you roll {@variantrule Initiative|XPHB}, or you can extinguish the light as a {@variantrule Bonus Action|XPHB}.\nWhile holding this weapon, you can take a {@variantrule Bonus Action|XPHB} to alter its form, turning it into a 6-inch rod (for ease of storage) or a 10-foot pole, or reverting it a Quarterstaff; the weapon will elongate only as far as the surrounding space allows.\nIn certain forms, the weapon has the following additional properties.\nAcrobatic Assist (Quarterstaff and 10-Foot Pole Forms Only). While holding this weapon, you have {@variantrule Advantage|XPHB} on Dexterity ({@skill Acrobatics|XPHB}) checks.\nAttack Deflection (Quarterstaff Form Only). When you are hit by an attack while holding the weapon, you can take a {@variantrule Reaction|XPHB} to twirl the weapon around you, gaining a +5 bonus to your {@variantrule Armor Class|XPHB} against the triggering attack, potentially causing the attack to miss you. You can't use this property again until you finish a {@variantrule Short Rest|XPHB|Short} or {@variantrule Long Rest|XPHB}.\nRanged Weapon (Quarterstaff Form Only). This weapon has {@itemProperty T|XPHB|Thrown} with a normal range of 30 feet and a long range of 120 feet. Immediately after you make a ranged attack with the weapon, it flies back to your hand."
+    "description": "You have a +2 bonus to attack rolls and damage rolls made with this magic weapon.\nWhile holding this weapon, you can cause it to emit green {@variantrule Dim Light|XPHB} out to 10 feet, either as a {@variantrule Bonus Action|XPHB} or after you roll {@variantrule Initiative|XPHB}, or you can extinguish the light as a {@variantrule Bonus Action|XPHB}.\nWhile holding this weapon, you can take a {@variantrule Bonus Action|XPHB} to alter its form, turning it into a 6-inch rod (for ease of storage) or a 10-foot pole, or reverting it a Quarterstaff; the weapon will elongate only as far as the surrounding space allows.\nIn certain forms, the weapon has the following additional properties.\nAcrobatic Assist (Quarterstaff and 10-Foot Pole Forms Only). While holding this weapon, you have {@variantrule Advantage|XPHB} on Dexterity ({@skill Acrobatics|XPHB}) checks.\nAttack Deflection (Quarterstaff Form Only). When you are hit by an attack while holding the weapon, you can take a {@variantrule Reaction|XPHB} to twirl the weapon around you, gaining a +5 bonus to your {@variantrule Armor Class|XPHB} against the triggering attack, potentially causing the attack to miss you. You can't use this property again until you finish a {@variantrule Short Rest|XPHB|Short} or {@variantrule Long Rest|XPHB}.\nRanged Weapon (Quarterstaff Form Only). This weapon has the {@itemProperty T|XPHB|Thrown} property with a normal range of 30 feet and a long range of 120 feet. Immediately after you make a ranged attack with the weapon, it flies back to your hand."
   },
   "quiver": { "name": "Quiver", "description": "A Quiver holds up to 20 Arrows." },
   "rapier": { "name": "Rapier" },
@@ -1292,7 +1292,7 @@
   "studded-leather-armor": { "name": "Studded Leather Armor" },
   "sun-blade": {
     "name": "Sun Blade",
-    "description": "This item appears to be a sword hilt.\nBlade of Radiance. While grasping the hilt, you can take a {@variantrule Bonus Action|XPHB} to cause a blade of pure radiance to spring into existence or make the blade disappear. While the blade exists, this magic weapon functions as a Longsword with {@itemProperty F|XPHB|Finesse}. If you are proficient with Longswords or Shortswords, you are proficient with the Sun Blade.\nYou gain a +2 bonus to attack rolls and damage rolls made with this weapon, which deals Radiant damage instead of Slashing damage. When you hit an Undead with it, that target takes an extra {@damage 1d8} Radiant damage.\nSunlight. The sword's luminous blade emits {@variantrule Bright Light|XPHB} in a 15-foot radius and {@variantrule Dim Light|XPHB} for an additional 15 feet. The light is sunlight. While the blade persists, you can take a {@action Magic|XPHB} action to expand or reduce its radius of {@variantrule Bright Light|XPHB} and {@variantrule Dim Light|XPHB} by 5 feet each, to a maximum of 30 feet each or a minimum of 10 feet each."
+    "description": "This item appears to be a sword hilt.\nBlade of Radiance. While grasping the hilt, you can take a {@variantrule Bonus Action|XPHB} to cause a blade of pure radiance to spring into existence or make the blade disappear. While the blade exists, this magic weapon functions as a Longsword with the {@itemProperty F|XPHB|Finesse} property. If you are proficient with Longswords or Shortswords, you are proficient with the Sun Blade.\nYou gain a +2 bonus to attack rolls and damage rolls made with this weapon, which deals Radiant damage instead of Slashing damage. When you hit an Undead with it, that target takes an extra {@damage 1d8} Radiant damage.\nSunlight. The sword's luminous blade emits {@variantrule Bright Light|XPHB} in a 15-foot radius and {@variantrule Dim Light|XPHB} for an additional 15 feet. The light is sunlight. While the blade persists, you can take a {@action Magic|XPHB} action to expand or reduce its radius of {@variantrule Bright Light|XPHB} and {@variantrule Dim Light|XPHB} by 5 feet each, to a maximum of 30 feet each or a minimum of 10 feet each."
   },
   "sword-of-life-stealing": {
     "name": "Sword of Life Stealing",
@@ -1363,7 +1363,7 @@
   },
   "vorpal-sword": {
     "name": "Vorpal Sword",
-    "description": "You gain a +3 bonus to attack rolls and damage rolls made with this magic weapon. In addition, the weapon ignores {@variantrule Resistance|XPHB} to Slashing damage.\nWhen you use this weapon to attack a creature that has at least one head and roll a 20 on the {@dice d20} for the attack roll, you cut off one of the creature's heads. The creature dies if it can't survive without the lost head. A creature is immune to this effect if it has {@variantrule Immunity|XPHB} to Slashing damage, if it doesn't have or need a head, or if the DM decides that the creature is too big for its head to be cut off with this weapon. Such a creature instead takes an extra 30 Slashing damage from the hit. If the creature has Legendary {@variantrule Resistance|XPHB}, it can expend one daily use of that trait to avoid losing its head, taking the extra damage instead."
+    "description": "You gain a +3 bonus to attack rolls and damage rolls made with this magic weapon. In addition, the weapon ignores {@variantrule Resistance|XPHB} to Slashing damage.\nWhen you use this weapon to attack a creature that has at least one head and roll a 20 on the {@dice d20} for the attack roll, you cut off one of the creature's heads. The creature dies if it can't survive without the lost head. A creature is immune to this effect if it has {@variantrule Immunity|XPHB} to Slashing damage, if it doesn't have or need a head, or if the GM decides that the creature is too big for its head to be cut off with this weapon. Such a creature instead takes an extra 30 Slashing damage from the hit. If the creature has Legendary {@variantrule Resistance|XPHB}, it can expend one daily use of that trait to avoid losing its head, taking the extra damage instead."
   },
   "wagon": { "name": "Wagon" },
   "wand": { "name": "Wand" },

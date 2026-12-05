@@ -23,7 +23,7 @@
     "id": "1-weapon",
     "category": "weapon",
     "rarity": "uncommon",
-    "appliesTo": { "kind": "weapon", "except": ["net"] }
+    "appliesTo": { "kind": "weapon" }
   },
   {
     "id": "2-ammunition",
@@ -40,12 +40,7 @@
     "rarity": "rare",
     "attunement": true
   },
-  {
-    "id": "2-weapon",
-    "category": "weapon",
-    "rarity": "rare",
-    "appliesTo": { "kind": "weapon", "except": ["net"] }
-  },
+  { "id": "2-weapon", "category": "weapon", "rarity": "rare", "appliesTo": { "kind": "weapon" } },
   {
     "id": "3-ammunition",
     "category": "ammunition",
@@ -70,7 +65,7 @@
     "id": "3-weapon",
     "category": "weapon",
     "rarity": "very-rare",
-    "appliesTo": { "kind": "weapon", "except": ["net"] }
+    "appliesTo": { "kind": "weapon" }
   },
   { "id": "abacus", "category": "gear", "value": 200, "weight": 2 },
   { "id": "acid-vial", "category": "gear", "value": 2500, "weight": 1 },
@@ -229,10 +224,7 @@
     "id": "arrow-of-slaying",
     "category": "ammunition",
     "rarity": "very-rare",
-    "appliesTo": {
-      "kind": "ammunition",
-      "only": ["arrow", "arrows-20", "crossbow-bolt", "crossbow-bolts-20"]
-    }
+    "appliesTo": { "kind": "ammunition", "only": ["arrow", "arrows-20"] }
   },
   { "id": "arrows-20", "category": "ammunition", "value": 100, "weight": 1 },
   { "id": "assassin-s-blood", "category": "gear", "value": 15000, "poisonType": "ingested" },
@@ -1511,7 +1503,7 @@
     "id": "vicious-weapon",
     "category": "weapon",
     "rarity": "rare",
-    "appliesTo": { "kind": "weapon", "except": ["net"] }
+    "appliesTo": { "kind": "weapon" }
   },
   { "id": "viol", "category": "instrument", "value": 3000, "weight": 1 },
   {
