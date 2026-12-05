@@ -2,7 +2,7 @@
 
 > **Para agentes:** use superpowers:executing-plans, tarefa por tarefa. Os passos usam caixas (`- [ ]`).
 
-**Estado:** aprovado em 04/12; parte 2 entregue (#357), importada e conferida nos PDFs. Parte 3 com tarefas escritas em 05/12, a aprovar (decisões 10 a 14). Parte 4 sem tarefas ainda. Só os dados; a ficha e a Mochila ficam para o fim, depois de todo o conteúdo do SRD estar em arquivo (decisão da Rebeca, 30/11).
+**Estado:** aprovado em 04/12; parte 2 entregue (#357), importada e conferida nos PDFs. Parte 3 com tarefas escritas e decisões 10 a 14 aprovadas pela Rebeca em 05/12. Parte 4 sem tarefas ainda: saem depois da parte 3. Ordem aprovada em 05/12: parte 3, parte 4, depois as criaturas (#287) e as armadilhas, perigos e doenças (#372), só dados. Só os dados; a ficha e a Mochila ficam para o fim, depois de todo o conteúdo do SRD estar em arquivo (decisão da Rebeca, 30/11).
 
 **Objetivo:** trazer para `content/` os itens mágicos do SRD que o primeiro passo deixou de fora (o #353 trouxe só a Poção de Cura e o Pergaminho de Magia). São cerca de 300 por edição, então o trabalho vai em três PRs, um por parte, cada um no molde do #353: importar, conferir nos PDFs, decisões no plano.
 
@@ -89,7 +89,7 @@ Do Claude (conferir):
    - A alternativa é um item por grupo, com a tabela no texto. Custa a ficha não saber qual resistência ou qual bônus o item dá.
 9. **Ball Lightning do Anel das Estrelas Cadentes de 2014:** o 5etools troca a tabela de dano por "(4 spheres = 2d4, …)". Ficou assim, porque diz só o que a tabela diz.
 
-Da parte 3 (escritas em 05/12, a aprovar com as tarefas):
+Da parte 3 (escritas e aprovadas pela Rebeca em 05/12, com as tarefas):
 
 10. **Variante genérica vira um item só, sem item base.** "+1 Weapon", "Flame Tongue" e "Armor of Fire Resistance" entram uma vez cada, e não uma vez por arma ou armadura que aceitam. É como o SRD escreve ("Weapon (any sword)"), mantém as chaves salvas poucas e estáveis (cerca de 40 no 5.1 e 51 no 5.2, contra milhares) e deixa para a ficha a escolha da arma base. O item genérico fica com a categoria (`weapon`, `armor`), sem dano nem CA, que vêm da base. **É a decisão que mais pede conferência,** porque a chave é salva na ficha. A alternativa, um item por combinação ("Flame Tongue Longsword"), é o que o 5etools mostra no site, mas o SRD não dá esses nomes.
 11. **O que a variante aceita como base vai para os dados,** campo `appliesTo` (`kind`: `weapon`, `armor`, `shield` ou `ammunition`; `only?`: ids de item base ou um grupo, `sword`, `axe`, `simple`, `martial`, `slashing`), traduzido do `requires`/`excludes` do 5etools. A ficha vai precisar dele para oferecer só as bases que valem; sem ele a informação some, porque a linha "Weapon (any sword)" do SRD não está na descrição. O importador para em `requires` que não sabe traduzir.
