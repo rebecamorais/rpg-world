@@ -1,8 +1,8 @@
 # Rolagens: motor de dados, aba Batalha, mestre e bot do Discord
 
-**Estado:** desenho de 05/12, **a aprovar**. Nada implementado, nenhum PR de código; a implementação fica suspensa até nova revisão. Substitui a proposta [rolagens-na-ficha](../../plans/2026-12-05-rolagens-na-ficha.md), que rolava só no navegador. Pesquisa: [síntese de 05/12](../../research/2026-12-05-srd-ux-crescimento/README.md).
+**Estado:** **arquitetura aprovada** pela revisão independente final de 05/12 (sobre o commit `d4de9b24`), com as correções F12 a F17 incorporadas abaixo, sem mudança de arquitetura. **Falta a dona:** confirmar R0 a R5 e R00 e aprovar o desenho. A aprovação da arquitetura não autoriza implementar: a ordem segue depois do conteúdo do SRD. Nada implementado, nenhum PR de código. Substitui a proposta [rolagens-na-ficha](../../plans/2026-12-05-rolagens-na-ficha.md), que rolava só no navegador. Pesquisa: [síntese de 05/12](../../research/2026-12-05-srd-ux-crescimento/README.md).
 
-Revisões: primeira revisão independente (achados F1 a F11), leitura de construtor e segunda revisão independente (bloqueios B1 a B3, maiores M1 a M8, menores), e terceira leitura (botão "mostrar no canal", chave do item no id, confirmação de R0 a R5, etapa de segurança), todas em 05/12. Cada achado foi conferido no código e no texto do SRD em `content/`; todos procederam (evidência na seção "Conferência da segunda revisão", no fim).
+Revisões: primeira revisão independente (achados F1 a F11), leitura de construtor e segunda revisão independente (bloqueios B1 a B3, maiores M1 a M8, menores), terceira leitura (botão "mostrar no canal", chave do item no id, confirmação de R0 a R5, etapa de segurança) e revisão final (F12 a F17, arquitetura aprovada), todas em 05/12. Cada achado foi conferido no código e no texto do SRD em `content/`; todos procederam (evidência na seção "Conferência da segunda revisão", no fim).
 
 Quem decidiu cada ponto vem marcado: **(dona)** é decisão da Rebeca; **(Claude)** é escolha técnica que ela pode rever; **(revisão)** veio de uma revisão e foi aceita pela dona.
 
@@ -116,14 +116,15 @@ Conferidas no texto do SRD em `content/dnd5e/srd-5.1/i18n/en/classes.json` e `sr
 
 ### Meia proficiência: duas regras distintas (revisão, F5 e M6)
 
-| Regra                           | Edição | Nível                   | Em quê                                                                                                        | Arredonda  |
-| ------------------------------- | ------ | ----------------------- | ------------------------------------------------------------------------------------------------------------- | ---------- |
-| Pau para Toda Obra (Bardo)      | 2014   | 2                       | Qualquer teste de atributo que ainda não some a proficiência (perícia, atributo puro, ferramenta, iniciativa) | Para baixo |
-| Pau para Toda Obra (Bardo)      | 2024   | 2                       | Teste de atributo que usa uma proficiência de perícia que a pessoa não tem                                    | Para baixo |
-| Atleta Extraordinário (Campeão) | 2014   | 7                       | Teste de FOR, DES ou CON que ainda não some a proficiência                                                    | Para cima  |
-| Atleta Extraordinário (Campeão) | 2024   | não existe no SRD 5.2.1 |                                                                                                               |            |
+| Regra                           | Edição | Nível | Em quê                                                                                                                                                                         | Arredonda  |
+| ------------------------------- | ------ | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- |
+| Pau para Toda Obra (Bardo)      | 2014   | 2     | Qualquer teste de atributo que ainda não some a proficiência (perícia, atributo puro, ferramenta, iniciativa)                                                                  | Para baixo |
+| Pau para Toda Obra (Bardo)      | 2024   | 2     | Teste de atributo que usa uma proficiência de perícia que a pessoa não tem                                                                                                     | Para baixo |
+| Atleta Extraordinário (Campeão) | 2014   | 7     | Teste de FOR, DES ou CON que ainda não some a proficiência                                                                                                                     | Para cima  |
+| Atleta Extraordinário (Campeão) | 2024   | 3     | **Não é meia proficiência:** dá vantagem na iniciativa e nos testes de FOR (Atletismo), e movimento depois de um crítico (`srd-5.2/i18n/en/classes.json`, no texto do Campeão) |            |
 
 - **Código de hoje:** `HALF_PROFICIENCY_FEATURES` (`class-progression.ts:120-124`) já distingue o arredondamento e os atributos do Atleta, mas só conhece a regra de 2014 e é chaveado só pelo id. Passa a ser por edição, com `appliesTo: 'any-check' | 'skill-check'` e os atributos, e com testes de perícia, atributo puro, ferramenta, iniciativa e passiva nas duas edições.
+- **A meia proficiência do Atleta Extraordinário é só de 2014 (revisão, F12):** em 2024 a característica existe com outro efeito (vantagem). A v1 não a aplica: na iniciativa e no Atletismo de um Campeão de 2024, a soma avisa "Atleta Extraordinário: vantagem não aplicada" (seção 8), e a pessoa escolhe vantagem antes de rolar.
 - **Nunca se somam:** se duas regras valem no mesmo teste (Bardo multiclasse Campeão em 2014), vale a maior. Nenhuma das duas entra num teste que já soma a proficiência.
 - **Exibição (dona):** a ficha mostra `(+2) 0`, com a meia proficiência entre parênteses e o valor sem ela, e uma dica ao passar o mouse ou tocar com o nome da regra. Na v1 isso só aparece na Batalha; o Status ganha junto com os botões de dado.
 - **Opção na ficha (dona):** uma opção por regra, ligada por padrão **(Claude)**.
@@ -152,6 +153,19 @@ Conferidas no texto do SRD em `content/dnd5e/srd-5.1/i18n/en/classes.json` e `sr
 - **O que se equipa (dona):** armas, armaduras e escudos. A CA não muda sozinha (FICHA-12); não há slots.
 - **Onde:** só nos containers do personagem (`backpack`, `chest`). O baú da mesa (`party_chest`) não tem a opção, e mover uma pilha para lá a desequipa.
 - **Onde se edita:** na Mochila. A Batalha só mostra.
+- **Ciclo de vida do `equipped` (revisão, F14):**
+
+  | O que acontece                                                                                               | `equipped`                                                                                                                                                                                            |
+  | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | Mover para outro container do mesmo personagem                                                               | Mantém                                                                                                                                                                                                |
+  | Mover para o baú da mesa ou para outro personagem                                                            | Vira `false`                                                                                                                                                                                          |
+  | Mover parte da pilha (nova linha no destino)                                                                 | A nova linha segue a regra acima pelo destino; a de origem mantém                                                                                                                                     |
+  | Mover para um container que já tem a mesma pilha (as duas viram uma, pela `UNIQUE (container_id, item_ref)`) | `true` se qualquer uma das duas estava equipada e o destino é do mesmo personagem; senão `false`                                                                                                      |
+  | Remover e desfazer                                                                                           | Volta como estava: o desfazer (`add_inventory_item_once`, `concurrent_writes.sql:199-220`) passa a receber o `equipped`, numa versão nova da função com o parâmetro opcional (migration só de adição) |
+  | Duplicar o personagem                                                                                        | Copiado: `duplicate_character` passa a copiar `equipped` junto com `item_ref` e `quantity`, na mesma migration                                                                                        |
+
+  Cada linha tem teste de integração.
+
 - **Itens de hoje:** `item_ref` é sempre uma chave de conteúdo do SRD; não existe item próprio. O homebrew futuro (`homebrew:<uuid>`) segue o mesmo caminho.
 
 ## 6. Ações
@@ -181,7 +195,8 @@ Toda arma equipada gera na hora as suas ações padrão, sem salvar nada **(Clau
   - `name`.
   - `itemRef?`: a chave do item, se a ação é ligada a um.
   - `replaces?`: o id de uma ação gerada que esta substitui.
-  - `attack?: { v, formula, ability: 'auto' | 'STR' | 'DEX' }`.
+  - `attack?: { v, formula, ability?: 'auto' | 'STR' | 'DEX' }`. O `ability` só existe nas ações geradas e nas salvas que não reescreveram a fórmula.
+  - **A fórmula escrita manda (revisão, F13):** numa ação com fórmula personalizada, o servidor avalia só a fórmula; o `ability` não entra na conta. No editor, o seletor FOR/DES troca a tag do atributo **dentro do texto da fórmula**, à vista; ele nunca muda a avaliação por fora.
   - `damage?: [{ v, formula, type }]`.
 - **Ocultar uma gerada:** `system_data.hiddenActions`, uma lista de ids `gen:…`, para quem não quer, por exemplo, o arremesso da adaga.
 - **Validação:** no servidor, ao salvar (sintaxe, limites, tags, dado principal, `replaces` apontando para um id `gen:` bem formado).
@@ -258,12 +273,21 @@ A rota confere tudo junto, na mesma consulta, antes de rolar:
   - Se a ficha foi aberta de dentro de uma mesa (pela aba Mesa), vem marcada essa mesa, se a rota autorizar.
   - Senão, se exatamente uma mesa do personagem tem combate ativo, vem marcada essa.
   - Senão (nenhuma ou mais de uma), vem "só para mim" até a pessoa escolher.
-- A escolha vale enquanto a página está aberta e fica guardada no `localStorage` por personagem, como conveniência.
+- **Precedência (revisão, F17),** da mais forte para a mais fraca:
+  1. a escolha feita agora, nesta página;
+  2. o contexto de navegação (ficha aberta pela aba de uma mesa), se a rota autorizar;
+  3. o destino seguro da escolha inicial acima.
+- **Preferência salva:** a última escolha fica no `localStorage` por personagem, mas **só como sugestão visual**: o seletor mostra "última vez: Mesa X", sem marcar. Ela nunca vira destino sozinha, então uma preferência antiga não publica em outra mesa.
+- O destino marcado aparece sempre ao lado do botão de rolar ("para: Mesa X" ou "só para mim").
 
 ### Publicar na mesa (revisão, F3)
 
 - Hoje ninguém publica pelo cliente: não há política de INSERT em `realtime.messages` (`20261115220000_party_realtime.sql:7-9`). Isso continua.
 - Com destino `party:X` e sem `hidden`, **a própria rota publica** no tópico `party:X` um evento novo, `roll`, com o resultado público: `rollId`, quem rolou, por qual personagem, o que rolou, as partes e o total.
+- **Duas formas do resultado (revisão, F16):** a resposta da rota a quem rolou e o evento público da mesa são montados separados, por funções diferentes, com testes que conferem o que cada uma leva.
+  - **A quem rolou:** tudo, incluindo os avisos de "não aplicado".
+  - **Ao evento público:** só o que todos na mesa podem ver: quem, por qual personagem, o que rolou, os dados, as partes vindas da fórmula e da ficha que já são visíveis na mesa, e o total. **Sem** os avisos de condições e regras não aplicadas: as condições de um participante seguem a visibilidade do combate (`combate-identificacao-e-visibilidade`), e o aviso podia vazá-las.
+  - Na dúvida sobre uma parte, ela fica só na resposta privada.
   - É a primeira mensagem com conteúdo nesse canal. É segura porque é pública para todos que escutam (a mesma política `party_channel_listen`) e só sai do servidor. Fica registrado no comentário da rota.
 - **Rolagem escondida nunca vai para o canal.**
 - **Falha ao publicar (revisão):**
@@ -365,6 +389,8 @@ Toda soma que poderia ser afetada por algo que o app não aplica diz isso, com n
 
 ### Segurança do bot: desenho próprio antes da fase do bot (revisão, B3)
 
+**Itens que o desenho de segurança tem que fechar (revisão, F15):** o tamanho e o conteúdo do identificador do botão "mostrar no canal" (o `custom_id` do Discord tem limite de tamanho, então o recibo pode não caber nele); o vínculo do recibo ao contexto de publicação (canal, servidor, interação de origem); recibos do Discord separados dos da web (chaves ou `kid` distintos, e um recibo de um nunca aceito pelo outro); e o que acontece num segundo clique no mesmo botão.
+
 Este desenho **não** decide como o bot age em nome da pessoa. **Etapa formal:** antes de qualquer código do bot, um desenho de segurança próprio escolhe e justifica o caminho e precisa de **aprovação independente** (revisão independente aprovando, depois a dona). Sem essa aprovação a fase do bot não começa. Ela não bloqueia as fases 1 a 6. O que já fica fixado:
 
 - **Os mesmos casos de uso:** o bot chama os mesmos casos de uso da API do app, com as mesmas permissões, incluindo a tabela da seção 7 **(dona)**.
@@ -380,7 +406,7 @@ Este desenho **não** decide como o bot age em nome da pessoa. **Etapa formal:**
 - **Visibilidade decidida antes de responder (revisão, M7):** a resposta adiada (tipo 5) já carrega se a mensagem final é pública ou privada (a marca de efêmera vai na própria resposta adiada), e isso não muda depois. Por isso a rota decide a visibilidade só com o que chega no comando: o nome do comando, as opções e quem pede.
   - Quando a visibilidade depende de algo que só se sabe depois de ler a ficha (por exemplo, se quem pede é a dona do personagem), a rota adia como **privada**.
   - Na resposta final, se a regra permitir público, oferece um botão "mostrar no canal", que manda uma mensagem nova.
-  - **O clique revalida tudo (revisão):** o clique é uma interação nova. A rota confere de novo a assinatura, quem clicou (tem que ser quem rolou), e a regra de visibilidade da tabela abaixo com a ficha e as permissões **daquele momento**. O botão não carrega o resultado: carrega só o `rollId` e um recibo assinado como o da seção 9 (`visibility: 'private'`, válido por 15 minutos, o prazo do token de resposta do Discord), e o total publicado é o do recibo. Rolagem do mestre pela ficha de outra pessoa nunca ganha o botão e, se o clique chegar mesmo assim, é recusada.
+  - **O clique revalida tudo (revisão):** o clique é uma interação nova. A rota confere de novo a assinatura, quem clicou (tem que ser quem rolou), e a regra de visibilidade da tabela abaixo com a ficha e as permissões **daquele momento**. O botão não carrega o resultado, e o total publicado nunca vem do cliente; como ele carrega a prova (recibo próprio do Discord, válido por no máximo 15 minutos, o prazo do token de resposta) fica para o desenho de segurança (F15). Rolagem do mestre pela ficha de outra pessoa nunca ganha o botão e, se o clique chegar mesmo assim, é recusada.
 - A resposta completa sai depois com `after()` do Next (ver `node_modules/next/dist/docs/` antes de usar).
 
 ### Comandos, em inglês (dona)
@@ -430,25 +456,33 @@ Estas respostas vieram da segunda revisão independente. **Ainda não foram conf
 - **R4. Percepção passiva:** pela regra de cada edição.
 - **R5. Recibo:** 12 horas desde a emissão.
 
+## Aprovações
+
+- **Arquitetura:** aprovada pela revisão independente final de 05/12, sobre `d4de9b24`, com correções pontuais (F12 a F17) incorporadas sem mudança de arquitetura.
+- **Dona:** pendente (R0 a R5, R00 e o desenho).
+- **Desenho de segurança do bot:** pendente; etapa formal antes da fase 8.
+
 ## O que fica com o construtor
 
 Os nomes exatos das rotas, dos tipos e das funções; o limite de rolagens por minuto; o ícone da aba; como guardar a escolha de destino por personagem. O caminho de segurança do bot fica com o desenho próprio da fase 7, não com o construtor.
 
-## Conferência da segunda revisão
+## Conferência das revisões
 
 Cada achado foi conferido; nenhum foi recusado.
 
-| Achado                 | Conferido em                                                                                                                                                                                                                            | Resultado                                                                                                            |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| B1 vantagem depois     | Desenho anterior (resultado com "rolar o segundo d20")                                                                                                                                                                                  | Procede: com o servidor rolando, escolher depois permite rolar de novo só quando o primeiro foi ruim. Agora é antes. |
-| B2 entre mesas         | `party_characters` (PK `(party_id, character_id)`) e leitura do mestre por mesa (`20261031155739_party_gm_reads_characters.sql`)                                                                                                        | Procede: ler por uma mesa não pode autorizar publicar em outra. Tabela na seção 7.                                   |
-| B3 Discord             | `get-container.ts:19`, `lib/supabase.ts:24-31`                                                                                                                                                                                          | Procede: virou desenho próprio antes da fase 7.                                                                      |
-| M1 PROF na arma        | Fórmula padrão anterior (`d20 + PROF + DEX` sempre)                                                                                                                                                                                     | Procede.                                                                                                             |
-| M2 personalizada       | Desenho anterior não dizia se somava                                                                                                                                                                                                    | Procede: agora substitui.                                                                                            |
-| M3 dado principal      | Desenho anterior                                                                                                                                                                                                                        | Procede: seção 1.                                                                                                    |
-| M4 ids                 | Desenho anterior não tinha id para geradas                                                                                                                                                                                              | Procede: `gen:<itemRef>:<forma>`.                                                                                    |
-| M5 várias ações        | Adaga no `srd-5.1/items.json`: propriedades `F`, `L`, `T` (acuidade, leve, arremesso), alcance `20/60`                                                                                                                                  | Procede: uma ação por forma de uso, mais as salvas.                                                                  |
-| M6 duas regras         | `srd-5.1/i18n/en/classes.json` (Pau para Toda Obra, "rounded down", qualquer teste; Atleta Extraordinário, "round up", FOR/DES/CON, nível 7); `srd-5.2` (Pau para Toda Obra só perícia sem proficiência; Atleta Extraordinário ausente) | Procede: tabela na seção 4.                                                                                          |
-| M7 visibilidade adiada | Regra do Discord para resposta adiada                                                                                                                                                                                                   | Procede: decidida antes de adiar.                                                                                    |
-| M8 iniciativa          | `20261109130000_encounter_player_initiative.sql` (jogador por `set_my_initiative`; mestre pela coluna, política de UPDATE só dele)                                                                                                      | Procede: dois caminhos na seção 11.                                                                                  |
-| Talento Confiável      | `srd-5.1` nível 11, "ability check that lets you add your proficiency bonus"; `srd-5.2` nível 7, "skill or tool proficiencies"                                                                                                          | Confirma a seção 4.                                                                                                  |
+| Achado                 | Conferido em                                                                                                                                                                                                                                              | Resultado                                                                                                            |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| B1 vantagem depois     | Desenho anterior (resultado com "rolar o segundo d20")                                                                                                                                                                                                    | Procede: com o servidor rolando, escolher depois permite rolar de novo só quando o primeiro foi ruim. Agora é antes. |
+| B2 entre mesas         | `party_characters` (PK `(party_id, character_id)`) e leitura do mestre por mesa (`20261031155739_party_gm_reads_characters.sql`)                                                                                                                          | Procede: ler por uma mesa não pode autorizar publicar em outra. Tabela na seção 7.                                   |
+| B3 Discord             | `get-container.ts:19`, `lib/supabase.ts:24-31`                                                                                                                                                                                                            | Procede: virou desenho próprio antes da fase 7.                                                                      |
+| M1 PROF na arma        | Fórmula padrão anterior (`d20 + PROF + DEX` sempre)                                                                                                                                                                                                       | Procede.                                                                                                             |
+| M2 personalizada       | Desenho anterior não dizia se somava                                                                                                                                                                                                                      | Procede: agora substitui.                                                                                            |
+| M3 dado principal      | Desenho anterior                                                                                                                                                                                                                                          | Procede: seção 1.                                                                                                    |
+| M4 ids                 | Desenho anterior não tinha id para geradas                                                                                                                                                                                                                | Procede: `gen:<itemRef>:<forma>`.                                                                                    |
+| M5 várias ações        | Adaga no `srd-5.1/items.json`: propriedades `F`, `L`, `T` (acuidade, leve, arremesso), alcance `20/60`                                                                                                                                                    | Procede: uma ação por forma de uso, mais as salvas.                                                                  |
+| M6 duas regras         | `srd-5.1/i18n/en/classes.json` (Pau para Toda Obra, "rounded down", qualquer teste; Atleta Extraordinário, "round up", FOR/DES/CON, nível 7); `srd-5.2` (Pau para Toda Obra só perícia sem proficiência; Atleta Extraordinário com outro efeito, ver F12) | Procede: tabela na seção 4.                                                                                          |
+| M7 visibilidade adiada | Regra do Discord para resposta adiada                                                                                                                                                                                                                     | Procede: decidida antes de adiar.                                                                                    |
+| M8 iniciativa          | `20261109130000_encounter_player_initiative.sql` (jogador por `set_my_initiative`; mestre pela coluna, política de UPDATE só dele)                                                                                                                        | Procede: dois caminhos na seção 11.                                                                                  |
+| Talento Confiável      | `srd-5.1` nível 11, "ability check that lets you add your proficiency bonus"; `srd-5.2` nível 7, "skill or tool proficiencies"                                                                                                                            | Confirma a seção 4.                                                                                                  |
+| F12 Atleta 2024        | `srd-5.2/i18n/en/classes.json`, texto do Campeão: "Remarkable Athlete… Advantage on Initiative rolls and Strength (Athletics) checks"                                                                                                                     | Procede: a característica existe em 2024 com outro efeito; o desenho dizia que não existia. Corrigido na seção 4.    |
+| F13 a F17              | Desenho em `d4de9b24`                                                                                                                                                                                                                                     | Procedem: lacunas de contrato, fechadas nas seções 5, 6, 7 e 13.                                                     |

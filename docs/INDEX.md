@@ -136,7 +136,7 @@ As que têm decisões marcam quem decidiu: **(dona)** é decisão da Rebeca; "de
 - [recursos-de-classe](superpowers/specs/2026-11-14-recursos-de-classe-design.md) (#217)
 - [traducoes-do-foundry-classes](superpowers/specs/2026-11-14-traducoes-do-foundry-classes-design.md): entregue (#209); o envio para o Crowdin saiu, as sugestões do Foundry vão para o Weblate (#218)
 - [r2-conteudo-com-manifesto](superpowers/specs/2026-11-28-r2-conteudo-com-manifesto-design.md): manifesto `source.json` por fonte, carregador e catálogo genéricos, NOTICE gerado e #289; só en e pt servidos **(dona)**
-- [rolagens](superpowers/specs/2026-12-05-rolagens-design.md): motor de dados genérico, servidor rola sem gravar, aba Batalha com itens equipados e ações, rolagem escondida do mestre com recibo assinado, histórico no navegador, login e bot do Discord; duas revisões independentes e decisões R0 a R5 da dona em 05/12; implementação suspensa até nova revisão, depois do conteúdo do SRD **(dona)**
+- [rolagens](superpowers/specs/2026-12-05-rolagens-design.md): motor de dados genérico, servidor rola sem gravar, aba Batalha com itens equipados e ações, rolagem escondida do mestre com recibo assinado, histórico no navegador, login e bot do Discord; arquitetura aprovada pela revisão independente final de 05/12; falta a dona confirmar R0 a R5 e R00 e aprovar; a segurança do bot é etapa formal própria; implementação depois do conteúdo do SRD **(dona)**
 
 ## Decisões pendentes
 
