@@ -1,23 +1,75 @@
 {
+  "1-ammunition": {
+    "name": "+1 Ammunition",
+    "description": "You have a +1 bonus to attack and damage rolls made with this piece of magic ammunition. Once it hits a target, the ammunition is no longer magical."
+  },
+  "1-armor": {
+    "name": "+1 Armor",
+    "description": "You have a +1 bonus to AC while wearing this armor."
+  },
+  "1-shield": {
+    "name": "+1 Shield",
+    "description": "While holding this shield, you have a +1 bonus to AC. This bonus is in addition to the shield's normal bonus to AC."
+  },
   "1-wand-of-the-war-mage": {
     "name": "+1 Wand of the War Mage",
     "description": "While you are holding this wand, you gain a +1 bonus to spell attack rolls. In addition, you ignore {@quickref Cover||3||half cover} when making a spell attack.",
     "attunementBy": "by a spellcaster"
+  },
+  "1-weapon": {
+    "name": "+1 Weapon",
+    "description": "You have a +1 bonus to attack and damage rolls made with this magic weapon."
+  },
+  "2-ammunition": {
+    "name": "+2 Ammunition",
+    "description": "You have a +2 bonus to attack and damage rolls made with this piece of magic ammunition. Once it hits a target, the ammunition is no longer magical."
+  },
+  "2-armor": {
+    "name": "+2 Armor",
+    "description": "You have a +2 bonus to AC while wearing this armor."
+  },
+  "2-shield": {
+    "name": "+2 Shield",
+    "description": "While holding this shield, you have a +2 bonus to AC. This bonus is in addition to the shield's normal bonus to AC."
   },
   "2-wand-of-the-war-mage": {
     "name": "+2 Wand of the War Mage",
     "description": "While you are holding this wand, you gain a +2 bonus to spell attack rolls. In addition, you ignore {@quickref Cover||3||half cover} when making a spell attack.",
     "attunementBy": "by a spellcaster"
   },
+  "2-weapon": {
+    "name": "+2 Weapon",
+    "description": "You have a +2 bonus to attack and damage rolls made with this magic weapon."
+  },
+  "3-ammunition": {
+    "name": "+3 Ammunition",
+    "description": "You have a +3 bonus to attack and damage rolls made with this piece of magic ammunition. Once it hits a target, the ammunition is no longer magical."
+  },
+  "3-armor": {
+    "name": "+3 Armor",
+    "description": "You have a +3 bonus to AC while wearing this armor."
+  },
+  "3-shield": {
+    "name": "+3 Shield",
+    "description": "While holding this shield, you have a +3 bonus to AC. This bonus is in addition to the shield's normal bonus to AC."
+  },
   "3-wand-of-the-war-mage": {
     "name": "+3 Wand of the War Mage",
     "description": "While you are holding this wand, you gain a +3 bonus to spell attack rolls. In addition, you ignore {@quickref Cover||3||half cover} when making a spell attack.",
     "attunementBy": "by a spellcaster"
   },
+  "3-weapon": {
+    "name": "+3 Weapon",
+    "description": "You have a +3 bonus to attack and damage rolls made with this magic weapon."
+  },
   "abacus": { "name": "Abacus" },
   "acid-vial": {
     "name": "Acid (vial)",
     "description": "As an action, you can splash the contents of this vial onto a creature within 5 feet of you or throw the vial up to 20 feet, shattering it on impact. In either case, make a ranged attack against a creature or object, treating the acid as an improvised weapon. On a hit, the target takes {@damage 2d6} acid damage."
+  },
+  "adamantine-armor": {
+    "name": "Adamantine Armor",
+    "description": "This suit of armor is reinforced with adamantine, one of the hardest substances in existence. While you're wearing it, any critical hit against you becomes a normal hit."
   },
   "alchemist-s-fire-flask": {
     "name": "Alchemist's Fire (flask)",
@@ -27,11 +79,79 @@
   "ale-gallon": { "name": "Ale (gallon)" },
   "ale-mug": { "name": "Ale (mug)" },
   "amulet": { "name": "Amulet" },
+  "animated-shield": {
+    "name": "Animated Shield",
+    "description": "While holding this shield, you can speak its command word as a bonus action to cause it to animate. The shield leaps into the air and hovers in your space to protect you as if you were wielding it, leaving your hands free. The shield remains animated for 1 minute, until you use a bonus action to end this effect, or until you are {@condition incapacitated} or die, at which point the shield falls to the ground or into your hand if you have one free."
+  },
   "antitoxin-vial": {
     "name": "Antitoxin (vial)",
     "description": "A creature that drinks this vial of liquid gains advantage on saving throws against poison for 1 hour. It confers no benefit to undead or constructs."
   },
+  "armor-of-acid-resistance": {
+    "name": "Armor of Acid Resistance",
+    "description": "You have resistance to acid damage while you wear this armor."
+  },
+  "armor-of-cold-resistance": {
+    "name": "Armor of Cold Resistance",
+    "description": "You have resistance to cold damage while you wear this armor."
+  },
+  "armor-of-fire-resistance": {
+    "name": "Armor of Fire Resistance",
+    "description": "You have resistance to fire damage while you wear this armor."
+  },
+  "armor-of-force-resistance": {
+    "name": "Armor of Force Resistance",
+    "description": "You have resistance to force damage while you wear this armor."
+  },
+  "armor-of-invulnerability": {
+    "name": "Armor of Invulnerability",
+    "description": "You have resistance to nonmagical damage while you wear this armor. Additionally, you can use an action to make yourself immune to nonmagical damage for 10 minutes or until you are no longer wearing the armor. Once this special action is used, it can't be used again until the next dawn."
+  },
+  "armor-of-lightning-resistance": {
+    "name": "Armor of Lightning Resistance",
+    "description": "You have resistance to lightning damage while you wear this armor."
+  },
+  "armor-of-necrotic-resistance": {
+    "name": "Armor of Necrotic Resistance",
+    "description": "You have resistance to necrotic damage while you wear this armor."
+  },
+  "armor-of-poison-resistance": {
+    "name": "Armor of Poison Resistance",
+    "description": "You have resistance to poison damage while you wear this armor."
+  },
+  "armor-of-psychic-resistance": {
+    "name": "Armor of Psychic Resistance",
+    "description": "You have resistance to psychic damage while you wear this armor."
+  },
+  "armor-of-radiant-resistance": {
+    "name": "Armor of Radiant Resistance",
+    "description": "You have resistance to radiant damage while you wear this armor."
+  },
+  "armor-of-thunder-resistance": {
+    "name": "Armor of Thunder Resistance",
+    "description": "You have resistance to thunder damage while you wear this armor."
+  },
+  "armor-of-vulnerability-bludgeoning": {
+    "name": "Armor of Vulnerability (Bludgeoning)",
+    "description": "While wearing this armor, you have resistance to bludgeoning damage.\nCurse. This armor is cursed, a fact that is revealed only when an {@spell identify} spell is cast on the armor or you attune to it. Attuning to the armor curses you until you are targeted by the {@spell remove curse} spell or similar magic; removing the armor fails to end the curse. While cursed you have vulnerability to piercing and slashing damage."
+  },
+  "armor-of-vulnerability-piercing": {
+    "name": "Armor of Vulnerability (Piercing)",
+    "description": "While wearing this armor, you have resistance to piercing damage.\nCurse. This armor is cursed, a fact that is revealed only when an {@spell identify} spell is cast on the armor or you attune to it. Attuning to the armor curses you until you are targeted by the {@spell remove curse} spell or similar magic; removing the armor fails to end the curse. While cursed you have vulnerability to bludgeoning and slashing damage."
+  },
+  "armor-of-vulnerability-slashing": {
+    "name": "Armor of Vulnerability (Slashing)",
+    "description": "While wearing this armor, you have resistance to slashing damage.\nCurse. This armor is cursed, a fact that is revealed only when an {@spell identify} spell is cast on the armor or you attune to it. Attuning to the armor curses you until you are targeted by the {@spell remove curse} spell or similar magic; removing the armor fails to end the curse. While cursed you have vulnerability to bludgeoning and piercing damage."
+  },
   "arrow": { "name": "Arrow" },
+  "arrow-catching-shield": {
+    "name": "Arrow-Catching Shield",
+    "description": "You gain a +2 bonus to AC against ranged attacks while you wield this shield. This bonus is in addition to the shield's normal bonus to AC. In addition, whenever an attacker makes a ranged attack against a target within 5 feet of you, you can use your reaction to become the target of the attack instead."
+  },
+  "arrow-of-slaying": {
+    "name": "Arrow of Slaying",
+    "description": "An {@i arrow of slaying} is a magic weapon meant to slay a particular kind of creature. Some are more focused than others; for example, there are both {@i arrows of dragon slaying} and {@i arrows of blue dragon slaying}. If a creature belonging to the type, race, or group associated with an {@i arrow of slaying} takes damage from the arrow, the creature must make a {@dc 17} Constitution saving throw, taking an extra {@damage 6d10} piercing damage on a failed save, or half as much extra damage on a successful one.\nOnce an {@i arrow of slaying} deals its extra damage to a creature, it becomes a nonmagical arrow.\nOther types of magic ammunition of this kind exist, such as bolts of slaying meant for a crossbow, though arrows are most common."
+  },
   "arrows-20": { "name": "Arrows (20)" },
   "assassin-s-blood": {
     "name": "Assassin's Blood",
@@ -65,7 +185,15 @@
   "battleaxe": { "name": "Battleaxe" },
   "bedroll": { "name": "Bedroll" },
   "bell": { "name": "Bell" },
+  "berserker-axe": {
+    "name": "Berserker Axe",
+    "description": "You gain a +1 bonus to attack and damage rolls made with this magic weapon. In addition, while you are attuned to this weapon, your hit point maximum increases by 1 for each level you have attained.\nCurse. This axe is cursed, and becoming attuned to it extends the curse to you. As long as you remain cursed, you are unwilling to part with the axe, keeping it within reach at all times. You also have disadvantage on attack rolls with weapons other than this one, unless no foe is within 60 feet of you that you can see or hear.\nWhenever a hostile creature damages you while the axe is in your possession, you must succeed on a {@dc 15} Wisdom saving throw or go berserk. While berserk, you must use your action each round to attack the creature nearest to you with the axe. If you can make extra attacks as part of the {@action Attack} action, you use those extra attacks, moving to attack the next nearest creature after you fell your current target. If you have multiple possible targets, you attack one at random. You are berserk until you start your turn with no creatures within 60 feet of you that you can see or hear."
+  },
   "bit-and-bridle": { "name": "Bit and bridle" },
+  "black-dragon-scale-mail": {
+    "name": "Black Dragon Scale Mail",
+    "description": "Dragon scale mail is made of the scales of one kind of dragon. Sometimes dragons collect their cast-off scales and gift them to humanoids. Other times, hunters carefully skin and preserve the hide of a dead dragon. In either case, dragon scale mail is highly valued. While wearing this armor, you gain a +1 bonus to AC, you have advantage on saving throws against the Frightful Presence and breath weapons of dragons, and you have resistance to acid damage.\nAdditionally, you can focus your senses as an action to magically discern the distance and direction to the closest black dragon within 30 miles of you. This special action can't be used again until the next dawn."
+  },
   "blanket": { "name": "Blanket" },
   "block-and-tackle": {
     "name": "Block and Tackle",
@@ -74,15 +202,27 @@
   "blowgun": { "name": "Blowgun" },
   "blowgun-needle": { "name": "Blowgun Needle" },
   "blowgun-needles-50": { "name": "Blowgun Needles (50)" },
+  "blue-dragon-scale-mail": {
+    "name": "Blue Dragon Scale Mail",
+    "description": "Dragon scale mail is made of the scales of one kind of dragon. Sometimes dragons collect their cast-off scales and gift them to humanoids. Other times, hunters carefully skin and preserve the hide of a dead dragon. In either case, dragon scale mail is highly valued. While wearing this armor, you gain a +1 bonus to AC, you have advantage on saving throws against the Frightful Presence and breath weapons of dragons, and you have resistance to lightning damage.\nAdditionally, you can focus your senses as an action to magically discern the distance and direction to the closest blue dragon within 30 miles of you. This special action can't be used again until the next dawn."
+  },
   "book": {
     "name": "Book",
     "description": "A book might contain poetry, historical accounts, information pertaining to a particular field of lore, diagrams and notes on gnomish contraptions, or just about anything else that can be represented using text or pictures. A book of spells is a {@item spellbook|phb}."
+  },
+  "brass-dragon-scale-mail": {
+    "name": "Brass Dragon Scale Mail",
+    "description": "Dragon scale mail is made of the scales of one kind of dragon. Sometimes dragons collect their cast-off scales and gift them to humanoids. Other times, hunters carefully skin and preserve the hide of a dead dragon. In either case, dragon scale mail is highly valued. While wearing this armor, you gain a +1 bonus to AC, you have advantage on saving throws against the Frightful Presence and breath weapons of dragons, and you have resistance to fire damage.\nAdditionally, you can focus your senses as an action to magically discern the distance and direction to the closest brass dragon within 30 miles of you. This special action can't be used again until the next dawn."
   },
   "breastplate": {
     "name": "Breastplate",
     "description": "This armor consists of a fitted metal chest piece worn with supple leather. Although it leaves the legs and arms relatively unprotected, this armor provides good protection for the wearer's vital organs while leaving the wearer relatively unencumbered."
   },
   "brewer-s-supplies": { "name": "Brewer's Supplies" },
+  "bronze-dragon-scale-mail": {
+    "name": "Bronze Dragon Scale Mail",
+    "description": "Dragon scale mail is made of the scales of one kind of dragon. Sometimes dragons collect their cast-off scales and gift them to humanoids. Other times, hunters carefully skin and preserve the hide of a dead dragon. In either case, dragon scale mail is highly valued. While wearing this armor, you gain a +1 bonus to AC, you have advantage on saving throws against the Frightful Presence and breath weapons of dragons, and you have resistance to lightning damage.\nAdditionally, you can focus your senses as an action to magically discern the distance and direction to the closest bronze dragon within 30 miles of you. This special action can't be used again until the next dawn."
+  },
   "bucket": {
     "name": "Bucket",
     "description": "A bucket holds 3 gallons of liquid or ½ cubic foot of solids."
@@ -151,6 +291,10 @@
   },
   "cook-s-utensils": { "name": "Cook's Utensils" },
   "copper": { "name": "Copper" },
+  "copper-dragon-scale-mail": {
+    "name": "Copper Dragon Scale Mail",
+    "description": "Dragon scale mail is made of the scales of one kind of dragon. Sometimes dragons collect their cast-off scales and gift them to humanoids. Other times, hunters carefully skin and preserve the hide of a dead dragon. In either case, dragon scale mail is highly valued. While wearing this armor, you gain a +1 bonus to AC, you have advantage on saving throws against the Frightful Presence and breath weapons of dragons, and you have resistance to acid damage.\nAdditionally, you can focus your senses as an action to magically discern the distance and direction to the closest copper dragon within 30 miles of you. This special action can't be used again until the next dawn."
+  },
   "costume-clothes": { "name": "Costume Clothes" },
   "cotton-cloth-1-sq-yd": { "name": "Cotton Cloth (1 sq. yd.)" },
   "cow": { "name": "Cow" },
@@ -170,7 +314,23 @@
   },
   "crystal": { "name": "Crystal" },
   "dagger": { "name": "Dagger" },
+  "dagger-of-venom": {
+    "name": "Dagger of Venom",
+    "description": "You gain a +1 bonus to attack and damage rolls made with this magic weapon.\nYou can use an action to cause thick, black poison to coat the blade. The poison remains for 1 minute or until an attack using this weapon hits a creature. That creature must succeed on a {@dc 15} Constitution saving throw or take {@damage 2d10} poison damage and become {@condition poisoned} for 1 minute. The dagger can't be used this way again until the next dawn."
+  },
+  "dancing-sword": {
+    "name": "Dancing Sword",
+    "description": "You can use a bonus action to toss this magic sword into the air and speak the command word. When you do so, the sword begins to hover, flies up to 30 feet, and attacks one creature of your choice within 5 feet of it. The sword uses your attack roll and ability score modifier to damage rolls.\nWhile the sword hovers, you can use a bonus action to cause it to fly up to 30 feet to another spot within 30 feet of you. As part of the same bonus action, you can cause the sword to attack one creature within 5 feet of it.\nAfter the hovering sword attacks for the fourth time, it flies up to 30 feet and tries to return to your hand. If you have no hand free, it falls to the ground at your feet. If the sword has no unobstructed path to you, it moves as close to you as it can and then falls to the ground. It also ceases to hover if you grasp it or move more than 30 feet away from it."
+  },
   "dart": { "name": "Dart" },
+  "defender": {
+    "name": "Defender",
+    "description": "You gain a +3 bonus to attack and damage rolls made with this magic weapon.\nThe first time you attack with the sword on each of your turns, you can transfer some or all of the sword's bonus to your Armor Class, instead of using the bonus on any attacks that turn. For example, you could reduce the bonus to your attack and damage rolls to +1 and gain a +2 bonus to AC. The adjusted bonuses remain in effect until the start of your next turn, although you must hold the sword to gain a bonus to AC from it."
+  },
+  "demon-armor": {
+    "name": "Demon Armor",
+    "description": "While wearing this armor, you gain a +1 bonus to AC, and you can understand and speak Abyssal. In addition, the armor's clawed gauntlets turn unarmed strikes with your hands into magic weapons that deal slashing damage, with a +1 bonus to attack rolls and damage rolls and a damage die of {@dice 1d8}.\nCurse. Once you don this cursed armor, you can't doff it unless you are targeted by the {@spell remove curse} spell or similar magic. While wearing the armor, you have disadvantage on attack rolls against demons and on saving throws against their spells and special abilities."
+  },
   "dice-set": { "name": "Dice Set" },
   "diplomat-s-pack": {
     "name": "Diplomat's Pack",
@@ -182,6 +342,10 @@
   },
   "donkey": { "name": "Donkey" },
   "draft-horse": { "name": "Draft Horse" },
+  "dragon-slayer": {
+    "name": "Dragon Slayer",
+    "description": "You gain a +1 bonus to attack and damage rolls made with this magic weapon.\nWhen you hit a dragon with this weapon, the dragon takes an extra {@damage 3d6} damage of the weapon's type. For the purpose of this weapon, \"dragon\" refers to any creature with the dragon type, including dragon turtles and wyverns."
+  },
   "drow-poison": {
     "name": "Drow Poison",
     "description": "This poison is typically made only by the {@creature drow}, and only in a place far removed from sunlight. A creature subjected to this poison must succeed on a {@dc 13} Constitution saving throw or be {@condition poisoned} for 1 hour. If the saving throw fails by 5 or more, the creature is also {@condition unconscious} while {@condition poisoned} in this way. The creature wakes up if it takes damage or if another creature takes an action to shake it awake."
@@ -192,7 +356,20 @@
     "name": "Dungeoneer's Pack",
     "description": "Includes:\n• a {@item backpack|phb}\n• a {@item crowbar|phb}\n• a {@item hammer|phb}\n• 10 {@item piton|phb|pitons}\n• 10 {@item torch|phb|torches}\n• a {@item tinderbox|phb}\n• 10 days of {@item Rations (1 day)|phb|rations}\n• a {@item waterskin|phb}\n• {@item Hempen Rope (50 feet)|phb|50 feet of hempen rope}"
   },
+  "dwarven-plate": {
+    "name": "Dwarven Plate",
+    "description": "While wearing this armor, you gain a +2 bonus to AC. In addition, if an effect moves you against your will along the ground, you can use your reaction to reduce the distance you are moved by up to 10 feet."
+  },
+  "dwarven-thrower": {
+    "name": "Dwarven Thrower",
+    "description": "You gain a +3 bonus to attack and damage rolls made with this magic weapon. It has the thrown property with a normal range of 20 feet and a long range of 60 feet. When you hit with a ranged attack using this weapon, it deals an extra {@damage 1d8} damage or, if the target is a giant, {@damage 2d8} damage. Immediately after the attack, the weapon flies back to your hand.",
+    "attunementBy": "by a dwarf"
+  },
   "elephant": { "name": "Elephant" },
+  "elven-chain": {
+    "name": "Elven Chain",
+    "description": "You gain a +1 bonus to AC while you wear this armor. You are considered proficient with this armor even if you lack proficiency with medium armor."
+  },
   "emblem": { "name": "Emblem" },
   "entertainer-s-pack": {
     "name": "Entertainer's Pack",
@@ -218,6 +395,10 @@
     "description": "This kit includes a wooden rod, silken line, corkwood bobbers, steel hooks, lead sinkers, velvet lures, and narrow netting."
   },
   "flail": { "name": "Flail" },
+  "flame-tongue": {
+    "name": "Flame Tongue",
+    "description": "You can use a bonus action to speak this magic sword's command word, causing flames to erupt from the blade. These flames shed bright light in a 40-foot radius and dim light for an additional 40 feet. While the sword is ablaze, it deals an extra {@damage 2d6} fire damage to any target it hits. The flames last until you use a bonus action to speak the command word again or until you drop or sheathe the sword."
+  },
   "flask": { "name": "Flask", "description": "A flask holds 1 pint of liquid." },
   "flour": { "name": "Flour" },
   "flute": { "name": "Flute" },
@@ -225,23 +406,47 @@
     "name": "Forgery Kit",
     "description": "This small box contains a variety of papers and parchments, pens and inks, seals and sealing wax, gold and silver leaf, and other supplies necessary to create convincing forgeries of physical documents. Proficiency with this kit lets you add your proficiency bonus to any ability checks you make to create a physical forgery of a document."
   },
+  "frost-brand": {
+    "name": "Frost Brand",
+    "description": "When you hit with an attack using this magic sword, the target takes an extra {@damage 1d6} cold damage. In addition, while you hold the sword, you have resistance to fire damage.\nIn freezing temperatures, the blade sheds bright light in a 10-foot radius and dim light for an additional 10 feet.\nWhen you draw this weapon, you can extinguish all nonmagical flames within 30 feet of you. This property can be used no more than once per hour."
+  },
   "galley": { "name": "Galley" },
+  "giant-slayer": {
+    "name": "Giant Slayer",
+    "description": "You gain a +1 bonus to attack and damage rolls made with this magic weapon.\nWhen you hit a giant with it, the giant takes an extra {@damage 2d6} damage of the weapon's type and must succeed on a {@dc 15} Strength saving throw or fall {@condition prone}. For the purpose of this weapon, \"giant\" refers to any creature with the giant type, including ettins and trolls."
+  },
   "ginger": { "name": "Ginger" },
   "glaive": { "name": "Glaive" },
+  "glamoured-studded-leather": {
+    "name": "Glamoured Studded Leather",
+    "description": "While wearing this armor, you gain a +1 bonus to AC. You can also use a bonus action to speak the armor's command word and cause the armor to assume the appearance of a normal set of clothing or some other kind of armor. You decide what it looks like, including color, style, and accessories, but the armor retains its normal bulk and weight. The illusory appearance lasts until you use this property again or remove the armor."
+  },
   "glass-bottle": { "name": "Glass Bottle", "description": "A bottle holds 1½ pints of liquid." },
   "glassblower-s-tools": { "name": "Glassblower's Tools" },
   "goat": { "name": "Goat" },
   "gold": { "name": "Gold" },
+  "gold-dragon-scale-mail": {
+    "name": "Gold Dragon Scale Mail",
+    "description": "Dragon scale mail is made of the scales of one kind of dragon. Sometimes dragons collect their cast-off scales and gift them to humanoids. Other times, hunters carefully skin and preserve the hide of a dead dragon. In either case, dragon scale mail is highly valued. While wearing this armor, you gain a +1 bonus to AC, you have advantage on saving throws against the Frightful Presence and breath weapons of dragons, and you have resistance to fire damage.\nAdditionally, you can focus your senses as an action to magically discern the distance and direction to the closest gold dragon within 30 miles of you. This special action can't be used again until the next dawn."
+  },
   "grappling-hook": { "name": "Grappling Hook" },
   "greataxe": { "name": "Greataxe" },
   "greatclub": { "name": "Greatclub" },
   "greatsword": { "name": "Greatsword" },
+  "green-dragon-scale-mail": {
+    "name": "Green Dragon Scale Mail",
+    "description": "Dragon scale mail is made of the scales of one kind of dragon. Sometimes dragons collect their cast-off scales and gift them to humanoids. Other times, hunters carefully skin and preserve the hide of a dead dragon. In either case, dragon scale mail is highly valued. While wearing this armor, you gain a +1 bonus to AC, you have advantage on saving throws against the Frightful Presence and breath weapons of dragons, and you have resistance to poison damage.\nAdditionally, you can focus your senses as an action to magically discern the distance and direction to the closest green dragon within 30 miles of you. This special action can't be used again until the next dawn."
+  },
   "halberd": { "name": "Halberd" },
   "half-plate-armor": {
     "name": "Half Plate Armor",
     "description": "Half plate consists of shaped metal plates that cover most of the wearer's body. It does not include leg protection beyond simple greaves that are attached with leather straps."
   },
   "hammer": { "name": "Hammer" },
+  "hammer-of-thunderbolts": {
+    "name": "Hammer of Thunderbolts",
+    "description": "You gain a +1 bonus to attack and damage rolls made with this magic weapon.\nGiant's Bane (Requires Attunement). You must be wearing a {@italic belt of giant strength} (any variety) and {@item gauntlets of ogre power} to attune to this weapon. The attunement ends if you take off either of those items. While you are attuned to this weapon and holding it, your Strength score increases by 4 and can exceed 20, but not 30. When you roll a 20 on an attack roll made with this weapon against a giant, the giant must succeed on a {@dc 17} Constitution saving throw or die.\nThe hammer also has 5 charges. While attuned to it, you can expend 1 charge and make a ranged weapon attack with the hammer, hurling it as if it had the thrown property with a normal range of 20 feet and a long range of 60 feet. If the attack hits, the hammer unleashes a thunderclap audible out to 300 feet. The target and every creature within 30 feet of it must succeed on a {@dc 17} Constitution saving throw or be {@condition stunned} until the end of your next turn. The hammer regains {@dice 1d4 + 1} expended charges daily at dawn."
+  },
   "hand-crossbow": { "name": "Hand Crossbow" },
   "handaxe": { "name": "Handaxe" },
   "healer-s-kit": {
@@ -260,6 +465,11 @@
   "hide-armor": {
     "name": "Hide Armor",
     "description": "This crude armor consists of thick furs and pelts. It is commonly worn by barbarian tribes, evil humanoids, and other folk who lack access to the tools and materials needed to create better armor."
+  },
+  "holy-avenger": {
+    "name": "Holy Avenger",
+    "description": "You gain a +3 bonus to attack and damage rolls made with this magic weapon. When you hit a fiend or an undead with it, that creature takes an extra {@damage 2d10} radiant damage.\nWhile you hold the drawn sword, it creates an aura in a 10-foot radius around you. You and all creatures friendly to you in the aura have advantage on saving throws against spells and other magical effects. If you have 17 or more levels in the paladin class, the radius of the aura increases to 30 feet.",
+    "attunementBy": "by a paladin"
   },
   "holy-water-flask": {
     "name": "Holy Water (flask)",
@@ -287,6 +497,10 @@
   "iron-spike": { "name": "Iron Spike" },
   "iron-spikes-10": { "name": "Iron Spikes (10)" },
   "javelin": { "name": "Javelin" },
+  "javelin-of-lightning": {
+    "name": "Javelin of Lightning",
+    "description": "This javelin is a magic weapon. When you hurl it and speak its command word, it transforms into a bolt of lightning, forming a line 5 feet wide that extends out from you to a target within 120 feet. Each creature in the line excluding you and the target must make a {@dc 13} Dexterity saving throw, taking {@damage 4d6} lightning damage on a failed save, and half as much damage on a successful one. The lightning bolt turns back into a javelin when it reaches the target. Make a ranged weapon attack against the target. On a hit, the target takes damage from the javelin plus {@damage 4d6} lightning damage.\nThe javelin's property can't be used again until the next dawn. In the meantime, the javelin can still be used as a magic weapon."
+  },
   "jeweler-s-tools": { "name": "Jeweler's Tools" },
   "jug": { "name": "Jug", "description": "A jug holds 1 gallon of liquid." },
   "keelboat": {
@@ -318,9 +532,25 @@
   "longbow": { "name": "Longbow" },
   "longship": { "name": "Longship" },
   "longsword": { "name": "Longsword" },
+  "luck-blade": {
+    "name": "Luck Blade",
+    "description": "You gain a +1 bonus to attack and damage rolls made with this magic weapon. While the sword is on your person, you also gain a +1 bonus to saving throws.\nLuck. If the sword is on your person, you can call on its luck (no action required) to reroll one attack roll, ability check, or saving throw you dislike. You must use the second roll. This property can't be used again until the next dawn.\nWish. The sword has {@dice 1d4 - 1} charges. While holding it, you can use an action to expend 1 charge and cast the {@spell wish} spell from it. This property can't be used again until the next dawn. The sword loses this property if it has no charges."
+  },
   "lute": { "name": "Lute" },
   "lyre": { "name": "Lyre" },
   "mace": { "name": "Mace" },
+  "mace-of-disruption": {
+    "name": "Mace of Disruption",
+    "description": "When you hit a fiend or an undead with this magic weapon, that creature takes an extra {@damage 2d6} radiant damage. If the target has 25 hit points or fewer after taking this damage, it must succeed on a {@dc 15} Wisdom saving throw or be destroyed. On a successful save, the creature becomes {@condition frightened} of you until the end of your next turn.\nWhile you hold this weapon, it sheds bright light in a 20-foot radius and dim light for an additional 20 feet."
+  },
+  "mace-of-smiting": {
+    "name": "Mace of Smiting",
+    "description": "You gain a +1 bonus to attack and damage rolls made with this magic weapon. The bonus increases to +3 when you use the mace to attack a construct.\nWhen you roll a 20 on an attack roll made with this weapon, the target takes an extra {@damage 2d6} bludgeoning damage, or {@damage 4d6} bludgeoning damage if it's a construct. If a construct has 25 hit points or fewer after taking this damage, it is destroyed."
+  },
+  "mace-of-terror": {
+    "name": "Mace of Terror",
+    "description": "This magic weapon has 3 charges. While holding it, you can use an action and expend 1 charge to release a wave of terror. Each creature of your choice in a 30-foot radius extending from you must succeed on a {@dc 15} Wisdom saving throw or become {@condition frightened} of you for 1 minute. While it is {@condition frightened} in this way, a creature must spend its turns trying to move as far away from you as it can, and it can't willingly move to a space within 30 feet of you. It also can't take reactions. For its action it can use only the {@action Dash} action or try to escape from an effect that prevents it from moving. If it has nowhere it can move, the creature can use the {@action Dodge} action. At the end of each of its turns, a creature can repeat the saving throw, ending the effect on itself on a success.\nThe mace regains {@dice 1d3} expended charges daily at dawn."
+  },
   "magnifying-glass": {
     "name": "Magnifying Glass",
     "description": "This lens allows a closer look at small objects. It is also useful as a substitute for flint and steel when starting fires. Lighting a fire with a magnifying glass requires light as bright as sunlight to focus, tinder to ignite, and about 5 minutes for the fire to ignite. A magnifying glass grants advantage on any ability check made to appraise or inspect an item that is small or highly detailed."
@@ -357,6 +587,10 @@
     "description": "A military saddle braces the rider, helping you keep your seat on an active mount in battle. It gives you advantage on any check you make to remain mounted."
   },
   "miner-s-pick": { "name": "Miner's Pick" },
+  "mithral-armor": {
+    "name": "Mithral Armor",
+    "description": "Mithral is a light, flexible metal. A mithral chain shirt or breastplate can be worn under normal clothes. If the armor normally imposes disadvantage on Dexterity ({@skill Stealth}) checks or has a Strength requirement, the mithral version of the armor doesn't."
+  },
   "morningstar": { "name": "Morningstar" },
   "mule": { "name": "Mule" },
   "navigator-s-tools": {
@@ -366,6 +600,14 @@
   "net": {
     "name": "Net",
     "description": "Special. A Large or smaller creature hit by a net is {@condition restrained} until it is freed. A net has no effect on creatures that are formless, or creatures that are Huge or larger. A creature can use its action to make a {@dc 10} Strength check, freeing itself or another creature within its reach on a success. Dealing 5 slashing damage to the net (AC 10) also frees the creature without harming it, ending the effect and destroying the net. When you use an action, bonus action, or reaction to attack with a net, you can make only one attack regardless of the number of attacks you can normally make."
+  },
+  "nine-lives-stealer": {
+    "name": "Nine Lives Stealer",
+    "description": "You gain a +2 bonus to attack and damage rolls made with this magic weapon.\nThe sword has {@dice 1d8 + 1} charges. If you score a critical hit against a creature that has fewer than 100 hit points, it must succeed on a {@dc 15} Constitution saving throw or be slain instantly as the sword tears its life force from its body (a construct or an undead is immune). The sword loses 1 charge if the creature is slain. When the sword has no charges remaining, it loses this property."
+  },
+  "oathbow": {
+    "name": "Oathbow",
+    "description": "When you nock an arrow on this bow, it whispers in Elvish, \"Swift defeat to my enemies.\" When you use this weapon to make a ranged attack, you can, as a command phrase, say, \"Swift death to you who have wronged me.\" The target of your attack becomes your sworn enemy until it dies or until dawn seven days later. You can have only one such sworn enemy at a time. When your sworn enemy dies, you can choose a new one after the next dawn.\nWhen you make a ranged attack roll with this weapon against your sworn enemy, you have advantage on the roll. In addition, your target gains no benefit from cover, other than {@quickref Cover||3||total cover}, and you suffer no disadvantage due to long range. If the attack hits, your sworn enemy takes an extra {@damage 3d6} piercing damage.\nWhile your sworn enemy lives, you have disadvantage on attack rolls with all other weapons."
   },
   "oil-flask": {
     "name": "Oil (flask)",
@@ -415,6 +657,10 @@
   "plate-armor": {
     "name": "Plate Armor",
     "description": "Plate consists of shaped, interlocking metal plates to cover the entire body. A suit of plate includes gauntlets, heavy leather boots, a visored helmet, and thick layers of padding underneath the armor. Buckles and straps distribute the weight over the body."
+  },
+  "plate-armor-of-etherealness": {
+    "name": "Plate Armor of Etherealness",
+    "description": "While you're wearing this armor, you can speak its command word as an action to gain the effect of the {@spell etherealness} spell, which lasts for 10 minutes or until you remove the armor or use an action to speak the command word again. This property of the armor can't be used again until the next dawn."
   },
   "platinum": { "name": "Platinum" },
   "playing-card-set": { "name": "Playing Card Set" },
@@ -582,6 +828,10 @@
   "rations-1-day": {
     "name": "Rations (1 day)",
     "description": "Rations consist of dry foods suitable for extended travel, including jerky, dried fruit, hardtack, and nuts."
+  },
+  "red-dragon-scale-mail": {
+    "name": "Red Dragon Scale Mail",
+    "description": "Dragon scale mail is made of the scales of one kind of dragon. Sometimes dragons collect their cast-off scales and gift them to humanoids. Other times, hunters carefully skin and preserve the hide of a dead dragon. In either case, dragon scale mail is highly valued. While wearing this armor, you gain a +1 bonus to AC, you have advantage on saving throws against the Frightful Presence and breath weapons of dragons, and you have resistance to fire damage.\nAdditionally, you can focus your senses as an action to magically discern the distance and direction to the closest red dragon within 30 miles of you. This special action can't be used again until the next dawn."
   },
   "reliquary": { "name": "Reliquary" },
   "riding-horse": { "name": "Riding Horse" },
@@ -770,6 +1020,10 @@
     "description": "Includes:\n• a {@item backpack|phb}\n• a {@item book|phb} of lore\n• a {@item Ink (1-ounce bottle)|phb|bottle of ink}\n• an {@item ink pen|phb}\n• 10 {@item Parchment (one sheet)|phb|sheets of parchment}\n• a little bag of sand\n• a small knife."
   },
   "scimitar": { "name": "Scimitar" },
+  "scimitar-of-speed": {
+    "name": "Scimitar of Speed",
+    "description": "You gain a +2 bonus to attack and damage rolls made with this magic weapon. In addition, you can make one attack with it as a bonus action on each of your turns."
+  },
   "sealing-wax": { "name": "Sealing Wax" },
   "serpent-venom": {
     "name": "Serpent Venom",
@@ -780,6 +1034,10 @@
   "shield": {
     "name": "Shield",
     "description": "A shield is made from wood or metal and is carried in one hand. Wielding a shield increases your Armor Class by 2. You can benefit from only one shield at a time."
+  },
+  "shield-of-missile-attraction": {
+    "name": "Shield of Missile Attraction",
+    "description": "While holding this shield, you have resistance to damage from ranged weapon attacks.\nCurse. This shield is cursed. Attuning to it curses you until you are targeted by the {@spell remove curse} spell or similar magic. Removing the shield fails to end the curse on you. Whenever a ranged weapon attack is made against a target within 10 feet of you, the curse causes you to become the target instead."
   },
   "shortbow": { "name": "Shortbow" },
   "shortsword": { "name": "Shortsword" },
@@ -793,6 +1051,10 @@
     "description": "Rope, whether made of hemp or silk, has 2 hit points and can be burst with a {@dc 17} Strength check."
   },
   "silver": { "name": "Silver" },
+  "silver-dragon-scale-mail": {
+    "name": "Silver Dragon Scale Mail",
+    "description": "Dragon scale mail is made of the scales of one kind of dragon. Sometimes dragons collect their cast-off scales and gift them to humanoids. Other times, hunters carefully skin and preserve the hide of a dead dragon. In either case, dragon scale mail is highly valued. While wearing this armor, you gain a +1 bonus to AC, you have advantage on saving throws against the Frightful Presence and breath weapons of dragons, and you have resistance to cold damage.\nAdditionally, you can focus your senses as an action to magically discern the distance and direction to the closest silver dragon within 30 miles of you. This special action can't be used again until the next dawn."
+  },
   "sled": { "name": "Sled" },
   "sledgehammer": { "name": "Sledgehammer" },
   "sling": { "name": "Sling" },
@@ -844,6 +1106,10 @@
   "spellbook": {
     "name": "Spellbook",
     "description": "Essential for wizards, a spellbook is a leather-bound tome with 100 blank vellum pages suitable for recording spells."
+  },
+  "spellguard-shield": {
+    "name": "Spellguard Shield",
+    "description": "While holding this shield, you have advantage on saving throws against spells and other magical effects, and spell attacks have disadvantage against you."
   },
   "splint-armor": {
     "name": "Splint Armor",
@@ -919,6 +1185,22 @@
     "name": "Studded Leather Armor",
     "description": "Made from tough but flexible leather, studded leather is reinforced with close-set rivets or spikes."
   },
+  "sun-blade": {
+    "name": "Sun Blade",
+    "description": "This item appears to be a longsword hilt. While grasping the hilt, you can use a bonus action to cause a blade of pure radiance to spring into existence, or make the blade disappear. While the blade exists, this magic longsword has the finesse property. If you are proficient with {@item shortsword|phb|shortswords} or {@item longsword|phb|longswords}, you are proficient with the sun blade.\nYou gain a +2 bonus to attack and damage rolls made with this weapon, which deals radiant damage instead of slashing damage. When you hit an undead with it, that target takes an extra {@damage 1d8} radiant damage.\nThe sword's luminous blade emits bright light in a 15-foot radius and dim light for an additional 15 feet. The light is sunlight. While the blade persists, you can use an action to expand or reduce its radius of bright and dim light by 5 feet each, to a maximum of 30 feet each or a minimum of 10 feet each."
+  },
+  "sword-of-life-stealing": {
+    "name": "Sword of Life Stealing",
+    "description": "When you attack a creature with this magic weapon and roll a 20 on the attack roll, that target takes an extra {@damage 3d6} necrotic damage, provided that the target isn't a construct or an undead. You gain temporary hit points equal to the extra damage dealt."
+  },
+  "sword-of-sharpness": {
+    "name": "Sword of Sharpness",
+    "description": "When you attack an object with this magic sword and hit, maximize your weapon damage dice against the target.\nWhen you attack a creature with this weapon and roll a 20 on the attack roll, that target takes an extra {@damage 4d6} slashing damage. Then roll another {@dice d20}. If you roll a 20, you lop off one of the target's limbs, with the effect of such loss determined by the GM. If the creature has no limb to sever, you lop off a portion of its body instead.\nIn addition, you can speak the sword's command word to cause the blade to shed bright light in a 10-foot radius and dim light for an additional 10 feet. Speaking the command word again or sheathing the sword puts out the light."
+  },
+  "sword-of-wounding": {
+    "name": "Sword of Wounding",
+    "description": "Hit points lost to this weapon's damage can be regained only through a short or long rest, rather than by regeneration, magic, or any other means.\nOnce per turn, when you hit a creature with an attack using this magic weapon, you can wound the target. At the start of each of the wounded creature's turns, it takes {@damage 1d4} necrotic damage for each time you've wounded it, and it can then make a {@dc 15} Constitution saving throw, ending the effect of all such wounds on itself on a success. Alternatively, the wounded creature, or a creature within 5 feet of it, can use an action to make a {@dc 15} Wisdom ({@skill Medicine}) check, ending the effect of such wounds on it on a success."
+  },
   "tankard": { "name": "Tankard", "description": "A tankard holds 1 pint of liquid." },
   "thieves-tools": {
     "name": "Thieves' Tools",
@@ -940,6 +1222,10 @@
   "totem": { "name": "Totem" },
   "traveler-s-clothes": { "name": "Traveler's Clothes" },
   "trident": { "name": "Trident" },
+  "trident-of-fish-command": {
+    "name": "Trident of Fish Command",
+    "description": "This trident is a magic weapon. It has 3 charges. While you carry it, you can use an action and expend 1 charge to cast {@spell dominate beast} (save {@dc 15}) from it on a beast that has an innate swimming speed. The trident regains {@dice 1d3} expended charges daily at dawn."
+  },
   "truth-serum": {
     "name": "Truth Serum",
     "description": "A creature subjected to this poison must succeed on a {@dc 11} Constitution saving throw or become {@condition poisoned} for 1 hour. The {@condition poisoned} creature can't knowingly speak a lie, as if under the effect of a {@spell zone of truth} spell."
@@ -949,7 +1235,15 @@
     "description": "A simple and portable canvas shelter, a tent sleeps two."
   },
   "vial": { "name": "Vial", "description": "A vial can hold up to 4 ounces of liquid." },
+  "vicious-weapon": {
+    "name": "Vicious Weapon",
+    "description": "When you roll a 20 on your attack roll with this magic weapon, your critical hit deals an extra {@damage 2d6} damage of the weapon's type."
+  },
   "viol": { "name": "Viol" },
+  "vorpal-sword": {
+    "name": "Vorpal Sword",
+    "description": "You gain a +3 bonus to attack and damage rolls made with this magic weapon. In addition, the weapon ignores resistance to slashing damage.\nWhen you attack a creature that has at least one head with this weapon and roll a 20 on the attack roll, you cut off one of the creature's heads. The creature dies if it can't survive without the lost head. A creature is immune to this effect if it is immune to slashing damage, doesn't have or need a head, has legendary actions, or the GM decides that the creature is too big for its head to be cut off with this weapon. Such a creature instead takes an extra {@damage 6d8} slashing damage from the hit."
+  },
   "wagon": { "name": "Wagon" },
   "wand": { "name": "Wand" },
   "wand-of-binding": {
@@ -1019,6 +1313,10 @@
   "wheat": { "name": "Wheat" },
   "whetstone": { "name": "Whetstone" },
   "whip": { "name": "Whip" },
+  "white-dragon-scale-mail": {
+    "name": "White Dragon Scale Mail",
+    "description": "Dragon scale mail is made of the scales of one kind of dragon. Sometimes dragons collect their cast-off scales and gift them to humanoids. Other times, hunters carefully skin and preserve the hide of a dead dragon. In either case, dragon scale mail is highly valued. While wearing this armor, you gain a +1 bonus to AC, you have advantage on saving throws against the Frightful Presence and breath weapons of dragons, and you have resistance to cold damage.\nAdditionally, you can focus your senses as an action to magically discern the distance and direction to the closest white dragon within 30 miles of you. This special action can't be used again until the next dawn."
+  },
   "woodcarver-s-tools": { "name": "Woodcarver's Tools" },
   "wooden-staff": { "name": "Wooden Staff" },
   "wyvern-poison": {

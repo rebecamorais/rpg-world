@@ -25,6 +25,22 @@ const ITEM_RARITIES = ['common', 'uncommon', 'rare', 'very-rare', 'legendary', '
 /** How a poison is delivered (the SRD's four poison types). */
 const POISON_TYPES = ['contact', 'ingested', 'inhaled', 'injury'] as const;
 
+/** The kinds of mundane item a generic magic variant ("+1 Weapon", "Flame Tongue") is made from. */
+const VARIANT_BASES = ['weapon', 'armor', 'shield', 'ammunition'] as const;
+
+const ITEM_ID = z.string().regex(/^[a-z0-9-]+$/);
+const ITEM_IDS = z.array(ITEM_ID).min(1);
+
+/**
+ * What a generic magic variant accepts as its base item, as the SRD writes it ("Weapon (any
+ * sword)"): any item of the kind, only the listed ones, or any but the listed ones. Ids of items in
+ * the same source's items.json.
+ */
+const appliesToSchema = z.union([
+  z.object({ kind: z.enum(VARIANT_BASES), only: ITEM_IDS }).strict(),
+  z.object({ kind: z.enum(VARIANT_BASES), except: ITEM_IDS.optional() }).strict(),
+]);
+
 /** A die roll, e.g. `1d6 + 1` or `1d20`. */
 const DICE = /^\d+d\d+( \+ \d+)?$/;
 
@@ -72,6 +88,11 @@ export const itemDataSchema = z.object({
       amount: z.union([z.string().regex(DICE), z.number().int().min(1)]).optional(),
     })
     .optional(),
+  /**
+   * Generic magic variants only: the item is made from a mundane one, which gives the damage, the
+   * properties or the AC (plan 2026-12-04-itens-magicos, decisions 10 and 11).
+   */
+  appliesTo: appliesToSchema.optional(),
   /** Poisons only. */
   poisonType: z.enum(POISON_TYPES).optional(),
 });

@@ -26,6 +26,7 @@ const PACK: ItemDto = {
   versatile: null,
   properties: [],
   range: null,
+  magic: false,
   untranslated: false,
 };
 

@@ -76,8 +76,11 @@ describe('maestria de armas pelo carregador', () => {
 
   it('toda arma de 2024 tem uma maestria que existe no arquivo', () => {
     const known = new Set(masteries[0].data.map((m) => m.id));
-    const weapons = bySource(items, 'srd-5.2').data.filter((i) => i.category === 'weapon');
-    // The 38 of the weapons table, plus the magic staffs (quarterstaffs, #280)
+    // A generic variant ("+1 Weapon") gets its mastery from the base weapon (#280, part 3)
+    const weapons = bySource(items, 'srd-5.2').data.filter(
+      (i) => i.category === 'weapon' && !i.appliesTo,
+    );
+    // The 38 of the weapons table, plus the magic weapons with a name (staffs, Sun Blade… #280)
     expect(weapons.filter((w) => !w.rarity)).toHaveLength(38);
     expect(weapons.filter((w) => !w.mastery || !known.has(w.mastery))).toEqual([]);
   });

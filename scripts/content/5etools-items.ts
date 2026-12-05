@@ -47,8 +47,11 @@ export interface FiveToolsItem {
   poisonTypes?: string[];
   packContents?: unknown[];
   entries?: Entry[];
-  /** Magic items with charges: how many. */
-  charges?: number;
+  /**
+   * Magic items with charges: how many. A die roll with its tag when they're rolled once, when the
+   * item is found (`{@dice 1d4 - 1}`, the Luck Blade).
+   */
+  charges?: number | string;
   /** When the charges come back: always `dawn` in the SRD. */
   recharge?: string;
   /** How many come back: a die roll with its tag, `{@dice 1d6 + 1}`, or a number. */
@@ -69,9 +72,23 @@ export interface FiveToolsItem {
   /** The gem or color in the name, e.g. `pearl`. */
   detail1?: string;
   reqAttuneTags?: unknown[];
+  classFeatures?: string[];
+  light?: unknown[];
+  curse?: boolean;
+  vulnerable?: string[];
   typeAlt?: string;
   weaponCategory?: string;
   baseItem?: string;
+  /** Mundane items: the groups a magic variant's `requires` names, e.g. `sword`. */
+  weapon?: boolean;
+  armor?: boolean;
+  sword?: boolean;
+  axe?: boolean;
+  arrow?: boolean;
+  bolt?: boolean;
+  net?: boolean;
+  /** Set by toVariantItem: what a generic magic variant is made from. */
+  appliesTo?: ItemData['appliesTo'];
 }
 
 /**
@@ -105,18 +122,34 @@ const scrolls = (book: ItemBook) => SCROLL_LEVELS[book].map((level) => `Spell Sc
 
 /**
  * The magic items imported so far, by 5etools type: potions, spell scrolls, rings, rods and wands,
- * and the staffs, which the 2014 book flags instead of typing (#280, parts 1 and 2). Magic weapons
- * and armor, and the wondrous items, come in the next parts (plan 2026-12-04-itens-magicos).
+ * and the staffs, which the 2014 book flags instead of typing (#280, parts 1 and 2), and the named
+ * magic weapons, armor and shields (part 3). The generic variants ("+1 Weapon") come from
+ * magicvariants.json (toVariantItem). The wondrous items come in part 4 (plan
+ * 2026-12-04-itens-magicos).
  */
-const MAGIC_TYPES = new Set(['P', 'SC', 'RG', 'RD', 'WD']);
+const MAGIC_TYPES = new Set(['P', 'SC', 'RG', 'RD', 'WD', 'M', 'R', 'LA', 'MA', 'HA', 'S']);
 
 const isImportedMagic = (item: FiveToolsItem) =>
   Boolean(item.staff) || (item.type !== undefined && MAGIC_TYPES.has(withoutSource(item.type)));
 
 /** Magic items the import must see in both books: if one goes missing, the import stops. */
 const EXPECTED_MAGIC: Readonly<Record<ItemBook, readonly string[]>> = {
-  'srd-5.1': ['Potion of Healing', ...scrolls('srd-5.1'), 'Wand of Magic Missiles'],
-  'srd-5.2': ['Potion of Healing', ...scrolls('srd-5.2'), 'Wand of Magic Missiles'],
+  'srd-5.1': [
+    'Potion of Healing',
+    ...scrolls('srd-5.1'),
+    'Wand of Magic Missiles',
+    'Sun Blade',
+    '+1 Weapon',
+    'Flame Tongue',
+  ],
+  'srd-5.2': [
+    'Potion of Healing',
+    ...scrolls('srd-5.2'),
+    'Wand of Magic Missiles',
+    'Sun Blade',
+    '+1 Weapon',
+    'Flame Tongue',
+  ],
 };
 
 const GIANTS = ['hill', 'frost', 'stone', 'fire', 'cloud', 'storm'];
@@ -192,6 +225,34 @@ const scrollFixes = (book: ItemBook, fixes: (level: string) => SrdFix[]) =>
 const GM_FIX: SrdFix = { from: 'the DM', to: 'the GM' };
 
 /**
+ * 5etools writes the DMG errata's fixed damage on a 20 and a note that the SRD 5.1 gives dice; the
+ * SRD 5.1 is the one that stays (#280, part 3).
+ */
+const SRD51_DICE_NOTE: SrdFix = { from: /\n\{@note Note: According to the SRD[^\n]*/, to: '' };
+
+/** The SRD 5.2.1 writes "the Thrown property" where 5etools has the tag alone. */
+const propertyFix = (code: string, name: string): SrdFix => ({
+  from: `{@itemProperty ${code}|XPHB|${name}}`,
+  to: `the {@itemProperty ${code}|XPHB|${name}} property`,
+});
+
+/** The +1, +2 and +3 rows of the SRD 5.2.1 tables, in its words (pp. 209, 210 and 253). */
+const bonusFixes52 = Object.fromEntries(
+  [1, 2, 3].flatMap((n) => [
+    [
+      `+${n} Ammunition`,
+      [
+        { from: 'attack and damage rolls', to: 'attack rolls and damage rolls' },
+        // 5etools adds the price from the paid book's table
+        { from: / \{@note \(\{@table Magic Item Values[^}]*\}\)\}/, to: '' },
+      ],
+    ],
+    [`+${n} Weapon`, [{ from: 'attack and damage rolls', to: 'attack rolls and damage rolls' }]],
+    [`+${n} Armor`, [{ from: 'bonus to AC', to: 'bonus to Armor Class' }]],
+  ]),
+) as Record<string, SrdFix[]>;
+
+/**
  * Where the 5etools text (DMG/XDMG) isn't the SRD's: names the SRD doesn't use, a sentence from
  * the paid book and typos, by the item's 5etools name. Each `from` was found by comparing every
  * sentence with the SRD 5.1 and 5.2.1 PDFs (plan 2026-12-04-venenos-e-pocoes-em-arquivo). If
@@ -242,6 +303,41 @@ const SRD_FIXES: Readonly<Record<ItemBook, Readonly<Record<string, readonly SrdF
       },
     ],
     'Wand of Wonder': [GM_FIX],
+    // #280, part 3 (SRD 5.1 pp. 219, 229, 246 and 248)
+    'Demon Armor': [
+      { from: 'attack and damage rolls and', to: 'attack rolls and damage rolls and' },
+    ],
+    'Mace of Smiting': [
+      {
+        from: 'takes an extra 7 bludgeoning damage, or an extra 14 bludgeoning damage',
+        to: 'takes an extra {@damage 2d6} bludgeoning damage, or {@damage 4d6} bludgeoning damage',
+      },
+      SRD51_DICE_NOTE,
+    ],
+    'Sword of Life Stealing': [
+      {
+        from: "takes an extra 10 necrotic damage if it isn't a construct or an undead. You also gain 10 temporary hit points.",
+        to: "takes an extra {@damage 3d6} necrotic damage, provided that the target isn't a construct or an undead. You gain temporary hit points equal to the extra damage dealt.",
+      },
+      SRD51_DICE_NOTE,
+    ],
+    'Sword of Sharpness': [
+      {
+        from: 'takes an extra 14 slashing damage',
+        to: 'takes an extra {@damage 4d6} slashing damage',
+      },
+      GM_FIX,
+      SRD51_DICE_NOTE,
+      { from: "speak the sword's command to", to: "speak the sword's command word to" },
+    ],
+    'Vicious Weapon': [
+      {
+        from: "When you roll a 20 with this magic weapon, the target takes an extra 7 damage of the weapon's type.",
+        to: "When you roll a 20 on your attack roll with this magic weapon, your critical hit deals an extra {@damage 2d6} damage of the weapon's type.",
+      },
+      SRD51_DICE_NOTE,
+    ],
+    'Vorpal Sword': [GM_FIX],
   },
   'srd-5.2': {
     'Carrion Crawler Mucus': [{ from: 'Carrion Crawler Mucus', to: 'Crawler Mucus' }],
@@ -261,6 +357,20 @@ const SRD_FIXES: Readonly<Record<ItemBook, Readonly<Record<string, readonly SrdF
     ),
     'Ring of Spell Storing': [GM_FIX],
     'Wand of Wonder': [GM_FIX],
+    // #280, part 3 (SRD 5.2.1 pp. 209-253)
+    ...bonusFixes52,
+    'Ammunition of Slaying': [GM_FIX],
+    'Dwarven Thrower': [propertyFix('T', 'Thrown')],
+    'Hammer of Thunderbolts': [propertyFix('T', 'Thrown')],
+    'Mithral Armor': [
+      {
+        from: 'A mithral chain shirt or breastplate can be worn under normal clothes.',
+        to: 'Armor made of this substance can be worn under normal clothes.',
+      },
+    ],
+    'Quarterstaff of the Acrobat': [propertyFix('T', 'Thrown')],
+    'Sun Blade': [propertyFix('F', 'Finesse')],
+    'Vorpal Sword': [GM_FIX],
   },
 };
 
@@ -306,7 +416,22 @@ const CATEGORY_BY_TYPE: Record<string, ItemCategory> = {
   WD: 'other',
 };
 
-const DAMAGE_TYPES: Record<string, string> = { B: 'bludgeoning', P: 'piercing', S: 'slashing' };
+/** 5etools damage type codes; a magic weapon can deal other than its base's (the Sun Blade: radiant). */
+const DAMAGE_TYPES: Record<string, string> = {
+  A: 'acid',
+  B: 'bludgeoning',
+  C: 'cold',
+  F: 'fire',
+  I: 'poison',
+  L: 'lightning',
+  N: 'necrotic',
+  O: 'force',
+  P: 'piercing',
+  R: 'radiant',
+  S: 'slashing',
+  T: 'thunder',
+  Y: 'psychic',
+};
 
 const RARITIES: Record<string, NonNullable<ItemData['rarity']>> = {
   common: 'common',
@@ -323,10 +448,15 @@ const RARITIES: Record<string, NonNullable<ItemData['rarity']>> = {
  * (plan decision 5). `reqAttuneTags` is the attunement restriction, kept as text in `attunementBy`;
  * `detail1` is the gem or color in a ring's or armor's name; `optionalfeatures` and `classFeatures`
  * point to the Artificer's replicate magic item, which isn't in the SRD; `typeAlt` is the Rod of
- * Lordly Might's mace form, in its text.
+ * Lordly Might's mace form, in its text. `curse`, `vulnerable`, `grantsProficiency` and `ammoType`
+ * (part 3) are in the text too.
  */
 const NOT_MODELED = [
   'ability',
+  'ammoType',
+  'curse',
+  'grantsProficiency',
+  'vulnerable',
   'attachedSpells',
   'baseItem',
   'bonusAc',
@@ -373,6 +503,8 @@ const MAGIC_READ = new Set([
   'property',
   'range',
   'mastery',
+  // Set by toVariantItem
+  'appliesTo',
 ]);
 const MAGIC_IGNORED = new Set([
   'page',
@@ -425,6 +557,7 @@ export function unseenListedItems(book: ItemBook, seen: FiveToolsItem[]) {
     ...Object.keys(SRD_NAMES[book]),
     ...Object.keys(SRD_FIXES[book]),
     ...SRD_UNRESTRICTED_ATTUNEMENT[book],
+    ...Object.keys(SRD_BASES[book]),
   ];
   return [...new Set(listed)].filter((name) => !names.has(name));
 }
@@ -448,6 +581,13 @@ function toRechargeAmount(item: FiveToolsItem) {
 /** Charges and how they come back. */
 function toCharges(item: FiveToolsItem): Pick<ItemData, 'charges' | 'recharge'> {
   if (item.charges === undefined) return {};
+  // Rolled once when found: the text says so, and the sheet counts from the roll (plan decision 15)
+  if (typeof item.charges === 'string') {
+    if (!/^\{@dice \d+d\d+(?: [+-] \d+)?\}$/.test(item.charges)) {
+      throw new Error(`${item.name}: charges the importer doesn't know: ${item.charges}`);
+    }
+    return {};
+  }
   if (item.recharge === undefined) return { charges: item.charges };
   if (item.recharge !== 'dawn') {
     throw new Error(`${item.name}: recharge the importer doesn't know: ${item.recharge}`);
@@ -524,7 +664,10 @@ export function withItemEntries(item: FiveToolsItem, shared: FiveToolsItemEntry[
 }
 
 export function toItemData(item: FiveToolsItem): ItemData {
-  const data: ItemData = { id: toItemId(item), category: toCategory(item) };
+  const data: ItemData = {
+    id: toItemId(item),
+    category: item.appliesTo?.kind ?? toCategory(item),
+  };
   if (item.value !== undefined) data.value = item.value;
   if (item.weight !== undefined) data.weight = item.weight;
   if (item.strength) data.strength = Number(item.strength);
@@ -542,6 +685,7 @@ export function toItemData(item: FiveToolsItem): ItemData {
     data.mastery = contentIdFromName(withoutSource(item.mastery[0]));
   }
   if (!isMundane(item)) Object.assign(data, toMagic(item));
+  if (item.appliesTo) data.appliesTo = item.appliesTo;
   if (item.poisonTypes?.length) {
     if (item.poisonTypes.length > 1) throw new Error(`${item.name}: more than one poison type`);
     // The schema checks the value when the import writes the file
@@ -582,6 +726,224 @@ export function toItemText(item: FiveToolsItem): ItemText {
     }
   } else if (typeof item.reqAttune === 'string') text.attunementBy = item.reqAttune;
   return text;
+}
+
+// --- Generic magic variants (magicvariants.json, #280 part 3) -----------------------------------
+
+/** What a variant asks of its base item: every field must match (`{ sword: true, dmgType: 'S' }`). */
+// 5etools also writes a list (`name: ['Crystal', 'Orb']`, outside the SRD): `matches` stops on it
+type VariantMatch = Record<string, string | boolean | string[]>;
+
+/** A generic magic variant: the 5etools template applied to every base item it accepts. */
+export interface FiveToolsMagicVariant {
+  name: string;
+  /** `GV|DMG` or `GV|XDMG`. */
+  type: string;
+  /** Any of these matches. */
+  requires: VariantMatch[];
+  /** A base item that matches any of these fields is left out. */
+  excludes?: VariantMatch;
+  ammo?: boolean;
+  /** The generic text, already filled, with a 5etools note in front when the name ends in "(*)". */
+  entries?: Entry[];
+  /** The magic item's fields; `namePrefix`/`nameSuffix` make the name of each base's item. */
+  inherits: Omit<FiveToolsItem, 'name'> & {
+    namePrefix?: string;
+    nameSuffix?: string;
+    hasRefs?: boolean;
+  };
+}
+
+const VARIANT_READ = new Set(['name', 'type', 'requires', 'excludes', 'entries', 'inherits']);
+// `ammo` says the variant is for ammunition, which appliesTo already says
+const VARIANT_IGNORED = new Set(['edition', 'referenceSources', 'hasFluffImages', 'ammo']);
+
+/** The base item fields `requires` and `excludes` may name. */
+const MATCH_FIELDS = new Set([
+  'type',
+  'name',
+  'source',
+  'weapon',
+  'armor',
+  'sword',
+  'axe',
+  'arrow',
+  'bolt',
+  'net',
+  'weaponCategory',
+  'dmgType',
+  // Not in the SRD: they match nothing, so they exclude nothing
+  'cellEnergy',
+  'bulletFirearm',
+]);
+
+const VARIANT_KINDS: Partial<Record<ItemCategory, NonNullable<ItemData['appliesTo']>['kind']>> = {
+  weapon: 'weapon',
+  armor: 'armor',
+  shield: 'shield',
+  ammunition: 'ammunition',
+};
+
+/** The "(*)" 5etools adds to a generic name that is also an item's: not the SRD's. */
+const GENERIC_MARK = / \(\*\)$/;
+const GENERIC_NOTE = /^\{@note \* This generic variant/;
+
+/**
+ * Where the SRD's base line isn't 5etools' `requires`/`excludes`, by the variant's name: the SRD
+ * 5.1 "+1 Weapon" and Vicious Weapon are "Weapon (any)", the Net included (pp. 248 and 250), and
+ * its Arrow of Slaying is "Weapon (arrow)", without the bolts (p. 209). If 5etools stops having the
+ * difference (no `excludes` left for `anyBase`, or `requires` no longer `upstream`), the import
+ * stops.
+ */
+const SRD_BASES: Readonly<
+  Record<
+    ItemBook,
+    Readonly<
+      Record<string, { requires?: VariantMatch[]; upstream?: VariantMatch[]; anyBase?: true }>
+    >
+  >
+> = {
+  'srd-5.1': {
+    ...Object.fromEntries(['+1', '+2', '+3'].map((n) => [`${n} Weapon`, { anyBase: true }])),
+    'Vicious Weapon': { anyBase: true },
+    'Arrow of Slaying': {
+      requires: [{ arrow: true }],
+      upstream: [{ arrow: true }, { bolt: true }],
+    },
+  },
+  'srd-5.2': {},
+};
+
+/** The variant with the SRD's base line, where it isn't 5etools'. */
+function withSrdBases(variant: FiveToolsMagicVariant, name: string): FiveToolsMagicVariant {
+  const book = bookOf(variant.inherits as FiveToolsItem);
+  const fix = book && SRD_BASES[book][name];
+  if (!fix) return variant;
+  if (fix.anyBase && !variant.excludes) {
+    throw new Error(`${variant.name}: 5etools no longer leaves a base out`);
+  }
+  if (fix.upstream && JSON.stringify(variant.requires) !== JSON.stringify(fix.upstream)) {
+    throw new Error(`${variant.name}: 5etools no longer has the requires the SRD fix replaces`);
+  }
+  return {
+    ...variant,
+    requires: fix.requires ?? variant.requires,
+    excludes: fix.anyBase ? undefined : variant.excludes,
+  };
+}
+
+/**
+ * Variants that cancel a field of their base (`strength: null`, `stealth: false`): the 2014
+ * Mithral Armor drops the base's Strength requirement and stealth disadvantage. The data has no
+ * field for that yet; the text says it, and the sheet reads it when it uses `appliesTo` (plan
+ * decision 19). Any other variant that cancels a field stops the import.
+ */
+const CANCELS_BASE = new Set(['Mithral Armor']);
+
+export const isSrdVariant = (variant: FiveToolsMagicVariant, book: ItemBook) =>
+  // A few 2024 adventure variants have no `inherits`: none is in the SRD
+  variant.inherits !== undefined &&
+  // Barding (SRD 5.1 equipment) is a mundane variant: it isn't part of the magic items (#280)
+  (variant.inherits.rarity ?? 'none') !== 'none' &&
+  isFrom(variant.inherits as FiveToolsItem, book) &&
+  Boolean(variant.inherits[BOOKS[book].flag]);
+
+function matches(variant: string, base: FiveToolsItem, match: VariantMatch) {
+  return Object.entries(match).every(([field, value]) => {
+    if (!MATCH_FIELDS.has(field)) {
+      throw new Error(`${variant}: requires/excludes field the importer doesn't know: ${field}`);
+    }
+    if (typeof value === 'object') {
+      throw new Error(`${variant}: requires/excludes with a list in ${field}, not matched yet`);
+    }
+    return (base as unknown as Record<string, unknown>)[field] === value;
+  });
+}
+
+/**
+ * What the variant accepts as base, among the book's mundane SRD items: the kind alone when it
+ * takes every item of the kind, with `except` for the ones `excludes` leaves out; otherwise `only`
+ * the ones it takes (plan decision 11).
+ */
+function toAppliesTo(
+  variant: FiveToolsMagicVariant,
+  bases: FiveToolsItem[],
+): NonNullable<ItemData['appliesTo']> {
+  // Only a weapon, armor, shield or ammunition is a base: the 2024 arcane focus Staff has a weapon
+  // category, but it's a focus
+  const required = bases.filter(
+    (base) =>
+      VARIANT_KINDS[toCategory(base)] !== undefined &&
+      variant.requires.some((m) => matches(variant.name, base, m)),
+  );
+  if (!required.length) throw new Error(`${variant.name}: no base item matches its requires`);
+  const categories = new Set(required.map(toCategory));
+  const kind = categories.size === 1 ? VARIANT_KINDS[[...categories][0]] : undefined;
+  if (!kind) throw new Error(`${variant.name}: base items of kinds ${[...categories]}`);
+  const excluded = (base: FiveToolsItem) =>
+    variant.excludes !== undefined &&
+    Object.entries(variant.excludes).some(([field, value]) =>
+      matches(variant.name, base, { [field]: value }),
+    );
+  const ofKind = bases.filter((base) => toCategory(base) === kind);
+  const ids = (items: FiveToolsItem[]) => items.map(toItemId).sort();
+  if (required.length === ofKind.length) {
+    const except = ids(required.filter(excluded));
+    return except.length ? { kind, except } : { kind };
+  }
+  return { kind, only: ids(required.filter((base) => !excluded(base))) };
+}
+
+/** Fills `{=bonusWeapon}`, `{=bonusAc}` and `{=bonusSavingThrow}` with the variant's own value. */
+function fillVariantText(variant: FiveToolsMagicVariant, entry: Entry): Entry {
+  const fill = (text: string) =>
+    text.replace(/\{=([^}]+)\}/g, (_, field: string) => {
+      const value =
+        field === 'bonusWeapon' || field === 'bonusAc' || field === 'bonusSavingThrow'
+          ? variant.inherits[field]
+          : undefined;
+      if (value === undefined) {
+        throw new Error(`${variant.name}: template field the importer doesn't know: {=${field}}`);
+      }
+      return value;
+    });
+  return JSON.parse(JSON.stringify(entry), (_, value) =>
+    typeof value === 'string' ? fill(value) : value,
+  ) as Entry;
+}
+
+/**
+ * The variant as one item, with no base (plan decision 10): the SRD's generic name, the magic
+ * fields, and the generic text (5etools' own, without its note, or the template filled with the
+ * variant's bonus). The kind and the bases it accepts go in `appliesTo`.
+ */
+export function toVariantItem(
+  variant: FiveToolsMagicVariant,
+  bases: FiveToolsItem[],
+): FiveToolsItem {
+  const unknown = Object.keys(variant).filter(
+    (key) => !VARIANT_READ.has(key) && !VARIANT_IGNORED.has(key),
+  );
+  if (unknown.length) {
+    throw new Error(`${variant.name}: fields the importer doesn't know: ${unknown}`);
+  }
+  const { namePrefix: _prefix, nameSuffix: _suffix, ...inherited } = variant.inherits;
+  const entries = variant.entries
+    ? variant.entries.filter((e) => !(typeof e === 'string' && GENERIC_NOTE.test(e)))
+    : inherited.entries?.map((e) => fillVariantText(variant, e));
+  const name = variant.name.replace(GENERIC_MARK, '');
+  const cancels = Object.entries(inherited)
+    .filter(([, value]) => value === null || value === false)
+    .map(([key]) => key);
+  if (cancels.length && !CANCELS_BASE.has(name)) {
+    throw new Error(`${variant.name}: cancels its base's ${cancels}, which the data can't say`);
+  }
+  return {
+    ...inherited,
+    name,
+    entries,
+    appliesTo: toAppliesTo(withSrdBases(variant, name), bases),
+  };
 }
 
 // --- Weapon mastery properties (SRD 5.2 only) ---------------------------------------------------

@@ -1,16 +1,55 @@
 {
+  "1-ammunition": {
+    "name": "Munição +1"
+  },
+  "1-armor": {
+    "name": "Armadura +1"
+  },
+  "1-shield": {
+    "name": "Escudo +1"
+  },
   "1-wand-of-the-war-mage": {
     "name": "Varinha do Mago de Guerra +1"
+  },
+  "1-weapon": {
+    "name": "Arma +1"
+  },
+  "2-ammunition": {
+    "name": "Munição +2"
+  },
+  "2-armor": {
+    "name": "Armadura +2"
+  },
+  "2-shield": {
+    "name": "Escudo +2"
   },
   "2-wand-of-the-war-mage": {
     "name": "Varinha do Mago de Guerra +2"
   },
+  "2-weapon": {
+    "name": "Arma +2"
+  },
+  "3-ammunition": {
+    "name": "Munição +3"
+  },
+  "3-armor": {
+    "name": "Armadura +3"
+  },
+  "3-shield": {
+    "name": "Escudo +3"
+  },
   "3-wand-of-the-war-mage": {
     "name": "Varinha do Mago de Guerra +3"
+  },
+  "3-weapon": {
+    "name": "Arma +3"
   },
   "acid": {
     "name": "Ácido",
     "description": ""
+  },
+  "adamantine-armor": {
+    "name": "Armadura de Adamante"
   },
   "airship": {
     "name": "Dirigível"
@@ -26,17 +65,68 @@
   "ale-mug": {
     "name": "Cerveja (caneca)"
   },
+  "ammunition-of-slaying": {
+    "name": "Munição Assassina"
+  },
   "amulet": {
     "name": "Amuleto",
     "description": ""
+  },
+  "animated-shield": {
+    "name": "Escudo Animado"
   },
   "antitoxin": {
     "name": "Antitoxina",
     "description": ""
   },
+  "armor-of-acid-resistance": {
+    "name": "Armadura de Resistência a Ácido"
+  },
+  "armor-of-cold-resistance": {
+    "name": "Armadura de Resistência a Frio"
+  },
+  "armor-of-fire-resistance": {
+    "name": "Armadura de Resistência a Fogo"
+  },
+  "armor-of-force-resistance": {
+    "name": "Armadura de Resistência a Dano Força"
+  },
+  "armor-of-invulnerability": {
+    "name": "Armadura de Invulnerabilidade"
+  },
+  "armor-of-lightning-resistance": {
+    "name": "Armadura de Resistência a Dano Elétrico"
+  },
+  "armor-of-necrotic-resistance": {
+    "name": "Armadura de Resistência a Dano Necrótico"
+  },
+  "armor-of-poison-resistance": {
+    "name": "Armadura de Resistência a Veneno"
+  },
+  "armor-of-psychic-resistance": {
+    "name": "Armadura de Resistência a Dano Psíquico"
+  },
+  "armor-of-radiant-resistance": {
+    "name": "Armadura de Resistência a Dano Radiante"
+  },
+  "armor-of-thunder-resistance": {
+    "name": "Armadura de Resistência a Trovão"
+  },
+  "armor-of-vulnerability-bludgeoning": {
+    "name": "Armadura de Vulnerabilidade (Concussão)"
+  },
+  "armor-of-vulnerability-piercing": {
+    "name": "Armadura de Vulnerabilidade (Perfuração)"
+  },
+  "armor-of-vulnerability-slashing": {
+    "name": "Armadura de Vulnerabilidade (Corte)"
+  },
   "arrow": {
     "name": "Flecha",
     "description": ""
+  },
+  "arrow-catching-shield": {
+    "name": "Escudo Apanha-Flechas"
   },
   "arrows-20": {
     "name": "Flechas (20)",
@@ -80,6 +170,12 @@
     "name": "Sino",
     "description": ""
   },
+  "berserker-axe": {
+    "name": "Machado do Berserker"
+  },
+  "black-dragon-scale-mail": {
+    "name": "Cota de Escamas de Dragão Negro"
+  },
   "blanket": {
     "name": "Cobertor",
     "description": ""
@@ -90,6 +186,9 @@
   },
   "blowgun": {
     "name": "Zarabatana"
+  },
+  "blue-dragon-scale-mail": {
+    "name": "Cota de Escamas de Dragão Azul"
   },
   "bolt": {
     "name": "Virote",
@@ -103,6 +202,9 @@
     "name": "Livro",
     "description": ""
   },
+  "brass-dragon-scale-mail": {
+    "name": "Cota de Escamas de Dragão de Latão"
+  },
   "bread-loaf": {
     "name": "Pão (pedaço)"
   },
@@ -112,6 +214,9 @@
   "brewer-s-supplies": {
     "name": "Suprimentos de Cervejeiro",
     "description": ""
+  },
+  "bronze-dragon-scale-mail": {
+    "name": "Cota de Escamas de Dragão de Bronze"
   },
   "bucket": {
     "name": "Balde",
@@ -199,6 +304,9 @@
     "name": "Utensílios de Cozinheiro",
     "description": ""
   },
+  "copper-dragon-scale-mail": {
+    "name": "Cota de Escamas de Dragão de Cobre"
+  },
   "costume": {
     "name": "Fantasia",
     "description": ""
@@ -220,8 +328,20 @@
   "dagger": {
     "name": "Adaga"
   },
+  "dagger-of-venom": {
+    "name": "Adaga Venenosa"
+  },
+  "dancing-sword": {
+    "name": "Espada Dançante"
+  },
   "dart": {
     "name": "Dardo"
+  },
+  "defender": {
+    "name": "Defensora"
+  },
+  "demon-armor": {
+    "name": "Armadura Demoníaca"
   },
   "dice-set": {
     "name": "Conjunto de Dados",
@@ -237,6 +357,9 @@
   },
   "draft-horse": {
     "name": "Cavalo de Tração"
+  },
+  "dragon-slayer": {
+    "name": "Matadora de Dragões"
   },
   "dragonchess-set": {
     "name": "Conjunto de Xadrez de Dragão",
@@ -254,15 +377,27 @@
     "name": "Kit de Aventureiro de Masmorra",
     "description": ""
   },
+  "dwarven-plate": {
+    "name": "Placas Anãs"
+  },
+  "dwarven-thrower": {
+    "name": "Arremessador Anão"
+  },
   "elephant": {
     "name": "Elefante"
   },
   "elixir-of-health": {
     "name": "Elixir da Saúde"
   },
+  "elven-chain": {
+    "name": "Cota de Malha Élfica"
+  },
   "emblem": {
     "name": "Emblema",
     "description": ""
+  },
+  "energy-bow": {
+    "name": "Arco de Energia"
   },
   "entertainer-s-pack": {
     "name": "Kit de Artista",
@@ -300,6 +435,9 @@
   "flail": {
     "name": "Mangual"
   },
+  "flame-tongue": {
+    "name": "Língua Flamejante"
+  },
   "flask": {
     "name": "Frasco",
     "description": ""
@@ -312,11 +450,20 @@
     "name": "Kit de Falsificação",
     "description": ""
   },
+  "frost-brand": {
+    "name": "Marca Gélida"
+  },
   "galley": {
     "name": "Galé"
   },
+  "giant-slayer": {
+    "name": "Matadora de Gigantes"
+  },
   "glaive": {
     "name": "Glaive"
+  },
+  "glamoured-studded-leather": {
+    "name": "Couro Batido Encantado"
   },
   "glass-bottle": {
     "name": "Garrafa de Vidro",
@@ -325,6 +472,9 @@
   "glassblower-s-tools": {
     "name": "Ferramentas de Vidreiro",
     "description": ""
+  },
+  "gold-dragon-scale-mail": {
+    "name": "Cota de Escamas de Dragão de Ouro"
   },
   "grappling-hook": {
     "name": "Gancho de Escalada",
@@ -339,11 +489,17 @@
   "greatsword": {
     "name": "Espada Grande"
   },
+  "green-dragon-scale-mail": {
+    "name": "Cota de Escamas de Dragão Verde"
+  },
   "halberd": {
     "name": "Alabarda"
   },
   "half-plate-armor": {
     "name": "Meia-Armadura"
+  },
+  "hammer-of-thunderbolts": {
+    "name": "Martelo dos Raios"
   },
   "hand-crossbow": {
     "name": "Besta de Mão"
@@ -364,6 +520,9 @@
   },
   "hide-armor": {
     "name": "Armadura de Peles"
+  },
+  "holy-avenger": {
+    "name": "Vingadora Sagrada"
   },
   "holy-water": {
     "name": "Água Benta",
@@ -406,6 +565,9 @@
   },
   "javelin": {
     "name": "Azagaia"
+  },
+  "javelin-of-lightning": {
+    "name": "Azagaia do Relâmpago"
   },
   "jeweler-s-tools": {
     "name": "Ferramentas de Joalheiro",
@@ -456,6 +618,9 @@
   "longsword": {
     "name": "Espada Longa"
   },
+  "luck-blade": {
+    "name": "Lâmina da Sorte"
+  },
   "lute": {
     "name": "Alaúde",
     "description": ""
@@ -466,6 +631,15 @@
   },
   "mace": {
     "name": "Maça"
+  },
+  "mace-of-disruption": {
+    "name": "Maça da Ruptura"
+  },
+  "mace-of-smiting": {
+    "name": "Maça do Golpe Certeiro"
+  },
+  "mace-of-terror": {
+    "name": "Maça do Terror"
   },
   "magnifying-glass": {
     "name": "Lupa",
@@ -507,6 +681,9 @@
     "name": "Espelho",
     "description": ""
   },
+  "mithral-armor": {
+    "name": "Armadura de Mithral"
+  },
   "morningstar": {
     "name": "Maça Estrela"
   },
@@ -531,6 +708,12 @@
   "net": {
     "name": "Rede",
     "description": ""
+  },
+  "nine-lives-stealer": {
+    "name": "Ladra de Nove Vidas"
+  },
+  "oathbow": {
+    "name": "Arco do Juramento"
   },
   "oil": {
     "name": "Óleo",
@@ -588,6 +771,9 @@
   },
   "plate-armor": {
     "name": "Armadura de Placas"
+  },
+  "plate-armor-of-etherealness": {
+    "name": "Armadura de Placas Etérea"
   },
   "playing-cards": {
     "name": "Baralho",
@@ -734,6 +920,9 @@
   "quarterstaff": {
     "name": "Bordão"
   },
+  "quarterstaff-of-the-acrobat": {
+    "name": "Bordão do Acrobata"
+  },
   "quiver": {
     "name": "Aljava",
     "description": ""
@@ -744,6 +933,9 @@
   "rations": {
     "name": "Rações",
     "description": ""
+  },
+  "red-dragon-scale-mail": {
+    "name": "Cota de Escamas de Dragão Vermelho"
   },
   "reliquary": {
     "name": "Relicário",
@@ -910,6 +1102,12 @@
   "scimitar": {
     "name": "Cimitarra"
   },
+  "scimitar-of-speed": {
+    "name": "Cimitarra da Velocidade"
+  },
+  "sentinel-shield": {
+    "name": "Escudo Sentinela"
+  },
   "serpent-venom": {
     "name": "Veneno de Serpente"
   },
@@ -919,6 +1117,12 @@
   },
   "shield": {
     "name": "Escudo"
+  },
+  "shield-of-missile-attraction": {
+    "name": "Escudo de Atração de Projéteis"
+  },
+  "shield-of-the-cavalier": {
+    "name": "Escudo do Cavaleiro"
   },
   "shortbow": {
     "name": "Arco Curto"
@@ -936,6 +1140,9 @@
   "signal-whistle": {
     "name": "Apito de Sinalização",
     "description": ""
+  },
+  "silver-dragon-scale-mail": {
+    "name": "Cota de Escamas de Dragão de Prata"
   },
   "sled": {
     "name": "Trenó"
@@ -987,6 +1194,9 @@
   },
   "spell-scroll-level-9": {
     "name": "Pergaminho de Magia (Nível 9)"
+  },
+  "spellguard-shield": {
+    "name": "Escudo Guarda-Magia"
   },
   "spider-s-sting": {
     "name": "Ferrão de Aranha"
@@ -1050,6 +1260,18 @@
   "studded-leather-armor": {
     "name": "Armadura de Couro Batido"
   },
+  "sun-blade": {
+    "name": "Lâmina Solar"
+  },
+  "sword-of-life-stealing": {
+    "name": "Espada Ladra de Vida"
+  },
+  "sword-of-sharpness": {
+    "name": "Espada Afiada"
+  },
+  "sword-of-wounding": {
+    "name": "Espada Ferina"
+  },
   "tent": {
     "name": "Tenda",
     "description": ""
@@ -1061,6 +1283,9 @@
   "three-dragon-ante-set": {
     "name": "Conjunto de Aposta dos Três Dragões",
     "description": ""
+  },
+  "thunderous-greatclub": {
+    "name": "Clava Grande Trovejante"
   },
   "tinderbox": {
     "name": "Estojo de Isqueiro",
@@ -1084,6 +1309,9 @@
   "trident": {
     "name": "Tridente"
   },
+  "trident-of-fish-command": {
+    "name": "Tridente de Comando dos Peixes"
+  },
   "trinket": {
     "name": "Bugiganga",
     "description": ""
@@ -1095,9 +1323,15 @@
     "name": "Ampola",
     "description": ""
   },
+  "vicious-weapon": {
+    "name": "Arma Cruel"
+  },
   "viol": {
     "name": "Viola",
     "description": ""
+  },
+  "vorpal-sword": {
+    "name": "Espada Vorpal"
   },
   "wagon": {
     "name": "Carroção"
@@ -1157,12 +1391,18 @@
     "name": "Odre",
     "description": ""
   },
+  "weapon-of-warning": {
+    "name": "Arma de Alerta"
+  },
   "weaver-s-tools": {
     "name": "Ferramentas de Tecelão",
     "description": ""
   },
   "whip": {
     "name": "Chicote"
+  },
+  "white-dragon-scale-mail": {
+    "name": "Cota de Escamas de Dragão Branco"
   },
   "woodcarver-s-tools": {
     "name": "Ferramentas de Entalhador",

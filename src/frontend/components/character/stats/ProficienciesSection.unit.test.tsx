@@ -60,7 +60,15 @@ vi.mock('@frontend/hooks/useItems', () => ({
     list: [
       { id: 'lute', edition: '2014', category: 'instrument', name: 'Lute' },
       { id: 'herbalism-kit', edition: '2014', category: 'tool', name: 'Herbalism Kit' },
-      { id: 'rapier', edition: '2014', category: 'weapon', name: 'Rapier' },
+      { id: 'rapier', edition: '2014', category: 'weapon', name: 'Rapier', magic: false },
+      // Magic weapons (#280) aren't a proficiency: the base weapon is
+      {
+        id: 'flame-tongue',
+        edition: '2014',
+        category: 'weapon',
+        name: 'Flame Tongue',
+        magic: true,
+      },
     ],
     byKey: new Map(),
     isLoading: false,
@@ -130,6 +138,14 @@ describe('ProficienciesSection', () => {
     });
     expect(tag('Languages', 'Elvish')).toHaveTextContent('(Added by you)');
     expect(tag('Languages', 'Língua dos Corvos')).toHaveTextContent('(Written by you)');
+  });
+
+  it('a lista de armas não oferece arma mágica', async () => {
+    renderSection({ class: 'fighter' });
+    await userEvent.click(screen.getByRole('button', { name: 'Add to Weapons' }));
+    await userEvent.click(screen.getByRole('combobox', { name: 'New in Weapons' }));
+    expect(screen.getByRole('option', { name: 'Rapier' })).toBeInTheDocument();
+    expect(screen.queryByRole('option', { name: 'Flame Tongue' })).not.toBeInTheDocument();
   });
 
   it('desligar uma da classe e religar', async () => {

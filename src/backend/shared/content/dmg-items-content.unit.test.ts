@@ -174,3 +174,65 @@ describe.each(['srd-5.1', 'srd-5.2'])(
     });
   },
 );
+
+// What a generic variant accepts as base, when it lists them
+const onlyOf = (item?: { appliesTo?: object }) =>
+  item?.appliesTo && 'only' in item.appliesTo ? (item.appliesTo.only as string[]) : [];
+
+// #280, part 3: a fixed sample, checked against the SRD 5.1 and 5.2.1 PDFs
+describe.each(['srd-5.1', 'srd-5.2'])('armas e armaduras mágicas no %s', (source) => {
+  const { data, texts } = bySource(source);
+  const item = (id: string) => data.find((i) => i.id === id);
+
+  it('a Lâmina Solar é uma espada longa rara que causa dano radiante e pede sintonização', () => {
+    expect(item('sun-blade')).toMatchObject({
+      category: 'weapon',
+      damage: { dice: '1d8', type: 'radiant' },
+      versatile: '1d10',
+      rarity: 'rare',
+      attunement: true,
+    });
+  });
+
+  it('a Armadura +2 é um item só, muito rara, feito de qualquer armadura', () => {
+    expect(item('2-armor')).toEqual({
+      id: '2-armor',
+      category: 'armor',
+      rarity: 'very-rare',
+      appliesTo: { kind: 'armor' },
+    });
+    expect(texts['2-armor'].name).toBe('+2 Armor');
+  });
+
+  it('a Língua Flamejante não tem dano próprio: vem da arma base', () => {
+    expect(item('flame-tongue')).toMatchObject({ category: 'weapon', rarity: 'rare' });
+    expect(item('flame-tongue')).not.toHaveProperty('damage');
+    expect(onlyOf(item('flame-tongue'))).toContain('longsword');
+  });
+
+  it('toda base listada existe no mesmo arquivo e é do tipo da variante', () => {
+    for (const variant of data.filter((i) => i.appliesTo)) {
+      const {
+        kind,
+        only = [],
+        except = [],
+      } = variant.appliesTo as {
+        kind: string;
+        only?: string[];
+        except?: string[];
+      };
+      for (const id of [...only, ...except]) {
+        expect(item(id)?.category, `${variant.id} -> ${id}`).toBe(kind);
+      }
+    }
+  });
+});
+
+describe('a Língua Flamejante segue o livro de cada edição', () => {
+  it('2014: qualquer espada; 2024: qualquer arma corpo a corpo', () => {
+    const sword51 = bySource('srd-5.1').data.find((i) => i.id === 'flame-tongue');
+    const melee52 = bySource('srd-5.2').data.find((i) => i.id === 'flame-tongue');
+    expect(onlyOf(sword51)).not.toContain('mace');
+    expect(onlyOf(melee52)).toContain('mace');
+  });
+});
