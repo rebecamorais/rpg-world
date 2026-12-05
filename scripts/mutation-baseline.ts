@@ -14,10 +14,10 @@ import { fileURLToPath } from 'node:url';
 
 import { writeFormatted } from './write-formatted';
 
-const REPORT_FILE = 'reports/mutation/mutation.json';
-const BASELINE_FILE = 'test/mutation-baseline.json';
+export const REPORT_FILE = 'reports/mutation/mutation.json';
+export const BASELINE_FILE = 'test/mutation-baseline.json';
 
-interface Report {
+export interface Report {
   files: Record<string, { mutants: { status: string }[] }>;
   config?: { concurrency?: number };
   framework?: { version?: string };
@@ -43,13 +43,15 @@ function moduleOf(file: string): string {
 }
 
 /** A timeout counts as detected, as in Stryker's own score. */
-function withScore(counts: Counts) {
+export type ModuleScore = Counts & { score: number | null };
+
+function withScore(counts: Counts): ModuleScore {
   const total = counts.killed + counts.survived + counts.timeout + counts.noCoverage;
   const score = total === 0 ? null : (100 * (counts.killed + counts.timeout)) / total;
   return { ...counts, score: score === null ? null : Number(score.toFixed(2)) };
 }
 
-function summarize(report: Report) {
+export function summarize(report: Report) {
   const modules: Record<string, Counts> = {};
   const all: Counts = { killed: 0, survived: 0, timeout: 0, noCoverage: 0 };
   for (const [file, { mutants }] of Object.entries(report.files)) {
@@ -74,14 +76,19 @@ function summarize(report: Report) {
   };
 }
 
+/** Runs Stryker with the given arguments; exits with its status when it fails. */
+export function runStryker(args: string[]): void {
+  const run = spawnSync('npx', ['stryker', 'run', ...args], { stdio: 'inherit' });
+  if (run.status !== 0) process.exit(run.status ?? 1);
+}
+
 const packageVersion = (name: string): string =>
   (JSON.parse(readFileSync(`node_modules/${name}/package.json`, 'utf8')) as { version: string })
     .version;
 
 async function main() {
   const startedAt = Date.now();
-  const run = spawnSync('npx', ['stryker', 'run', ...process.argv.slice(2)], { stdio: 'inherit' });
-  if (run.status !== 0) process.exit(run.status ?? 1);
+  runStryker(process.argv.slice(2));
   const durationSeconds = Math.round((Date.now() - startedAt) / 1000);
 
   const report = JSON.parse(readFileSync(REPORT_FILE, 'utf8')) as Report;

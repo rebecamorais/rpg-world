@@ -15,6 +15,6 @@
   },
   "playwright": {
     "config": [],
-    "entry": ["playwright.config.ts", "e2e/**/*.spec.ts", "e2e/support/global-setup.ts"]
+    "entry": ["playwright.config.ts", "**/*.e2e.test.ts", "e2e/support/global-setup.ts"]
   }
 }

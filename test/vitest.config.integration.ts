@@ -1,6 +1,8 @@
 import path from 'path';
 import { defineConfig } from 'vitest/config';
 
+import { TEST_EXCLUDE } from './vitest.config.unit';
+
 export default defineConfig({
   resolve: {
     tsconfigPaths: true,
@@ -8,7 +10,8 @@ export default defineConfig({
   plugins: [],
   test: {
     root: path.resolve(import.meta.dirname, '../'),
-    include: ['src/**/*.integration.test.ts'],
+    include: ['**/*.integration.test.ts'],
+    exclude: TEST_EXCLUDE,
     globals: true,
     testTimeout: 30000,
     globalSetup: [path.resolve(import.meta.dirname, './global-setup-integration.ts')],

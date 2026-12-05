@@ -27,6 +27,7 @@
     "knip": "knip",
     "test:mutation": "stryker run",
     "test:mutation:baseline": "npx tsx scripts/mutation-baseline.ts",
+    "test:mutation:check": "npx tsx scripts/mutation-check.ts",
     "test:coverage": "vitest run --config ./test/vitest.config.unit.ts --coverage",
     "test:ui": "vitest --ui",
     "lint": "eslint",

@@ -1,6 +1,7 @@
 // Mutation testing (npm run test:mutation): Stryker changes the code on purpose (flips
 // conditions, removes calls...) and checks that some test fails. Coverage only shows that a
-// line ran; a surviving mutant shows an assertion that is missing. Runs on demand, not in CI.
+// line ran; a surviving mutant shows an assertion that is missing. In CI on every PR through
+// npm run test:mutation:check, which compares each module with test/mutation-baseline.json.
 /** @type {import('@stryker-mutator/api/core').PartialStrykerOptions} */
 const config = {
   // The Vitest runner activates mutants under Vitest 5 since 10.1 (before, every mutant

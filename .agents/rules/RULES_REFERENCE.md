@@ -15,7 +15,7 @@ trigger: always_on
 
 ## 2. Estratégia de Testes (Colocation)
 
-- **Localização**: Testes unitários (`.unit.test.ts`) e de integração (`.integration.test.ts`) devem residir na mesma pasta do arquivo alvo dentro de `src/`.
+- **Localização**: Testes unitários (`.unit.test.ts`) e de integração (`.integration.test.ts`) ficam na mesma pasta do arquivo alvo, onde quer que ele esteja (`src/`, `shared/`, `app/`, `scripts/` ou a raiz). Quem escolhe o runner é o sufixo, não a pasta (ver §6).
 - **Setup Dinâmico**: Os testes de integração utilizam o script `test/setup-env.ts` (configs em `test/vitest.config.{unit,integration}.ts`) para injetar credenciais dinâmicas capturadas via `supabase status`.
 - **Testes de propriedade (fast-check)**: para regra pura com uma lei que vale para qualquer entrada (monotonia, conservação, idempotência, limite); os casos pontuais do SRD continuam como exemplo. Ficam em `<arquivo>.property.unit.test.ts`, ao lado do alvo, e os geradores reutilizáveis (nível, classe, edição, bolsa de moedas) em `test/helpers/dnd5e-arbitraries.ts`. A semente é fixa e as rodadas são poucas (o helper chama `fc.configureGlobal`); a falha imprime `{ seed, path }`, e colar esse objeto nas opções do `fc.assert` reproduz o contraexemplo (`FC_SEED` e `FC_NUM_RUNS` exploram mais casos localmente). **Cuidado com propriedade falsa:** antes de achar um bug, confira se a lei vale mesmo na regra (ex.: `fromCopper(toCopper(p))` não devolve `p`, porque o troco não usa electrum; curar baixa quem está acima do máximo; o bônus de proficiência só fica entre +2 e +6 do nível 1 ao 20). Bug de verdade vira issue com a semente, não correção no mesmo PR.
 
@@ -56,8 +56,8 @@ Só dois casos usam letra maiúscula: o que é **um componente React** (inclusiv
 
 - **`.tsx` não quer dizer componente**: um arquivo de helpers que devolve JSX (`rich-links.tsx`, `spell-grimoire.tsx`) segue em `kebab-case`. O nome em PascalCase é para quando a exportação principal é um componente.
 - **Contexto React**: com um componente `Provider` próprio é componente, em PascalCase (`UserContext.tsx`, `DemoContext.tsx`); só o `createContext` e hooks, sem componente, é `kebab-case` (`party-live.ts`, `removed-items.tsx`).
-- **Testes** levam o nome do arquivo testado mais `.unit.test` ou `.integration.test`: `SpellCard.unit.test.tsx`.
-- **E2E** (`e2e/`): `kebab-case.spec.ts`, com `.mobile.spec.ts` para o celular e `.visual.spec.ts` para as baselines.
+- **Testes** levam o nome do arquivo testado mais `.unit.test` ou `.integration.test`: `SpellCard.unit.test.tsx`. É o sufixo que decide quem roda o teste, não a pasta: `.unit.test` no `test:unit`, `.integration.test` no `test:integration`, `.e2e.test` no Playwright.
+- **E2E** (em `e2e/` por organização): `kebab-case.e2e.test.ts`, com `.mobile.e2e.test.ts` para o celular e `.visual.e2e.test.ts` para as baselines.
 - **Next.js**: os arquivos de `app/` seguem os nomes reservados (`page.tsx`, `layout.tsx`, `route.ts`).
 
 ## 7. Internacionalização (i18n) & Frontend
