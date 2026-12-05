@@ -95,6 +95,7 @@ Estado tirado do cabeçalho de cada plano e do histórico do git, em 2026-12-05.
 - [dnd-2024-novo-sistema.md](plans/2026-10-15-dnd-2024-novo-sistema.md)
 - [feiticeiros-e-maldicoes.md](plans/2026-10-15-feiticeiros-e-maldicoes.md) (perguntas em aberto no fim)
 - [sessoes-calendario-discord.md](plans/2026-10-15-sessoes-calendario-discord.md)
+- [rolagens-na-ficha.md](plans/2026-12-05-rolagens-na-ficha.md): primeira proposta de rolagens (só no navegador), substituída no mesmo dia pelo [desenho de rolagens](superpowers/specs/2026-12-05-rolagens-design.md). Saiu da [pesquisa de 05/12](research/2026-12-05-srd-ux-crescimento/README.md) (lacunas do SRD, rolagens e crescimento).
 
 **Arquivado:** [limites-de-uso.md](plans/2026-10-15-limites-de-uso.md) (2026-10-21).
 
@@ -135,6 +136,7 @@ As que têm decisões marcam quem decidiu: **(dona)** é decisão da Rebeca; "de
 - [recursos-de-classe](superpowers/specs/2026-11-14-recursos-de-classe-design.md) (#217)
 - [traducoes-do-foundry-classes](superpowers/specs/2026-11-14-traducoes-do-foundry-classes-design.md): entregue (#209); o envio para o Crowdin saiu, as sugestões do Foundry vão para o Weblate (#218)
 - [r2-conteudo-com-manifesto](superpowers/specs/2026-11-28-r2-conteudo-com-manifesto-design.md): manifesto `source.json` por fonte, carregador e catálogo genéricos, NOTICE gerado e #289; só en e pt servidos **(dona)**
+- [rolagens](superpowers/specs/2026-12-05-rolagens-design.md): motor de dados genérico, servidor rola sem gravar, aba Batalha com itens equipados e ações, rolagem escondida do mestre com recibo assinado, histórico no navegador, login e bot do Discord; arquitetura aprovada pela revisão independente e desenho aprovado pela dona em 05/12 (R0 a R5 e R00); a segurança do bot é etapa formal própria antes do bot; implementação depois do conteúdo do SRD **(dona)**
 
 ## Decisões pendentes
 
