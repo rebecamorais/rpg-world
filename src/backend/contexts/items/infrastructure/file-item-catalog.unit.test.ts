@@ -20,12 +20,14 @@ const source: ItemSource = {
     },
     { id: 'ball-bearing', category: 'gear', value: 0.1 },
     { id: 'abacus', category: 'gear' },
+    { id: 'flame-tongue', category: 'weapon', rarity: 'rare', appliesTo: { kind: 'weapon' } },
   ],
   texts: {
     'rope-hempen': { name: 'Rope, Hempen', description: 'Fifty feet of rope.' },
     longsword: { name: 'Longsword', description: 'A blade.' },
     'ball-bearing': { name: 'Ball Bearing' },
     abacus: { name: 'Abacus' },
+    'flame-tongue': { name: 'Flame Tongue' },
   },
   translations: {
     pt: {
@@ -100,10 +102,16 @@ describe('FileItemCatalog', () => {
       versatile: '1d10',
       properties: ['V'],
       range: null,
+      magic: false,
       untranslated: false,
     });
     expect(catalog.find(itemKey('srd-5.2', 'ball-bearing'))?.value).toBe(0.1);
     expect(catalog.find(itemKey('srd-5.2', 'abacus'))?.value).toBeNull();
+  });
+
+  it('marca o item mágico (o que tem raridade)', () => {
+    expect(catalog.find(itemKey('srd-5.2', 'flame-tongue'))?.magic).toBe(true);
+    expect(catalog.find(itemKey('srd-5.2', 'longsword'))?.magic).toBe(false);
   });
 
   it('find acha pela chave e devolve null para chave inexistente', () => {
@@ -134,6 +142,7 @@ describe('FileItemCatalog', () => {
       'dnd5e:srd-5.1:item:rope-hempen',
       'dnd5e:srd-5.2:item:abacus',
       'dnd5e:srd-5.2:item:ball-bearing',
+      'dnd5e:srd-5.2:item:flame-tongue',
       'dnd5e:srd-5.2:item:longsword',
       'dnd5e:srd-5.2:item:rope-hempen',
     ]);

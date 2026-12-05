@@ -54,6 +54,7 @@ const item = (over: Partial<ItemDto> & Pick<ItemDto, 'id' | 'name'>): ItemDto =>
   versatile: null,
   properties: [],
   range: null,
+  magic: false,
   untranslated: false,
   ...over,
 });

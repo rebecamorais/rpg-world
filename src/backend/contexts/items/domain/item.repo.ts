@@ -21,6 +21,8 @@ export interface ItemDto {
   versatile: string | null;
   properties: string[];
   range: string | null;
+  /** A magic item (it has a rarity): never a proficiency, for one. */
+  magic: boolean;
   /** The name or description isn't in the requested language yet and shows in English. */
   untranslated: boolean;
 }

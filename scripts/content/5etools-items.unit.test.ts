@@ -1105,6 +1105,22 @@ describe('variantes genéricas (#280, parte 3)', () => {
     });
   });
 
+  it('campo que cancela o da base para, menos na Armadura de Mithral (lista nomeada)', () => {
+    const cancels = (name: string) =>
+      toVariantItem(
+        {
+          ...plus1Weapon51,
+          name,
+          requires: [{ armor: true }],
+          excludes: undefined,
+          inherits: { ...plus1Weapon51.inherits, strength: null, stealth: false } as never,
+        },
+        bases51,
+      );
+    expect(() => cancels('Feather Armor')).toThrow(/cancels/);
+    expect(toItemData(cancels('Mithral Armor'))).not.toHaveProperty('strength');
+  });
+
   it('cargas sorteadas quando o item é achado (Lâmina da Sorte) ficam só no texto', () => {
     const luckBlade: FiveToolsMagicVariant = {
       ...flameTongue51,

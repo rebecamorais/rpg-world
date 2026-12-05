@@ -201,63 +201,63 @@ describe('content catalog characterization', () => {
         },
         "find real": {
           "count": 1,
-          "sha256": "40dd145ef9a60f45eced59d402fff35bc8ae02e79ed46d4e976b70865cb16d65",
+          "sha256": "2b2d733c13d2a70d6b92cb316913d9832b82660368f223303766009737ef639f",
         },
         "keys __proto__": {
           "count": 3,
-          "sha256": "432d5ce2007fc06e8ce883e41918a1a4ba1c9712202f303c1ef1eb7682459454",
+          "sha256": "21993072e17b3ec5731118a4f9f5b0519cb7dcab53b23f36d715a22fa1e5da08",
         },
         "keys en": {
           "count": 3,
-          "sha256": "432d5ce2007fc06e8ce883e41918a1a4ba1c9712202f303c1ef1eb7682459454",
+          "sha256": "21993072e17b3ec5731118a4f9f5b0519cb7dcab53b23f36d715a22fa1e5da08",
         },
         "keys es": {
           "count": 3,
-          "sha256": "432d5ce2007fc06e8ce883e41918a1a4ba1c9712202f303c1ef1eb7682459454",
+          "sha256": "21993072e17b3ec5731118a4f9f5b0519cb7dcab53b23f36d715a22fa1e5da08",
         },
         "keys pt": {
           "count": 3,
-          "sha256": "5474925a1190e8eb2e1974a5691c59eb89ba353fb1339a3a1e1039dc182daa52",
+          "sha256": "518275e52cd20f13d7324ef8c9ff72e09444a200ec1abbde6314655634b6b227",
         },
         "keys pt_BR": {
           "count": 3,
-          "sha256": "432d5ce2007fc06e8ce883e41918a1a4ba1c9712202f303c1ef1eb7682459454",
+          "sha256": "21993072e17b3ec5731118a4f9f5b0519cb7dcab53b23f36d715a22fa1e5da08",
         },
         "keys sv": {
           "count": 3,
-          "sha256": "432d5ce2007fc06e8ce883e41918a1a4ba1c9712202f303c1ef1eb7682459454",
+          "sha256": "21993072e17b3ec5731118a4f9f5b0519cb7dcab53b23f36d715a22fa1e5da08",
         },
         "keys undefined": {
           "count": 3,
-          "sha256": "432d5ce2007fc06e8ce883e41918a1a4ba1c9712202f303c1ef1eb7682459454",
+          "sha256": "21993072e17b3ec5731118a4f9f5b0519cb7dcab53b23f36d715a22fa1e5da08",
         },
         "list __proto__": {
           "count": 888,
-          "sha256": "0bb2ff6fcdc34823c3d4abcc004633736f0646b0578b43dc1fc58ed07fa2dae6",
+          "sha256": "0a5f338d8c66e5fbbb680a58d8e457839972eb1e7b4cd4827edb43e1620bb94b",
         },
         "list en": {
           "count": 888,
-          "sha256": "0bb2ff6fcdc34823c3d4abcc004633736f0646b0578b43dc1fc58ed07fa2dae6",
+          "sha256": "0a5f338d8c66e5fbbb680a58d8e457839972eb1e7b4cd4827edb43e1620bb94b",
         },
         "list es": {
           "count": 888,
-          "sha256": "0bb2ff6fcdc34823c3d4abcc004633736f0646b0578b43dc1fc58ed07fa2dae6",
+          "sha256": "0a5f338d8c66e5fbbb680a58d8e457839972eb1e7b4cd4827edb43e1620bb94b",
         },
         "list pt": {
           "count": 888,
-          "sha256": "cb7288a29415f8c65f6969c78d94912e2bdb932f9105f846bc8972f51bfb0dda",
+          "sha256": "60efbadd6fb468a53382bdd26e201761d75540cee86b8a53a117bb8d6430e3ce",
         },
         "list pt_BR": {
           "count": 888,
-          "sha256": "0bb2ff6fcdc34823c3d4abcc004633736f0646b0578b43dc1fc58ed07fa2dae6",
+          "sha256": "0a5f338d8c66e5fbbb680a58d8e457839972eb1e7b4cd4827edb43e1620bb94b",
         },
         "list sv": {
           "count": 888,
-          "sha256": "0bb2ff6fcdc34823c3d4abcc004633736f0646b0578b43dc1fc58ed07fa2dae6",
+          "sha256": "0a5f338d8c66e5fbbb680a58d8e457839972eb1e7b4cd4827edb43e1620bb94b",
         },
         "list undefined": {
           "count": 888,
-          "sha256": "0bb2ff6fcdc34823c3d4abcc004633736f0646b0578b43dc1fc58ed07fa2dae6",
+          "sha256": "0a5f338d8c66e5fbbb680a58d8e457839972eb1e7b4cd4827edb43e1620bb94b",
         },
       }
     `);

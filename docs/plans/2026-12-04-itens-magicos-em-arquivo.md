@@ -2,7 +2,7 @@
 
 > **Para agentes:** use superpowers:executing-plans, tarefa por tarefa. Os passos usam caixas (`- [ ]`).
 
-**Estado:** aprovado em 04/12; parte 2 entregue (#357), importada e conferida nos PDFs. Parte 3 com decisões 10 a 14 aprovadas pela Rebeca em 05/12, importada e conferida nos PDFs em 05/12 (decisões 15 a 18 do Claude, a conferir). Parte 4 sem tarefas ainda: saem agora, com o que a parte 3 ensinou. Ordem aprovada em 05/12: parte 3, parte 4, depois as criaturas (#287) e as armadilhas, perigos e doenças (#372), só dados. Só os dados; a ficha e a Mochila ficam para o fim, depois de todo o conteúdo do SRD estar em arquivo (decisão da Rebeca, 30/11).
+**Estado:** aprovado em 04/12; parte 2 entregue (#357), importada e conferida nos PDFs. Parte 3 com decisões 10 a 14 aprovadas pela Rebeca em 05/12, importada e conferida nos PDFs em 05/12 (decisões 15 a 20 do Claude, a conferir). Parte 4 sem tarefas ainda: saem agora, com o que a parte 3 ensinou. Ordem aprovada em 05/12: parte 3, parte 4, depois as criaturas (#287) e as armadilhas, perigos e doenças (#372), só dados. Só os dados; a ficha e a Mochila ficam para o fim, depois de todo o conteúdo do SRD estar em arquivo (decisão da Rebeca, 30/11).
 
 **Objetivo:** trazer para `content/` os itens mágicos do SRD que o primeiro passo deixou de fora (o #353 trouxe só a Poção de Cura e o Pergaminho de Magia). São cerca de 300 por edição, então o trabalho vai em três PRs, um por parte, cada um no molde do #353: importar, conferir nos PDFs, decisões no plano.
 
@@ -103,6 +103,8 @@ Da parte 3, tomadas na implementação (do Claude, conferir):
 16. **`appliesTo` lista ids de item base, e não grupos** (`sword`, `axe`). A decisão 11 deixava os dois; com ids a ficha não precisa saber o que é "espada", e um teste confere que todo id existe no mesmo arquivo e é do tipo da variante. Quando a variante aceita todo item do tipo, fica só `kind` (com `except` para o que o 5etools deixa de fora). Só arma, armadura, escudo e munição são base: o Cajado arcano de 2024 tem categoria de arma simples no 5etools, mas é foco.
 17. **Onde a linha de base do SRD não é a do 5etools, vale a do SRD** (`SRD_BASES`): em 2014 a Arma +1, +2 e +3 e a Arma Cruel são "Weapon (any)", com a rede, e a Flecha Assassina é "Weapon (arrow)", sem os virotes.
 18. **Barding fica de fora:** o 5etools o guarda como variante genérica, mas ele é equipamento comum do SRD 5.1, não item mágico. Está em "O que fica para depois".
+19. **A Armadura de Mithral de 2014 cancela a Força e a desvantagem em Furtividade da base,** e os dados ainda não têm como dizer isso: fica no texto, e o PR da ficha precisa ler daí quando usar `appliesTo` (achado da revisão final). O importador para em qualquer outra variante que cancele um campo da base (`CANCELS_BASE`). A de 2024 não cancela nada nos dados do 5etools; o texto diz o mesmo.
+20. **A arma mágica não entra na lista de proficiência:** o seletor de armas da ficha listava todo item de categoria arma, e a parte 3 punha ali "Arma +1" e "Espada Vorpal". O item agora diz se é mágico (`magic`, pela raridade) e o seletor mostra só as armas comuns. É a única mudança de tela deste PR, para não piorar o que já existia (os cajados mágicos da parte 2 também apareciam).
 
 ## O que fica para depois
 

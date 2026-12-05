@@ -30,6 +30,7 @@ const plate: ItemDto = {
   versatile: null,
   properties: [],
   range: null,
+  magic: false,
   untranslated: false,
 };
 

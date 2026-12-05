@@ -68,6 +68,7 @@ export class FileItemCatalog implements ItemCatalog {
       versatile: data.versatile ?? null,
       properties: data.properties ?? [],
       range: data.range ?? null,
+      magic: data.rarity !== undefined,
       untranslated:
         locale !== ContentStore.FALLBACK_LOCALE &&
         (!translation?.name || (!!text.description && !translation.description)),

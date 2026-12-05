@@ -753,16 +753,9 @@ export interface FiveToolsMagicVariant {
   };
 }
 
-const VARIANT_READ = new Set([
-  'name',
-  'type',
-  'requires',
-  'excludes',
-  'ammo',
-  'entries',
-  'inherits',
-]);
-const VARIANT_IGNORED = new Set(['edition', 'referenceSources', 'hasFluffImages']);
+const VARIANT_READ = new Set(['name', 'type', 'requires', 'excludes', 'entries', 'inherits']);
+// `ammo` says the variant is for ammunition, which appliesTo already says
+const VARIANT_IGNORED = new Set(['edition', 'referenceSources', 'hasFluffImages', 'ammo']);
 
 /** The base item fields `requires` and `excludes` may name. */
 const MATCH_FIELDS = new Set([
@@ -825,6 +818,14 @@ function withSrdBases(variant: FiveToolsMagicVariant, name: string): FiveToolsMa
     excludes: fix.anyBase ? undefined : variant.excludes,
   };
 }
+
+/**
+ * Variants that cancel a field of their base (`strength: null`, `stealth: false`): the 2014
+ * Mithral Armor drops the base's Strength requirement and stealth disadvantage. The data has no
+ * field for that yet; the text says it, and the sheet reads it when it uses `appliesTo` (plan
+ * decision 19). Any other variant that cancels a field stops the import.
+ */
+const CANCELS_BASE = new Set(['Mithral Armor']);
 
 export const isSrdVariant = (variant: FiveToolsMagicVariant, book: ItemBook) =>
   // A few 2024 adventure variants have no `inherits`: none is in the SRD
@@ -915,6 +916,12 @@ export function toVariantItem(
     ? variant.entries.filter((e) => !(typeof e === 'string' && GENERIC_NOTE.test(e)))
     : inherited.entries?.map((e) => fillVariantText(variant, e));
   const name = variant.name.replace(GENERIC_MARK, '');
+  const cancels = Object.entries(inherited)
+    .filter(([, value]) => value === null || value === false)
+    .map(([key]) => key);
+  if (cancels.length && !CANCELS_BASE.has(name)) {
+    throw new Error(`${variant.name}: cancels its base's ${cancels}, which the data can't say`);
+  }
   return {
     ...inherited,
     name,

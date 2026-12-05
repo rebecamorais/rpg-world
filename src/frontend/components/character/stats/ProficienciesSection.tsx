@@ -113,7 +113,10 @@ export default function ProficienciesSection() {
       case 'weapons':
         return [
           ...WEAPON_CATEGORY_IDS,
-          ...bookItems.filter((item) => item.category === 'weapon').map((item) => item.id),
+          // A magic weapon isn't a proficiency: its base weapon is (#280)
+          ...bookItems
+            .filter((item) => item.category === 'weapon' && !item.magic)
+            .map((item) => item.id),
         ];
       case 'tools':
         return bookItems
