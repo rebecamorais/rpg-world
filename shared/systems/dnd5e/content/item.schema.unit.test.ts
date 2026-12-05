@@ -61,6 +61,30 @@ describe('schema dos itens', () => {
     expect(itemDataSchema.safeParse(data).success).toBe(false);
   });
 
+  it('aceita o que uma variante genérica aceita como base (appliesTo)', () => {
+    const flameTongue = { id: 'flame-tongue', category: 'weapon', rarity: 'rare' };
+    for (const appliesTo of [
+      { kind: 'weapon' },
+      { kind: 'weapon', except: ['net'] },
+      { kind: 'weapon', only: ['longsword', 'scimitar'] },
+      { kind: 'armor' },
+      { kind: 'shield' },
+      { kind: 'ammunition', only: ['arrow', 'arrows-20'] },
+    ]) {
+      expect(itemDataSchema.safeParse({ ...flameTongue, appliesTo }).success).toBe(true);
+    }
+  });
+
+  it.each([
+    ['tipo de base fora da lista', { kind: 'gear' }],
+    ['lista vazia', { kind: 'weapon', only: [] }],
+    ['id inválido', { kind: 'weapon', only: ['Longsword'] }],
+    ['only e except juntos', { kind: 'weapon', only: ['longsword'], except: ['net'] }],
+  ])('recusa appliesTo com %s', (_, appliesTo) => {
+    const data = { id: 'flame-tongue', category: 'weapon', rarity: 'rare', appliesTo };
+    expect(itemDataSchema.safeParse(data).success).toBe(false);
+  });
+
   it('texto aceita a restrição de sintonização', () => {
     const text = { name: 'Staff of the Woodlands', attunementBy: 'by a druid' };
     expect(itemTextSchema.safeParse(text).success).toBe(true);

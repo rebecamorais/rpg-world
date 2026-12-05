@@ -3,11 +3,14 @@ import { describe, expect, it } from 'vitest';
 import {
   type FiveToolsItem,
   type FiveToolsItemMastery,
+  type FiveToolsMagicVariant,
   isSrdItem,
+  isSrdVariant,
   isSrdWeaponMastery,
   toItemData,
   toItemId,
   toItemText,
+  toVariantItem,
   toWeaponMastery,
   unseenListedItems,
   withItemEntries,
@@ -456,15 +459,6 @@ const rodOfLordlyMight: FiveToolsItem = {
   weight: 2,
 };
 
-const flameTongue: FiveToolsItem = {
-  name: 'Flame Tongue Longsword',
-  source: 'XDMG',
-  srd52: true,
-  baseItem: 'longsword|xphb',
-  type: 'M|XPHB',
-  rarity: 'rare',
-};
-
 describe('itens mágicos: só as famílias da lista (#280)', () => {
   it('aceita a Poção de Cura e o Pergaminho de Magia nas duas edições', () => {
     expect(isSrdItem(healing, 'srd-5.2')).toBe(true);
@@ -482,10 +476,9 @@ describe('itens mágicos: só as famílias da lista (#280)', () => {
     expect(isSrdItem(rodOfLordlyMight, 'srd-5.1')).toBe(true);
   });
 
-  it('arma mágica e item maravilhoso ainda ficam de fora', () => {
+  it('item maravilhoso ainda fica de fora', () => {
     expect(isSrdItem(cloak, 'srd-5.2')).toBe(false);
     expect(isSrdItem(haversack, 'srd-5.2')).toBe(false);
-    expect(isSrdItem(flameTongue, 'srd-5.2')).toBe(false);
   });
 
   it('anel, varinha e bastão são "outro"; poção é equipamento; cajado é arma', () => {
@@ -756,5 +749,385 @@ describe('nome e texto do SRD nos itens mágicos da parte 2 (#280)', () => {
       description:
         "This potion's transparent liquid has floating in it a sliver of light resembling a giant's fingernail.",
     });
+  });
+});
+
+// --- Parte 3: armas e armaduras mágicas (#280) -------------------------------------------------
+
+const daggerOfVenom51: FiveToolsItem = {
+  name: 'Dagger of Venom',
+  source: 'DMG',
+  srd: true,
+  baseItem: 'dagger|phb',
+  type: 'M',
+  rarity: 'rare',
+  weight: 1,
+  weaponCategory: 'simple',
+  property: ['F', 'L', 'T'],
+  range: '20/60',
+  dmg1: '1d4',
+  dmgType: 'P',
+  bonusWeapon: '+1',
+  entries: ['You gain a +1 bonus to attack and damage rolls made with this magic weapon.'],
+};
+
+const daggerOfVenom52: FiveToolsItem = {
+  name: 'Dagger of Venom',
+  source: 'XDMG',
+  srd52: true,
+  baseItem: 'dagger|xphb',
+  type: 'M|XPHB',
+  rarity: 'rare',
+  weight: 1,
+  weaponCategory: 'simple',
+  property: ['F|XPHB', 'L|XPHB', 'T|XPHB'],
+  mastery: ['Nick|XPHB'],
+  range: '20/60',
+  dmg1: '1d4',
+  dmgType: 'P',
+  bonusWeapon: '+1',
+  entries: ['You gain a +1 bonus to attack rolls and damage rolls made with this magic weapon.'],
+  classFeatures: ['replicate magic item|artificer|efa|2|efa'],
+};
+
+const dwarvenPlate51: FiveToolsItem = {
+  name: 'Dwarven Plate',
+  source: 'DMG',
+  srd: true,
+  baseItem: 'plate armor|phb',
+  type: 'HA',
+  rarity: 'very rare',
+  weight: 65,
+  ac: 18,
+  strength: '15',
+  bonusAc: '+2',
+  stealth: true,
+  entries: ['While wearing this armor, you gain a +2 bonus to AC.'],
+};
+
+const sunBlade52: FiveToolsItem = {
+  name: 'Sun Blade',
+  source: 'XDMG',
+  srd52: true,
+  baseItem: 'longsword|xphb',
+  type: 'M|XPHB',
+  rarity: 'rare',
+  reqAttune: true,
+  weight: 3,
+  property: ['F|XPHB', 'V|XPHB'],
+  mastery: ['Sap|XPHB'],
+  dmg1: '1d8',
+  dmgType: 'R',
+  dmg2: '1d10',
+  entries: ['This item appears to be a sword hilt.'],
+  light: [{ bright: 15, dim: 30 }],
+};
+
+// Mundane SRD items a variant can be made from (only the fields the match reads)
+const bases51: FiveToolsItem[] = [
+  {
+    name: 'Longsword',
+    source: 'PHB',
+    srd: true,
+    type: 'M',
+    weapon: true,
+    sword: true,
+    dmgType: 'S',
+    weaponCategory: 'martial',
+  },
+  {
+    name: 'Scimitar',
+    source: 'PHB',
+    srd: true,
+    type: 'M',
+    weapon: true,
+    sword: true,
+    dmgType: 'S',
+    weaponCategory: 'martial',
+  },
+  {
+    name: 'Rapier',
+    source: 'PHB',
+    srd: true,
+    type: 'M',
+    weapon: true,
+    sword: true,
+    dmgType: 'P',
+    weaponCategory: 'martial',
+  },
+  {
+    name: 'Dagger',
+    source: 'PHB',
+    srd: true,
+    type: 'M',
+    weapon: true,
+    dmgType: 'P',
+    weaponCategory: 'simple',
+  },
+  {
+    name: 'Net',
+    source: 'PHB',
+    srd: true,
+    type: 'R',
+    weapon: true,
+    net: true,
+    weaponCategory: 'martial',
+  },
+  { name: 'Hide Armor', source: 'PHB', srd: true, type: 'MA', armor: true },
+  { name: 'Chain Mail', source: 'PHB', srd: true, type: 'HA', armor: true },
+  { name: 'Leather Armor', source: 'PHB', srd: true, type: 'LA', armor: true },
+  { name: 'Shield', source: 'PHB', srd: true, type: 'S' },
+];
+
+const bases52: FiveToolsItem[] = [
+  {
+    name: 'Battleaxe',
+    source: 'XPHB',
+    srd52: true,
+    type: 'M|XPHB',
+    weapon: true,
+    axe: true,
+    weaponCategory: 'martial',
+  },
+  {
+    name: 'Greataxe',
+    source: 'XPHB',
+    srd52: true,
+    type: 'M|XPHB',
+    weapon: true,
+    axe: true,
+    weaponCategory: 'martial',
+  },
+  {
+    name: 'Halberd',
+    source: 'XPHB',
+    srd52: true,
+    type: 'M|XPHB',
+    weapon: true,
+    weaponCategory: 'martial',
+  },
+  {
+    name: 'Handaxe',
+    source: 'XPHB',
+    srd52: true,
+    type: 'M|XPHB',
+    weapon: true,
+    axe: true,
+    weaponCategory: 'simple',
+  },
+  { name: 'Leather Armor', source: 'XPHB', srd52: true, type: 'LA|XPHB', armor: true },
+  { name: 'Plate Armor', source: 'XPHB', srd52: true, type: 'HA|XPHB', armor: true },
+];
+
+const flameTongue51: FiveToolsMagicVariant = {
+  name: 'Flame Tongue',
+  type: 'GV|DMG',
+  requires: [{ sword: true }],
+  inherits: {
+    namePrefix: 'Flame Tongue ',
+    source: 'DMG',
+    srd: true,
+    rarity: 'rare',
+    reqAttune: true,
+    entries: ["You can use a bonus action to speak this magic sword's command word."],
+    light: [{ bright: 40, dim: 80 }],
+  },
+};
+
+const plus1Weapon51: FiveToolsMagicVariant = {
+  name: '+1 Weapon',
+  type: 'GV|DMG',
+  requires: [{ weapon: true }],
+  excludes: { net: true },
+  inherits: {
+    namePrefix: '+1 ',
+    source: 'DMG',
+    srd: true,
+    rarity: 'uncommon',
+    bonusWeapon: '+1',
+    entries: [
+      'You have a {=bonusWeapon} bonus to attack and damage rolls made with this magic weapon.',
+    ],
+  },
+};
+
+const plus2Shield51: FiveToolsMagicVariant = {
+  name: '+2 Shield (*)',
+  type: 'GV|DMG',
+  requires: [{ type: 'S' }, { type: 'S|XPHB' }],
+  entries: [
+    '{@note * This generic variant has the same name and source as the item {@item +2 shield}}.',
+    "While holding this shield, you have a +2 bonus to AC. This bonus is in addition to the shield's normal bonus to AC.",
+  ],
+  inherits: {
+    namePrefix: '+2 ',
+    source: 'DMG',
+    srd: true,
+    rarity: 'rare',
+    bonusAc: '+2',
+    entries: ['While holding this shield, you have a {=bonusAc} bonus to AC.'],
+  },
+};
+
+const fireResistance52: FiveToolsMagicVariant = {
+  name: 'Armor of Fire Resistance',
+  type: 'GV|XDMG',
+  requires: [{ type: 'LA|XPHB' }, { type: 'MA|XPHB' }, { type: 'HA|XPHB' }],
+  inherits: {
+    nameSuffix: ' of Fire Resistance',
+    source: 'XDMG',
+    srd52: true,
+    resist: ['fire'],
+    rarity: 'rare',
+    reqAttune: true,
+    hasRefs: true,
+    entries: ['{#itemEntry Armor of Resistance|XDMG}'],
+  },
+};
+
+const berserkerAxe52: FiveToolsMagicVariant = {
+  name: 'Berserker Axe',
+  type: 'GV|XDMG',
+  requires: [
+    { name: 'Battleaxe', source: 'XPHB' },
+    { name: 'Greataxe', source: 'XPHB' },
+    { name: 'Halberd', source: 'XPHB' },
+  ],
+  inherits: {
+    namePrefix: 'Berserker ',
+    source: 'XDMG',
+    srd52: true,
+    rarity: 'rare',
+    reqAttune: true,
+    curse: true,
+    bonusWeapon: '+1',
+    entries: ['You gain a +1 bonus to attack rolls and damage rolls made with this magic weapon.'],
+  },
+};
+
+describe('armas e armaduras mágicas com nome (#280, parte 3)', () => {
+  it('entram nas duas edições; maravilhoso ainda não', () => {
+    expect(isSrdItem(daggerOfVenom51, 'srd-5.1')).toBe(true);
+    expect(isSrdItem(daggerOfVenom52, 'srd-5.2')).toBe(true);
+    expect(isSrdItem(dwarvenPlate51, 'srd-5.1')).toBe(true);
+    expect(isSrdItem(cloak, 'srd-5.2')).toBe(false);
+    expect(isSrdItem(haversack, 'srd-5.2')).toBe(false);
+  });
+
+  it('a arma guarda o dano, as propriedades e a maestria da base', () => {
+    expect(toItemData(daggerOfVenom51)).toEqual({
+      id: 'dagger-of-venom',
+      category: 'weapon',
+      weight: 1,
+      damage: { dice: '1d4', type: 'piercing' },
+      properties: ['F', 'L', 'T'],
+      range: '20/60',
+      rarity: 'rare',
+    });
+    expect(toItemData(daggerOfVenom52)).toMatchObject({
+      damage: { dice: '1d4', type: 'piercing' },
+      properties: ['F', 'L', 'T'],
+      mastery: 'nick',
+    });
+  });
+
+  it('a armadura guarda a CA, a Força e a desvantagem em Furtividade da base', () => {
+    expect(toItemData(dwarvenPlate51)).toMatchObject({
+      category: 'armor',
+      ac: 18,
+      strength: 15,
+      stealthDisadvantage: true,
+      rarity: 'very-rare',
+    });
+  });
+
+  it('dano de tipo que não é de arma comum (Lâmina Solar: radiante)', () => {
+    expect(toItemData(sunBlade52)).toMatchObject({
+      damage: { dice: '1d8', type: 'radiant' },
+      versatile: '1d10',
+      attunement: true,
+    });
+  });
+});
+
+describe('variantes genéricas (#280, parte 3)', () => {
+  it('só aceita a variante do SRD do livro pedido', () => {
+    expect(isSrdVariant(flameTongue51, 'srd-5.1')).toBe(true);
+    expect(isSrdVariant(flameTongue51, 'srd-5.2')).toBe(false);
+    expect(isSrdVariant(fireResistance52, 'srd-5.2')).toBe(true);
+    const notSrd = { ...flameTongue51, inherits: { ...flameTongue51.inherits, srd: undefined } };
+    expect(isSrdVariant(notSrd, 'srd-5.1')).toBe(false);
+  });
+
+  it('vira um item só, sem dano, com o que aceita como base', () => {
+    const item = toVariantItem(flameTongue51, bases51);
+    expect(toItemData(item)).toEqual({
+      id: 'flame-tongue',
+      category: 'weapon',
+      rarity: 'rare',
+      attunement: true,
+      appliesTo: { kind: 'weapon', only: ['longsword', 'rapier', 'scimitar'] },
+    });
+    expect(toItemText(item).name).toBe('Flame Tongue');
+  });
+
+  it('base que é toda arma vira só o tipo; a exceção vai em except', () => {
+    const item = toVariantItem(plus1Weapon51, bases51);
+    expect(toItemData(item)).toMatchObject({
+      id: '1-weapon',
+      appliesTo: { kind: 'weapon', except: ['net'] },
+    });
+    expect(toItemText(item).description).toBe(
+      'You have a +1 bonus to attack and damage rolls made with this magic weapon.',
+    );
+  });
+
+  it('base pelo nome', () => {
+    expect(toItemData(toVariantItem(berserkerAxe52, bases52)).appliesTo).toEqual({
+      kind: 'weapon',
+      only: ['battleaxe', 'greataxe', 'halberd'],
+    });
+  });
+
+  it('armadura de qualquer tipo; o texto do grupo é preenchido depois (itemEntry)', () => {
+    const item = toVariantItem(fireResistance52, bases52);
+    expect(toItemData(item).appliesTo).toEqual({ kind: 'armor' });
+    expect(item.resist).toEqual(['fire']);
+    expect(item.entries).toEqual(['{#itemEntry Armor of Resistance|XDMG}']);
+  });
+
+  it('o "(*)" sai do nome e a nota do 5etools sai do texto', () => {
+    const item = toVariantItem(plus2Shield51, bases51);
+    expect(toItemText(item)).toEqual({
+      name: '+2 Shield',
+      description:
+        "While holding this shield, you have a +2 bonus to AC. This bonus is in addition to the shield's normal bonus to AC.",
+    });
+    expect(toItemData(item)).toMatchObject({
+      id: '2-shield',
+      category: 'shield',
+      appliesTo: { kind: 'shield' },
+    });
+  });
+
+  it('para em requires que não sabe traduzir, em base que não existe e em campo desconhecido', () => {
+    expect(() =>
+      toVariantItem({ ...flameTongue51, requires: [{ hammer: true }] }, bases51),
+    ).toThrow(/requires/);
+    expect(() =>
+      toVariantItem({ ...berserkerAxe52, requires: [{ name: 'Glaive', source: 'XPHB' }] }, bases52),
+    ).toThrow(/no base/);
+    expect(() => toVariantItem({ ...flameTongue51, cursed: true } as never, bases51)).toThrow(
+      /fields/,
+    );
+    expect(() =>
+      toVariantItem(
+        {
+          ...plus1Weapon51,
+          inherits: { ...plus1Weapon51.inherits, entries: ['A {=weird} bonus'] },
+        },
+        bases51,
+      ),
+    ).toThrow(/weird/);
   });
 });
