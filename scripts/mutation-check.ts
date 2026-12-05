@@ -29,16 +29,20 @@ type Modules = Record<string, ModuleScore>;
 interface Change {
   module: string;
   before: number;
-  after: number;
+  /** null: no mutant left to count (all ignored or gone), which hides the module from the check */
+  after: number | null;
 }
 
 export function compareWithBaseline(baseline: Modules, current: Modules) {
   const dropped: Change[] = [];
-  const raised: Change[] = [];
+  const raised: { module: string; before: number; after: number }[] = [];
   const added: { module: string; after: number }[] = [];
   for (const [module, { score: after }] of Object.entries(current)) {
-    if (after === null) continue;
     const before = baseline[module]?.score;
+    if (after === null) {
+      if (typeof before === 'number') dropped.push({ module, before, after });
+      continue;
+    }
     if (before === undefined || before === null) added.push({ module, after });
     else if (after < before - TOLERANCE) dropped.push({ module, before, after });
     else if (after > before) raised.push({ module, before, after });
@@ -54,7 +58,7 @@ export function formatComparison(result: ReturnType<typeof compareWithBaseline>)
   if (result.dropped.length > 0) {
     lines.push(`Modules that dropped more than ${TOLERANCE} points:`);
     for (const { module, before, after } of result.dropped) {
-      lines.push(`- ${module}: ${before} → ${after}`);
+      lines.push(`- ${module}: ${before} → ${after ?? 'no mutants'}`);
     }
   }
   if (result.added.length > 0) {

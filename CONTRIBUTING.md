@@ -102,7 +102,7 @@ Utilizamos **Conventional Commits** para manter um histórico legível:
 
 ## 🧪 5. Estratégia de Testes
 
-- **Colocation**: Testes unitários (`.unit.test.ts`) e de integração (`.integration.test.ts`) devem residir na mesma pasta do arquivo alvo dentro de `src/`.
+- **Colocation**: Testes unitários (`.unit.test.ts`) e de integração (`.integration.test.ts`) ficam na mesma pasta do arquivo alvo, onde quer que ele esteja. O sufixo decide o runner, não a pasta: `.unit.test` no `test:unit`, `.integration.test` no `test:integration` e `.e2e.test` no Playwright.
 - **Frontend**: Testes de hooks, contexts e componentes usam a extensão `.unit.test.tsx` e rodam em jsdom com Testing Library (`test/helpers/render.tsx` monta os providers do app). Teste comportamento visível, sem snapshots.
 - **Ponta a ponta**: Fluxos completos ficam em `e2e/` (Playwright). `npm run test:e2e` gera um build de produção na porta 3100 e usa o Supabase de teste, que é limpo no início de cada execução. Não rode junto com os testes de integração, porque os dois usam o mesmo banco. Cada teste cria o próprio usuário, e qualquer erro no console do navegador (CSP, hidratação) faz o teste falhar.
 - **E2E instável**: No CI, um teste que falha e passa na nova tentativa reprova a execução (`failOnFlakyTests`), para o instável aparecer no PR que o criou. Toda segunda-feira o workflow `e2e-flake-hunt.yml` roda a suíte da main 3 vezes, sem nova tentativa, e posta no Discord o que falhou alguma vez. Para reproduzir uma falha que só acontece no CI, use `npm run test:e2e:ci-like -- e2e/<arquivo>.e2e.test.ts:<linha> --repeat-each=10 --retries=0`: ele prende os testes em 2 CPUs, como na máquina do CI. Rode o mesmo na `main` antes de culpar a sua branch.

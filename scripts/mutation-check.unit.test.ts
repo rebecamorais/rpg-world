@@ -51,6 +51,13 @@ describe('compareWithBaseline', () => {
     expect(result.added).toEqual([]);
   });
 
+  it('fails when a module with a score is left with no mutants to count', () => {
+    const result = compareWithBaseline({ a: scored(90) }, { a: scored(null) });
+
+    expect(result.ok).toBe(false);
+    expect(result.dropped).toEqual([{ module: 'a', before: 90, after: null }]);
+  });
+
   it('lists the modules that went up, so the baseline can follow', () => {
     const result = compareWithBaseline({ a: scored(80) }, { a: scored(85) });
 
