@@ -2,7 +2,7 @@
 
 **Estado:** desenho de 05/12, **a aprovar**. Nada implementado, nenhum PR de código; a implementação fica suspensa até nova revisão. Substitui a proposta [rolagens-na-ficha](../../plans/2026-12-05-rolagens-na-ficha.md), que rolava só no navegador. Pesquisa: [síntese de 05/12](../../research/2026-12-05-srd-ux-crescimento/README.md).
 
-Revisões: primeira revisão independente (achados F1 a F11), leitura de construtor e segunda revisão independente (bloqueios B1 a B3, maiores M1 a M8, menores), todas em 05/12. Cada achado foi conferido no código e no texto do SRD em `content/`; todos procederam (evidência na seção "Conferência da segunda revisão", no fim).
+Revisões: primeira revisão independente (achados F1 a F11), leitura de construtor e segunda revisão independente (bloqueios B1 a B3, maiores M1 a M8, menores), e terceira leitura (botão "mostrar no canal", chave do item no id, confirmação de R0 a R5, etapa de segurança), todas em 05/12. Cada achado foi conferido no código e no texto do SRD em `content/`; todos procederam (evidência na seção "Conferência da segunda revisão", no fim).
 
 Quem decidiu cada ponto vem marcado: **(dona)** é decisão da Rebeca; **(Claude)** é escolha técnica que ela pode rever; **(revisão)** veio de uma revisão e foi aceita pela dona.
 
@@ -129,7 +129,7 @@ Conferidas no texto do SRD em `content/dnd5e/srd-5.1/i18n/en/classes.json` e `sr
 - **Opção na ficha (dona):** uma opção por regra, ligada por padrão **(Claude)**.
   - Fica em `system_data.settings.halfProficiency`, um objeto pelo id da regra (`{ "jack-of-all-trades": false }`). Sem a chave, vale ligada, então nenhuma ficha existente muda.
   - Desligada, some o `(+2)`, e a rolagem e a passiva não somam aquela regra.
-- **Percepção passiva (dona, R4):** passa a ser 10 + o modificador do teste de Percepção pela regra da edição, incluindo a meia proficiência quando ela vale. Hoje é 10 + o valor mostrado, sem ela (`calculations.ts:55-62`).
+- **Percepção passiva (revisor, R4, a confirmar):** passa a ser 10 + o modificador do teste de Percepção pela regra da edição, incluindo a meia proficiência quando ela vale. Hoje é 10 + o valor mostrado, sem ela (`calculations.ts:55-62`).
   - Muda o número mostrado para Bardos (e Campeões não valem: Percepção é SAB).
   - É valor calculado: nada salvo muda.
 
@@ -148,7 +148,7 @@ Conferidas no texto do SRD em `content/dnd5e/srd-5.1/i18n/en/classes.json` e `sr
 ## 5. Itens equipados
 
 - **Campo novo:** `inventory_items.equipped boolean NOT NULL DEFAULT false`, migration só de adição (`RULES_REFERENCE.md` §9). Nenhuma entrada existente muda.
-- **Booleano por pilha (dona, R1):** a mochila guarda pilhas (`UNIQUE (container_id, item_ref)` com `quantity`, `inventory.sql:66-70`). "Equipado" quer dizer "esta pilha está à mão".
+- **Booleano por pilha (revisor, R1, a confirmar):** a mochila guarda pilhas (`UNIQUE (container_id, item_ref)` com `quantity`, `inventory.sql:66-70`). "Equipado" quer dizer "esta pilha está à mão".
 - **O que se equipa (dona):** armas, armaduras e escudos. A CA não muda sozinha (FICHA-12); não há slots.
 - **Onde:** só nos containers do personagem (`backpack`, `chest`). O baú da mesa (`party_chest`) não tem a opção, e mover uma pilha para lá a desequipa.
 - **Onde se edita:** na Mochila. A Batalha só mostra.
@@ -167,7 +167,7 @@ Toda arma equipada gera na hora as suas ações padrão, sem salvar nada **(Clau
   - à distância: `ranged`;
   - arremesso de arma corpo a corpo com a propriedade arremesso: `thrown`;
   - o dano versátil é uma segunda linha de dano da ação `melee`.
-- **Id estável (revisão, M4):** `gen:<itemRef>:<forma>`, por exemplo `gen:dnd5e:srd-5.1:item:dagger:thrown`. O mesmo item gera sempre os mesmos ids, também depois de desfazer uma remoção.
+- **Id estável (revisão, M4):** `gen:<itemRef>:<forma>`, em que `itemRef` é a chave canônica completa do item, com sistema, fonte e tipo (`dnd5e:<fonte>:item:<id>`), por exemplo `gen:dnd5e:srd-5.1:item:dagger:thrown`. A adaga de 2014 e a de 2024 têm ids diferentes. O mesmo item gera sempre os mesmos ids, também depois de desfazer uma remoção.
 - **Fórmulas padrão:**
   - Acerto: `1d20 + [PROF] + <atributo>` (seção 4).
   - Dano: `<dados do item> + <atributo>`, com o tipo de dano.
@@ -251,7 +251,7 @@ A rota confere tudo junto, na mesma consulta, antes de rolar:
 - **O resultado registra separado** quem rolou e por qual personagem: "Mestre rolou Furtividade por Ana: 17" **(dona)**.
 - **Testes de integração** cobrem cada linha da tabela, mais a de membro que saiu da mesa e a de personagem retirado da mesa.
 
-### Para qual mesa (dona, R0)
+### Para qual mesa (revisor, R0, a confirmar)
 
 - **Seletor de destino na Batalha:** aparece só quando o personagem está em alguma mesa.
 - **Escolha inicial:**
@@ -277,8 +277,8 @@ A rota confere tudo junto, na mesma consulta, antes de rolar:
 
 Toda soma que poderia ser afetada por algo que o app não aplica diz isso, com nome.
 
-- **Condições (dona, R2):** com destino `party:X`, o servidor lê as condições do personagem no combate ativo de X (`encounter_participants.conditions`), e só de X, e lista as que afetam aquela rolagem, por exemplo "Exaustão nível 2: não aplicada". Com destino `self`, não há contexto de mesa e nada é lido. Na v1 nada é aplicado sozinho.
-- **Iniciativa (dona, R3):** usa a iniciativa salva na ficha (`types.ts:31`), que a pessoa digita, sem somar nada de novo. A soma diz "iniciativa da ficha".
+- **Condições (revisor, R2, a confirmar):** com destino `party:X`, o servidor lê as condições do personagem no combate ativo de X (`encounter_participants.conditions`), e só de X, e lista as que afetam aquela rolagem, por exemplo "Exaustão nível 2: não aplicada". Com destino `self`, não há contexto de mesa e nada é lido. Na v1 nada é aplicado sozinho.
+- **Iniciativa (revisor, R3, a confirmar):** usa a iniciativa salva na ficha (`types.ts:31`), que a pessoa digita, sem somar nada de novo. A soma diz "iniciativa da ficha".
   - Em 2014, quando o Pau para Toda Obra valeria, ela avisa que ele não foi somado, porque o campo pode já incluí-lo.
 - **Rolagem local** (seção 10): marcada "local, não verificada".
 
@@ -292,7 +292,7 @@ Toda soma que poderia ser afetada por algo que o app não aplica diz isso, com n
   - A chave fica só no servidor, em variáveis de ambiente: `ROLL_RECEIPT_KEYS`, uma lista `kid:segredo`. A primeira assina; todas verificam.
   - Para trocar: põe a nova na frente, mantém a antiga por 12 horas (a validade do recibo) e depois a remove.
   - Recibo com `kid` desconhecido é recusado.
-- **Validade (dona, R5):** 12 horas desde a emissão.
+- **Validade (revisor, R5, a confirmar):** 12 horas desde a emissão.
 - **Revelar: `POST /api/parties/<id>/rolls/reveal { receipt }`.** O servidor:
   1. confere a assinatura e a validade;
   2. confere que a mesa do recibo é a do endereço;
@@ -341,7 +341,7 @@ Toda soma que poderia ser afetada por algo que o app não aplica diz isso, com n
 - **Dano (dona):** acerto e dano são rolagens separadas.
   - Depois de um acerto com 20 natural, o botão de dano daquela ação já vem com "crítico" marcado, e a pessoa pode desmarcar.
   - A pessoa também pode marcar "crítico" sozinha antes de rolar o dano.
-- **Iniciativa (dona, revisão M8):** quando o destino é `party:X` e o personagem está no combate ativo de X, o resultado tem "aplicar ao combate", que só acontece com esse toque. São dois caminhos, cada um com a permissão que já existe:
+- **Iniciativa (dona; caminhos pela revisão M8):** quando o destino é `party:X` e o personagem está no combate ativo de X, o resultado tem "aplicar ao combate", que só acontece com esse toque. São dois caminhos, cada um com a permissão que já existe:
   - **Jogador, no próprio personagem:** `set_my_initiative` (`20261109130000_encounter_player_initiative.sql`), que exige ser o dono do personagem jogador, membro ativo, com o personagem levado à mesa. Aceita de −10 a 99.
   - **Mestre:** a atualização da coluna `initiative` do participante, que a política de UPDATE reserva ao mestre do combate.
   - O participante é sempre o do personagem no combate ativo **daquela** mesa; nunca outro combate.
@@ -365,7 +365,7 @@ Toda soma que poderia ser afetada por algo que o app não aplica diz isso, com n
 
 ### Segurança do bot: desenho próprio antes da fase do bot (revisão, B3)
 
-Este desenho **não** decide como o bot age em nome da pessoa. Antes da fase 7 (bot), um desenho de segurança próprio escolhe e justifica o caminho, e passa por revisão. Ele não bloqueia as fases 1 a 6. O que já fica fixado:
+Este desenho **não** decide como o bot age em nome da pessoa. **Etapa formal:** antes de qualquer código do bot, um desenho de segurança próprio escolhe e justifica o caminho e precisa de **aprovação independente** (revisão independente aprovando, depois a dona). Sem essa aprovação a fase do bot não começa. Ela não bloqueia as fases 1 a 6. O que já fica fixado:
 
 - **Os mesmos casos de uso:** o bot chama os mesmos casos de uso da API do app, com as mesmas permissões, incluindo a tabela da seção 7 **(dona)**.
 - **Hoje:** os repositórios usam o cliente da sessão por cookie (`get-container.ts:19`), que o Discord não tem. O outro cliente que existe é o de serviço, sem RLS (`lib/supabase.ts:24-31`), e ler fichas com ele está proibido.
@@ -380,6 +380,7 @@ Este desenho **não** decide como o bot age em nome da pessoa. Antes da fase 7 (
 - **Visibilidade decidida antes de responder (revisão, M7):** a resposta adiada (tipo 5) já carrega se a mensagem final é pública ou privada (a marca de efêmera vai na própria resposta adiada), e isso não muda depois. Por isso a rota decide a visibilidade só com o que chega no comando: o nome do comando, as opções e quem pede.
   - Quando a visibilidade depende de algo que só se sabe depois de ler a ficha (por exemplo, se quem pede é a dona do personagem), a rota adia como **privada**.
   - Na resposta final, se a regra permitir público, oferece um botão "mostrar no canal", que manda uma mensagem nova.
+  - **O clique revalida tudo (revisão):** o clique é uma interação nova. A rota confere de novo a assinatura, quem clicou (tem que ser quem rolou), e a regra de visibilidade da tabela abaixo com a ficha e as permissões **daquele momento**. O botão não carrega o resultado: carrega só o `rollId` e um recibo assinado como o da seção 9 (`visibility: 'private'`, válido por 15 minutos, o prazo do token de resposta do Discord), e o total publicado é o do recibo. Rolagem do mestre pela ficha de outra pessoa nunca ganha o botão e, se o clique chegar mesmo assim, é recusada.
 - A resposta completa sai depois com `after()` do Next (ver `node_modules/next/dist/docs/` antes de usar).
 
 ### Comandos, em inglês (dona)
@@ -388,7 +389,7 @@ Este desenho **não** decide como o bot age em nome da pessoa. Antes da fase 7 (
 - `/check what:<perícia, salvaguarda ou atributo> character:<personagem> mode:<normal/advantage/disadvantage> public:<sim/não>`
 - `/sheet character:<personagem>`
 
-**Visibilidade (dona, R00):**
+**Visibilidade (revisor, R00, a confirmar):**
 
 | Comando  | Padrão  | Pode mudar?                                                                                                               |
 | -------- | ------- | ------------------------------------------------------------------------------------------------------------------------- |
@@ -398,7 +399,7 @@ Este desenho **não** decide como o bot age em nome da pessoa. Antes da fase 7 (
 
 - **Autocompletar (revisão):** o valor é o id estável do personagem e o rótulo é o nome, e a lista traz só os personagens que a pessoa pode ler pelas mesmas permissões. O mestre vê os da mesa dele.
 - **Idioma:** as respostas seguem o idioma que o Discord manda em cada interação (`locale`), com inglês quando não for en nem pt. O app não guarda idioma por conta (só o cookie `NEXT_LOCALE`), e assim não precisa de migration **(Claude)**.
-- **Instalação (dona, R00):**
+- **Instalação (revisor, R00, a confirmar):**
   - em qualquer servidor e também como app pessoal (instalação de usuário);
   - os comandos são registrados globalmente, nos dois contextos;
   - não há canal ligado a mesa: o bot não publica nada sozinho, só responde a comandos.
@@ -412,11 +413,14 @@ Este desenho **não** decide como o bot age em nome da pessoa. Antes da fase 7 (
 4. Aba Batalha, histórico e rolagem local.
 5. Mestre na mesa: rolagem escondida, recibo e revelar.
 6. Login e conexão pelo Discord.
-7. Desenho de segurança do bot (com revisão), depois o bot: rota de interações e comandos.
+7. Desenho de segurança do bot, com aprovação independente formal.
+8. Bot: rota de interações e comandos, só depois do passo 7 aprovado.
 
 Cada entrega tem seu plano, seu PR e seu "conferir no app".
 
-## Decisões da dona (05/12)
+## Decisões R0 a R5: recomendação do revisor, a confirmar pela dona
+
+Estas respostas vieram da segunda revisão independente. **Ainda não foram confirmadas pela dona**; no texto acima elas aparecem como "(revisor, R…, a confirmar)". Quando ela confirmar, viram "(dona, R…)".
 
 - **R0. Destino:** seletor; uma única mesa com combate ativo vem marcada; com mais de uma, "só para mim" até escolher; ficha aberta de dentro de uma mesa usa essa mesa, se autorizado.
 - **R00. Bot:** em qualquer servidor e instalação pessoal; `/roll` público por padrão; `/check` privado por padrão, com público explícito só para a dona da ficha; `/sheet` sempre privado; mestre pela ficha de outra pessoa no Discord recebe resposta privada.
