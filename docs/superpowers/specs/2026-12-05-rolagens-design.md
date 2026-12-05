@@ -459,6 +459,7 @@ Estas respostas vieram da segunda revisão independente. **Ainda não foram conf
 ## Aprovações
 
 - **Arquitetura:** aprovada pela revisão independente final de 05/12, sobre `d4de9b24`, com correções pontuais (F12 a F17) incorporadas sem mudança de arquitetura.
+- **Revisão independente encerrada** em 05/12, sobre `fc46db38`: 0 bloqueios, 0 achados pendentes, sem novo ciclo de arquitetura. As próximas revisões avaliam os planos e os PRs de cada fase, sem reabrir decisões encerradas salvo evidência concreta de erro, incompatibilidade ou risco. Aprovar o desenho não aprova código futuro.
 - **Dona:** pendente (R0 a R5, R00 e o desenho).
 - **Desenho de segurança do bot:** pendente; etapa formal antes da fase 8.
 
