@@ -1055,6 +1055,9 @@ describe('variantes genéricas (#280, parte 3)', () => {
     expect(isSrdVariant(flameTongue51, 'srd-5.1')).toBe(true);
     expect(isSrdVariant(flameTongue51, 'srd-5.2')).toBe(false);
     expect(isSrdVariant(fireResistance52, 'srd-5.2')).toBe(true);
+    // Barding (SRD 5.1 equipment) is a mundane variant: not a magic item
+    const barding = { ...flameTongue51, inherits: { ...flameTongue51.inherits, rarity: 'none' } };
+    expect(isSrdVariant(barding, 'srd-5.1')).toBe(false);
     const notSrd = { ...flameTongue51, inherits: { ...flameTongue51.inherits, srd: undefined } };
     expect(isSrdVariant(notSrd, 'srd-5.1')).toBe(false);
   });
@@ -1080,6 +1083,40 @@ describe('variantes genéricas (#280, parte 3)', () => {
     expect(toItemText(item).description).toBe(
       'You have a +1 bonus to attack and damage rolls made with this magic weapon.',
     );
+  });
+
+  it('foco com categoria de arma (o Cajado arcano de 2024) não é base', () => {
+    const staff: FiveToolsItem = {
+      name: 'Staff',
+      source: 'XPHB',
+      srd52: true,
+      type: 'SCF|XPHB',
+      weaponCategory: 'simple',
+    };
+    const anyWeapon: FiveToolsMagicVariant = {
+      ...berserkerAxe52,
+      requires: [{ weaponCategory: 'simple' }, { weaponCategory: 'martial' }],
+    };
+    expect(toItemData(toVariantItem(anyWeapon, [...bases52, staff])).appliesTo).toEqual({
+      kind: 'weapon',
+    });
+  });
+
+  it('cargas sorteadas quando o item é achado (Lâmina da Sorte) ficam só no texto', () => {
+    const luckBlade: FiveToolsMagicVariant = {
+      ...flameTongue51,
+      name: 'Luck Blade',
+      inherits: { ...flameTongue51.inherits, charges: '{@dice 1d4 - 1}' as never },
+    };
+    expect(toItemData(toVariantItem(luckBlade, bases51)).charges).toBeUndefined();
+    expect(() =>
+      toItemData(
+        toVariantItem(
+          { ...luckBlade, inherits: { ...luckBlade.inherits, charges: 'many' as never } },
+          bases51,
+        ),
+      ),
+    ).toThrow(/charges/);
   });
 
   it('base pelo nome', () => {

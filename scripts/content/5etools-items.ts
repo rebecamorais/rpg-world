@@ -47,8 +47,11 @@ export interface FiveToolsItem {
   poisonTypes?: string[];
   packContents?: unknown[];
   entries?: Entry[];
-  /** Magic items with charges: how many. */
-  charges?: number;
+  /**
+   * Magic items with charges: how many. A die roll with its tag when they're rolled once, when the
+   * item is found (`{@dice 1d4 - 1}`, the Luck Blade).
+   */
+  charges?: number | string;
   /** When the charges come back: always `dawn` in the SRD. */
   recharge?: string;
   /** How many come back: a die roll with its tag, `{@dice 1d6 + 1}`, or a number. */
@@ -500,6 +503,13 @@ function toRechargeAmount(item: FiveToolsItem) {
 /** Charges and how they come back. */
 function toCharges(item: FiveToolsItem): Pick<ItemData, 'charges' | 'recharge'> {
   if (item.charges === undefined) return {};
+  // Rolled once when found: the text says so, and the sheet counts from the roll (plan decision 15)
+  if (typeof item.charges === 'string') {
+    if (!/^\{@dice \d+d\d+(?: [+-] \d+)?\}$/.test(item.charges)) {
+      throw new Error(`${item.name}: charges the importer doesn't know: ${item.charges}`);
+    }
+    return {};
+  }
   if (item.recharge === undefined) return { charges: item.charges };
   if (item.recharge !== 'dawn') {
     throw new Error(`${item.name}: recharge the importer doesn't know: ${item.recharge}`);
@@ -709,6 +719,8 @@ const GENERIC_NOTE = /^\{@note \* This generic variant/;
 export const isSrdVariant = (variant: FiveToolsMagicVariant, book: ItemBook) =>
   // A few 2024 adventure variants have no `inherits`: none is in the SRD
   variant.inherits !== undefined &&
+  // Barding (SRD 5.1 equipment) is a mundane variant: it isn't part of the magic items (#280)
+  (variant.inherits.rarity ?? 'none') !== 'none' &&
   isFrom(variant.inherits as FiveToolsItem, book) &&
   Boolean(variant.inherits[BOOKS[book].flag]);
 
@@ -730,8 +742,12 @@ function toAppliesTo(
   variant: FiveToolsMagicVariant,
   bases: FiveToolsItem[],
 ): NonNullable<ItemData['appliesTo']> {
-  const required = bases.filter((base) =>
-    variant.requires.some((m) => matches(variant.name, base, m)),
+  // Only a weapon, armor, shield or ammunition is a base: the 2024 arcane focus Staff has a weapon
+  // category, but it's a focus
+  const required = bases.filter(
+    (base) =>
+      VARIANT_KINDS[toCategory(base)] !== undefined &&
+      variant.requires.some((m) => matches(variant.name, base, m)),
   );
   if (!required.length) throw new Error(`${variant.name}: no base item matches its requires`);
   const categories = new Set(required.map(toCategory));
