@@ -2,7 +2,7 @@
 
 > **Para agentes:** use superpowers:executing-plans, tarefa por tarefa. Os passos usam caixas (`- [ ]`).
 
-**Estado:** aprovado em 04/12; parte 2 entregue (#357), importada e conferida nos PDFs. Parte 3 com tarefas escritas e decisões 10 a 14 aprovadas pela Rebeca em 05/12. Parte 4 sem tarefas ainda: saem depois da parte 3. Ordem aprovada em 05/12: parte 3, parte 4, depois as criaturas (#287) e as armadilhas, perigos e doenças (#372), só dados. Só os dados; a ficha e a Mochila ficam para o fim, depois de todo o conteúdo do SRD estar em arquivo (decisão da Rebeca, 30/11).
+**Estado:** aprovado em 04/12; parte 2 entregue (#357), importada e conferida nos PDFs. Parte 3 com decisões 10 a 14 aprovadas pela Rebeca em 05/12, importada e conferida nos PDFs em 05/12 (decisões 15 a 18 do Claude, a conferir). Parte 4 sem tarefas ainda: saem agora, com o que a parte 3 ensinou. Ordem aprovada em 05/12: parte 3, parte 4, depois as criaturas (#287) e as armadilhas, perigos e doenças (#372), só dados. Só os dados; a ficha e a Mochila ficam para o fim, depois de todo o conteúdo do SRD estar em arquivo (decisão da Rebeca, 30/11).
 
 **Objetivo:** trazer para `content/` os itens mágicos do SRD que o primeiro passo deixou de fora (o #353 trouxe só a Poção de Cura e o Pergaminho de Magia). São cerca de 300 por edição, então o trabalho vai em três PRs, um por parte, cada um no molde do #353: importar, conferir nos PDFs, decisões no plano.
 
@@ -97,15 +97,23 @@ Da parte 3 (escritas e aprovadas pela Rebeca em 05/12, com as tarefas):
 13. **Arma ou armadura mágica com nome e item base** (Dagger of Venom, Sun Blade, Dwarven Thrower, as Dragon Scale Mail de 2024) herda o dano, as propriedades, a CA e, no 5.2, a maestria da base, como os cajados na parte 2. Item com nome e sem base no 5etools (as Dragon Scale Mail e os escudos de 2014) fica com o que o próprio item traz.
 14. **O mesmo item pode ser nomeado numa edição e genérico na outra:** Demon Armor, Dwarven Plate, Elven Chain, Oathbow, Hammer of Thunderbolts, Plate Armor of Etherealness e as Armor of Vulnerability são itens com nome em 2014 e variantes em 2024. Cada edição segue o seu livro; os ids já são separados por edição.
 
+Da parte 3, tomadas na implementação (do Claude, conferir):
+
+15. **Cargas sorteadas quando o item é achado ficam só no texto:** a Lâmina da Sorte (1d4 − 1 em 2014, 1d3 em 2024) e a Ladra de Nove Vidas (1d8 + 1) não ganham `charges`. O contador da ficha precisa de um número, que a pessoa sorteia uma vez; o texto já diz o dado. A alternativa é aceitar dado em `charges`, que a ficha teria de tratar à parte.
+16. **`appliesTo` lista ids de item base, e não grupos** (`sword`, `axe`). A decisão 11 deixava os dois; com ids a ficha não precisa saber o que é "espada", e um teste confere que todo id existe no mesmo arquivo e é do tipo da variante. Quando a variante aceita todo item do tipo, fica só `kind` (com `except` para o que o 5etools deixa de fora). Só arma, armadura, escudo e munição são base: o Cajado arcano de 2024 tem categoria de arma simples no 5etools, mas é foco.
+17. **Onde a linha de base do SRD não é a do 5etools, vale a do SRD** (`SRD_BASES`): em 2014 a Arma +1, +2 e +3 e a Arma Cruel são "Weapon (any)", com a rede, e a Flecha Assassina é "Weapon (arrow)", sem os virotes.
+18. **Barding fica de fora:** o 5etools o guarda como variante genérica, mas ele é equipamento comum do SRD 5.1, não item mágico. Está em "O que fica para depois".
+
 ## O que fica para depois
 
+- **Barding (SRD 5.1):** equipamento comum que o 5etools guarda em `magicvariants.json`, ainda fora do catálogo de 2014 (decisão 18).
 - **Mochila e ficha:** mostrar raridade, sintonização e cargas, filtrar itens mágicos, gastar e recuperar carga. Os itens novos já aparecem na lista de adicionar item da Mochila assim que entram, como aconteceu no #353.
 - **Grupos do 5etools** (`itemGroup`: Bag of Tricks, Ioun Stone, Figurine of Wondrous Power…): a parte 4 decide se entram como um item por variante (como as poções) ou um item com tabela, depois de olhar o PDF.
 - **Tags clicáveis** (`{@spell}`, `{@item}`, `{@creature}`) e **traduções das descrições.**
 
 ## Tarefas
 
-As tarefas 1 a 4 são da parte 2 (entregue); as tarefas 5 a 8 são da parte 3. A parte 4 ganha tarefas depois que a parte 3 entrar, com o que ela ensinar.
+As tarefas 1 a 4 são da parte 2 (entregue); as tarefas 5 a 8 são da parte 3. A parte 4 ganha tarefas agora, com o que a parte 3 ensinou.
 
 ### Tarefa 1: schema e conversão da parte 2
 
@@ -146,27 +154,62 @@ No 5etools fixado (v2.38.0), com a flag do SRD e raridade diferente de "none":
 - **Variantes:** +1, +2 e +3 de arma, armadura, escudo e munição; as Armor of Resistance (uma por tipo de dano); Adamantine e Mithral Armor; as espadas (Flame Tongue, Frost Brand, Vorpal Sword…); Berserker Axe, Giant Slayer, Vicious Weapon. Em 2024 entram também Energy Bow, Weapon of Warning e Ammunition of Slaying, e os itens da decisão 14.
 - **A conferir no PDF:** a Weapon of Warning de 2014 não tem a flag do SRD no 5etools; a tarefa 7 confere se o SRD 5.1 a tem.
 
+### O que entrou na parte 3 (05/12)
+
+| Edição         | Antes | Depois | Novos                                                      |
+| -------------- | ----- | ------ | ---------------------------------------------------------- |
+| SRD 5.1 (2014) | 385   | 459    | 74: 34 armas e armaduras com nome e 40 variantes genéricas |
+| SRD 5.2 (2024) | 349   | 429    | 80: 29 com nome e 51 variantes genéricas                   |
+
+- `saved-content-keys.json` ganhou as 154 chaves (888 itens); nenhuma antiga mudou.
+- A arma ou armadura com nome já vem do 5etools com o dano, as propriedades, a CA e a maestria da base; a importação só confere (decisão 13). A Lâmina Solar causa dano radiante, então o importador agora conhece todos os tipos de dano do 5etools.
+- A variante genérica fica com `appliesTo` e sem dano nem CA. Em 2024 a Língua Flamejante aceita qualquer arma corpo a corpo; em 2014, só espada, como cada livro escreve.
+
+### Conferência da parte 3 nos PDFs (05/12)
+
+O mesmo script das partes 1 e 2 (fora do repositório, `pypdf`), mais a linha de base de cada variante ("Weapon (any sword)") contra o `appliesTo`:
+
+- **Nome, raridade e sintonização:** batem em todos os itens com nome. Os grupos que o SRD escreve como uma entrada só (Arma, Armadura, Escudo e Munição +1, +2 ou +3; Armadura de Resistência; Cota de Escamas de Dragão; Armadura de Vulnerabilidade) foram lidos a olho: raridade e sintonização batem com a linha de cada um.
+- **Cada frase da descrição:** todas estão no PDF depois das trocas abaixo, menos as frases de grupo que trocam a tabela pela linha do item (decisões 8 e 12) e a da Armadura de Placas Etérea de 2014, em que o SRD escreve "which last" e ficou "which lasts".
+- **Linha de base:** bate em todas as variantes depois da decisão 17.
+- **Arma de Alerta:** não está no SRD 5.1; só no 5.2.1.
+
+#### Onde o texto do 5etools não era o do SRD
+
+| Item                                                                                  | 5etools                                                                         | SRD (o que ficou)                                                                 |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Mace of Smiting (5.1)                                                                 | "an extra 7 bludgeoning damage, or an extra 14" e uma nota de que o SRD diz 2d6 | "an extra 2d6 bludgeoning damage, or 4d6" (p. 229)                                |
+| Sword of Life Stealing (5.1)                                                          | "an extra 10 necrotic damage"; "You also gain 10 temporary hit points"; nota    | "an extra 3d6 necrotic damage, provided that…"; "equal to the extra damage dealt" |
+| Sword of Sharpness (5.1)                                                              | "an extra 14 slashing damage"; "the DM"; "the sword's command"; nota            | "an extra 4d6 slashing damage"; "the GM"; "the sword's command word" (p. 246)     |
+| Vicious Weapon (5.1)                                                                  | "the target takes an extra 7 damage"; nota                                      | "your critical hit deals an extra 2d6 damage" (p. 248)                            |
+| Demon Armor (5.1)                                                                     | "attack and damage rolls"                                                       | "attack rolls and damage rolls" (p. 219)                                          |
+| Vorpal Sword (5.1, 5.2), Ammunition of Slaying (5.2)                                  | "the DM"                                                                        | "the GM"                                                                          |
+| Arma e Munição +1, +2, +3 (5.2)                                                       | "attack and damage rolls"; a munição com o preço "(200 GP)"                     | "attack rolls and damage rolls", sem o preço (pp. 209 e 253)                      |
+| Armadura +1, +2, +3 (5.2)                                                             | "bonus to AC"                                                                   | "bonus to Armor Class" (p. 210)                                                   |
+| Dwarven Thrower, Hammer of Thunderbolts, Quarterstaff of the Acrobat, Sun Blade (5.2) | "has Thrown", "with Finesse"                                                    | "has the Thrown property", "with the Finesse property"                            |
+| Mithral Armor (5.2)                                                                   | "A mithral chain shirt or breastplate can be worn under normal clothes."        | "Armor made of this substance can be worn under normal clothes." (p. 231)         |
+
 ### Tarefa 5: schema e conversão da parte 3
 
-- [ ] Testes em `item.schema.unit.test.ts`: `appliesTo` (decisão 11) aceita `kind` e `only`, recusa `kind` desconhecido.
-- [ ] Testes em `scripts/content/5etools-items.unit.test.ts`: arma com nome herda dano, propriedades e maestria da base (Dagger of Venom nas duas edições); armadura com nome herda a CA (Dwarven Plate de 2014); variante vira um item com `appliesTo` e sem dano (Flame Tongue, +1 Weapon, Armor of Fire Resistance); "(\*)" sai do nome; `requires` desconhecido para a importação; maravilhoso ainda não entra.
-- [ ] `appliesTo` em `item.schema.ts`.
-- [ ] Em `5etools-items.ts`: o grupo de armas e armaduras no filtro (`M`, `R`, `LA`, `MA`, `HA`, `S` com raridade), a herança do item base, a leitura de `magicvariants.json` (`fetchJson`) e a tradução de `requires`/`excludes` para `appliesTo`.
+- [x] Testes em `item.schema.unit.test.ts`: `appliesTo` (decisão 11) aceita `kind` e `only`, recusa `kind` desconhecido.
+- [x] Testes em `scripts/content/5etools-items.unit.test.ts`: arma com nome herda dano, propriedades e maestria da base (Dagger of Venom nas duas edições); armadura com nome herda a CA (Dwarven Plate de 2014); variante vira um item com `appliesTo` e sem dano (Flame Tongue, +1 Weapon, Armor of Fire Resistance); "(\*)" sai do nome; `requires` desconhecido para a importação; maravilhoso ainda não entra.
+- [x] `appliesTo` em `item.schema.ts`.
+- [x] Em `5etools-items.ts`: o grupo de armas e armaduras no filtro (`M`, `R`, `LA`, `MA`, `HA`, `S` com raridade), a herança do item base, a leitura de `magicvariants.json` (`fetchJson`) e a tradução de `requires`/`excludes` para `appliesTo`.
 
 ### Tarefa 6: importar a parte 3
 
-- [ ] `npm run content:items`, `content:index`, `content:notice` e `content:saved-keys` (só acrescenta chaves; nenhuma antiga muda).
-- [ ] Nomes em pt dos itens novos (decisão 7).
-- [ ] Snapshot de `content-characterization.unit.test.ts`.
-- [ ] Teste pelo carregador numa amostra fixa nas duas edições: Sun Blade (dano e sintonização), +2 Armor (raridade e `appliesTo`), Flame Tongue (`appliesTo` de espada).
+- [x] `npm run content:items`, `content:index`, `content:notice` e `content:saved-keys` (só acrescenta chaves; nenhuma antiga muda).
+- [x] Nomes em pt dos itens novos (decisão 7).
+- [x] Snapshot de `content-characterization.unit.test.ts`.
+- [x] Teste pelo carregador numa amostra fixa nas duas edições: Sun Blade (dano e sintonização), +2 Armor (raridade e `appliesTo`), Flame Tongue (`appliesTo` de espada).
 
 ### Tarefa 7: conferir nos PDFs
 
-- [ ] Script (fora do repositório, como nas partes 1 e 2): nome, raridade, sintonização e cada frase da descrição de cada item novo contra o texto dos dois PDFs, mais a linha "Weapon (any sword)" contra o `appliesTo`.
-- [ ] Cada diferença vira uma linha de `SRD_FIXES` ou uma decisão neste plano, com a página do PDF.
-- [ ] Itens do SRD que o 5etools não marca (Weapon of Warning de 2014, se estiver no PDF) entram por uma lista nomeada, como `SRD_UNRESTRICTED_ATTUNEMENT`.
-- [ ] Tabela "Onde o texto do 5etools não era o do SRD" da parte 3 neste plano.
+- [x] Script (fora do repositório, como nas partes 1 e 2): nome, raridade, sintonização e cada frase da descrição de cada item novo contra o texto dos dois PDFs, mais a linha "Weapon (any sword)" contra o `appliesTo`.
+- [x] Cada diferença vira uma linha de `SRD_FIXES` ou uma decisão neste plano, com a página do PDF.
+- [x] Itens do SRD que o 5etools não marca (Weapon of Warning de 2014, se estiver no PDF) entram por uma lista nomeada, como `SRD_UNRESTRICTED_ATTUNEMENT`.
+- [x] Tabela "Onde o texto do 5etools não era o do SRD" da parte 3 neste plano.
 
 ### Tarefa 8: docs
 
-- [ ] Este plano (Estado, o que entrou, conferência, decisões que mudaram) e `docs/INDEX.md` ("Regras do jogo", linha dos itens, e a tabela de planos).
+- [x] Este plano (Estado, o que entrou, conferência, decisões que mudaram) e `docs/INDEX.md` ("Regras do jogo", linha dos itens, e a tabela de planos).
