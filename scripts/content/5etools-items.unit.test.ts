@@ -1186,6 +1186,18 @@ describe('variantes genéricas (#280, parte 3)', () => {
       ),
     ).toThrow(/weird/);
   });
+
+  it('para em requires ou excludes com lista, que o 5etools já usa fora do SRD', () => {
+    expect(() =>
+      toVariantItem({ ...flameTongue51, excludes: { name: ['Net', 'Whip'] } }, bases51),
+    ).toThrow(/list/);
+    expect(() =>
+      toVariantItem(
+        { ...flameTongue51, requires: [{ name: ['Longsword', 'Shortsword'] }] },
+        bases51,
+      ),
+    ).toThrow(/list/);
+  });
 });
 
 describe('texto do SRD nas armas e armaduras da parte 3 (#280)', () => {
@@ -1259,6 +1271,22 @@ describe('base da variante como o SRD escreve (#280, parte 3)', () => {
       kind: 'ammunition',
       only: ['arrows-20'],
     });
+  });
+
+  it('para quando o 5etools deixa de diferir do SRD', () => {
+    expect(() => toVariantItem({ ...plus1Weapon51, excludes: undefined }, bases51)).toThrow(
+      /no longer/,
+    );
+    const arrowOnly: FiveToolsMagicVariant = {
+      name: 'Arrow of Slaying (*)',
+      type: 'GV|DMG',
+      requires: [{ arrow: true }],
+      inherits: { source: 'DMG', srd: true, rarity: 'very rare', entries: ['An arrow.'] },
+    };
+    const ammo: FiveToolsItem[] = [
+      { name: 'Arrows (20)', source: 'PHB', srd: true, type: 'A', arrow: true },
+    ];
+    expect(() => toVariantItem(arrowOnly, ammo)).toThrow(/no longer/);
   });
 
   it('a lista do SRD entra na lista de nomes que a importação precisa ver', () => {

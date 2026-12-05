@@ -110,7 +110,7 @@ Da parte 3, tomadas na implementação e aprovadas pela Rebeca em 05/12 (a 18 e 
 
 - **Barding (SRD 5.1):** equipamento comum que o 5etools guarda em `magicvariants.json`, ainda fora do catálogo de 2014 (decisão 18). Entra antes de dar o conteúdo do SRD por completo.
 - **Mithral na ficha:** quando a ficha aplicar as propriedades dos itens mágicos, a exceção da Armadura de Mithral (sem Força mínima e sem desvantagem em Furtividade) vira dado estruturado, não leitura do texto (decisão 19).
-- **Ajustes pequenos da revisão final:** `matches()` compara com `===` (um valor em lista no `excludes` passaria sem ser visto), a tratar na parte 4 se os dados precisarem; o comentário do `SRD_BASES` promete mais proteção do que dá para a Flecha Assassina, a corrigir na próxima mudança ali; nomes em pt como "Resistência a Dano Força" ficam para o Weblate.
+- **Ajustes pequenos da revisão final:** nomes em pt como "Resistência a Dano Força" ficam para o Weblate. Os outros dois entraram no #373 depois da revisão: `matches()` para em `requires`/`excludes` com lista (o 5etools já usa, fora do SRD), em vez de deixar passar sem casar; e o `SRD_BASES` da Flecha Assassina guarda o `requires` que o 5etools tem hoje (`upstream`) e para se ele mudar.
 - **Mochila e ficha:** mostrar raridade, sintonização e cargas, filtrar itens mágicos, gastar e recuperar carga. Os itens novos já aparecem na lista de adicionar item da Mochila assim que entram, como aconteceu no #353.
 - **Grupos do 5etools** (`itemGroup`: Bag of Tricks, Ioun Stone, Figurine of Wondrous Power…): a parte 4 decide se entram como um item por variante (como as poções) ou um item com tabela, depois de olhar o PDF.
 - **Tags clicáveis** (`{@spell}`, `{@item}`, `{@creature}`) e **traduções das descrições.**

@@ -731,7 +731,8 @@ export function toItemText(item: FiveToolsItem): ItemText {
 // --- Generic magic variants (magicvariants.json, #280 part 3) -----------------------------------
 
 /** What a variant asks of its base item: every field must match (`{ sword: true, dmgType: 'S' }`). */
-type VariantMatch = Record<string, string | boolean>;
+// 5etools also writes a list (`name: ['Crystal', 'Orb']`, outside the SRD): `matches` stops on it
+type VariantMatch = Record<string, string | boolean | string[]>;
 
 /** A generic magic variant: the 5etools template applied to every base item it accepts. */
 export interface FiveToolsMagicVariant {
@@ -791,15 +792,24 @@ const GENERIC_NOTE = /^\{@note \* This generic variant/;
  * Where the SRD's base line isn't 5etools' `requires`/`excludes`, by the variant's name: the SRD
  * 5.1 "+1 Weapon" and Vicious Weapon are "Weapon (any)", the Net included (pp. 248 and 250), and
  * its Arrow of Slaying is "Weapon (arrow)", without the bolts (p. 209). If 5etools stops having the
- * difference, the import stops.
+ * difference (no `excludes` left for `anyBase`, or `requires` no longer `upstream`), the import
+ * stops.
  */
 const SRD_BASES: Readonly<
-  Record<ItemBook, Readonly<Record<string, { requires?: VariantMatch[]; anyBase?: true }>>>
+  Record<
+    ItemBook,
+    Readonly<
+      Record<string, { requires?: VariantMatch[]; upstream?: VariantMatch[]; anyBase?: true }>
+    >
+  >
 > = {
   'srd-5.1': {
     ...Object.fromEntries(['+1', '+2', '+3'].map((n) => [`${n} Weapon`, { anyBase: true }])),
     'Vicious Weapon': { anyBase: true },
-    'Arrow of Slaying': { requires: [{ arrow: true }] },
+    'Arrow of Slaying': {
+      requires: [{ arrow: true }],
+      upstream: [{ arrow: true }, { bolt: true }],
+    },
   },
   'srd-5.2': {},
 };
@@ -811,6 +821,9 @@ function withSrdBases(variant: FiveToolsMagicVariant, name: string): FiveToolsMa
   if (!fix) return variant;
   if (fix.anyBase && !variant.excludes) {
     throw new Error(`${variant.name}: 5etools no longer leaves a base out`);
+  }
+  if (fix.upstream && JSON.stringify(variant.requires) !== JSON.stringify(fix.upstream)) {
+    throw new Error(`${variant.name}: 5etools no longer has the requires the SRD fix replaces`);
   }
   return {
     ...variant,
@@ -839,6 +852,9 @@ function matches(variant: string, base: FiveToolsItem, match: VariantMatch) {
   return Object.entries(match).every(([field, value]) => {
     if (!MATCH_FIELDS.has(field)) {
       throw new Error(`${variant}: requires/excludes field the importer doesn't know: ${field}`);
+    }
+    if (typeof value === 'object') {
+      throw new Error(`${variant}: requires/excludes with a list in ${field}, not matched yet`);
     }
     return (base as unknown as Record<string, unknown>)[field] === value;
   });
