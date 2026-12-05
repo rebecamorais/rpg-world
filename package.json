@@ -75,7 +75,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-easy-crop": "^6.2.5",
-    "react-email": "^6.11.16",
+    "react-email": "^6.11.17",
     "react-hook-form": "^7.92.0",
     "resend": "^6.39.0",
     "sonner": "^2.0.8",
