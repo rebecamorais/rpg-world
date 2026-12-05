@@ -82,7 +82,7 @@ Em ordem:
 
 ## Perguntas para a Rebeca
 
-1. Rolagem fase 1 agora, ou depois do conteúdo do SRD ("ficha por último")?
+1. ~~Rolagem fase 1 agora, ou depois do conteúdo do SRD?~~ **Respondida em 05/12: depois do conteúdo do SRD.**
 2. Na mesa, rolagem escondida do mestre deve aparecer como "o mestre rolou" para os jogadores?
 3. Público primeiro: quem joga em português, ou mestres online em geral?
 4. Abrir issue para as descrições pt de 2024 e para armadilhas, perigos e doenças?

@@ -2,7 +2,7 @@
 
 > **Para agentes:** use superpowers:executing-plans, tarefa por tarefa. Os passos usam caixas (`- [ ]`). Os títulos das tarefas ficam como `### Tarefa N` para o lote do `work-batch` contar as tarefas.
 
-**Estado:** proposta de 05/12, **a aprovar**. Nada implementado. Saiu da pesquisa da noite de 05/12 ([síntese](../research/2026-12-05-srd-ux-crescimento/README.md)). Sem issue ainda.
+**Estado:** proposta de 05/12, **a aprovar**. Nada implementado. Decisão A (05/12, dona): depois do conteúdo do SRD. Saiu da pesquisa da noite de 05/12 ([síntese](../research/2026-12-05-srd-ux-crescimento/README.md)). Sem issue ainda.
 
 **Objetivo:** quem joga rola uma salvaguarda, uma perícia ou um teste de atributo direto da ficha, com um toque, e entende de onde vem o número ("17 = d20 12 + Destreza 3 + proficiência 2").
 
@@ -43,7 +43,7 @@ Do Claude (conferir):
 
 Da Rebeca (pendente):
 
-- **A. Fazer agora ou depois do conteúdo do SRD?** A decisão de 30/11 ("ficha por último") fala de conteúdo, mas as rolagens são mudança na ficha.
+- ~~**A. Fazer agora ou depois do conteúdo do SRD?**~~ **Decidido em 05/12: depois do conteúdo do SRD**, junto com as outras mudanças de ficha (decisão de 30/11, "ficha por último").
 - **B. Rolar atributo também, ou só salvaguarda e perícia na primeira entrega?**
 
 ## Tarefas
