@@ -460,6 +460,7 @@ Vieram da segunda revisão independente como recomendação e foram **confirmada
 
 - **Arquitetura:** aprovada pela revisão independente final de 05/12, sobre `d4de9b24`, com correções pontuais (F12 a F17) incorporadas sem mudança de arquitetura.
 - **Revisão independente encerrada** em 05/12, sobre `fc46db38`: 0 bloqueios, 0 achados pendentes, sem novo ciclo de arquitetura. As próximas revisões avaliam os planos e os PRs de cada fase, sem reabrir decisões encerradas salvo evidência concreta de erro, incompatibilidade ou risco. Aprovar o desenho não aprova código futuro.
+- **Acompanhamento:** épico #362, com as oito etapas nas sub-issues #363 a #370 (Planned / Later). Os commits citados acima são da revisão local antes do PR; no GitHub o desenho entra num commit só.
 - **Dona:** aprovado em 05/12: R0 a R5, R00 e o desenho completo (commit `fc46db38`), o épico com as oito sub-issues e a ordem depois do conteúdo do SRD.
 - **Desenho de segurança do bot:** pendente; etapa formal antes da fase 8.
 
