@@ -1,5 +1,14 @@
 import path from 'path';
-import { defineConfig } from 'vitest/config';
+import { configDefaults, defineConfig } from 'vitest/config';
+
+// Tests are picked by suffix, wherever they live: `.unit.test`, `.integration.test`, `.e2e.test`.
+// `.claude/` holds the worktrees, whose copies of the tests must not run from the main checkout.
+export const TEST_EXCLUDE = [
+  ...configDefaults.exclude,
+  '.claude/**',
+  '.stryker-tmp/**',
+  '.next*/**',
+];
 
 const root = path.resolve(import.meta.dirname, '../');
 
@@ -42,7 +51,8 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'node',
-          include: ['{app,src,shared,content,scripts}/**/*.unit.test.ts', '*.unit.test.ts'],
+          include: ['**/*.unit.test.ts'],
+          exclude: TEST_EXCLUDE,
           environment: 'node',
           setupFiles: [path.resolve(import.meta.dirname, './setup-unit.ts')],
         },
@@ -51,7 +61,8 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'dom',
-          include: ['{app,src}/**/*.unit.test.tsx'],
+          include: ['**/*.unit.test.tsx'],
+          exclude: TEST_EXCLUDE,
           environment: 'jsdom',
           setupFiles: [path.resolve(import.meta.dirname, './setup-dom.ts')],
         },

@@ -10,7 +10,7 @@ Seguir as [WCAG 2.1](https://www.w3.org/TR/WCAG21/) nível **AA**.
 ## Como verificamos
 
 - Testes automáticos com [axe-core](https://github.com/dequelabs/axe-core) no Playwright
-  (`e2e/a11y.spec.ts`), rodando no CI em todo PR, nos temas escuro e claro. Violações sérias ou
+  (`e2e/a11y.e2e.test.ts`), rodando no CI em todo PR, nos temas escuro e claro. Violações sérias ou
   críticas das WCAG A/AA fazem o teste falhar.
 - Os tokens de cor dos dois temas e as cores livres (como a cor de destaque da ficha) têm testes de
   contraste, que falham se um par de cores ficar abaixo do mínimo da WCAG AA.

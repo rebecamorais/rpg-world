@@ -4,10 +4,29 @@ import { BASE_URL, E2E_PORT, appEnv } from './e2e/support/env';
 
 const isCI = !!process.env.CI;
 const isVisual = !!process.env.VISUAL;
-const VISUAL_SPECS = /\.visual\.spec\.ts$/;
+// Tests are picked by suffix, wherever they live: `.e2e.test.ts`, with `.mobile.e2e.test.ts` for the
+// phone and `.visual.e2e.test.ts` for the visual baselines
+const E2E_TESTS = /\.e2e\.test\.ts$/;
+const MOBILE_TESTS = /\.mobile\.e2e\.test\.ts$/;
+const VISUAL_TESTS = /\.visual\.e2e\.test\.ts$/;
+// Anchored at this folder: `.claude/` holds the worktrees, whose copies of the tests must not run
+// from the main checkout, but a worktree's own path also passes through `.claude/`. A project's
+// testIgnore replaces this one, so every project repeats it.
+const ROOT = escapeRegExp(import.meta.dirname);
+const IGNORED = [
+  /\/node_modules\//,
+  new RegExp(`^${ROOT}/\\.claude/`),
+  new RegExp(`^${ROOT}/\\.stryker-tmp/`),
+];
+
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
 
 export default defineConfig({
-  testDir: './e2e',
+  testDir: '.',
+  testMatch: E2E_TESTS,
+  testIgnore: IGNORED,
   globalSetup: './e2e/support/global-setup.ts',
   // Every test signs in its own user, so tests don't share data and can run in parallel
   fullyParallel: true,
@@ -27,21 +46,21 @@ export default defineConfig({
   expect: {
     toHaveScreenshot: { maxDiffPixelRatio: 0.001 },
   },
-  snapshotPathTemplate: '{testDir}/visual/__screenshots__/{projectName}/{arg}{ext}',
+  snapshotPathTemplate: '{testDir}/e2e/visual/__screenshots__/{projectName}/{arg}{ext}',
   projects: isVisual
     ? [
-        // Visual baselines of the main screens (*.visual.spec.ts), only with `npm run test:visual`
-        { name: 'desktop', use: { ...devices['Desktop Chrome'] }, testMatch: VISUAL_SPECS },
-        { name: 'phone', use: { ...devices['Pixel 7'] }, testMatch: VISUAL_SPECS },
+        // Visual baselines of the main screens (*.visual.e2e.test.ts), only with `npm run test:visual`
+        { name: 'desktop', use: { ...devices['Desktop Chrome'] }, testMatch: VISUAL_TESTS },
+        { name: 'phone', use: { ...devices['Pixel 7'] }, testMatch: VISUAL_TESTS },
       ]
     : [
         {
           name: 'chromium',
           use: { ...devices['Desktop Chrome'] },
-          testIgnore: [/\.mobile\.spec\.ts$/, VISUAL_SPECS],
+          testIgnore: [...IGNORED, MOBILE_TESTS, VISUAL_TESTS],
         },
-        // Phone layout: navigation drawer, mobile-only controls (*.mobile.spec.ts)
-        { name: 'mobile', use: { ...devices['Pixel 7'] }, testMatch: /\.mobile\.spec\.ts$/ },
+        // Phone layout: navigation drawer, mobile-only controls (*.mobile.e2e.test.ts)
+        { name: 'mobile', use: { ...devices['Pixel 7'] }, testMatch: MOBILE_TESTS },
       ],
   webServer: {
     // Production build: the same bundle, CSP and proxy that run in production

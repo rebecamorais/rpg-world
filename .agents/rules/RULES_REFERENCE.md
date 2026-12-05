@@ -56,8 +56,8 @@ Só dois casos usam letra maiúscula: o que é **um componente React** (inclusiv
 
 - **`.tsx` não quer dizer componente**: um arquivo de helpers que devolve JSX (`rich-links.tsx`, `spell-grimoire.tsx`) segue em `kebab-case`. O nome em PascalCase é para quando a exportação principal é um componente.
 - **Contexto React**: com um componente `Provider` próprio é componente, em PascalCase (`UserContext.tsx`, `DemoContext.tsx`); só o `createContext` e hooks, sem componente, é `kebab-case` (`party-live.ts`, `removed-items.tsx`).
-- **Testes** levam o nome do arquivo testado mais `.unit.test` ou `.integration.test`: `SpellCard.unit.test.tsx`.
-- **E2E** (`e2e/`): `kebab-case.spec.ts`, com `.mobile.spec.ts` para o celular e `.visual.spec.ts` para as baselines.
+- **Testes** levam o nome do arquivo testado mais `.unit.test` ou `.integration.test`: `SpellCard.unit.test.tsx`. É o sufixo que decide quem roda o teste, não a pasta: `.unit.test` no `test:unit`, `.integration.test` no `test:integration`, `.e2e.test` no Playwright.
+- **E2E** (em `e2e/` por organização): `kebab-case.e2e.test.ts`, com `.mobile.e2e.test.ts` para o celular e `.visual.e2e.test.ts` para as baselines.
 - **Next.js**: os arquivos de `app/` seguem os nomes reservados (`page.tsx`, `layout.tsx`, `route.ts`).
 
 ## 7. Internacionalização (i18n) & Frontend
