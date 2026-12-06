@@ -38,7 +38,7 @@ Hoje o app não rola dados: a ficha mostra só o total (`+5`) e quem joga rola f
 
 ## Quando
 
-Depois do conteúdo do SRD, junto com as outras mudanças de ficha **(dona, 05/12)**.
+Depois do conteúdo do SRD, junto com as outras mudanças de ficha **(dona, 05/12)**. O que conta como "pronto" está em [srd-o-que-falta](../../plans/2026-11-26-srd-o-que-falta.md#quando-o-conteúdo-do-srd-está-pronto-dona).
 
 ## Abordagens (escolhidas pela dona: A, A, A)
 
