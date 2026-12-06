@@ -216,8 +216,6 @@ const scrollFixes52 = (level: string): SrdFix[] => [
 const scrollFixes = (book: ItemBook, fixes: (level: string) => SrdFix[]) =>
   Object.fromEntries(SCROLL_LEVELS[book].map((level) => [`Spell Scroll (${level})`, fixes(level)]));
 
-/** The books say "DM"; the SRD 5.1 and 5.2.1 say "GM" (#280, part 2). */
-
 /**
  * 5etools writes the DMG errata's fixed damage on a 20 and a note that the SRD 5.1 gives dice; the
  * SRD 5.1 is the one that stays (#280, part 3).
