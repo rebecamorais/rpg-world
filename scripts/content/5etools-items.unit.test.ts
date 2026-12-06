@@ -368,6 +368,19 @@ describe('itens do livro do mestre (DMG/XDMG, #281)', () => {
     expect(() => toItemText(unknown)).toThrow("Vecna's Tears");
   });
 
+  it('o texto diz GM, como os dois SRD, e não DM', () => {
+    const fan: FiveToolsItem = {
+      ...cloak,
+      name: 'Cubic Gate',
+      entries: ['The other sides are linked to planes determined by the DM.', "The DM's choice."],
+    };
+    expect(toItemText(fan).description).toBe(
+      "The other sides are linked to planes determined by the GM.\nThe GM's choice.",
+    );
+    // A word that only contains the letters stays
+    expect(toItemText({ ...fan, entries: ['ADMIRAL DMG'] }).description).toBe('ADMIRAL DMG');
+  });
+
   it('para quando o texto a trocar pelo do SRD sumiu do 5etools', () => {
     expect(() => toItemText({ ...lolthsSting, entries: ['Another text.'] })).toThrow(
       'no longer in the 5etools text',
@@ -476,9 +489,43 @@ describe('itens mágicos: só as famílias da lista (#280)', () => {
     expect(isSrdItem(rodOfLordlyMight, 'srd-5.1')).toBe(true);
   });
 
-  it('item maravilhoso ainda fica de fora', () => {
-    expect(isSrdItem(cloak, 'srd-5.2')).toBe(false);
-    expect(isSrdItem(haversack, 'srd-5.2')).toBe(false);
+  it('maravilhoso entra (parte 4), com a categoria "outro" e o nome do SRD', () => {
+    expect(isSrdItem(cloak, 'srd-5.2')).toBe(true);
+    expect(isSrdItem(haversack, 'srd-5.2')).toBe(true);
+    expect(toItemData({ ...cloak, wondrous: true }).category).toBe('other');
+    expect(toItemText(haversack).name).toBe('Handy Haversack');
+  });
+
+  it('instrumento e foco mágicos seguem a categoria do tipo', () => {
+    const harp: FiveToolsItem = {
+      name: 'Instrument of the Bards, Anstruth Harp',
+      source: 'XDMG',
+      srd52: true,
+      type: 'INS|XPHB',
+      rarity: 'very rare',
+      reqAttune: 'by a bard',
+    };
+    expect(toItemData(harp).category).toBe('instrument');
+    expect(toItemData({ ...harp, type: 'SCF|XPHB', focus: ['Wizard'] } as never).category).toBe(
+      'focus',
+    );
+  });
+
+  it('os campos novos dos maravilhosos não param a importação', () => {
+    const fields = {
+      wondrous: true,
+      containerCapacity: { weight: [500] },
+      bonusWeaponDamage: '+2',
+      bonusProficiencyBonus: '+1',
+      bonusSpellSaveDc: '+1',
+      bonusAbilityCheck: '+1',
+      conditionImmune: ['charmed'],
+      seeAlsoDeck: ['Deck of Many Things|DMG'],
+      seeAlsoVehicle: ['Apparatus of Kwalish|DMG'],
+      alias: ['Iron Bands of Bilarro'],
+    };
+    expect(() => toItemData({ ...cloak, ...fields } as never)).not.toThrow();
+    expect(() => toItemData({ ...cloak, newField: 1 } as never)).toThrow(/newField/);
   });
 
   it('anel, varinha e bastão são "outro"; poção é equipamento; cajado é arma', () => {
@@ -1006,12 +1053,10 @@ const berserkerAxe52: FiveToolsMagicVariant = {
 };
 
 describe('armas e armaduras mágicas com nome (#280, parte 3)', () => {
-  it('entram nas duas edições; maravilhoso ainda não', () => {
+  it('entram nas duas edições', () => {
     expect(isSrdItem(daggerOfVenom51, 'srd-5.1')).toBe(true);
     expect(isSrdItem(daggerOfVenom52, 'srd-5.2')).toBe(true);
     expect(isSrdItem(dwarvenPlate51, 'srd-5.1')).toBe(true);
-    expect(isSrdItem(cloak, 'srd-5.2')).toBe(false);
-    expect(isSrdItem(haversack, 'srd-5.2')).toBe(false);
   });
 
   it('a arma guarda o dano, as propriedades e a maestria da base', () => {
@@ -1055,11 +1100,45 @@ describe('variantes genéricas (#280, parte 3)', () => {
     expect(isSrdVariant(flameTongue51, 'srd-5.1')).toBe(true);
     expect(isSrdVariant(flameTongue51, 'srd-5.2')).toBe(false);
     expect(isSrdVariant(fireResistance52, 'srd-5.2')).toBe(true);
-    // Barding (SRD 5.1 equipment) is a mundane variant: not a magic item
-    const barding = { ...flameTongue51, inherits: { ...flameTongue51.inherits, rarity: 'none' } };
-    expect(isSrdVariant(barding, 'srd-5.1')).toBe(false);
     const notSrd = { ...flameTongue51, inherits: { ...flameTongue51.inherits, srd: undefined } };
     expect(isSrdVariant(notSrd, 'srd-5.1')).toBe(false);
+  });
+
+  it('a Barda (equipamento comum do 5.1) entra como variante sem raridade, de qualquer armadura', () => {
+    const barding: FiveToolsMagicVariant = {
+      name: 'Barding',
+      type: 'GV|DMG',
+      requires: [{ armor: true }],
+      inherits: {
+        nameSuffix: ' Barding',
+        nameRemove: ' Armor',
+        source: 'PHB',
+        page: 157,
+        srd: true,
+        basicRules: true,
+        type: 'TAH',
+        rarity: 'none',
+        weightMult: 2,
+        weightExpression: '[[baseItem.weight]] * 2',
+        valueMult: 4,
+        valueExpression: '[[baseItem.value]] * 4',
+        barding: true,
+        entries: [
+          'Any type of armor shown on the Armor table in this chapter can be purchased as barding.',
+        ],
+      } as never,
+    };
+    expect(isSrdVariant(barding, 'srd-5.1')).toBe(true);
+    const item = toVariantItem(barding, bases51);
+    expect(toItemData(item)).toEqual({
+      id: 'barding',
+      category: 'armor',
+      appliesTo: { kind: 'armor' },
+    });
+    // the SRD 5.1 lists barding with the armor, not in a chapter of its own (p. 71)
+    expect(toItemText(item).description).toBe(
+      'Any type of armor shown on the Armor table can be purchased as barding.',
+    );
   });
 
   it('vira um item só, sem dano, com o que aceita como base', () => {

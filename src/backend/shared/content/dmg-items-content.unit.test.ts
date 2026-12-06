@@ -168,8 +168,7 @@ describe.each(['srd-5.1', 'srd-5.2'])(
       expect(texts['staff-of-the-magi'].attunementBy).toBe('by a sorcerer, warlock, or wizard');
     });
 
-    it('item mágico de grupo ainda não importado fica de fora', () => {
-      expect(item('bag-of-holding')).toBeUndefined();
+    it('a variante genérica não vira um item por arma base', () => {
       expect(item('flame-tongue-longsword')).toBeUndefined();
     });
   },
@@ -234,5 +233,56 @@ describe('a Língua Flamejante segue o livro de cada edição', () => {
     const melee52 = bySource('srd-5.2').data.find((i) => i.id === 'flame-tongue');
     expect(onlyOf(sword51)).not.toContain('mace');
     expect(onlyOf(melee52)).toContain('mace');
+  });
+});
+
+// #280, part 4: a fixed sample, checked against the SRD 5.1 and 5.2.1 PDFs
+describe.each(['srd-5.1', 'srd-5.2'])('itens maravilhosos no %s', (source) => {
+  const { data, texts } = bySource(source);
+  const item = (id: string) => data.find((i) => i.id === id);
+
+  it('a Bolsa Guardiã é um maravilhoso incomum, sem sintonização', () => {
+    expect(item('bag-of-holding')).toMatchObject({ category: 'other', rarity: 'uncommon' });
+    expect(item('bag-of-holding')?.attunement).toBeUndefined();
+  });
+
+  it('cada Pedra Ioun é um item, com a raridade da sua linha e sintonização', () => {
+    const ioun = data.filter((i) => i.id.startsWith('ioun-stone-'));
+    expect(ioun).toHaveLength(14);
+    expect(item('ioun-stone-mastery')).toMatchObject({ rarity: 'legendary', attunement: true });
+    expect(texts['ioun-stone-mastery'].name).toBe('Ioun Stone, Mastery');
+  });
+
+  it('a trompa de Valhala é um instrumento', () => {
+    expect(item('horn-of-valhalla-iron')).toMatchObject({
+      category: 'instrument',
+      rarity: 'legendary',
+    });
+  });
+
+  it('nenhum texto diz DM nem traz os nomes que o SRD trocou', () => {
+    const all = JSON.stringify(texts);
+    expect(all).not.toMatch(/\bDM\b|Dungeon Master|Kwalish|Krynn|Takhisis|Harvesting/);
+    // 2014 sends the horn's spirits back to Valhalla; 2024, to Ysgard
+    expect(texts['horn-of-valhalla-iron'].description).toContain(
+      source === 'srd-5.1' ? 'Valhalla after 1 hour' : 'Ysgard after 1 hour',
+    );
+  });
+});
+
+describe('maravilhosos que só uma edição tem ou nomeia diferente', () => {
+  it('2014: a Barda é armadura comum, sem raridade, de qualquer armadura', () => {
+    const barding = bySource('srd-5.1').data.find((i) => i.id === 'barding');
+    expect(barding).toMatchObject({ category: 'armor', appliesTo: { kind: 'armor' } });
+    expect(barding?.rarity).toBeUndefined();
+  });
+
+  it('2024: os nomes do SRD 5.2.1 (Dragon Orb, Mysterious Deck, Belt of Giant Strength (hill))', () => {
+    const { data, texts } = bySource('srd-5.2');
+    expect(texts['dragon-orb'].name).toBe('Dragon Orb');
+    expect(texts['mysterious-deck'].name).toBe('Mysterious Deck');
+    expect(texts['belt-of-giant-strength-hill'].name).toBe('Belt of Giant Strength (hill)');
+    expect(data.find((i) => i.id === 'belt-of-giant-strength-hill')?.rarity).toBe('rare');
+    expect(data.find((i) => i.id === 'barding')).toBeUndefined();
   });
 });

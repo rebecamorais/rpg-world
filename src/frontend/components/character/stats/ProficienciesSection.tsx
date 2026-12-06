@@ -119,9 +119,14 @@ export default function ProficienciesSection() {
             .map((item) => item.id),
         ];
       case 'tools':
-        return bookItems
-          .filter((item) => item.category === 'tool' || item.category === 'instrument')
-          .map((item) => item.id);
+        return (
+          bookItems
+            // A magic instrument isn't a proficiency either (#280, part 4)
+            .filter(
+              (item) => (item.category === 'tool' || item.category === 'instrument') && !item.magic,
+            )
+            .map((item) => item.id)
+        );
       case 'languages':
         return [...LANGUAGE_IDS];
     }

@@ -148,6 +148,20 @@ export function toSpellData(
   };
 }
 
+/**
+ * A table cell: a text, or an object with the row's roll and, sometimes, its own text (the Deck of
+ * Illusions' "Ace of hearts"). Stops on any other cell.
+ */
+function renderCell(cell: Entry): string {
+  if (typeof cell === 'string') return cell;
+  if (cell.type !== 'cell') throw new Error(`table cell the importer doesn't know: ${cell.type}`);
+  if (cell.entry !== undefined) return renderEntry(cell.entry as Entry).join(' ');
+  const roll = cell.roll as { exact?: number; min?: number; max?: number } | undefined;
+  if (roll?.exact !== undefined) return String(roll.exact);
+  if (roll?.min !== undefined && roll.max !== undefined) return `${roll.min}–${roll.max}`;
+  throw new Error(`table cell the importer doesn't know: ${JSON.stringify(cell)}`);
+}
+
 function renderEntry(entry: Entry): string[] {
   if (typeof entry === 'string') return [entry];
   // A list `item` has one `entry` (the backgrounds' "Skill Proficiencies:" lines); blocks have `entries`
@@ -157,8 +171,10 @@ function renderEntry(entry: Entry): string[] {
     case 'list':
       return (entry.items as Entry[]).map((item) => `• ${renderEntry(item).join(' ')}`);
     case 'table': {
-      const rows = [entry.colLabels as string[] | undefined, ...(entry.rows as string[][])];
-      const lines = rows.filter((row) => row !== undefined).map((row) => row.join(' | '));
+      const rows = [entry.colLabels as Entry[] | undefined, ...(entry.rows as Entry[][])];
+      const lines = rows
+        .filter((row) => row !== undefined)
+        .map((row) => row.map(renderCell).join(' | '));
       // Spells name their tables ("consult the Prismatic Rays table")
       return entry.caption ? [entry.caption as string, ...lines] : lines;
     }

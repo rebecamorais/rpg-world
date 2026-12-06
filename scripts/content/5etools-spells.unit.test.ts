@@ -191,6 +191,25 @@ describe('conversão das magias do 5etools', () => {
     ).toBe('Wind\nStage | Condition\n1 | Calm');
   });
 
+  it('célula de tabela em objeto: o texto dela, ou a rolagem quando não tem texto', () => {
+    expect(
+      renderEntries([
+        {
+          type: 'table',
+          colLabels: ['Card', 'Illusion'],
+          rows: [
+            [{ type: 'cell', roll: { exact: 1 }, entry: 'Ace of hearts' }, 'Red dragon'],
+            [{ type: 'cell', roll: { exact: 7 } }, 'Ogre'],
+            [{ type: 'cell', roll: { min: 2, max: 10 } }, 'Geyser'],
+          ],
+        },
+      ]),
+    ).toBe('Card | Illusion\nAce of hearts | Red dragon\n7 | Ogre\n2–10 | Geyser');
+    expect(() =>
+      renderEntries([{ type: 'table', rows: [[{ type: 'image', href: {} }, 'x']] }]),
+    ).toThrow(/cell/);
+  });
+
   it('tipo de dano: a classificação do 5.1 vale, inclusive sem dano', () => {
     const previous = toSpellData({ ...fireball, damageInflict: undefined }, []);
     expect(
