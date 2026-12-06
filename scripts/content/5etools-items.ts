@@ -58,6 +58,8 @@ export interface FiveToolsItem {
   rechargeAmount?: string | number;
   /** The 2014 staffs have no type, only this flag. */
   staff?: boolean;
+  /** Wondrous items have no type, only this flag. */
+  wondrous?: boolean;
   /** Magic items: fields the conversion knows and doesn't use. */
   tier?: string;
   spellScrollLevel?: number;
@@ -120,18 +122,6 @@ const SCROLL_LEVELS = {
 
 const scrolls = (book: ItemBook) => SCROLL_LEVELS[book].map((level) => `Spell Scroll (${level})`);
 
-/**
- * The magic items imported so far, by 5etools type: potions, spell scrolls, rings, rods and wands,
- * and the staffs, which the 2014 book flags instead of typing (#280, parts 1 and 2), and the named
- * magic weapons, armor and shields (part 3). The generic variants ("+1 Weapon") come from
- * magicvariants.json (toVariantItem). The wondrous items come in part 4 (plan
- * 2026-12-04-itens-magicos).
- */
-const MAGIC_TYPES = new Set(['P', 'SC', 'RG', 'RD', 'WD', 'M', 'R', 'LA', 'MA', 'HA', 'S']);
-
-const isImportedMagic = (item: FiveToolsItem) =>
-  Boolean(item.staff) || (item.type !== undefined && MAGIC_TYPES.has(withoutSource(item.type)));
-
 /** Magic items the import must see in both books: if one goes missing, the import stops. */
 const EXPECTED_MAGIC: Readonly<Record<ItemBook, readonly string[]>> = {
   'srd-5.1': [
@@ -141,6 +131,7 @@ const EXPECTED_MAGIC: Readonly<Record<ItemBook, readonly string[]>> = {
     'Sun Blade',
     '+1 Weapon',
     'Flame Tongue',
+    'Bag of Holding',
   ],
   'srd-5.2': [
     'Potion of Healing',
@@ -149,6 +140,7 @@ const EXPECTED_MAGIC: Readonly<Record<ItemBook, readonly string[]>> = {
     'Sun Blade',
     '+1 Weapon',
     'Flame Tongue',
+    'Bag of Holding',
   ],
 };
 
@@ -164,12 +156,15 @@ const SRD_NAMES: Readonly<Record<ItemBook, Readonly<Record<string, string>>>> = 
     'Potion of Greater Healing': 'Potion of Healing (greater)',
     'Potion of Superior Healing': 'Potion of Healing (superior)',
     'Potion of Supreme Healing': 'Potion of Healing (supreme)',
-    // The Potion of Giant Strength table (p. 235) names frost and stone in one row; each stays an item
+    // The Potion (p. 235) and Belt (p. 211) of Giant Strength tables name frost and stone in one
+    // row; each stays an item
     ...Object.fromEntries(
-      GIANTS.map((giant) => [
-        `Potion of ${giant[0].toUpperCase()}${giant.slice(1)} Giant Strength`,
-        `Potion of Giant Strength (${giant})`,
-      ]),
+      ['Potion', 'Belt'].flatMap((kind) =>
+        GIANTS.map((giant) => [
+          `${kind} of ${giant[0].toUpperCase()}${giant.slice(1)} Giant Strength`,
+          `${kind} of Giant Strength (${giant})`,
+        ]),
+      ),
     ),
   },
 };
@@ -222,7 +217,6 @@ const scrollFixes = (book: ItemBook, fixes: (level: string) => SrdFix[]) =>
   Object.fromEntries(SCROLL_LEVELS[book].map((level) => [`Spell Scroll (${level})`, fixes(level)]));
 
 /** The books say "DM"; the SRD 5.1 and 5.2.1 say "GM" (#280, part 2). */
-const GM_FIX: SrdFix = { from: 'the DM', to: 'the GM' };
 
 /**
  * 5etools writes the DMG errata's fixed damage on a 20 and a note that the SRD 5.1 gives dice; the
@@ -252,6 +246,60 @@ const bonusFixes52 = Object.fromEntries(
   ]),
 ) as Record<string, SrdFix[]>;
 
+/** "19 or higher" in the SRD's words, for the items that set an ability score. */
+const abilityFixes = (fixes: Record<string, [string, string]>) =>
+  Object.fromEntries(
+    Object.entries(fixes).map(([name, [from, to]]) => [name, [{ from, to }]]),
+  ) as Record<string, SrdFix[]>;
+
+/**
+ * The same fixes for every item of a group the SRD writes as one entry (decision 22): 5etools
+ * repeats the group's paragraphs in each item, with the book's wording.
+ */
+const groupFixes = (names: readonly string[], fixes: readonly SrdFix[]) =>
+  Object.fromEntries(names.map((name) => [name, fixes])) as Record<string, readonly SrdFix[]>;
+
+const HORNS = ['Brass', 'Bronze', 'Iron', 'Silver'].map((metal) => `Horn of Valhalla, ${metal}`);
+const GOLEM_MANUALS = ['Clay', 'Flesh', 'Iron', 'Stone'].map(
+  (golem) => `Manual of ${golem} Golems`,
+);
+const SEE_MONSTERS = '“Monsters”';
+
+/** The SRDs call it the handy haversack: the wizard's name is the book's. */
+const HAVERSACK_51: SrdFix = {
+  from: "{@item Heward's handy haversack}",
+  to: "{@item Heward's handy haversack|DMG|handy haversack}",
+};
+const HAVERSACK_52: SrdFix = {
+  from: "{@item Heward's Handy Haversack|XDMG}",
+  to: "{@item Heward's Handy Haversack|XDMG|Handy Haversack}",
+};
+
+/** The Iron Flask table of the SRD 5.1 (p. 228). */
+const IRON_FLASK_51 = [
+  'd100 | Contents',
+  '01-50 | Empty',
+  '51-54 | Demon (type 1)',
+  '55-58 | Demon (type 2)',
+  '59-62 | Demon (type 3)',
+  '63-64 | Demon (type 4)',
+  '65 | Demon (type 5)',
+  '66 | Demon (type 6)',
+  '67 | {@creature Deva}',
+  '68-69 | Devil (greater)',
+  '70-73 | Devil (lesser)',
+  '74-75 | {@creature Djinni}',
+  '76-77 | {@creature Efreeti}',
+  '78-83 | Elemental (any)',
+  '84-86 | {@creature Invisible stalker}',
+  '87-90 | {@creature Night hag}',
+  '91 | {@creature Planetar}',
+  '92-95 | {@creature Salamander}',
+  '96 | {@creature Solar}',
+  '97-99 | {@creature Succubus||Succubus/incubus}',
+  '100 | {@creature Xorn}',
+].join('\n');
+
 /**
  * Where the 5etools text (DMG/XDMG) isn't the SRD's: names the SRD doesn't use, a sentence from
  * the paid book and typos, by the item's 5etools name. Each `from` was found by comparing every
@@ -271,7 +319,6 @@ const SRD_FIXES: Readonly<Record<ItemBook, Readonly<Record<string, readonly SrdF
     Rowboat: [{ from: 'lakes and rivers, If going', to: 'lakes and rivers. If going' }],
     ...scrollFixes('srd-5.1', scrollFixes51),
     // #280, part 2 (SRD 5.1 pp. 240-250)
-    'Ring of Spell Storing': [GM_FIX],
     'Ring of the Ram': [
       {
         from: 'charges to make a ranged spell attack against one creature',
@@ -302,7 +349,6 @@ const SRD_FIXES: Readonly<Record<ItemBook, Readonly<Record<string, readonly SrdF
         to: 'an effect that prevents it from moving',
       },
     ],
-    'Wand of Wonder': [GM_FIX],
     // #280, part 3 (SRD 5.1 pp. 219, 229, 246 and 248)
     'Demon Armor': [
       { from: 'attack and damage rolls and', to: 'attack rolls and damage rolls and' },
@@ -326,7 +372,6 @@ const SRD_FIXES: Readonly<Record<ItemBook, Readonly<Record<string, readonly SrdF
         from: 'takes an extra 14 slashing damage',
         to: 'takes an extra {@damage 4d6} slashing damage',
       },
-      GM_FIX,
       SRD51_DICE_NOTE,
       { from: "speak the sword's command to", to: "speak the sword's command word to" },
     ],
@@ -337,7 +382,61 @@ const SRD_FIXES: Readonly<Record<ItemBook, Readonly<Record<string, readonly SrdF
       },
       SRD51_DICE_NOTE,
     ],
-    'Vorpal Sword': [GM_FIX],
+    // A rule of the DMG, not in the SRD (p. 71); found in part 4
+    "Poisoner's Kit": [
+      { from: /\nAdditionally, the \{@book Crafting and Harvesting Poison[^\n]*$/, to: '' },
+    ],
+    // #280, part 4 (SRD 5.1 pp. 207-252)
+    ...abilityFixes({
+      'Amulet of Health': [
+        'your Constitution score is already 19 or higher without it',
+        'your Constitution is already 19 or higher',
+      ],
+      'Gauntlets of Ogre Power': ['already 19 or higher without them', 'already 19 or higher'],
+      'Headband of Intellect': ['already 19 or higher without it', 'already 19 or higher'],
+    }),
+    'Apparatus of Kwalish': [
+      { from: 'apparatus of Kwalish', to: 'apparatus of the Crab' },
+      { from: 'Apparatus of Kwalish', to: 'Apparatus of the Crab' },
+    ],
+    'Bag of Holding': [HAVERSACK_51],
+    'Portable Hole': [HAVERSACK_51],
+    Barding: [{ from: 'Armor table in this chapter', to: 'Armor table' }],
+    'Deck of Illusions': [{ from: 'Succubus/Incubus}', to: 'Succubus or incubus}' }],
+    // A sidebar from the DMG, not in the SRD
+    'Deck of Many Things': [{ from: /A Question of Enmity\.[^\n]*\n[^\n]*betrayer\.\n/, to: '' }],
+    // The SRD keeps the older table, without the creatures that aren't in it (p. 228)
+    'Iron Flask': [{ from: /\{@dice d100\} \| Contents\n[\s\S]*$/, to: IRON_FLASK_51 }],
+    // The SRD leaves out the Dragonlance names (p. 252)
+    'Orb of Dragonkind': [
+      { from: 'Ages past, on the world of Krynn, elves', to: 'Ages past, elves' },
+      {
+        from: 'the wizards of the Towers of High Sorcery came together',
+        to: 'powerful wizards came together',
+      },
+      { from: 'each of the five towers', to: 'each of the five wizard towers' },
+      { from: 'As the Towers of High Sorcery fell', to: 'As the wizard towers fell' },
+      { from: "Takhisis ({@creature Tiamat|RoT|Tiamat's} name on Krynn)", to: 'Tiamat' },
+    ],
+    'Pearl of Power': [{ from: 'Once you have used the pearl', to: 'Once you use the pearl' }],
+    'Robe of the Archmagi': [{ from: 'against spell and other', to: 'against spells and other' }],
+    ...groupFixes(
+      GIANTS.map((giant) => `Belt of ${giant[0].toUpperCase()}${giant.slice(1)} Giant Strength`),
+      [
+        {
+          from: "The item has no effect on you if your Strength without the belt is equal to or greater than the belt's score.",
+          to: "If your Strength is already equal to or greater than the belt's score, the item has no effect on you.",
+        },
+      ],
+    ),
+    ...groupFixes(HORNS, [
+      { from: 'from the plane of Ysgard', to: 'from the Valhalla' },
+      {
+        from: 'These spirits use the {@creature berserker} statistics.',
+        to: 'They use the statistics of a {@creature berserker}.',
+      },
+      { from: 'They return to Ysgard', to: 'They return to Valhalla' },
+    ]),
   },
   'srd-5.2': {
     'Carrion Crawler Mucus': [{ from: 'Carrion Crawler Mucus', to: 'Crawler Mucus' }],
@@ -355,11 +454,8 @@ const SRD_FIXES: Readonly<Record<ItemBook, Readonly<Record<string, readonly SrdF
         ],
       ]),
     ),
-    'Ring of Spell Storing': [GM_FIX],
-    'Wand of Wonder': [GM_FIX],
     // #280, part 3 (SRD 5.2.1 pp. 209-253)
     ...bonusFixes52,
-    'Ammunition of Slaying': [GM_FIX],
     'Dwarven Thrower': [propertyFix('T', 'Thrown')],
     'Hammer of Thunderbolts': [propertyFix('T', 'Thrown')],
     'Mithral Armor': [
@@ -370,7 +466,117 @@ const SRD_FIXES: Readonly<Record<ItemBook, Readonly<Record<string, readonly SrdF
     ],
     'Quarterstaff of the Acrobat': [propertyFix('T', 'Thrown')],
     'Sun Blade': [propertyFix('F', 'Finesse')],
-    'Vorpal Sword': [GM_FIX],
+    // The SRD points to its own chapter, not to the DMG (p. 96); found in part 4
+    ...groupFixes(
+      ['Bedroll', 'Blanket'],
+      [{ from: "(see the {@book Dungeon Master's Guide|XDMG})", to: '(see “Gameplay Toolbox”)' }],
+    ),
+    // #280, part 4 (SRD 5.2.1 pp. 210-232)
+    ...abilityFixes({
+      'Gauntlets of Ogre Power': ['Your Strength score is 19', 'Your Strength is 19'],
+      'Headband of Intellect': ['Your Intelligence score is 19', 'Your Intelligence is 19'],
+    }),
+    'Amulet of Health': [
+      { from: 'Your Constitution score is 19', to: 'Your Constitution is 19' },
+      { from: 'your Constitution is already 19', to: 'your Constitution is 19' },
+    ],
+    'Apparatus of Kwalish': [{ from: 'Apparatus of Kwalish', to: 'Apparatus of the Crab' }],
+    // The SRD table has the Basilisk, the Veteran Warrior and the note on the stat blocks (p. 217)
+    'Deck of Illusions': [
+      { from: '1d100 | Illusion\n', to: '1d100 | Illusion*\n' },
+      { from: '{@creature Beholder|XMM}', to: '{@creature Basilisk|XMM}' },
+      {
+        from: '{@creature Warrior Veteran|XMM}',
+        to: '{@creature Warrior Veteran|XMM|Veteran Warrior}',
+      },
+      {
+        from: /97-00 \| The card drawer$/,
+        to: '97-00 | The card drawer\n*Stat blocks for these creatures (except the card drawer) appear in “Monsters.”',
+      },
+    ],
+    'Bag of Holding': [HAVERSACK_52],
+    'Portable Hole': [HAVERSACK_52],
+    'Cube of Force': [
+      { from: "{@spell Leomund's Tiny Hut|XPHB}", to: '{@spell Tiny Hut|XPHB}' },
+      { from: "{@spell Mordenkainen's Private Sanctum|XPHB}", to: '{@spell Private Sanctum|XPHB}' },
+      { from: "{@spell Otiluke's Resilient Sphere|XPHB}", to: '{@spell Resilient Sphere|XPHB}' },
+    ],
+    'Dust of Dryness': [{ from: ' or a {@creature Water Weird|XMM}', to: '' }],
+    'Folding Boat': [{ from: "the {@book Player's Handbook|XPHB}.", to: '“Equipment.”' }],
+    'Gloves of Swimming and Climbing': [
+      {
+        from: "climbing and swimming don't cost you extra movement",
+        to: 'you have a Climb Speed and a Swim Speed equal to your Speed',
+      },
+    ],
+    // The SRD doesn't have the table: its creatures are in the Monster Manual (p. 228)
+    'Iron Flask': [
+      {
+        from: /chosen by the DM or determined randomly by rolling on the following table[\s\S]*$/,
+        to: 'chosen by the DM.',
+      },
+    ],
+    'Manual of Bodily Health': [{ from: 'health and diet tips', to: 'health and nutrition tips' }],
+    // The Dragonlance story and the random properties of the XDMG aren't in the SRD (p. 218)
+    'Orb of Dragonkind': [
+      { from: /^[\s\S]*?(?=An orb is an etched crystal globe)/, to: '' },
+      { from: '{@book Tiamat|XDMG|8|Tiamat}', to: 'Tiamat' },
+      { from: /Random Properties\. An Orb of Dragonkind[^\n]*\n(?:• [^\n]*\n)*/, to: '' },
+      { from: 'An Orb of Dragonkind has AC 20', to: 'A Dragon Orb has AC 20' },
+    ],
+    // The DMG sidebar and the Bastion aren't in the SRD (pp. 231-232)
+    'Deck of Many Things': [
+      { from: 'Deck of Many Things table', to: 'Mysterious Deck table' },
+      { from: '\nDeck of Many Things\n', to: '\nMysterious Deck\n' },
+      { from: /A Question of Enmity\.[^\n]*\n[^\n]*betrayer\.\n/, to: '' },
+      {
+        from: /If you have a Bastion \(see the \{@book [^}]*\}\), it is destroyed by some calamity beyond your control\. /,
+        to: '',
+      },
+    ],
+    ...groupFixes(
+      ['Gray', 'Rust', 'Tan'].map((color) => `Bag of Tricks, ${color}`),
+      [{ from: 'the {@book Monster Manual|XMM}', to: SEE_MONSTERS }],
+    ),
+    ...groupFixes(
+      [
+        'Bronze Griffon',
+        'Ebony Fly',
+        'Golden Lions',
+        'Ivory Goats',
+        'Marble Elephant',
+        'Obsidian Steed',
+        'Onyx Dog',
+        'Serpentine Owl',
+        'Silver Raven',
+      ].map((figurine) => `Figurine of Wondrous Power, ${figurine}`),
+      [{ from: 'as specified below.', to: "as specified in the figurine's description." }],
+    ),
+    ...groupFixes(
+      HORNS.filter((horn) => !horn.endsWith('Silver')),
+      [
+        {
+          from: 'the summoned {@creature Berserker|XMM|Berserkers} attack',
+          to: 'the summoned spirits attack',
+        },
+      ],
+    ),
+    ...Object.fromEntries(
+      GOLEM_MANUALS.map((name) => [
+        name,
+        [
+          { from: 'two 5th-level spell slots', to: 'two level 5 spell slots' },
+          {
+            from: 'It is under your control, and it understands and obeys your spoken commands.',
+            to: `See ${SEE_MONSTERS} for the golem's stat block. The golem is under your control, and it understands and obeys your commands.`,
+          },
+          // 5etools writes "a iron golem"
+          ...(name === 'Manual of Iron Golems'
+            ? [{ from: 'make a {@creature iron golem', to: 'make an {@creature iron golem' }]
+            : []),
+        ],
+      ]),
+    ),
   },
 };
 
@@ -453,6 +659,14 @@ const RARITIES: Record<string, NonNullable<ItemData['rarity']>> = {
  */
 const NOT_MODELED = [
   'ability',
+  // Part 4, wondrous items: bonuses, immunities, the capacity of a bag, the focus it is for
+  'bonusAbilityCheck',
+  'bonusProficiencyBonus',
+  'bonusSpellSaveDc',
+  'bonusWeaponDamage',
+  'conditionImmune',
+  'containerCapacity',
+  'focus',
   'ammoType',
   'curse',
   'grantsProficiency',
@@ -518,6 +732,12 @@ const MAGIC_IGNORED = new Set([
   'hasFluffImages',
   'tier',
   'spellScrollLevel',
+  // Part 4: the wondrous flag (the category says it), links to other 5etools pages, the book's
+  // other name (Iron Bands of Bilarro)
+  'wondrous',
+  'seeAlsoDeck',
+  'seeAlsoVehicle',
+  'alias',
   ...NOT_MODELED,
 ]);
 
@@ -541,13 +761,12 @@ function srdName(item: FiveToolsItem) {
 export const toItemId = (item: FiveToolsItem) => contentIdFromName(srdName(item));
 
 /**
- * The SRD items imported for the book: every mundane one, from the player's or the master's book,
- * and the magic ones of the types imported so far.
+ * The SRD items imported for the book: every one, mundane or magic, from the player's or the
+ * master's book (#280, part 4: the filter by magic item type is gone). The generic variants ("+1
+ * Weapon", Barding) come from magicvariants.json (toVariantItem).
  */
 export const isSrdItem = (item: FiveToolsItem, book: ItemBook) =>
-  isFrom(item, book) &&
-  Boolean(item[BOOKS[book].flag]) &&
-  (isMundane(item) || isImportedMagic(item));
+  isFrom(item, book) && Boolean(item[BOOKS[book].flag]);
 
 /** Listed names (magic items, SRD names, text fixes) the import didn't see: renamed or dropped. */
 export function unseenListedItems(book: ItemBook, seen: FiveToolsItem[]) {
@@ -563,7 +782,8 @@ export function unseenListedItems(book: ItemBook, seen: FiveToolsItem[]) {
 }
 
 function toCategory(item: FiveToolsItem): ItemCategory {
-  if (!item.type) return item.staff ? 'weapon' : 'gear';
+  // The 2014 staffs have only the staff flag; the wondrous items have no type (plan decision 23)
+  if (!item.type) return item.staff ? 'weapon' : item.wondrous ? 'other' : 'gear';
   const type = withoutSource(item.type);
   if (type === 'G' && item.packContents) return 'kit';
   return CATEGORY_BY_TYPE[type] ?? 'other';
@@ -707,13 +927,15 @@ function srdText(item: FiveToolsItem, description: string) {
     }
     return typeof from === 'string' ? fixed.replaceAll(from, to) : fixed.replace(from, to);
   }, description);
+  // Neither SRD says "DM": both say "GM" (part 4, plan decision 26)
+  const gm = text.replace(/\bDM\b/g, 'GM');
   // The SRD renamed the item: the book's name can't stay in the text either
-  if (srdName(item) !== item.name && text.toLowerCase().includes(item.name.toLowerCase())) {
+  if (srdName(item) !== item.name && gm.toLowerCase().includes(item.name.toLowerCase())) {
     throw new Error(
       `${item.name}: the text still has the 5etools name; the SRD calls it "${srdName(item)}"`,
     );
   }
-  return text;
+  return gm;
 }
 
 export function toItemText(item: FiveToolsItem): ItemText {
@@ -843,8 +1065,7 @@ const CANCELS_BASE = new Set(['Mithral Armor']);
 export const isSrdVariant = (variant: FiveToolsMagicVariant, book: ItemBook) =>
   // A few 2024 adventure variants have no `inherits`: none is in the SRD
   variant.inherits !== undefined &&
-  // Barding (SRD 5.1 equipment) is a mundane variant: it isn't part of the magic items (#280)
-  (variant.inherits.rarity ?? 'none') !== 'none' &&
+  // Barding (SRD 5.1 equipment) is a mundane variant, and comes in too (plan decision 25)
   isFrom(variant.inherits as FiveToolsItem, book) &&
   Boolean(variant.inherits[BOOKS[book].flag]);
 

@@ -232,32 +232,32 @@ describe('content catalog characterization', () => {
           "sha256": "21993072e17b3ec5731118a4f9f5b0519cb7dcab53b23f36d715a22fa1e5da08",
         },
         "list __proto__": {
-          "count": 888,
-          "sha256": "0a5f338d8c66e5fbbb680a58d8e457839972eb1e7b4cd4827edb43e1620bb94b",
+          "count": 1226,
+          "sha256": "ddb2b986b6468ec3b85a52e7f6fe53544b2b83087a8e4e71e698479ee250f93d",
         },
         "list en": {
-          "count": 888,
-          "sha256": "0a5f338d8c66e5fbbb680a58d8e457839972eb1e7b4cd4827edb43e1620bb94b",
+          "count": 1226,
+          "sha256": "ddb2b986b6468ec3b85a52e7f6fe53544b2b83087a8e4e71e698479ee250f93d",
         },
         "list es": {
-          "count": 888,
-          "sha256": "0a5f338d8c66e5fbbb680a58d8e457839972eb1e7b4cd4827edb43e1620bb94b",
+          "count": 1226,
+          "sha256": "ddb2b986b6468ec3b85a52e7f6fe53544b2b83087a8e4e71e698479ee250f93d",
         },
         "list pt": {
-          "count": 888,
-          "sha256": "60efbadd6fb468a53382bdd26e201761d75540cee86b8a53a117bb8d6430e3ce",
+          "count": 1226,
+          "sha256": "731e9a979ae44cc091e47d139637ecf30d78d13fe3277b25cdf2f4fa9b8020bc",
         },
         "list pt_BR": {
-          "count": 888,
-          "sha256": "0a5f338d8c66e5fbbb680a58d8e457839972eb1e7b4cd4827edb43e1620bb94b",
+          "count": 1226,
+          "sha256": "ddb2b986b6468ec3b85a52e7f6fe53544b2b83087a8e4e71e698479ee250f93d",
         },
         "list sv": {
-          "count": 888,
-          "sha256": "0a5f338d8c66e5fbbb680a58d8e457839972eb1e7b4cd4827edb43e1620bb94b",
+          "count": 1226,
+          "sha256": "ddb2b986b6468ec3b85a52e7f6fe53544b2b83087a8e4e71e698479ee250f93d",
         },
         "list undefined": {
-          "count": 888,
-          "sha256": "0a5f338d8c66e5fbbb680a58d8e457839972eb1e7b4cd4827edb43e1620bb94b",
+          "count": 1226,
+          "sha256": "ddb2b986b6468ec3b85a52e7f6fe53544b2b83087a8e4e71e698479ee250f93d",
         },
       }
     `);

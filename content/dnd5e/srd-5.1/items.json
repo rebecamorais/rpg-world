@@ -93,6 +93,27 @@
   { "id": "ale-mug", "category": "food", "value": 4 },
   { "id": "amulet", "category": "focus", "value": 500, "weight": 1 },
   {
+    "id": "amulet-of-health",
+    "category": "other",
+    "weight": 1,
+    "rarity": "rare",
+    "attunement": true
+  },
+  {
+    "id": "amulet-of-proof-against-detection-and-location",
+    "category": "other",
+    "weight": 1,
+    "rarity": "uncommon",
+    "attunement": true
+  },
+  {
+    "id": "amulet-of-the-planes",
+    "category": "other",
+    "weight": 1,
+    "rarity": "very-rare",
+    "attunement": true
+  },
+  {
     "id": "animated-shield",
     "category": "shield",
     "weight": 6,
@@ -101,6 +122,7 @@
     "attunement": true
   },
   { "id": "antitoxin-vial", "category": "gear", "value": 5000 },
+  { "id": "apparatus-of-the-crab", "category": "other", "weight": 500, "rarity": "legendary" },
   {
     "id": "armor-of-acid-resistance",
     "category": "armor",
@@ -229,9 +251,16 @@
   { "id": "arrows-20", "category": "ammunition", "value": 100, "weight": 1 },
   { "id": "assassin-s-blood", "category": "gear", "value": 15000, "poisonType": "ingested" },
   { "id": "backpack", "category": "gear", "value": 200, "weight": 5 },
+  { "id": "bag-of-beans", "category": "other", "weight": 0.5, "rarity": "rare" },
+  { "id": "bag-of-devouring", "category": "other", "weight": 15, "rarity": "very-rare" },
+  { "id": "bag-of-holding", "category": "other", "weight": 15, "rarity": "uncommon" },
+  { "id": "bag-of-tricks-gray", "category": "other", "weight": 0.5, "rarity": "uncommon" },
+  { "id": "bag-of-tricks-rust", "category": "other", "weight": 0.5, "rarity": "uncommon" },
+  { "id": "bag-of-tricks-tan", "category": "other", "weight": 0.5, "rarity": "uncommon" },
   { "id": "bagpipes", "category": "instrument", "value": 3000, "weight": 6 },
   { "id": "ball-bearing", "category": "gear", "value": 0.1, "weight": 0.002 },
   { "id": "ball-bearings-bag-of-1-000", "category": "kit", "value": 100, "weight": 2 },
+  { "id": "barding", "category": "armor", "appliesTo": { "kind": "armor" } },
   { "id": "barrel", "category": "gear", "value": 200, "weight": 70 },
   { "id": "basic-poison-vial", "category": "gear", "value": 10000 },
   { "id": "basket", "category": "gear", "value": 40, "weight": 2 },
@@ -244,8 +273,46 @@
     "versatile": "1d10",
     "properties": ["V"]
   },
+  { "id": "bead-of-force", "category": "other", "weight": 0.0625, "rarity": "rare" },
   { "id": "bedroll", "category": "gear", "value": 100, "weight": 7 },
   { "id": "bell", "category": "gear", "value": 100 },
+  {
+    "id": "belt-of-cloud-giant-strength",
+    "category": "other",
+    "rarity": "legendary",
+    "attunement": true
+  },
+  { "id": "belt-of-dwarvenkind", "category": "other", "rarity": "rare", "attunement": true },
+  {
+    "id": "belt-of-fire-giant-strength",
+    "category": "other",
+    "rarity": "very-rare",
+    "attunement": true
+  },
+  {
+    "id": "belt-of-frost-giant-strength",
+    "category": "other",
+    "rarity": "very-rare",
+    "attunement": true
+  },
+  {
+    "id": "belt-of-hill-giant-strength",
+    "category": "other",
+    "rarity": "rare",
+    "attunement": true
+  },
+  {
+    "id": "belt-of-stone-giant-strength",
+    "category": "other",
+    "rarity": "very-rare",
+    "attunement": true
+  },
+  {
+    "id": "belt-of-storm-giant-strength",
+    "category": "other",
+    "rarity": "legendary",
+    "attunement": true
+  },
   {
     "id": "berserker-axe",
     "category": "weapon",
@@ -286,6 +353,29 @@
     "attunement": true
   },
   { "id": "book", "category": "gear", "value": 2500, "weight": 5 },
+  { "id": "boots-of-elvenkind", "category": "other", "rarity": "uncommon" },
+  { "id": "boots-of-levitation", "category": "other", "rarity": "rare", "attunement": true },
+  { "id": "boots-of-speed", "category": "other", "rarity": "rare", "attunement": true },
+  {
+    "id": "boots-of-striding-and-springing",
+    "category": "other",
+    "rarity": "uncommon",
+    "attunement": true
+  },
+  {
+    "id": "boots-of-the-winterlands",
+    "category": "other",
+    "rarity": "uncommon",
+    "attunement": true
+  },
+  {
+    "id": "bowl-of-commanding-water-elementals",
+    "category": "other",
+    "weight": 3,
+    "rarity": "rare"
+  },
+  { "id": "bracers-of-archery", "category": "other", "rarity": "uncommon", "attunement": true },
+  { "id": "bracers-of-defense", "category": "other", "rarity": "rare", "attunement": true },
   {
     "id": "brass-dragon-scale-mail",
     "category": "armor",
@@ -294,6 +384,12 @@
     "ac": 14,
     "rarity": "very-rare",
     "attunement": true
+  },
+  {
+    "id": "brazier-of-commanding-fire-elementals",
+    "category": "other",
+    "weight": 5,
+    "rarity": "rare"
   },
   { "id": "breastplate", "category": "armor", "value": 40000, "weight": 20, "ac": 14 },
   { "id": "brewer-s-supplies", "category": "tool", "value": 2000, "weight": 9 },
@@ -306,6 +402,8 @@
     "rarity": "very-rare",
     "attunement": true
   },
+  { "id": "brooch-of-shielding", "category": "other", "rarity": "uncommon", "attunement": true },
+  { "id": "broom-of-flying", "category": "other", "weight": 3, "rarity": "uncommon" },
   { "id": "bucket", "category": "gear", "value": 5, "weight": 2 },
   { "id": "bullseye-lantern", "category": "gear", "value": 1000, "weight": 2 },
   { "id": "burglar-s-pack", "category": "kit", "value": 1600, "weight": 44.5 },
@@ -315,11 +413,23 @@
   { "id": "caltrops-bag-of-20", "category": "kit", "value": 100, "weight": 2 },
   { "id": "camel", "category": "mount", "value": 5000 },
   { "id": "candle", "category": "gear", "value": 1 },
+  { "id": "candle-of-invocation", "category": "other", "rarity": "very-rare", "attunement": true },
   { "id": "canvas-1-sq-yd", "category": "trade-good", "value": 10 },
+  { "id": "cape-of-the-mountebank", "category": "other", "rarity": "rare" },
   { "id": "carpenter-s-tools", "category": "tool", "value": 800, "weight": 6 },
+  { "id": "carpet-of-flying-3-ft-5-ft", "category": "other", "rarity": "very-rare" },
+  { "id": "carpet-of-flying-4-ft-6-ft", "category": "other", "rarity": "very-rare" },
+  { "id": "carpet-of-flying-5-ft-7-ft", "category": "other", "rarity": "very-rare" },
+  { "id": "carpet-of-flying-6-ft-9-ft", "category": "other", "rarity": "very-rare" },
   { "id": "carriage", "category": "vehicle", "value": 10000, "weight": 600 },
   { "id": "cart", "category": "vehicle", "value": 1500, "weight": 200 },
   { "id": "cartographer-s-tools", "category": "tool", "value": 1500, "weight": 6 },
+  {
+    "id": "censer-of-controlling-air-elementals",
+    "category": "other",
+    "weight": 1,
+    "rarity": "rare"
+  },
   { "id": "chain-10-feet", "category": "gear", "value": 500, "weight": 10 },
   {
     "id": "chain-mail",
@@ -335,9 +445,17 @@
   { "id": "chariot", "category": "vehicle", "value": 25000, "weight": 100 },
   { "id": "chest", "category": "gear", "value": 500, "weight": 25 },
   { "id": "chicken", "category": "trade-good", "value": 2 },
+  { "id": "chime-of-opening", "category": "other", "weight": 1, "rarity": "rare" },
   { "id": "chunk-of-meat", "category": "food", "value": 30 },
   { "id": "cinnamon", "category": "trade-good", "value": 200, "weight": 1 },
+  { "id": "circlet-of-blasting", "category": "other", "rarity": "uncommon" },
   { "id": "climber-s-kit", "category": "gear", "value": 2500, "weight": 12 },
+  { "id": "cloak-of-arachnida", "category": "other", "rarity": "very-rare", "attunement": true },
+  { "id": "cloak-of-displacement", "category": "other", "rarity": "rare", "attunement": true },
+  { "id": "cloak-of-elvenkind", "category": "other", "rarity": "uncommon", "attunement": true },
+  { "id": "cloak-of-protection", "category": "other", "rarity": "uncommon", "attunement": true },
+  { "id": "cloak-of-the-bat", "category": "other", "rarity": "rare", "attunement": true },
+  { "id": "cloak-of-the-manta-ray", "category": "other", "rarity": "uncommon" },
   { "id": "cloves", "category": "trade-good", "value": 300, "weight": 1 },
   {
     "id": "club",
@@ -371,6 +489,28 @@
   { "id": "crossbow-bolts-20", "category": "ammunition", "value": 100, "weight": 1.5 },
   { "id": "crowbar", "category": "gear", "value": 200, "weight": 5 },
   { "id": "crystal", "category": "focus", "value": 1000, "weight": 1 },
+  {
+    "id": "crystal-ball",
+    "category": "other",
+    "weight": 3,
+    "rarity": "very-rare",
+    "attunement": true
+  },
+  {
+    "id": "cube-of-force",
+    "category": "other",
+    "rarity": "rare",
+    "attunement": true,
+    "charges": 36,
+    "recharge": { "at": "dawn", "amount": "1d20" }
+  },
+  {
+    "id": "cubic-gate",
+    "category": "other",
+    "rarity": "legendary",
+    "charges": 3,
+    "recharge": { "at": "dawn", "amount": "1d3" }
+  },
   {
     "id": "dagger",
     "category": "weapon",
@@ -408,6 +548,9 @@
     "properties": ["F", "T"],
     "range": "20/60"
   },
+  { "id": "decanter-of-endless-water", "category": "other", "weight": 2, "rarity": "uncommon" },
+  { "id": "deck-of-illusions", "category": "other", "rarity": "uncommon" },
+  { "id": "deck-of-many-things", "category": "other", "rarity": "legendary" },
   {
     "id": "defender",
     "category": "weapon",
@@ -429,6 +572,7 @@
     "attunement": true
   },
   { "id": "dice-set", "category": "tool", "value": 10 },
+  { "id": "dimensional-shackles", "category": "other", "rarity": "rare" },
   { "id": "diplomat-s-pack", "category": "kit", "value": 3900, "weight": 36 },
   { "id": "disguise-kit", "category": "tool", "value": 2500, "weight": 3 },
   { "id": "donkey", "category": "mount", "value": 800 },
@@ -446,6 +590,9 @@
   { "id": "drum", "category": "instrument", "value": 600, "weight": 3 },
   { "id": "dulcimer", "category": "instrument", "value": 2500, "weight": 10 },
   { "id": "dungeoneer-s-pack", "category": "kit", "value": 1200, "weight": 61.5 },
+  { "id": "dust-of-disappearance", "category": "other", "rarity": "uncommon" },
+  { "id": "dust-of-dryness", "category": "other", "rarity": "uncommon" },
+  { "id": "dust-of-sneezing-and-choking", "category": "other", "rarity": "uncommon" },
   {
     "id": "dwarven-plate",
     "category": "armor",
@@ -466,14 +613,51 @@
     "rarity": "very-rare",
     "attunement": true
   },
+  { "id": "efficient-quiver", "category": "other", "weight": 2, "rarity": "uncommon" },
+  { "id": "efreeti-bottle", "category": "other", "weight": 1, "rarity": "very-rare" },
+  { "id": "elemental-gem-blue-sapphire", "category": "other", "rarity": "uncommon" },
+  { "id": "elemental-gem-emerald", "category": "other", "rarity": "uncommon" },
+  { "id": "elemental-gem-red-corundum", "category": "other", "rarity": "uncommon" },
+  { "id": "elemental-gem-yellow-diamond", "category": "other", "rarity": "uncommon" },
   { "id": "elephant", "category": "mount", "value": 20000 },
   { "id": "elven-chain", "category": "armor", "weight": 20, "ac": 13, "rarity": "rare" },
   { "id": "emblem", "category": "focus", "value": 500 },
   { "id": "entertainer-s-pack", "category": "kit", "value": 4000, "weight": 38 },
   { "id": "essence-of-ether", "category": "gear", "value": 30000, "poisonType": "inhaled" },
+  { "id": "eversmoking-bottle", "category": "other", "weight": 1, "rarity": "uncommon" },
   { "id": "exotic-saddle", "category": "mount", "value": 6000, "weight": 40 },
   { "id": "explorer-s-pack", "category": "kit", "value": 1000, "weight": 59 },
+  {
+    "id": "eyes-of-charming",
+    "category": "other",
+    "rarity": "uncommon",
+    "attunement": true,
+    "charges": 3,
+    "recharge": { "at": "dawn", "amount": 3 }
+  },
+  { "id": "eyes-of-minute-seeing", "category": "other", "rarity": "uncommon" },
+  { "id": "eyes-of-the-eagle", "category": "other", "rarity": "uncommon", "attunement": true },
+  { "id": "feather-token-anchor", "category": "other", "rarity": "rare" },
+  { "id": "feather-token-bird", "category": "other", "rarity": "rare" },
+  { "id": "feather-token-fan", "category": "other", "rarity": "rare" },
+  { "id": "feather-token-swan-boat", "category": "other", "rarity": "rare" },
+  { "id": "feather-token-tree", "category": "other", "rarity": "rare" },
+  { "id": "feather-token-whip", "category": "other", "rarity": "rare" },
   { "id": "feed-per-day", "category": "mount", "value": 5, "weight": 10 },
+  { "id": "figurine-of-wondrous-power-bronze-griffon", "category": "other", "rarity": "rare" },
+  { "id": "figurine-of-wondrous-power-ebony-fly", "category": "other", "rarity": "rare" },
+  { "id": "figurine-of-wondrous-power-golden-lions", "category": "other", "rarity": "rare" },
+  {
+    "id": "figurine-of-wondrous-power-ivory-goats",
+    "category": "other",
+    "rarity": "rare",
+    "charges": 24
+  },
+  { "id": "figurine-of-wondrous-power-marble-elephant", "category": "other", "rarity": "rare" },
+  { "id": "figurine-of-wondrous-power-obsidian-steed", "category": "other", "rarity": "very-rare" },
+  { "id": "figurine-of-wondrous-power-onyx-dog", "category": "other", "rarity": "rare" },
+  { "id": "figurine-of-wondrous-power-serpentine-owl", "category": "other", "rarity": "rare" },
+  { "id": "figurine-of-wondrous-power-silver-raven", "category": "other", "rarity": "uncommon" },
   { "id": "fine-clothes", "category": "gear", "value": 1500, "weight": 6 },
   { "id": "fine-wine-bottle", "category": "food", "value": 1000 },
   { "id": "fishing-tackle", "category": "gear", "value": 100, "weight": 4 },
@@ -497,6 +681,7 @@
   { "id": "flask", "category": "gear", "value": 2, "weight": 1 },
   { "id": "flour", "category": "trade-good", "value": 2, "weight": 1 },
   { "id": "flute", "category": "instrument", "value": 200, "weight": 1 },
+  { "id": "folding-boat", "category": "other", "weight": 4, "rarity": "rare" },
   { "id": "forgery-kit", "category": "tool", "value": 1500, "weight": 5 },
   {
     "id": "frost-brand",
@@ -509,6 +694,28 @@
     }
   },
   { "id": "galley", "category": "vehicle", "value": 3000000 },
+  {
+    "id": "gauntlets-of-ogre-power",
+    "category": "other",
+    "rarity": "uncommon",
+    "attunement": true
+  },
+  {
+    "id": "gem-of-brightness",
+    "category": "other",
+    "weight": 1,
+    "rarity": "uncommon",
+    "charges": 50
+  },
+  {
+    "id": "gem-of-seeing",
+    "category": "other",
+    "weight": 1,
+    "rarity": "rare",
+    "attunement": true,
+    "charges": 3,
+    "recharge": { "at": "dawn", "amount": "1d3" }
+  },
   {
     "id": "giant-slayer",
     "category": "weapon",
@@ -545,7 +752,20 @@
   },
   { "id": "glass-bottle", "category": "gear", "value": 200, "weight": 2 },
   { "id": "glassblower-s-tools", "category": "tool", "value": 3000, "weight": 5 },
+  {
+    "id": "gloves-of-missile-snaring",
+    "category": "other",
+    "rarity": "uncommon",
+    "attunement": true
+  },
+  {
+    "id": "gloves-of-swimming-and-climbing",
+    "category": "other",
+    "rarity": "uncommon",
+    "attunement": true
+  },
   { "id": "goat", "category": "trade-good", "value": 100 },
+  { "id": "goggles-of-night", "category": "other", "rarity": "uncommon" },
   { "id": "gold", "category": "trade-good", "value": 5000, "weight": 1 },
   {
     "id": "gold-dragon-scale-mail",
@@ -635,6 +855,9 @@
     "properties": ["L", "T"],
     "range": "20/60"
   },
+  { "id": "handy-haversack", "category": "other", "weight": 5, "rarity": "rare" },
+  { "id": "hat-of-disguise", "category": "other", "rarity": "uncommon", "attunement": true },
+  { "id": "headband-of-intellect", "category": "other", "rarity": "uncommon", "attunement": true },
   { "id": "healer-s-kit", "category": "gear", "value": 500, "weight": 3 },
   {
     "id": "heavy-crossbow",
@@ -644,6 +867,17 @@
     "damage": { "dice": "1d10", "type": "piercing" },
     "properties": ["A", "H", "LD", "2H"],
     "range": "100/400"
+  },
+  { "id": "helm-of-brilliance", "category": "other", "rarity": "very-rare", "attunement": true },
+  { "id": "helm-of-comprehending-languages", "category": "other", "rarity": "uncommon" },
+  { "id": "helm-of-telepathy", "category": "other", "rarity": "uncommon", "attunement": true },
+  {
+    "id": "helm-of-teleportation",
+    "category": "other",
+    "rarity": "rare",
+    "attunement": true,
+    "charges": 3,
+    "recharge": { "at": "dawn", "amount": "1d3" }
   },
   { "id": "hempen-rope-50-feet", "category": "gear", "value": 100, "weight": 10 },
   { "id": "herbalism-kit", "category": "tool", "value": 500, "weight": 3 },
@@ -661,13 +895,47 @@
   { "id": "holy-water-flask", "category": "gear", "value": 2500, "weight": 1 },
   { "id": "hooded-lantern", "category": "gear", "value": 500, "weight": 2 },
   { "id": "horn", "category": "instrument", "value": 300, "weight": 2 },
+  { "id": "horn-of-blasting", "category": "instrument", "weight": 2, "rarity": "rare" },
+  { "id": "horn-of-valhalla-brass", "category": "instrument", "weight": 2, "rarity": "rare" },
+  { "id": "horn-of-valhalla-bronze", "category": "instrument", "weight": 2, "rarity": "very-rare" },
+  { "id": "horn-of-valhalla-iron", "category": "instrument", "weight": 2, "rarity": "legendary" },
+  { "id": "horn-of-valhalla-silver", "category": "instrument", "weight": 2, "rarity": "rare" },
+  { "id": "horseshoes-of-a-zephyr", "category": "other", "rarity": "very-rare" },
+  { "id": "horseshoes-of-speed", "category": "other", "rarity": "rare" },
   { "id": "hourglass", "category": "gear", "value": 2500, "weight": 1 },
   { "id": "hunk-of-cheese", "category": "food", "value": 10 },
   { "id": "hunting-trap", "category": "gear", "value": 500, "weight": 25 },
   { "id": "immovable-rod", "category": "other", "weight": 2, "rarity": "uncommon" },
   { "id": "ink-1-ounce-bottle", "category": "gear", "value": 1000 },
   { "id": "ink-pen", "category": "gear", "value": 2 },
+  { "id": "instant-fortress", "category": "other", "rarity": "rare" },
+  { "id": "ioun-stone-absorption", "category": "other", "rarity": "very-rare", "attunement": true },
+  { "id": "ioun-stone-agility", "category": "other", "rarity": "very-rare", "attunement": true },
+  { "id": "ioun-stone-awareness", "category": "other", "rarity": "rare", "attunement": true },
+  { "id": "ioun-stone-fortitude", "category": "other", "rarity": "very-rare", "attunement": true },
+  {
+    "id": "ioun-stone-greater-absorption",
+    "category": "other",
+    "rarity": "legendary",
+    "attunement": true
+  },
+  { "id": "ioun-stone-insight", "category": "other", "rarity": "very-rare", "attunement": true },
+  { "id": "ioun-stone-intellect", "category": "other", "rarity": "very-rare", "attunement": true },
+  { "id": "ioun-stone-leadership", "category": "other", "rarity": "very-rare", "attunement": true },
+  { "id": "ioun-stone-mastery", "category": "other", "rarity": "legendary", "attunement": true },
+  { "id": "ioun-stone-protection", "category": "other", "rarity": "rare", "attunement": true },
+  {
+    "id": "ioun-stone-regeneration",
+    "category": "other",
+    "rarity": "legendary",
+    "attunement": true
+  },
+  { "id": "ioun-stone-reserve", "category": "other", "rarity": "rare", "attunement": true },
+  { "id": "ioun-stone-strength", "category": "other", "rarity": "very-rare", "attunement": true },
+  { "id": "ioun-stone-sustenance", "category": "other", "rarity": "rare", "attunement": true },
   { "id": "iron", "category": "trade-good", "value": 10, "weight": 1 },
+  { "id": "iron-bands-of-binding", "category": "other", "weight": 1, "rarity": "rare" },
+  { "id": "iron-flask", "category": "other", "weight": 1, "rarity": "legendary" },
   { "id": "iron-pot", "category": "gear", "value": 200, "weight": 10 },
   { "id": "iron-spike", "category": "gear", "value": 10, "weight": 0.5 },
   { "id": "iron-spikes-10", "category": "kit", "value": 100, "weight": 5 },
@@ -702,6 +970,7 @@
     "damage": { "dice": "1d12", "type": "piercing" },
     "properties": ["R", "S"]
   },
+  { "id": "lantern-of-revealing", "category": "other", "weight": 2, "rarity": "uncommon" },
   { "id": "leather-armor", "category": "armor", "value": 1000, "weight": 10, "ac": 11 },
   { "id": "leatherworker-s-tools", "category": "tool", "value": 500, "weight": 5 },
   {
@@ -791,7 +1060,21 @@
   { "id": "magnifying-glass", "category": "gear", "value": 10000 },
   { "id": "malice", "category": "gear", "value": 25000, "poisonType": "inhaled" },
   { "id": "manacles", "category": "gear", "value": 200, "weight": 6 },
+  { "id": "mantle-of-spell-resistance", "category": "other", "rarity": "rare", "attunement": true },
+  { "id": "manual-of-bodily-health", "category": "other", "weight": 5, "rarity": "very-rare" },
+  { "id": "manual-of-clay-golems", "category": "other", "weight": 5, "rarity": "very-rare" },
+  { "id": "manual-of-flesh-golems", "category": "other", "weight": 5, "rarity": "very-rare" },
+  { "id": "manual-of-gainful-exercise", "category": "other", "weight": 5, "rarity": "very-rare" },
+  { "id": "manual-of-iron-golems", "category": "other", "weight": 5, "rarity": "very-rare" },
+  {
+    "id": "manual-of-quickness-of-action",
+    "category": "other",
+    "weight": 5,
+    "rarity": "very-rare"
+  },
+  { "id": "manual-of-stone-golems", "category": "other", "weight": 5, "rarity": "very-rare" },
   { "id": "map-or-scroll-case", "category": "gear", "value": 100, "weight": 1 },
+  { "id": "marvelous-pigments", "category": "other", "weight": 1, "rarity": "very-rare" },
   { "id": "mason-s-tools", "category": "tool", "value": 1000, "weight": 8 },
   { "id": "mastiff", "category": "mount", "value": 2500 },
   {
@@ -802,11 +1085,21 @@
     "damage": { "dice": "2d6", "type": "bludgeoning" },
     "properties": ["H", "2H"]
   },
+  {
+    "id": "medallion-of-thoughts",
+    "category": "other",
+    "weight": 1,
+    "rarity": "uncommon",
+    "attunement": true,
+    "charges": 3,
+    "recharge": { "at": "dawn", "amount": "1d3" }
+  },
   { "id": "merchant-s-scale", "category": "gear", "value": 500, "weight": 3 },
   { "id": "mess-kit", "category": "gear", "value": 20, "weight": 1 },
   { "id": "midnight-tears", "category": "gear", "value": 150000, "poisonType": "ingested" },
   { "id": "military-saddle", "category": "mount", "value": 2000, "weight": 30 },
   { "id": "miner-s-pick", "category": "gear", "value": 200, "weight": 10 },
+  { "id": "mirror-of-life-trapping", "category": "other", "weight": 50, "rarity": "very-rare" },
   {
     "id": "mithral-armor",
     "category": "armor",
@@ -834,6 +1127,21 @@
   },
   { "id": "mule", "category": "mount", "value": 800 },
   { "id": "navigator-s-tools", "category": "tool", "value": 2500, "weight": 2 },
+  {
+    "id": "necklace-of-adaptation",
+    "category": "other",
+    "weight": 1,
+    "rarity": "uncommon",
+    "attunement": true
+  },
+  { "id": "necklace-of-fireballs", "category": "other", "weight": 1, "rarity": "rare" },
+  {
+    "id": "necklace-of-prayer-beads",
+    "category": "other",
+    "weight": 1,
+    "rarity": "rare",
+    "attunement": true
+  },
   {
     "id": "net",
     "category": "weapon",
@@ -868,6 +1176,15 @@
   { "id": "oil-of-slipperiness", "category": "gear", "rarity": "uncommon" },
   { "id": "oil-of-taggit", "category": "gear", "value": 40000, "poisonType": "contact" },
   { "id": "orb", "category": "focus", "value": 2000, "weight": 3 },
+  {
+    "id": "orb-of-dragonkind",
+    "category": "other",
+    "weight": 3,
+    "rarity": "artifact",
+    "attunement": true,
+    "charges": 7,
+    "recharge": { "at": "dawn", "amount": "1d4 + 3" }
+  },
   { "id": "ox", "category": "trade-good", "value": 1500 },
   { "id": "pack-saddle", "category": "mount", "value": 500, "weight": 15 },
   {
@@ -883,8 +1200,18 @@
   { "id": "pan-flute", "category": "instrument", "value": 1200, "weight": 2 },
   { "id": "paper-one-sheet", "category": "gear", "value": 20 },
   { "id": "parchment-one-sheet", "category": "gear", "value": 10 },
+  { "id": "pearl-of-power", "category": "other", "rarity": "uncommon", "attunement": true },
   { "id": "pepper", "category": "trade-good", "value": 200, "weight": 1 },
   { "id": "perfume-vial", "category": "gear", "value": 500 },
+  { "id": "periapt-of-health", "category": "other", "weight": 1, "rarity": "uncommon" },
+  { "id": "periapt-of-proof-against-poison", "category": "other", "weight": 1, "rarity": "rare" },
+  {
+    "id": "periapt-of-wound-closure",
+    "category": "other",
+    "weight": 1,
+    "rarity": "uncommon",
+    "attunement": true
+  },
   { "id": "philter-of-love", "category": "gear", "rarity": "uncommon" },
   { "id": "pig", "category": "trade-good", "value": 300 },
   {
@@ -894,6 +1221,23 @@
     "weight": 18,
     "damage": { "dice": "1d10", "type": "piercing" },
     "properties": ["H", "R", "2H"]
+  },
+  {
+    "id": "pipes-of-haunting",
+    "category": "instrument",
+    "weight": 2,
+    "rarity": "uncommon",
+    "charges": 3,
+    "recharge": { "at": "dawn", "amount": "1d3" }
+  },
+  {
+    "id": "pipes-of-the-sewers",
+    "category": "instrument",
+    "weight": 2,
+    "rarity": "uncommon",
+    "attunement": true,
+    "charges": 3,
+    "recharge": { "at": "dawn", "amount": "1d3" }
   },
   { "id": "pitcher", "category": "gear", "value": 2, "weight": 4 },
   { "id": "piton", "category": "gear", "value": 5, "weight": 0.25 },
@@ -921,6 +1265,7 @@
   { "id": "poisoner-s-kit", "category": "tool", "value": 5000, "weight": 2 },
   { "id": "pole-10-foot", "category": "gear", "value": 5, "weight": 7 },
   { "id": "pony", "category": "mount", "value": 3000 },
+  { "id": "portable-hole", "category": "other", "rarity": "rare" },
   { "id": "portable-ram", "category": "gear", "value": 400, "weight": 35 },
   { "id": "potion-of-acid-resistance", "category": "gear", "rarity": "uncommon" },
   { "id": "potion-of-animal-friendship", "category": "gear", "rarity": "uncommon" },
@@ -994,6 +1339,7 @@
     "attunement": true
   },
   { "id": "reliquary", "category": "focus", "value": 500, "weight": 2 },
+  { "id": "restorative-ointment", "category": "other", "rarity": "uncommon" },
   { "id": "riding-horse", "category": "mount", "value": 7500 },
   { "id": "riding-saddle", "category": "mount", "value": 1000, "weight": 25 },
   {
@@ -1108,6 +1454,24 @@
   },
   { "id": "ring-of-water-walking", "category": "other", "rarity": "uncommon" },
   { "id": "ring-of-x-ray-vision", "category": "other", "rarity": "rare", "attunement": true },
+  { "id": "robe-of-eyes", "category": "other", "rarity": "rare", "attunement": true },
+  {
+    "id": "robe-of-scintillating-colors",
+    "category": "other",
+    "rarity": "very-rare",
+    "attunement": true,
+    "charges": 3,
+    "recharge": { "at": "dawn", "amount": "1d3" }
+  },
+  {
+    "id": "robe-of-stars",
+    "category": "other",
+    "rarity": "very-rare",
+    "attunement": true,
+    "charges": 6
+  },
+  { "id": "robe-of-the-archmagi", "category": "other", "rarity": "legendary", "attunement": true },
+  { "id": "robe-of-useful-items", "category": "other", "rarity": "uncommon" },
   { "id": "robes", "category": "gear", "value": 100, "weight": 4 },
   { "id": "rod", "category": "focus", "value": 1000, "weight": 2 },
   {
@@ -1139,6 +1503,8 @@
     "attunement": true
   },
   { "id": "rod-of-security", "category": "other", "weight": 2, "rarity": "very-rare" },
+  { "id": "rope-of-climbing", "category": "other", "weight": 3, "rarity": "uncommon" },
+  { "id": "rope-of-entanglement", "category": "other", "weight": 3, "rarity": "rare" },
   { "id": "rowboat", "category": "vehicle", "value": 5000, "weight": 100 },
   { "id": "sack", "category": "gear", "value": 1, "weight": 0.5 },
   { "id": "saddlebags", "category": "mount", "value": 400, "weight": 8 },
@@ -1152,6 +1518,13 @@
     "weight": 45,
     "stealthDisadvantage": true,
     "ac": 14
+  },
+  {
+    "id": "scarab-of-protection",
+    "category": "other",
+    "rarity": "legendary",
+    "attunement": true,
+    "charges": 12
   },
   { "id": "scholar-s-pack", "category": "kit", "value": 4000, "weight": 10 },
   {
@@ -1236,8 +1609,15 @@
   },
   { "id": "sling-bullet", "category": "ammunition", "value": 0.2, "weight": 0.075 },
   { "id": "sling-bullets-20", "category": "ammunition", "value": 4, "weight": 1.5 },
+  {
+    "id": "slippers-of-spider-climbing",
+    "category": "other",
+    "rarity": "uncommon",
+    "attunement": true
+  },
   { "id": "smith-s-tools", "category": "tool", "value": 2000, "weight": 8 },
   { "id": "soap", "category": "gear", "value": 2 },
+  { "id": "sovereign-glue", "category": "other", "rarity": "legendary" },
   {
     "id": "spear",
     "category": "weapon",
@@ -1267,6 +1647,7 @@
     "rarity": "very-rare",
     "attunement": true
   },
+  { "id": "sphere-of-annihilation", "category": "other", "rarity": "legendary" },
   {
     "id": "splint-armor",
     "category": "armor",
@@ -1427,6 +1808,13 @@
     "recharge": { "at": "dawn", "amount": "1d3" }
   },
   { "id": "steel-mirror", "category": "gear", "value": 500, "weight": 0.5 },
+  {
+    "id": "stone-of-controlling-earth-elementals",
+    "category": "other",
+    "weight": 5,
+    "rarity": "rare"
+  },
+  { "id": "stone-of-good-luck", "category": "other", "rarity": "uncommon", "attunement": true },
   { "id": "studded-leather-armor", "category": "armor", "value": 4500, "weight": 13, "ac": 12 },
   {
     "id": "sun-blade",
@@ -1465,10 +1853,41 @@
       "only": ["greatsword", "longsword", "rapier", "scimitar", "shortsword"]
     }
   },
+  {
+    "id": "talisman-of-pure-good",
+    "category": "other",
+    "weight": 1,
+    "rarity": "legendary",
+    "attunement": true,
+    "charges": 7
+  },
+  {
+    "id": "talisman-of-the-sphere",
+    "category": "other",
+    "weight": 1,
+    "rarity": "legendary",
+    "attunement": true
+  },
+  {
+    "id": "talisman-of-ultimate-evil",
+    "category": "other",
+    "weight": 1,
+    "rarity": "legendary",
+    "attunement": true,
+    "charges": 6
+  },
   { "id": "tankard", "category": "gear", "value": 2, "weight": 1 },
   { "id": "thieves-tools", "category": "tool", "value": 2500, "weight": 1 },
   { "id": "tinderbox", "category": "gear", "value": 50, "weight": 1 },
   { "id": "tinker-s-tools", "category": "tool", "value": 5000, "weight": 10 },
+  { "id": "tome-of-clear-thought", "category": "other", "weight": 5, "rarity": "very-rare" },
+  {
+    "id": "tome-of-leadership-and-influence",
+    "category": "other",
+    "weight": 5,
+    "rarity": "very-rare"
+  },
+  { "id": "tome-of-understanding", "category": "other", "weight": 5, "rarity": "very-rare" },
   { "id": "torch", "category": "gear", "value": 1, "weight": 1 },
   { "id": "torpor", "category": "gear", "value": 60000, "poisonType": "ingested" },
   { "id": "totem", "category": "focus", "value": 100 },
@@ -1498,6 +1917,7 @@
   },
   { "id": "truth-serum", "category": "gear", "value": 15000, "poisonType": "ingested" },
   { "id": "two-person-tent", "category": "gear", "value": 200, "weight": 20 },
+  { "id": "universal-solvent", "category": "other", "rarity": "legendary" },
   { "id": "vial", "category": "gear", "value": 100 },
   {
     "id": "vicious-weapon",
@@ -1640,6 +2060,7 @@
   { "id": "warship", "category": "vehicle", "value": 2500000 },
   { "id": "waterskin", "category": "gear", "value": 20, "weight": 5 },
   { "id": "weaver-s-tools", "category": "tool", "value": 100, "weight": 5 },
+  { "id": "well-of-many-worlds", "category": "other", "rarity": "legendary" },
   { "id": "wheat", "category": "trade-good", "value": 1, "weight": 1 },
   { "id": "whetstone", "category": "gear", "value": 1, "weight": 1 },
   {
@@ -1659,6 +2080,9 @@
     "rarity": "very-rare",
     "attunement": true
   },
+  { "id": "wind-fan", "category": "other", "rarity": "uncommon" },
+  { "id": "winged-boots", "category": "other", "rarity": "uncommon", "attunement": true },
+  { "id": "wings-of-flying", "category": "other", "rarity": "rare", "attunement": true },
   { "id": "woodcarver-s-tools", "category": "tool", "value": 100, "weight": 5 },
   {
     "id": "wooden-staff",

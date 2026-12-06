@@ -17,7 +17,9 @@ import type { AttributeKey } from './types';
 
 const read = <T>(path: string) => JSON.parse(readFileSync(join(process.cwd(), path), 'utf8')) as T;
 const classes = read<ClassData[]>('content/dnd5e/srd-5.1/classes.json');
-const items = read<{ id: string; category: string }[]>('content/dnd5e/srd-5.1/items.json');
+const items = read<{ id: string; category: string; rarity?: string }[]>(
+  'content/dnd5e/srd-5.1/items.json',
+);
 
 const ATTRS = { STR: 10, DEX: 10, CON: 10, INT: 10, WIS: 10, CHA: 10 } as Record<
   AttributeKey,
@@ -31,8 +33,11 @@ const choicesOf = (id: string) => {
 };
 
 describe('TOOL_KIND_ITEMS', () => {
-  it('instrumentos: todos os itens de categoria instrument do SRD 5.1, nem mais nem menos', () => {
-    const instruments = items.filter((i) => i.category === 'instrument').map((i) => i.id);
+  it('instrumentos: todos os instrumentos comuns do SRD 5.1, nem mais nem menos', () => {
+    // A magic instrument (Horn of Blasting, #280 part 4) is played with the proficiency, not one
+    const instruments = items
+      .filter((i) => i.category === 'instrument' && !i.rarity)
+      .map((i) => i.id);
     expect([...TOOL_KIND_ITEMS['musical-instrument']].sort()).toEqual(instruments.sort());
   });
 

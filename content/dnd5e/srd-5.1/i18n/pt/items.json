@@ -70,12 +70,24 @@
   "amulet": {
     "name": "Amuleto"
   },
+  "amulet-of-health": {
+    "name": "Amuleto da Saúde"
+  },
+  "amulet-of-proof-against-detection-and-location": {
+    "name": "Amuleto à Prova de Detecção e Localização"
+  },
+  "amulet-of-the-planes": {
+    "name": "Amuleto dos Planos"
+  },
   "animated-shield": {
     "name": "Escudo Animado"
   },
   "antitoxin-vial": {
     "name": "Antitoxina (frasco)",
     "description": "Uma criatura que beber o líquido deste frasco passa a ter vantagem nas salvaguardas contra veneno por 1 hora. Este benefício não funciona para mortos-vivos ou constructos."
+  },
+  "apparatus-of-the-crab": {
+    "name": "Aparato do Caranguejo"
   },
   "armor-of-acid-resistance": {
     "name": "Armadura de Resistência a Ácido"
@@ -138,6 +150,24 @@
     "name": "Mochila",
     "description": "Uma mochila pode conter 30 litros ou 15 quilos de equipamento. Você também pode amarrar outros itens, como um saco de dormir ou um rolo de corda, do lado de fora de uma mochila."
   },
+  "bag-of-beans": {
+    "name": "Saco de Feijões"
+  },
+  "bag-of-devouring": {
+    "name": "Bolsa Devoradora"
+  },
+  "bag-of-holding": {
+    "name": "Bolsa Guardiã"
+  },
+  "bag-of-tricks-gray": {
+    "name": "Bolsa de Truques, Cinza"
+  },
+  "bag-of-tricks-rust": {
+    "name": "Bolsa de Truques, Ferrugem"
+  },
+  "bag-of-tricks-tan": {
+    "name": "Bolsa de Truques, Castanha"
+  },
   "bagpipes": {
     "name": "Gaita de Foles"
   },
@@ -148,6 +178,9 @@
   "ball-bearings-bag-of-1-000": {
     "name": "Esferas de Metal (saco com 1.000)",
     "description": "Com uma ação, você pode espalhar estas minúsculas 1.000 bolas de metal numa área plana e quadrada de até 3 metros. Uma criatura que se mova através da área deve ser bem-sucedida em uma salvaguarda de Destreza com {@dc 10|CD 10} ou {@condition prone||cairá}. Uma criatura que se mova através da área com metade de seu deslocamento não precisa realizar a salvaguarda."
+  },
+  "barding": {
+    "name": "Barda"
   },
   "barrel": {
     "name": "Barril",
@@ -164,11 +197,35 @@
   "battleaxe": {
     "name": "Machado de Batalha"
   },
+  "bead-of-force": {
+    "name": "Conta de Força"
+  },
   "bedroll": {
     "name": "Saco de Dormir"
   },
   "bell": {
     "name": "Sino"
+  },
+  "belt-of-cloud-giant-strength": {
+    "name": "Cinto de Força do Gigante das Nuvens"
+  },
+  "belt-of-dwarvenkind": {
+    "name": "Cinto do Povo Anão"
+  },
+  "belt-of-fire-giant-strength": {
+    "name": "Cinto de Força do Gigante de Fogo"
+  },
+  "belt-of-frost-giant-strength": {
+    "name": "Cinto de Força do Gigante do Gelo"
+  },
+  "belt-of-hill-giant-strength": {
+    "name": "Cinto de Força do Gigante da Colina"
+  },
+  "belt-of-stone-giant-strength": {
+    "name": "Cinto de Força do Gigante de Pedra"
+  },
+  "belt-of-storm-giant-strength": {
+    "name": "Cinto de Força do Gigante da Tempestade"
   },
   "berserker-axe": {
     "name": "Machado do Berserker"
@@ -202,8 +259,35 @@
     "name": "Livro",
     "description": "Um livro pode conter poemas, relatos históricos, informações referentes a um determinado campo de conhecimento, diagramas e notas sobre engenhocas gnômicas ou versar sobre qualquer outras coisa que possa ser representada usando texto ou imagens. Um livro que contém magias é um {@item spellbook|phb|grimório} ou simplesmente um livro de magias."
   },
+  "boots-of-elvenkind": {
+    "name": "Botas Élficas"
+  },
+  "boots-of-levitation": {
+    "name": "Botas de Levitação"
+  },
+  "boots-of-speed": {
+    "name": "Botas de Velocidade"
+  },
+  "boots-of-striding-and-springing": {
+    "name": "Botas de Passos Largos e Saltos"
+  },
+  "boots-of-the-winterlands": {
+    "name": "Botas das Terras Invernais"
+  },
+  "bowl-of-commanding-water-elementals": {
+    "name": "Tigela de Comando de Elementais da Água"
+  },
+  "bracers-of-archery": {
+    "name": "Braçadeiras de Arquearia"
+  },
+  "bracers-of-defense": {
+    "name": "Braçadeiras de Defesa"
+  },
   "brass-dragon-scale-mail": {
     "name": "Cota de Escamas de Dragão de Latão"
+  },
+  "brazier-of-commanding-fire-elementals": {
+    "name": "Braseiro de Comando de Elementais do Fogo"
   },
   "breastplate": {
     "name": "Peitoral",
@@ -214,6 +298,12 @@
   },
   "bronze-dragon-scale-mail": {
     "name": "Cota de Escamas de Dragão de Bronze"
+  },
+  "brooch-of-shielding": {
+    "name": "Broche de Proteção"
+  },
+  "broom-of-flying": {
+    "name": "Vassoura Voadora"
   },
   "bucket": {
     "name": "Balde",
@@ -248,11 +338,29 @@
     "name": "Vela",
     "description": "Durante 1 hora, uma vela projeta luz plena em um raio de 1,5 metro e meia-luz por mais 1,5 metro."
   },
+  "candle-of-invocation": {
+    "name": "Vela de Invocação"
+  },
   "canvas-1-sq-yd": {
     "name": "Lona (1 jarda quadrada)"
   },
+  "cape-of-the-mountebank": {
+    "name": "Capa do Charlatão"
+  },
   "carpenter-s-tools": {
     "name": "Ferramentas de Carpinteiro"
+  },
+  "carpet-of-flying-3-ft-5-ft": {
+    "name": "Tapete Voador, 0,9 m × 1,5 m"
+  },
+  "carpet-of-flying-4-ft-6-ft": {
+    "name": "Tapete Voador, 1,2 m × 1,8 m"
+  },
+  "carpet-of-flying-5-ft-7-ft": {
+    "name": "Tapete Voador, 1,5 m × 2,1 m"
+  },
+  "carpet-of-flying-6-ft-9-ft": {
+    "name": "Tapete Voador, 1,8 m × 2,7 m"
   },
   "carriage": {
     "name": "Carruagem"
@@ -262,6 +370,9 @@
   },
   "cartographer-s-tools": {
     "name": "Ferramentas de Cartógrafo"
+  },
+  "censer-of-controlling-air-elementals": {
+    "name": "Incensário de Controle de Elementais do Ar"
   },
   "chain-10-feet": {
     "name": "Corrente (3 metros)",
@@ -288,15 +399,39 @@
   "chicken": {
     "name": "Galinha"
   },
+  "chime-of-opening": {
+    "name": "Sino de Abertura"
+  },
   "chunk-of-meat": {
     "name": "Pedaço de Carne"
   },
   "cinnamon": {
     "name": "Canela"
   },
+  "circlet-of-blasting": {
+    "name": "Diadema Explosivo"
+  },
   "climber-s-kit": {
     "name": "Kit de Escalada",
     "description": "Um conjunto de escalada inclui pitões especiais, biqueiras para botas, luvas e um cinto de segurança. Você pode usar este kit com uma ação para ancorar-se; ao fazê-lo, você não pode cair nem subir mais do que 7,5 metros a partir do ponto de ancoragem sem desfazê-la."
+  },
+  "cloak-of-arachnida": {
+    "name": "Manto da Aracnídea"
+  },
+  "cloak-of-displacement": {
+    "name": "Manto do Deslocamento"
+  },
+  "cloak-of-elvenkind": {
+    "name": "Manto Élfico"
+  },
+  "cloak-of-protection": {
+    "name": "Manto de Proteção"
+  },
+  "cloak-of-the-bat": {
+    "name": "Manto do Morcego"
+  },
+  "cloak-of-the-manta-ray": {
+    "name": "Manto da Raia-Manta"
   },
   "cloves": {
     "name": "Cravo-da-índia"
@@ -355,6 +490,15 @@
   "crystal": {
     "name": "Cristal"
   },
+  "crystal-ball": {
+    "name": "Bola de Cristal"
+  },
+  "cube-of-force": {
+    "name": "Cubo de Força"
+  },
+  "cubic-gate": {
+    "name": "Portal Cúbico"
+  },
   "dagger": {
     "name": "Adaga"
   },
@@ -367,6 +511,15 @@
   "dart": {
     "name": "Dardo"
   },
+  "decanter-of-endless-water": {
+    "name": "Garrafa de Água Infinita"
+  },
+  "deck-of-illusions": {
+    "name": "Baralho de Ilusões"
+  },
+  "deck-of-many-things": {
+    "name": "Baralho das Muitas Coisas"
+  },
   "defender": {
     "name": "Defensora"
   },
@@ -375,6 +528,9 @@
   },
   "dice-set": {
     "name": "Conjunto de Dados"
+  },
+  "dimensional-shackles": {
+    "name": "Grilhões Dimensionais"
   },
   "diplomat-s-pack": {
     "name": "Kit de Diplomata",
@@ -406,11 +562,38 @@
     "name": "Kit de Aventureiro de Masmorra",
     "description": ""
   },
+  "dust-of-disappearance": {
+    "name": "Pó do Desaparecimento"
+  },
+  "dust-of-dryness": {
+    "name": "Pó da Secura"
+  },
+  "dust-of-sneezing-and-choking": {
+    "name": "Pó de Espirro e Sufocação"
+  },
   "dwarven-plate": {
     "name": "Placas Anãs"
   },
   "dwarven-thrower": {
     "name": "Arremessador Anão"
+  },
+  "efficient-quiver": {
+    "name": "Aljava Eficiente"
+  },
+  "efreeti-bottle": {
+    "name": "Garrafa do Efreeti"
+  },
+  "elemental-gem-blue-sapphire": {
+    "name": "Gema Elemental, Safira Azul"
+  },
+  "elemental-gem-emerald": {
+    "name": "Gema Elemental, Esmeralda"
+  },
+  "elemental-gem-red-corundum": {
+    "name": "Gema Elemental, Coríndon Vermelho"
+  },
+  "elemental-gem-yellow-diamond": {
+    "name": "Gema Elemental, Diamante Amarelo"
   },
   "elephant": {
     "name": "Elefante"
@@ -428,6 +611,9 @@
   "essence-of-ether": {
     "name": "Essência de Éter"
   },
+  "eversmoking-bottle": {
+    "name": "Garrafa da Fumaça Eterna"
+  },
   "exotic-saddle": {
     "name": "Sela Exótica",
     "description": "Uma sela exótica é necessária para cavalgar qualquer montaria aquática ou voadora."
@@ -436,8 +622,62 @@
     "name": "Kit de Explorador",
     "description": ""
   },
+  "eyes-of-charming": {
+    "name": "Olhos do Encantamento"
+  },
+  "eyes-of-minute-seeing": {
+    "name": "Olhos da Visão Minuciosa"
+  },
+  "eyes-of-the-eagle": {
+    "name": "Olhos da Águia"
+  },
+  "feather-token-anchor": {
+    "name": "Pena Mágica, Âncora"
+  },
+  "feather-token-bird": {
+    "name": "Pena Mágica, Pássaro"
+  },
+  "feather-token-fan": {
+    "name": "Pena Mágica, Leque"
+  },
+  "feather-token-swan-boat": {
+    "name": "Pena Mágica, Barco-Cisne"
+  },
+  "feather-token-tree": {
+    "name": "Pena Mágica, Árvore"
+  },
+  "feather-token-whip": {
+    "name": "Pena Mágica, Chicote"
+  },
   "feed-per-day": {
     "name": "Ração para Animais (por dia)"
+  },
+  "figurine-of-wondrous-power-bronze-griffon": {
+    "name": "Estatueta de Poder Maravilhoso, Grifo de Bronze"
+  },
+  "figurine-of-wondrous-power-ebony-fly": {
+    "name": "Estatueta de Poder Maravilhoso, Mosca de Ébano"
+  },
+  "figurine-of-wondrous-power-golden-lions": {
+    "name": "Estatueta de Poder Maravilhoso, Leões de Ouro"
+  },
+  "figurine-of-wondrous-power-ivory-goats": {
+    "name": "Estatueta de Poder Maravilhoso, Bodes de Marfim"
+  },
+  "figurine-of-wondrous-power-marble-elephant": {
+    "name": "Estatueta de Poder Maravilhoso, Elefante de Mármore"
+  },
+  "figurine-of-wondrous-power-obsidian-steed": {
+    "name": "Estatueta de Poder Maravilhoso, Corcel de Obsidiana"
+  },
+  "figurine-of-wondrous-power-onyx-dog": {
+    "name": "Estatueta de Poder Maravilhoso, Cão de Ônix"
+  },
+  "figurine-of-wondrous-power-serpentine-owl": {
+    "name": "Estatueta de Poder Maravilhoso, Coruja de Serpentina"
+  },
+  "figurine-of-wondrous-power-silver-raven": {
+    "name": "Estatueta de Poder Maravilhoso, Corvo de Prata"
   },
   "fine-clothes": {
     "name": "Roupas Finas"
@@ -465,6 +705,9 @@
   "flute": {
     "name": "Flauta"
   },
+  "folding-boat": {
+    "name": "Barco Dobrável"
+  },
   "forgery-kit": {
     "name": "Kit de Falsificação",
     "description": "Esta caixa pequena contém uma variedade de papéis e pergaminhos, penas e tintas, selos e cera de lacre, folhas de ouro e prata e outros suprimentos necessários para a criação de falsificações convincentes de documentos. A proficiência com este kit permite que você adicione seu bônus de proficiência a qualquer teste de atributo usado na falsificação de um documento."
@@ -474,6 +717,15 @@
   },
   "galley": {
     "name": "Galé"
+  },
+  "gauntlets-of-ogre-power": {
+    "name": "Manoplas de Força do Ogro"
+  },
+  "gem-of-brightness": {
+    "name": "Gema do Brilho"
+  },
+  "gem-of-seeing": {
+    "name": "Gema da Visão"
   },
   "giant-slayer": {
     "name": "Matadora de Gigantes"
@@ -494,8 +746,17 @@
   "glassblower-s-tools": {
     "name": "Ferramentas de Vidreiro"
   },
+  "gloves-of-missile-snaring": {
+    "name": "Luvas de Apanhar Projéteis"
+  },
+  "gloves-of-swimming-and-climbing": {
+    "name": "Luvas de Natação e Escalada"
+  },
   "goat": {
     "name": "Cabra"
+  },
+  "goggles-of-night": {
+    "name": "Óculos Noturnos"
   },
   "gold": {
     "name": "Ouro"
@@ -537,12 +798,33 @@
   "handaxe": {
     "name": "Machadinha"
   },
+  "handy-haversack": {
+    "name": "Mochila Prestativa"
+  },
+  "hat-of-disguise": {
+    "name": "Chapéu do Disfarce"
+  },
+  "headband-of-intellect": {
+    "name": "Tiara do Intelecto"
+  },
   "healer-s-kit": {
     "name": "Kit de Médico",
     "description": "Trata-se de uma bolsa de couro contendo ataduras, pomadas e talas. O conjunto dura dez aplicações. Com uma ação, você pode usá-lo uma vez para estabilizar uma criatura com 0 pontos de vida, sem a necessidade de fazer um teste de Sabedoria ({@skill Medicine||Medicina})."
   },
   "heavy-crossbow": {
     "name": "Besta Pesada"
+  },
+  "helm-of-brilliance": {
+    "name": "Elmo do Brilho"
+  },
+  "helm-of-comprehending-languages": {
+    "name": "Elmo da Compreensão de Idiomas"
+  },
+  "helm-of-telepathy": {
+    "name": "Elmo da Telepatia"
+  },
+  "helm-of-teleportation": {
+    "name": "Elmo do Teletransporte"
   },
   "hempen-rope-50-feet": {
     "name": "Corda de Cânhamo (15 metros)",
@@ -570,6 +852,27 @@
   "horn": {
     "name": "Trompa"
   },
+  "horn-of-blasting": {
+    "name": "Trompa da Explosão"
+  },
+  "horn-of-valhalla-brass": {
+    "name": "Trompa de Valhala, Latão"
+  },
+  "horn-of-valhalla-bronze": {
+    "name": "Trompa de Valhala, Bronze"
+  },
+  "horn-of-valhalla-iron": {
+    "name": "Trompa de Valhala, Ferro"
+  },
+  "horn-of-valhalla-silver": {
+    "name": "Trompa de Valhala, Prata"
+  },
+  "horseshoes-of-a-zephyr": {
+    "name": "Ferraduras do Zéfiro"
+  },
+  "horseshoes-of-speed": {
+    "name": "Ferraduras de Velocidade"
+  },
   "hourglass": {
     "name": "Ampulheta"
   },
@@ -589,8 +892,59 @@
   "ink-pen": {
     "name": "Pena de Escrever"
   },
+  "instant-fortress": {
+    "name": "Fortaleza Instantânea"
+  },
+  "ioun-stone-absorption": {
+    "name": "Pedra Ioun, Absorção"
+  },
+  "ioun-stone-agility": {
+    "name": "Pedra Ioun, Agilidade"
+  },
+  "ioun-stone-awareness": {
+    "name": "Pedra Ioun, Percepção"
+  },
+  "ioun-stone-fortitude": {
+    "name": "Pedra Ioun, Fortitude"
+  },
+  "ioun-stone-greater-absorption": {
+    "name": "Pedra Ioun, Absorção Maior"
+  },
+  "ioun-stone-insight": {
+    "name": "Pedra Ioun, Intuição"
+  },
+  "ioun-stone-intellect": {
+    "name": "Pedra Ioun, Intelecto"
+  },
+  "ioun-stone-leadership": {
+    "name": "Pedra Ioun, Liderança"
+  },
+  "ioun-stone-mastery": {
+    "name": "Pedra Ioun, Maestria"
+  },
+  "ioun-stone-protection": {
+    "name": "Pedra Ioun, Proteção"
+  },
+  "ioun-stone-regeneration": {
+    "name": "Pedra Ioun, Regeneração"
+  },
+  "ioun-stone-reserve": {
+    "name": "Pedra Ioun, Reserva"
+  },
+  "ioun-stone-strength": {
+    "name": "Pedra Ioun, Força"
+  },
+  "ioun-stone-sustenance": {
+    "name": "Pedra Ioun, Sustento"
+  },
   "iron": {
     "name": "Ferro"
+  },
+  "iron-bands-of-binding": {
+    "name": "Faixas de Ferro da Prisão"
+  },
+  "iron-flask": {
+    "name": "Frasco de Ferro"
   },
   "iron-pot": {
     "name": "Panela de Ferro",
@@ -629,6 +983,9 @@
   "lance": {
     "name": "Lança de Montaria",
     "description": "Especial. Você possui desvantagem ao usar uma lança de montaria para atacar um alvo a menos do que 1,5 metro de distância de você. Além disso, uma lança de montaria requer duas mãos para ser empunhada quando você não estiver montado."
+  },
+  "lantern-of-revealing": {
+    "name": "Lanterna da Revelação"
   },
   "leather-armor": {
     "name": "Armadura de Couro",
@@ -694,9 +1051,36 @@
     "name": "Algemas",
     "description": "Estas contenções de metal podem prender uma criatura Pequena ou Média. Escapar de grilhões requer um teste bem-sucedido de Destreza com {@dc 20|CD 20}. Quebrá-los requer um teste bem-sucedido de Força com {@dc 20|CD 20}. Cada conjunto de grilhões vem com uma chave. Sem ela, uma criatura proficiente com {@item thieves' tools|PHB|ferramentas de ladrão} pode destravar os grilhões sendo bem-sucedida em um teste de Destreza com {@dc 15|CD 15}. Os grilhões têm 15 pontos de vida."
   },
+  "mantle-of-spell-resistance": {
+    "name": "Manto de Resistência a Magia"
+  },
+  "manual-of-bodily-health": {
+    "name": "Manual da Saúde Corporal"
+  },
+  "manual-of-clay-golems": {
+    "name": "Manual dos Golens de Barro"
+  },
+  "manual-of-flesh-golems": {
+    "name": "Manual dos Golens de Carne"
+  },
+  "manual-of-gainful-exercise": {
+    "name": "Manual do Exercício Proveitoso"
+  },
+  "manual-of-iron-golems": {
+    "name": "Manual dos Golens de Ferro"
+  },
+  "manual-of-quickness-of-action": {
+    "name": "Manual da Rapidez de Ação"
+  },
+  "manual-of-stone-golems": {
+    "name": "Manual dos Golens de Pedra"
+  },
   "map-or-scroll-case": {
     "name": "Estojo de Mapas ou Pergaminhos",
     "description": "Este estojo de couro cilíndrico pode guardar até dez {@item paper (one sheet)|phb|folhas de papel} ou cinco {@item parchment (one sheet)|phb|folhas de pergaminho} enroladas."
+  },
+  "marvelous-pigments": {
+    "name": "Pigmentos Maravilhosos"
   },
   "mason-s-tools": {
     "name": "Ferramentas de Pedreiro"
@@ -706,6 +1090,9 @@
   },
   "maul": {
     "name": "Malho"
+  },
+  "medallion-of-thoughts": {
+    "name": "Medalhão dos Pensamentos"
   },
   "merchant-s-scale": {
     "name": "Balança de Mercador",
@@ -725,6 +1112,9 @@
   "miner-s-pick": {
     "name": "Picareta de Mineiro"
   },
+  "mirror-of-life-trapping": {
+    "name": "Espelho Aprisionador de Vida"
+  },
   "mithral-armor": {
     "name": "Armadura de Mithral"
   },
@@ -737,6 +1127,15 @@
   "navigator-s-tools": {
     "name": "Ferramentas de Navegador",
     "description": "Este conjunto de instrumentos é utilizado para navegação no mar. Proficiência com ferramentas de navegador permite que você trace o curso de um navio e siga cartas de navegação. Além disso, estas ferramentas permitem que você adicione seu bônus de proficiência a testes de atributos usados para não se perder no mar."
+  },
+  "necklace-of-adaptation": {
+    "name": "Colar da Adaptação"
+  },
+  "necklace-of-fireballs": {
+    "name": "Colar de Bolas de Fogo"
+  },
+  "necklace-of-prayer-beads": {
+    "name": "Colar de Contas de Oração"
   },
   "net": {
     "name": "Rede",
@@ -767,6 +1166,9 @@
   "orb": {
     "name": "Orbe"
   },
+  "orb-of-dragonkind": {
+    "name": "Orbe dos Dragões"
+  },
   "ox": {
     "name": "Boi"
   },
@@ -792,11 +1194,23 @@
   "parchment-one-sheet": {
     "name": "Pergaminho (uma folha)"
   },
+  "pearl-of-power": {
+    "name": "Pérola do Poder"
+  },
   "pepper": {
     "name": "Pimenta"
   },
   "perfume-vial": {
     "name": "Perfume (frasco)"
+  },
+  "periapt-of-health": {
+    "name": "Periapto da Saúde"
+  },
+  "periapt-of-proof-against-poison": {
+    "name": "Periapto à Prova de Veneno"
+  },
+  "periapt-of-wound-closure": {
+    "name": "Periapto do Fechamento de Feridas"
   },
   "philter-of-love": {
     "name": "Filtro do Amor"
@@ -806,6 +1220,12 @@
   },
   "pike": {
     "name": "Pique"
+  },
+  "pipes-of-haunting": {
+    "name": "Flauta Assombrosa"
+  },
+  "pipes-of-the-sewers": {
+    "name": "Flauta dos Esgotos"
   },
   "pitcher": {
     "name": "Jarra",
@@ -836,6 +1256,9 @@
   },
   "pony": {
     "name": "Pônei"
+  },
+  "portable-hole": {
+    "name": "Buraco Portátil"
   },
   "portable-ram": {
     "name": "Aríete Portátil",
@@ -974,6 +1397,9 @@
   "reliquary": {
     "name": "Relicário"
   },
+  "restorative-ointment": {
+    "name": "Unguento Restaurador"
+  },
   "riding-horse": {
     "name": "Cavalo de Montaria"
   },
@@ -1086,6 +1512,21 @@
   "ring-of-x-ray-vision": {
     "name": "Anel da Visão de Raios X"
   },
+  "robe-of-eyes": {
+    "name": "Túnica dos Olhos"
+  },
+  "robe-of-scintillating-colors": {
+    "name": "Túnica das Cores Cintilantes"
+  },
+  "robe-of-stars": {
+    "name": "Túnica das Estrelas"
+  },
+  "robe-of-the-archmagi": {
+    "name": "Túnica do Arquimago"
+  },
+  "robe-of-useful-items": {
+    "name": "Túnica dos Itens Úteis"
+  },
   "robes": {
     "name": "Vestes"
   },
@@ -1106,6 +1547,12 @@
   },
   "rod-of-security": {
     "name": "Bastão da Segurança"
+  },
+  "rope-of-climbing": {
+    "name": "Corda de Escalada"
+  },
+  "rope-of-entanglement": {
+    "name": "Corda do Enredamento"
   },
   "rowboat": {
     "name": "Bote a Remo"
@@ -1129,6 +1576,9 @@
   "scale-mail": {
     "name": "Cota de Escamas",
     "description": "Esta armadura é composta por um casaco e perneiras (e, talvez, por um saiote) feitos de couro e cobertos com camadas sobrepostas de peças de metal que lembram as escamas de um peixe. O traje inclui manoplas."
+  },
+  "scarab-of-protection": {
+    "name": "Escaravelho de Proteção"
   },
   "scholar-s-pack": {
     "name": "Kit de Estudioso",
@@ -1205,11 +1655,17 @@
   "sling-bullets-20": {
     "name": "Projéteis de Funda (20)"
   },
+  "slippers-of-spider-climbing": {
+    "name": "Sapatilhas da Escalada de Aranha"
+  },
   "smith-s-tools": {
     "name": "Ferramentas de Ferreiro"
   },
   "soap": {
     "name": "Sabão"
+  },
+  "sovereign-glue": {
+    "name": "Cola Soberana"
   },
   "spear": {
     "name": "Lança"
@@ -1250,6 +1706,9 @@
   },
   "spellguard-shield": {
     "name": "Escudo Guarda-Magia"
+  },
+  "sphere-of-annihilation": {
+    "name": "Esfera da Aniquilação"
   },
   "splint-armor": {
     "name": "Armadura de Talas",
@@ -1307,6 +1766,12 @@
   "steel-mirror": {
     "name": "Espelho de Aço"
   },
+  "stone-of-controlling-earth-elementals": {
+    "name": "Pedra de Controle de Elementais da Terra"
+  },
+  "stone-of-good-luck": {
+    "name": "Pedra da Boa Sorte"
+  },
   "studded-leather-armor": {
     "name": "Armadura de Couro Batido",
     "description": "Feita de um couro mais rígido, porém flexível, reforçado com rebites próximos uns dos outros ou com cravos."
@@ -1323,6 +1788,15 @@
   "sword-of-wounding": {
     "name": "Espada Ferina"
   },
+  "talisman-of-pure-good": {
+    "name": "Talismã do Bem Puro"
+  },
+  "talisman-of-the-sphere": {
+    "name": "Talismã da Esfera"
+  },
+  "talisman-of-ultimate-evil": {
+    "name": "Talismã do Mal Supremo"
+  },
   "tankard": {
     "name": "Caneca",
     "description": ""
@@ -1337,6 +1811,15 @@
   },
   "tinker-s-tools": {
     "name": "Ferramentas de Funileiro"
+  },
+  "tome-of-clear-thought": {
+    "name": "Tomo do Pensamento Claro"
+  },
+  "tome-of-leadership-and-influence": {
+    "name": "Tomo de Liderança e Influência"
+  },
+  "tome-of-understanding": {
+    "name": "Tomo da Compreensão"
   },
   "torch": {
     "name": "Tocha",
@@ -1363,6 +1846,9 @@
   "two-person-tent": {
     "name": "Tenda para Duas Pessoas",
     "description": "Um abrigo de lona simples e portátil para até duas pessoas."
+  },
+  "universal-solvent": {
+    "name": "Solvente Universal"
   },
   "vial": {
     "name": "Ampola",
@@ -1438,6 +1924,9 @@
   "weaver-s-tools": {
     "name": "Ferramentas de Tecelão"
   },
+  "well-of-many-worlds": {
+    "name": "Poço dos Muitos Mundos"
+  },
   "wheat": {
     "name": "Trigo"
   },
@@ -1449,6 +1938,15 @@
   },
   "white-dragon-scale-mail": {
     "name": "Cota de Escamas de Dragão Branco"
+  },
+  "wind-fan": {
+    "name": "Leque do Vento"
+  },
+  "winged-boots": {
+    "name": "Botas Aladas"
+  },
+  "wings-of-flying": {
+    "name": "Asas Voadoras"
   },
   "woodcarver-s-tools": {
     "name": "Ferramentas de Entalhador"
