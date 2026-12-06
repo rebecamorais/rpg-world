@@ -2,11 +2,11 @@
 
 > **Para agentes:** use superpowers:executing-plans, tarefa por tarefa. Os passos usam caixas (`- [ ]`).
 
-**Estado:** aprovado em 04/12; parte 2 entregue (#357), importada e conferida nos PDFs. Parte 3 com decisões 10 a 14 aprovadas pela Rebeca em 05/12, importada e conferida nos PDFs em 05/12, no #373 (decisões 15 a 20 aprovadas pela Rebeca em 05/12, com ressalvas na 18 e na 19). Parte 4 sem tarefas ainda: saem agora, com o que a parte 3 ensinou. Ordem aprovada em 05/12: parte 3, parte 4, depois as criaturas (#287) e as armadilhas, perigos e doenças (#372), só dados. Só os dados; a ficha e a Mochila ficam para o fim, depois de todo o conteúdo do SRD estar em arquivo (decisão da Rebeca, 30/11).
+**Estado:** aprovado em 04/12; parte 2 entregue (#357), importada e conferida nos PDFs. Parte 3 com decisões 10 a 14 aprovadas pela Rebeca em 05/12, importada e conferida nos PDFs em 05/12, no #373 (decisões 15 a 20 aprovadas pela Rebeca em 05/12, com ressalvas na 18 e na 19). Parte 4 (os maravilhosos, a Barda e o resto) importada e conferida nos PDFs em 05/12, com as decisões 21 a 28 do Claude, a conferir; fecha os itens mágicos do SRD. Ordem aprovada em 05/12: parte 3, parte 4, depois as criaturas (#287) e as armadilhas, perigos e doenças (#372), só dados. Só os dados; a ficha e a Mochila ficam para o fim, depois de todo o conteúdo do SRD estar em arquivo (decisão da Rebeca, 30/11).
 
 **Objetivo:** trazer para `content/` os itens mágicos do SRD que o primeiro passo deixou de fora (o #353 trouxe só a Poção de Cura e o Pergaminho de Magia). São cerca de 300 por edição, então o trabalho vai em três PRs, um por parte, cada um no molde do #353: importar, conferir nos PDFs, decisões no plano.
 
-**Por quê:** a #280 pede os itens mágicos do SRD. Sem eles a Mochila não tem anel, varinha, arma +1 nem Bolsa Prestativa, e a ficha não tem de onde tirar cargas e sintonização quando chegar a vez dela.
+**Por quê:** a #280 pede os itens mágicos do SRD. Sem eles a Mochila não tem anel, varinha, arma +1 nem Bolsa Guardiã, e a ficha não tem de onde tirar cargas e sintonização quando chegar a vez dela.
 
 **Arquitetura:** a mesma do #353 (`scripts/content/5etools-items.ts`).
 
@@ -108,16 +108,15 @@ Da parte 3, tomadas na implementação e aprovadas pela Rebeca em 05/12 (a 18 e 
 
 ## O que fica para depois
 
-- **Barding (SRD 5.1):** equipamento comum que o 5etools guarda em `magicvariants.json`, ainda fora do catálogo de 2014 (decisão 18). Entra antes de dar o conteúdo do SRD por completo.
 - **Mithral na ficha:** quando a ficha aplicar as propriedades dos itens mágicos, a exceção da Armadura de Mithral (sem Força mínima e sem desvantagem em Furtividade) vira dado estruturado, não leitura do texto (decisão 19).
 - **Ajustes pequenos da revisão final:** nomes em pt como "Resistência a Dano Força" ficam para o Weblate. Os outros dois entraram no #373 depois da revisão: `matches()` para em `requires`/`excludes` com lista (o 5etools já usa, fora do SRD), em vez de deixar passar sem casar; e o `SRD_BASES` da Flecha Assassina guarda o `requires` que o 5etools tem hoje (`upstream`) e para se ele mudar.
 - **Mochila e ficha:** mostrar raridade, sintonização e cargas, filtrar itens mágicos, gastar e recuperar carga. Os itens novos já aparecem na lista de adicionar item da Mochila assim que entram, como aconteceu no #353.
-- **Grupos do 5etools** (`itemGroup`: Bag of Tricks, Ioun Stone, Figurine of Wondrous Power…): a parte 4 decide se entram como um item por variante (como as poções) ou um item com tabela, depois de olhar o PDF.
+- **Fichas de criatura dentro de um item:** o SRD 5.2.1 traz a do Avatar da Morte (Baralho Misterioso) e a da Mosca Gigante (Estatueta de Poder Maravilhoso) junto do item. Ficam para as criaturas (#287), e o texto do item não aponta para elas (decisão 28).
 - **Tags clicáveis** (`{@spell}`, `{@item}`, `{@creature}`) e **traduções das descrições.**
 
 ## Tarefas
 
-As tarefas 1 a 4 são da parte 2 (entregue); as tarefas 5 a 8 são da parte 3. A parte 4 ganha tarefas agora, com o que a parte 3 ensinou.
+As tarefas 1 a 4 são da parte 2 (entregue); as tarefas 5 a 8 são da parte 3 (entregue); as tarefas 9 a 12 são da parte 4.
 
 ### Tarefa 1: schema e conversão da parte 2
 
@@ -217,3 +216,90 @@ O mesmo script das partes 1 e 2 (fora do repositório, `pypdf`), mais a linha de
 ### Tarefa 8: docs
 
 - [x] Este plano (Estado, o que entrou, conferência, decisões que mudaram) e `docs/INDEX.md` ("Regras do jogo", linha dos itens, e a tabela de planos).
+
+## Parte 4: maravilhosos e o resto
+
+### Levantamento (05/12)
+
+No 5etools fixado (v2.38.0), com a flag do SRD e raridade diferente de "none", fora do que as partes 1 a 3 já trouxeram:
+
+| Edição | Itens | Sem tipo (maravilhosos) | Instrumento | Foco | Renomeados pelo SRD |
+| ------ | ----- | ----------------------- | ----------- | ---- | ------------------- |
+| 5.1    | 165   | 158                     | 7           | 0    | 13                  |
+| 5.2    | 172   | 166                     | 5           | 1    | 14                  |
+
+- **Renomeados** (a flag do SRD traz o nome): Apparatus of the Crab, Instant Fortress, Handy Haversack, Iron Bands (of Binding no 5.1), Restorative Ointment (5.1), Marvelous Pigments, Feather Token, Efficient Quiver; no 5.2 também Mysterious Deck e Dragon Orb.
+- **Grupos que o SRD escreve como uma entrada só, com uma linha ou um parágrafo por tipo:** Bag of Tricks, Belt of Giant Strength, Carpet of Flying, Elemental Gem, Feather Token, Figurine of Wondrous Power, Horn of Valhalla, Ioun Stone, Manual of Golems. O 5etools já os tem como um item por tipo ("Ioun Stone, Absorption").
+- **Campos novos** (todos mecânica que o texto descreve, ou metadados): `wondrous`, `focus`, `containerCapacity`, `bonusWeaponDamage`, `bonusProficiencyBonus`, `bonusSpellSaveDc`, `bonusAbilityCheck`, `conditionImmune`, `seeAlsoDeck`, `seeAlsoVehicle`, `alias`.
+- **Barda** (decisão 18): equipamento comum do 5.1 que o 5etools guarda como variante; entra nesta parte, que fecha o `items.json`.
+
+### Decisões da parte 4 (do Claude, conferir)
+
+21. **O filtro por grupo some:** entra todo item mágico do SRD, como a arquitetura previa. Os itens esperados (`EXPECTED_MAGIC`) ganham um maravilhoso por edição, para a importação parar se o 5etools perder a flag.
+22. **Grupos de uma entrada só viram um item por tipo,** pela decisão 8, com os nomes do 5etools ("Ioun Stone, Absorption", "Figurine of Wondrous Power, Onyx Dog"), porque o SRD não dá nome por linha. A exceção é o Cinto de Força de Gigante de 2024: a tabela do SRD 5.2.1 nomeia cada linha, "Belt of Giant Strength (hill)", como fez com a poção; o gelo e a pedra dividem a linha e viram dois itens.
+23. **Maravilhoso é `other`,** como anel e varinha (decisão 4); instrumento e foco seguem a categoria do item comum do mesmo tipo. Como na decisão 20, a lista de ferramentas da ficha deixa de fora o instrumento mágico (a Trompa da Explosão não é proficiência): é a única mudança de tela desta parte.
+24. **Renomeados levam o nome do SRD,** pela flag; onde o texto ainda tem o nome do livro, `SRD_FIXES` troca pela redação do PDF.
+25. **A Barda entra como variante comum,** com `appliesTo` de armadura e sem raridade: o texto do SRD diz o custo e o peso em relação à armadura base, e a ficha lê daí como lê o `appliesTo` das variantes mágicas.
+
+Tomadas na implementação (do Claude, conferir):
+
+26. **"DM" vira "GM" em todo texto de item,** por uma regra só no importador, e não item a item: os dois PDFs nunca dizem "DM" (o 5.1 diz "GM" 182 vezes, o 5.2.1, 169). Mudou também o texto de dois itens antigos (Lock no 5.1, Trinket no 5.2); as entradas `GM_FIX` das partes 2 e 3 saíram.
+27. **Nos grupos (decisão 22), as frases do grupo seguem o SRD e as da linha ficam as do 5etools.** O 5etools repete em cada item o parágrafo do grupo, às vezes com a redação do livro pago ("from the plane of Ysgard" no 5.1, "5th-level spell slots" no 5.2); essas frases ganham `SRD_FIXES` para todo o grupo (`groupFixes`). As que o 5etools escreveu para a linha ("A brass horn summons 3d4 + 3 berserkers", "made from gray cloth") ficam, pela decisão 6.
+28. **O texto não aponta para ficha de criatura que não está no arquivo:** o SRD 5.2.1 escreve "An Avatar of Death (see the accompanying stat block) appears" e "can become a Giant Fly (see the accompanying stat block)", e as duas fichas ficam para as criaturas (#287). O texto fica sem o parêntese, como no 5etools, para não mandar a pessoa a uma ficha que o app não mostra.
+
+### Tarefa 9: conversão da parte 4
+
+- [x] Testes em `scripts/content/5etools-items.unit.test.ts`: maravilhoso entra, com categoria `other`; instrumento e foco mágicos seguem a categoria do tipo; campo novo conhecido não para; campo desconhecido para; renomeado sai com o nome do SRD; a Barda entra como variante comum com `appliesTo` de armadura.
+- [x] Em `5etools-items.ts`: sem o filtro por tipo, os campos novos na lista de não modelados ou ignorados, a Barda.
+
+### Tarefa 10: importar a parte 4
+
+- [x] `npm run content:items`, `content:index`, `content:notice` e `content:saved-keys` (só acrescenta chaves; nenhuma antiga muda).
+- [x] Nomes em pt dos itens novos (decisão 7).
+- [x] Snapshot de `content-characterization.unit.test.ts`.
+- [x] Teste pelo carregador numa amostra fixa nas duas edições: Bag of Holding, uma Pedra Ioun, o Cinto de Força de Gigante (colina), a Barda (5.1).
+
+### Tarefa 11: conferir nos PDFs
+
+- [x] O script das partes anteriores: nome, raridade, sintonização e cada frase da descrição de cada item novo contra os dois PDFs.
+- [x] Cada diferença vira uma linha de `SRD_FIXES` ou uma decisão neste plano, com a página do PDF.
+- [x] Tabela "Onde o texto do 5etools não era o do SRD" da parte 4.
+
+#### O que entrou
+
+166 itens no 5.1 (625 ao todo) e 172 no 5.2 (601 ao todo): os 165 e 172 do levantamento e a Barda de 2014. Os grupos viraram um item por tipo (decisão 22), com os nomes da tabela do SRD 5.2.1 no Cinto de Força de Gigante de 2024, como na poção. A raridade e a sintonização de cada item, e a de cada linha dos grupos (Pedra Ioun, Estatueta, Trompa de Valhala, Pena Mágica, Cinto), foram conferidas nos dois PDFs.
+
+#### Onde o texto do 5etools não era o do SRD
+
+Na conferência sobraram só diferenças que ficam de propósito: as frases da linha nos grupos (decisão 27), tabelas que o PDF quebra em colunas (o Aparato do Caranguejo; o Frasco de Ferro de 2014, que o PDF escreve "1r50"), "This crystal ball is about 6 inches" (decisão 8), o "suppressed you while" do Periapto da Saúde de 2014, que é erro do próprio SRD e ficou como no PDF, e os parênteses da decisão 28.
+
+| Item                                                             | 5etools                                                                                                      | SRD (o que ficou)                                                                                                                                                 |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Todos os itens                                                   | "the DM"                                                                                                     | "the GM" (decisão 26)                                                                                                                                             |
+| Amulet of Health, Gauntlets of Ogre Power, Headband of Intellect | "score is already 19 or higher without it" (5.1); "Your Constitution score is 19" (5.2)                      | "is already 19 or higher" (5.1, pp. 207, 223, 225); "Your Constitution is 19" (5.2, pp. 209, 223, 225)                                                            |
+| Apparatus of the Crab                                            | "Apparatus of Kwalish", também na tabela                                                                     | "Apparatus of the Crab" (5.1 p. 208; 5.2 p. 210)                                                                                                                  |
+| Bag of Holding, Portable Hole                                    | "Heward's handy haversack"                                                                                   | "handy haversack" (5.1 pp. 210, 233; 5.2 pp. 212, 234)                                                                                                            |
+| Barding (5.1)                                                    | "the Armor table in this chapter"                                                                            | "the Armor table" (p. 71)                                                                                                                                         |
+| Deck of Illusions                                                | "Succubus/Incubus" (5.1); Beholder, "Warrior Veteran", sem a nota da tabela (5.2)                            | "Succubus or incubus" (5.1 p. 216); Basilisk, "Veteran Warrior" e a nota (5.2 p. 217)                                                                             |
+| Deck of Many Things (5.1) e Mysterious Deck (5.2)                | o quadro "A Question of Enmity" do DMG; no 5.2 "Deck of Many Things table" e o Bastião na Ruína              | sem o quadro; "Mysterious Deck table", sem o Bastião (5.1 p. 216; 5.2 pp. 231-232)                                                                                |
+| Iron Flask                                                       | a tabela do DMG (5.1); a tabela do Monster Manual (5.2)                                                      | a tabela do SRD 5.1, de 20 linhas (p. 228); no 5.2, "chosen by the GM.", sem tabela (p. 228)                                                                      |
+| Orb of Dragonkind (5.1) e Dragon Orb (5.2)                       | Krynn, as Torres da Alta Feitiçaria, Takhisis; no 5.2 a história de Dragonlance e as propriedades aleatórias | "Ages past, elves…", "powerful wizards", "the worship of Tiamat" (5.1 p. 252); no 5.2 começa em "An orb is an etched crystal globe", sem as propriedades (p. 218) |
+| Pearl of Power (5.1)                                             | "Once you have used the pearl"                                                                               | "Once you use the pearl" (p. 232)                                                                                                                                 |
+| Robe of the Archmagi (5.1)                                       | "against spell and other"                                                                                    | "against spells and other" (p. 239)                                                                                                                               |
+| Belt of Giant Strength (5.1)                                     | "The item has no effect on you if your Strength without the belt…"                                           | "If your Strength is already equal to or greater than the belt's score…" (p. 211)                                                                                 |
+| Horn of Valhalla (5.1)                                           | "from the plane of Ysgard", "These spirits use the berserker statistics", "return to Ysgard"                 | "from the Valhalla", "They use the statistics of a berserker", "return to Valhalla" (p. 226)                                                                      |
+| Bag of Tricks (5.2)                                              | "See the Monster Manual"                                                                                     | "See “Monsters”" (p. 212)                                                                                                                                         |
+| Figurine of Wondrous Power (5.2)                                 | "as specified below."                                                                                        | "as specified in the figurine's description." (p. 222)                                                                                                            |
+| Horn of Valhalla (5.2)                                           | "the summoned Berserkers attack you"                                                                         | "the summoned spirits attack you" (p. 226)                                                                                                                        |
+| Manual of Golems (5.2)                                           | "5th-level spell slots"; "It is under your control… spoken commands"; "a iron golem"                         | "level 5 spell slots"; "See “Monsters”… The golem is under your control… commands"; "an iron golem" (p. 229)                                                      |
+| Cube of Force (5.2)                                              | Leomund's Tiny Hut, Mordenkainen's Private Sanctum, Otiluke's Resilient Sphere                               | Tiny Hut, Private Sanctum, Resilient Sphere (p. 216)                                                                                                              |
+| Dust of Dryness (5.2)                                            | "a Water Elemental or a Water Weird"                                                                         | "a Water Elemental" (p. 219)                                                                                                                                      |
+| Folding Boat (5.2)                                               | "appear in the Player's Handbook."                                                                           | "appear in “Equipment.”" (p. 223)                                                                                                                                 |
+| Gloves of Swimming and Climbing (5.2)                            | "climbing and swimming don't cost you extra movement"                                                        | "you have a Climb Speed and a Swim Speed equal to your Speed" (p. 224)                                                                                            |
+| Manual of Bodily Health (5.2)                                    | "health and diet tips"                                                                                       | "health and nutrition tips" (p. 229)                                                                                                                              |
+| Bedroll, Blanket (5.2), achados na parte 4                       | "(see the Dungeon Master's Guide)"                                                                           | "(see “Gameplay Toolbox”)" (p. 96)                                                                                                                                |
+| Poisoner's Kit (5.1), achado na parte 4                          | a frase "Crafting and Harvesting Poison" do DMG                                                              | sem ela (p. 71)                                                                                                                                                   |
+
+### Tarefa 12: docs
+
+- [x] Este plano (Estado, o que entrou, conferência) e `docs/INDEX.md` ("Regras do jogo", linha dos itens, a tabela de planos e o levantamento do SRD, onde a Barda deixa de ser pendência).

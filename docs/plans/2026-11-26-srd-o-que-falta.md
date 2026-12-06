@@ -157,6 +157,6 @@ Todas no Project com Status "Idea" e sem prioridade (a prioridade é decisão da
 | C atribuição do SRD 5.2.1 no NOTICE e nos termos                               | #289  |
 | B9 armadilhas, perigos e doenças (aberta em 05/12; sentidos e bugigangas fora) | #372  |
 
-Ainda sem issue, de pé até dar o SRD por completo: a **Barda** (Barding, equipamento comum do SRD 5.1), deixada de fora da parte 3 da #280 (decisão 18 do [plano de itens mágicos](2026-12-04-itens-magicos-em-arquivo.md), aprovada com essa ressalva em 05/12).
+A **Barda** (Barding, equipamento comum do SRD 5.1), deixada de fora da parte 3 da #280, entrou na parte 4 (decisão 25 do [plano de itens mágicos](2026-12-04-itens-magicos-em-arquivo.md)). Com a parte 4, a B4 está toda em arquivo.
 
 Sem issue nova porque já tinham: A1 (#178, #181), A4 (entregue no #296), A9 (#213), A10 (#181), B1 (#207), metamagia (#204). A correção do exemplo "Sortudo" na #182 não foi feita: está anotada na #279.
