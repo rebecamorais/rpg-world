@@ -104,6 +104,15 @@ Ordem sugerida, para uma pessoa jogando na mesa:
 - Deidades: as 49 do 5etools com `srd` são os panteões histórico-fantásticos do 5.1, que estão no SRD 5.1 mas não servem à ficha. Não há nenhuma no 5.2.
 - Tradução oficial em português ou sueco: não existe. O sueco fica só com o que a comunidade traduzir.
 
+## Quando o conteúdo do SRD está pronto (dona)
+
+Esta é a fonte da regra; os outros docs apontam para cá.
+
+- **Ordem (30/11):** primeiro os dados do SRD em arquivo; as mudanças de ficha, criação, Mochila, combate e telas ficam para depois. Cada PR de conteúdo é só dados.
+- **Pronto (05/12):** o conteúdo do SRD está pronto para começar as mudanças de ficha quando as entregas de **dados** da fase estão em arquivo, aprovadas e integradas na `main`. Uma issue que também traz mudança de ficha (como a #283 ou a metade de ficha da #288) não precisa estar fechada; a parte de ficha dela entra depois, junto com as outras.
+- **Quais entregas de dados:** a lista é da dona e ainda não foi fechada.
+- **Quem depende disto:** as rolagens ([desenho](../superpowers/specs/2026-12-05-rolagens-design.md), épico #362) e as partes de ficha das issues de conteúdo.
+
 ---
 
 ## Correções aos relatórios anteriores
