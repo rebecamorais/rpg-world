@@ -69,6 +69,14 @@ vi.mock('@frontend/hooks/useItems', () => ({
         name: 'Flame Tongue',
         magic: true,
       },
+      // Magic instruments (#280, part 4) aren't a proficiency either
+      {
+        id: 'horn-of-blasting',
+        edition: '2014',
+        category: 'instrument',
+        name: 'Horn of Blasting',
+        magic: true,
+      },
     ],
     byKey: new Map(),
     isLoading: false,
@@ -146,6 +154,14 @@ describe('ProficienciesSection', () => {
     await userEvent.click(screen.getByRole('combobox', { name: 'New in Weapons' }));
     expect(screen.getByRole('option', { name: 'Rapier' })).toBeInTheDocument();
     expect(screen.queryByRole('option', { name: 'Flame Tongue' })).not.toBeInTheDocument();
+  });
+
+  it('a lista de ferramentas não oferece instrumento mágico', async () => {
+    renderSection({ class: 'fighter' });
+    await userEvent.click(screen.getByRole('button', { name: 'Add to Tools' }));
+    await userEvent.click(screen.getByRole('combobox', { name: 'New in Tools' }));
+    expect(screen.getByRole('option', { name: 'Lute' })).toBeInTheDocument();
+    expect(screen.queryByRole('option', { name: 'Horn of Blasting' })).not.toBeInTheDocument();
   });
 
   it('desligar uma da classe e religar', async () => {
