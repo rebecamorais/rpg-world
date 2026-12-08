@@ -84,6 +84,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@formatjs/icu-messageformat-parser": "^3.5.23",
     "@iconify-json/game-icons": "^1.2.4",
     "@iconify/types": "^2.0.0",
     "@iconify/utils": "^3.1.7",
