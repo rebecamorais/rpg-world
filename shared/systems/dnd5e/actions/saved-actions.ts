@@ -92,7 +92,7 @@ const codeOf = (error: unknown): DiceErrorCode => {
  * a damage line is checked also as it becomes on a critical (every die doubled). The first
  * problem, or null.
  */
-export function attackProblem(attack: ActionAttack): DiceErrorCode | null {
+export function attackProblem(attack: Pick<ActionAttack, 'v' | 'formula'>): DiceErrorCode | null {
   try {
     const parsed = readSavedFormula(attack);
     return principalDie(parsed) === null ? 'principal-die-required' : null;
@@ -101,7 +101,7 @@ export function attackProblem(attack: ActionAttack): DiceErrorCode | null {
   }
 }
 
-export function damageProblem(damage: ActionDamage): DiceErrorCode | null {
+export function damageProblem(damage: Pick<ActionDamage, 'v' | 'formula'>): DiceErrorCode | null {
   try {
     checkDiceLimits(readSavedFormula(damage).terms, 'critical', 0, 2);
     return null;

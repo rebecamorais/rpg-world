@@ -535,10 +535,76 @@
         "gear": "Gear",
         "other": "Other"
       },
-      "added": "{name} added ({quantity} now)"
+      "added": "{name} added ({quantity} now)",
+      "equip": "Equip",
+      "equipped": "Equipped",
+      "equipNamed": "Equipped: {name}",
+      "tileEquipped": "{name}, {quantity}, equipped"
     },
     "untranslatedNotice": "Description in English for now.",
-    "untranslatedHelp": "Help translate"
+    "untranslatedHelp": "Help translate",
+    "actions": {
+      "title": "Actions",
+      "new": "New action",
+      "newTitle": "New action",
+      "editTitle": "Adjust action",
+      "dialogHint": "Changes go into the sheet; Save keeps them.",
+      "name": "Name",
+      "attack": "Attack",
+      "damage": "Damage",
+      "damageVersatile": "Damage (two hands)",
+      "ability": "Ability",
+      "damageLine": "Damage formula {number}",
+      "damageType": "Damage type {number}",
+      "removeDamage": "Remove damage {number}",
+      "addDamage": "Add damage",
+      "formulaHint": "Dice, numbers and tags: STR, DEX, CON, INT, WIS, CHA, PROF, LEVEL.",
+      "done": "Done",
+      "generatedName": "{item} ({form})",
+      "forms": {
+        "melee": "melee",
+        "ranged": "ranged",
+        "thrown": "thrown"
+      },
+      "notEquippedHint": "Shown in battle only while the item is equipped.",
+      "notProficient": "Not proficient with this weapon.",
+      "hiddenTag": "hidden",
+      "replacedBy": "replaced by {name}",
+      "adjust": "Adjust",
+      "adjustNamed": "Adjust {name}",
+      "hide": "Hide",
+      "hideNamed": "Hide {name}",
+      "show": "Show",
+      "showNamed": "Show {name}",
+      "remove": "Delete",
+      "removeNamed": "Delete {name}",
+      "withoutItem": "Actions without an item",
+      "withoutItemHint": "Actions with no item in the backpack, like an Unarmed Strike, or whose item was removed.",
+      "withoutItemEmpty": "No actions without an item.",
+      "orphan": {
+        "not-carried": "The item is not in the backpack.",
+        "unknown-item": "Unknown item."
+      },
+      "errors": {
+        "nameRequired": "Give the action a name.",
+        "nothingToRoll": "Write an attack or a damage."
+      },
+      "diceErrors": {
+        "syntax": "This isn't a formula the dice can roll. Use dice, numbers and tags joined by + or -.",
+        "empty": "Write the formula.",
+        "too-long": "The formula is too long (120 characters at most).",
+        "too-many-terms": "The formula has too many parts (12 at most).",
+        "bad-faces": "Dice have 2, 3, 4, 6, 8, 10, 12, 20 or 100 sides.",
+        "bad-quantity": "Roll at least 1 die.",
+        "number-out-of-range": "Numbers go from 0 to 999.",
+        "unknown-tag": "The formula has a tag the sheet doesn't know.",
+        "too-many-dice-in-term": "Too many dice (100 at most, also when a critical doubles them).",
+        "too-many-dice": "Too many dice in the formula (100 at most, also when a critical doubles them).",
+        "principal-die-required": "The attack needs exactly one 1d20.",
+        "unknown-version": "This formula was saved by a newer version of the app.",
+        "other": "This formula can't be rolled."
+      }
+    }
   },
   "characterHeader": {
     "namePlaceholder": "Character Name",
