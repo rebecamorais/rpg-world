@@ -1,0 +1,129 @@
+import { attackAbility } from '../dice/attack-rules';
+import type { AttributeKey } from '../types';
+import { type ActionForm, generatedActionId } from './action-ids';
+import { RANGED_WITHOUT_AMMUNITION, WEAPONS } from './weapon-bases';
+
+/*
+ * The default actions of an equipped weapon (rolls design, section 6): computed when needed, never
+ * saved, so corrections to the SRD reach them on their own.
+ */
+
+/** What the generation reads from a catalog item. */
+export interface WeaponItem {
+  /** The full content key, `dnd5e:<source>:item:<id>`. */
+  key: string;
+  id: string;
+  damage: { dice: string; type: string } | null;
+  versatile: string | null;
+  properties: string[];
+  /** 2024 only. */
+  mastery?: string | null;
+}
+
+export type AttackAbility = 'auto' | 'STR' | 'DEX';
+
+export interface ActionAttack {
+  v: 1;
+  formula: string;
+  /** Generated actions only: `auto` is finesse, the higher of STR and DEX when rolled. */
+  ability?: AttackAbility;
+}
+
+export interface ActionDamage {
+  v: 1;
+  formula: string;
+  type: string;
+  /** The versatile weapon held in two hands. */
+  versatile?: boolean;
+}
+
+export interface GeneratedAction {
+  id: string;
+  itemRef: string;
+  form: ActionForm;
+  /** Whether the sheet is proficient with the weapon: only then the attack adds `PROF`. */
+  proficient: boolean;
+  attack: ActionAttack & { ability: AttackAbility };
+  damage: ActionDamage[];
+  /** The item's property codes, shown as reminders where they don't change the formula. */
+  properties: string[];
+  mastery?: string;
+}
+
+const isMartialWith = (properties: readonly string[], wanted: readonly string[]) =>
+  wanted.some((code) => properties.includes(code));
+
+/**
+ * Whether the active weapon proficiencies (`effectiveProficiencies`, by id) cover this weapon: its
+ * category, its own id or its base's, or the martial weapons with a property (the 2024 Monk's
+ * Light, the Rogue's Finesse or Light). A weapon outside the table is never proficient.
+ */
+export function isProficientWith(
+  itemId: string,
+  properties: readonly string[],
+  weaponProficiencies: readonly string[],
+): boolean {
+  const entry = WEAPONS[itemId];
+  if (!entry) return false;
+  const has = (id: string) => weaponProficiencies.includes(id);
+  if (has(entry.category) || has(itemId) || (entry.base && has(entry.base))) return true;
+  if (entry.category !== 'martial') return false;
+  return (
+    (has('martial-light') && isMartialWith(properties, ['L'])) ||
+    (has('martial-finesse-light') && isMartialWith(properties, ['F', 'L']))
+  );
+}
+
+/** Ranged when the weapon uses ammunition, or is the dart; otherwise melee, plus thrown with `T`. */
+function formsOf(item: WeaponItem): ActionForm[] {
+  const base = WEAPONS[item.id]?.base ?? item.id;
+  if (item.properties.includes('A') || RANGED_WITHOUT_AMMUNITION.includes(base)) return ['ranged'];
+  return item.properties.includes('T') ? ['melee', 'thrown'] : ['melee'];
+}
+
+/**
+ * One action per way of using the weapon (melee, ranged, thrown), each with the default attack
+ * (`1d20 + [PROF] + <ability>`) and damage (`<item dice> + <ability>`, the versatile dice as a
+ * second line of the melee one). An item without damage generates nothing.
+ */
+export function generateActions(
+  item: WeaponItem,
+  {
+    attributes,
+    weaponProficiencies,
+  }: { attributes: Record<AttributeKey, number>; weaponProficiencies: readonly string[] },
+): GeneratedAction[] {
+  if (!item.damage) return [];
+  const { damage } = item;
+  const proficient = isProficientWith(item.id, item.properties, weaponProficiencies);
+  const finesse = item.properties.includes('F');
+
+  return formsOf(item).map((form) => {
+    const ability = attackAbility({ properties: item.properties, form, attributes });
+    const lines: ActionDamage[] = [
+      { v: 1, formula: `${damage.dice} + ${ability}`, type: damage.type },
+    ];
+    if (form === 'melee' && item.versatile && item.properties.includes('V')) {
+      lines.push({
+        v: 1,
+        formula: `${item.versatile} + ${ability}`,
+        type: damage.type,
+        versatile: true,
+      });
+    }
+    return {
+      id: generatedActionId(item.key, form),
+      itemRef: item.key,
+      form,
+      proficient,
+      attack: {
+        v: 1,
+        formula: proficient ? `1d20 + PROF + ${ability}` : `1d20 + ${ability}`,
+        ability: finesse ? 'auto' : ability,
+      },
+      damage: lines,
+      properties: item.properties,
+      ...(item.mastery && { mastery: item.mastery }),
+    };
+  });
+}
