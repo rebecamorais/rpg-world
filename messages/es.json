@@ -6,7 +6,7 @@
       "character_error_conflict": "Esta ficha se ha modificado en otro lugar. Actualiza la página para ver la versión actual.",
       "character_error_coins_changed": "Las monedas se han modificado en otro lugar, por lo que lo que habías escrito no se ha guardado. Se han actualizado los valores.",
       "common_error_network": "No hay conexión. No se ha guardado nada.",
-      "auth_error_signin_too_many_attempts": "Demasiados intentos de inicio de sesión. Espera {minutos, plural, un {# minuto} y otros {# minutos}} e inténtalo de nuevo, o inicia sesión con un enlace mágico o restablece tu contraseña.",
+      "auth_error_signin_too_many_attempts": "Demasiados intentos de inicio de sesión. Espera {minutes, plural, one {# minuto} other {# minutos}} e inténtalo de nuevo, o inicia sesión con un enlace mágico o restablece tu contraseña.",
       "auth_error_code_required": "El enlace de inicio de sesión está incompleto. Solicita uno nuevo.",
       "auth_error_link_expired": "Este enlace ha caducado o ya se ha utilizado. Solicita uno nuevo.",
       "auth_error_update_password_weak": "Contraseña débil. Elige una más segura.",
@@ -204,7 +204,7 @@
         "allCategories": "Todas las categorías",
         "noResults": "No se han encontrado elementos.",
         "clear": "Filtros claros",
-        "count": "{número, plural, un {# elemento} otros {# elementos}}",
+        "count": "{count, plural, one {# elemento} other {# elementos}}",
         "pick": "Añadir {name}",
         "edition": "Edición",
         "allEditions": "Todas las ediciones"
@@ -383,7 +383,7 @@
       "inventory": "Aquí se gestionarán el equipamiento y las pociones.",
       "lore": "La biografía y las características físicas aparecerán aquí próximamente."
     },
-    "spellCount": "{número, plural, un {# hechizo} otro {# hechizos}}",
+    "spellCount": "{count, plural, one {# hechizo} other {# hechizos}}",
     "untranslatedBadge": "En inglés",
     "untranslatedHint": "Aún no se ha traducido. Puedes colaborar en Weblate.",
     "duplicateSuccess": "Hoja duplicada.",
@@ -488,7 +488,7 @@
     "show": "Mostrar",
     "hideBox": "Ocultar {name}",
     "unnamed": "Cuadro sin título",
-    "usesCount": "{número, plural, un {# uso} otro {# usos}}",
+    "usesCount": "{count, plural, one {# uso} other {# usos}}",
     "uses": "Usos",
     "asClassHint": "Deja un campo en blanco para seguir la clase.",
     "recoveryLabel": "Vuelve a",
@@ -646,7 +646,7 @@
       "self": "Auto",
       "touch": "Táctil",
       "special": "Especial",
-      "mile": "{miles} {millas, plural, una {milla} otras {millas}} ({km} km)"
+      "mile": "{miles} {miles, plural, one {milla} other {millas}} ({km} km)"
     },
     "schools": {
       "abjuration": "Abjuración",
@@ -673,11 +673,11 @@
       "wizard": "Wizard"
     },
     "castingTimes": {
-      "day": "{value} {valor, plural, un {Día} otros {Días}}",
-      "minute": "{value} {valor, plural, un {Minuto} otros {Minutos}}",
+      "day": "{value} {value, plural, one {Día} other {Días}}",
+      "minute": "{value} {value, plural, one {Minuto} other {Minutos}}",
       "bonus_action": "{value} Acción adicional",
       "reaction": "{value} Reacción",
-      "hour": "{value} {valor, plural, una {hora} otras {horas}}",
+      "hour": "{value} {value, plural, one {hora} other {horas}}",
       "action": "{value} Acción"
     },
     "castingTimesBrief": {
@@ -686,11 +686,11 @@
       "reaction": "Reacción"
     },
     "durations": {
-      "round": "{value} {valor, plural, una {ronda} otras {rondas}}",
-      "day": "{value} {valor, plural, un {día} otros {días}}",
+      "round": "{value} {value, plural, one {ronda} other {rondas}}",
+      "day": "{value} {value, plural, one {día} other {días}}",
       "instantaneous": "Instantáneo",
-      "minute": "{value} {valor, plural, un {minuto} otros {minutos}}",
-      "hour": "{value} {valor, plural, una {hora} otras {horas}}",
+      "minute": "{value} {value, plural, one {minuto} other {minutos}}",
+      "hour": "{value} {value, plural, one {hora} other {horas}}",
       "special": "Especial"
     },
     "componentHints": {
@@ -879,7 +879,7 @@
     "ctaDemo": "Ver la demostración"
   },
   "parties": {
-    "pendingRequests": "{número, plural, una {# solicitud} otra {# solicitudes}}",
+    "pendingRequests": "{count, plural, one {# solicitud} other {# solicitudes}}",
     "manage": {
       "link": "Enlace de invitación",
       "editionHint": "La edición que aparece en primer lugar al seleccionar las condiciones.",
@@ -1126,7 +1126,7 @@
     "declineInvite": "Rechaza la invitación a {name}",
     "declineInviteTitle": "¿Rechazar la invitación?",
     "asPlayer": "Como jugador",
-    "players": "{count, plural, =0 {Aún no hay jugadores} uno {# jugador} otro {# jugadores}}",
+    "players": "{count, plural, =0 {Aún no hay jugadores} one {# jugador} other {# jugadores}}",
     "decline": "Declinar",
     "withdraw": "Cancelar solicitud",
     "settings": {
@@ -1202,7 +1202,7 @@
     "noCombatPlayer": "No hay ningún combate en curso. Cuando el DJ inicie uno, aparecerá aquí.",
     "newTab": "(se abre en una nueva pestaña)",
     "loadErrorTitle": "No se ha podido cargar el combate.",
-    "addPartyCharactersPartial": "{falló, plural, un {# carácter no se añadió} otros {# caracteres no se añadieron}}: {reason}",
+    "addPartyCharactersPartial": "{failed, plural, one {# personaje no se añadió} other {# personajes no se añadieron}}: {reason}",
     "deathStable": "Estable",
     "prepare": "Preparar el combate",
     "preparing": "Preparación",
@@ -1215,7 +1215,7 @@
     "chooseFate": "¿Qué ocurre con {name}?",
     "revealDeath": "Revelar muerte",
     "deathHiddenHint": "Los jugadores solo ven «abajo».",
-    "turnsUntil": "<strong>{name}</strong> en {número, plural, un {# turno} otro {# turnos}}",
+    "turnsUntil": "<strong>{name}</strong> en {count, plural, one {# turno} other {# turnos}}",
     "endTurnOf": "Fin del turno de {name}",
     "offline": "No hay conexión. La pantalla no se actualiza y nada de lo que hagas se envía.",
     "removeConfirmDescription": "La ficha se mantiene tal cual: solo se omite el orden de iniciativa, con sus condiciones en este combate.",
@@ -1261,10 +1261,10 @@
     "go": "Ir",
     "goTo": "Ir a: {item}",
     "spendHitDice": "Tira {die} {bonus} por cada dado de daño gastado (quedan {left})",
-    "boxBack": "{name} devuelve: {cantidad, seleccionar, todos {todos} los demás {{amount}}}",
+    "boxBack": "{name} devuelve: {amount, select, all {todos} other {{amount}}}",
     "pactSlotsBack": "Vuelven las ranuras de pacto",
     "tempHpGone": "Borrar los puntos de vida temporales, si quedan algunos.",
-    "hitDiceBack": "Recuperar {count, plural, uno {# dado de vida} otro {# dados de vida}}",
+    "hitDiceBack": "Recuperar {count, plural, one {# dado de vida} other {# dados de vida}}",
     "spellSlotsBack": "Vuelven las ranuras de hechizos",
     "recoverHint": "Se aplica de inmediato lo que se devuelve automáticamente. El resto permanece en la lista."
   },
@@ -1658,7 +1658,7 @@
     "goToPage": "Página {page}",
     "clearActiveFilters": "Borrar filtros ({count})",
     "emptyStateHint": "Busca los hechizos de tu clase y añádelos al libro de hechizos.",
-    "filtersToggle": "{count, plural, =0 {Filtros} otros {Filtros (#)}}",
+    "filtersToggle": "{count, plural, =0 {Filtros} other {Filtros (#)}}",
     "allEditions": "Todas las ediciones",
     "editions": {
       "2014": "2014",
