@@ -94,6 +94,7 @@ Estado tirado do cabeçalho de cada plano e do histórico do git, em 2026-12-05.
 **Só ideia ou planejamento, nada implementado:**
 
 - [dnd-2024-novo-sistema.md](plans/2026-10-15-dnd-2024-novo-sistema.md)
+- [armadilhas-perigos-doencas-em-arquivo.md](plans/2026-12-08-armadilhas-perigos-doencas-em-arquivo.md): rascunho de 08/12 da #372 (doenças, armadilhas e perigos do SRD em arquivo, só dados, em dois PRs), **a aprovar**; decisões 1 a 6 do Claude a conferir.
 - [feiticeiros-e-maldicoes.md](plans/2026-10-15-feiticeiros-e-maldicoes.md) (perguntas em aberto no fim)
 - [sessoes-calendario-discord.md](plans/2026-10-15-sessoes-calendario-discord.md)
 - [rolagens-na-ficha.md](plans/2026-12-05-rolagens-na-ficha.md): primeira proposta de rolagens (só no navegador), substituída no mesmo dia pelo [desenho de rolagens](superpowers/specs/2026-12-05-rolagens-design.md). Saiu da [pesquisa de 05/12](research/2026-12-05-srd-ux-crescimento/README.md) (lacunas do SRD, rolagens e crescimento).
