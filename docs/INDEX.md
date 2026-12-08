@@ -66,7 +66,7 @@ Fatos do código hoje (`Edition = '2014' | '2024'`, em `shared/systems/dnd5e/con
 
 ## Planos
 
-Estado tirado do cabeçalho de cada plano e do histórico do git, em 2026-12-05.
+Estado tirado do cabeçalho de cada plano e do histórico do git, em 2026-12-08.
 
 **Em andamento ou com próximo passo:**
 
@@ -88,7 +88,7 @@ Estado tirado do cabeçalho de cada plano e do histórico do git, em 2026-12-05.
 | [glossario-de-regras-em-arquivo.md](plans/2026-12-03-glossario-de-regras-em-arquivo.md)             | #286, parte 1 entregue (#348): glossário do SRD 5.2.1, ações e estados das duas edições em arquivo, conferidos no PDF, sem tags clicáveis nem mudança na ficha. Decisões do Claude a conferir no plano.                                                                                                                                                      |
 | [venenos-e-pocoes-em-arquivo.md](plans/2026-12-04-venenos-e-pocoes-em-arquivo.md)                   | #281 e #280 (primeiro passo) entregues (#353): os 14 venenos nas duas edições, os 6 navios de 2014, a Poção de Cura e o Pergaminho de Magia, conferidos nos PDFs do SRD 5.1 e 5.2.1, sem mudar a ficha. Raridade, sintonização e tipo de veneno no schema. Decisões do Claude a conferir no plano.                                                           |
 | [efeito-da-exaustao-em-arquivo.md](plans/2026-12-04-efeito-da-exaustao-em-arquivo.md)               | #284, parte 1 entregue (#356): o efeito de cada nível de Exaustão nas duas edições (tabela de 2014, regra por nível de 2024), conferido nos PDFs do SRD 5.1 e 5.2.1, sem mudar a ficha nem o combate. Decisões do Claude a conferir no plano.                                                                                                                |
-| [itens-magicos-em-arquivo.md](plans/2026-12-04-itens-magicos-em-arquivo.md)                         | #280, partes 2 a 4, aprovado; partes 2 (#357) e 3 (#373) entregues. Parte 4 (maravilhosos, Barda) importada e conferida nos PDFs em 05/12: grupos como um item por tipo, "DM" vira "GM", decisões 21 a 28 do Claude a conferir; fecha os itens mágicos do SRD. Depois: criaturas (#287) e armadilhas, perigos e doenças (#372), só dados. Sem mudar a ficha. |
+| [itens-magicos-em-arquivo.md](plans/2026-12-04-itens-magicos-em-arquivo.md)                         | #280, partes 2 a 4, aprovado; partes 2 (#357), 3 (#373) e 4 (#375) entregues. Parte 4 (maravilhosos, Barda) conferida nos PDFs em 05/12: grupos como um item por tipo, "DM" vira "GM", decisões 21 a 28 do Claude a conferir; fecha os itens mágicos do SRD. Depois: criaturas (#287) e armadilhas, perigos e doenças (#372), só dados. Sem mudar a ficha. |
 | [Revisão das telas](revisao-telas/README.md)                                                        | Fases 1 a 4 com resultados e correções ([plano](revisao-telas/plano-por-tela.md)).                                                                                                                                                                                                                                                                           |
 
 **Só ideia ou planejamento, nada implementado:**
