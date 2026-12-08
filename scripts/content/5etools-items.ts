@@ -263,14 +263,14 @@ const GOLEM_MANUALS = ['Clay', 'Flesh', 'Iron', 'Stone'].map(
 );
 const SEE_MONSTERS = '“Monsters”';
 
-/** The SRDs call it the handy haversack: the wizard's name is the book's. */
+/** The SRDs call it the handy haversack: the wizard's name is the book's, so the link drops it too. */
 const HAVERSACK_51: SrdFix = {
   from: "{@item Heward's handy haversack}",
-  to: "{@item Heward's handy haversack|DMG|handy haversack}",
+  to: '{@item handy haversack}',
 };
 const HAVERSACK_52: SrdFix = {
   from: "{@item Heward's Handy Haversack|XDMG}",
-  to: "{@item Heward's Handy Haversack|XDMG|Handy Haversack}",
+  to: '{@item Handy Haversack|XDMG}',
 };
 
 /** The Iron Flask table of the SRD 5.1 (p. 228). */
@@ -415,6 +415,20 @@ const SRD_FIXES: Readonly<Record<ItemBook, Readonly<Record<string, readonly SrdF
       { from: 'each of the five towers', to: 'each of the five wizard towers' },
       { from: 'As the Towers of High Sorcery fell', to: 'As the wizard towers fell' },
       { from: "Takhisis ({@creature Tiamat|RoT|Tiamat's} name on Krynn)", to: 'Tiamat' },
+      // Tiamat and the artifact property tables aren't in the SRD 5.1, which prints plain text
+      { from: '{@creature Tiamat|RoT}', to: 'Tiamat' },
+      {
+        from: '{@table Artifact Properties; Minor Beneficial Properties|dmg|minor beneficial properties}',
+        to: 'minor beneficial properties',
+      },
+      {
+        from: '{@table Artifact Properties; Minor Detrimental Properties|dmg|minor detrimental property}',
+        to: 'minor detrimental property',
+      },
+      {
+        from: '{@table Artifact Properties; Major Detrimental Properties|dmg|major detrimental property}',
+        to: 'major detrimental property',
+      },
     ],
     'Pearl of Power': [{ from: 'Once you have used the pearl', to: 'Once you use the pearl' }],
     'Robe of the Archmagi': [{ from: 'against spell and other', to: 'against spells and other' }],
