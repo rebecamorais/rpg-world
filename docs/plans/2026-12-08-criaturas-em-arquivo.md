@@ -2,7 +2,7 @@
 
 > **Para agentes:** use superpowers:executing-plans, tarefa por tarefa. Os passos usam caixas (`- [ ]`). Os títulos das tarefas ficam como `### Task N` para o lote do `work-batch` contar as tarefas.
 
-**Estado:** rascunho de 08/12, **a aprovar**. É o próximo passo da ordem aprovada em 05/12 (itens mágicos, depois as criaturas, depois armadilhas, perigos e doenças, #372), escrito por um lote sem acompanhamento. Nada foi implementado. Só os dados; o combate e a ficha ficam para o fim, depois de todo o conteúdo do SRD estar em arquivo (decisão da Rebeca, 30/11).
+**Estado:** **aprovado pela Rebeca em 08/12**, as quatro tarefas, com as decisões 3, 4, 6 e 7 corrigidas e os requisitos abaixo. É o próximo passo da ordem aprovada em 05/12 (itens mágicos, depois as criaturas, depois armadilhas, perigos e doenças, #372), escrito por um lote sem acompanhamento. Nada foi implementado. Só os dados; o combate e a ficha ficam para o fim, depois de todo o conteúdo do SRD estar em arquivo (decisão da Rebeca, 30/11).
 
 **Objetivo:** trazer para `content/` as fichas de criatura do SRD das duas edições, no molde dos outros arquivos do SRD, para que o combate da mesa possa depois oferecer "adicionar criatura do SRD" (o terceiro item da #287, fora deste plano).
 
@@ -30,15 +30,24 @@
 
 ## Decisões
 
-Do Claude (conferir):
+Aprovadas pela Rebeca em 08/12; a 3, a 4, a 6 e a 7 foram corrigidas por ela.
 
 1. **Um arquivo `creatures.json` por fonte**, não `monsters.json` como a issue escreve: o SRD 5.2 chama tudo de criatura (animais e PdMs no mesmo bloco), e o tipo (`beast`, `humanoid`…) já separa.
 2. **Mecânica como dado, texto como texto.** CA, PV (média e fórmula), deslocamentos, atributos, salvaguardas, perícias, sentidos, Percepção passiva, idiomas, ND, resistências e imunidades são dados; traços, ações, ações bônus, reações e ações lendárias ficam como blocos de texto com nome, em `i18n/en/`. A ficha e o combate decidem depois o que viram botões.
-3. **Ações de covil e efeitos regionais não entram.** O 5etools não os marca como SRD; a tarefa 4 confere no PDF se o SRD imprime algum. A criatura guarda só o ND com covil e o número de ações lendárias no covil, que estão no bloco.
-4. **Os quadros `variant` do 5.1 não entram** nesta parte: parte deles vem de livros pagos, e o resto (invocar demônios, coven de bruxas, poderes de gênio) precisa ser conferido um a um no PDF. Ficam para depois, se a Rebeca quiser.
+3. **Ações de covil e efeitos regionais entram só se o PDF do SRD os imprime.** A falta da marca do 5etools não prova que não estão no SRD: a tarefa 4 confere cada criatura com covil no PDF. O que o SRD imprime entra com a criatura; o que não imprime fica fora. A criatura sempre guarda o ND com covil e o número de ações lendárias no covil, que estão no bloco.
+4. **Os quadros `variant` do 5.1 são conferidos um a um no PDF, nesta parte.** Os que o SRD 5.1 imprime e cabem nos dados (texto com nome, ligado à criatura) entram; os de livro pago (Customizing Dragons, New Giant Options) ficam fora; os duvidosos vão para uma lista no fim deste plano, sem parar a importação.
 5. **Invocações de magia e criaturas do livro do mestre entram** (as 4 do XPHB, o Avatar of Death e a Giant Fly), porque estão no SRD e as magias já em arquivo as citam.
-6. **`gear` do 5.2 aponta para a chave do item** (`dnd5e:srd-5.2:item:<id>`) quando o item está em `items.json`; o importador para se não achar.
-7. **As tags de bloco de estatística (`{@hit}`, `{@atk}`, `{@h}`, `{@recharge}`, `{@actSave…}`) ficam no texto como vêm.** Hoje `shared/content/tags.ts` não as mostra direito (`{@hit 14}` vira "14", `{@h}` some); ensinar isso é outro PR, antes de qualquer tela usar as criaturas.
+6. **`gear` do 5.2 aponta para a chave do item** (`dnd5e:srd-5.2:item:<id>`) quando o item está em `items.json`; o importador para se não achar. Cada referência que não acha é investigada: nada some em silêncio, e nenhum item fora do SRD entra só para a referência fechar.
+7. **As tags de bloco de estatística (`{@hit}`, `{@atk}`, `{@h}`, `{@recharge}`, `{@actSave…}`) ficam no texto como vêm.** Hoje `shared/content/tags.ts` não as mostra direito (`{@hit 14}` vira "14", `{@h}` some); ensinar isso é outro PR, independente e compatível, que o Claude faz sozinho. Nenhuma tela mostra criaturas antes dele.
+
+**Requisitos (dona, 08/12):**
+
+- Os PDFs oficiais do SRD mandam; o 5etools só traz os dados. As contagens deste plano são o esperado, a conferir no PDF.
+- Conferir todo campo mecânico, não só nome, CA, PV e ND: CA com condição, deslocamentos, resistências e imunidades com nota, conjuração, salvaguardas, iniciativa, tamanho, tipo de ação, ações lendárias e o que só existe numa edição.
+- Edições separadas: nada do 5.2 no 5.1 e vice-versa. Saída determinística, ids estáveis.
+- Importação por partes não apaga o que já entrou: a tarefa 2 roda o importador inteiro, e o teste de carregamento falha se uma criatura já servida sumir.
+- Testes de regressão para as formas raras do bloco e as diferenças conhecidas do 5etools. Campo mecânico desconhecido para a importação.
+- Conferir índice, créditos, NOTICE e o carregamento.
 
 ## Fora deste PR
 
