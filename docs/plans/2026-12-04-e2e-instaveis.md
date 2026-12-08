@@ -2,7 +2,7 @@
 
 > **Para agentes:** use superpowers:executing-plans, tarefa por tarefa. Os passos usam caixas (`- [ ]`). Os títulos das tarefas ficam como `### Task N` para o lote do `work-batch` contar as tarefas.
 
-**Estado:** a Rebeca mandou começar em 04/12; Task 1 feita no mesmo dia (20/20 com o gancho novo). Falta só o critério das 4 semanas da caça semanal.
+**Estado:** a Rebeca mandou começar em 04/12; Task 1 feita no mesmo dia (20/20 com o gancho novo) e entregue no #355. Falta só o critério das 4 semanas da caça semanal: em 08/12 as caças de 30/11 e 07/12 tinham passado, a de 07/12 já com o #355; contando dela, as 4 semanas fecham com a caça de 28/12.
 
 **Objetivo:** fechar o que ainda falta da #306 sem mudar `retries` nem `failOnFlakyTests` (fora do escopo da issue).
 
@@ -52,4 +52,4 @@ Do Claude (conferir):
 - [x] **Passo 3:** rodar `npm run test:unit -- CombatStatsSection` e `npx tsc --noEmit`. Esperado: verde.
 - [x] **Passo 4:** rodar, pela fila, `npm run test:e2e:ci-like -- e2e/layout-bars.mobile.spec.ts:150 --repeat-each=20 --retries=0`. Esperado: 20/20.
 - [ ] **Passo 5:** rodar `npm run test:visual` para o card de combate (ou a suíte visual inteira, se não der para filtrar). Esperado: nenhuma baseline muda.
-- [ ] **Passo 6:** commit `test(e2e): card de combate por um gancho estável, não pela profundidade do DOM / combat card through a stable hook, not DOM depth (#306)`.
+- [x] **Passo 6:** commit `test(e2e): card de combate por um gancho estável, não pela profundidade do DOM / combat card through a stable hook, not DOM depth (#306)`.
