@@ -74,11 +74,12 @@ const CHAMPION = 'champion';
 const hasFeature = (context: RuleContext, id: string) =>
   context.features.some((feature) => feature.id === id && feature.level <= context.level);
 
-/** Whether a half proficiency rule reaches this kind of check made without proficiency. */
+/**
+ * Whether a half proficiency rule reaches this kind of check made without proficiency. A save is
+ * never asked: it is not an ability check.
+ */
 const reaches = (rule: HalfProficiency, kind: CheckRequest['kind']) =>
-  rule.appliesTo === 'skill-check'
-    ? kind === 'skill'
-    : kind === 'skill' || kind === 'tool' || kind === 'ability' || kind === 'initiative';
+  rule.appliesTo === 'any-check' || kind === 'skill';
 
 /**
  * The half proficiency that counts on a check without proficiency: the largest of the rules that
@@ -106,8 +107,8 @@ export function checkBonus(request: CheckRequest): CheckBonus {
   const champion2024 = edition === '2024' && hasFeature(request, CHAMPION);
 
   if (request.kind === 'initiative') {
-    const half =
-      edition === '2014' ? bestHalfProficiency(request, edition, 'initiative', 'DEX') : null;
+    // Only the 2014 rules reach initiative (`any-check`); 2024's Jack is `skill-check`
+    const half = bestHalfProficiency(request, edition, 'initiative', 'DEX');
     if (half) warnings.push({ code: `${half.rule}-initiative` as CheckWarningCode });
     if (champion2024) warnings.push({ code: 'remarkable-athlete-advantage' });
     return {

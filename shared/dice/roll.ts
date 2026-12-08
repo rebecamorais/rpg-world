@@ -1,5 +1,5 @@
 import { DiceError } from './errors';
-import { type Formula, type Sign, type Term, checkDiceLimits, principalDie } from './parse';
+import { type Formula, type Sign, checkDiceLimits, principalDie } from './parse';
 import { type RandomSource, cryptoRandom, rollDie } from './random';
 
 /** Where a roll comes from (never from the formula's text): it decides what is checked and allowed. */
@@ -90,27 +90,25 @@ function resolveTag(resolve: TagResolver, tag: string): { value: number; label: 
 /**
  * Checks the type, the mode and the principal die, and the dice limits after the mode's
  * transformation. Returns the index of the principal die that this roll treats as one (never on
- * damage), and the terms to roll. Nothing here rolls a die.
+ * damage), and by how much every dice term's count is multiplied (2 on a critical). Nothing here
+ * rolls a die.
  */
 function prepare(
   formula: Formula,
   type: RollType,
   mode: RollMode,
-): { principal: number | null; terms: Term[] } {
+): { principal: number | null; factor: number } {
   if (!MODES[type].includes(mode)) throw new DiceError('mode-not-allowed');
   if (type === 'damage') {
-    if (mode !== 'critical') return { principal: null, terms: formula.terms };
-    const terms = formula.terms.map((term) =>
-      term.kind === 'dice' ? { ...term, count: term.count * 2 } : term,
-    );
-    checkDiceLimits(terms, 'critical');
-    return { principal: null, terms };
+    if (mode === 'normal') return { principal: null, factor: 1 };
+    checkDiceLimits(formula.terms, 'critical', 0, 2);
+    return { principal: null, factor: 2 };
   }
   const principal = principalDie(formula);
   const needsPrincipal = type !== 'free' || mode !== 'normal';
   if (needsPrincipal && principal === null) throw new DiceError('principal-die-required');
   if (mode !== 'normal') checkDiceLimits(formula.terms, 'advantage', 1);
-  return { principal, terms: formula.terms };
+  return { principal, factor: 1 };
 }
 
 /** Rolls the principal d20: twice with advantage or disadvantage, then the minimum, if any. */
@@ -150,7 +148,8 @@ export function evaluate(formula: Formula, options: EvaluateOptions): RollResult
   if (!Number.isInteger(critThreshold) || critThreshold < 2 || critThreshold > 20) {
     throw new RangeError(`critThreshold ${critThreshold} is not a d20 face from 2 to 20`);
   }
-  const { principal, terms } = prepare(formula, type, mode);
+  const { principal, factor } = prepare(formula, type, mode);
+  const { terms } = formula;
   const tags = terms.map((term) => (term.kind === 'tag' ? resolveTag(resolve, term.tag) : null));
 
   let natural: number | null = null;
@@ -160,13 +159,14 @@ export function evaluate(formula: Formula, options: EvaluateOptions): RollResult
       const { value, label } = tags[index]!;
       return { kind: 'tag', sign: term.sign, tag: term.tag, label, value };
     }
-    const dice = { kind: 'dice' as const, sign: term.sign, count: term.count, faces: term.faces };
+    const count = term.count * factor;
+    const dice = { kind: 'dice' as const, sign: term.sign, count, faces: term.faces };
     if (index === principal) {
       const rolled = rollPrincipal(mode, random, options.minPrincipal);
       natural = rolled.principal.natural;
       return { ...dice, ...rolled };
     }
-    const rolls = Array.from({ length: term.count }, () => rollDie(term.faces, random));
+    const rolls = Array.from({ length: count }, () => rollDie(term.faces, random));
     return { ...dice, rolls, subtotal: rolls.reduce((sum, face) => sum + face, 0) };
   });
   const total = parts.reduce(

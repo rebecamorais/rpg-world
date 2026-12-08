@@ -43,6 +43,14 @@ describe('toCanonical: aliases localizados', () => {
     expect(toCanonical('dex + wis', 'pt')).toBe('DEX + WIS');
   });
 
+  it('uma palavra seguida de número não é dado: segue a regra das tags', () => {
+    expect(toCanonical('des2 + sab 3', 'pt')).toBe('DEX2 + WIS 3');
+  });
+
+  it('um d sem número depois não é dado', () => {
+    expect(toCanonical('d + 2', 'en')).toBe('D + 2');
+  });
+
   it('não mexe no d/D dos dados nem nos números e espaços', () => {
     expect(toCanonical('1D20  +2d6 - d4+ 3', 'pt')).toBe('1D20  +2d6 - d4+ 3');
   });

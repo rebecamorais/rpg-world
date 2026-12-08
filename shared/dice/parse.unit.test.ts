@@ -136,6 +136,38 @@ describe('parse: o que a gramática recusa, com o código', () => {
   });
 });
 
+describe('parse: detalhes de cada recusa (mutantes do Stryker)', () => {
+  it('a quantidade 0 diz onde e quanto', () => {
+    expect(refusal('2 + 0d6').details).toEqual({ position: 4, actual: 0 });
+  });
+
+  it('a quantidade acima de 100 já recusa no termo, com a posição', () => {
+    expect(refusal('1 + 101d6').details).toEqual({ position: 4, limit: 100, actual: 101 });
+  });
+
+  it('o número fora da faixa diz onde, o limite e o valor', () => {
+    expect(refusal('d20 + 1000').details).toEqual({ position: 6, limit: 999, actual: 1000 });
+  });
+
+  it('o total de dados ignora números e tags no meio', () => {
+    const error = refusal('60d6 + 2 + DEX + 41d4');
+    expect(error.code).toBe('too-many-dice');
+    expect(error.details).toMatchObject({ limit: 100, actual: 101 });
+  });
+
+  it('uma tag com Z é tag (A a Z inteiro)', () => {
+    expect(parse('XYZ + Z', { tags: ['XYZ', 'Z'] }).terms).toEqual([
+      { sign: 1, kind: 'tag', tag: 'XYZ' },
+      { sign: 1, kind: 'tag', tag: 'Z' },
+    ]);
+  });
+
+  it('operador no fim aponta o fim do texto', () => {
+    expect(refusal('d20 +').details).toEqual({ position: 5 });
+    expect(refusal('d20 + ').details).toEqual({ position: 6 });
+  });
+});
+
 describe('principalDie', () => {
   const principal = (text: string) => principalDie(read(text));
 

@@ -37,7 +37,7 @@ describe('tags de D&D', () => {
   });
 
   it('uma tag fora da lista lança, para o motor recusar (nunca vale 0)', () => {
-    expect(() => resolveTag(SHEET)('FOO')).toThrow();
+    expect(() => resolveTag(SHEET)('FOO')).toThrow('not a D&D roll tag: FOO');
   });
 
   it('cada rótulo é uma chave das mensagens de todos os idiomas servidos', () => {

@@ -2,7 +2,7 @@
 
 > **Para agentes:** use superpowers:executing-plans, tarefa por tarefa. Os passos usam caixas (`- [ ]`). Os títulos das tarefas ficam como `### Task N` para o lote do `work-batch` contar as tarefas.
 
-**Estado:** **em execução desde 08/12**, sob a delegação da Rebeca de 08/12 ("Once the SRD data milestone is integrated and verified, begin #363 … without requesting another approval"). O marco de dados do SRD entrou na `main` com a #389 e a #386 e foi conferido lá no mesmo dia. Fonte de verdade: o [desenho de rolagens](../superpowers/specs/2026-12-05-rolagens-design.md), seções 1 a 4, e o aceite da #363. Decisões de arquitetura do desenho estão encerradas; este plano só decide o que o desenho deixou para a implementação (decisões de rotina do agente, que a dona pode rever no PR).
+**Estado:** **tarefas 1 a 6 feitas em 08/12** (branch `feat/motor-de-dados`, sem PR), sob a delegação da Rebeca de 08/12 ("Once the SRD data milestone is integrated and verified, begin #363 … without requesting another approval"). O marco de dados do SRD entrou na `main` com a #389 e a #386 e foi conferido lá no mesmo dia. Fonte de verdade: o [desenho de rolagens](../superpowers/specs/2026-12-05-rolagens-design.md), seções 1 a 4, e o aceite da #363. Decisões de arquitetura do desenho estão encerradas; este plano só decide o que o desenho deixou para a implementação (decisões de rotina do agente, que a dona pode rever no PR).
 
 **Objetivo:** o motor genérico em `shared/dice/` (gramática fechada, partes com nome, dado sem viés, tipo e modo da rolagem, dado principal, vantagem, mínimo do d20, crítico, limites) e, em `shared/systems/dnd5e/`, as tags de D&D, os aliases de entrada e as regras por edição (meia proficiência, Talento Confiável, faixa de crítico, atributo do ataque, percepção passiva como função pura).
 
@@ -58,14 +58,14 @@
 
 ## Aceite da #363 → tarefa
 
-| Aceite                                                                                               | Tarefa                                                                      |
-| ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `shared/dice/` não importa `@shared/systems/dnd5e` (catraca `system-boundary.unit.test.ts`)          | Task 1 (teste próprio) e todas as outras (catraca roda no CI)               |
-| Fórmula fora da gramática ou dos limites (inclusive depois de crítico e vantagem) é recusada com erro tipado | Task 1 (gramática e limites no parse) e Task 3 (limites depois)             |
-| Tag desconhecida é recusada, nunca vale 0; catraca das tags salvas existe                            | Task 2 (motor recusa) e Task 4 (tags de D&D, aliases, catraca)              |
-| Bardo, Campeão e Ladino somam o que a tabela da seção 4 diz, nas duas edições                        | Task 5                                                                      |
-| A função da percepção passiva segue a regra da edição; a ficha ainda não a usa                       | Task 5 (função e teste de que a ficha segue com `calculatePassivePerception`) |
-| Testes: parser, transformações, limites; gerador injetado; rejeição sem viés; fast-check; por edição | Tasks 1, 2, 3 e 5                                                           |
+| Aceite                                                                                                       | Tarefa                                                                        |
+| ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| `shared/dice/` não importa `@shared/systems/dnd5e` (catraca `system-boundary.unit.test.ts`)                  | Task 1 (teste próprio) e todas as outras (catraca roda no CI)                 |
+| Fórmula fora da gramática ou dos limites (inclusive depois de crítico e vantagem) é recusada com erro tipado | Task 1 (gramática e limites no parse) e Task 3 (limites depois)               |
+| Tag desconhecida é recusada, nunca vale 0; catraca das tags salvas existe                                    | Task 2 (motor recusa) e Task 4 (tags de D&D, aliases, catraca)                |
+| Bardo, Campeão e Ladino somam o que a tabela da seção 4 diz, nas duas edições                                | Task 5                                                                        |
+| A função da percepção passiva segue a regra da edição; a ficha ainda não a usa                               | Task 5 (função e teste de que a ficha segue com `calculatePassivePerception`) |
+| Testes: parser, transformações, limites; gerador injetado; rejeição sem viés; fast-check; por edição         | Tasks 1, 2, 3 e 5                                                             |
 
 ## Tarefas
 
@@ -139,10 +139,12 @@ A issue é um PR (regra do épico); as tarefas são commits dentro dele, cada um
 
 ### Task 6: mutação, docs e conferência
 
-- [ ] `stryker.config.mjs`: `mutate` ganha `shared/dice/**/*.ts` e `shared/systems/dnd5e/dice/**/*.ts`; `npm run test:mutation:baseline` registra os módulos novos em `test/mutation-baseline.json`. Mutantes sobreviventes em `parse.ts` e `roll.ts` viram teste, não exceção.
-- [ ] `docs/INDEX.md`: este plano na tabela de planos (o `docs-index.unit.test.ts` reprova plano fora do índice), e uma linha em "Regras do jogo" apontando `shared/dice/` e `shared/systems/dnd5e/dice/`.
-- [ ] `.agents/rules/MAP_AND_STRUCTURE.md`: `shared/dice/` na seção 3, com a regra "não importa sistema".
-- [ ] `npm run lint`, `npm run test:unit`, `npx tsc --noEmit`; nada de tela para "conferir no app" nesta etapa, então o PR diz isso e mostra os testes.
+- [x] `stryker.config.mjs`: `mutate` ganha `shared/dice/**/*.ts` e `shared/systems/dnd5e/dice/**/*.ts`; `npm run test:mutation:baseline` registra os módulos novos em `test/mutation-baseline.json`. Mutantes sobreviventes em `parse.ts` e `roll.ts` viram teste, não exceção.
+- [x] `docs/INDEX.md`: este plano na tabela de planos (o `docs-index.unit.test.ts` reprova plano fora do índice), e uma linha em "Regras do jogo" apontando `shared/dice/` e `shared/systems/dnd5e/dice/`.
+- [x] `.agents/rules/MAP_AND_STRUCTURE.md`: `shared/dice/` na seção 3, com a regra "não importa sistema".
+- [x] `npm run lint`, `npm run test:unit`, `npx tsc --noEmit`; nada de tela para "conferir no app" nesta etapa, então o PR diz isso e mostra os testes.
+
+- Na execução: a primeira rodada só dos módulos novos (`npx stryker run -m ...`) deixou 44 mutantes vivos; viraram teste (detalhes de cada recusa, empate na vantagem, `resolve` que devolve `undefined`, 100 dados sem vantagem, a mensagem do `DiceError`, uma tag com Z) ou sumiram com código mais simples sem mudar comportamento (o operador no fim já cai no erro de sintaxe do laço; o dado principal compara o texto do termo com `1d20`; o crítico passa um fator para `checkDiceLimits`; `toCanonical` só protege o `d` minúsculo). Ficou um mutante equivalente em `parse.ts` (o valor padrão `''` de `isDigit`: qualquer texto que não é dígito dá o mesmo resultado) e cinco equivalentes em `check-rules.ts` (condições que o tipo já garante). `npm run test:mutation:baseline` completo: 92,4% no total; `roll.ts` 100%, `parse.ts` 99,59%, os módulos de `shared/systems/dnd5e/dice/` 100% menos `check-rules.ts` (96,21%). A linha do plano no índice já tinha entrado na Task 1.
 
 ## Riscos para as próximas etapas
 
@@ -151,14 +153,14 @@ A issue é um PR (regra do épico); as tarefas são commits dentro dele, cada um
 
 ## Ordem do resto do épico e o que cada uma usa da #363
 
-| Ordem | Issue | Depende de          | Usa da #363                                                                                                                                                                                    |
-| ----- | ----- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2     | #364  | #363                | `evaluate` com tipo e modo; `parseFormula` (livre); `checkBonus` para `save:`, `skill:`, `check:` e `initiative`; avisos por código; `displayTotal`; `DiceError` → 400 tipado; o gerador de `crypto`. |
-| 3     | #365  | #363 (pode correr junto com a #364) | `parseFormula`/`SavedFormula` com `v: 1` para validar ao salvar; `principalDie`; `ROLL_TAGS` e a catraca; `attackAbility`; `critThreshold`; limites depois do crítico na validação do dano. |
-| 4     | #366  | #364 e #365         | Só pela rota; no cliente, `toCanonical` e `parseFormula` para a entrada localizada e a validação antes de mandar; `evaluate` com os valores da tela para a rolagem local e o `/demo`.          |
-| 5     | #367  | #364 e #366         | O `RollResult` (total) para o recibo; o rolador livre do mestre por `parseFormula`.                                                                                                             |
-| 6     | #368  | nenhuma técnica     | Nada.                                                                                                                                                                                           |
-| 7     | #369  | #368                | Nada direto (o desenho de segurança cita a rota da #364).                                                                                                                                       |
-| 8     | #370  | #364, #368 e #369 aprovada | Indireto: `/roll` usa `parseFormula` com o `locale` da interação; `/check` usa os mesmos casos de uso da #364.                                                                                 |
+| Ordem | Issue | Depende de                          | Usa da #363                                                                                                                                                                                           |
+| ----- | ----- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2     | #364  | #363                                | `evaluate` com tipo e modo; `parseFormula` (livre); `checkBonus` para `save:`, `skill:`, `check:` e `initiative`; avisos por código; `displayTotal`; `DiceError` → 400 tipado; o gerador de `crypto`. |
+| 3     | #365  | #363 (pode correr junto com a #364) | `parseFormula`/`SavedFormula` com `v: 1` para validar ao salvar; `principalDie`; `ROLL_TAGS` e a catraca; `attackAbility`; `critThreshold`; limites depois do crítico na validação do dano.           |
+| 4     | #366  | #364 e #365                         | Só pela rota; no cliente, `toCanonical` e `parseFormula` para a entrada localizada e a validação antes de mandar; `evaluate` com os valores da tela para a rolagem local e o `/demo`.                 |
+| 5     | #367  | #364 e #366                         | O `RollResult` (total) para o recibo; o rolador livre do mestre por `parseFormula`.                                                                                                                   |
+| 6     | #368  | nenhuma técnica                     | Nada.                                                                                                                                                                                                 |
+| 7     | #369  | #368                                | Nada direto (o desenho de segurança cita a rota da #364).                                                                                                                                             |
+| 8     | #370  | #364, #368 e #369 aprovada          | Indireto: `/roll` usa `parseFormula` com o `locale` da interação; `/check` usa os mesmos casos de uso da #364.                                                                                        |
 
 A troca da percepção passiva mostrada e a opção `halfProficiency` não têm issue no épico: entram com as mudanças de ficha (decisão da dona, 05/12) e usam `passivePerception` e `checkBonus` desta issue.

@@ -34,7 +34,8 @@ const WORD = /[\p{L}\p{M}]+/gu;
 export function toCanonical(text: string, locale: string): string {
   const aliases = Object.hasOwn(TAG_ALIASES, locale) ? TAG_ALIASES[locale] : {};
   return text.replace(WORD, (word, offset: number) => {
-    if ((word === 'd' || word === 'D') && /[0-9]/.test(text.charAt(offset + word.length))) {
+    // `D` needs no guard: in upper case it stays as it is
+    if (word === 'd' && /[0-9]/.test(text.charAt(offset + word.length))) {
       return word;
     }
     const key = word.normalize('NFC').toLowerCase();

@@ -89,8 +89,20 @@ describe('evaluate: uma tag que não resolve nunca vale 0', () => {
         }),
       );
       expect(error.code).toBe('unknown-tag');
+      expect(error.details).toEqual({ tag: 'DEX' });
     },
   );
+
+  it('resolve que devolve undefined vira unknown-tag, não TypeError', () => {
+    const error = refusal(() =>
+      evaluate(read('DEX'), {
+        type: 'free',
+        resolve: () => undefined as never,
+        random: faceSource(),
+      }),
+    );
+    expect(error.details).toEqual({ tag: 'DEX' });
+  });
 
   it('um DiceError do resolve passa como está', () => {
     const error = refusal(() =>
@@ -196,6 +208,18 @@ describe('evaluate: vantagem e desvantagem', () => {
       principal: { kept: 1, natural: 15 },
     });
     expect(result.total).toBe(15 + 3 + 1);
+  });
+
+  it('empate: vale o primeiro dos dois', () => {
+    for (const mode of ['advantage', 'disadvantage'] as const) {
+      const result = evaluate(read('d20'), {
+        type: 'check',
+        mode,
+        resolve,
+        random: faceSource(9, 9),
+      });
+      expect(result.parts[0]).toMatchObject({ rolls: [9, 9], principal: { kept: 0 } });
+    }
   });
 
   it('desvantagem vale o menor', () => {
@@ -415,7 +439,7 @@ describe('evaluate: marcadores e faixa de crítico', () => {
     (critThreshold) => {
       expect(() =>
         evaluate(read('d20'), { type: 'attack', resolve, critThreshold, random: faceSource(20) }),
-      ).toThrow(RangeError);
+      ).toThrow(new RangeError(`critThreshold ${critThreshold} is not a d20 face from 2 to 20`));
     },
   );
 
@@ -467,6 +491,16 @@ describe('evaluate: limites depois das transformações', () => {
     );
     expect(error.code).toBe('too-many-dice');
     expect(error.details).toMatchObject({ after: 'advantage', limit: 100, actual: 101 });
+  });
+
+  it('100 dados sem vantagem cabem: o segundo d20 só conta na vantagem', () => {
+    const faces = Array.from({ length: 100 }, () => 1);
+    const result = evaluate(read('d20 + 99d4'), {
+      type: 'check',
+      resolve,
+      random: faceSource(...faces),
+    });
+    expect(result.total).toBe(100);
   });
 
   it('99 dados com vantagem ainda cabem', () => {

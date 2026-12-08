@@ -363,6 +363,36 @@ describe('checkBonus: meia proficiência, casos de borda', () => {
   });
 });
 
+describe('checkBonus: sem proficiência, só o atributo (e a meia, quando vale)', () => {
+  it.each(['skill', 'tool', 'save'] as const)('%s sem proficiência não soma o bônus', (kind) => {
+    const result = checkBonus(request(kind, '2014', 9, []));
+    expect(result.parts.map(({ source }) => source)).toEqual(['ability']);
+    expect(result.total).toBe(0);
+  });
+
+  it('salvaguarda com proficiência tem a parte de proficiência com nome', () => {
+    expect(checkBonus(request('save', '2014', 9, [], { proficient: true })).parts).toEqual([
+      { source: 'ability', ability: 'STR', value: 0 },
+      { source: 'proficiency', value: 4 },
+    ]);
+  });
+
+  it('empate entre duas regras: fica a primeira da lista de características', () => {
+    // Level 9: proficiency +4, half 2 rounded either way
+    const result = checkBonus(request('ability', '2014', 9, featuresOf('2014', 'bard', 'fighter')));
+    expect(halfOf(result)).toEqual([
+      { source: 'half-proficiency', rule: 'jack-of-all-trades', value: 2 },
+    ]);
+  });
+
+  it('a maior vale em qualquer ordem das características', () => {
+    const result = checkBonus(request('ability', '2014', 7, featuresOf('2014', 'fighter', 'bard')));
+    expect(halfOf(result)).toEqual([
+      { source: 'half-proficiency', rule: 'remarkable-athlete', value: 2 },
+    ]);
+  });
+});
+
 describe('checkBonus: Talento Confiável', () => {
   const RELIABLE = { value: 10, reason: 'reliable-talent' };
   const LEVELS: [Edition, number][] = [

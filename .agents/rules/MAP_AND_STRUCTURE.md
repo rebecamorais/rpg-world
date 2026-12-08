@@ -41,6 +41,7 @@ Camada de apresentação e estado do cliente.
 Código compartilhado entre Frontend e Backend.
 
 - **`shared/systems/dnd5e/`**: Regras de D&D 5e: cálculos, `constants/` e `content/` (schemas Zod do conteúdo e as edições em `content/editions.ts`).
+- **`shared/dice/`**: motor de dados genérico (parser, limites, dado sem viés, vantagem, crítico). **Não importa nenhum sistema** (`@shared/systems/`, nem o registro): recebe do sistema as tags válidas, o `resolve` e a faixa de crítico por parâmetro. O caso próprio em `system-boundary.unit.test.ts` reprova um import e qualquer entrada dele na allowlist. As tags e regras de rolagem de D&D ficam em `shared/systems/dnd5e/dice/`.
 - **`shared/systems/registry.ts`** e **`sheet-href.ts`**: registro de sistemas (`SystemId`, aliases, chave do banco) e `sheetHref`, a única forma de montar o endereço de uma ficha.
 - **Fronteira do sistema:** só código dentro de uma pasta `dnd5e/` ou de um arquivo `dnd5e*` pode importar `@shared/systems/dnd5e` livremente. Os demais estão em `system-boundary.allowlist.json`, que só encolhe: não adicione arquivo novo à lista, passe pelo registro ou pelo mapper do sistema (`.../repositories/sheet-mappers/`). O teste é `system-boundary.unit.test.ts`.
 - **`shared/types/`**: Definições de tipos TypeScript globais.

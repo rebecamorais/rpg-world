@@ -37,31 +37,34 @@ export interface Formula {
   terms: Term[];
 }
 
-const isDigit = (char: string | undefined) => char !== undefined && char >= '0' && char <= '9';
-const isUpper = (char: string | undefined) => char !== undefined && char >= 'A' && char <= 'Z';
+// Past the end the character is undefined, read as '', which is neither
+const isDigit = (char = '') => char >= '0' && char <= '9';
+const isUpper = (char = '') => char >= 'A' && char <= 'Z';
 const isDieLetter = (char: string | undefined) => char === 'd' || char === 'D';
 
 /**
- * Checks the dice limits of a formula: per term and in total, counting `extraDice` too (the
- * second d20 of advantage). `after` names the transformation that made the formula, so the
- * refusal can say it.
+ * Checks the dice limits of a formula: per term and in total, with every count multiplied by
+ * `factor` (2 on a critical) and counting `extraDice` too (the second d20 of advantage). `after`
+ * names the transformation that made the formula, so the refusal can say it.
  */
 export function checkDiceLimits(
   terms: readonly Term[],
   after?: 'critical' | 'advantage',
   extraDice = 0,
+  factor = 1,
 ): void {
   let total = extraDice;
   for (const term of terms) {
     if (term.kind !== 'dice') continue;
-    if (term.count > DICE_LIMITS.maxDiceInTerm) {
+    const count = term.count * factor;
+    if (count > DICE_LIMITS.maxDiceInTerm) {
       throw new DiceError('too-many-dice-in-term', {
         limit: DICE_LIMITS.maxDiceInTerm,
-        actual: term.count,
+        actual: count,
         after,
       });
     }
-    total += term.count;
+    total += count;
   }
   if (total > DICE_LIMITS.maxDice) {
     throw new DiceError('too-many-dice', { limit: DICE_LIMITS.maxDice, actual: total, after });
@@ -148,7 +151,6 @@ export function parse(text: string, { tags }: { tags: readonly string[] }): Form
     if (chars[i] !== '+' && chars[i] !== '-') fail(i);
     sign = chars[i] === '-' ? -1 : 1;
     i++;
-    if (i === chars.length) fail(i);
   }
 
   if (terms.length > DICE_LIMITS.maxTerms) {
@@ -158,22 +160,22 @@ export function parse(text: string, { tags }: { tags: readonly string[] }): Form
   return { terms };
 }
 
+const termText = (term: Term): string => {
+  if (term.kind === 'dice') return `${term.count}d${term.faces}`;
+  if (term.kind === 'number') return String(term.value);
+  return term.tag;
+};
+
 /**
  * The principal die (design, section 1, M3), by its index: the only dice term with count 1,
  * 20 faces and a `+` sign. Null when there is none, or more than one.
  */
 export function principalDie(formula: Formula): number | null {
   const found = formula.terms.flatMap((term, index) =>
-    term.kind === 'dice' && term.count === 1 && term.faces === 20 && term.sign === 1 ? [index] : [],
+    term.sign === 1 && termText(term) === '1d20' ? [index] : [],
   );
   return found.length === 1 ? found[0] : null;
 }
-
-const termText = (term: Term): string => {
-  if (term.kind === 'dice') return `${term.count}d${term.faces}`;
-  if (term.kind === 'number') return String(term.value);
-  return term.tag;
-};
 
 /** The canonical text of a formula (`1d20 + DEX + 2`), the one that is saved. */
 export function format(formula: Formula): string {

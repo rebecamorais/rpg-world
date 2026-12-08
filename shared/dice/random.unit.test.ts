@@ -29,7 +29,9 @@ describe('rollDie: rejeição sem viés de módulo', () => {
 
   it('recusa uma fonte que não devolve um inteiro de 32 bits', () => {
     for (const bad of [-1, TWO_32, 1.5, Number.NaN]) {
-      expect(() => rollDie(6, queueSource([bad]))).toThrow(RangeError);
+      expect(() => rollDie(6, queueSource([bad]))).toThrow(
+        new RangeError(`random source gave ${bad}, not a 32-bit unsigned integer`),
+      );
     }
   });
 });
