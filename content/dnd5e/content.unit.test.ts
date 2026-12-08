@@ -713,21 +713,26 @@ const tagKeys = (text: string) =>
     .map(({ tag, target, rest }) => `${tag}:${SHOWN_FIRST.has(tag) ? rest.toLowerCase() : target}`)
     .sort();
 
-describe.each(SOURCES)('tags nas traduções do %s', (source) => {
-  const locales = readdirSync(path.join(import.meta.dirname, source, 'i18n'));
-  const has = (locale: string, kind: string) =>
-    existsSync(path.join(import.meta.dirname, source, 'i18n', locale, `${kind}.json`));
+/** Every string of a content file by its path in the JSON (`<id>/<field>`, nested ones too). */
+function stringsByPath(value: unknown, where = '', out = new Map<string, string>()) {
+  if (typeof value === 'string') out.set(where, value);
+  else if (value && typeof value === 'object')
+    Object.entries(value).forEach(([key, inner]) => stringsByPath(inner, `${where}/${key}`, out));
+  return out;
+}
 
-  it.each(KINDS)('%s: as mesmas tags do inglês em cada campo', (kind) => {
-    const load = (locale: string) => textsOfKind(source, locale, kind);
-    const en = load('en');
+describe.each(SOURCES)('tags nas traduções do %s', (source) => {
+  const i18n = path.join(import.meta.dirname, source, 'i18n');
+  const files = readdirSync(path.join(i18n, 'en')).map((file) => file.slice(0, -5));
+  const locales = readdirSync(i18n).filter((locale) => locale !== 'en');
+
+  it.each(files)('%s: as mesmas tags do inglês em cada campo', (kind) => {
+    const en = stringsByPath(read(source, `i18n/en/${kind}.json`));
     const different: string[] = [];
-    for (const locale of locales.filter((l) => l !== 'en' && has(l, kind))) {
-      for (const [id, text] of Object.entries(load(locale))) {
-        for (const [field, value] of Object.entries(text)) {
-          if (value && tagKeys(value).join() !== tagKeys(en[id]?.[field] ?? '').join()) {
-            different.push(`${locale}/${id}/${field}`);
-          }
+    for (const locale of locales.filter((l) => existsSync(path.join(i18n, l, `${kind}.json`)))) {
+      for (const [where, value] of stringsByPath(read(source, `i18n/${locale}/${kind}.json`))) {
+        if (value && tagKeys(value).join() !== tagKeys(en.get(where) ?? '').join()) {
+          different.push(`${locale}${where}`);
         }
       }
     }
