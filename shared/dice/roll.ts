@@ -30,6 +30,7 @@ type RollPart =
   | {
       kind: 'dice';
       sign: Sign;
+      /** The term's dice count after a critical. The principal d20 with advantage or disadvantage keeps 1 here and has 2 `rolls`. */
       count: number;
       faces: number;
       rolls: number[];

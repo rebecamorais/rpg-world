@@ -304,7 +304,7 @@ describe('checkBonus: meia proficiência, casos de borda', () => {
     expect(halfOf(athlete7)[0].value).toBe(2);
   });
 
-  it('Bardo multiclasse Campeão 2014: as duas valem, vale a maior, nunca as duas', () => {
+  it('features de Bardo e Campeão juntas (2014): as duas valem, vale a maior, nunca as duas', () => {
     const features = featuresOf('2014', 'bard', 'fighter');
     const strength = checkBonus(request('ability', '2014', 7, features, { ability: 'STR' }));
     expect(halfOf(strength)).toEqual([
@@ -345,6 +345,23 @@ describe('checkBonus: meia proficiência, casos de borda', () => {
     expect(acrobatics.warnings).toEqual([]);
     const athletics = checkBonus(request('skill', '2024', 3, features, { proficient: true }));
     expect(athletics.warnings).toEqual([{ code: 'remarkable-athlete-advantage' }]);
+  });
+
+  it('Campeão 2024: Atletismo feito com outro atributo (DES) não avisa a vantagem de FOR', () => {
+    const features = featuresOf('2024', 'fighter');
+    const dexterity = checkBonus(request('skill', '2024', 3, features, { ability: 'DEX' }));
+    expect(dexterity.warnings).toEqual([]);
+  });
+
+  it('Atleta Extraordinário 2014 vale em teste de CON sem proficiência, arredondando para cima', () => {
+    const result = checkBonus(
+      request('ability', '2014', 7, featuresOf('2014', 'fighter'), { ability: 'CON' }),
+    );
+    expect(result.parts).toContainEqual({
+      source: 'half-proficiency',
+      rule: 'remarkable-athlete',
+      value: 2,
+    });
   });
 
   it('o Campeão de 2014 não avisa vantagem (a característica de 2014 é meia proficiência)', () => {

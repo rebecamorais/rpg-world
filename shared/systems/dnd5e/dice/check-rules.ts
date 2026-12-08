@@ -16,8 +16,13 @@ import type { AttributeKey } from '../types';
 interface RuleContext {
   /** Absent on sheets that never chose one: 2014 (`editionSource`). */
   edition?: Edition;
+  /**
+   * The character's level, which the sheet keeps as its one class's level. Feature levels are
+   * compared with it, so a future multiclass sheet must pass each class's features already
+   * filtered by that class's level (and the total level only for the proficiency bonus).
+   */
   level: number;
-  /** The class and subclass features the character has (all classes, for a multiclass). */
+  /** The class and subclass features of the sheet's class. */
   features: readonly Pick<ClassFeature, 'id' | 'level'>[];
   /** One switch per half proficiency rule, by its id; a rule without a key is on. */
   halfProficiency?: Partial<Record<string, boolean>>;
@@ -141,7 +146,12 @@ export function checkBonus(request: CheckRequest): CheckBonus {
     if (half) parts.push({ source: 'half-proficiency', ...half });
   }
 
-  if (champion2024 && request.kind === 'skill' && request.skill === 'ATHLETICS') {
+  if (
+    champion2024 &&
+    request.kind === 'skill' &&
+    request.skill === 'ATHLETICS' &&
+    ability === 'STR'
+  ) {
     warnings.push({ code: 'remarkable-athlete-advantage' });
   }
   const total = parts.reduce((sum, part) => sum + part.value, 0);

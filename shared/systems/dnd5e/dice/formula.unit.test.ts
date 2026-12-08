@@ -62,6 +62,16 @@ describe('toCanonical: aliases localizados', () => {
     expect(error.details.tag).toBe('SAB');
   });
 
+  it('um idioma com região usa os aliases do idioma base', () => {
+    expect(toCanonical('d20 + des + nível', 'pt-BR')).toBe('d20 + DEX + LEVEL');
+  });
+
+  it('nível em NFD vira LEVEL e o texto fica do mesmo tamanho', () => {
+    const typed = 'd20 + ni\u0301vel';
+    expect(toCanonical(typed, 'pt')).toBe('d20 + LEVEL');
+    expect(toCanonical(typed, 'pt').length).toBe(typed.normalize('NFC').length);
+  });
+
   it('um idioma não servido só aceita as tags canônicas', () => {
     expect(toCanonical('des + dex', 'xx')).toBe('DES + DEX');
   });

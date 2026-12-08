@@ -164,3 +164,7 @@ A issue é um PR (regra do épico); as tarefas são commits dentro dele, cada um
 | 8     | #370  | #364, #368 e #369 aprovada          | Indireto: `/roll` usa `parseFormula` com o `locale` da interação; `/check` usa os mesmos casos de uso da #364.                                                                                        |
 
 A troca da percepção passiva mostrada e a opção `halfProficiency` não têm issue no épico: entram com as mudanças de ficha (decisão da dona, 05/12) e usam `passivePerception` e `checkBonus` desta issue.
+
+## Revisão independente (08/12)
+
+Sem bug no motor nem nas regras. Corrigido depois da revisão: o aviso do Atleta 2024 só vale no Atletismo feito com FOR; `toCanonical` normaliza o texto em NFC e usa os aliases do idioma base (`pt-BR` → `pt`); o `count` da parte do d20 principal com vantagem está documentado (1, com 2 `rolls`); teste do Atleta 2014 em CON. O `level` das regras é o nível da classe única da ficha: uma ficha multiclasse futura tem de passar as características de cada classe já filtradas pelo nível daquela classe (documentado em `RuleContext`).

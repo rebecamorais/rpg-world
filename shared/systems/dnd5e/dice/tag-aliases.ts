@@ -31,8 +31,12 @@ const WORD = /[\p{L}\p{M}]+/gu;
  * any case, becomes the canonical tag in upper case. The `d`/`D` of a die is left alone. A word
  * that is neither is put in upper case and left for the engine to refuse as an unknown tag.
  */
-export function toCanonical(text: string, locale: string): string {
-  const aliases = Object.hasOwn(TAG_ALIASES, locale) ? TAG_ALIASES[locale] : {};
+export function toCanonical(input: string, locale: string): string {
+  // `pt-BR` uses the `pt` aliases. The text is NFC first, so every alias keeps its tag's length and
+  // an error position still points at what the person typed.
+  const base = locale.split('-')[0].toLowerCase();
+  const aliases = Object.hasOwn(TAG_ALIASES, base) ? TAG_ALIASES[base] : {};
+  const text = input.normalize('NFC');
   return text.replace(WORD, (word, offset: number) => {
     // `D` needs no guard: in upper case it stays as it is
     if (word === 'd' && /[0-9]/.test(text.charAt(offset + word.length))) {
