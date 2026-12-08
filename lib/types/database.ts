@@ -454,6 +454,7 @@ export type Database = {
         Row: {
           container_id: string;
           created_at: string;
+          equipped: boolean;
           id: string;
           item_ref: string;
           quantity: number;
@@ -462,6 +463,7 @@ export type Database = {
         Insert: {
           container_id: string;
           created_at?: string;
+          equipped?: boolean;
           id?: string;
           item_ref: string;
           quantity: number;
@@ -469,6 +471,7 @@ export type Database = {
         Update: {
           container_id?: string;
           created_at?: string;
+          equipped?: boolean;
           id?: string;
           item_ref?: string;
           quantity?: number;
@@ -749,6 +752,7 @@ export type Database = {
         Returns: {
           container_id: string;
           created_at: string;
+          equipped: boolean;
           id: string;
           item_ref: string;
           quantity: number;
@@ -760,22 +764,47 @@ export type Database = {
           isSetofReturn: false;
         };
       };
-      add_inventory_item_once: {
-        Args: { p_container_id: string; p_item_ref: string; p_key: string; p_quantity: number };
-        Returns: {
-          container_id: string;
-          created_at: string;
-          id: string;
-          item_ref: string;
-          quantity: number;
-        };
-        SetofOptions: {
-          from: '*';
-          to: 'inventory_items';
-          isOneToOne: true;
-          isSetofReturn: false;
-        };
-      };
+      add_inventory_item_once:
+        | {
+            Args: { p_container_id: string; p_item_ref: string; p_key: string; p_quantity: number };
+            Returns: {
+              container_id: string;
+              created_at: string;
+              equipped: boolean;
+              id: string;
+              item_ref: string;
+              quantity: number;
+            };
+            SetofOptions: {
+              from: '*';
+              to: 'inventory_items';
+              isOneToOne: true;
+              isSetofReturn: false;
+            };
+          }
+        | {
+            Args: {
+              p_container_id: string;
+              p_equipped: boolean;
+              p_item_ref: string;
+              p_key: string;
+              p_quantity: number;
+            };
+            Returns: {
+              container_id: string;
+              created_at: string;
+              equipped: boolean;
+              id: string;
+              item_ref: string;
+              quantity: number;
+            };
+            SetofOptions: {
+              from: '*';
+              to: 'inventory_items';
+              isOneToOne: true;
+              isSetofReturn: false;
+            };
+          };
       auth_user_email_confirmed: { Args: { p_email: string }; Returns: boolean };
       auth_user_exists: { Args: { p_email: string }; Returns: boolean };
       auth_user_has_password: { Args: { p_user_id: string }; Returns: boolean };
@@ -839,6 +868,29 @@ export type Database = {
         }[];
       };
       invite_to_party: { Args: { p_party_id: string; p_username: string }; Returns: string };
+      move_inventory_item: {
+        Args: {
+          p_container_id: string;
+          p_item_id: string;
+          p_key: string;
+          p_owner_id: string;
+          p_quantity: number;
+        };
+        Returns: {
+          container_id: string;
+          created_at: string;
+          equipped: boolean;
+          id: string;
+          item_ref: string;
+          quantity: number;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'inventory_items';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       my_parties: {
         Args: Record<PropertyKey, never>;
         Returns: {

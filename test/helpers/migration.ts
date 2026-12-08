@@ -47,3 +47,30 @@ export function runMigrationRolledBack<T>(file: string, ownerId: string, column:
     ),
   };
 }
+
+/**
+ * Runs a migration again, twice, inside a transaction that is rolled back, and returns what
+ * `query` (one SQL expression that gives JSON) reads before, after one run and after the second.
+ * For a migration that must not change any row: the three are compared.
+ */
+export function snapshotAroundMigration(file: string, query: string) {
+  const migration = readFileSync(join(process.cwd(), 'database/migrations', file), 'utf8');
+  const snapshot = (label: string) => `SELECT '${label}=' || coalesce((${query})::text, 'null');`;
+  const output = execFileSync(
+    'docker',
+    ['exec', '-i', CONTAINER, 'psql', '-U', 'postgres', '-d', 'postgres', '-At'].concat([
+      '-v',
+      'ON_ERROR_STOP=1',
+    ]),
+    {
+      input: `BEGIN;\n${snapshot('before')}\n${migration}\n${snapshot('once')}\n${migration}\n${snapshot('twice')}\nROLLBACK;`,
+      encoding: 'utf8',
+    },
+  );
+  const read = (label: string): unknown => {
+    const line = output.split('\n').find((text) => text.startsWith(`${label}=`));
+    if (!line) throw new Error(`migration output has no "${label}" line:\n${output}`);
+    return JSON.parse(line.slice(label.length + 1));
+  };
+  return { before: read('before'), once: read('once'), twice: read('twice') };
+}
