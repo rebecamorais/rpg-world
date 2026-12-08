@@ -155,6 +155,44 @@ describe('criaturas do 5etools', () => {
     );
   });
 
+  it('a lista de magias que o 5etools esconde não é impressa (mefites: "1/Day")', () => {
+    const { text } = toCreature(
+      creature({
+        spellcasting: [
+          {
+            name: 'Innate Spellcasting (1/Day)',
+            type: 'spellcasting',
+            headerEntries: ['The mephit can innately cast {@spell sleep}.'],
+            will: ['{@spell sleep}'],
+            ability: 'cha',
+            hidden: ['will'],
+          },
+        ],
+      }),
+      'srd-5.1',
+    );
+    expect(text.traits?.[0].description).toBe('The mephit can innately cast {@spell sleep}.');
+  });
+
+  it('correção de um bloco que o 5etools renomeou para a importação', () => {
+    expect(() =>
+      toCreature(
+        creature({ name: 'Bandit', action: [{ name: 'Crossbow', entries: ['Text.'] }] }),
+        'srd-5.1',
+      ),
+    ).toThrow('Bandit:Light Crossbow');
+    expect(() =>
+      toCreature(
+        creature({
+          name: 'Quasit',
+          type: { type: 'fiend', tags: ['demon'] },
+          action: [{ name: 'Claws (Bite in Beast Form)', entries: ['Text.'] }],
+        }),
+        'srd-5.1',
+      ),
+    ).toThrow('Quasit:Claw (Bite in Beast Form)');
+  });
+
   it('o enxame da caixa de variante aponta para a criatura de base', () => {
     const { data } = toCreature(creature({ name: 'Swarm of Beetles' }), 'srd-5.1');
     expect(data.variantOf).toBe('swarm-of-insects');

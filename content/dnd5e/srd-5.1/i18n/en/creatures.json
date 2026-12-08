@@ -753,7 +753,7 @@
       },
       {
         "name": "Innate Spellcasting (1/Day)",
-        "description": "The mephit can innately cast {@spell sleep}, requiring no material components. Its innate spellcasting ability is Charisma.\nAt will: {@spell sleep}"
+        "description": "The mephit can innately cast {@spell sleep}, requiring no material components. Its innate spellcasting ability is Charisma."
       }
     ],
     "actions": [
@@ -1641,7 +1641,7 @@
       },
       {
         "name": "Innate Spellcasting (1/Day)",
-        "description": "The mephit can innately cast {@spell fog cloud}, requiring no material components. Its innate spellcasting ability is Charisma.\nAt will: {@spell fog cloud}"
+        "description": "The mephit can innately cast {@spell fog cloud}, requiring no material components. Its innate spellcasting ability is Charisma."
       }
     ],
     "actions": [
@@ -1867,7 +1867,7 @@
       },
       {
         "name": "Innate Spellcasting (1/Day)",
-        "description": "The mephit can innately cast {@spell heat metal} (spell save {@dc 10}), requiring no material components. Its innate spellcasting ability is Charisma.\nAt will: {@spell heat metal}"
+        "description": "The mephit can innately cast {@spell heat metal} (spell save {@dc 10}), requiring no material components. Its innate spellcasting ability is Charisma."
       }
     ],
     "actions": [
@@ -2600,7 +2600,7 @@
       },
       {
         "name": "Innate Spellcasting (1/Day)",
-        "description": "The mephit can innately cast {@spell blur}, requiring no material components. Its innate spellcasting ability is Charisma.\nAt will: {@spell blur}"
+        "description": "The mephit can innately cast {@spell blur}, requiring no material components. Its innate spellcasting ability is Charisma."
       }
     ],
     "actions": [

@@ -353,6 +353,8 @@ function toDamage(
     }
   }
   const printed = [simple.join(', '), ...groups].filter(Boolean).join('; ');
+  // Only `special` entries ("damage from spells"): a printed line, no data
+  if (!always.length && !conditional.length) return { printed };
   return {
     data: {
       ...(always.length ? { always } : {}),
@@ -451,9 +453,14 @@ function spellcastingBlock(
   );
   if (sc.displayAs && sc.displayAs !== 'trait')
     fail(creature, `spellcasting shown as ${sc.displayAs}`);
+  // `hidden`: lists the block names in its header and the SRD doesn't print as a line (the
+  // mephits' "Innate Spellcasting (1/Day)")
+  const hidden = new Set(sc.hidden ?? []);
+  for (const part of hidden)
+    if (part !== 'will' && part !== 'daily') fail(creature, `hidden spellcasting ${part}`);
   const lines: string[] = [];
-  if (sc.will) lines.push(`At will: ${sc.will.join(', ')}`);
-  for (const [uses, spells] of Object.entries(sc.daily ?? {})) {
+  if (sc.will && !hidden.has('will')) lines.push(`At will: ${sc.will.join(', ')}`);
+  for (const [uses, spells] of Object.entries(hidden.has('daily') ? {} : (sc.daily ?? {}))) {
     const match = /^(\d)(e?)$/.exec(uses) ?? fail(creature, `daily ${uses}`);
     lines.push(`${match[1]}/day${match[2] ? ' each' : ''}: ${spells.join(', ')}`);
   }
@@ -716,11 +723,17 @@ export function toCreature(
   const resist = toDamage(creature, 'resist');
   const immune = toDamage(creature, 'immune');
   const vulnerable = toDamage(creature, 'vulnerable');
-  const fix = (name: string, text: string) =>
-    applySrdFixes(SRD_FIXES[book], `${creature.name}:${name}`, text);
+  const used = new Set<string>();
+  const fix = (name: string, text: string) => {
+    used.add(`${creature.name}:${name}`);
+    return applySrdFixes(SRD_FIXES[book], `${creature.name}:${name}`, text);
+  };
 
   const spellcasting = (creature.spellcasting ?? []).map((sc) => spellcastingBlock(creature, sc));
-  const rename = (name: string) => SRD_NAME_FIXES[book][`${creature.name}:${name}`] ?? name;
+  const rename = (name: string) => {
+    used.add(`${creature.name}:${name}`);
+    return SRD_NAME_FIXES[book][`${creature.name}:${name}`] ?? name;
+  };
   const traits = toBlocks([...(creature.trait ?? []), ...spellcasting], fix, rename).blocks;
   const actions = toBlocks(creature.action, fix, rename).blocks;
   const reactions = toBlocks(creature.reaction, fix, rename).blocks;
@@ -790,5 +803,10 @@ export function toCreature(
     ...(reactions ? { reactions } : {}),
     ...(variants ? { variants } : {}),
   };
+  // A fix whose block 5etools renamed or dropped would do nothing: stop instead
+  const missed = [...Object.keys(SRD_FIXES[book]), ...Object.keys(SRD_NAME_FIXES[book])].filter(
+    (key) => key.startsWith(`${creature.name}:`) && !used.has(key),
+  );
+  if (missed.length) fail(creature, `blocks of the SRD fixes (${missed.join(', ')})`);
   return { data, text };
 }
