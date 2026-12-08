@@ -269,6 +269,15 @@ const SRD_FIXES: SrdFixes = {
       to: '{@spell ray of frost} is.',
     },
   ],
+  // SRD 5.1 p. 47: "…each time you create it." (chapter 5 is the Player's Handbook's)
+  'Pact of the Blade|PHB': [{ from: ' (see chapter 5 for weapon options)', to: '' }],
+  // SRD 5.1 p. 47: the wording before the PHB errata
+  'Pact of the Chain|PHB': [
+    {
+      from: 'to use its reaction to make one attack of its own.',
+      to: 'to make one attack of its own with its reaction.',
+    },
+  ],
   // SRD 5.2.1 p. 74: no Slaad Tadpole, and "(see “Monsters” for the familiar's stat block)"
   'Pact of the Chain|XPHB': [
     { from: '{@creature Slaad Tadpole|XMM}, ', to: '' },

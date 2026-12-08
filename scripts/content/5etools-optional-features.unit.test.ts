@@ -162,7 +162,36 @@ describe('toOptionalFeature', () => {
     expect(() => toOptionalFeature({ ...twinned, entries: ['Other.'] })).toThrow(
       /no longer in the 5etools text/,
     );
-    expect(unusedSrdFixes(['Twinned Spell|PHB'])).toEqual(['Pact of the Chain|XPHB']);
+    expect(
+      unusedSrdFixes(['Twinned Spell|PHB', 'Pact of the Blade|PHB', 'Pact of the Chain|PHB']),
+    ).toEqual(['Pact of the Chain|XPHB']);
+  });
+
+  it('texto do SRD 5.1: sem o capítulo 5, e o ataque do familiar como o PDF diz', () => {
+    const blade = feature({
+      name: 'Pact of the Blade',
+      source: 'PHB',
+      srd: true,
+      srd52: undefined,
+      entries: [
+        'You can choose the form that this melee weapon takes each time you create it (see chapter 5 for weapon options). You are proficient with it.',
+      ],
+    });
+    expect(toOptionalFeature(blade).text.description).toBe(
+      'You can choose the form that this melee weapon takes each time you create it. You are proficient with it.',
+    );
+    const chain51 = feature({
+      name: 'Pact of the Chain',
+      source: 'PHB',
+      srd: true,
+      srd52: undefined,
+      entries: [
+        'You can forgo one of your own attacks to allow your familiar to use its reaction to make one attack of its own.',
+      ],
+    });
+    expect(toOptionalFeature(chain51).text.description).toBe(
+      'You can forgo one of your own attacks to allow your familiar to make one attack of its own with its reaction.',
+    );
   });
 
   it('corrige o que o 5etools codifica diferente do SRD, e para se o 5etools mudar', () => {

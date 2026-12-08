@@ -445,6 +445,7 @@ const SRD_FIXES: Readonly<
         from: 'look in the {@book Monster Manual|XMM} or elsewhere for eligible Beasts if the Dungeon Master permits',
         to: 'look in other sources for eligible Beasts if the Game Master permits',
       },
+      { from: '(see appendix B for', to: '(see “Animals” in “Monsters” for' },
     ],
   },
 };

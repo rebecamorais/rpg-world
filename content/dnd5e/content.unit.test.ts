@@ -605,6 +605,10 @@ const PLAIN_TEXT_TARGETS: Readonly<Record<string, readonly string[]>> = {
 const PAID_BOOK_REFERENCE =
   /^(?:chapter \d+|appendix [a-z]|player's handbook|dungeon master's guide|monster manual)$/;
 
+/** The same in running text: "(see chapter 5 for weapon options)", "(see appendix B for…)". */
+const PAID_BOOK_TEXT =
+  /\b[Cc]hapter \d+|\b[Aa]ppendix [A-Z]\b|Player's Handbook|Dungeon Master's Guide|Monster Manual/;
+
 /** Every English string of the book, all files, with where it is. */
 function englishStrings(source: string) {
   const found: { where: string; text: string }[] = [];
@@ -663,6 +667,15 @@ describe.each(SOURCES)('referências nos textos do %s', (source) => {
         .filter(({ tag, target }) => tag === 'book' && PAID_BOOK_REFERENCE.test(target))
         .map(({ target }) => `${where}: ${target}`),
     );
+    expect(cited).toEqual([]);
+  });
+
+  // The SRD 5.1 names its own appendices "appendix PH-A", "appendix MM-B": those pass
+  it('nenhum texto cita um capítulo, um apêndice ou um livro pago', () => {
+    const cited = strings
+      .map(({ where, text }) => ({ where, plain: stripTags(text) }))
+      .filter(({ plain }) => PAID_BOOK_TEXT.test(plain))
+      .map(({ where, plain }) => `${where}: ${plain.match(PAID_BOOK_TEXT)?.[0]}`);
     expect(cited).toEqual([]);
   });
 
