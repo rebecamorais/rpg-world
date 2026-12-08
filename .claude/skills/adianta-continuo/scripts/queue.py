@@ -7,7 +7,8 @@ reads plan files to hash them and reads/writes its own state file.
 State: $ENG_STATE_DIR/orchestrator/queue.json
        (default ~/.local/state/eng/rebecamorais__rpg-world/orchestrator/queue.json)
 Output: one JSON object on stdout. Exit 0 = ok, 3 = refused ({"refused": reason}),
-        2 = usage error (argparse).
+        2 = usage error (argparse). It never ends with a traceback: a corrupt state file
+        or an unexpected error is a refusal too.
 """
 
 from __future__ import annotations
@@ -49,11 +50,21 @@ ACTIVE = "running"
 CLAIMABLE_STATES = ("pending", "interrupted")
 TERMINAL = ("done",)
 DEFAULT_SLOTS = 3
+MAX_SLOTS = 3
 DEFAULT_BUDGETS = {"max_tasks": 10, "max_minutes": 240, "max_prs": 5}
 
 PLAN_HEADER_LINES = 20
-APPROVED_RE = re.compile(r"\baprovad[oa]\b", re.IGNORECASE)
-NOT_APPROVED_RE = re.compile(r"não aprovad|nao aprovad|substitu[íi]d|arquivad", re.IGNORECASE)
+# Plans authorize work only from these folders (relative to the repository root).
+PLAN_DIRS = (("docs", "plans"), ("docs", "superpowers", "specs"))
+# "**Estado:** ..." or "Estado: ..." at the start of a header line (optionally quoted or bulleted).
+ESTADO_LINE_RE = re.compile(r"^\s*(?:[>-]\s*)*(?:\*\*|__)?estado(?:\*\*|__)?\s*:", re.IGNORECASE)
+APPROVED_RE = re.compile(r"\baprovad[oa]s?\b", re.IGNORECASE)
+# A negation anywhere before an "aprovad" in the same line makes the line unclear: refuse.
+NEGATION_RE = re.compile(r"\b(?:n[ãa]o|ainda|precis\w*|aguard\w*|pendente\w*|falta\w*|nunca|nem|sem)\b",
+                         re.IGNORECASE)
+# Anywhere in the line: retired, or not yet ready (draft, under review, proposal). Refuse.
+RETIRED_RE = re.compile(r"substitu[íi]d|arquivad|cancelad|obsolet|rascunho|\bem revis[ãa]o|\bproposta\b",
+                        re.IGNORECASE)
 
 
 class Refused(Exception):
@@ -109,7 +120,15 @@ def load() -> dict:
     p = state_path()
     if not p.exists():
         return empty_state()
-    data = json.loads(p.read_text(encoding="utf-8"))
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+    except (ValueError, UnicodeDecodeError) as exc:  # JSONDecodeError is a ValueError
+        raise Refused("state_corrupt", state_path=str(p), error=str(exc)) from None
+    if not isinstance(data, dict) or not isinstance(data.get("tasks"), dict) or not isinstance(
+            data.get("cards"), dict):
+        if isinstance(data, dict) and data.get("schema") not in (None, SCHEMA):
+            raise Refused("schema_mismatch", found=data.get("schema"))
+        raise Refused("state_corrupt", state_path=str(p), error="not a queue object")
     if data.get("schema") != SCHEMA:
         raise Refused("schema_mismatch", found=data.get("schema"))
     return data
@@ -154,15 +173,44 @@ def sha256_file(path: str) -> str | None:
         return None
 
 
+def repo_root_of(path: Path) -> Path | None:
+    """Nearest ancestor holding .git (a directory, or a file in a worktree)."""
+    for parent in path.parents:
+        if (parent / ".git").exists():
+            return parent
+    return None
+
+
+def plan_path_allowed(path: str) -> bool:
+    """Only .md files under docs/plans/ or docs/superpowers/specs/ of a repository."""
+    p = Path(path).resolve()
+    if p.suffix != ".md":
+        return False
+    root = repo_root_of(p)
+    if root is None:
+        return False
+    parts = p.relative_to(root).parts
+    return any(parts[: len(d)] == d and len(parts) > len(d) for d in PLAN_DIRS)
+
+
+def estado_line_approved(line: str) -> bool:
+    """True only for a clear approval: some "aprovad", no negation before any of them, not retired."""
+    if RETIRED_RE.search(line):
+        return False
+    matches = list(APPROVED_RE.finditer(line))
+    if not matches:
+        return False
+    return not any(NEGATION_RE.search(line[: m.start()]) for m in matches)
+
+
 def plan_is_approved(path: str) -> bool:
+    """Conservative: every "Estado:" line in the header must clearly say approved; none means no."""
     try:
         lines = Path(path).read_text(encoding="utf-8").splitlines()[:PLAN_HEADER_LINES]
-    except OSError:
+    except (OSError, UnicodeDecodeError):
         return False
-    estado = [ln for ln in lines if "estado" in ln.lower()]
-    header = estado or lines
-    text = "\n".join(header)
-    return bool(APPROVED_RE.search(text)) and not NOT_APPROVED_RE.search(text)
+    estado = [ln for ln in lines if ESTADO_LINE_RE.match(ln)]
+    return bool(estado) and all(estado_line_approved(ln) for ln in estado)
 
 
 def norm_area(area: str) -> tuple[str, ...]:
@@ -235,8 +283,9 @@ def conflicts(state: dict, task: dict) -> list[dict]:
     for other in running(state):
         if other["id"] == task["id"]:
             continue
-        for a in task["areas"]:
-            for b in other["areas"]:
+        # A task without areas may touch anything: it stands for the whole repository.
+        for a in task["areas"] or [""]:
+            for b in other["areas"] or [""]:
                 if areas_overlap(a, b):
                     out.append({"task": other["id"], "area": a, "other_area": b})
     return out
@@ -333,22 +382,67 @@ def compute_next_actions(state: dict) -> list[str]:
 # ---------------------------------------------------------------- commands
 
 
+def new_run(implicit: bool = False) -> dict:
+    run = {"started_at": iso(), "started_ts": now(), "tasks_claimed": 0, "prs_opened": 0, "status": "active"}
+    if implicit:
+        run["implicit"] = True
+    return run
+
+
+def run_is_open(state: dict) -> bool:
+    """A run whose budgets are locked: started, not checkpointed --final, and not an unused implicit one."""
+    run = state.get("run")
+    if run is None or run.get("status") == "checkpointed":
+        return False
+    if run.get("implicit") and not run.get("tasks_claimed") and not run.get("prs_opened"):
+        return False
+    return True
+
+
 def cmd_start(state: dict, a) -> dict:
-    if a.slots is not None:
-        state["slots"] = a.slots
+    if a.slots is not None and not 1 <= a.slots <= MAX_SLOTS:
+        raise Refused("bad_slots", slots=a.slots, allowed=[1, MAX_SLOTS])
     for key in ("max_tasks", "max_minutes", "max_prs"):
         val = getattr(a, key)
-        if val is not None:
-            state["budgets"][key] = val
+        if val is not None and val < 0:
+            raise Refused("bad_budget", budget=key, value=val)
+    ignored = []
+    if run_is_open(state):
+        # Same run: budgets and counters stay. A value may only tighten a limit, never raise it.
+        mode = "continued"
+        if a.slots is not None:
+            if a.slots <= state["slots"]:
+                state["slots"] = a.slots
+            else:
+                ignored.append("slots")
+        for key in ("max_tasks", "max_minutes", "max_prs"):
+            val = getattr(a, key)
+            if val is None:
+                continue
+            if val <= state["budgets"][key]:
+                state["budgets"][key] = val
+            else:
+                ignored.append(key)
+    else:
+        # New run (none yet, or the last one ended with checkpoint --final): fresh budgets and counters.
+        mode = "new"
+        state["slots"] = a.slots if a.slots is not None else DEFAULT_SLOTS
+        state["budgets"] = dict(DEFAULT_BUDGETS)
+        for key in ("max_tasks", "max_minutes", "max_prs"):
+            val = getattr(a, key)
+            if val is not None:
+                state["budgets"][key] = val
+        state["run"] = new_run()
     interrupted = []
     for t in state["tasks"].values():
         if t["status"] == ACTIVE:
             t["status"] = "interrupted"
             t["interrupted_at"] = iso()
             interrupted.append(t["id"])
-    state["run"] = {"started_at": iso(), "started_ts": now(), "tasks_claimed": 0, "prs_opened": 0, "status": "active"}
     return {
         "started": True,
+        "run": mode,
+        "ignored_raises": ignored,
         "slots": slots_info(state),
         "budgets": budget_status(state),
         "claimable": claimable(state),
@@ -397,6 +491,9 @@ def _scope_from_args(a) -> dict:
         digest = sha256_file(path)
         if digest is None:
             raise Refused("plan_missing", plan_path=path)
+        if not plan_path_allowed(path):
+            raise Refused("plan_outside_docs", plan_path=path,
+                          allowed=["/".join(d) + "/" for d in PLAN_DIRS])
         if not plan_is_approved(path):
             raise Refused("plan_not_approved", plan_path=path)
         return {"kind": "plan", "plan_path": path, "plan_sha256": digest, "recorded_at": iso(), "history": []}
@@ -592,6 +689,25 @@ def cmd_card_add(state: dict, a) -> dict:
     return {"card": card}
 
 
+def cmd_card_close(state: dict, a) -> dict:
+    card = state["cards"].get(a.card)
+    if card is None:
+        raise Refused("unknown_card", card=a.card)
+    if card["status"] != "open":
+        raise Refused("card_not_open", card=card["id"], status=card["status"])
+    resolution = (a.resolution or "").strip()
+    if not resolution:
+        raise Refused("resolution_required", card=card["id"])
+    if card["kind"] == "escalation" and resolution.lower() != "withdrawn":
+        # Only the owner decides an escalation; the agent may only withdraw it.
+        raise Refused("owner_only", card=card["id"], allowed_resolution="withdrawn")
+    card["status"] = "closed"
+    card["closed_reason"] = "withdrawn" if card["kind"] == "escalation" else "resolved"
+    card["resolution"] = resolution
+    card["closed_at"] = iso()
+    return {"closed": card, "open": open_cards(state)}
+
+
 def _kv(pairs: list[str] | None) -> dict[str, str]:
     out = {}
     for item in pairs or []:
@@ -603,7 +719,12 @@ def _kv(pairs: list[str] | None) -> dict[str, str]:
 
 
 def cmd_card_reconcile(state: dict, a) -> dict:
-    pr_states = {int(k): v.lower() for k, v in _kv(a.pr_state).items()}
+    pr_states = {}
+    for k, v in _kv(a.pr_state).items():
+        try:
+            pr_states[int(k)] = v.lower()
+        except ValueError:
+            raise Refused("bad_observation", value=f"{k}={v}", hint="--pr-state N=open|merged|closed") from None
     heads = _kv(a.branch_head)
     plan_hashes = {os.path.abspath(k): v for k, v in _kv(a.plan_hash).items()}
     closed = []
@@ -693,6 +814,7 @@ COMMANDS = {
     "unblock": cmd_unblock,
     "wait-owner": cmd_wait_owner,
     "card-add": cmd_card_add,
+    "card-close": cmd_card_close,
     "card-reconcile": cmd_card_reconcile,
     "checkpoint": cmd_checkpoint,
     "status": cmd_status,
@@ -705,8 +827,8 @@ def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="queue.py", description=__doc__.splitlines()[0])
     sub = p.add_subparsers(dest="cmd", required=True)
 
-    s = sub.add_parser("start", help="open a run; running -> interrupted")
-    s.add_argument("--slots", type=int)
+    s = sub.add_parser("start", help="open a run (budgets locked until checkpoint --final); running -> interrupted")
+    s.add_argument("--slots", type=int, help=f"1..{MAX_SLOTS}")
     s.add_argument("--max-tasks", type=int)
     s.add_argument("--max-minutes", type=float)
     s.add_argument("--max-prs", type=int)
@@ -775,6 +897,10 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--commit")
     s.add_argument("--branch")
 
+    s = sub.add_parser("card-close", help="close a card with a resolution (escalations: only 'withdrawn')")
+    s.add_argument("--card", required=True)
+    s.add_argument("--resolution", required=True)
+
     s = sub.add_parser("card-reconcile", help="close cards whose subject changed (observed values as args)")
     s.add_argument("--pr-state", action="append", help="N=open|merged|closed")
     s.add_argument("--branch-head", action="append", help="BRANCH=SHA")
@@ -803,14 +929,17 @@ def main(argv: list[str] | None = None) -> int:
     except Refused as r:
         print(json.dumps({"refused": r.reason, **r.extra}, ensure_ascii=False, sort_keys=True))
         return 3
+    except Exception as exc:  # never a traceback: the caller reads JSON
+        print(json.dumps({"refused": "internal_error", "error": f"{type(exc).__name__}: {exc}"},
+                         ensure_ascii=False, sort_keys=True))
+        return 3
     print(json.dumps(result, ensure_ascii=False, sort_keys=True, indent=2))
     return 0
 
 
 def _dispatch(state: dict, args) -> dict:
     if args.cmd not in READ_ONLY and args.cmd != "start" and state.get("run") is None:
-        state["run"] = {"started_at": iso(), "started_ts": now(), "tasks_claimed": 0, "prs_opened": 0,
-                        "status": "active"}
+        state["run"] = new_run(implicit=True)
     result = COMMANDS[args.cmd](state, args)
     if args.cmd not in READ_ONLY:
         save(state)

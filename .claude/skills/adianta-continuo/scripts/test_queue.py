@@ -68,8 +68,12 @@ class QueueTest(unittest.TestCase):
         self.ok("evidence", "--task", tid, "--kind", "test", "--value", "npm run test:unit", "--result", "pass")
         return self.ok("complete", "--task", tid)
 
-    def plan(self, name: str = "plan.md", text: str = APPROVED_PLAN) -> Path:
-        p = self.tmp / name
+    def plan(self, name: str = "plan.md", text: str = APPROVED_PLAN, folder: str = "docs/plans") -> Path:
+        """A plan inside a fake repository (tmp/repo with a .git), under `folder`."""
+        repo = self.tmp / "repo"
+        (repo / ".git").mkdir(parents=True, exist_ok=True)
+        p = repo / folder / name
+        p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(text, encoding="utf-8")
         return p
 
@@ -259,6 +263,157 @@ class QueueTest(unittest.TestCase):
         data = json.loads((d / "queue.json").read_text(encoding="utf-8"))
         self.assertEqual(data["schema"], "rpg.orchestrator.v1")
         self.assertEqual([p.name for p in d.iterdir() if p.name.endswith(".tmp")], [])
+
+    # review findings (regressions) -----------------------------------
+
+    def test_13_tasks_without_areas_conflict_with_everything(self):
+        self.ok("start")
+        self.add("a")
+        self.add("b")
+        self.add("c", "--area", "src/c")
+        self.ok("claim", "--task", "a")
+        self.assertEqual(self.refused("files_conflict", "claim", "--task", "b")["conflicts"][0]["task"], "a")
+        self.refused("files_conflict", "claim", "--task", "c")
+        self.finish("a")
+        self.ok("claim", "--task", "c")
+        self.refused("files_conflict", "claim", "--task", "b")  # a running task with areas blocks one without
+
+    def test_14_slots_limited_to_1_to_3(self):
+        for bad in ("0", "4", "-1", "100"):
+            res = self.refused("bad_slots", "start", "--slots", bad)
+            self.assertEqual(res["allowed"], [1, 3])
+        for good in ("1", "3"):
+            self.assertEqual(self.ok("start", "--slots", good)["slots"]["total"], int(good))
+            self.ok("checkpoint", "--final")  # a new run may choose its slots again
+        self.refused("bad_budget", "start", "--max-tasks", "-1")
+
+    def test_15_budgets_not_raisable_within_a_run(self):
+        self.ok("start", "--max-tasks", "1", "--max-prs", "1", "--max-minutes", "30", "--slots", "2")
+        self.add("a", "--area", "src/a")
+        self.add("b", "--area", "src/b")
+        self.ok("claim", "--task", "a")
+        again = self.ok("start", "--max-tasks", "50", "--max-prs", "9", "--max-minutes", "999", "--slots", "3")
+        self.assertEqual(again["run"], "continued")
+        self.assertEqual(sorted(again["ignored_raises"]), ["max_minutes", "max_prs", "max_tasks", "slots"])
+        self.assertEqual(again["newly_interrupted"], ["a"])
+        b = again["budgets"]
+        self.assertEqual((b["max_tasks"], b["max_prs"], b["max_minutes"], b["tasks_claimed"]), (1, 1, 30, 1))
+        self.assertEqual(again["slots"]["total"], 2)
+        self.refused("budget_exhausted", "claim", "--task", "b")
+        # tightening is allowed
+        tight = self.ok("start", "--max-prs", "0", "--slots", "1")
+        self.assertEqual((tight["budgets"]["max_prs"], tight["slots"]["total"]), (0, 1))
+        self.assertEqual(tight["ignored_raises"], [])
+        # an exhausted budget makes the checkpoint final; then a new run may set fresh budgets
+        self.assertTrue(self.ok("checkpoint")["final"])
+        fresh = self.ok("start", "--max-tasks", "5")
+        self.assertEqual(fresh["run"], "new")
+        self.assertEqual((fresh["budgets"]["max_tasks"], fresh["budgets"]["tasks_claimed"]), (5, 0))
+        self.assertEqual(fresh["budgets"]["max_prs"], q.DEFAULT_BUDGETS["max_prs"])
+        self.assertEqual(fresh["slots"]["total"], 3)
+        self.ok("claim", "--task", "b")
+        # a plain checkpoint is not the end of the run: budgets stay locked
+        self.assertFalse(self.ok("checkpoint")["final"])
+        self.assertEqual(self.ok("start", "--max-tasks", "50")["ignored_raises"], ["max_tasks"])
+        self.ok("checkpoint", "--final")
+        self.assertEqual(self.ok("start", "--max-tasks", "50")["budgets"]["max_tasks"], 50)
+
+    def test_16_implicit_run_with_claims_also_locks_budgets(self):
+        self.add("a", "--area", "src/a")  # no start: an implicit run, nothing spent yet
+        self.assertEqual(self.ok("start", "--max-tasks", "1")["run"], "new")
+        self.ok("checkpoint", "--final")
+        self.add("b", "--area", "src/b")
+        self.ok("claim", "--task", "b")  # claims inside the checkpointed run's counters
+        os.environ["ENG_STATE_DIR"] = str(self.tmp / "state2")
+        self.add("c", "--area", "src/c")
+        self.ok("claim", "--task", "c")  # implicit run, a task already claimed
+        self.assertEqual(self.ok("start", "--max-tasks", "99")["run"], "continued")
+
+    def test_17_plan_approval_is_conservative(self):
+        self.ok("start")
+        negatives = [
+            "**Estado:** ainda não foi aprovado.",
+            "**Estado:** precisa ser aprovada pela dona.",
+            "**Estado:** não aprovado.",
+            "**Estado:** nao aprovado",
+            "**Estado:** aguardando ser aprovado.",
+            "**Estado:** pendente; será aprovado depois.",
+            "**Estado:** **substituído** em 05/12; estava aprovado.",
+            "**Estado:** aprovado, depois arquivado.",
+            "**Estado:** rascunho.",
+            "**Estado:** em revisão. O plano anterior foi aprovado.",
+            "**Estado:** proposta aprovada pela revisão; falta a dona.",
+            "Aprovado por ninguém, sem linha de estado.",
+            "**Estado:** aprovado.\n**Estado:** ainda não aprovado.",
+        ]
+        for i, line in enumerate(negatives):
+            plan = self.plan(f"neg-{i}.md", f"# Plano\n\n{line}\n")
+            self.refused("plan_not_approved", "add", "--task", f"n{i}", "--plan", plan)
+        positives = [
+            "**Estado:** aprovado em 08/12.",
+            "Estado: aprovada pela dona em 08/12; tarefa 1 feita.",
+            "**Estado:** aprovado em 04/12; parte 2 entregue, decisões 21 a 28 a conferir.",
+        ]
+        for i, line in enumerate(positives):
+            plan = self.plan(f"pos-{i}.md", f"# Plano\n\n{line}\n")
+            self.ok("add", "--task", f"p{i}", "--plan", plan, "--area", f"x/{i}")
+        spec = self.plan("spec.md", APPROVED_PLAN, folder="docs/superpowers/specs")
+        self.ok("add", "--task", "spec", "--plan", spec, "--area", "y")
+
+    def test_18_plan_paths_restricted_to_docs(self):
+        self.ok("start")
+        outside = [
+            self.plan("plan.md", folder="docs/research"),
+            self.plan("plan.md", folder="."),
+            self.plan("plan.md", folder="docs/plansx"),
+            self.plan("plan.txt", folder="docs/plans"),
+        ]
+        loose = self.tmp / "loose.md"  # not inside any repository
+        loose.write_text(APPROVED_PLAN, encoding="utf-8")
+        outside.append(loose)
+        sneaky = self.tmp / "repo" / "docs" / "plans" / ".." / ".." / "notes.md"
+        sneaky.write_text(APPROVED_PLAN, encoding="utf-8")
+        outside.append(sneaky)
+        for i, path in enumerate(outside):
+            self.refused("plan_outside_docs", "add", "--task", f"o{i}", "--plan", path)
+
+    def test_19_card_close(self):
+        self.ok("start")
+        dec = self.ok("card-add", "--text", "pick a name")["card"]["id"]
+        closed = self.ok("card-close", "--card", dec, "--resolution", "owner chose 'Grimório' in chat")
+        self.assertEqual(closed["closed"]["status"], "closed")
+        self.assertEqual(closed["closed"]["resolution"], "owner chose 'Grimório' in chat")
+        self.assertEqual(self.ok("status")["cards"], [])
+        self.refused("card_not_open", "card-close", "--card", dec, "--resolution", "again")
+        self.refused("unknown_card", "card-close", "--card", "C99", "--resolution", "x")
+        esc = self.ok("add", "--task", "e", "--escalation", "monetization", "--area", "x")["card"]["id"]
+        for res in ("approved", "aprovado", "owner approved it", "done"):
+            self.refused("owner_only", "card-close", "--card", esc, "--resolution", res)
+        self.refused("resolution_required", "card-close", "--card", esc, "--resolution", "  ")
+        w = self.ok("card-close", "--card", esc, "--resolution", "withdrawn")["closed"]
+        self.assertEqual(w["closed_reason"], "withdrawn")
+        self.assertEqual(self.ok("status")["tasks"]["e"], "owner_only")
+        self.refused("owner_only", "claim", "--task", "e")
+
+    def test_20_bad_input_never_crashes(self):
+        self.ok("start")
+        res = self.refused("bad_observation", "card-reconcile", "--pr-state", "abc=merged")
+        self.assertIn("abc", res["value"])
+        self.refused("bad_observation", "card-reconcile", "--pr-state", "nope")
+        qf = Path(os.environ["ENG_STATE_DIR"]) / "orchestrator" / "queue.json"
+        qf.write_text("{not json", encoding="utf-8")
+        self.refused("state_corrupt", "status")
+        self.refused("state_corrupt", "start")
+        self.assertEqual(qf.read_text(encoding="utf-8"), "{not json")  # left for a human to inspect
+        qf.write_text("[1, 2]", encoding="utf-8")
+        self.refused("state_corrupt", "status")
+        qf.write_bytes(b"\xff\xfe\x00")
+        self.refused("state_corrupt", "status")
+        qf.write_text(json.dumps({"schema": "other.v9", "tasks": {}, "cards": {}}), encoding="utf-8")
+        self.refused("schema_mismatch", "status")
+        with self.assertRaises(SystemExit) as ctx, contextlib.redirect_stderr(io.StringIO()):
+            q.main(["start", "--slots", "two"])
+        self.assertEqual(ctx.exception.code, 2)
 
 
 if __name__ == "__main__":
