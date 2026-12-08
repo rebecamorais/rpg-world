@@ -94,9 +94,9 @@ describe('toRule', () => {
     expect(toRule(statBlock, 'srd-5.2').text.description).toBe(
       [
         'Size. A monster is Tiny, Small, Medium, Large, Huge, or Gargantuan.',
-        'Ability Scores. Modifiers, all of which are detailed in "Playing the Game."',
-        'AC. Hit Points, which are detailed in "Playing the Game."',
-        'CR. Challenge Rating summarizes the threat a monster poses and is detailed in "Monsters."',
+        'Ability Scores. Modifiers, all of which are detailed in “Playing the Game.”',
+        'AC. Hit Points, which are detailed in “Playing the Game.”',
+        'CR. Challenge Rating summarizes the threat a monster poses and is detailed in “Monsters.”',
       ].join('\n'),
     );
   });
@@ -109,7 +109,7 @@ describe('toRule', () => {
       ],
     });
     expect(toRule(challenge, 'srd-5.2').text.description).toBe(
-      '"Gameplay Toolbox" ("Combat Encounters") provides guidance to the GM. The GM\'s call.',
+      "“Gameplay Toolbox” (“Combat Encounters”) provides guidance to the GM. The GM's call.",
     );
     const search = action({ name: 'Search', source: 'PHB', srd: true, entries: ['The DM might'] });
     expect(toAction(search, 'srd-5.1').text.description).toBe('The GM might');

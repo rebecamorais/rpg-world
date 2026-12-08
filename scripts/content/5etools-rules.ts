@@ -182,7 +182,7 @@ const SRD_FIXES: Readonly<Record<RulesBook, SrdFixes>> = {
       {
         from: "The {@book Dungeon Master's Guide|XDMG} provides guidance to the DM",
         // The SRD's own chapter and section names, as it cites them
-        to: '"Gameplay Toolbox" ("Combat Encounters") provides guidance to the GM',
+        to: '“Gameplay Toolbox” (“Combat Encounters”) provides guidance to the GM',
       },
     ],
     'rule:Experience Points': [
@@ -198,23 +198,23 @@ const SRD_FIXES: Readonly<Record<RulesBook, SrdFixes>> = {
     'rule:Hit Point Dice': [
       {
         from: 'as explained in {@book chapter 2|XPHB|2}.',
-        to: 'as explained in "Character Creation."',
+        to: 'as explained in “Character Creation.”',
       },
     ],
     'rule:Initiative': [
       {
         from: 'The combat rules in {@book chapter 1|XPHB|1}',
-        to: 'The combat rules in "Playing the Game"',
+        to: 'The combat rules in “Playing the Game”',
       },
     ],
     'rule:Spell': [
-      { from: 'described in {@book chapter 7|XPHB|7}.', to: 'described in "Spells."' },
+      { from: 'described in {@book chapter 7|XPHB|7}.', to: 'described in “Spells.”' },
     ],
     'rule:Stat Block': [
       { from: 'Med ium', to: 'Medium' },
       // Twice: AC, Initiative, and HP; Ability Scores
-      { from: 'detailed in {@book chapter 1|XPHB|1}.', to: 'detailed in "Playing the Game."' },
-      { from: 'is detailed in the {@book Monster Manual|XMM}.', to: 'is detailed in "Monsters."' },
+      { from: 'detailed in {@book chapter 1|XPHB|1}.', to: 'detailed in “Playing the Game.”' },
+      { from: 'is detailed in the {@book Monster Manual|XMM}.', to: 'is detailed in “Monsters.”' },
     ],
     'rule:Unarmed Strike': [{ from: 'head-butt', to: 'headbutt' }],
   },
