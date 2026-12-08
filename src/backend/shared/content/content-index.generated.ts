@@ -19,6 +19,7 @@ import srd_5_1_optional_feature_en from '../../../../content/dnd5e/srd-5.1/i18n/
 import srd_5_1_species_en from '../../../../content/dnd5e/srd-5.1/i18n/en/species.json';
 import srd_5_1_spell_en from '../../../../content/dnd5e/srd-5.1/i18n/en/spells.json';
 import srd_5_1_status_en from '../../../../content/dnd5e/srd-5.1/i18n/en/statuses.json';
+import srd_5_1_trap_en from '../../../../content/dnd5e/srd-5.1/i18n/en/traps.json';
 import srd_5_1_action_pt from '../../../../content/dnd5e/srd-5.1/i18n/pt/actions.json';
 import srd_5_1_background_pt from '../../../../content/dnd5e/srd-5.1/i18n/pt/backgrounds.json';
 import srd_5_1_class_pt from '../../../../content/dnd5e/srd-5.1/i18n/pt/classes.json';
@@ -31,24 +32,28 @@ import srd_5_1_optional_feature_pt from '../../../../content/dnd5e/srd-5.1/i18n/
 import srd_5_1_species_pt from '../../../../content/dnd5e/srd-5.1/i18n/pt/species.json';
 import srd_5_1_spell_pt from '../../../../content/dnd5e/srd-5.1/i18n/pt/spells.json';
 import srd_5_1_status_pt from '../../../../content/dnd5e/srd-5.1/i18n/pt/statuses.json';
+import srd_5_1_trap_pt from '../../../../content/dnd5e/srd-5.1/i18n/pt/traps.json';
 import srd_5_1_item_data from '../../../../content/dnd5e/srd-5.1/items.json';
 import srd_5_1_language_data from '../../../../content/dnd5e/srd-5.1/languages.json';
 import srd_5_1_optional_feature_data from '../../../../content/dnd5e/srd-5.1/optional-features.json';
 import srd_5_1_species_data from '../../../../content/dnd5e/srd-5.1/species.json';
 import srd_5_1_spell_data from '../../../../content/dnd5e/srd-5.1/spells.json';
 import srd_5_1_status_data from '../../../../content/dnd5e/srd-5.1/statuses.json';
+import srd_5_1_trap_data from '../../../../content/dnd5e/srd-5.1/traps.json';
 import srd_5_2_action_data from '../../../../content/dnd5e/srd-5.2/actions.json';
 import srd_5_2_background_data from '../../../../content/dnd5e/srd-5.2/backgrounds.json';
 import srd_5_2_class_data from '../../../../content/dnd5e/srd-5.2/classes.json';
 import srd_5_2_condition_data from '../../../../content/dnd5e/srd-5.2/conditions.json';
 import srd_5_2_disease_data from '../../../../content/dnd5e/srd-5.2/diseases.json';
 import srd_5_2_feat_data from '../../../../content/dnd5e/srd-5.2/feats.json';
+import srd_5_2_hazard_data from '../../../../content/dnd5e/srd-5.2/hazards.json';
 import srd_5_2_action_en from '../../../../content/dnd5e/srd-5.2/i18n/en/actions.json';
 import srd_5_2_background_en from '../../../../content/dnd5e/srd-5.2/i18n/en/backgrounds.json';
 import srd_5_2_class_en from '../../../../content/dnd5e/srd-5.2/i18n/en/classes.json';
 import srd_5_2_condition_en from '../../../../content/dnd5e/srd-5.2/i18n/en/conditions.json';
 import srd_5_2_disease_en from '../../../../content/dnd5e/srd-5.2/i18n/en/diseases.json';
 import srd_5_2_feat_en from '../../../../content/dnd5e/srd-5.2/i18n/en/feats.json';
+import srd_5_2_hazard_en from '../../../../content/dnd5e/srd-5.2/i18n/en/hazards.json';
 import srd_5_2_item_en from '../../../../content/dnd5e/srd-5.2/i18n/en/items.json';
 import srd_5_2_language_en from '../../../../content/dnd5e/srd-5.2/i18n/en/languages.json';
 import srd_5_2_optional_feature_en from '../../../../content/dnd5e/srd-5.2/i18n/en/optional-features.json';
@@ -56,6 +61,7 @@ import srd_5_2_rule_en from '../../../../content/dnd5e/srd-5.2/i18n/en/rules.jso
 import srd_5_2_species_en from '../../../../content/dnd5e/srd-5.2/i18n/en/species.json';
 import srd_5_2_spell_en from '../../../../content/dnd5e/srd-5.2/i18n/en/spells.json';
 import srd_5_2_status_en from '../../../../content/dnd5e/srd-5.2/i18n/en/statuses.json';
+import srd_5_2_trap_en from '../../../../content/dnd5e/srd-5.2/i18n/en/traps.json';
 import srd_5_2_weapon_mastery_en from '../../../../content/dnd5e/srd-5.2/i18n/en/weapon-masteries.json';
 import srd_5_2_action_pt from '../../../../content/dnd5e/srd-5.2/i18n/pt/actions.json';
 import srd_5_2_background_pt from '../../../../content/dnd5e/srd-5.2/i18n/pt/backgrounds.json';
@@ -63,6 +69,7 @@ import srd_5_2_class_pt from '../../../../content/dnd5e/srd-5.2/i18n/pt/classes.
 import srd_5_2_condition_pt from '../../../../content/dnd5e/srd-5.2/i18n/pt/conditions.json';
 import srd_5_2_disease_pt from '../../../../content/dnd5e/srd-5.2/i18n/pt/diseases.json';
 import srd_5_2_feat_pt from '../../../../content/dnd5e/srd-5.2/i18n/pt/feats.json';
+import srd_5_2_hazard_pt from '../../../../content/dnd5e/srd-5.2/i18n/pt/hazards.json';
 import srd_5_2_item_pt from '../../../../content/dnd5e/srd-5.2/i18n/pt/items.json';
 import srd_5_2_language_pt from '../../../../content/dnd5e/srd-5.2/i18n/pt/languages.json';
 import srd_5_2_optional_feature_pt from '../../../../content/dnd5e/srd-5.2/i18n/pt/optional-features.json';
@@ -70,6 +77,7 @@ import srd_5_2_rule_pt from '../../../../content/dnd5e/srd-5.2/i18n/pt/rules.jso
 import srd_5_2_species_pt from '../../../../content/dnd5e/srd-5.2/i18n/pt/species.json';
 import srd_5_2_spell_pt from '../../../../content/dnd5e/srd-5.2/i18n/pt/spells.json';
 import srd_5_2_status_pt from '../../../../content/dnd5e/srd-5.2/i18n/pt/statuses.json';
+import srd_5_2_trap_pt from '../../../../content/dnd5e/srd-5.2/i18n/pt/traps.json';
 import srd_5_2_weapon_mastery_pt from '../../../../content/dnd5e/srd-5.2/i18n/pt/weapon-masteries.json';
 import srd_5_2_item_data from '../../../../content/dnd5e/srd-5.2/items.json';
 import srd_5_2_language_data from '../../../../content/dnd5e/srd-5.2/languages.json';
@@ -78,6 +86,7 @@ import srd_5_2_rule_data from '../../../../content/dnd5e/srd-5.2/rules.json';
 import srd_5_2_species_data from '../../../../content/dnd5e/srd-5.2/species.json';
 import srd_5_2_spell_data from '../../../../content/dnd5e/srd-5.2/spells.json';
 import srd_5_2_status_data from '../../../../content/dnd5e/srd-5.2/statuses.json';
+import srd_5_2_trap_data from '../../../../content/dnd5e/srd-5.2/traps.json';
 import srd_5_2_weapon_mastery_data from '../../../../content/dnd5e/srd-5.2/weapon-masteries.json';
 
 export type ContentFile = {
@@ -147,6 +156,11 @@ export const CONTENT_FILES: Readonly<Record<string, Readonly<Record<string, Cont
       data: srd_5_1_disease_data,
       texts: srd_5_1_disease_en,
       translations: { pt: srd_5_1_disease_pt },
+    },
+    trap: {
+      data: srd_5_1_trap_data,
+      texts: srd_5_1_trap_en,
+      translations: { pt: srd_5_1_trap_pt },
     },
   },
   'srd-5.2': {
@@ -219,6 +233,16 @@ export const CONTENT_FILES: Readonly<Record<string, Readonly<Record<string, Cont
       data: srd_5_2_disease_data,
       texts: srd_5_2_disease_en,
       translations: { pt: srd_5_2_disease_pt },
+    },
+    trap: {
+      data: srd_5_2_trap_data,
+      texts: srd_5_2_trap_en,
+      translations: { pt: srd_5_2_trap_pt },
+    },
+    hazard: {
+      data: srd_5_2_hazard_data,
+      texts: srd_5_2_hazard_en,
+      translations: { pt: srd_5_2_hazard_pt },
     },
   },
 };

@@ -45,6 +45,7 @@
     "content:languages": "npx tsx scripts/content/import-5etools-languages.ts",
     "content:rules": "npx tsx scripts/content/import-5etools-rules.ts",
     "content:diseases": "npx tsx scripts/content/import-5etools-diseases.ts",
+    "content:traps": "npx tsx scripts/content/import-5etools-traps.ts",
     "content:foundry-class-names": "npx tsx scripts/content/import-foundry-class-names.ts",
     "content:index": "npx tsx scripts/content/content-index.ts",
     "content:notice": "npx tsx scripts/content/notice.ts",

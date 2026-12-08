@@ -2,7 +2,7 @@
 
 > **Para agentes:** use superpowers:executing-plans, tarefa por tarefa. Os passos usam caixas (`- [ ]`). Os títulos das tarefas ficam como `### Task N` para o lote do `work-batch` contar as tarefas.
 
-**Estado:** **aprovado pela Rebeca em 08/12**, as duas tarefas, com a decisão 5 corrigida e a regra da fonte abaixo. É o último bloco de dados da ordem aprovada em 05/12 (itens mágicos, criaturas, depois este), escrito por um lote sem acompanhamento. Pode andar antes ou depois das criaturas (o plano está no #380): um não depende do outro. Nada foi implementado. Só os dados; usar na mesa fica para a etapa de telas.
+**Estado:** **aprovado pela Rebeca em 08/12**, as duas tarefas, com a decisão 5 corrigida e a regra da fonte abaixo. As duas tarefas foram feitas no mesmo dia, num PR só, e conferidas frase por frase nos PDFs; as decisões 7 a 9 são do Claude, pela delegação de 08/12. É o último bloco de dados da ordem aprovada em 05/12 (itens mágicos, criaturas, depois este), escrito por um lote sem acompanhamento. Pode andar antes ou depois das criaturas (o plano está no #380): um não depende do outro. Nada foi implementado. Só os dados; usar na mesa fica para a etapa de telas.
 
 **Objetivo:** trazer para `content/` as doenças, armadilhas e perigos do SRD das duas edições.
 
@@ -46,6 +46,19 @@ Aprovadas pela Rebeca em 08/12; a 5 foi corrigida por ela.
 5. **Remissão a livro pago vira a redação do SRD** (Falling Net, High Altitude): o texto fica como o PDF imprime. Nada mecânico some, nenhuma regra é inventada, e texto de livro pago não entra nem parafraseado. A tag de Loucura do 5.1 vira texto simples, como no glossário.
 6. **`{@hazard}` fica no texto como vem**; tags clicáveis são outro trabalho.
 
+Do Claude, na implementação (delegação de 08/12):
+
+7. **A armadilha de 2024 guarda a linha de duração impressa** em `duration` no texto, também quando é instantânea. O 5etools guarda só `instant` para a Estátua que Lança Fogo e os Dardos Envenenados, mas o PDF (p. 199-200) diz que elas reiniciam ("Instantaneous, and the trap resets at the start of the next turn…"); a linha vem de uma tabela do importador, conferida no PDF.
+8. **O SRD 5.1 não tem perigos.** Queda, Sufocamento e Comida e Água estão em "The Environment" (regras de aventura), não como perigos; ficam para a auditoria do fim do conteúdo, com o resto do glossário que o 5.1 não tem.
+9. **Os textos de limpeza** (`render`, `checkFields`, `SRD_FIXES`, gravação dos arquivos) saíram de `5etools-rules.ts` para `scripts/content/5etools-common.ts`; o glossário importado não mudou.
+
+## O que a conferência nos PDFs achou
+
+Cada frase do texto em inglês foi procurada no PDF (as que não acharam por quebra de página foram conferidas à mão). Diferenças que viraram `SRD_FIXES`:
+
+- 5.1: Loucura da Febre Gargalhante (`as described in "Madness."`, como o glossário), a remissão ao capítulo 8 nos Fossos e ao capítulo 7 na Esfera de Aniquilação.
+- 5.2: o Player's Handbook na Rede Caindo (vira "Adventuring Gear"), os parênteses no Fosso Escondido, a vírgula nos Dardos Envenenados, o capítulo 2 na Grande Altitude (vira "Travel Pace") e a remissão à Água Gelada no Gelo Fino, que o PDF imprime.
+
 ## Fora deste PR
 
 - Usar na mesa ou na ficha.
@@ -55,12 +68,12 @@ Aprovadas pela Rebeca em 08/12; a 5 foi corrigida por ela.
 
 ### Task 1: doenças
 
-- [ ] Schema `{ id }` com texto `{ name, type?, description }`; importador lendo `disease` do `conditionsdiseases.json`; filtro `DMG`/`XDMG`.
-- [ ] A tag de Loucura do 5.1 em `SRD_FIXES`; tipo novo ligado em todos os lugares; teste de carregamento.
-- [ ] Conferir nos PDFs, frase por frase.
+- [x] Schema `{ id }` com texto `{ name, type?, description }`; importador lendo `disease` do `conditionsdiseases.json`; filtro `DMG`/`XDMG`.
+- [x] A tag de Loucura do 5.1 em `SRD_FIXES`; tipo novo ligado em todos os lugares; teste de carregamento.
+- [x] Conferir nos PDFs, frase por frase.
 
 ### Task 2: armadilhas e perigos
 
-- [ ] Schemas de armadilha e perigo (decisões 2 e 3); um importador para `trapshazards.json`.
-- [ ] `SRD_FIXES` de Falling Net e High Altitude; tipos ligados; teste de carregamento.
-- [ ] Conferir nos PDFs, frase por frase; atualizar o `docs/INDEX.md` e o estado deste plano.
+- [x] Schemas de armadilha e perigo (decisões 2 e 3); um importador para `trapshazards.json`.
+- [x] `SRD_FIXES` de Falling Net e High Altitude; tipos ligados; teste de carregamento.
+- [x] Conferir nos PDFs, frase por frase; atualizar o `docs/INDEX.md` e o estado deste plano.

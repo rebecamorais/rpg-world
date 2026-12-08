@@ -29,7 +29,8 @@
     "language": "languages",
     "action": "actions",
     "status": "statuses",
-    "disease": "diseases"
+    "disease": "diseases",
+    "trap": "traps"
   },
   "servedLocales": ["en", "pt"],
   "credits": [
@@ -41,7 +42,7 @@
     {
       "provider": "5etools",
       "locale": "en",
-      "types": ["spell", "disease"]
+      "types": ["spell", "disease", "trap"]
     },
     {
       "provider": "5etools",
@@ -57,7 +58,8 @@
         "language",
         "action",
         "status",
-        "disease"
+        "disease",
+        "trap"
       ]
     },
     {
@@ -79,13 +81,14 @@
         "language",
         "action",
         "status",
-        "disease"
+        "disease",
+        "trap"
       ]
     },
     {
       "provider": "rpg-world-community",
       "locale": "pt",
-      "types": ["condition", "disease"]
+      "types": ["condition", "disease", "trap"]
     },
     {
       "provider": "srd-5.1-es",

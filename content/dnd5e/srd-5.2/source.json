@@ -25,7 +25,9 @@
     "rule": "rules",
     "action": "actions",
     "status": "statuses",
-    "disease": "diseases"
+    "disease": "diseases",
+    "trap": "traps",
+    "hazard": "hazards"
   },
   "servedLocales": ["en", "pt"],
   "credits": [
@@ -46,7 +48,9 @@
         "rule",
         "action",
         "status",
-        "disease"
+        "disease",
+        "trap",
+        "hazard"
       ]
     },
     {
@@ -78,7 +82,9 @@
         "rule",
         "action",
         "status",
-        "disease"
+        "disease",
+        "trap",
+        "hazard"
       ]
     },
     {
