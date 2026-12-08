@@ -2,7 +2,7 @@
 
 > **Para agentes:** use superpowers:executing-plans, tarefa por tarefa. Os passos usam caixas (`- [ ]`). Os títulos das tarefas ficam como `### Task N` para o lote do `work-batch` contar as tarefas.
 
-**Estado:** **aprovado pela Rebeca em 08/12**, as quatro tarefas, com as decisões 3, 4, 6 e 7 corrigidas e os requisitos abaixo. É o próximo passo da ordem aprovada em 05/12 (itens mágicos, depois as criaturas, depois armadilhas, perigos e doenças, #372), escrito por um lote sem acompanhamento. **Tarefa 1 feita em 08/12** (as 137 criaturas de ND 0 a 1 do 5.1, conferidas no PDF); as tarefas 2 a 4 vêm em PRs próprios. Só os dados; o combate e a ficha ficam para o fim, depois de todo o conteúdo do SRD estar em arquivo (decisão da Rebeca, 30/11).
+**Estado:** **aprovado pela Rebeca em 08/12**, as quatro tarefas, com as decisões 3, 4, 6 e 7 corrigidas e os requisitos abaixo. É o próximo passo da ordem aprovada em 05/12 (itens mágicos, depois as criaturas, depois armadilhas, perigos e doenças, #372), escrito por um lote sem acompanhamento. **Tarefa 1 feita em 08/12** (as 137 criaturas de ND 0 a 1 do 5.1, conferidas no PDF). **Tarefa 2 feita em 08/12** (as 322 criaturas do 5.1, conferidas no PDF). As tarefas 3 e 4 vêm em PRs próprios. Só os dados; o combate e a ficha ficam para o fim, depois de todo o conteúdo do SRD estar em arquivo (decisão da Rebeca, 30/11).
 
 **Objetivo:** trazer para `content/` as fichas de criatura do SRD das duas edições, no molde dos outros arquivos do SRD, para que o combate da mesa possa depois oferecer "adicionar criatura do SRD" (o terceiro item da #287, fora deste plano).
 
@@ -70,9 +70,9 @@ Cada tarefa é um PR.
 
 ### Task 2: o resto do 5.1
 
-- [ ] Importar as 322 do MM e o Avatar of Death, com conjuração e ações lendárias.
-- [ ] Conferir no PDF do SRD 5.1, como na tarefa 1.
-- [ ] `npm run content:saved-keys` não muda (criaturas não são salvas na ficha hoje); conferir.
+- [x] Importar as 322 do MM e o Avatar of Death, com conjuração e ações lendárias.
+- [x] Conferir no PDF do SRD 5.1, como na tarefa 1.
+- [x] `npm run content:saved-keys` não muda (criaturas não são salvas na ficha hoje); conferir.
 
 ### Task 3: o 5.2
 
@@ -93,9 +93,29 @@ Dois scripts compararam as 137 criaturas com o texto do PDF do SRD 5.1: um refaz
 - **Caixas de variante (decisão 4):** até o ND 1, o SRD 5.1 imprime duas: "Insect Swarms" (p. 390-391) e "Diseased Giant Rats" (p. 378). Os quatro enxames da primeira (besouros, centopeias, aranhas, vespas) são criaturas com `variantOf: 'swarm-of-insects'`, conferidos contra o bloco de base e a caixa; a segunda vai no texto do Rato Gigante (`variants`), com a frase do ND que o 5etools perde. As caixas do Monster Manual que o SRD não imprime (Familiars, Summon Mephits, Drow Magic Armor, Giant Lizard Traits, Psychic Gray Ooze, Satyr Pipes, Warhorse Armor, Customizing Dragons) ficam fora, numa lista do importador; uma caixa que não está na lista para a importação.
 - **Falsos alarmes** do script de frases: quebras de página no meio da frase (Armadura Animada, Javali, Drow, Hiena Gigante, Vespa Gigante, Tubarão de Recife).
 
-Decisões do Claude (a conferir):
+Decisões do Claude, **aprovadas pela Rebeca em 08/12** (valem para as próximas tarefas):
 
 8. **Erros de digitação óbvios do PDF não são copiados.** "has following" (Acólito), "an 20-foot" (filhotes de dragão de latão e de cobre), "make on a" (Imp), "its takes" (Monstro da Ferrugem): o texto fica como o 5etools corrige. A regra muda, a mecânica não.
 9. **O enxame de uma caixa de variante é uma criatura**, com o campo `variantOf`, e não um texto no Enxame de Insetos: o combate vai precisar de um bloco de cada um para adicionar, e o 5etools já monta esse bloco a partir do SRD.
 10. **Nome na ordem de leitura.** O PDF do 5.1 põe alguns títulos em ordem de índice ("Gnome, Deep (Svirfneblin)"); o arquivo guarda "Deep Gnome (Svirfneblin)", o nome que o próprio SRD usa no texto e no 5.2. O id não muda.
 11. **Alinhamento como texto** ("any alignment", "neutral evil") e as etiquetas do tipo como dado em inglês (`shapechanger`), como o resto do conteúdo; a tradução das etiquetas fica com a tela que as mostrar.
+
+## O que a conferência da tarefa 2 achou (08/12)
+
+O 5etools tem 323 blocos no Monster Manual com a flag do SRD; o PDF do SRD 5.1 imprime **322**: o Súcubo e o Íncubo são um bloco só ("Succubus/Incubus", p. 349). As 137 criaturas da tarefa 1 continuam iguais, campo a campo. Os mesmos dois scripts da tarefa 1, agora com a frase procurada só no bloco da própria criatura, conferiram as 322. Sobraram só os erros de digitação da decisão 8 e três linhas esperadas (o rótulo "Damage Resistance" no singular do Arquimago e o deslocamento dos enxames, que vem da caixa).
+
+**Diferenças de mecânica** (o 5etools segue a errata do Monster Manual ou erra; vale o PDF, cada troca com a página e parando a importação se o 5etools mudar):
+
+- **Números:** deslocamento de escavação do Dragão de Latão Adulto (30 pés); +5 e +2 do Veterano Meio-Dragão Vermelho; Arcanismo +18 do Lich; perícias da Bruxa Noturna; Religião +4 do Sacerdote; "+9 to hit" da Mordida e do Ferrão do Verme Púrpura (o 5etools tem +14); CD 21 do Ataque de Asa do Dragão de Prata Adulto; CD 10 do Cavalo-Marinho Gigante; recarga 5–6 da Teia do Ettercap e 6 do Sopro Venenoso do Golem de Ferro; "3/day" do Efreeti.
+- **Ataques e regras:** o Multiataque da Marilith ("makes seven attacks") e do Lobisomem; Reactive da Marilith; Ambusher do Doppelganger; Variable Illumination do Fogo-Fátuo; munição não mágica do Monstro da Ferrugem; alcance da Salamandra; "one target" da Doninha; "Sneak Attack" sem "(1/Turn)" do Assassino; ordem das magias do Lich.
+- **Resistências e defesas:** os licantropos ("not made with silvered weapons"); CA de armadura escrita como o SRD (Erínia, Gigante de Fogo, Cavaleiro, Veterano); ordem das imunidades do Diabo do Gelo; nota de resistência da Bruxa Noturna.
+- **Idiomas:** Alce Gigante ("and Sylvan") e Kraken.
+- **Remissões ao Monster Manual:** a mordida dos cinco licantropos liga a regra "Player Characters as Lycanthropes" do Monster Manual; o SRD diz só "cursed with werewolf lycanthropy" (p. 326-328), e o arquivo também.
+
+**Blocos que o SRD não imprime** (ficam fora, numa lista do importador): Turn Immunity do Avatar da Morte (p. 218), Turn Defiance do Ghast (p. 311), Night Hag Items (p. 319). Das 24 caixas de variante que o 5etools traz nessas criaturas, o SRD 5.1 imprime só "Diseased Giant Rats" (tarefa 1); as outras 23 (Customizing Dragons, Genie Powers, Hag Covens, Nonhuman Lycanthropes…) estão na lista do importador como fora do SRD. A caixa "Insect Swarms" o 5etools já traz como os quatro enxames.
+
+**Ações lendárias:** o 5etools não traz o parágrafo de abertura; o importador o escreve como o SRD 5.1 (número de ações, "Only one legendary action option…", "regains spent legendary actions"), com o nome curto que o PDF usa ("the dragon", "the sphinx", o nome próprio sem "The"). O número fica nos dados (`legendaryActions`). **Covil e efeitos regionais:** o SRD 5.1 não imprime nenhum; o ND "em coven" das bruxas vem de uma caixa que o SRD não tem e fica fora.
+
+**Casos especiais:** o Avatar da Morte tem PV em palavras ("half the hit point maximum of its summoner") e ND "—": os dois ficam só no texto, sem número nos dados (XP 0). O alinhamento com chance do Gigante das Nuvens sai como o PDF ("neutral good (50%) or neutral evil (50%)"). A conjuração que o 5etools esconde (`hidden`) não é impressa.
+
+**Correções de redação** (decisão 8, sem mudar mecânica): "an 60-foot", "has following", "its takes", "make on a", "Strength and succeeding", o ponto que falta no Cloaker, a posição do asterisco do Arquimago. O texto fica como o 5etools corrige.

@@ -21,6 +21,7 @@ import {
   type CreatureBook,
   type FiveToolsCreature,
   challengeValue,
+  isSameBlockAsAnother,
   isSrdCreature,
   toCreature,
   unusedSrdFixes,
@@ -28,7 +29,7 @@ import {
 import { VERSION, fetchJson } from './5etools-source';
 
 /** The parts imported so far, by source (part 1: challenge 0 to 1 of the SRD 5.1). */
-const MAX_CHALLENGE: Readonly<Partial<Record<CreatureBook, number>>> = { 'srd-5.1': 1 };
+const MAX_CHALLENGE: Readonly<Partial<Record<CreatureBook, number>>> = { 'srd-5.1': Infinity };
 
 const FILES: Readonly<Record<CreatureBook, string[]>> = {
   'srd-5.1': ['bestiary-mm.json', 'bestiary-dmg.json'],
@@ -50,7 +51,7 @@ async function main() {
       throw new Error(
         `${book}: SRD fixes for creatures 5etools no longer has: ${unused.join(', ')}`,
       );
-    const part = srd.filter((c) => challengeValue(c) <= max);
+    const part = srd.filter((c) => challengeValue(c) <= max && !isSameBlockAsAnother(c.name, book));
     const n = await writeContentFiles(
       book,
       'creatures.json',

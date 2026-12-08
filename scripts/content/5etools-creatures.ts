@@ -268,17 +268,27 @@ const ALIGNMENT_SETS: Readonly<Record<string, string>> = {
   'C,G,L,NX': 'any good alignment',
 };
 
-function toAlignment(creature: FiveToolsCreature) {
-  const codes = creature.alignment ?? fail(creature, 'missing alignment');
-  if (codes.some((c) => typeof c !== 'string')) return fail(creature, 'alignment with chances');
-  const key = [...(codes as string[])].sort().join(',');
+function alignmentOf(creature: FiveToolsCreature, codes: string[]) {
+  const key = [...codes].sort().join(',');
   if (ALIGNMENT_SETS[key]) return ALIGNMENT_SETS[key];
-  const words = (codes as string[]).map(
-    (c) => ALIGNMENT_WORDS[c] ?? fail(creature, `alignment ${c}`),
-  );
+  const words = codes.map((c) => ALIGNMENT_WORDS[c] ?? fail(creature, `alignment ${c}`));
   if (words.length === 2 && words[0] === 'neutral' && words[1] === 'neutral') return 'neutral';
   if (words.length > 2) return fail(creature, `alignment ${key}`);
   return words.join(' ');
+}
+
+function toAlignment(creature: FiveToolsCreature) {
+  const codes = creature.alignment ?? fail(creature, 'missing alignment');
+  if (codes.every((c) => typeof c === 'string')) return alignmentOf(creature, codes as string[]);
+  // "neutral good (50%) or neutral evil (50%)" (Cloud Giant)
+  return codes
+    .map((c) => {
+      if (typeof c === 'string') return fail(creature, 'alignment mixing chances and codes');
+      checkFields(c, ['alignment', 'chance'], []);
+      if (c.chance === undefined) fail(creature, 'alignment without its chance');
+      return `${alignmentOf(creature, c.alignment)} (${c.chance}%)`;
+    })
+    .join(' or ');
 }
 
 function toArmorClass(creature: FiveToolsCreature): { values: number[]; printed: string } {
@@ -364,10 +374,10 @@ function toDamage(
   };
 }
 
-// "blindsight 30 ft. or 10 ft. while deafened (blind beyond this radius)" (Grimlock): the data keeps
-// the first distance; the condition is in the printed line
+// "blindsight 30 ft. or 10 ft. while deafened (blind beyond this radius)" (Grimlock), "darkvision 60
+// ft. (rat form only)" (Wererat): the data keeps the first distance; the condition is in the printed line
 const SENSE =
-  /^(blindsight|darkvision|tremorsense|truesight) (\d+) ft\.(?: or \d+ ft\. while \w+)?(?: \(blind beyond this radius\))?$/;
+  /^(blindsight|darkvision|tremorsense|truesight) (\d+) ft\.(?: or \d+ ft\. while \w+)?(?: \((?:blind beyond this radius|\w+ form only)\))?$/;
 
 function toSenses(creature: FiveToolsCreature) {
   if (!creature.senses?.length) return {};
@@ -404,8 +414,19 @@ function toType(creature: FiveToolsCreature) {
   };
 }
 
-function toChallenge(creature: FiveToolsCreature) {
-  if (creature.cr === undefined) return fail(creature, 'missing challenge');
+/**
+ * The SRD 5.1 prints no coven challenge: it comes from the Monster Manual's "Hag Covens" box,
+ * which the SRD leaves out (`SRD_VARIANTS`).
+ */
+/**
+ * The SRD 5.1 Avatar of Death (p. 218, under the Deck of Many Things) prints "Challenge — (0 XP)"
+ * and its hit points in words.
+ */
+const NO_CHALLENGE = new Set(['Avatar of Death']);
+
+function toChallenge(creature: FiveToolsCreature, book: CreatureBook) {
+  if (creature.cr === undefined)
+    return NO_CHALLENGE.has(creature.name) ? { xp: 0 } : fail(creature, 'missing challenge');
   const cr = typeof creature.cr === 'string' ? { cr: creature.cr } : creature.cr;
   checkFields(cr, ['cr', 'lair', 'coven', 'xp'], []);
   const xp = 'xp' in cr && cr.xp !== undefined ? cr.xp : XP_BY_CR[cr.cr];
@@ -414,7 +435,7 @@ function toChallenge(creature: FiveToolsCreature) {
     challenge: cr.cr,
     xp,
     ...('lair' in cr && cr.lair ? { challengeInLair: cr.lair } : {}),
-    ...('coven' in cr && cr.coven ? { challengeInCoven: cr.coven } : {}),
+    ...('coven' in cr && cr.coven && book !== 'srd-5.1' ? { challengeInCoven: cr.coven } : {}),
   };
 }
 
@@ -481,15 +502,18 @@ const toBlocks = (
   blocks: Block[] | undefined,
   fix: (name: string, text: string) => string,
   rename: (name: string) => string,
-) =>
-  blocks?.length
+  dropped: (name: string) => boolean,
+) => {
+  const kept = (blocks ?? []).filter((b) => !dropped(b.name));
+  return kept.length
     ? {
-        blocks: blocks.map((b) => {
+        blocks: kept.map((b) => {
           checkFields(b as object, ['name', 'entries'], []);
           return { name: rename(b.name), description: fix(b.name, renderSrd(b.entries)) };
         }),
       }
     : {};
+};
 
 /**
  * Where the 5etools text isn't the SRD's, by creature and block (`<creature>:<block>`), found by
@@ -521,6 +545,81 @@ const SRD_FIXES: Readonly<Record<CreatureBook, SrdFixes>> = {
         to: 'spread with their bites. A diseased giant rat has a challenge rating of 1/8 (25 XP) and the following action instead of its normal bite attack.\n',
       },
     ],
+    // p. 279
+    'Doppelganger:Ambusher': [
+      {
+        from: 'any creature it {@status surprised}.',
+        to: 'any creature it has {@status surprised}.',
+      },
+    ],
+    // p. 308
+    'Ettercap:Web {@recharge 5}': [
+      {
+        from: 'The effect ends if the webbing is destroyed. The webbing has AC 10, 5 hit points, is vulnerable to fire damage and immune to bludgeoning, poison and psychic damage.',
+        to: 'The effect also ends if the webbing is destroyed. The webbing has AC 10, 5 hit points, vulnerability to fire damage, and immunity to bludgeoning, poison, and psychic damage.',
+      },
+    ],
+    // p. 325: the SRD names the spell without its wizard, so it comes first in the line
+    'Lich:Spellcasting': [
+      {
+        from: "{@spell detect thoughts}, {@spell invisibility}, {@spell Melf's acid arrow}, {@spell mirror image}",
+        to: '{@spell acid arrow}, {@spell detect thoughts}, {@spell invisibility}, {@spell mirror image}',
+      },
+    ],
+    // p. 302
+    'Adult Silver Dragon:Wing Attack (Costs 2 Actions)': [{ from: '{@dc 22}', to: '{@dc 21}' }],
+    // p. 310
+    'Efreeti:Innate Spellcasting': [
+      { from: '3/day each: {@spell enlarge/reduce}', to: '3/day: {@spell enlarge/reduce}' },
+    ],
+    // p. 378
+    'Giant Sea Horse:Charge': [{ from: '{@dc 11}', to: '{@dc 10}' }],
+    // p. 343
+    'Rust Monster:Rust Metal': [{ from: 'Non magical ammunition', to: 'Nonmagical ammunition' }],
+    // p. 344
+    'Salamander:Spear': [{ from: 'range 20/60 ft.', to: 'range 20 ft./60 ft.' }],
+    // p. 392
+    'Weasel:Bite': [{ from: 'reach 5 ft., one creature.', to: 'reach 5 ft., one target.' }],
+    // p. 272
+    'Marilith:Reactive': [{ from: 'every turn in combat.', to: 'every turn in a combat.' }],
+    'Marilith:Multiattack': [
+      { from: 'The marilith can make seven attacks:', to: 'The marilith makes seven attacks:' },
+    ],
+    // p. 340: "+9 to hit" (the Monster Manual errata made it +14)
+    'Purple Worm:Bite': [{ from: '{@hit 14}', to: '{@hit 9}' }],
+    'Purple Worm:Tail Stinger': [{ from: '{@hit 14}', to: '{@hit 9}' }],
+    // p. 328
+    // pp. 326-328: the SRD names the curse; 5etools links the Monster Manual's player rule
+    ...Object.fromEntries(
+      [
+        ['Werebear', 'Bite (Bear or Hybrid Form Only)'],
+        ['Wereboar', 'Tusks (Boar or Hybrid Form Only)'],
+        ['Wererat', 'Bite (Rat or Hybrid Form Only)'],
+        ['Weretiger', 'Bite (Tiger or Hybrid Form Only)'],
+        ['Werewolf', 'Bite (Wolf or Hybrid Form Only)'],
+      ].map(([name, block]) => [
+        `${name}:${block}`,
+        [
+          {
+            from: `${name.toLowerCase()} {@variantrule Player Characters as Lycanthropes|MM|lycanthropy}`,
+            to: `${name.toLowerCase()} lycanthropy`,
+          },
+        ],
+      ]),
+    ),
+    'Werewolf:Multiattack (Humanoid or Hybrid Form Only)': [
+      {
+        from: 'The werewolf makes two attacks: two with its spear (humanoid form) or one with its bite and one with its claws (hybrid form).',
+        to: 'The werewolf makes two attacks: one with its bite and one with its claws or spear.',
+      },
+    ],
+    // p. 355
+    "Will-o'-Wisp:Variable Illumination": [
+      {
+        from: 'in a 5 to 20-foot radius and dim light for an additional number of ft. equal',
+        to: 'in a 5- to 20-foot radius and dim light for an additional number of feet equal',
+      },
+    ],
     // p. 277
     'Imp:Invisibility': [{ from: 'until it attacks, or until', to: 'until it attacks or until' }],
     // p. 344: the stealth bonus is in the Skills line, not in the trait
@@ -537,6 +636,25 @@ type FieldFix = {
   };
 }[keyof FiveToolsCreature];
 
+/** The lycanthropes' immunity, as the SRD 5.1 prints it (p. 326-328). */
+const WERE_IMMUNE: FieldFix = {
+  field: 'immune',
+  from: [
+    {
+      immune: ['bludgeoning', 'piercing', 'slashing'],
+      note: "from nonmagical attacks that aren't silvered",
+      cond: true,
+    },
+  ],
+  to: [
+    {
+      immune: ['bludgeoning', 'piercing', 'slashing'],
+      note: 'from nonmagical attacks not made with silvered weapons',
+      cond: true,
+    },
+  ],
+};
+
 /**
  * Where a 5etools field isn't what the SRD prints, mostly the Monster Manual errata the SRD doesn't
  * have. The field as 5etools has it (`from`) and as the SRD prints it (`to`); the import stops when
@@ -544,6 +662,154 @@ type FieldFix = {
  */
 const SRD_FIELD_FIXES: Readonly<Record<CreatureBook, Readonly<Record<string, FieldFix[]>>>> = {
   'srd-5.1': {
+    // p. 291: "burrow 30 ft."
+    'Adult Brass Dragon': [
+      {
+        field: 'speed',
+        from: { walk: 40, burrow: 40, fly: 80 },
+        to: { walk: 40, burrow: 30, fly: 80 },
+      },
+    ],
+    // p. 276
+    Erinyes: [
+      {
+        field: 'ac',
+        from: [{ ac: 18, from: ['{@item plate armor|phb}'] }],
+        to: [{ ac: 18, from: ['plate'] }],
+      },
+    ],
+    // p. 312
+    'Fire Giant': [
+      {
+        field: 'ac',
+        from: [{ ac: 18, from: ['{@item plate armor|phb}'] }],
+        to: [{ ac: 18, from: ['plate'] }],
+      },
+    ],
+    // p. 400
+    Knight: [
+      {
+        field: 'ac',
+        from: [{ ac: 18, from: ['{@item plate armor|phb}'] }],
+        to: [{ ac: 18, from: ['plate'] }],
+      },
+    ],
+    // p. 403
+    Veteran: [
+      {
+        field: 'ac',
+        from: [{ ac: 17, from: ['{@item splint armor|phb}'] }],
+        to: [{ ac: 17, from: ['splint'] }],
+      },
+    ],
+    // p. 375
+    'Giant Elk': [
+      {
+        field: 'languages',
+        from: ['Giant Elk', "understands Common, Elvish, Sylvan but can't speak them"],
+        to: ['Giant Elk', "understands Common, Elvish, and Sylvan but can't speak them"],
+      },
+    ],
+    // p. 321
+    'Half-Red Dragon Veteran': [
+      {
+        field: 'ac',
+        from: [{ ac: 18, from: ['{@item plate armor|phb}'] }],
+        to: [{ ac: 18, from: ['plate'] }],
+      },
+      {
+        field: 'skill',
+        from: { athletics: '+6', perception: '+3' },
+        to: { athletics: '+5', perception: '+2' },
+      },
+    ],
+    // p. 277: the SRD's order
+    'Ice Devil': [
+      { field: 'immune', from: ['fire', 'poison', 'cold'], to: ['cold', 'fire', 'poison'] },
+    ],
+    // p. 324
+    Kraken: [
+      {
+        field: 'languages',
+        from: [
+          'Abyssal',
+          'Celestial',
+          'Infernal',
+          'Primordial',
+          "telepathy 120 ft. but can't speak",
+        ],
+        to: [
+          "understands Abyssal, Celestial, Infernal, and Primordial but can't speak",
+          'telepathy 120 ft.',
+        ],
+      },
+    ],
+    // p. 325
+    Lich: [
+      {
+        field: 'skill',
+        from: { arcana: '+19', history: '+12', insight: '+9', perception: '+9' },
+        to: { arcana: '+18', history: '+12', insight: '+9', perception: '+9' },
+      },
+    ],
+    // p. 319
+    'Night Hag': [
+      {
+        field: 'skill',
+        from: { deception: '+6', insight: '+5', perception: '+5', stealth: '+5' },
+        to: { deception: '+7', insight: '+6', perception: '+6', stealth: '+6' },
+      },
+      {
+        field: 'resist',
+        from: [
+          'cold',
+          'fire',
+          {
+            resist: ['bludgeoning', 'piercing', 'slashing'],
+            note: "from nonmagical attacks that aren't silvered",
+            cond: true,
+          },
+        ],
+        to: [
+          'cold',
+          'fire',
+          {
+            resist: ['bludgeoning', 'piercing', 'slashing'],
+            note: 'from nonmagical attacks not made with silvered weapons',
+            cond: true,
+          },
+        ],
+      },
+    ],
+    // p. 401
+    Priest: [
+      {
+        field: 'skill',
+        from: { medicine: '+7', persuasion: '+3', religion: '+5' },
+        to: { medicine: '+7', persuasion: '+3', religion: '+4' },
+      },
+    ],
+    // p. 349: one block, "Succubus/Incubus"; 5etools' Incubus is the same block (`SAME_BLOCK`)
+    Succubus: [{ field: 'name', from: 'Succubus', to: 'Succubus/Incubus' }],
+    // p. 326: "in bear and hybrid form"
+    Werebear: [
+      {
+        field: 'ac',
+        from: [
+          { ac: 10, condition: 'in humanoid form' },
+          { ac: 11, from: ['natural armor'], condition: 'in bear or hybrid form' },
+        ],
+        to: [
+          { ac: 10, condition: 'in humanoid form' },
+          { ac: 11, from: ['natural armor'], condition: 'in bear and hybrid form' },
+        ],
+      },
+      WERE_IMMUNE,
+    ],
+    // p. 327-328: "...from nonmagical attacks not made with silvered weapons"
+    ...Object.fromEntries(
+      ['Wereboar', 'Wererat', 'Weretiger', 'Werewolf'].map((name) => [name, [WERE_IMMUNE]]),
+    ),
     // p. 305: "Hit Points 26 (4d8 + 8)"
     Duergar: [
       {
@@ -614,9 +880,40 @@ const SRD_NAME_FIXES: Readonly<Record<CreatureBook, Readonly<Record<string, stri
   'srd-5.1': {
     // p. 273
     'Quasit:Claw (Bite in Beast Form)': 'Claws (Bite in Beast Form)',
+    // p. 396
+    'Assassin:Sneak Attack (1/Turn)': 'Sneak Attack',
+    // p. 317: "Poison Breath (Recharge 6)"
+    'Iron Golem:Poison Breath {@recharge 5}': 'Poison Breath {@recharge 6}',
   },
   'srd-5.2': {},
 };
+
+/**
+ * Blocks 5etools has and the SRD doesn't print (`<creature>:<block>`), left out. The import stops
+ * if one of them is no longer there.
+ */
+const SRD_DROPPED_BLOCKS: Readonly<Record<CreatureBook, readonly string[]>> = {
+  'srd-5.1': [
+    // p. 218
+    'Avatar of Death:Turn Immunity',
+    // p. 311
+    'Ghast:Turn Defiance',
+    // p. 319: the Monster Manual's lore of the hag's items
+    'Night Hag:Night Hag Items',
+  ],
+  'srd-5.2': [],
+};
+
+/**
+ * 5etools creatures that are the same SRD block as another one (SRD 5.1 p. 349: "Succubus/Incubus"
+ * is one block; 5etools has a Succubus and an Incubus). They are left out of the import.
+ */
+const SAME_BLOCK: Readonly<Record<CreatureBook, Readonly<Record<string, string>>>> = {
+  'srd-5.1': { Incubus: 'Succubus' },
+  'srd-5.2': {},
+};
+
+export const isSameBlockAsAnother = (name: string, book: CreatureBook) => name in SAME_BLOCK[book];
 
 /**
  * Creatures the SRD doesn't print as a stat block of their own but as a variant box of another
@@ -642,18 +939,33 @@ const SRD_VARIANTS: Readonly<
   Record<CreatureBook, Readonly<Record<string, 'printed' | 'not in the SRD'>>>
 > = {
   'srd-5.1': {
-    // p. 378
+    // Checked against the SRD 5.1 PDF on 08/12: it prints only these two boxes ("Variant: Insect
+    // Swarms" is `VARIANT_OF`); every other title and first sentence is missing from it
+    'Bone Devil Polearm': 'not in the SRD',
     'Customizing Dragons': 'not in the SRD',
+    // p. 378
     'Diseased Giant Rats': 'printed',
+    'Drider Spellcasting': 'not in the SRD',
     'Drow Magic Armor and Weapons': 'not in the SRD',
+    Familiars: 'not in the SRD',
+    'Genie Powers': 'not in the SRD',
     'Giant Lizard Traits': 'not in the SRD',
+    'Hag Covens': 'not in the SRD',
+    'Ice Devil Spear': 'not in the SRD',
     'Imp Familiar': 'not in the SRD',
+    'Loathsome Limbs': 'not in the SRD',
+    'New Giant Options': 'not in the SRD',
+    'Nonhuman Lycanthropes': 'not in the SRD',
     'Pseudodragon Familiar': 'not in the SRD',
     'Psychic Gray Ooze': 'not in the SRD',
     'Quasit Familiar': 'not in the SRD',
+    'Rope of Entanglement': 'not in the SRD',
     'Satyr Pipes': 'not in the SRD',
+    'Summon Demon (1/Day)': 'not in the SRD',
+    'Summon Devil (1/Day)': 'not in the SRD',
     'Summon Mephits (1/Day)': 'not in the SRD',
     'Warhorse Armor': 'not in the SRD',
+    'Web Garrote': 'not in the SRD',
   },
   'srd-5.2': {},
 };
@@ -680,6 +992,24 @@ function toVariants(
     : undefined;
 }
 
+/**
+ * The paragraph the SRD prints before the legendary actions, which 5etools leaves to its renderer:
+ * "The dragon can take 3 legendary actions…" (SRD 5.1, every legendary creature). The block names
+ * the creature by its kind: "the dragon" for every dragon, "the sphinx" for both sphinxes.
+ */
+function legendaryIntro(creature: FiveToolsCreature, count: number) {
+  const short =
+    typeof creature.shortName === 'string'
+      ? creature.shortName
+      : / Dragon$/.test(creature.name)
+        ? 'dragon'
+        : /sphinx$/.test(creature.name)
+          ? 'sphinx'
+          : creature.name.toLowerCase();
+  const it = creature.isNamedCreature ? short : `The ${short}`;
+  return `${it} can take ${count} legendary actions, choosing from the options below. Only one legendary action option can be used at a time and only at the end of another creature's turn. ${it} regains spent legendary actions at the start of its turn.`;
+}
+
 const sameJson = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 function withFieldFixes(creature: FiveToolsCreature, book: CreatureBook): FiveToolsCreature {
@@ -698,6 +1028,9 @@ export const unusedSrdFixes = (book: CreatureBook, seen: string[]) => {
     ...Object.keys(SRD_FIXES[book]),
     ...Object.keys(SRD_NAME_FIXES[book]),
     ...Object.keys(SRD_FIELD_FIXES[book]),
+    ...SRD_DROPPED_BLOCKS[book],
+    ...Object.keys(SAME_BLOCK[book]),
+    ...Object.values(SAME_BLOCK[book]),
     ...Object.keys(VARIANT_OF[book]),
     ...Object.values(VARIANT_OF[book]),
   ].filter((key) => !names.has(key.split(':')[0]));
@@ -709,14 +1042,15 @@ export function toCreature(
 ): { data: CreatureData; text: CreatureText } {
   checkFields(source, READ, IGNORED);
   const creature = withFieldFixes(source, book);
-  if (creature.legendary || creature.legendaryHeader || creature.legendaryActions)
-    fail(creature, 'legendary actions (part 2 of the plan)');
+  if ((creature.legendaryHeader || creature.legendaryActions) && !creature.legendary)
+    fail(creature, 'legendary header without legendary actions');
   if (creature.size.length !== 1 && book === 'srd-5.1') fail(creature, 'more than one size');
 
   const abilities = Object.fromEntries(
     ABILITIES.map((a) => [upper(a), creature[a] ?? fail(creature, `missing ${a}`)]),
   ) as CreatureData['abilities'];
-  if (!('average' in creature.hp)) return fail(creature, 'special hit points');
+  const hp = creature.hp;
+  if (!('average' in hp) && !NO_CHALLENGE.has(creature.name)) fail(creature, 'special hit points');
   const ac = toArmorClass(creature);
   const speed = toSpeed(creature);
   const senses = toSenses(creature);
@@ -730,13 +1064,26 @@ export function toCreature(
   };
 
   const spellcasting = (creature.spellcasting ?? []).map((sc) => spellcastingBlock(creature, sc));
+  const dropped = (name: string) => {
+    const key = `${creature.name}:${name}`;
+    if (!SRD_DROPPED_BLOCKS[book].includes(key)) return false;
+    used.add(key);
+    return true;
+  };
   const rename = (name: string) => {
     used.add(`${creature.name}:${name}`);
     return SRD_NAME_FIXES[book][`${creature.name}:${name}`] ?? name;
   };
-  const traits = toBlocks([...(creature.trait ?? []), ...spellcasting], fix, rename).blocks;
-  const actions = toBlocks(creature.action, fix, rename).blocks;
-  const reactions = toBlocks(creature.reaction, fix, rename).blocks;
+  const traits = toBlocks(
+    [...(creature.trait ?? []), ...spellcasting],
+    fix,
+    rename,
+    dropped,
+  ).blocks;
+  const actions = toBlocks(creature.action, fix, rename, dropped).blocks;
+  const reactions = toBlocks(creature.reaction, fix, rename, dropped).blocks;
+  const legendary = toBlocks(creature.legendary, fix, rename, dropped).blocks;
+  const legendaryCount = creature.legendaryActions ?? 3;
   const variantOf = VARIANT_OF[book][creature.name];
   const variants = toVariants(creature, book, fix);
 
@@ -746,7 +1093,7 @@ export function toCreature(
     ...(variantOf ? { variantOf: contentIdFromName(variantOf) } : {}),
     ...toType(creature),
     armorClass: ac.values,
-    hitPoints: { average: creature.hp.average, formula: creature.hp.formula },
+    ...('average' in hp ? { hitPoints: { average: hp.average, formula: hp.formula } } : {}),
     speed: speed.data,
     abilities,
     ...(creature.save
@@ -783,13 +1130,15 @@ export function toCreature(
           ),
         }
       : {}),
-    ...toChallenge(creature),
+    ...toChallenge(creature, book),
+    ...(legendary ? { legendaryActions: legendaryCount } : {}),
   };
   const text: CreatureText = {
     name: creature.name,
     alignment: toAlignment(creature),
     armorClass: ac.printed,
     speed: speed.printed,
+    ...('special' in hp ? { hitPoints: hp.special } : {}),
     ...(senses.printed ? { senses: senses.printed } : {}),
     ...(creature.languages?.length ? { languages: creature.languages.join(', ') } : {}),
     ...(vulnerable.printed ? { damageVulnerabilities: vulnerable.printed } : {}),
@@ -801,12 +1150,22 @@ export function toCreature(
     ...(traits ? { traits } : {}),
     ...(actions ? { actions } : {}),
     ...(reactions ? { reactions } : {}),
+    ...(legendary
+      ? {
+          legendaryIntro: creature.legendaryHeader
+            ? fix('legendary', renderSrd(creature.legendaryHeader))
+            : legendaryIntro(creature, legendaryCount),
+          legendaryActions: legendary,
+        }
+      : {}),
     ...(variants ? { variants } : {}),
   };
   // A fix whose block 5etools renamed or dropped would do nothing: stop instead
-  const missed = [...Object.keys(SRD_FIXES[book]), ...Object.keys(SRD_NAME_FIXES[book])].filter(
-    (key) => key.startsWith(`${creature.name}:`) && !used.has(key),
-  );
+  const missed = [
+    ...Object.keys(SRD_FIXES[book]),
+    ...Object.keys(SRD_NAME_FIXES[book]),
+    ...SRD_DROPPED_BLOCKS[book],
+  ].filter((key) => key.startsWith(`${creature.name}:`) && !used.has(key));
   if (missed.length) fail(creature, `blocks of the SRD fixes (${missed.join(', ')})`);
   return { data, text };
 }

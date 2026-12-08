@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   type FiveToolsCreature,
   challengeValue,
+  isSameBlockAsAnother,
   toCreature,
   unusedSrdFixes,
 } from './5etools-creatures';
@@ -198,7 +199,7 @@ describe('criaturas do 5etools', () => {
     expect(data.variantOf).toBe('swarm-of-insects');
   });
 
-  it('campo, caixa de variante ou ações lendárias desconhecidos param a importação', () => {
+  it('campo, caixa de variante ou cabeçalho lendário sem ações param a importação', () => {
     expect(() => toCreature(creature({ foo: 1 } as never), 'srd-5.1')).toThrow(
       "fields the importer doesn't know: foo",
     );
@@ -211,6 +212,80 @@ describe('criaturas do 5etools', () => {
     expect(() => toCreature(creature({ legendaryActions: 3 }), 'srd-5.1')).toThrow(
       'legendary actions',
     );
+  });
+
+  it('ações lendárias: o número, o parágrafo que o SRD imprime e os blocos', () => {
+    const dragon = toCreature(
+      creature({
+        name: 'Adult Test Dragon',
+        legendary: [{ name: 'Detect', entries: ['The dragon makes a Wisdom (Perception) check.'] }],
+      }),
+      'srd-5.1',
+    );
+    expect(dragon.data.legendaryActions).toBe(3);
+    expect(dragon.text.legendaryIntro).toBe(
+      "The dragon can take 3 legendary actions, choosing from the options below. Only one legendary action option can be used at a time and only at the end of another creature's turn. The dragon regains spent legendary actions at the start of its turn.",
+    );
+    expect(dragon.text.legendaryActions?.map((b) => b.name)).toEqual(['Detect']);
+  });
+
+  it('alinhamento com chance sai como o SRD imprime (Gigante das Nuvens)', () => {
+    const { text } = toCreature(
+      creature({
+        alignment: [
+          { alignment: ['N', 'G'], chance: 50 },
+          { alignment: ['N', 'E'], chance: 50 },
+        ],
+      }),
+      'srd-5.1',
+    );
+    expect(text.alignment).toBe('neutral good (50%) or neutral evil (50%)');
+  });
+
+  it('o Avatar da Morte: PV em palavras e ND "—", sem número', () => {
+    const { data, text } = toCreature(
+      creature({
+        name: 'Avatar of Death',
+        hp: { special: 'half the hit point maximum of its summoner' },
+        cr: undefined,
+        trait: [{ name: 'Turn Immunity', entries: ['Not in the SRD.'] }],
+      }),
+      'srd-5.1',
+    );
+    expect(data.hitPoints).toBeUndefined();
+    expect(data.challenge).toBeUndefined();
+    expect(data.xp).toBe(0);
+    expect(text.hitPoints).toBe('half the hit point maximum of its summoner');
+    // A block the SRD doesn't print is left out
+    expect(text.traits).toBeUndefined();
+  });
+
+  it('o ND no coven é de uma caixa que o SRD 5.1 não imprime', () => {
+    const { data } = toCreature(
+      creature({
+        cr: { cr: '3', coven: '5' },
+        variant: [{ type: 'variant', name: 'Hag Covens', entries: ['x'] }],
+      }),
+      'srd-5.1',
+    );
+    expect(data.challenge).toBe('3');
+    expect(data.challengeInCoven).toBeUndefined();
+  });
+
+  it('o sentido só numa forma guarda a distância (Homem-rato)', () => {
+    const { data } = toCreature(
+      creature({ senses: ['darkvision 60 ft. (rat form only)'] }),
+      'srd-5.1',
+    );
+    expect(data.senses).toEqual({ darkvision: 60 });
+  });
+
+  it('Súcubo e Íncubo são um bloco só no SRD 5.1', () => {
+    expect(isSameBlockAsAnother('Incubus', 'srd-5.1')).toBe(true);
+    expect(isSameBlockAsAnother('Succubus', 'srd-5.1')).toBe(false);
+    const { data, text } = toCreature(creature({ name: 'Succubus' }), 'srd-5.1');
+    expect(data.id).toBe('succubus-incubus');
+    expect(text.name).toBe('Succubus/Incubus');
   });
 
   it('sem ND (Avatar da Morte) fica depois de todas as partes', () => {

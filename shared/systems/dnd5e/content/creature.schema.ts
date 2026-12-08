@@ -85,7 +85,11 @@ export const creatureDataSchema = z
     swarmSize: size.optional(),
     /** Every Armor Class the block prints; the first is the usual one (Ankheg: 14, 11 while prone). */
     armorClass: z.array(z.number().int().min(0)).min(1),
-    hitPoints: z.object({ average: z.number().int().min(1), formula: z.string().min(1) }).strict(),
+    /** Missing when the block prints them in words ("half the hit point maximum of its summoner"). */
+    hitPoints: z
+      .object({ average: z.number().int().min(1), formula: z.string().min(1) })
+      .strict()
+      .optional(),
     speed: z
       .object({
         walk: feet.optional(),
@@ -120,7 +124,8 @@ export const creatureDataSchema = z
     damageImmunities: damageList.optional(),
     /** Condition ids, as in `conditions.json`. */
     conditionImmunities: z.array(id).min(1).optional(),
-    challenge,
+    /** Missing when the block prints "—" (Avatar of Death). */
+    challenge: challenge.optional(),
     /** XP of the challenge, as printed (a CR 0 creature gives 0 or 10). */
     xp: z.number().int().min(0),
     /** Challenge in its lair or as part of a coven, when the block prints it. */
@@ -144,6 +149,8 @@ export const creatureTextSchema = z
     /** Printed lines, tags kept: "14 (natural armor), 11 while prone"; "30 ft., fly 60 ft. (hover)". */
     armorClass: z.string().min(1),
     speed: z.string().min(1),
+    /** Only when the block prints the hit points in words, not as a number. */
+    hitPoints: line,
     senses: line,
     languages: line,
     damageVulnerabilities: line,
