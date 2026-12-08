@@ -2,7 +2,7 @@
 
 > **Para agentes:** use superpowers:executing-plans, tarefa por tarefa. Os passos usam caixas (`- [ ]`). Os títulos das tarefas ficam como `### Task N` para o lote do `work-batch` contar as tarefas.
 
-**Estado:** rascunho de 08/12, **a aprovar**. É o último bloco de dados da ordem aprovada em 05/12 (itens mágicos, criaturas, depois este), escrito por um lote sem acompanhamento. Pode andar antes ou depois das criaturas (o plano está no #380): um não depende do outro. Nada foi implementado. Só os dados; usar na mesa fica para a etapa de telas.
+**Estado:** **aprovado pela Rebeca em 08/12**, as duas tarefas, com a decisão 5 corrigida e a regra da fonte abaixo. É o último bloco de dados da ordem aprovada em 05/12 (itens mágicos, criaturas, depois este), escrito por um lote sem acompanhamento. Pode andar antes ou depois das criaturas (o plano está no #380): um não depende do outro. Nada foi implementado. Só os dados; usar na mesa fica para a etapa de telas.
 
 **Objetivo:** trazer para `content/` as doenças, armadilhas e perigos do SRD das duas edições.
 
@@ -35,13 +35,15 @@ As contagens do levantamento de 26/11 se confirmam.
 
 ## Decisões
 
-Do Claude (conferir):
+Aprovadas pela Rebeca em 08/12; a 5 foi corrigida por ela.
+
+**Regra da fonte (dona, 08/12):** os PDFs oficiais do SRD mandam; o 5etools só traz os dados. Contagens, nomes, mecânicas, tabelas, textos e remissões são conferidos no PDF, e as contagens deste plano são o esperado, não a verdade.
 
 1. **Três arquivos por fonte:** `diseases.json`, `traps.json` e `hazards.json` (só no 5.2). São coisas diferentes na mesa: a doença é um estado, a armadilha está num lugar, o perigo é do ambiente.
 2. **Armadilha de 2014 guarda `kind: mechanical | magical`**, a de 2024 guarda `rating`, `trigger` e `duration` como dados. As tabelas de escala ficam no texto.
 3. **Perigo guarda `environmental: true`** quando o 5etools marca (os nove do XDMG).
 4. **Subtítulo da doença de 2024 vira texto traduzível** (`type`, no `i18n/en/`), não enum.
-5. **Remissão a livro pago some do texto** (Falling Net, High Altitude), e a tag de Loucura do 5.1 vira texto simples, como no glossário.
+5. **Remissão a livro pago vira a redação do SRD** (Falling Net, High Altitude): o texto fica como o PDF imprime. Nada mecânico some, nenhuma regra é inventada, e texto de livro pago não entra nem parafraseado. A tag de Loucura do 5.1 vira texto simples, como no glossário.
 6. **`{@hazard}` fica no texto como vem**; tags clicáveis são outro trabalho.
 
 ## Fora deste PR
