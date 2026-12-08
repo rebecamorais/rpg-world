@@ -59,6 +59,13 @@ export interface CharacterContext {
     itemId: string,
     change: QuantityChange,
   ): Promise<{ quantity: number }>;
+  /** Only a weapon, armor or shield is equipped; the party chest never is. */
+  setItemEquipped(
+    id: string,
+    requesterId: string,
+    itemId: string,
+    equipped: boolean,
+  ): Promise<{ equipped: boolean }>;
   removeItem(id: string, requesterId: string, itemId: string): Promise<void>;
   setCoins(id: string, requesterId: string, containerId: string, coins: Coins): Promise<void>;
   changeCoins(

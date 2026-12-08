@@ -134,6 +134,7 @@ function buildInventory(
       containerId: container.id,
       ref: itemKey(id),
       quantity,
+      equipped: false,
       item: resolved.get(itemKey(id)) ?? null,
     })),
   };

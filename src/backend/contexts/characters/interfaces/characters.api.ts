@@ -82,6 +82,8 @@ export const makeCharactersApi = (characterContext: CharacterContext) => ({
     characterContext.setCoins(id, requesterId, containerId, coins),
   changeItemQuantity: (id: string, requesterId: string, itemId: string, change: QuantityChange) =>
     characterContext.changeItemQuantity(id, requesterId, itemId, change),
+  setItemEquipped: (id: string, requesterId: string, itemId: string, equipped: boolean) =>
+    characterContext.setItemEquipped(id, requesterId, itemId, equipped),
   changeCoins: (id: string, requesterId: string, containerId: string, change: CoinsChange) =>
     characterContext.changeCoins(id, requesterId, containerId, change),
 

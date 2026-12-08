@@ -31,6 +31,7 @@ const makeRepo = () =>
     find: vi.fn().mockResolvedValue({ containers: [CHEST], items: [] }),
     addItem: vi.fn(),
     setQuantity: vi.fn().mockResolvedValue(true),
+    setEquipped: vi.fn().mockResolvedValue(true),
     remove: vi.fn().mockResolvedValue(true),
     setCoins: vi.fn().mockResolvedValue(true),
     changeQuantity: vi.fn<InventoryRepo['changeQuantity']>().mockResolvedValue(3),

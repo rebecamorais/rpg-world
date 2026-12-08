@@ -16,6 +16,7 @@ import {
   GetInventoryUseCase,
   RemoveInventoryItemUseCase,
   SetInventoryCoinsUseCase,
+  SetInventoryItemEquippedUseCase,
   SetInventoryItemQuantityUseCase,
 } from './inventory.use-cases';
 
@@ -23,11 +24,17 @@ const ROPE = 'dnd5e:srd-5.2:item:rope';
 const GONE = 'dnd5e:srd-5.2:item:gone';
 const COINS = { cp: 0, sp: 0, ep: 0, gp: 5, pp: 0 };
 
-const rope = { key: ROPE, id: 'rope', name: 'Rope' } as ItemDto;
+const DAGGER = 'dnd5e:srd-5.2:item:dagger';
+const rope = { key: ROPE, id: 'rope', name: 'Rope', category: 'gear' } as ItemDto;
+const dagger = { key: DAGGER, id: 'dagger', name: 'Dagger', category: 'weapon' } as ItemDto;
+const CATALOG = new Map([
+  [ROPE, rope],
+  [DAGGER, dagger],
+]);
 
 const makeCatalog = () => ({
-  find: vi.fn((key: string) => (key === ROPE ? rope : null)),
-  findByKeys: vi.fn((keys: string[]) => keys.filter((key) => key === ROPE).map(() => rope)),
+  find: vi.fn((key: string) => CATALOG.get(key) ?? null),
+  findByKeys: vi.fn((keys: string[]) => keys.flatMap((key) => CATALOG.get(key) ?? [])),
 });
 
 const makeRepo = () =>
@@ -35,6 +42,7 @@ const makeRepo = () =>
     find: vi.fn().mockResolvedValue({ containers: [], items: [] }),
     addItem: vi.fn(),
     setQuantity: vi.fn().mockResolvedValue(true),
+    setEquipped: vi.fn<InventoryRepo['setEquipped']>().mockResolvedValue(true),
     remove: vi.fn().mockResolvedValue(true),
     setCoins: vi.fn().mockResolvedValue(true),
     changeQuantity: vi.fn<InventoryRepo['changeQuantity']>().mockResolvedValue(3),
@@ -147,8 +155,38 @@ describe('inventory use cases', () => {
         'pt',
       );
 
-      expect(repo.addItem).toHaveBeenCalledWith('char-1', 'bag', ROPE, 2, undefined);
+      expect(repo.addItem).toHaveBeenCalledWith('char-1', 'bag', ROPE, 2, undefined, undefined);
       expect(entry).toEqual({ id: 'i1', containerId: 'bag', ref: ROPE, quantity: 2, item: rope });
+    });
+
+    it('o desfazer manda o equipado junto', async () => {
+      repo.addItem.mockResolvedValue({
+        id: 'i1',
+        containerId: 'bag',
+        ref: DAGGER,
+        quantity: 1,
+        equipped: true,
+      });
+
+      await new AddInventoryItemUseCase(characters, repo, catalog).execute('char-1', 'owner-1', {
+        ref: DAGGER,
+        containerId: 'bag',
+        quantity: 1,
+        key: 'key-1',
+        equipped: true,
+      });
+
+      expect(repo.addItem).toHaveBeenCalledWith('char-1', 'bag', DAGGER, 1, 'key-1', true);
+    });
+
+    it('não volta equipado o que não se equipa', async () => {
+      await expect(
+        new AddInventoryItemUseCase(characters, repo, catalog).execute('char-1', 'owner-1', {
+          ...input,
+          equipped: true,
+        }),
+      ).rejects.toMatchObject({ message: CharacterErrorCodes.ITEM_NOT_EQUIPPABLE });
+      expect(repo.addItem).not.toHaveBeenCalled();
     });
 
     it('ref fora do catálogo responde ITEM_NOT_FOUND sem gravar', async () => {
@@ -370,6 +408,70 @@ describe('inventory use cases', () => {
           'other',
         ),
       ).rejects.toMatchObject({ message: CharacterErrorCodes.ACCESS_NOT_FOUND });
+      expect(repo.find).not.toHaveBeenCalled();
+    });
+  });
+  describe('SetInventoryItemEquippedUseCase', () => {
+    const entries = (ref: string) => ({
+      containers: [{ id: 'bag', kind: 'backpack' as const, name: null, position: 1, coins: COINS }],
+      items: [{ id: 'i1', containerId: 'bag', ref, quantity: 1, equipped: false }],
+    });
+    const run = (equipped: boolean, requester = 'owner-1', itemId = 'i1') =>
+      new SetInventoryItemEquippedUseCase(characters, repo, catalog).execute(
+        'char-1',
+        requester,
+        itemId,
+        equipped,
+      );
+
+    it('equipa uma arma e devolve o estado', async () => {
+      repo.find.mockResolvedValue(entries(DAGGER));
+
+      expect(await run(true)).toEqual({ equipped: true });
+      expect(repo.setEquipped).toHaveBeenCalledWith('char-1', 'i1', true);
+    });
+
+    it.each(['weapon', 'armor', 'shield'])('%s se equipa', async (category) => {
+      repo.find.mockResolvedValue(entries(DAGGER));
+      catalog.find.mockReturnValue({ ...dagger, category } as ItemDto);
+
+      await expect(run(true)).resolves.toEqual({ equipped: true });
+    });
+
+    it('item que não é arma, armadura nem escudo não se equipa', async () => {
+      repo.find.mockResolvedValue(entries(ROPE));
+
+      await expect(run(true)).rejects.toMatchObject({
+        message: CharacterErrorCodes.ITEM_NOT_EQUIPPABLE,
+      });
+      expect(repo.setEquipped).not.toHaveBeenCalled();
+    });
+
+    it('item que saiu do catálogo não se equipa, mas se desequipa', async () => {
+      repo.find.mockResolvedValue(entries(GONE));
+
+      await expect(run(true)).rejects.toMatchObject({
+        message: CharacterErrorCodes.ITEM_NOT_EQUIPPABLE,
+      });
+      await expect(run(false)).resolves.toEqual({ equipped: false });
+    });
+
+    it('entrada que não é do personagem responde ITEM_NOT_FOUND', async () => {
+      repo.find.mockResolvedValue(entries(DAGGER));
+
+      await expect(run(true, 'owner-1', 'other')).rejects.toMatchObject({
+        message: CharacterErrorCodes.ITEM_NOT_FOUND,
+      });
+      repo.setEquipped.mockResolvedValue(false);
+      await expect(run(true)).rejects.toMatchObject({
+        message: CharacterErrorCodes.ITEM_NOT_FOUND,
+      });
+    });
+
+    it('quem não é dono recebe erro de acesso antes do repositório', async () => {
+      await expect(run(true, 'gm-1')).rejects.toMatchObject({
+        message: CharacterErrorCodes.ACCESS_FORBIDDEN,
+      });
       expect(repo.find).not.toHaveBeenCalled();
     });
   });

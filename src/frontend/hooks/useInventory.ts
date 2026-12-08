@@ -255,6 +255,7 @@ function useInventoryAt(path: string, ownerKey: string, { shared = false } = {})
         containerId: v.containerId,
         ref: v.ref,
         quantity: v.quantity,
+        equipped: false,
         item: v.preview,
       };
       queryClient.setQueryData<InventoryDto>(key, (c) =>

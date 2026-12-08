@@ -196,6 +196,8 @@ export const addInventoryItemSchema = z.object({
   containerId: z.uuid(),
   quantity,
   key: z.uuid().optional(),
+  /** An undo brings the stack back as it was. */
+  equipped: z.boolean().optional(),
 });
 
 const setItemQuantitySchema = z.object({ quantity });
@@ -208,6 +210,13 @@ const changeItemQuantitySchema = z.object({ delta: int(-9999, 9999), key: operat
 
 /** The absolute quantity (the app before operations) or a change. */
 export const itemQuantityBodySchema = z.union([setItemQuantitySchema, changeItemQuantitySchema]);
+
+/** A character's entry also takes the equipped flag (a weapon, armor or shield at hand). */
+export const characterItemBodySchema = z.union([
+  setItemQuantitySchema,
+  changeItemQuantitySchema,
+  z.object({ equipped: z.boolean() }),
+]);
 
 /** Exactly the five coins, whole numbers from 0 to a billion. */
 export const setCoinsSchema = z.object({

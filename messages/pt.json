@@ -87,6 +87,8 @@
       "character_error_spell_not_found": "Magia não encontrada.",
       "character_error_item_not_found": "Item não encontrado.",
       "character_error_container_not_found": "Lugar não encontrado.",
+      "character_error_item_not_equippable": "Só armas, armaduras e escudos podem ser equipados.",
+      "character_error_action_invalid": "Uma ação tem uma fórmula que não dá para rolar. Confira antes de salvar.",
       "character_error_item_limit": "A mochila está cheia: um personagem guarda no máximo 500 itens diferentes.",
       "character_error_chest_item_limit": "O baú está cheio: uma mesa guarda no máximo 500 itens diferentes.",
       "character_error_resource_limit": "Um personagem tem no máximo 200 caixinhas de recurso.",

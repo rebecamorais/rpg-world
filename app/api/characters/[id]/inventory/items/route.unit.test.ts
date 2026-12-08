@@ -25,7 +25,18 @@ describe('/api/characters/[id]/inventory/items', () => {
     expect(api.charactersApi.addItem).toHaveBeenCalledWith(ID, SESSION_USER.id, body, 'pt');
   });
 
+  it('POST de um desfazer leva o equipado e a chave', async () => {
+    const undo = { ...body, key: '3d2c1b0a-9f8e-4d7c-8b6a-5f4e3d2c1b0a', equipped: true };
+    api.charactersApi.addItem.mockResolvedValue({ id: 'i1' });
+
+    const res = await POST(jsonRequest(url, 'POST', undo), routeContext({ id: ID }));
+
+    expect(res.status).toBe(200);
+    expect(api.charactersApi.addItem).toHaveBeenCalledWith(ID, SESSION_USER.id, undo, 'en');
+  });
+
   it.each([
+    ['equipado que não é booleano', { ...body, equipped: 1 }],
     ['quantidade 0', { ...body, quantity: 0 }],
     ['quantidade acima de 9999', { ...body, quantity: 10_000 }],
     ['quantidade fracionada', { ...body, quantity: 1.5 }],

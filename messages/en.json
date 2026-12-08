@@ -87,6 +87,8 @@
       "character_error_spell_not_found": "This spell was not found.",
       "character_error_item_not_found": "This item was not found.",
       "character_error_container_not_found": "This container was not found.",
+      "character_error_item_not_equippable": "Only weapons, armor and shields can be equipped.",
+      "character_error_action_invalid": "An action has a formula that can't be rolled. Check it before saving.",
       "character_error_item_limit": "The backpack is full: a character holds at most 500 entries.",
       "character_error_chest_item_limit": "The chest is full: a party keeps at most 500 entries.",
       "character_error_resource_limit": "A character has at most 200 resource boxes.",
