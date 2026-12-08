@@ -126,6 +126,16 @@ A issue é um PR (regra do épico); as tarefas são commits dentro dele, cada um
 - **Classe lida pelo id** (decisão do Claude): o rolador procura a classe da ficha pelo id (sem espaços, em minúsculas), como `update-character`. Uma ficha antiga com a classe em texto livre ("Bardo") fica sem as salvaguardas e as características da classe na rolagem, como já fica na ficha.
 - **Falha ao publicar** é testada no caso de uso (`roll.use-case.unit.test.ts`): o publicador falso falha, a resposta volta com `published: false` e o gerador não é consumido de novo. No banco real não há como derrubar só o Realtime sem derrubar o teste.
 
+## Revisão de segurança (08/12)
+
+Revisão independente pedida pela dona, só de segurança, sobre os 21 pontos dela (autenticação antes de tudo, tabela da seção 7 inteira, membro que saiu, personagem retirado, mestre × jogador, `hidden`, as duas formas, condições, service role, nada mecânico vindo do cliente, publicação só pelo servidor, limites, falha ao publicar, nada gravado, mudanças durante a rolagem). Sem defeito crítico.
+
+- **Corrigido:** o evento público levava o id da ficha do NPC do mestre, que os jogadores não leem (para eles a ficha não existe, 404). Agora o evento leva `characterId: null` quando a ficha é NPC; a resposta privada continua com o id. Testes: `roll-views.unit.test.ts` e "NPC do mestre em público" na integração.
+- **Aceito e registrado (plataforma):** o Realtime confere a política `party_channel_listen` quando o socket entra no canal. Quem sai ou é tirado da mesa e deixa a aba aberta continua ouvindo os eventos `roll` públicos até reconectar ou renovar o token. Antes desta etapa o canal só levava avisos vazios; agora leva o resultado público (quem, o que, dados e total, nunca avisos nem rolagem escondida). Desconectar o socket de outra pessoa ao tirá-la da mesa fica como melhoria para a #366, que assina o evento no cliente.
+- **Aceito e registrado (janela entre ler e publicar):** a rota lê os fatos, rola e publica sem transação. Uma mudança de vínculo nesse intervalo de milissegundos deixa sair uma rolagem pública a mais. Impacto baixo; nada é gravado.
+- **Sem efeito hoje:** as condições são lidas sem olhar a `visibility` do participante. O participante de jogador é sempre `visible` (restrição `encounter_participants_player_plain`), e NPC oculto só é rolado pelo mestre, que vê tudo; então o aviso privado não revela nada escondido.
+- **Limite de uso:** por instância e de melhor esforço (decisão 7); o cadastro é aberto, então não segura abuso distribuído.
+
 ## Riscos para as próximas etapas
 
 - **#366:** o cliente precisa assinar o evento `roll` no `usePartyChannel` (hoje só `party`, `chest`, `encounter`), deduplicar pelo `rollId` e traduzir os rótulos `rolls.parts.*` e os códigos de aviso.

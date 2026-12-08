@@ -6,6 +6,7 @@ const roll: CompletedRoll = {
   rollId: 'roll-1',
   actorId: 'gm',
   characterId: 'ana',
+  characterIsNpc: false,
   target: { kind: 'party', partyId: 'x' },
   hidden: false,
   what: 'skill:stealth',
@@ -90,6 +91,12 @@ describe('resposta privada × evento público', () => {
     }
     const onlyPrivate = Object.keys(mine).filter((key) => !(key in event));
     expect(onlyPrivate.sort()).toEqual(['hidden', 'published', 'target', 'warnings']);
+  });
+
+  it('NPC do mestre: o evento público não leva o id da ficha, a resposta privada leva', () => {
+    const npcRoll: CompletedRoll = { ...roll, characterId: 'goblin', characterIsNpc: true };
+    expect(toPublicRoll(npcRoll).characterId).toBeNull();
+    expect(toPrivateRoll(npcRoll, true).characterId).toBe('goblin');
   });
 
   it('o evento público é uma cópia: mexer nele não muda a resposta', () => {

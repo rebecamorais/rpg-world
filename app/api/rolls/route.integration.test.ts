@@ -354,6 +354,22 @@ describe('POST /api/rolls (Integration)', () => {
         total: response!.body.total,
       });
     });
+
+    it('NPC do mestre em público: a mesa ouve a rolagem sem o id da ficha', async () => {
+      const goblin = await createNpc(gm.userId);
+      const asPlayer = await listenToRolls(player.client, partyId);
+      expect(asPlayer.status).toBe('SUBSCRIBED');
+      let response: Awaited<ReturnType<typeof rollAs>> | undefined;
+      await untilNotified(asPlayer.rolls, async () => {
+        response = await rollAs(gm, { characterId: goblin, target: party(), what: 'check:DEX' });
+      });
+
+      expect(response!.status).toBe(200);
+      expect(response!.body).toMatchObject({ characterId: goblin, published: true });
+      const event = asPlayer.rolls.find((m) => m.payload.rollId === response!.body.rollId);
+      expect(event).toBeDefined();
+      expect(event!.payload).toMatchObject({ actorId: gm.userId, characterId: null });
+    });
   });
 
   it('cliente não publica no canal da mesa (sem política de INSERT): só o servidor', async () => {

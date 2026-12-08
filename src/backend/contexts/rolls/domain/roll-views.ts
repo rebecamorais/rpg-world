@@ -13,6 +13,8 @@ export interface CompletedRoll {
   rollId: string;
   actorId: string;
   characterId: string | null;
+  /** NPC sheets are the GM's: their id stays out of the public event (players can't read them). */
+  characterIsNpc: boolean;
   target: RollTarget;
   hidden: boolean;
   /** The normalized `what` (`skill:stealth`, `free:1d20 + DEX`). */
@@ -92,7 +94,8 @@ export function toPublicRoll(roll: CompletedRoll): PublicRoll {
   return {
     rollId: roll.rollId,
     actorId: roll.actorId,
-    characterId: roll.characterId,
+    // An NPC's id would only tell players the id of a sheet they can't read (security review)
+    characterId: roll.characterIsNpc ? null : roll.characterId,
     what: roll.what,
     type: result.type,
     mode: result.mode,

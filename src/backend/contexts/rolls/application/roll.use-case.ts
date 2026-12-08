@@ -99,6 +99,7 @@ export class RollUseCase {
       rollId: this.deps.newId(),
       actorId,
       characterId: character?.id ?? null,
+      characterIsNpc: character?.kind === 'npc',
       target,
       hidden,
       ...rolled,
