@@ -3,10 +3,13 @@ import { describe, expect, it } from 'vitest';
 import {
   type FiveToolsAction,
   type FiveToolsRule,
+  type FiveToolsSense,
   type FiveToolsStatus,
   isSrdRule,
+  isSrdSense,
   toAction,
   toRule,
+  toSense,
   toStatus,
   unusedSrdFixes,
 } from './5etools-rules';
@@ -232,6 +235,97 @@ describe('isSrdRule', () => {
       false,
     );
     expect(isSrdRule(rule({ srd52: undefined }), 'srd-5.2')).toBe(false);
+  });
+});
+
+// Real 5etools objects (v2.38.0, data/senses.json)
+const sense = (fields: Partial<FiveToolsSense>): FiveToolsSense => ({
+  name: 'Darkvision',
+  source: 'PHB',
+  page: 183,
+  srd: true,
+  basicRules: true,
+  reprintedAs: ['Darkvision|XPHB'],
+  entries: [
+    "Many creatures in fantasy gaming worlds, especially those that dwell underground, have darkvision. Within a specified range, a creature with darkvision can see in dim light as if it were bright light and in darkness as if it were dim light, so areas of darkness are only lightly obscured as far as that creature is concerned. However, the creature can't discern color in that darkness, only shades of gray.",
+  ],
+  ...fields,
+});
+
+describe('toSense', () => {
+  it('5.1: a Visão no Escuro com o texto da p. 86, de antes da errata do PHB', () => {
+    expect(toSense(sense({}), 'srd-5.1')).toEqual({
+      data: { id: 'darkvision' },
+      text: {
+        name: 'Darkvision',
+        description:
+          "Many creatures in fantasy gaming worlds, especially those that dwell underground, have darkvision. Within a specified range, a creature with darkvision can see in darkness as if the darkness were dim light, so areas of darkness are only lightly obscured as far as that creature is concerned. However, the creature can't discern color in darkness, only shades of gray.",
+      },
+    });
+  });
+
+  it('5.1: o Sentido Sísmico do Monster Manual com "monster", como a p. 257', () => {
+    const tremorsense = sense({
+      name: 'Tremorsense',
+      source: 'MM',
+      page: 9,
+      entries: [
+        'A creature with tremorsense can detect and pinpoint the origin of vibrations within a specific radius, provided that the creature and the source of the vibrations are in contact with the same ground or substance.',
+      ],
+    });
+    expect(toSense(tremorsense, 'srd-5.1').text.description).toBe(
+      'A monster with tremorsense can detect and pinpoint the origin of vibrations within a specific radius, provided that the monster and the source of the vibrations are in contact with the same ground or substance.',
+    );
+    // 5etools changed the text: the import stops instead of serving the book's wording
+    expect(() => toSense(sense({ name: 'Tremorsense', entries: ['Other.'] }), 'srd-5.1')).toThrow(
+      /Tremorsense/,
+    );
+  });
+
+  it('5.2: a lista da Visão Verdadeira vira linhas com o título', () => {
+    const truesight = sense({
+      name: 'Truesight',
+      source: 'XPHB',
+      srd: undefined,
+      srd52: true,
+      entries: [
+        'If you have Truesight, your vision is enhanced within a specified range. Within that range, your vision pierces through the following:',
+        {
+          type: 'list',
+          style: 'list-hang-notitle',
+          items: [
+            {
+              type: 'item',
+              name: 'Darkness',
+              entries: ['You can see in normal and magical {@variantrule Darkness|XPHB}.'],
+            },
+            { type: 'item', name: 'Ethereal Plane', entries: ['You see into the Ethereal Plane.'] },
+          ],
+        },
+      ],
+    });
+    expect(toSense(truesight, 'srd-5.2').text.description).toBe(
+      [
+        'If you have Truesight, your vision is enhanced within a specified range. Within that range, your vision pierces through the following:',
+        '• Darkness. You can see in normal and magical {@variantrule Darkness|XPHB}.',
+        '• Ethereal Plane. You see into the Ethereal Plane.',
+      ].join('\n'),
+    );
+  });
+
+  it('só PHB e MM (5.1) ou XPHB (5.2), com a marca do SRD', () => {
+    expect(isSrdSense(sense({}), 'srd-5.1')).toBe(true);
+    expect(isSrdSense(sense({ source: 'MM' }), 'srd-5.1')).toBe(true);
+    expect(isSrdSense(sense({ source: 'DMG' }), 'srd-5.1')).toBe(false);
+    expect(isSrdSense(sense({ srd: undefined }), 'srd-5.1')).toBe(false);
+    expect(isSrdSense(sense({}), 'srd-5.2')).toBe(false);
+    expect(isSrdSense(sense({ source: 'XPHB', srd52: true }), 'srd-5.2')).toBe(true);
+  });
+
+  it('para em campo que não conhece', () => {
+    expect(() => toSense(sense({ foo: 1 } as Partial<FiveToolsSense>), 'srd-5.1')).toThrow(
+      /fields the importer doesn't know: foo/,
+    );
   });
 });
 

@@ -28,7 +28,8 @@
     "disease": "diseases",
     "trap": "traps",
     "hazard": "hazards",
-    "creature": "creatures"
+    "creature": "creatures",
+    "sense": "senses"
   },
   "servedLocales": ["en", "pt"],
   "credits": [
@@ -52,7 +53,8 @@
         "disease",
         "trap",
         "hazard",
-        "creature"
+        "creature",
+        "sense"
       ]
     },
     {
@@ -87,7 +89,8 @@
         "disease",
         "trap",
         "hazard",
-        "creature"
+        "creature",
+        "sense"
       ]
     },
     {

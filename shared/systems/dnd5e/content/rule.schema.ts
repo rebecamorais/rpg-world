@@ -2,8 +2,9 @@ import { z } from 'zod';
 
 /*
  * The rules glossary and its neighbors: glossary entries (`rule`, 5etools `{@variantrule}`), actions
- * (`action`, `{@action}`) and statuses such as Concentration (`status`, `{@status}`). One file per
- * tag, so a later `{@variantrule X}` in any text finds its entry by `contentIdFromName(X)`.
+ * (`action`, `{@action}`), statuses such as Concentration (`status`, `{@status}`) and the special
+ * senses (`sense`, `{@sense}`). One file per tag, so a later `{@variantrule X}` in any text finds
+ * its entry by `contentIdFromName(X)`.
  */
 
 const id = z.string().regex(/^[a-z0-9-]+$/);
@@ -28,7 +29,13 @@ export const actionDataSchema = z.object({
 /** Rules data of a status (Bloodied, Concentration, Surprised): a state that isn't a condition. */
 export const statusDataSchema = z.object({ id });
 
-/** English texts of a glossary entry, an action or a status. */
+/**
+ * Rules data of a special sense (Blindsight, Darkvision, Tremorsense, Truesight). The ids are the
+ * keys of a creature's `senses`.
+ */
+export const senseDataSchema = z.object({ id });
+
+/** English texts of a glossary entry, an action, a status or a sense. */
 export const ruleTextSchema = z.object({
   name: z.string().min(1),
   description: z.string().min(1),
@@ -43,4 +50,5 @@ export type RuleData = z.infer<typeof ruleDataSchema>;
 export type ActionData = z.infer<typeof actionDataSchema>;
 export type ActionTime = (typeof ACTION_TIMES)[number];
 export type StatusData = z.infer<typeof statusDataSchema>;
+export type SenseData = z.infer<typeof senseDataSchema>;
 export type RuleText = z.infer<typeof ruleTextSchema>;

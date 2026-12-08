@@ -4,6 +4,7 @@ import type {
   ActionTime,
   RuleData,
   RuleText,
+  SenseData,
   StatusData,
 } from '@shared/systems/dnd5e/content/rule.schema';
 
@@ -18,8 +19,9 @@ import {
 import type { Entry } from './5etools-spells';
 
 /*
- * Converts the 5etools rules glossary (data/variantrules.json), actions (data/actions.json) and
- * statuses (`status` in data/conditionsdiseases.json) to the content format. Only the fields the
+ * Converts the 5etools rules glossary (data/variantrules.json), actions (data/actions.json),
+ * statuses (`status` in data/conditionsdiseases.json) and senses (data/senses.json) to the content
+ * format. Only the fields the
  * conversion reads are typed; any other field stops the import, so nothing is lost without anyone
  * noticing.
  */
@@ -48,6 +50,8 @@ export interface FiveToolsAction extends Common {
 
 export type FiveToolsStatus = Common;
 
+export type FiveToolsSense = Common;
+
 const BOOKS = {
   'srd-5.1': { source: 'PHB', flag: 'srd' },
   'srd-5.2': { source: 'XPHB', flag: 'srd52' },
@@ -67,7 +71,19 @@ const checkFields = (entry: object, read: string[]) => checkFieldsOf(entry, read
 export const isSrdRule = (entry: Common, book: RulesBook) =>
   entry.source === BOOKS[book].source && entry[BOOKS[book].flag] === true;
 
-type Kind = 'rule' | 'action' | 'status';
+/**
+ * The senses the SRD prints. 5.1 has Tremorsense only in its monster rules (p. 257), which 5etools
+ * keeps in the Monster Manual's entry; the other three come from the PHB (p. 86 of the SRD).
+ */
+const SENSE_SOURCES: Readonly<Record<RulesBook, readonly string[]>> = {
+  'srd-5.1': ['PHB', 'MM'],
+  'srd-5.2': ['XPHB'],
+};
+
+export const isSrdSense = (entry: Common, book: RulesBook) =>
+  SENSE_SOURCES[book].includes(entry.source) && entry[BOOKS[book].flag] === true;
+
+type Kind = 'rule' | 'action' | 'status' | 'sense';
 
 /**
  * Where the 5etools text (PHB/XPHB, with the PHB errata) isn't the SRD's: sentences from the paid
@@ -130,6 +146,22 @@ const SRD_FIXES: Readonly<Record<RulesBook, SrdFixes>> = {
         to: 'The target must be no more than one size larger than you and must be within your reach. Instead of making an attack roll, you make',
       },
       { from: 'If you succeed, you either knock', to: 'If you win the contest, you either knock' },
+    ],
+    // p. 86 prints the 2014 wording, before the PHB errata 5etools has
+    'sense:Darkvision': [
+      {
+        from: 'can see in dim light as if it were bright light and in darkness as if it were dim light',
+        to: 'can see in darkness as if the darkness were dim light',
+      },
+      { from: 'discern color in that darkness', to: 'discern color in darkness' },
+    ],
+    // p. 257, in the monster rules: "A monster…" where the Monster Manual says "A creature…"
+    'sense:Tremorsense': [
+      { from: 'A creature with tremorsense', to: 'A monster with tremorsense' },
+      {
+        from: 'provided that the creature and the source',
+        to: 'provided that the monster and the source',
+      },
     ],
   },
   'srd-5.2': {
@@ -268,4 +300,12 @@ export function toAction(
     },
     text: text('action', action, book),
   };
+}
+
+export function toSense(
+  sense: FiveToolsSense,
+  book: RulesBook,
+): { data: SenseData; text: RuleText } {
+  checkFields(sense, ['name', 'source', 'entries']);
+  return { data: { id: contentIdFromName(sense.name) }, text: text('sense', sense, book) };
 }
