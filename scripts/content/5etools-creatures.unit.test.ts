@@ -1,0 +1,187 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+  type FiveToolsCreature,
+  challengeValue,
+  toCreature,
+  unusedSrdFixes,
+} from './5etools-creatures';
+
+/** A plain 5etools stat block; each test changes only the field it is about. */
+const creature = (fields: Partial<FiveToolsCreature> = {}): FiveToolsCreature => ({
+  name: 'Test Beast',
+  source: 'MM',
+  size: ['M'],
+  type: 'beast',
+  alignment: ['U'],
+  ac: [12],
+  hp: { average: 11, formula: '2d8 + 2' },
+  speed: { walk: 30 },
+  str: 10,
+  dex: 12,
+  con: 12,
+  int: 2,
+  wis: 10,
+  cha: 5,
+  passive: 10,
+  cr: '1/4',
+  action: [{ name: 'Bite', entries: ['{@atk mw} {@hit 3} to hit, reach 5 ft., one target.'] }],
+  ...fields,
+});
+
+describe('criaturas do 5etools', () => {
+  it('números viram dados; as linhas impressas ficam no texto', () => {
+    const { data, text } = toCreature(creature(), 'srd-5.1');
+    expect(data).toEqual({
+      id: 'test-beast',
+      size: ['M'],
+      type: 'beast',
+      armorClass: [12],
+      hitPoints: { average: 11, formula: '2d8 + 2' },
+      speed: { walk: 30 },
+      abilities: { STR: 10, DEX: 12, CON: 12, INT: 2, WIS: 10, CHA: 5 },
+      passivePerception: 10,
+      challenge: '1/4',
+      xp: 50,
+    });
+    expect(text).toMatchObject({ name: 'Test Beast', alignment: 'unaligned', speed: '30 ft.' });
+  });
+
+  it('a CA com condição guarda os dois números e imprime a linha (Ankheg)', () => {
+    const { data, text } = toCreature(
+      creature({
+        ac: [
+          { ac: 14, from: ['natural armor'] },
+          { ac: 11, condition: 'while prone' },
+        ],
+      }),
+      'srd-5.1',
+    );
+    expect(data.armorClass).toEqual([14, 11]);
+    expect(text.armorClass).toBe('14 (natural armor), 11 while prone');
+  });
+
+  it('o enxame guarda o tamanho de quem o forma', () => {
+    const { data } = toCreature(creature({ type: { type: 'beast', swarmSize: 'T' } }), 'srd-5.1');
+    expect(data).toMatchObject({ type: 'beast', swarmSize: 'T' });
+  });
+
+  it('o prefixo escondido da etiqueta não é impresso (Drow: "humanoid (elf)")', () => {
+    const { data } = toCreature(
+      creature({
+        type: { type: 'humanoid', tags: [{ tag: 'elf', prefix: 'drow', prefixHidden: true }] },
+      }),
+      'srd-5.1',
+    );
+    expect(data.tags).toEqual(['elf']);
+  });
+
+  it('o sentido com condição guarda a primeira distância e imprime a linha (Grimlock)', () => {
+    const sense = 'blindsight 30 ft. or 10 ft. while deafened (blind beyond this radius)';
+    const { data, text } = toCreature(creature({ senses: [sense] }), 'srd-5.1');
+    expect(data.senses).toEqual({ blindsight: 30 });
+    expect(text.senses).toBe(sense);
+  });
+
+  it('resistência com condição fica separada da que vale sempre', () => {
+    const { data, text } = toCreature(
+      creature({
+        resist: [
+          'cold',
+          {
+            resist: ['bludgeoning', 'piercing', 'slashing'],
+            note: 'from nonmagical attacks',
+            cond: true,
+          },
+        ],
+      }),
+      'srd-5.1',
+    );
+    expect(data.damageResistances).toEqual({
+      always: ['cold'],
+      conditional: ['bludgeoning', 'piercing', 'slashing'],
+    });
+    expect(text.damageResistances).toBe(
+      'cold; bludgeoning, piercing, and slashing from nonmagical attacks',
+    );
+  });
+
+  it('o que o SRD imprime antes da errata do Monster Manual vale (Duergar, Quasit)', () => {
+    const duergar = toCreature(
+      creature({ name: 'Duergar', hp: { average: 26, formula: '4d8 + 4' } }),
+      'srd-5.1',
+    );
+    expect(duergar.data.hitPoints).toEqual({ average: 26, formula: '4d8 + 8' });
+
+    const quasit = toCreature(
+      creature({
+        name: 'Quasit',
+        type: { type: 'fiend', tags: ['demon'] },
+        action: [{ name: 'Claw (Bite in Beast Form)', entries: ['Text.'] }],
+      }),
+      'srd-5.1',
+    );
+    expect(quasit.data.tags).toEqual(['demon', 'shapechanger']);
+    expect(quasit.text.actions?.[0].name).toBe('Claws (Bite in Beast Form)');
+  });
+
+  it('a correção para quando o 5etools já não tem o valor que ela troca', () => {
+    expect(() =>
+      toCreature(creature({ name: 'Duergar', hp: { average: 26, formula: '4d8 + 6' } }), 'srd-5.1'),
+    ).toThrow('hp is no longer the one the SRD fix replaces');
+  });
+
+  it('a caixa de variante que o SRD imprime entra; a de livro pago fica fora', () => {
+    const rat = toCreature(
+      creature({
+        name: 'Giant Rat',
+        variant: [
+          {
+            type: 'variant',
+            name: 'Diseased Giant Rats',
+            entries: [
+              'Some giant rats carry vile diseases that they spread with their bites.',
+              'Bite.',
+            ],
+          },
+          { type: 'variant', name: 'Imp Familiar', entries: ['Not in the SRD.'] },
+        ],
+      }),
+      'srd-5.1',
+    );
+    expect(rat.text.variants?.map((v) => v.name)).toEqual(['Diseased Giant Rats']);
+    expect(rat.text.variants?.[0].description).toContain(
+      'A diseased giant rat has a challenge rating of 1/8 (25 XP)',
+    );
+  });
+
+  it('o enxame da caixa de variante aponta para a criatura de base', () => {
+    const { data } = toCreature(creature({ name: 'Swarm of Beetles' }), 'srd-5.1');
+    expect(data.variantOf).toBe('swarm-of-insects');
+  });
+
+  it('campo, caixa de variante ou ações lendárias desconhecidos param a importação', () => {
+    expect(() => toCreature(creature({ foo: 1 } as never), 'srd-5.1')).toThrow(
+      "fields the importer doesn't know: foo",
+    );
+    expect(() =>
+      toCreature(
+        creature({ variant: [{ type: 'variant', name: 'Unknown Box', entries: [] }] }),
+        'srd-5.1',
+      ),
+    ).toThrow('variant box "Unknown Box"');
+    expect(() => toCreature(creature({ legendaryActions: 3 }), 'srd-5.1')).toThrow(
+      'legendary actions',
+    );
+  });
+
+  it('sem ND (Avatar da Morte) fica depois de todas as partes', () => {
+    expect(challengeValue({ name: 'Avatar of Death' })).toBe(Infinity);
+    expect(challengeValue({ name: 'X', cr: '1/8' })).toBe(0.125);
+  });
+
+  it('correção de criatura que o 5etools já não tem é apontada', () => {
+    expect(unusedSrdFixes('srd-5.1', ['Duergar'])).toContain('Imp');
+    expect(unusedSrdFixes('srd-5.1', ['Duergar'])).not.toContain('Duergar');
+  });
+});

@@ -5,12 +5,14 @@ import srd_5_1_action_data from '../../../../content/dnd5e/srd-5.1/actions.json'
 import srd_5_1_background_data from '../../../../content/dnd5e/srd-5.1/backgrounds.json';
 import srd_5_1_class_data from '../../../../content/dnd5e/srd-5.1/classes.json';
 import srd_5_1_condition_data from '../../../../content/dnd5e/srd-5.1/conditions.json';
+import srd_5_1_creature_data from '../../../../content/dnd5e/srd-5.1/creatures.json';
 import srd_5_1_disease_data from '../../../../content/dnd5e/srd-5.1/diseases.json';
 import srd_5_1_feat_data from '../../../../content/dnd5e/srd-5.1/feats.json';
 import srd_5_1_action_en from '../../../../content/dnd5e/srd-5.1/i18n/en/actions.json';
 import srd_5_1_background_en from '../../../../content/dnd5e/srd-5.1/i18n/en/backgrounds.json';
 import srd_5_1_class_en from '../../../../content/dnd5e/srd-5.1/i18n/en/classes.json';
 import srd_5_1_condition_en from '../../../../content/dnd5e/srd-5.1/i18n/en/conditions.json';
+import srd_5_1_creature_en from '../../../../content/dnd5e/srd-5.1/i18n/en/creatures.json';
 import srd_5_1_disease_en from '../../../../content/dnd5e/srd-5.1/i18n/en/diseases.json';
 import srd_5_1_feat_en from '../../../../content/dnd5e/srd-5.1/i18n/en/feats.json';
 import srd_5_1_item_en from '../../../../content/dnd5e/srd-5.1/i18n/en/items.json';
@@ -24,6 +26,7 @@ import srd_5_1_action_pt from '../../../../content/dnd5e/srd-5.1/i18n/pt/actions
 import srd_5_1_background_pt from '../../../../content/dnd5e/srd-5.1/i18n/pt/backgrounds.json';
 import srd_5_1_class_pt from '../../../../content/dnd5e/srd-5.1/i18n/pt/classes.json';
 import srd_5_1_condition_pt from '../../../../content/dnd5e/srd-5.1/i18n/pt/conditions.json';
+import srd_5_1_creature_pt from '../../../../content/dnd5e/srd-5.1/i18n/pt/creatures.json';
 import srd_5_1_disease_pt from '../../../../content/dnd5e/srd-5.1/i18n/pt/diseases.json';
 import srd_5_1_feat_pt from '../../../../content/dnd5e/srd-5.1/i18n/pt/feats.json';
 import srd_5_1_item_pt from '../../../../content/dnd5e/srd-5.1/i18n/pt/items.json';
@@ -161,6 +164,11 @@ export const CONTENT_FILES: Readonly<Record<string, Readonly<Record<string, Cont
       data: srd_5_1_trap_data,
       texts: srd_5_1_trap_en,
       translations: { pt: srd_5_1_trap_pt },
+    },
+    creature: {
+      data: srd_5_1_creature_data,
+      texts: srd_5_1_creature_en,
+      translations: { pt: srd_5_1_creature_pt },
     },
   },
   'srd-5.2': {

@@ -30,7 +30,8 @@
     "action": "actions",
     "status": "statuses",
     "disease": "diseases",
-    "trap": "traps"
+    "trap": "traps",
+    "creature": "creatures"
   },
   "servedLocales": ["en", "pt"],
   "credits": [
@@ -42,7 +43,7 @@
     {
       "provider": "5etools",
       "locale": "en",
-      "types": ["spell", "disease", "trap"]
+      "types": ["spell", "disease", "trap", "creature"]
     },
     {
       "provider": "5etools",
@@ -59,7 +60,8 @@
         "action",
         "status",
         "disease",
-        "trap"
+        "trap",
+        "creature"
       ]
     },
     {
@@ -82,13 +84,14 @@
         "action",
         "status",
         "disease",
-        "trap"
+        "trap",
+        "creature"
       ]
     },
     {
       "provider": "rpg-world-community",
       "locale": "pt",
-      "types": ["condition", "disease", "trap"]
+      "types": ["condition", "disease", "trap", "creature"]
     },
     {
       "provider": "srd-5.1-es",

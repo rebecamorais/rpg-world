@@ -2,7 +2,7 @@
 
 > **Para agentes:** use superpowers:executing-plans, tarefa por tarefa. Os passos usam caixas (`- [ ]`). Os títulos das tarefas ficam como `### Task N` para o lote do `work-batch` contar as tarefas.
 
-**Estado:** **aprovado pela Rebeca em 08/12**, as quatro tarefas, com as decisões 3, 4, 6 e 7 corrigidas e os requisitos abaixo. É o próximo passo da ordem aprovada em 05/12 (itens mágicos, depois as criaturas, depois armadilhas, perigos e doenças, #372), escrito por um lote sem acompanhamento. Nada foi implementado. Só os dados; o combate e a ficha ficam para o fim, depois de todo o conteúdo do SRD estar em arquivo (decisão da Rebeca, 30/11).
+**Estado:** **aprovado pela Rebeca em 08/12**, as quatro tarefas, com as decisões 3, 4, 6 e 7 corrigidas e os requisitos abaixo. É o próximo passo da ordem aprovada em 05/12 (itens mágicos, depois as criaturas, depois armadilhas, perigos e doenças, #372), escrito por um lote sem acompanhamento. **Tarefa 1 feita em 08/12** (as 137 criaturas de ND 0 a 1 do 5.1, conferidas no PDF); as tarefas 2 a 4 vêm em PRs próprios. Só os dados; o combate e a ficha ficam para o fim, depois de todo o conteúdo do SRD estar em arquivo (decisão da Rebeca, 30/11).
 
 **Objetivo:** trazer para `content/` as fichas de criatura do SRD das duas edições, no molde dos outros arquivos do SRD, para que o combate da mesa possa depois oferecer "adicionar criatura do SRD" (o terceiro item da #287, fora deste plano).
 
@@ -20,7 +20,7 @@
 
 ## O que o 5etools tem (levantamento de 08/12, v2.38.0)
 
-- **SRD 5.1:** 322 criaturas no `bestiary-mm.json` com `srd: true` (de 450), mais o Avatar of Death (`bestiary-dmg.json`). Nenhuma com nome diferente do SRD.
+- **SRD 5.1:** 322 criaturas no `bestiary-mm.json` com `srd: true` (de 450), mais o Avatar of Death (`bestiary-dmg.json`). Nenhuma com nome diferente do SRD (o PDF só põe alguns títulos em ordem de índice: "Gnome, Deep (Svirfneblin)"; decisão 10).
 - **SRD 5.2.1:** 330 no `bestiary-xmm.json` com `srd52: true` (de 503), mais 4 invocações de magia do `bestiary-xphb.json` (Animated Object, Draconic Spirit, Giant Insect, Otherworldly Steed) e 2 do `bestiary-xdmg.json` (Avatar of Death, Giant Fly).
 - **ND:** 0 (29/29), 1/8 (18/19), 1/4 (32/32), 1/2 (33/27), 1 (25/27), 2 (41/42), e cerca de 144/154 do 3 ao 30.
 - 37 nomes só no 5.1 (Orc, Gnoll, Thug, Veteran, Androsphinx…) e 45 só no 5.2 (Goblin Warrior, Tough, Pirate, Sphinx of Valor, dinossauros…). Nenhuma entrada SRD usa `_copy`.
@@ -53,7 +53,7 @@ Aprovadas pela Rebeca em 08/12; a 3, a 4, a 6 e a 7 foram corrigidas por ela.
 
 - Escolher uma criatura do SRD ao adicionar participante no combate (terceiro item da #287), e qualquer mudança de tela.
 - As tags de bloco de estatística em `shared/content/tags.ts` (decisão 7).
-- Ações de covil, efeitos regionais e quadros `variant` (decisões 3 e 4).
+- Ações de covil e efeitos regionais (decisão 3), conferidos na tarefa 4. Os quadros `variant` entram tarefa a tarefa, conferidos no PDF (decisão 4).
 - Traduções: pelo Weblate, como os outros arquivos.
 
 ## Tarefas
@@ -62,11 +62,11 @@ Cada tarefa é um PR.
 
 ### Task 1: schema e as criaturas de ND 0 a 1 do 5.1
 
-- [ ] Mover `unprompt`, `unlink`, `withoutNotes` e `render` de `5etools-rules.ts` para um módulo comum, sem mudar o que o glossário gera (rodar `npm run content:rules` e conferir que nada muda).
-- [ ] `creature.schema.ts` com as formas do levantamento, e teste unitário com uma criatura de cada forma (Ankheg, Werebear, Swarm of Insects, uma bruxa, um dragão).
-- [ ] `5etools-creatures.ts` e `import-5etools-creatures.ts`, com a lista `IGNORED` dos campos de índice do 5etools (`*Tags`, `conditionInflict*`, `savingThrowForced*`, `miscTags`, `soundClip`, `hasFluff*`, `referenceSources`, `otherSources`, `basicRules*`, `reprintedAs`, `group`, `dragonAge`, `dragonCastingColor`, `familiar`, `altArt`, `attachedItems`, `alias`, `hasToken`, `page`).
-- [ ] Importar só ND 0 a 1 do 5.1 (137 criaturas), ligar o tipo novo (`source.json`, `notice.ts`, `package.json`, índice, NOTICE) e o teste de carregamento.
-- [ ] Conferir no PDF do SRD 5.1, por script: nome, CA, PV, ND e cada frase dos blocos de texto. Diferenças em `SRD_FIXES`.
+- [x] Mover `unprompt`, `unlink`, `withoutNotes` e `render` de `5etools-rules.ts` para um módulo comum, sem mudar o que o glossário gera (rodar `npm run content:rules` e conferir que nada muda). Feito no PR das doenças (`5etools-common.ts`).
+- [x] `creature.schema.ts` com as formas do levantamento, e teste unitário com uma criatura de cada forma. Feito com as formas que existem até o ND 1 (Ankheg, enxame, Drow, Grimlock, resistência com nota, correções da errata, caixa de variante); Werebear, bruxa e dragão entram nos testes da tarefa 2, junto com as criaturas deles.
+- [x] `5etools-creatures.ts` e `import-5etools-creatures.ts`, com a lista `IGNORED` dos campos de índice do 5etools.
+- [x] Importar só ND 0 a 1 do 5.1 (137 criaturas), ligar o tipo novo (`source.json`, `notice.ts`, `package.json`, índice, NOTICE) e o teste de carregamento.
+- [x] Conferir no PDF do SRD 5.1, por script: cada linha de estatística (tipo, CA, PV, deslocamento, atributos, salvaguardas, perícias, resistências, imunidades, sentidos, idiomas, ND, nomes dos blocos) e cada frase dos blocos de texto. Diferenças em `SRD_FIXES`, `SRD_FIELD_FIXES` e `SRD_NAME_FIXES`.
 
 ### Task 2: o resto do 5.1
 
@@ -83,3 +83,18 @@ Cada tarefa é um PR.
 
 - [ ] Conferir nos PDFs se algum bloco imprime ações de covil e quantas ações lendárias no covil (decisão 3).
 - [ ] Atualizar o `docs/INDEX.md` (regras do jogo e tabela de planos) e o estado deste plano.
+
+## O que a conferência da tarefa 1 achou (08/12)
+
+Dois scripts compararam as 137 criaturas com o texto do PDF do SRD 5.1: um refaz cada linha de estatística a partir dos dados e a procura no bloco da criatura; o outro procura cada frase dos blocos de texto. Tudo o que sobrou foi resolvido assim:
+
+- **Errata do Monster Manual que o SRD não tem** (o 5etools segue a errata; vale o PDF): PV do Duergar (4d8 + 8, p. 305), etiqueta `shapechanger` do Imp e do Quasit (p. 277 e 273), "that aren't silvered" na resistência do Imp, "Claws (Bite in Beast Form)" do Quasit, os idiomas do Esqueleto e do Zumbi ("knew in life", p. 346 e 356), o Luring Song da Harpia, a Shadow Stealth da Sombra e três frases menores. Cada troca diz a página e para a importação se o 5etools mudar.
+- **Caixas de variante (decisão 4):** até o ND 1, o SRD 5.1 imprime duas: "Insect Swarms" (p. 390-391) e "Diseased Giant Rats" (p. 378). Os quatro enxames da primeira (besouros, centopeias, aranhas, vespas) são criaturas com `variantOf: 'swarm-of-insects'`, conferidos contra o bloco de base e a caixa; a segunda vai no texto do Rato Gigante (`variants`), com a frase do ND que o 5etools perde. As caixas do Monster Manual que o SRD não imprime (Familiars, Summon Mephits, Drow Magic Armor, Giant Lizard Traits, Psychic Gray Ooze, Satyr Pipes, Warhorse Armor, Customizing Dragons) ficam fora, numa lista do importador; uma caixa que não está na lista para a importação.
+- **Falsos alarmes** do script de frases: quebras de página no meio da frase (Armadura Animada, Javali, Drow, Hiena Gigante, Vespa Gigante, Tubarão de Recife).
+
+Decisões do Claude (a conferir):
+
+8. **Erros de digitação óbvios do PDF não são copiados.** "has following" (Acólito), "an 20-foot" (filhotes de dragão de latão e de cobre), "make on a" (Imp), "its takes" (Monstro da Ferrugem): o texto fica como o 5etools corrige. A regra muda, a mecânica não.
+9. **O enxame de uma caixa de variante é uma criatura**, com o campo `variantOf`, e não um texto no Enxame de Insetos: o combate vai precisar de um bloco de cada um para adicionar, e o 5etools já monta esse bloco a partir do SRD.
+10. **Nome na ordem de leitura.** O PDF do 5.1 põe alguns títulos em ordem de índice ("Gnome, Deep (Svirfneblin)"); o arquivo guarda "Deep Gnome (Svirfneblin)", o nome que o próprio SRD usa no texto e no 5.2. O id não muda.
+11. **Alinhamento como texto** ("any alignment", "neutral evil") e as etiquetas do tipo como dado em inglês (`shapechanger`), como o resto do conteúdo; a tradução das etiquetas fica com a tela que as mostrar.

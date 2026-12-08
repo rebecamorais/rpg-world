@@ -1,0 +1,3079 @@
+{
+  "acolyte": {
+    "name": "Acolyte",
+    "alignment": "any alignment",
+    "armorClass": "10",
+    "speed": "30 ft.",
+    "languages": "any one language (usually Common)",
+    "traits": [
+      {
+        "name": "Spellcasting",
+        "description": "The acolyte is a 1st-level spellcaster. Its spellcasting ability is Wisdom (spell save {@dc 12}, {@hit 4} to hit with spell attacks). The acolyte has the following cleric spells prepared:\nCantrips (at will): {@spell light}, {@spell sacred flame}, {@spell thaumaturgy}\n1st level (3 slots): {@spell bless}, {@spell cure wounds}, {@spell sanctuary}"
+      }
+    ],
+    "actions": [
+      {
+        "name": "Club",
+        "description": "{@atk mw} {@hit 2} to hit, reach 5 ft., one target. {@h}2 ({@damage 1d4}) bludgeoning damage."
+      }
+    ]
+  },
+  "animated-armor": {
+    "name": "Animated Armor",
+    "alignment": "unaligned",
+    "armorClass": "18 (natural armor)",
+    "speed": "25 ft.",
+    "senses": "blindsight 60 ft. (blind beyond this radius)",
+    "damageImmunities": "poison, psychic",
+    "conditionImmunities": "blinded, charmed, deafened, exhaustion, frightened, paralyzed, petrified, poisoned",
+    "traits": [
+      {
+        "name": "Antimagic Susceptibility",
+        "description": "The armor is {@condition incapacitated} while in the area of an {@spell antimagic field}. If targeted by {@spell dispel magic}, the armor must succeed on a Constitution saving throw against the caster's spell save DC or fall {@condition unconscious} for 1 minute."
+      },
+      {
+        "name": "False Appearance",
+        "description": "While the armor remains motionless, it is indistinguishable from a normal suit of armor."
+      }
+    ],
+    "actions": [
+      { "name": "Multiattack", "description": "The armor makes two melee attacks." },
+      {
+        "name": "Slam",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one target. {@h}5 ({@damage 1d6 + 2}) bludgeoning damage."
+      }
+    ]
+  },
+  "ape": {
+    "name": "Ape",
+    "alignment": "unaligned",
+    "armorClass": "12",
+    "speed": "30 ft., climb 30 ft.",
+    "actions": [
+      { "name": "Multiattack", "description": "The ape makes two fist attacks." },
+      {
+        "name": "Fist",
+        "description": "{@atk mw} {@hit 5} to hit, reach 5 ft., one target. {@h}6 ({@damage 1d6 + 3}) bludgeoning damage."
+      },
+      {
+        "name": "Rock",
+        "description": "{@atk rw} {@hit 5} to hit, range 25/50 ft., one target. {@h}6 ({@damage 1d6 + 3}) bludgeoning damage."
+      }
+    ]
+  },
+  "awakened-shrub": {
+    "name": "Awakened Shrub",
+    "alignment": "unaligned",
+    "armorClass": "9",
+    "speed": "20 ft.",
+    "languages": "one language known by its creator",
+    "damageVulnerabilities": "fire",
+    "damageResistances": "piercing",
+    "traits": [
+      {
+        "name": "False Appearance",
+        "description": "While the shrub remains motionless, it is indistinguishable from a normal shrub."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Rake",
+        "description": "{@atk mw} {@hit 1} to hit, reach 5 ft., one target. {@h}1 ({@damage 1d4 - 1}) slashing damage."
+      }
+    ]
+  },
+  "axe-beak": {
+    "name": "Axe Beak",
+    "alignment": "unaligned",
+    "armorClass": "11",
+    "speed": "50 ft.",
+    "actions": [
+      {
+        "name": "Beak",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one target. {@h}6 ({@damage 1d8 + 2}) slashing damage."
+      }
+    ]
+  },
+  "baboon": {
+    "name": "Baboon",
+    "alignment": "unaligned",
+    "armorClass": "12",
+    "speed": "30 ft., climb 30 ft.",
+    "traits": [
+      {
+        "name": "Pack Tactics",
+        "description": "The baboon has advantage on an attack roll against a creature if at least one of the baboon's allies is within 5 feet of the creature and the ally isn't {@condition incapacitated}."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 1} to hit, reach 5 ft., one target. {@h}1 ({@damage 1d4 - 1}) piercing damage."
+      }
+    ]
+  },
+  "badger": {
+    "name": "Badger",
+    "alignment": "unaligned",
+    "armorClass": "10",
+    "speed": "20 ft., burrow 5 ft.",
+    "senses": "darkvision 30 ft.",
+    "traits": [
+      {
+        "name": "Keen Smell",
+        "description": "The badger has advantage on Wisdom ({@skill Perception}) checks that rely on smell."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 2} to hit, reach 5 ft., one target. {@h}1 piercing damage."
+      }
+    ]
+  },
+  "bandit": {
+    "name": "Bandit",
+    "alignment": "any non-lawful alignment",
+    "armorClass": "12 ({@item leather armor|phb})",
+    "speed": "30 ft.",
+    "languages": "any one language (usually Common)",
+    "actions": [
+      {
+        "name": "Scimitar",
+        "description": "{@atk mw} {@hit 3} to hit, reach 5 ft., one target. {@h}4 ({@damage 1d6 + 1}) slashing damage."
+      },
+      {
+        "name": "Light Crossbow",
+        "description": "{@atk rw} {@hit 3} to hit, range 80 ft./320 ft., one target. {@h}5 ({@damage 1d8 + 1}) piercing damage."
+      }
+    ]
+  },
+  "bat": {
+    "name": "Bat",
+    "alignment": "unaligned",
+    "armorClass": "12",
+    "speed": "5 ft., fly 30 ft.",
+    "senses": "blindsight 60 ft.",
+    "traits": [
+      {
+        "name": "Echolocation",
+        "description": "The bat can't use its blindsight while {@condition deafened}."
+      },
+      {
+        "name": "Keen Hearing",
+        "description": "The bat has advantage on Wisdom ({@skill Perception}) checks that rely on hearing."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 0} to hit, reach 5 ft., one creature. {@h}1 piercing damage."
+      }
+    ]
+  },
+  "black-bear": {
+    "name": "Black Bear",
+    "alignment": "unaligned",
+    "armorClass": "11 (natural armor)",
+    "speed": "40 ft., climb 30 ft.",
+    "traits": [
+      {
+        "name": "Keen Smell",
+        "description": "The bear has advantage on Wisdom ({@skill Perception}) checks that rely on smell."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "description": "The bear makes two attacks: one with its bite and one with its claws."
+      },
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one target. {@h}5 ({@damage 1d6 + 2}) piercing damage."
+      },
+      {
+        "name": "Claws",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one target. {@h}7 ({@damage 2d4 + 2}) slashing damage."
+      }
+    ]
+  },
+  "blink-dog": {
+    "name": "Blink Dog",
+    "alignment": "lawful good",
+    "armorClass": "13",
+    "speed": "40 ft.",
+    "languages": "Blink Dog, understands Sylvan but can't speak it",
+    "traits": [
+      {
+        "name": "Keen Hearing and Smell",
+        "description": "The dog has advantage on Wisdom ({@skill Perception}) checks that rely on hearing or smell."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 3} to hit, reach 5 ft., one target. {@h}4 ({@damage 1d6 + 1}) piercing damage."
+      },
+      {
+        "name": "Teleport {@recharge 4}",
+        "description": "The dog magically teleports, along with any equipment it is wearing or carrying, up to 40 feet to an unoccupied space it can see. Before or after teleporting, the dog can make one bite attack."
+      }
+    ]
+  },
+  "blood-hawk": {
+    "name": "Blood Hawk",
+    "alignment": "unaligned",
+    "armorClass": "12",
+    "speed": "10 ft., fly 60 ft.",
+    "traits": [
+      {
+        "name": "Keen Sight",
+        "description": "The hawk has advantage on Wisdom ({@skill Perception}) checks that rely on sight."
+      },
+      {
+        "name": "Pack Tactics",
+        "description": "The hawk has advantage on an attack roll against a creature if at least one of the hawk's allies is within 5 feet of the creature and the ally isn't {@condition incapacitated}."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Beak",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one target. {@h}4 ({@damage 1d4 + 2}) piercing damage."
+      }
+    ]
+  },
+  "boar": {
+    "name": "Boar",
+    "alignment": "unaligned",
+    "armorClass": "11 (natural armor)",
+    "speed": "40 ft.",
+    "traits": [
+      {
+        "name": "Charge",
+        "description": "If the boar moves at least 20 feet straight toward a target and then hits it with a tusk attack on the same turn, the target takes an extra 3 ({@damage 1d6}) slashing damage. If the target is a creature, it must succeed on a {@dc 11} Strength saving throw or be knocked {@condition prone}."
+      },
+      {
+        "name": "Relentless (Recharges after a Short or Long Rest)",
+        "description": "If the boar takes 7 damage or less that would reduce it to 0 hit points, it is reduced to 1 hit point instead."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Tusk",
+        "description": "{@atk mw} {@hit 3} to hit, reach 5 ft., one target. {@h}4 ({@damage 1d6 + 1}) slashing damage."
+      }
+    ]
+  },
+  "brass-dragon-wyrmling": {
+    "name": "Brass Dragon Wyrmling",
+    "alignment": "chaotic good",
+    "armorClass": "16 (natural armor)",
+    "speed": "30 ft., burrow 15 ft., fly 60 ft.",
+    "senses": "blindsight 10 ft., darkvision 60 ft.",
+    "languages": "Draconic",
+    "damageImmunities": "fire",
+    "actions": [
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one target. {@h}7 ({@damage 1d10 + 2}) piercing damage."
+      },
+      {
+        "name": "Breath Weapons {@recharge 5}",
+        "description": "The dragon uses one of the following breath weapons.\n• Fire Breath. The dragon exhales fire in a 20-foot line that is 5 feet wide. Each creature in that line must make a {@dc 11} Dexterity saving throw, taking 14 ({@damage 4d6}) fire damage on a failed save, or half as much damage on a successful one.\n• Sleep Breath. The dragon exhales sleep gas in a 15-foot cone. Each creature in that area must succeed on a {@dc 11} Constitution saving throw or fall {@condition unconscious} for 1 minute. This effect ends for a creature if the creature takes damage or someone uses an action to wake it."
+      }
+    ]
+  },
+  "brown-bear": {
+    "name": "Brown Bear",
+    "alignment": "unaligned",
+    "armorClass": "11 (natural armor)",
+    "speed": "40 ft., climb 30 ft.",
+    "traits": [
+      {
+        "name": "Keen Smell",
+        "description": "The bear has advantage on Wisdom ({@skill Perception}) checks that rely on smell."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "description": "The bear makes two attacks: one with its bite and one with its claws."
+      },
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 6} to hit, reach 5 ft., one target. {@h}8 ({@damage 1d8 + 4}) piercing damage."
+      },
+      {
+        "name": "Claws",
+        "description": "{@atk mw} {@hit 6} to hit, reach 5 ft., one target. {@h}11 ({@damage 2d6 + 4}) slashing damage."
+      }
+    ]
+  },
+  "bugbear": {
+    "name": "Bugbear",
+    "alignment": "chaotic evil",
+    "armorClass": "16 ({@item hide armor|phb}, {@item shield|phb})",
+    "speed": "30 ft.",
+    "senses": "darkvision 60 ft.",
+    "languages": "Common, Goblin",
+    "traits": [
+      {
+        "name": "Brute",
+        "description": "A melee weapon deals one extra die of its damage when the bugbear hits with it (included in the attack)."
+      },
+      {
+        "name": "Surprise Attack",
+        "description": "If the bugbear surprises a creature and hits it with an attack during the first round of combat, the target takes an extra 7 ({@damage 2d6}) damage from the attack."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Morningstar",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one target. {@h}11 ({@damage 2d8 + 2}) piercing damage."
+      },
+      {
+        "name": "Javelin",
+        "description": "{@atk mw,rw} {@hit 4} to hit, reach 5 ft. or range 30/120 ft., one target. {@h}9 ({@damage 2d6 + 2}) piercing damage in melee or 5 ({@damage 1d6 + 2}) piercing damage at range."
+      }
+    ]
+  },
+  "camel": {
+    "name": "Camel",
+    "alignment": "unaligned",
+    "armorClass": "9",
+    "speed": "50 ft.",
+    "actions": [
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 5} to hit, reach 5 ft., one target. {@h}2 ({@damage 1d4}) bludgeoning damage."
+      }
+    ]
+  },
+  "cat": {
+    "name": "Cat",
+    "alignment": "unaligned",
+    "armorClass": "12",
+    "speed": "40 ft., climb 30 ft.",
+    "traits": [
+      {
+        "name": "Keen Smell",
+        "description": "The cat has advantage on Wisdom ({@skill Perception}) checks that rely on smell."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Claws",
+        "description": "{@atk mw} {@hit 0} to hit, reach 5 ft., one target. {@h}1 slashing damage."
+      }
+    ]
+  },
+  "cockatrice": {
+    "name": "Cockatrice",
+    "alignment": "unaligned",
+    "armorClass": "11",
+    "speed": "20 ft., fly 40 ft.",
+    "senses": "darkvision 60 ft.",
+    "actions": [
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 3} to hit, reach 5 ft., one creature. {@h}3 ({@damage 1d4 + 1}) piercing damage, and the target must succeed on a {@dc 11} Constitution saving throw against being magically {@condition petrified}. On a failed save, the creature begins to turn to stone and is {@condition restrained}. It must repeat the saving throw at the end of its next turn. On a success, the effect ends. On a failure, the creature is {@condition petrified} for 24 hours."
+      }
+    ]
+  },
+  "commoner": {
+    "name": "Commoner",
+    "alignment": "any alignment",
+    "armorClass": "10",
+    "speed": "30 ft.",
+    "languages": "any one language (usually Common)",
+    "actions": [
+      {
+        "name": "Club",
+        "description": "{@atk mw} {@hit 2} to hit, reach 5 ft., one target. {@h}2 ({@damage 1d4}) bludgeoning damage."
+      }
+    ]
+  },
+  "constrictor-snake": {
+    "name": "Constrictor Snake",
+    "alignment": "unaligned",
+    "armorClass": "12",
+    "speed": "30 ft., swim 30 ft.",
+    "senses": "blindsight 10 ft.",
+    "actions": [
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one creature. {@h}5 ({@damage 1d6 + 2}) piercing damage."
+      },
+      {
+        "name": "Constrict",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one creature. {@h}6 ({@damage 1d8 + 2}) bludgeoning damage, and the target is {@condition grappled} (escape {@dc 14}). Until this grapple ends, the creature is {@condition restrained}, and the snake can't constrict another target."
+      }
+    ]
+  },
+  "copper-dragon-wyrmling": {
+    "name": "Copper Dragon Wyrmling",
+    "alignment": "chaotic good",
+    "armorClass": "16 (natural armor)",
+    "speed": "30 ft., climb 30 ft., fly 60 ft.",
+    "senses": "blindsight 10 ft., darkvision 60 ft.",
+    "languages": "Draconic",
+    "damageImmunities": "acid",
+    "actions": [
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one target. {@h}7 ({@damage 1d10 + 2}) piercing damage."
+      },
+      {
+        "name": "Breath Weapons {@recharge 5}",
+        "description": "The dragon uses one of the following breath weapons.\n• Acid Breath. The dragon exhales acid in a 20-foot line that is 5 feet wide. Each creature in that line must make a {@dc 11} Dexterity saving throw, taking 18 ({@damage 4d8}) acid damage on a failed save, or half as much damage on a successful one.\n• Slowing Breath. The dragon exhales gas in a 15-foot cone. Each creature in that area must succeed on a {@dc 11} Constitution saving throw. On a failed save, the creature can't use reactions, its speed is halved, and it can't make more than one attack on its turn. In addition, the creature can use either an action or a bonus action on its turn, but not both. These effects last for 1 minute. The creature can repeat the saving throw at the end of each of its turns, ending the effect on itself with a successful save."
+      }
+    ]
+  },
+  "crab": {
+    "name": "Crab",
+    "alignment": "unaligned",
+    "armorClass": "11 (natural armor)",
+    "speed": "20 ft., swim 20 ft.",
+    "senses": "blindsight 30 ft.",
+    "traits": [{ "name": "Amphibious", "description": "The crab can breathe air and water." }],
+    "actions": [
+      {
+        "name": "Claw",
+        "description": "{@atk mw} {@hit 0} to hit, reach 5 ft., one target. {@h}1 bludgeoning damage."
+      }
+    ]
+  },
+  "crocodile": {
+    "name": "Crocodile",
+    "alignment": "unaligned",
+    "armorClass": "12 (natural armor)",
+    "speed": "20 ft., swim 30 ft.",
+    "traits": [
+      { "name": "Hold Breath", "description": "The crocodile can hold its breath for 15 minutes." }
+    ],
+    "actions": [
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one creature. {@h}7 ({@damage 1d10 + 2}) piercing damage, and the target is {@condition grappled} (escape {@dc 12}). Until this grapple ends, the target is {@condition restrained}, and the crocodile can't bite another target"
+      }
+    ]
+  },
+  "cultist": {
+    "name": "Cultist",
+    "alignment": "any non-good alignment",
+    "armorClass": "12 ({@item leather armor|phb})",
+    "speed": "30 ft.",
+    "languages": "any one language (usually Common)",
+    "traits": [
+      {
+        "name": "Dark Devotion",
+        "description": "The cultist has advantage on saving throws against being {@condition charmed} or {@condition frightened}."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Scimitar",
+        "description": "{@atk mw} {@hit 3} to hit, reach 5 ft., one creature. {@h}4 ({@damage 1d6 + 1}) slashing damage."
+      }
+    ]
+  },
+  "darkmantle": {
+    "name": "Darkmantle",
+    "alignment": "unaligned",
+    "armorClass": "11",
+    "speed": "10 ft., fly 30 ft.",
+    "senses": "blindsight 60 ft.",
+    "traits": [
+      {
+        "name": "Echolocation",
+        "description": "The darkmantle can't use its blindsight while {@condition deafened}."
+      },
+      {
+        "name": "False Appearance",
+        "description": "While the darkmantle remains motionless, it is indistinguishable from a cave formation such as a stalactite or stalagmite."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Crush",
+        "description": "{@atk mw} {@hit 5} to hit, reach 5 ft., one creature. {@h}6 ({@damage 1d6 + 3}) bludgeoning damage, and the darkmantle attaches to the target. If the target is Medium or smaller and the darkmantle has advantage on the attack roll, it attaches by engulfing the target's head, and the target is also {@condition blinded} and unable to breathe while the darkmantle is attached in this way.\nWhile attached to the target, the darkmantle can attack no other creature except the target but has advantage on its attack rolls. The darkmantle's speed also becomes 0, it can't benefit from any bonus to its speed, and it moves with the target.\nA creature can detach the darkmantle by making a successful {@dc 13} Strength check as an action. On its turn, the darkmantle can detach itself from the target by using 5 feet of movement."
+      },
+      {
+        "name": "Darkness Aura (1/Day)",
+        "description": "A 15-foot radius of magical darkness extends out from the darkmantle, moves with it, and spreads around corners. The darkness lasts as long as the darkmantle maintains {@status concentration}, up to 10 minutes (as if {@status concentration||concentrating} on a spell). Darkvision can't penetrate this darkness, and no natural light can illuminate it. If any of the darkness overlaps with an area of light created by a spell of 2nd level or lower, the spell creating the light is dispelled."
+      }
+    ]
+  },
+  "death-dog": {
+    "name": "Death Dog",
+    "alignment": "neutral evil",
+    "armorClass": "12",
+    "speed": "40 ft.",
+    "senses": "darkvision 120 ft.",
+    "traits": [
+      {
+        "name": "Two-Headed",
+        "description": "The dog has advantage on Wisdom ({@skill Perception}) checks and on saving throws against being {@condition blinded}, {@condition charmed}, {@condition deafened}, {@condition frightened}, {@condition stunned}, or knocked {@condition unconscious}."
+      }
+    ],
+    "actions": [
+      { "name": "Multiattack", "description": "The dog makes two bite attacks." },
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one target. {@h}5 ({@damage 1d6 + 2}) piercing damage. If the target is a creature, it must succeed on a {@dc 12} Constitution saving throw against disease or become {@condition poisoned} until the disease is cured. Every 24 hours that elapse, the creature must repeat the saving throw, reducing its hit point maximum by 5 ({@dice 1d10}) on a failure. This reduction lasts until the disease is cured. The creature dies if the disease reduces its hit point maximum to 0."
+      }
+    ]
+  },
+  "deep-gnome-svirfneblin": {
+    "name": "Deep Gnome (Svirfneblin)",
+    "alignment": "neutral good",
+    "armorClass": "15 ({@item chain shirt|phb})",
+    "speed": "20 ft.",
+    "senses": "darkvision 120 ft.",
+    "languages": "Gnomish, Terran, Undercommon",
+    "traits": [
+      {
+        "name": "Stone Camouflage",
+        "description": "The gnome has advantage on Dexterity ({@skill Stealth}) checks made to hide in rocky terrain."
+      },
+      {
+        "name": "Gnome Cunning",
+        "description": "The gnome has advantage on Intelligence, Wisdom, and Charisma saving throws against magic."
+      },
+      {
+        "name": "Innate Spellcasting",
+        "description": "The gnome's innate spellcasting ability is Intelligence (spell save {@dc 11}). It can innately cast the following spells, requiring no material components:\nAt will: {@spell nondetection} (self only)\n1/day each: {@spell blindness/deafness}, {@spell blur}, {@spell disguise self}"
+      }
+    ],
+    "actions": [
+      {
+        "name": "War Pick",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one target. {@h}6 ({@damage 1d8 + 2}) piercing damage."
+      },
+      {
+        "name": "Poisoned Dart",
+        "description": "{@atk rw} {@hit 4} to hit, range 30/120 ft., one creature. {@h}4 ({@damage 1d4 + 2}) piercing damage, and the target must succeed on a {@dc 12} Constitution saving throw or be {@condition poisoned} for 1 minute. The target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success"
+      }
+    ]
+  },
+  "deer": {
+    "name": "Deer",
+    "alignment": "unaligned",
+    "armorClass": "13",
+    "speed": "50 ft.",
+    "actions": [
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 2} to hit, reach 5 ft., one target. {@h}2 ({@damage 1d4}) piercing damage."
+      }
+    ]
+  },
+  "dire-wolf": {
+    "name": "Dire Wolf",
+    "alignment": "unaligned",
+    "armorClass": "14 (natural armor)",
+    "speed": "50 ft.",
+    "traits": [
+      {
+        "name": "Keen Hearing and Smell",
+        "description": "The wolf has advantage on Wisdom ({@skill Perception}) checks that rely on hearing or smell."
+      },
+      {
+        "name": "Pack Tactics",
+        "description": "The wolf has advantage on an attack roll against a creature if at least one of the wolf's allies is within 5 feet of the creature and the ally isn't {@condition incapacitated}."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 5} to hit, reach 5 ft., one target. {@h}10 ({@damage 2d6 + 3}) piercing damage. If the target is a creature, it must succeed on a {@dc 13} Strength saving throw or be knocked {@condition prone}."
+      }
+    ]
+  },
+  "draft-horse": {
+    "name": "Draft Horse",
+    "alignment": "unaligned",
+    "armorClass": "10",
+    "speed": "40 ft.",
+    "actions": [
+      {
+        "name": "Hooves",
+        "description": "{@atk mw} {@hit 6} to hit, reach 5 ft., one target. {@h}9 ({@damage 2d4 + 4}) bludgeoning damage."
+      }
+    ]
+  },
+  "dretch": {
+    "name": "Dretch",
+    "alignment": "chaotic evil",
+    "armorClass": "11 (natural armor)",
+    "speed": "20 ft.",
+    "senses": "darkvision 60 ft.",
+    "languages": "Abyssal, telepathy 60 ft. (works only with creatures that understand Abyssal)",
+    "damageResistances": "cold, fire, lightning",
+    "damageImmunities": "poison",
+    "conditionImmunities": "poisoned",
+    "actions": [
+      {
+        "name": "Multiattack",
+        "description": "The dretch makes two attacks: one with its bite and one with its claws."
+      },
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 2} to hit, reach 5 ft., one target. {@h}3 ({@damage 1d6}) piercing damage."
+      },
+      {
+        "name": "Claws",
+        "description": "{@atk mw} {@hit 2} to hit, reach 5 ft., one target. {@h}5 ({@damage 2d4}) slashing damage."
+      },
+      {
+        "name": "Fetid Cloud (1/Day)",
+        "description": "A 10-foot radius of disgusting green gas extends out from the dretch. The gas spreads around corners, and its area is lightly obscured. It lasts for 1 minute or until a strong wind disperses it. Any creature that starts its turn in that area must succeed on a {@dc 11} Constitution saving throw or be {@condition poisoned} until the start of its next turn. While {@condition poisoned} in this way, the target can take either an action or a bonus action on its turn, not both, and can't take reactions."
+      }
+    ]
+  },
+  "drow": {
+    "name": "Drow",
+    "alignment": "neutral evil",
+    "armorClass": "15 ({@item chain shirt|phb})",
+    "speed": "30 ft.",
+    "senses": "darkvision 120 ft.",
+    "languages": "Elvish, Undercommon",
+    "traits": [
+      {
+        "name": "Fey Ancestry",
+        "description": "The drow has advantage on saving throws against being {@condition charmed}, and magic can't put the drow to sleep."
+      },
+      {
+        "name": "Sunlight Sensitivity",
+        "description": "While in sunlight, the drow has disadvantage on attack rolls, as well as on Wisdom ({@skill Perception}) checks that rely on sight."
+      },
+      {
+        "name": "Innate Spellcasting",
+        "description": "The drow's spellcasting ability is Charisma (spell save {@dc 11}). It can innately cast the following spells, requiring no material components:\nAt will: {@spell dancing lights}\n1/day each: {@spell darkness}, {@spell faerie fire}"
+      }
+    ],
+    "actions": [
+      {
+        "name": "Shortsword",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one target. {@h}5 ({@damage 1d6 + 2}) piercing damage."
+      },
+      {
+        "name": "Hand Crossbow",
+        "description": "{@atk rw} {@hit 4} to hit, range 30/120 ft., one target. {@h}5 ({@damage 1d6 + 2}) piercing damage, and the target must succeed on a {@dc 13} Constitution saving throw or be {@condition poisoned} for 1 hour. If the saving throw fails by 5 or more, the target is also {@condition unconscious} while {@condition poisoned} in this way. The target wakes up if it takes damage or if another creature takes an action to shake it awake."
+      }
+    ]
+  },
+  "dryad": {
+    "name": "Dryad",
+    "alignment": "neutral",
+    "armorClass": "11 (16 with {@spell barkskin})",
+    "speed": "30 ft.",
+    "senses": "darkvision 60 ft.",
+    "languages": "Elvish, Sylvan",
+    "traits": [
+      {
+        "name": "Magic Resistance",
+        "description": "The dryad has advantage on saving throws against spells and other magical effects."
+      },
+      {
+        "name": "Speak with Beasts and Plants",
+        "description": "The dryad can communicate with beasts and plants as if they shared a language."
+      },
+      {
+        "name": "Tree Stride",
+        "description": "Once on her turn, the dryad can use 10 feet of her movement to step magically into one living tree within her reach and emerge from a second living tree within 60 feet of the first tree, appearing in an unoccupied space within 5 feet of the second tree. Both trees must be large or bigger."
+      },
+      {
+        "name": "Innate Spellcasting",
+        "description": "The dryad's innate spellcasting ability is Charisma (spell save {@dc 14}). The dryad can innately cast the following spells, requiring no material components:\nAt will: {@spell druidcraft}\n3/day each: {@spell entangle}, {@spell goodberry}\n1/day each: {@spell barkskin}, {@spell pass without trace}, {@spell shillelagh}"
+      }
+    ],
+    "actions": [
+      {
+        "name": "Club",
+        "description": "{@atk mw} {@hit 2} to hit ({@hit 6} to hit with shillelagh), reach 5 ft., one target. {@h}2 ({@damage 1d4}) bludgeoning damage, or 8 ({@damage 1d8 + 4}) bludgeoning damage with shillelagh."
+      },
+      {
+        "name": "Fey Charm",
+        "description": "The dryad targets one humanoid or beast that she can see within 30 feet of her. If the target can see the dryad, it must succeed on a {@dc 14} Wisdom saving throw or be magically {@condition charmed}. The {@condition charmed} creature regards the dryad as a trusted friend to be heeded and protected. Although the target isn't under the dryad's control, it takes the dryad's requests or actions in the most favorable way it can.\nEach time the dryad or its allies do anything harmful to the target, it can repeat the saving throw, ending the effect on itself on a success. Otherwise, the effect lasts 24 hours or until the dryad dies, is on a different plane of existence from the target, or ends the effect as a bonus action. If a target's saving throw is successful, the target is immune to the dryad's Fey Charm for the next 24 hours.\nThe dryad can have no more than one humanoid and up to three beasts {@condition charmed} at a time."
+      }
+    ]
+  },
+  "duergar": {
+    "name": "Duergar",
+    "alignment": "lawful evil",
+    "armorClass": "16 ({@item scale mail|phb}, {@item shield|phb})",
+    "speed": "25 ft.",
+    "senses": "darkvision 120 ft.",
+    "languages": "Dwarvish, Undercommon",
+    "damageResistances": "poison",
+    "traits": [
+      {
+        "name": "Duergar Resilience",
+        "description": "The duergar has advantage on saving throws against poison, spells, and illusions, as well as to resist being {@condition charmed} or {@condition paralyzed}."
+      },
+      {
+        "name": "Sunlight Sensitivity",
+        "description": "While in sunlight, the duergar has disadvantage on attack rolls, as well as on Wisdom ({@skill Perception}) checks that rely on sight."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Enlarge (Recharges after a Short or Long Rest)",
+        "description": "For 1 minute, the duergar magically increases in size, along with anything it is wearing or carrying. While enlarged, the duergar is Large, doubles its damage dice on Strength-based weapon attacks (included in the attacks), and makes Strength checks and Strength saving throws with advantage. If the duergar lacks the room to become Large, it attains the maximum size possible in the space available."
+      },
+      {
+        "name": "War Pick",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one target. {@h}6 ({@damage 1d8 + 2}) piercing damage, or 11 ({@damage 2d8 + 2}) piercing damage while enlarged."
+      },
+      {
+        "name": "Javelin",
+        "description": "{@atk mw,rw} {@hit 4} to hit, reach 5 ft. or range 30/120 ft., one target. {@h}5 ({@damage 1d6 + 2}) piercing damage, or 9 ({@damage 2d6 + 2}) piercing damage while enlarged."
+      },
+      {
+        "name": "Invisibility (Recharges after a Short or Long Rest)",
+        "description": "The duergar magically turns {@condition invisible} until it attacks, casts a spell, or uses its Enlarge, or until its {@status concentration} is broken, up to 1 hour (as if {@status concentration||concentrating} on a spell). Any equipment the duergar wears or carries is {@condition invisible} with it."
+      }
+    ]
+  },
+  "dust-mephit": {
+    "name": "Dust Mephit",
+    "alignment": "neutral evil",
+    "armorClass": "12",
+    "speed": "30 ft., fly 30 ft.",
+    "senses": "darkvision 60 ft.",
+    "languages": "Auran, Terran",
+    "damageVulnerabilities": "fire",
+    "damageImmunities": "poison",
+    "conditionImmunities": "poisoned",
+    "traits": [
+      {
+        "name": "Death Burst",
+        "description": "When the mephit dies, it explodes in a burst of dust. Each creature within 5 feet of it must then succeed on a {@dc 10} Constitution saving throw or be {@condition blinded} for 1 minute. A {@condition blinded} creature can repeat the saving throw on each of its turns, ending the effect on itself on a success."
+      },
+      {
+        "name": "Innate Spellcasting (1/Day)",
+        "description": "The mephit can innately cast {@spell sleep}, requiring no material components. Its innate spellcasting ability is Charisma.\nAt will: {@spell sleep}"
+      }
+    ],
+    "actions": [
+      {
+        "name": "Claws",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one creature. {@h}4 ({@damage 1d4 + 2}) slashing damage."
+      },
+      {
+        "name": "Blinding Breath {@recharge}",
+        "description": "The mephit exhales a 15-foot cone of blinding dust. Each creature in that area must succeed on a {@dc 10} Dexterity saving throw or be {@condition blinded} for 1 minute. A creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success."
+      }
+    ]
+  },
+  "eagle": {
+    "name": "Eagle",
+    "alignment": "unaligned",
+    "armorClass": "12",
+    "speed": "10 ft., fly 60 ft.",
+    "traits": [
+      {
+        "name": "Keen Sight",
+        "description": "The eagle has advantage on Wisdom ({@skill Perception}) checks that rely on sight."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Talons",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one target. {@h}4 ({@damage 1d4 + 2}) slashing damage."
+      }
+    ]
+  },
+  "elk": {
+    "name": "Elk",
+    "alignment": "unaligned",
+    "armorClass": "10",
+    "speed": "50 ft.",
+    "traits": [
+      {
+        "name": "Charge",
+        "description": "If the elk moves at least 20 feet straight toward a target and then hits it with a ram attack on the same turn, the target takes an extra 7 ({@damage 2d6}) damage. If the target is a creature, it must succeed on a {@dc 13} Strength saving throw or be knocked {@condition prone}."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Ram",
+        "description": "{@atk mw} {@hit 5} to hit, reach 5 ft., one target. {@h}6 ({@damage 1d6 + 3}) bludgeoning damage."
+      },
+      {
+        "name": "Hooves",
+        "description": "{@atk mw} {@hit 5} to hit, reach 5 ft., one {@condition prone} creature. {@h}8 ({@damage 2d4 + 3}) bludgeoning damage."
+      }
+    ]
+  },
+  "flying-snake": {
+    "name": "Flying Snake",
+    "alignment": "unaligned",
+    "armorClass": "14",
+    "speed": "30 ft., fly 60 ft., swim 30 ft.",
+    "senses": "blindsight 10 ft.",
+    "traits": [
+      {
+        "name": "Flyby",
+        "description": "The snake doesn't provoke opportunity attacks when it flies out of an enemy's reach."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 6} to hit, reach 5 ft., one target. {@h}1 piercing damage plus 7 ({@damage 3d4}) poison damage."
+      }
+    ]
+  },
+  "flying-sword": {
+    "name": "Flying Sword",
+    "alignment": "unaligned",
+    "armorClass": "17 (natural armor)",
+    "speed": "0 ft., fly 50 ft. (hover)",
+    "senses": "blindsight 60 ft. (blind beyond this radius)",
+    "damageImmunities": "poison, psychic",
+    "conditionImmunities": "blinded, charmed, deafened, frightened, paralyzed, petrified, poisoned",
+    "traits": [
+      {
+        "name": "Antimagic Susceptibility",
+        "description": "The sword is {@condition incapacitated} while in the area of an {@spell antimagic field}. If targeted by {@spell dispel magic}, the sword must succeed on a Constitution saving throw against the caster's spell save DC or fall {@condition unconscious} for 1 minute."
+      },
+      {
+        "name": "False Appearance",
+        "description": "While the sword remains motionless and isn't flying, it is indistinguishable from a normal sword."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Longsword",
+        "description": "{@atk mw} {@hit 3} to hit, reach 5 ft., one target. {@h}5 ({@damage 1d8 + 1}) slashing damage."
+      }
+    ]
+  },
+  "frog": {
+    "name": "Frog",
+    "alignment": "unaligned",
+    "armorClass": "11",
+    "speed": "20 ft., swim 20 ft.",
+    "senses": "darkvision 30 ft.",
+    "traits": [
+      { "name": "Amphibious", "description": "The frog can breathe air and water." },
+      {
+        "name": "Standing Leap",
+        "description": "The frog's long jump is up to 10 feet and its high jump is up to 5 feet, with or without a running start."
+      }
+    ]
+  },
+  "ghoul": {
+    "name": "Ghoul",
+    "alignment": "chaotic evil",
+    "armorClass": "12",
+    "speed": "30 ft.",
+    "senses": "darkvision 60 ft.",
+    "languages": "Common",
+    "damageImmunities": "poison",
+    "conditionImmunities": "charmed, exhaustion, poisoned",
+    "actions": [
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 2} to hit, reach 5 ft., one creature. {@h}9 ({@damage 2d6 + 2}) piercing damage."
+      },
+      {
+        "name": "Claws",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one target. {@h}7 ({@damage 2d4 + 2}) slashing damage. If the target is a creature other than an elf or undead, it must succeed on a {@dc 10} Constitution saving throw or be {@condition paralyzed} for 1 minute. The target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success."
+      }
+    ]
+  },
+  "giant-badger": {
+    "name": "Giant Badger",
+    "alignment": "unaligned",
+    "armorClass": "10",
+    "speed": "30 ft., burrow 10 ft.",
+    "senses": "darkvision 30 ft.",
+    "traits": [
+      {
+        "name": "Keen Smell",
+        "description": "The badger has advantage on Wisdom ({@skill Perception}) checks that rely on smell."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "description": "The badger makes two attacks: one with its bite and one with its claws."
+      },
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 3} to hit, reach 5 ft., one target. {@h}4 ({@damage 1d6 + 1}) piercing damage."
+      },
+      {
+        "name": "Claws",
+        "description": "{@atk mw} {@hit 3} to hit, reach 5 ft., one target. {@h}6 ({@damage 2d4 + 1}) slashing damage."
+      }
+    ]
+  },
+  "giant-bat": {
+    "name": "Giant Bat",
+    "alignment": "unaligned",
+    "armorClass": "13",
+    "speed": "10 ft., fly 60 ft.",
+    "senses": "blindsight 60 ft.",
+    "traits": [
+      {
+        "name": "Echolocation",
+        "description": "The bat can't use its blindsight while {@condition deafened}."
+      },
+      {
+        "name": "Keen Hearing",
+        "description": "The bat has advantage on Wisdom ({@skill Perception}) checks that rely on hearing."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one creature. {@h}5 ({@damage 1d6 + 2}) piercing damage."
+      }
+    ]
+  },
+  "giant-centipede": {
+    "name": "Giant Centipede",
+    "alignment": "unaligned",
+    "armorClass": "13 (natural armor)",
+    "speed": "30 ft., climb 30 ft.",
+    "senses": "blindsight 30 ft.",
+    "actions": [
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one creature. {@h}4 ({@damage 1d4 + 2}) piercing damage, and the target must succeed on a {@dc 11} Constitution saving throw or take 10 ({@damage 3d6}) poison damage. If the poison damage reduces the target to 0 hit points, the target is stable but {@condition poisoned} for 1 hour, even after regaining hit points, and is {@condition paralyzed} while {@condition poisoned} in this way."
+      }
+    ]
+  },
+  "giant-crab": {
+    "name": "Giant Crab",
+    "alignment": "unaligned",
+    "armorClass": "15 (natural armor)",
+    "speed": "30 ft., swim 30 ft.",
+    "senses": "blindsight 30 ft.",
+    "traits": [{ "name": "Amphibious", "description": "The crab can breathe air and water." }],
+    "actions": [
+      {
+        "name": "Claw",
+        "description": "{@atk mw} {@hit 3} to hit, reach 5 ft., one target. {@h}4 ({@damage 1d6 + 1}) bludgeoning damage, and the target is {@condition grappled} (escape {@dc 11}). The crab has two claws, each of which can grapple only one target."
+      }
+    ]
+  },
+  "giant-eagle": {
+    "name": "Giant Eagle",
+    "alignment": "neutral good",
+    "armorClass": "13",
+    "speed": "10 ft., fly 80 ft.",
+    "languages": "Giant Eagle, understands Common and Auran but can't speak them",
+    "traits": [
+      {
+        "name": "Keen Sight",
+        "description": "The eagle has advantage on Wisdom ({@skill Perception}) checks that rely on sight."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "description": "The eagle makes two attacks: one with its beak and one with its talons."
+      },
+      {
+        "name": "Beak",
+        "description": "{@atk mw} {@hit 5} to hit, reach 5 ft., one target. {@h}6 ({@damage 1d6 + 3}) piercing damage."
+      },
+      {
+        "name": "Talons",
+        "description": "{@atk mw} {@hit 5} to hit, reach 5 ft., one target. {@h}10 ({@damage 2d6 + 3}) slashing damage."
+      }
+    ]
+  },
+  "giant-fire-beetle": {
+    "name": "Giant Fire Beetle",
+    "alignment": "unaligned",
+    "armorClass": "13 (natural armor)",
+    "speed": "30 ft.",
+    "senses": "blindsight 30 ft.",
+    "traits": [
+      {
+        "name": "Illumination",
+        "description": "The beetle sheds bright light in a 10-foot radius and dim light for an additional 10 feet."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 1} to hit, reach 5 ft., one target. {@h}2 ({@damage 1d6 - 1}) slashing damage."
+      }
+    ]
+  },
+  "giant-frog": {
+    "name": "Giant Frog",
+    "alignment": "unaligned",
+    "armorClass": "11",
+    "speed": "30 ft., swim 30 ft.",
+    "senses": "darkvision 30 ft.",
+    "traits": [
+      { "name": "Amphibious", "description": "The frog can breathe air and water." },
+      {
+        "name": "Standing Leap",
+        "description": "The frog's long jump is up to 20 feet and its high jump is up to 10 feet, with or without a running start."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 3} to hit, reach 5 ft., one target. {@h}4 ({@damage 1d6 + 1}) piercing damage, and the target is {@condition grappled} (escape {@dc 11}). Until this grapple ends, the target is {@condition restrained}, and the frog can't bite another target."
+      },
+      {
+        "name": "Swallow",
+        "description": "The frog makes one bite attack against a Small or smaller target it is grappling. If the attack hits, the target is swallowed, and the grapple ends. The swallowed target is {@condition blinded} and {@condition restrained}, it has {@quickref Cover||3||total cover} against attacks and other effects outside the frog, and it takes 5 ({@damage 2d4}) acid damage at the start of each of the frog's turns. The frog can have only one target swallowed at a time. If the frog dies, a swallowed creature is no longer {@condition restrained} by it and can escape from the corpse using 5 feet of movement, exiting {@condition prone}."
+      }
+    ]
+  },
+  "giant-goat": {
+    "name": "Giant Goat",
+    "alignment": "unaligned",
+    "armorClass": "11 (natural armor)",
+    "speed": "40 ft.",
+    "traits": [
+      {
+        "name": "Charge",
+        "description": "If the goat moves at least 20 feet straight toward a target and then hits it with a ram attack on the same turn, the target takes an extra 5 ({@damage 2d4}) bludgeoning damage. If the target is a creature, it must succeed on a {@dc 13} Strength saving throw or be knocked {@condition prone}."
+      },
+      {
+        "name": "Sure-Footed",
+        "description": "The goat has advantage on Strength and Dexterity saving throws made against effects that would knock it {@condition prone}."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Ram",
+        "description": "{@atk mw} {@hit 5} to hit, reach 5 ft., one target. {@h}8 ({@damage 2d4 + 3}) bludgeoning damage."
+      }
+    ]
+  },
+  "giant-hyena": {
+    "name": "Giant Hyena",
+    "alignment": "unaligned",
+    "armorClass": "12",
+    "speed": "50 ft.",
+    "traits": [
+      {
+        "name": "Rampage",
+        "description": "When the hyena reduces a creature to 0 hit points with a melee attack on its turn, the hyena can take a bonus action to move up to half its speed and make a bite attack."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 5} to hit, reach 5 ft., one target. {@h}10 ({@damage 2d6 + 3}) piercing damage."
+      }
+    ]
+  },
+  "giant-lizard": {
+    "name": "Giant Lizard",
+    "alignment": "unaligned",
+    "armorClass": "12 (natural armor)",
+    "speed": "30 ft., climb 30 ft.",
+    "senses": "darkvision 30 ft.",
+    "actions": [
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one target. {@h}6 ({@damage 1d8 + 2}) piercing damage."
+      }
+    ]
+  },
+  "giant-octopus": {
+    "name": "Giant Octopus",
+    "alignment": "unaligned",
+    "armorClass": "11",
+    "speed": "10 ft., swim 60 ft.",
+    "senses": "darkvision 60 ft.",
+    "traits": [
+      {
+        "name": "Hold Breath",
+        "description": "While out of water, the octopus can hold its breath for 1 hour."
+      },
+      {
+        "name": "Underwater Camouflage",
+        "description": "The octopus has advantage on Dexterity ({@skill Stealth}) checks made while underwater."
+      },
+      { "name": "Water Breathing", "description": "The octopus can breathe only underwater." }
+    ],
+    "actions": [
+      {
+        "name": "Tentacles",
+        "description": "{@atk mw} {@hit 5} to hit, reach 15 ft., one target. {@h}10 ({@damage 2d6 + 3}) bludgeoning damage. If the target is a creature, it is {@condition grappled} (escape {@dc 16}). Until this grapple ends, the target is {@condition restrained}, and the octopus can't use its tentacles on another target."
+      },
+      {
+        "name": "Ink Cloud (Recharges after a Short or Long Rest)",
+        "description": "A 20-foot-radius cloud of ink extends all around the octopus if it is underwater. The area is {@quickref Vision and Light||2||heavily obscured} for 1 minute, although a significant current can disperse the ink. After releasing the ink, the octopus can use the {@action Dash} action as a bonus action."
+      }
+    ]
+  },
+  "giant-owl": {
+    "name": "Giant Owl",
+    "alignment": "neutral",
+    "armorClass": "12",
+    "speed": "5 ft., fly 60 ft.",
+    "senses": "darkvision 120 ft.",
+    "languages": "Giant Owl, understands Common, Elvish, and Sylvan but can't speak them",
+    "traits": [
+      {
+        "name": "Flyby",
+        "description": "The owl doesn't provoke opportunity attacks when it flies out of an enemy's reach."
+      },
+      {
+        "name": "Keen Hearing and Sight",
+        "description": "The owl has advantage on Wisdom ({@skill Perception}) checks that rely on hearing or sight."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Talons",
+        "description": "{@atk mw} {@hit 3} to hit, reach 5 ft., one target. {@h}8 ({@damage 2d6 + 1}) slashing damage."
+      }
+    ]
+  },
+  "giant-poisonous-snake": {
+    "name": "Giant Poisonous Snake",
+    "alignment": "unaligned",
+    "armorClass": "14",
+    "speed": "30 ft., swim 30 ft.",
+    "senses": "blindsight 10 ft.",
+    "actions": [
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 6} to hit, reach 10 ft., one target. {@h}6 ({@damage 1d4 + 4}) piercing damage, and the target must make a {@dc 11} Constitution saving throw, taking 10 ({@damage 3d6}) poison damage on a failed save, or half as much damage on a successful one."
+      }
+    ]
+  },
+  "giant-rat": {
+    "name": "Giant Rat",
+    "alignment": "unaligned",
+    "armorClass": "12",
+    "speed": "30 ft.",
+    "senses": "darkvision 60 ft.",
+    "traits": [
+      {
+        "name": "Keen Smell",
+        "description": "The rat has advantage on Wisdom ({@skill Perception}) checks that rely on smell."
+      },
+      {
+        "name": "Pack Tactics",
+        "description": "The rat has advantage on an attack roll against a creature if at least one of the rat's allies is within 5 feet of the creature and the ally isn't {@condition incapacitated}."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one target. {@h}4 ({@damage 1d4 + 2}) piercing damage."
+      }
+    ],
+    "variants": [
+      {
+        "name": "Diseased Giant Rats",
+        "description": "Some giant rats carry vile diseases that they spread with their bites. A diseased giant rat has a challenge rating of 1/8 (25 XP) and the following action instead of its normal bite attack.\nBite. {@atk mw} {@hit 4} to hit, reach 5 ft., one target. {@h}4 ({@damage 1d4 + 2}) piercing damage. If the target is a creature, it must succeed on a {@dc 10} Constitution saving throw or contract a disease. Until the disease is cured, the target can't regain hit points except by magical means, and the target's hit point maximum decreases by 3 ({@dice 1d6}) every 24 hours. If the target's hit point maximum drops to 0 as a result of this disease, the target dies."
+      }
+    ]
+  },
+  "giant-sea-horse": {
+    "name": "Giant Sea Horse",
+    "alignment": "unaligned",
+    "armorClass": "13 (natural armor)",
+    "speed": "0 ft., swim 40 ft.",
+    "traits": [
+      {
+        "name": "Charge",
+        "description": "If the sea horse moves at least 20 feet straight toward a target and then hits it with a ram attack on the same turn, the target takes an extra 7 ({@damage 2d6}) bludgeoning damage. If the target is a creature, it must succeed on a {@dc 11} Strength saving throw or be knocked {@condition prone}."
+      },
+      { "name": "Water Breathing", "description": "The sea horse can breathe only underwater." }
+    ],
+    "actions": [
+      {
+        "name": "Ram",
+        "description": "{@atk mw} {@hit 3} to hit, reach 5 ft., one target. {@h}4 ({@damage 1d6 + 1}) bludgeoning damage."
+      }
+    ]
+  },
+  "giant-spider": {
+    "name": "Giant Spider",
+    "alignment": "unaligned",
+    "armorClass": "14 (natural armor)",
+    "speed": "30 ft., climb 30 ft.",
+    "senses": "blindsight 10 ft., darkvision 60 ft.",
+    "traits": [
+      {
+        "name": "Spider Climb",
+        "description": "The spider can climb difficult surfaces, including upside down on ceilings, without needing to make an ability check."
+      },
+      {
+        "name": "Web Sense",
+        "description": "While in contact with a web, the spider knows the exact location of any other creature in contact with the same web."
+      },
+      {
+        "name": "Web Walker",
+        "description": "The spider ignores movement restrictions caused by webbing."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 5} to hit, reach 5 ft., one creature. {@h}7 ({@damage 1d8 + 3}) piercing damage, and the target must make a {@dc 11} Constitution saving throw, taking 9 ({@damage 2d8}) poison damage on a failed save, or half as much damage on a successful one. If the poison damage reduces the target to 0 hit points, the target is stable but {@condition poisoned} for 1 hour, even after regaining hit points, and is {@condition paralyzed} while {@condition poisoned} in this way."
+      },
+      {
+        "name": "Web {@recharge 5}",
+        "description": "{@atk rw} {@hit 5} to hit, range 30/60 ft., one creature. {@h}The target is {@condition restrained} by webbing. As an action, the {@condition restrained} target can make a {@dc 12} Strength check, bursting the webbing on a success. The webbing can also be attacked and destroyed (AC 10; hp 5; vulnerability to fire damage; immunity to bludgeoning, poison, and psychic damage)."
+      }
+    ]
+  },
+  "giant-toad": {
+    "name": "Giant Toad",
+    "alignment": "unaligned",
+    "armorClass": "11",
+    "speed": "20 ft., swim 40 ft.",
+    "senses": "darkvision 30 ft.",
+    "traits": [
+      { "name": "Amphibious", "description": "The toad can breathe air and water." },
+      {
+        "name": "Standing Leap",
+        "description": "The toad's long jump is up to 20 feet and its high jump is up to 10 feet, with or without a running start."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one target. {@h}7 ({@damage 1d10 + 2}) piercing damage plus 5 ({@damage 1d10}) poison damage, and the target is {@condition grappled} (escape {@dc 13}). Until this grapple ends, the target is {@condition restrained}, and the toad can't bite another target."
+      },
+      {
+        "name": "Swallow",
+        "description": "The toad makes one bite attack against a Medium or smaller target it is grappling. If the attack hits, the target is swallowed, and the grapple ends. The swallowed target is {@condition blinded} and {@condition restrained}, it has {@quickref Cover||3||total cover} against attacks and other effects outside the toad, and it takes 10 ({@damage 3d6}) acid damage at the start of each of the toad's turns. The toad can have only one target swallowed at a time.\nIf the toad dies, a swallowed creature is no longer {@condition restrained} by it and can escape from the corpse using 5 feet of movement, exiting {@condition prone}."
+      }
+    ]
+  },
+  "giant-vulture": {
+    "name": "Giant Vulture",
+    "alignment": "neutral evil",
+    "armorClass": "10",
+    "speed": "10 ft., fly 60 ft.",
+    "languages": "understands Common but can't speak",
+    "traits": [
+      {
+        "name": "Keen Sight and Smell",
+        "description": "The vulture has advantage on Wisdom ({@skill Perception}) checks that rely on sight or smell."
+      },
+      {
+        "name": "Pack Tactics",
+        "description": "The vulture has advantage on an attack roll against a creature if at least one of the vulture's allies is within 5 feet of the creature and the ally isn't {@condition incapacitated}."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "description": "The vulture makes two attacks: one with its beak and one with its talons."
+      },
+      {
+        "name": "Beak",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one target. {@h}7 ({@damage 2d4 + 2}) piercing damage."
+      },
+      {
+        "name": "Talons",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one target. {@h}9 ({@damage 2d6 + 2}) slashing damage."
+      }
+    ]
+  },
+  "giant-wasp": {
+    "name": "Giant Wasp",
+    "alignment": "unaligned",
+    "armorClass": "12",
+    "speed": "10 ft., fly 50 ft.",
+    "actions": [
+      {
+        "name": "Sting",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one creature. {@h}5 ({@damage 1d6 + 2}) piercing damage, and the target must make a {@dc 11} Constitution saving throw, taking 10 ({@damage 3d6}) poison damage on a failed save, or half as much damage on a successful one. If the poison damage reduces the target to 0 hit points, the target is stable but {@condition poisoned} for 1 hour, even after regaining hit points, and is {@condition paralyzed} while {@condition poisoned} in this way."
+      }
+    ]
+  },
+  "giant-weasel": {
+    "name": "Giant Weasel",
+    "alignment": "unaligned",
+    "armorClass": "13",
+    "speed": "40 ft.",
+    "senses": "darkvision 60 ft.",
+    "traits": [
+      {
+        "name": "Keen Hearing and Smell",
+        "description": "The weasel has advantage on Wisdom ({@skill Perception}) checks that rely on hearing or smell."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 5} to hit, reach 5 ft., one target. {@h}5 ({@damage 1d4 + 3}) piercing damage."
+      }
+    ]
+  },
+  "giant-wolf-spider": {
+    "name": "Giant Wolf Spider",
+    "alignment": "unaligned",
+    "armorClass": "13",
+    "speed": "40 ft., climb 40 ft.",
+    "senses": "blindsight 10 ft., darkvision 60 ft.",
+    "traits": [
+      {
+        "name": "Spider Climb",
+        "description": "The spider can climb difficult surfaces, including upside down on ceilings, without needing to make an ability check."
+      },
+      {
+        "name": "Web Sense",
+        "description": "While in contact with a web, the spider knows the exact location of any other creature in contact with the same web."
+      },
+      {
+        "name": "Web Walker",
+        "description": "The spider ignores movement restrictions caused by webbing."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 3} to hit, reach 5 ft., one creature. {@h}4 ({@damage 1d6 + 1}) piercing damage, and the target must make a {@dc 11} Constitution saving throw, taking 7 ({@damage 2d6}) poison damage on a failed save, or half as much damage on a successful one. If the poison damage reduces the target to 0 hit points, the target is stable but {@condition poisoned} for 1 hour, even after regaining hit points, and is {@condition paralyzed} while {@condition poisoned} in this way."
+      }
+    ]
+  },
+  "gnoll": {
+    "name": "Gnoll",
+    "alignment": "chaotic evil",
+    "armorClass": "15 ({@item hide armor|phb}, {@item shield|phb})",
+    "speed": "30 ft.",
+    "senses": "darkvision 60 ft.",
+    "languages": "Gnoll",
+    "traits": [
+      {
+        "name": "Rampage",
+        "description": "When the gnoll reduces a creature to 0 hit points with a melee attack on its turn, the gnoll can take a bonus action to move up to half its speed and make a bite attack."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one creature. {@h}4 ({@damage 1d4 + 2}) piercing damage."
+      },
+      {
+        "name": "Spear",
+        "description": "{@atk mw,rw} {@hit 4} to hit, reach 5 ft. or range 20/60 ft., one target. {@h}5 ({@damage 1d6 + 2}) piercing damage, or 6 ({@damage 1d8 + 2}) piercing damage if used with two hands to make a melee attack."
+      },
+      {
+        "name": "Longbow",
+        "description": "{@atk rw} {@hit 3} to hit, range 150/600 ft., one target. {@h}5 ({@damage 1d8 + 1}) piercing damage."
+      }
+    ]
+  },
+  "goat": {
+    "name": "Goat",
+    "alignment": "unaligned",
+    "armorClass": "10",
+    "speed": "40 ft.",
+    "traits": [
+      {
+        "name": "Charge",
+        "description": "If the goat moves at least 20 feet straight toward a target and then hits it with a ram attack on the same turn, the target takes an extra 2 ({@damage 1d4}) bludgeoning damage. If the target is a creature, it must succeed on a {@dc 10} Strength saving throw or be knocked {@condition prone}."
+      },
+      {
+        "name": "Sure-Footed",
+        "description": "The goat has advantage on Strength and Dexterity saving throws made against effects that would knock it {@condition prone}."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Ram",
+        "description": "{@atk mw} {@hit 3} to hit, reach 5 ft., one target. {@h}3 ({@damage 1d4 + 1}) bludgeoning damage."
+      }
+    ]
+  },
+  "goblin": {
+    "name": "Goblin",
+    "alignment": "neutral evil",
+    "armorClass": "15 ({@item leather armor|phb}, {@item shield|phb})",
+    "speed": "30 ft.",
+    "senses": "darkvision 60 ft.",
+    "languages": "Common, Goblin",
+    "traits": [
+      {
+        "name": "Nimble Escape",
+        "description": "The goblin can take the {@action Disengage} or {@action Hide} action as a bonus action on each of its turns."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Scimitar",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one target. {@h}5 ({@damage 1d6 + 2}) slashing damage."
+      },
+      {
+        "name": "Shortbow",
+        "description": "{@atk rw} {@hit 4} to hit, range 80/320 ft., one target. {@h}5 ({@damage 1d6 + 2}) piercing damage."
+      }
+    ]
+  },
+  "gray-ooze": {
+    "name": "Gray Ooze",
+    "alignment": "unaligned",
+    "armorClass": "8",
+    "speed": "10 ft., climb 10 ft.",
+    "senses": "blindsight 60 ft. (blind beyond this radius)",
+    "damageResistances": "acid, cold, fire",
+    "conditionImmunities": "blinded, charmed, deafened, exhaustion, frightened, prone",
+    "traits": [
+      {
+        "name": "Amorphous",
+        "description": "The ooze can move through a space as narrow as 1 inch wide without squeezing."
+      },
+      {
+        "name": "Corrode Metal",
+        "description": "Any nonmagical weapon made of metal that hits the ooze corrodes. After dealing damage, the weapon takes a permanent and cumulative −1 penalty to damage rolls. If its penalty drops to −5, the weapon is destroyed. Nonmagical ammunition made of metal that hits the ooze is destroyed after dealing damage.\nThe ooze can eat through 2-inch-thick, nonmagical metal in 1 round."
+      },
+      {
+        "name": "False Appearance",
+        "description": "While the ooze remains motionless, it is indistinguishable from an oily pool or wet rock."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Pseudopod",
+        "description": "{@atk mw} {@hit 3} to hit, reach 5 ft., one target. {@h}4 ({@damage 1d6 + 1}) bludgeoning damage plus 7 ({@damage 2d6}) acid damage, and if the target is wearing nonmagical metal armor, its armor is partly corroded and takes a permanent and cumulative −1 penalty to the AC it offers. The armor is destroyed if the penalty reduces its AC to 10."
+      }
+    ]
+  },
+  "grimlock": {
+    "name": "Grimlock",
+    "alignment": "neutral evil",
+    "armorClass": "11",
+    "speed": "30 ft.",
+    "senses": "blindsight 30 ft. or 10 ft. while deafened (blind beyond this radius)",
+    "languages": "Undercommon",
+    "conditionImmunities": "blinded",
+    "traits": [
+      {
+        "name": "Blind Senses",
+        "description": "The grimlock can't use its blindsight while {@condition deafened} and unable to smell."
+      },
+      {
+        "name": "Keen Hearing and Smell",
+        "description": "The grimlock has advantage on Wisdom ({@skill Perception}) checks that rely on hearing or smell."
+      },
+      {
+        "name": "Stone Camouflage",
+        "description": "The grimlock has advantage on Dexterity ({@skill Stealth}) checks made to hide in rocky terrain."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Spiked Bone Club",
+        "description": "{@atk mw} {@hit 5} to hit, reach 5 ft., one target. {@h}5 ({@damage 1d4 + 3}) bludgeoning damage plus 2 ({@damage 1d4}) piercing damage."
+      }
+    ]
+  },
+  "guard": {
+    "name": "Guard",
+    "alignment": "any alignment",
+    "armorClass": "16 ({@item chain shirt|phb}, {@item shield|phb})",
+    "speed": "30 ft.",
+    "languages": "any one language (usually Common)",
+    "actions": [
+      {
+        "name": "Spear",
+        "description": "{@atk mw,rw} {@hit 3} to hit, reach 5 ft. or range 20/60 ft., one target. {@h}4 ({@damage 1d6 + 1}) piercing damage, or 5 ({@damage 1d8 + 1}) piercing damage if used with two hands to make a melee attack."
+      }
+    ]
+  },
+  "harpy": {
+    "name": "Harpy",
+    "alignment": "chaotic evil",
+    "armorClass": "11",
+    "speed": "20 ft., fly 40 ft.",
+    "languages": "Common",
+    "actions": [
+      {
+        "name": "Multiattack",
+        "description": "The harpy makes two attacks: one with its claws and one with its club."
+      },
+      {
+        "name": "Claws",
+        "description": "{@atk mw} {@hit 3} to hit, reach 5 ft., one target. {@h}6 ({@damage 2d4 + 1}) slashing damage."
+      },
+      {
+        "name": "Club",
+        "description": "{@atk mw} {@hit 3} to hit, reach 5 ft., one target. {@h}3 ({@damage 1d4 + 1}) bludgeoning damage."
+      },
+      {
+        "name": "Luring Song",
+        "description": "The harpy sings a magical melody. Every humanoid and giant within 300 feet of the harpy that can hear the song must succeed on a {@dc 11} Wisdom saving throw or be {@condition charmed} until the song ends. The harpy must take a bonus action on its subsequent turns to continue singing. It can stop singing at any time. The song ends if the harpy is {@condition incapacitated}.\nWhile {@condition charmed} by the harpy, a target is {@condition incapacitated} and ignores the songs of other harpies. If the {@condition charmed} target is more than 5 feet away from the harpy, the target must move on its turn toward the harpy by the most direct route, trying to get within 5 feet. It doesn't avoid opportunity attacks, but before moving into damaging terrain, such as lava or a pit, and whenever it takes damage from a source other than the harpy, the target can repeat the saving throw. A charmed target can also repeat the saving throw at the end of each of its turns. If the saving throw is successful, the effect ends on it.\nA target that successfully saves is immune to this harpy's song for the next 24 hours."
+      }
+    ]
+  },
+  "hawk": {
+    "name": "Hawk",
+    "alignment": "unaligned",
+    "armorClass": "13",
+    "speed": "10 ft., fly 60 ft.",
+    "traits": [
+      {
+        "name": "Keen Sight",
+        "description": "The hawk has advantage on Wisdom ({@skill Perception}) checks that rely on sight."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Talons",
+        "description": "{@atk mw} {@hit 5} to hit, reach 5 ft., one target. {@h}1 slashing damage."
+      }
+    ]
+  },
+  "hippogriff": {
+    "name": "Hippogriff",
+    "alignment": "unaligned",
+    "armorClass": "11",
+    "speed": "40 ft., fly 60 ft.",
+    "traits": [
+      {
+        "name": "Keen Sight",
+        "description": "The hippogriff has advantage on Wisdom ({@skill Perception}) checks that rely on sight."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "description": "The hippogriff makes two attacks: one with its beak and one with its claws."
+      },
+      {
+        "name": "Beak",
+        "description": "{@atk mw} {@hit 5} to hit, reach 5 ft., one target. {@h}8 ({@damage 1d10 + 3}) piercing damage."
+      },
+      {
+        "name": "Claws",
+        "description": "{@atk mw} {@hit 5} to hit, reach 5 ft., one target. {@h}10 ({@damage 2d6 + 3}) slashing damage."
+      }
+    ]
+  },
+  "hobgoblin": {
+    "name": "Hobgoblin",
+    "alignment": "lawful evil",
+    "armorClass": "18 ({@item chain mail|phb}, {@item shield|phb})",
+    "speed": "30 ft.",
+    "senses": "darkvision 60 ft.",
+    "languages": "Common, Goblin",
+    "traits": [
+      {
+        "name": "Martial Advantage",
+        "description": "Once per turn, the hobgoblin can deal an extra 7 ({@damage 2d6}) damage to a creature it hits with a weapon attack if that creature is within 5 feet of an ally of the hobgoblin that isn't {@condition incapacitated}."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Longsword",
+        "description": "{@atk mw} {@hit 3} to hit, reach 5 ft., one target. {@h}5 ({@damage 1d8 + 1}) slashing damage, or 6 ({@damage 1d10 + 1}) slashing damage if used with two hands."
+      },
+      {
+        "name": "Longbow",
+        "description": "{@atk rw} {@hit 3} to hit, range 150/600 ft., one target. {@h}5 ({@damage 1d8 + 1}) piercing damage."
+      }
+    ]
+  },
+  "homunculus": {
+    "name": "Homunculus",
+    "alignment": "neutral",
+    "armorClass": "13 (natural armor)",
+    "speed": "20 ft., fly 40 ft.",
+    "senses": "darkvision 60 ft.",
+    "languages": "understands the languages of its creator but can't speak",
+    "damageImmunities": "poison",
+    "conditionImmunities": "charmed, poisoned",
+    "traits": [
+      {
+        "name": "Telepathic Bond",
+        "description": "While the homunculus is on the same plane of existence as its master, it can magically convey what it senses to its master, and the two can communicate telepathically."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one creature. {@h}1 piercing damage, and the target must succeed on a {@dc 10} Constitution saving throw or be {@condition poisoned} for 1 minute. If the saving throw fails by 5 or more, the target is instead {@condition poisoned} for 5 ({@dice 1d10}) minutes and {@condition unconscious} while {@condition poisoned} in this way."
+      }
+    ]
+  },
+  "hyena": {
+    "name": "Hyena",
+    "alignment": "unaligned",
+    "armorClass": "11",
+    "speed": "50 ft.",
+    "traits": [
+      {
+        "name": "Pack Tactics",
+        "description": "The hyena has advantage on an attack roll against a creature if at least one of the hyena's allies is within 5 feet of the creature and the ally isn't {@condition incapacitated}."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 2} to hit, reach 5 ft., one target. {@h}3 ({@damage 1d6}) piercing damage."
+      }
+    ]
+  },
+  "ice-mephit": {
+    "name": "Ice Mephit",
+    "alignment": "neutral evil",
+    "armorClass": "11",
+    "speed": "30 ft., fly 30 ft.",
+    "senses": "darkvision 60 ft.",
+    "languages": "Aquan, Auran",
+    "damageVulnerabilities": "bludgeoning, fire",
+    "damageImmunities": "cold, poison",
+    "conditionImmunities": "poisoned",
+    "traits": [
+      {
+        "name": "Death Burst",
+        "description": "When the mephit dies, it explodes in a burst of jagged ice. Each creature within 5 feet of it must make a {@dc 10} Dexterity saving throw, taking 4 ({@damage 1d8}) slashing damage on a failed save, or half as much damage on a successful one."
+      },
+      {
+        "name": "False Appearance",
+        "description": "While the mephit remains motionless, it is indistinguishable from an ordinary shard of ice."
+      },
+      {
+        "name": "Innate Spellcasting (1/Day)",
+        "description": "The mephit can innately cast {@spell fog cloud}, requiring no material components. Its innate spellcasting ability is Charisma.\nAt will: {@spell fog cloud}"
+      }
+    ],
+    "actions": [
+      {
+        "name": "Claws",
+        "description": "{@atk mw} {@hit 3} to hit, reach 5 ft., one creature. {@h}3 ({@damage 1d4 + 1}) slashing damage plus 2 ({@damage 1d4}) cold damage."
+      },
+      {
+        "name": "Frost Breath {@recharge}",
+        "description": "The mephit exhales a 15-foot cone of cold air. Each creature in that area must succeed on a {@dc 10} Dexterity saving throw, taking 5 ({@damage 2d4}) cold damage on a failed save, or half as much damage on a successful one."
+      }
+    ]
+  },
+  "imp": {
+    "name": "Imp",
+    "alignment": "lawful evil",
+    "armorClass": "13",
+    "speed": "20 ft., fly 40 ft.",
+    "senses": "darkvision 120 ft.",
+    "languages": "Infernal, Common",
+    "damageResistances": "cold; bludgeoning, piercing, and slashing from nonmagical attacks that aren't silvered",
+    "damageImmunities": "fire, poison",
+    "conditionImmunities": "poisoned",
+    "traits": [
+      {
+        "name": "Shapechanger",
+        "description": "The imp can use its action to polymorph into a beast form that resembles a rat (speed 20 ft.), a raven (20 ft., fly 60 ft.), or a spider (20 ft., climb 20 ft.), or back into its true form. Its statistics are the same in each form, except for the speed changes noted. Any equipment it is wearing or carrying isn't transformed. It reverts to its true form if it dies."
+      },
+      {
+        "name": "Devil's Sight",
+        "description": "Magical darkness doesn't impede the imp's darkvision."
+      },
+      {
+        "name": "Magic Resistance",
+        "description": "The imp has advantage on saving throws against spells and other magical effects."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Sting (Bite in Beast Form)",
+        "description": "{@atk mw} {@hit 5} to hit, reach 5 ft., one target. {@h}5 ({@damage 1d4 + 3}) piercing damage, and the target must make a {@dc 11} Constitution saving throw, taking 10 ({@damage 3d6}) poison damage on a failed save, or half as much damage on a successful one."
+      },
+      {
+        "name": "Invisibility",
+        "description": "The imp magically turns {@condition invisible} until it attacks or until its {@status concentration} ends (as if {@status concentration||concentrating} on a spell). Any equipment the imp wears or carries is {@condition invisible} with it."
+      }
+    ]
+  },
+  "jackal": {
+    "name": "Jackal",
+    "alignment": "unaligned",
+    "armorClass": "12",
+    "speed": "40 ft.",
+    "traits": [
+      {
+        "name": "Keen Hearing and Smell",
+        "description": "The jackal has advantage on Wisdom ({@skill Perception}) checks that rely on hearing or smell."
+      },
+      {
+        "name": "Pack Tactics",
+        "description": "The jackal has advantage on an attack roll against a creature if at least one of the jackal's allies is within 5 feet of the creature and the ally isn't {@condition incapacitated}."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 1} to hit, reach 5 ft., one target. {@h}1 ({@damage 1d4 - 1}) piercing damage."
+      }
+    ]
+  },
+  "kobold": {
+    "name": "Kobold",
+    "alignment": "lawful evil",
+    "armorClass": "12",
+    "speed": "30 ft.",
+    "senses": "darkvision 60 ft.",
+    "languages": "Common, Draconic",
+    "traits": [
+      {
+        "name": "Sunlight Sensitivity",
+        "description": "While in sunlight, the kobold has disadvantage on attack rolls, as well as on Wisdom ({@skill Perception}) checks that rely on sight."
+      },
+      {
+        "name": "Pack Tactics",
+        "description": "The kobold has advantage on an attack roll against a creature if at least one of the kobold's allies is within 5 feet of the creature and the ally isn't {@condition incapacitated}."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Dagger",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one target. {@h}4 ({@damage 1d4 + 2}) piercing damage."
+      },
+      {
+        "name": "Sling",
+        "description": "{@atk rw} {@hit 4} to hit, range 30/120 ft., one target. {@h}4 ({@damage 1d4 + 2}) bludgeoning damage."
+      }
+    ]
+  },
+  "lemure": {
+    "name": "Lemure",
+    "alignment": "lawful evil",
+    "armorClass": "7",
+    "speed": "15 ft.",
+    "senses": "darkvision 120 ft.",
+    "languages": "understands Infernal but can't speak",
+    "damageResistances": "cold",
+    "damageImmunities": "fire, poison",
+    "conditionImmunities": "charmed, frightened, poisoned",
+    "traits": [
+      {
+        "name": "Devil's Sight",
+        "description": "Magical darkness doesn't impede the lemure's darkvision."
+      },
+      {
+        "name": "Hellish Rejuvenation",
+        "description": "A lemure that dies in the Nine Hells comes back to life with all its hit points in {@dice 1d10} days unless it is killed by a good-aligned creature with a {@spell bless} spell cast on that creature or its remains are sprinkled with {@item Holy Water (Flask)|PHB|holy water}."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Fist",
+        "description": "{@atk mw} {@hit 3} to hit, reach 5 ft., one target. {@h}2 ({@damage 1d4}) bludgeoning damage."
+      }
+    ]
+  },
+  "lion": {
+    "name": "Lion",
+    "alignment": "unaligned",
+    "armorClass": "12",
+    "speed": "50 ft.",
+    "traits": [
+      {
+        "name": "Keen Smell",
+        "description": "The lion has advantage on Wisdom ({@skill Perception}) checks that rely on smell."
+      },
+      {
+        "name": "Pack Tactics",
+        "description": "The lion has advantage on an attack roll against a creature if at least one of the lion's allies is within 5 feet of the creature and the ally isn't {@condition incapacitated}."
+      },
+      {
+        "name": "Pounce",
+        "description": "If the lion moves at least 20 feet straight toward a creature and then hits it with a claw attack on the same turn, that target must succeed on a {@dc 13} Strength saving throw or be knocked {@condition prone}. If the target is {@condition prone}, the lion can make one bite attack against it as a bonus action."
+      },
+      {
+        "name": "Running Leap",
+        "description": "With a 10-foot running start, the lion can long jump up to 25 feet."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 5} to hit, reach 5 ft., one target. {@h}7 ({@damage 1d8 + 3}) piercing damage."
+      },
+      {
+        "name": "Claw",
+        "description": "{@atk mw} {@hit 5} to hit, reach 5 ft., one target. {@h}6 ({@damage 1d6 + 3}) slashing damage."
+      }
+    ]
+  },
+  "lizard": {
+    "name": "Lizard",
+    "alignment": "unaligned",
+    "armorClass": "10",
+    "speed": "20 ft., climb 20 ft.",
+    "senses": "darkvision 30 ft.",
+    "actions": [
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 0} to hit, reach 5 ft., one target. {@h}1 piercing damage."
+      }
+    ]
+  },
+  "lizardfolk": {
+    "name": "Lizardfolk",
+    "alignment": "neutral",
+    "armorClass": "15 (natural armor, {@item shield|phb})",
+    "speed": "30 ft., swim 30 ft.",
+    "languages": "Draconic",
+    "traits": [
+      { "name": "Hold Breath", "description": "The lizardfolk can hold its breath for 15 minutes." }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "description": "The lizardfolk makes two melee attacks, each one with a different weapon."
+      },
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one target. {@h}5 ({@damage 1d6 + 2}) piercing damage."
+      },
+      {
+        "name": "Heavy Club",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one target. {@h}5 ({@damage 1d6 + 2}) bludgeoning damage."
+      },
+      {
+        "name": "Javelin",
+        "description": "{@atk mw,rw} {@hit 4} to hit, reach 5 ft. or range 30/120 ft., one target. {@h}5 ({@damage 1d6 + 2}) piercing damage."
+      },
+      {
+        "name": "Spiked Shield",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one target. {@h}5 ({@damage 1d6 + 2}) piercing damage."
+      }
+    ]
+  },
+  "magma-mephit": {
+    "name": "Magma Mephit",
+    "alignment": "neutral evil",
+    "armorClass": "11",
+    "speed": "30 ft., fly 30 ft.",
+    "senses": "darkvision 60 ft.",
+    "languages": "Ignan, Terran",
+    "damageVulnerabilities": "cold",
+    "damageImmunities": "fire, poison",
+    "conditionImmunities": "poisoned",
+    "traits": [
+      {
+        "name": "Death Burst",
+        "description": "When the mephit dies, it explodes in a burst of lava. Each creature within 5 feet of it must make a {@dc 11} Dexterity saving throw, taking 7 ({@damage 2d6}) fire damage on a failed save, or half as much damage on a successful one."
+      },
+      {
+        "name": "False Appearance",
+        "description": "While the mephit remains motionless, it is indistinguishable from an ordinary mound of magma."
+      },
+      {
+        "name": "Innate Spellcasting (1/Day)",
+        "description": "The mephit can innately cast {@spell heat metal} (spell save {@dc 10}), requiring no material components. Its innate spellcasting ability is Charisma.\nAt will: {@spell heat metal}"
+      }
+    ],
+    "actions": [
+      {
+        "name": "Claws",
+        "description": "{@atk mw} {@hit 3} to hit, reach 5 ft., one creature. {@h}3 ({@damage 1d4 + 1}) slashing damage plus 2 ({@damage 1d4}) fire damage."
+      },
+      {
+        "name": "Fire Breath {@recharge}",
+        "description": "The mephit exhales a 15-foot cone of fire. Each creature in that area must make a {@dc 11} Dexterity saving throw, taking 7 ({@damage 2d6}) fire damage on a failed save, or half as much damage on a successful one."
+      }
+    ]
+  },
+  "magmin": {
+    "name": "Magmin",
+    "alignment": "chaotic neutral",
+    "armorClass": "14 (natural armor)",
+    "speed": "30 ft.",
+    "senses": "darkvision 60 ft.",
+    "languages": "Ignan",
+    "damageResistances": "bludgeoning, piercing, and slashing from nonmagical attacks",
+    "damageImmunities": "fire",
+    "traits": [
+      {
+        "name": "Death Burst",
+        "description": "When the magmin dies, it explodes in a burst of fire and magma. Each creature within 10 feet of it must make a {@dc 11} Dexterity saving throw, taking 7 ({@damage 2d6}) fire damage on a failed save, or half as much damage on a successful one. Flammable objects that aren't being worn or carried in that area are ignited."
+      },
+      {
+        "name": "Ignited Illumination",
+        "description": "As a bonus action, the magmin can set itself ablaze or extinguish its flames. While ablaze, the magmin sheds bright light in a 10-foot radius and dim light for an additional 10 feet."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Touch",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one target. {@h}7 ({@damage 2d6}) fire damage. If the target is a creature or a flammable object, it ignites. Until a creature takes an action to douse the fire, the target takes 3 ({@damage 1d6}) fire damage at the end of each of its turns."
+      }
+    ]
+  },
+  "mastiff": {
+    "name": "Mastiff",
+    "alignment": "unaligned",
+    "armorClass": "12",
+    "speed": "40 ft.",
+    "traits": [
+      {
+        "name": "Keen Hearing and Smell",
+        "description": "The mastiff has advantage on Wisdom ({@skill Perception}) checks that rely on hearing or smell."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 3} to hit, reach 5 ft., one target. {@h}4 ({@damage 1d6 + 1}) piercing damage. If the target is a creature, it must succeed on a {@dc 11} Strength saving throw or be knocked {@condition prone}."
+      }
+    ]
+  },
+  "merfolk": {
+    "name": "Merfolk",
+    "alignment": "neutral",
+    "armorClass": "11",
+    "speed": "10 ft., swim 40 ft.",
+    "languages": "Aquan, Common",
+    "traits": [{ "name": "Amphibious", "description": "The merfolk can breathe air and water." }],
+    "actions": [
+      {
+        "name": "Spear",
+        "description": "{@atk mw,rw} {@hit 2} to hit, reach 5 ft. or range 20/60 ft., one target. {@h}3 ({@damage 1d6}) piercing damage, or 4 ({@damage 1d8}) piercing damage if used with two hands to make a melee attack."
+      }
+    ]
+  },
+  "mule": {
+    "name": "Mule",
+    "alignment": "unaligned",
+    "armorClass": "10",
+    "speed": "40 ft.",
+    "traits": [
+      {
+        "name": "Beast of Burden",
+        "description": "The mule is considered to be a Large animal for the purpose of determining its carrying capacity."
+      },
+      {
+        "name": "Sure-Footed",
+        "description": "The mule has advantage on Strength and Dexterity saving throws made against effects that would knock it {@condition prone}."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Hooves",
+        "description": "{@atk mw} {@hit 2} to hit, reach 5 ft., one target. {@h}4 ({@damage 1d4 + 2}) bludgeoning damage."
+      }
+    ]
+  },
+  "noble": {
+    "name": "Noble",
+    "alignment": "any alignment",
+    "armorClass": "15 ({@item breastplate|phb})",
+    "speed": "30 ft.",
+    "languages": "any two languages",
+    "actions": [
+      {
+        "name": "Rapier",
+        "description": "{@atk mw} {@hit 3} to hit, reach 5 ft., one target. {@h}5 ({@damage 1d8 + 1}) piercing damage."
+      }
+    ],
+    "reactions": [
+      {
+        "name": "Parry",
+        "description": "The noble adds 2 to its AC against one melee attack that would hit it. To do so, the noble must see the attacker and be wielding a melee weapon."
+      }
+    ]
+  },
+  "octopus": {
+    "name": "Octopus",
+    "alignment": "unaligned",
+    "armorClass": "12",
+    "speed": "5 ft., swim 30 ft.",
+    "senses": "darkvision 30 ft.",
+    "traits": [
+      {
+        "name": "Hold Breath",
+        "description": "While out of water, the octopus can hold its breath for 30 minutes."
+      },
+      {
+        "name": "Underwater Camouflage",
+        "description": "The octopus has advantage on Dexterity ({@skill Stealth}) checks made while underwater."
+      },
+      { "name": "Water Breathing", "description": "The octopus can breathe only underwater." }
+    ],
+    "actions": [
+      {
+        "name": "Tentacles",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one target. {@h}1 bludgeoning damage, and the target is {@condition grappled} (escape {@dc 10}). Until this grapple ends, the octopus can't use its tentacles on another target."
+      },
+      {
+        "name": "Ink Cloud (Recharges after a Short or Long Rest)",
+        "description": "A 5-foot-radius cloud of ink extends all around the octopus if it is underwater. The area is {@quickref Vision and Light||2||heavily obscured} for 1 minute, although a significant current can disperse the ink. After releasing the ink, the octopus can use the {@action Dash} action as a bonus action."
+      }
+    ]
+  },
+  "orc": {
+    "name": "Orc",
+    "alignment": "chaotic evil",
+    "armorClass": "13 ({@item hide armor|phb})",
+    "speed": "30 ft.",
+    "senses": "darkvision 60 ft.",
+    "languages": "Common, Orc",
+    "traits": [
+      {
+        "name": "Aggressive",
+        "description": "As a bonus action, the orc can move up to its speed toward a hostile creature that it can see."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Greataxe",
+        "description": "{@atk mw} {@hit 5} to hit, reach 5 ft., one target. {@h}9 ({@damage 1d12 + 3}) slashing damage."
+      },
+      {
+        "name": "Javelin",
+        "description": "{@atk mw,rw} {@hit 5} to hit, reach 5 ft. or range 30/120 ft., one target. {@h}6 ({@damage 1d6 + 3}) piercing damage."
+      }
+    ]
+  },
+  "owl": {
+    "name": "Owl",
+    "alignment": "unaligned",
+    "armorClass": "11",
+    "speed": "5 ft., fly 60 ft.",
+    "senses": "darkvision 120 ft.",
+    "traits": [
+      {
+        "name": "Flyby",
+        "description": "The owl doesn't provoke opportunity attacks when it flies out of an enemy's reach."
+      },
+      {
+        "name": "Keen Hearing and Sight",
+        "description": "The owl has advantage on Wisdom ({@skill Perception}) checks that rely on hearing or sight."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Talons",
+        "description": "{@atk mw} {@hit 3} to hit, reach 5 ft., one target. {@h}1 slashing damage."
+      }
+    ]
+  },
+  "panther": {
+    "name": "Panther",
+    "alignment": "unaligned",
+    "armorClass": "12",
+    "speed": "50 ft., climb 40 ft.",
+    "traits": [
+      {
+        "name": "Keen Smell",
+        "description": "The panther has advantage on Wisdom ({@skill Perception}) checks that rely on smell."
+      },
+      {
+        "name": "Pounce",
+        "description": "If the panther moves at least 20 feet straight toward a creature and then hits it with a claw attack on the same turn, that target must succeed on a {@dc 12} Strength saving throw or be knocked {@condition prone}. If the target is {@condition prone}, the panther can make one bite attack against it as a bonus action."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one target. {@h}5 ({@damage 1d6 + 2}) piercing damage."
+      },
+      {
+        "name": "Claw",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one target. {@h}4 ({@damage 1d4 + 2}) slashing damage."
+      }
+    ]
+  },
+  "poisonous-snake": {
+    "name": "Poisonous Snake",
+    "alignment": "unaligned",
+    "armorClass": "13",
+    "speed": "30 ft., swim 30 ft.",
+    "senses": "blindsight 10 ft.",
+    "actions": [
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 5} to hit, reach 5 ft., one target. {@h}1 piercing damage, and the target must make a {@dc 10} Constitution saving throw, taking 5 ({@damage 2d4}) poison damage on a failed save, or half as much damage on a successful one."
+      }
+    ]
+  },
+  "pony": {
+    "name": "Pony",
+    "alignment": "unaligned",
+    "armorClass": "10",
+    "speed": "40 ft.",
+    "actions": [
+      {
+        "name": "Hooves",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one target. {@h}7 ({@damage 2d4 + 2}) bludgeoning damage."
+      }
+    ]
+  },
+  "pseudodragon": {
+    "name": "Pseudodragon",
+    "alignment": "neutral good",
+    "armorClass": "13",
+    "speed": "15 ft., fly 60 ft.",
+    "senses": "blindsight 10 ft., darkvision 60 ft.",
+    "languages": "understands Common and Draconic but can't speak",
+    "traits": [
+      {
+        "name": "Keen Senses",
+        "description": "The pseudodragon has advantage on Wisdom ({@skill Perception}) checks that rely on sight, hearing, or smell."
+      },
+      {
+        "name": "Magic Resistance",
+        "description": "The pseudodragon has advantage on saving throws against spells and other magical effects."
+      },
+      {
+        "name": "Limited Telepathy",
+        "description": "The pseudodragon can magically communicate simple ideas, emotions, and images telepathically with any creature within 100 feet of it that can understand a language."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one target. {@h}4 ({@damage 1d4 + 2}) piercing damage."
+      },
+      {
+        "name": "Sting",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one creature. {@h}4 ({@damage 1d4 + 2}) piercing damage, and the target must succeed on a {@dc 11} Constitution saving throw or become {@condition poisoned} for 1 hour. If the saving throw fails by 5 or more, the target falls {@condition unconscious} for the same duration, or until it takes damage or another creature uses an action to shake it awake."
+      }
+    ]
+  },
+  "quasit": {
+    "name": "Quasit",
+    "alignment": "chaotic evil",
+    "armorClass": "13",
+    "speed": "40 ft.",
+    "senses": "darkvision 120 ft.",
+    "languages": "Abyssal, Common",
+    "damageResistances": "cold, fire, lightning; bludgeoning, piercing, and slashing from nonmagical attacks",
+    "damageImmunities": "poison",
+    "conditionImmunities": "poisoned",
+    "traits": [
+      {
+        "name": "Shapechanger",
+        "description": "The quasit can use its action to polymorph into a beast form that resembles a bat (speed 10 ft. fly 40 ft.), a centipede (40 ft., climb 40 ft.), or a toad (40 ft., swim 40 ft.), or back into its true form. Its statistics are the same in each form, except for the speed changes noted. Any equipment it is wearing or carrying isn't transformed. It reverts to its true form if it dies."
+      },
+      {
+        "name": "Magic Resistance",
+        "description": "The quasit has advantage on saving throws against spells and other magical effects."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Claws (Bite in Beast Form)",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one target. {@h}5 ({@damage 1d4 + 3}) piercing damage, and the target must succeed on a {@dc 10} Constitution saving throw or take 5 ({@damage 2d4}) poison damage and become {@condition poisoned} for 1 minute. The target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success."
+      },
+      {
+        "name": "Scare (1/Day)",
+        "description": "One creature of the quasit's choice within 20 feet of it must succeed on a {@dc 10} Wisdom saving throw or be {@condition frightened} for 1 minute. The target can repeat the saving throw at the end of each of its turns, with disadvantage if the quasit is within line of sight, ending the effect on itself on a success."
+      },
+      {
+        "name": "Invisibility",
+        "description": "The quasit magically turns {@condition invisible} until it attacks or uses Scare, or until its {@status concentration} ends (as if {@status concentration||concentrating} on a spell). Any equipment the quasit wears or carries is {@condition invisible} with it."
+      }
+    ]
+  },
+  "quipper": {
+    "name": "Quipper",
+    "alignment": "unaligned",
+    "armorClass": "13",
+    "speed": "0 ft., swim 40 ft.",
+    "senses": "darkvision 60 ft.",
+    "traits": [
+      {
+        "name": "Blood Frenzy",
+        "description": "The quipper has advantage on melee attack rolls against any creature that doesn't have all its hit points."
+      },
+      { "name": "Water Breathing", "description": "The quipper can breathe only underwater." }
+    ],
+    "actions": [
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 5} to hit, reach 5 ft., one target. {@h}1 piercing damage."
+      }
+    ]
+  },
+  "rat": {
+    "name": "Rat",
+    "alignment": "unaligned",
+    "armorClass": "10",
+    "speed": "20 ft.",
+    "senses": "darkvision 30 ft.",
+    "traits": [
+      {
+        "name": "Keen Smell",
+        "description": "The rat has advantage on Wisdom ({@skill Perception}) checks that rely on smell."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 0} to hit, reach 5 ft., one target. {@h}1 piercing damage."
+      }
+    ]
+  },
+  "raven": {
+    "name": "Raven",
+    "alignment": "unaligned",
+    "armorClass": "12",
+    "speed": "10 ft., fly 50 ft.",
+    "traits": [
+      {
+        "name": "Mimicry",
+        "description": "The raven can mimic simple sounds it has heard, such as a person whispering, a baby crying, or an animal chittering. A creature that hears the sounds can tell they are imitations with a successful {@dc 10} Wisdom ({@skill Insight}) check."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Beak",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one target. {@h}1 piercing damage."
+      }
+    ]
+  },
+  "reef-shark": {
+    "name": "Reef Shark",
+    "alignment": "unaligned",
+    "armorClass": "12 (natural armor)",
+    "speed": "0 ft., swim 40 ft.",
+    "senses": "blindsight 30 ft.",
+    "traits": [
+      {
+        "name": "Pack Tactics",
+        "description": "The shark has advantage on an attack roll against a creature if at least one of the shark's allies is within 5 feet of the creature and the ally isn't {@condition incapacitated}."
+      },
+      { "name": "Water Breathing", "description": "The shark can breathe only underwater." }
+    ],
+    "actions": [
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one target. {@h}6 ({@damage 1d8 + 2}) piercing damage."
+      }
+    ]
+  },
+  "riding-horse": {
+    "name": "Riding Horse",
+    "alignment": "unaligned",
+    "armorClass": "10",
+    "speed": "60 ft.",
+    "actions": [
+      {
+        "name": "Hooves",
+        "description": "{@atk mw} {@hit 5} to hit, reach 5 ft., one target. {@h}8 ({@damage 2d4 + 3}) bludgeoning damage."
+      }
+    ]
+  },
+  "rust-monster": {
+    "name": "Rust Monster",
+    "alignment": "unaligned",
+    "armorClass": "14 (natural armor)",
+    "speed": "40 ft.",
+    "senses": "darkvision 60 ft.",
+    "traits": [
+      {
+        "name": "Iron Scent",
+        "description": "The rust monster can pinpoint, by scent, the location of ferrous metal within 30 feet of it."
+      },
+      {
+        "name": "Rust Metal",
+        "description": "Any nonmagical weapon made of metal that hits the rust monster corrodes. After dealing damage, the weapon takes a permanent and cumulative −1 penalty to damage rolls. If its penalty drops to −5, the weapon is destroyed. Non magical ammunition made of metal that hits the rust monster is destroyed after dealing damage."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 3} to hit, reach 5 ft., one target. {@h}5 ({@damage 1d8 + 1}) piercing damage."
+      },
+      {
+        "name": "Antennae",
+        "description": "The rust monster corrodes a nonmagical ferrous metal object it can see within 5 feet of it. If the object isn't being worn or carried, the touch destroys a 1-foot cube of it. If the object is being worn or carried by a creature, the creature can make a {@dc 11} Dexterity saving throw to avoid the rust monster's touch.\nIf the object touched is either metal armor or a metal shield being worn or carried, it takes a permanent and cumulative −1 penalty to the AC it offers. Armor reduced to an AC of 10 or a shield that drops to a +0 bonus is destroyed. If the object touched is a held metal weapon, it rusts as described in the Rust Metal trait."
+      }
+    ]
+  },
+  "sahuagin": {
+    "name": "Sahuagin",
+    "alignment": "lawful evil",
+    "armorClass": "12 (natural armor)",
+    "speed": "30 ft., swim 40 ft.",
+    "senses": "darkvision 120 ft.",
+    "languages": "Sahuagin",
+    "traits": [
+      {
+        "name": "Blood Frenzy",
+        "description": "The sahuagin has advantage on melee attack rolls against any creature that doesn't have all its hit points."
+      },
+      {
+        "name": "Limited Amphibiousness",
+        "description": "The sahuagin can breathe air and water, but it needs to be submerged at least once every 4 hours to avoid suffocating."
+      },
+      {
+        "name": "Shark Telepathy",
+        "description": "The sahuagin can magically command any shark within 120 feet of it, using a limited telepathy."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "description": "The sahuagin makes two melee attacks: one with its bite and one with its claws or spear."
+      },
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 3} to hit, reach 5 ft., one target. {@h}3 ({@damage 1d4 + 1}) piercing damage."
+      },
+      {
+        "name": "Claws",
+        "description": "{@atk mw} {@hit 3} to hit, reach 5 ft., one target. {@h}3 ({@damage 1d4 + 1}) slashing damage."
+      },
+      {
+        "name": "Spear",
+        "description": "{@atk mw,rw} {@hit 3} to hit, reach 5 ft. or range 20/60 ft., one target. {@h}4 ({@damage 1d6 + 1}) piercing damage, or 5 ({@damage 1d8 + 1}) piercing damage if used with two hands to make a melee attack."
+      }
+    ]
+  },
+  "satyr": {
+    "name": "Satyr",
+    "alignment": "chaotic neutral",
+    "armorClass": "14 ({@item leather armor|phb})",
+    "speed": "40 ft.",
+    "languages": "Common, Elvish, Sylvan",
+    "traits": [
+      {
+        "name": "Magic Resistance",
+        "description": "The satyr has advantage on saving throws against spells and other magical effects."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Ram",
+        "description": "{@atk mw} {@hit 3} to hit, reach 5 ft., one target. {@h}6 ({@damage 2d4 + 1}) bludgeoning damage."
+      },
+      {
+        "name": "Shortsword",
+        "description": "{@atk mw} {@hit 5} to hit, reach 5 ft., one target. {@h}6 ({@damage 1d6 + 3}) piercing damage."
+      },
+      {
+        "name": "Shortbow",
+        "description": "{@atk rw} {@hit 5} to hit, range 80/320 ft., one target. {@h}6 ({@damage 1d6 + 3}) piercing damage."
+      }
+    ]
+  },
+  "scorpion": {
+    "name": "Scorpion",
+    "alignment": "unaligned",
+    "armorClass": "11 (natural armor)",
+    "speed": "10 ft.",
+    "senses": "blindsight 10 ft.",
+    "actions": [
+      {
+        "name": "Sting",
+        "description": "{@atk mw} {@hit 2} to hit, reach 5 ft., one creature. {@h}1 piercing damage, and the target must make a {@dc 9} Constitution saving throw, taking 4 ({@damage 1d8}) poison damage on a failed save, or half as much damage on a successful one."
+      }
+    ]
+  },
+  "scout": {
+    "name": "Scout",
+    "alignment": "any alignment",
+    "armorClass": "13 ({@item leather armor|phb})",
+    "speed": "30 ft.",
+    "languages": "any one language (usually Common)",
+    "traits": [
+      {
+        "name": "Keen Hearing and Sight",
+        "description": "The scout has advantage on Wisdom ({@skill Perception}) checks that rely on hearing or sight."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "description": "The scout makes two melee attacks or two ranged attacks."
+      },
+      {
+        "name": "Shortsword",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one target. {@h}5 ({@damage 1d6 + 2}) piercing damage."
+      },
+      {
+        "name": "Longbow",
+        "description": "{@atk rw} {@hit 4} to hit, ranged 150/600 ft., one target. {@h}6 ({@damage 1d8 + 2}) piercing damage."
+      }
+    ]
+  },
+  "sea-horse": {
+    "name": "Sea Horse",
+    "alignment": "unaligned",
+    "armorClass": "11",
+    "speed": "0 ft., swim 20 ft.",
+    "traits": [
+      { "name": "Water Breathing", "description": "The sea horse can breathe only underwater." }
+    ]
+  },
+  "shadow": {
+    "name": "Shadow",
+    "alignment": "chaotic evil",
+    "armorClass": "12",
+    "speed": "40 ft.",
+    "senses": "darkvision 60 ft.",
+    "damageVulnerabilities": "radiant",
+    "damageResistances": "acid, cold, fire, lightning, thunder; bludgeoning, piercing, and slashing from nonmagical attacks",
+    "damageImmunities": "necrotic, poison",
+    "conditionImmunities": "exhaustion, frightened, grappled, paralyzed, petrified, poisoned, prone, restrained",
+    "traits": [
+      {
+        "name": "Amorphous",
+        "description": "The shadow can move through a space as narrow as 1 inch wide without squeezing."
+      },
+      {
+        "name": "Shadow Stealth",
+        "description": "While in dim light or darkness, the shadow can take the {@action Hide} action as a bonus action."
+      },
+      {
+        "name": "Sunlight Weakness",
+        "description": "While in sunlight, the shadow has disadvantage on attack rolls, ability checks, and saving throws."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Strength Drain",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one creature. {@h}9 ({@damage 2d6 + 2}) necrotic damage, and the target's Strength score is reduced by {@dice 1d4}. The target dies if this reduces its Strength to 0. Otherwise, the reduction lasts until the target finishes a short or long rest.\nIf a non-evil humanoid dies from this attack, a new {@creature shadow} rises from the corpse {@dice 1d4} hours later."
+      }
+    ]
+  },
+  "shrieker": {
+    "name": "Shrieker",
+    "alignment": "unaligned",
+    "armorClass": "5",
+    "speed": "0 ft.",
+    "senses": "blindsight 30 ft. (blind beyond this radius)",
+    "conditionImmunities": "blinded, deafened, frightened",
+    "traits": [
+      {
+        "name": "False Appearance",
+        "description": "While the shrieker remains motionless, it is indistinguishable from an ordinary fungus."
+      }
+    ],
+    "reactions": [
+      {
+        "name": "Shriek",
+        "description": "When bright light or a creature is within 30 feet of the shrieker, it emits a shriek audible within 300 feet of it. The shrieker continues to shriek until the disturbance moves out of range and for {@dice 1d4} of the shrieker's turns afterward."
+      }
+    ]
+  },
+  "skeleton": {
+    "name": "Skeleton",
+    "alignment": "lawful evil",
+    "armorClass": "13 (armor scraps)",
+    "speed": "30 ft.",
+    "senses": "darkvision 60 ft.",
+    "languages": "understands all languages it knew in life but can't speak",
+    "damageVulnerabilities": "bludgeoning",
+    "damageImmunities": "poison",
+    "conditionImmunities": "exhaustion, poisoned",
+    "actions": [
+      {
+        "name": "Shortsword",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one target. {@h}5 ({@damage 1d6 + 2}) piercing damage."
+      },
+      {
+        "name": "Shortbow",
+        "description": "{@atk rw} {@hit 4} to hit, range 80/320 ft., one target. {@h}5 ({@damage 1d6 + 2}) piercing damage."
+      }
+    ]
+  },
+  "specter": {
+    "name": "Specter",
+    "alignment": "chaotic evil",
+    "armorClass": "12",
+    "speed": "0 ft., fly 50 ft. (hover)",
+    "senses": "darkvision 60 ft.",
+    "languages": "understands all languages it knew in life but can't speak",
+    "damageResistances": "acid, cold, fire, lightning, thunder; bludgeoning, piercing, and slashing from nonmagical attacks",
+    "damageImmunities": "necrotic, poison",
+    "conditionImmunities": "charmed, exhaustion, grappled, paralyzed, petrified, poisoned, prone, restrained, unconscious",
+    "traits": [
+      {
+        "name": "Incorporeal Movement",
+        "description": "The specter can move through other creatures and objects as if they were {@quickref difficult terrain||3}. It takes 5 ({@damage 1d10}) force damage if it ends its turn inside an object."
+      },
+      {
+        "name": "Sunlight Sensitivity",
+        "description": "While in sunlight, the specter has disadvantage on attack rolls, as well as on Wisdom ({@skill Perception}) checks that rely on sight."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Life Drain",
+        "description": "{@atk ms} {@hit 4} to hit, reach 5 ft., one creature. {@h}10 ({@damage 3d6}) necrotic damage. The target must succeed on a {@dc 10} Constitution saving throw or its hit point maximum is reduced by an amount equal to the damage taken. This reduction lasts until the creature finishes a long rest. The target dies if this effect reduces its hit point maximum to 0."
+      }
+    ]
+  },
+  "spider": {
+    "name": "Spider",
+    "alignment": "unaligned",
+    "armorClass": "12",
+    "speed": "20 ft., climb 20 ft.",
+    "senses": "darkvision 30 ft.",
+    "traits": [
+      {
+        "name": "Spider Climb",
+        "description": "The spider can climb difficult surfaces, including upside down on ceilings, without needing to make an ability check."
+      },
+      {
+        "name": "Web Sense",
+        "description": "While in contact with a web, the spider knows the exact location of any other creature in contact with the same web."
+      },
+      {
+        "name": "Web Walker",
+        "description": "The spider ignores movement restrictions caused by webbing."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one creature. {@h}1 piercing damage, and the target must succeed on a {@dc 9} Constitution saving throw or take 2 ({@damage 1d4}) poison damage."
+      }
+    ]
+  },
+  "sprite": {
+    "name": "Sprite",
+    "alignment": "neutral good",
+    "armorClass": "15 ({@item leather armor|phb})",
+    "speed": "10 ft., fly 40 ft.",
+    "languages": "Common, Elvish, Sylvan",
+    "actions": [
+      {
+        "name": "Longsword",
+        "description": "{@atk mw} {@hit 2} to hit, reach 5 ft., one target. {@h}1 slashing damage."
+      },
+      {
+        "name": "Shortbow",
+        "description": "{@atk rw} {@hit 6} to hit, range 40/160 ft., one target. {@h}1 piercing damage, and the target must succeed on a {@dc 10} Constitution saving throw or become {@condition poisoned} for 1 minute. If its saving throw result is 5 or lower, the {@condition poisoned} target falls {@condition unconscious} for the same duration, or until it takes damage or another creature takes an action to shake it awake."
+      },
+      {
+        "name": "Heart Sight",
+        "description": "The sprite touches a creature and magically knows the creature's current emotional state. If the target fails a {@dc 10} Charisma saving throw, the sprite also knows the creature's alignment. Celestials, fiends, and undead automatically fail the saving throw."
+      },
+      {
+        "name": "Invisibility",
+        "description": "The sprite magically turns {@condition invisible} until it attacks or casts a spell, or until its {@status concentration} ends (as if {@status concentration||concentrating} on a spell). Any equipment the sprite wears or carries is {@condition invisible} with it."
+      }
+    ]
+  },
+  "spy": {
+    "name": "Spy",
+    "alignment": "any alignment",
+    "armorClass": "12",
+    "speed": "30 ft.",
+    "languages": "any two languages",
+    "traits": [
+      {
+        "name": "Cunning Action",
+        "description": "On each of its turns, the spy can use a bonus action to take the {@action Dash}, {@action Disengage}, or {@action Hide} action."
+      },
+      {
+        "name": "Sneak Attack (1/Turn)",
+        "description": "The spy deals an extra 7 ({@damage 2d6}) damage when it hits a target with a weapon attack and has advantage on the attack roll, or when the target is within 5 feet of an ally of the spy that isn't {@condition incapacitated} and the spy doesn't have disadvantage on the attack roll."
+      }
+    ],
+    "actions": [
+      { "name": "Multiattack", "description": "The spy makes two melee attacks." },
+      {
+        "name": "Shortsword",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one target. {@h}5 ({@damage 1d6 + 2}) piercing damage."
+      },
+      {
+        "name": "Hand Crossbow",
+        "description": "{@atk rw} {@hit 4} to hit, range 30/120 ft., one target. {@h}5 ({@damage 1d6 + 2}) piercing damage."
+      }
+    ]
+  },
+  "steam-mephit": {
+    "name": "Steam Mephit",
+    "alignment": "neutral evil",
+    "armorClass": "10",
+    "speed": "30 ft., fly 30 ft.",
+    "senses": "darkvision 60 ft.",
+    "languages": "Aquan, Ignan",
+    "damageImmunities": "fire, poison",
+    "conditionImmunities": "poisoned",
+    "traits": [
+      {
+        "name": "Death Burst",
+        "description": "When the mephit dies, it explodes in a cloud of steam. Each creature within 5 feet of the mephit must succeed on a {@dc 10} Dexterity saving throw or take 4 ({@damage 1d8}) fire damage."
+      },
+      {
+        "name": "Innate Spellcasting (1/Day)",
+        "description": "The mephit can innately cast {@spell blur}, requiring no material components. Its innate spellcasting ability is Charisma.\nAt will: {@spell blur}"
+      }
+    ],
+    "actions": [
+      {
+        "name": "Claws",
+        "description": "{@atk mw} {@hit 2} to hit, reach 5 ft., one creature. {@h}2 ({@damage 1d4}) slashing damage plus 2 ({@damage 1d4}) fire damage."
+      },
+      {
+        "name": "Steam Breath {@recharge}",
+        "description": "The mephit exhales a 15-foot cone of scalding steam. Each creature in that area must succeed on a {@dc 10} Dexterity saving throw, taking 4 ({@damage 1d8}) fire damage on a failed save, or half as much damage on a successful one."
+      }
+    ]
+  },
+  "stirge": {
+    "name": "Stirge",
+    "alignment": "unaligned",
+    "armorClass": "14 (natural armor)",
+    "speed": "10 ft., fly 40 ft.",
+    "senses": "darkvision 60 ft.",
+    "actions": [
+      {
+        "name": "Blood Drain",
+        "description": "{@atk mw} {@hit 5} to hit, reach 5 ft., one creature. {@h}5 ({@damage 1d4 + 3}) piercing damage, and the stirge attaches to the target. While attached, the stirge doesn't attack. Instead, at the start of each of the stirge's turns, the target loses 5 ({@dice 1d4 + 3}) hit points due to blood loss.\nThe stirge can detach itself by spending 5 feet of its movement. It does so after it drains 10 hit points of blood from the target or the target dies. A creature, including the target, can use its action to detach the stirge."
+      }
+    ]
+  },
+  "swarm-of-bats": {
+    "name": "Swarm of Bats",
+    "alignment": "unaligned",
+    "armorClass": "12",
+    "speed": "0 ft., fly 30 ft.",
+    "senses": "blindsight 60 ft.",
+    "damageResistances": "bludgeoning, piercing, slashing",
+    "conditionImmunities": "charmed, frightened, grappled, paralyzed, petrified, prone, restrained, stunned",
+    "traits": [
+      {
+        "name": "Echolocation",
+        "description": "The swarm can't use its blindsight while {@condition deafened}."
+      },
+      {
+        "name": "Keen Hearing",
+        "description": "The swarm has advantage on Wisdom ({@skill Perception}) checks that rely on hearing."
+      },
+      {
+        "name": "Swarm",
+        "description": "The swarm can occupy another creature's space and vice versa, and the swarm can move through any opening large enough for a Tiny bat. The swarm can't regain hit points or gain temporary hit points."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Bites",
+        "description": "{@atk mw} {@hit 4} to hit, reach 0 ft., one creature in the swarm's space. {@h}5 ({@damage 2d4}) piercing damage, or 2 ({@damage 1d4}) piercing damage if the swarm has half of its hit points or fewer."
+      }
+    ]
+  },
+  "swarm-of-beetles": {
+    "name": "Swarm of Beetles",
+    "alignment": "unaligned",
+    "armorClass": "12 (natural armor)",
+    "speed": "20 ft., burrow 5 ft., climb 20 ft.",
+    "senses": "blindsight 10 ft.",
+    "damageResistances": "bludgeoning, piercing, slashing",
+    "conditionImmunities": "charmed, frightened, grappled, paralyzed, petrified, prone, restrained, stunned",
+    "traits": [
+      {
+        "name": "Swarm",
+        "description": "The swarm can occupy another creature's space and vice versa, and the swarm can move through any opening large enough for a Tiny insect. The swarm can't regain hit points or gain temporary hit points."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Bites",
+        "description": "{@atk mw} {@hit 3} to hit, reach 0 ft., one target in the swarm's space. {@h}10 ({@damage 4d4}) piercing damage, or 5 ({@damage 2d4}) piercing damage if the swarm has half of its hit points or fewer."
+      }
+    ]
+  },
+  "swarm-of-centipedes": {
+    "name": "Swarm of Centipedes",
+    "alignment": "unaligned",
+    "armorClass": "12 (natural armor)",
+    "speed": "20 ft., climb 20 ft.",
+    "senses": "blindsight 10 ft.",
+    "damageResistances": "bludgeoning, piercing, slashing",
+    "conditionImmunities": "charmed, frightened, grappled, paralyzed, petrified, prone, restrained, stunned",
+    "traits": [
+      {
+        "name": "Swarm",
+        "description": "The swarm can occupy another creature's space and vice versa, and the swarm can move through any opening large enough for a Tiny insect. The swarm can't regain hit points or gain temporary hit points."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Bites",
+        "description": "{@atk mw} {@hit 3} to hit, reach 0 ft., one target in the swarm's space. {@h}10 ({@damage 4d4}) piercing damage, or 5 ({@damage 2d4}) piercing damage if the swarm has half of its hit points or fewer.\nA creature reduced to 0 hit points by a swarm of centipedes is stable but {@condition poisoned} for 1 hour, even after regaining hit points, and {@condition paralyzed} while {@condition poisoned} in this way."
+      }
+    ]
+  },
+  "swarm-of-insects": {
+    "name": "Swarm of Insects",
+    "alignment": "unaligned",
+    "armorClass": "12 (natural armor)",
+    "speed": "20 ft., climb 20 ft.",
+    "senses": "blindsight 10 ft.",
+    "damageResistances": "bludgeoning, piercing, slashing",
+    "conditionImmunities": "charmed, frightened, grappled, paralyzed, petrified, prone, restrained, stunned",
+    "traits": [
+      {
+        "name": "Swarm",
+        "description": "The swarm can occupy another creature's space and vice versa, and the swarm can move through any opening large enough for a Tiny insect. The swarm can't regain hit points or gain temporary hit points."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Bites",
+        "description": "{@atk mw} {@hit 3} to hit, reach 0 ft., one target in the swarm's space. {@h}10 ({@damage 4d4}) piercing damage, or 5 ({@damage 2d4}) piercing damage if the swarm has half of its hit points or fewer."
+      }
+    ]
+  },
+  "swarm-of-quippers": {
+    "name": "Swarm of Quippers",
+    "alignment": "unaligned",
+    "armorClass": "13",
+    "speed": "0 ft., swim 40 ft.",
+    "senses": "darkvision 60 ft.",
+    "damageResistances": "bludgeoning, piercing, slashing",
+    "conditionImmunities": "charmed, frightened, grappled, paralyzed, petrified, prone, restrained, stunned",
+    "traits": [
+      {
+        "name": "Blood Frenzy",
+        "description": "The swarm has advantage on melee attack rolls against any creature that doesn't have all its hit points."
+      },
+      {
+        "name": "Swarm",
+        "description": "The swarm can occupy another creature's space and vice versa, and the swarm can move through any opening large enough for a Tiny quipper. The swarm can't regain hit points or gain temporary hit points."
+      },
+      { "name": "Water Breathing", "description": "The swarm can breathe only underwater." }
+    ],
+    "actions": [
+      {
+        "name": "Bites",
+        "description": "{@atk mw} {@hit 5} to hit, reach 0 ft., one creature in the swarm's space. {@h}14 ({@damage 4d6}) piercing damage, or 7 ({@damage 2d6}) piercing damage if the swarm has half of its hit points or fewer."
+      }
+    ]
+  },
+  "swarm-of-rats": {
+    "name": "Swarm of Rats",
+    "alignment": "unaligned",
+    "armorClass": "10",
+    "speed": "30 ft.",
+    "senses": "darkvision 30 ft.",
+    "damageResistances": "bludgeoning, piercing, slashing",
+    "conditionImmunities": "charmed, frightened, grappled, paralyzed, petrified, prone, restrained, stunned",
+    "traits": [
+      {
+        "name": "Keen Smell",
+        "description": "The swarm has advantage on Wisdom ({@skill Perception}) checks that rely on smell."
+      },
+      {
+        "name": "Swarm",
+        "description": "The swarm can occupy another creature's space and vice versa, and the swarm can move through any opening large enough for a Tiny rat. The swarm can't regain hit points or gain temporary hit points."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Bites",
+        "description": "{@atk mw} {@hit 2} to hit, reach 0 ft., one target in the swarm's space. {@h}7 ({@damage 2d6}) piercing damage, or 3 ({@damage 1d6}) piercing damage if the swarm has half of its hit points or fewer."
+      }
+    ]
+  },
+  "swarm-of-ravens": {
+    "name": "Swarm of Ravens",
+    "alignment": "unaligned",
+    "armorClass": "12",
+    "speed": "10 ft., fly 50 ft.",
+    "damageResistances": "bludgeoning, piercing, slashing",
+    "conditionImmunities": "charmed, frightened, grappled, paralyzed, petrified, prone, restrained, stunned",
+    "traits": [
+      {
+        "name": "Swarm",
+        "description": "The swarm can occupy another creature's space and vice versa, and the swarm can move through any opening large enough for a Tiny raven. The swarm can't regain hit points or gain temporary hit points."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Beaks",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one target in the swarm's space. {@h}7 ({@damage 2d6}) piercing damage, or 3 ({@damage 1d6}) piercing damage if the swarm has half of its hit points or fewer."
+      }
+    ]
+  },
+  "swarm-of-spiders": {
+    "name": "Swarm of Spiders",
+    "alignment": "unaligned",
+    "armorClass": "12 (natural armor)",
+    "speed": "20 ft., climb 20 ft.",
+    "senses": "blindsight 10 ft.",
+    "damageResistances": "bludgeoning, piercing, slashing",
+    "conditionImmunities": "charmed, frightened, grappled, paralyzed, petrified, prone, restrained, stunned",
+    "traits": [
+      {
+        "name": "Swarm",
+        "description": "The swarm can occupy another creature's space and vice versa, and the swarm can move through any opening large enough for a Tiny insect. The swarm can't regain hit points or gain temporary hit points."
+      },
+      {
+        "name": "Spider Climb",
+        "description": "The swarm can climb difficult surfaces, including upside down on ceilings, without needing to make an ability check."
+      },
+      {
+        "name": "Web Sense",
+        "description": "While in contact with a web, the swarm knows the exact location of any other creature in contact with the same web."
+      },
+      {
+        "name": "Web Walker",
+        "description": "The swarm ignores movement restrictions caused by webbing."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Bites",
+        "description": "{@atk mw} {@hit 3} to hit, reach 0 ft., one target in the swarm's space. {@h}10 ({@damage 4d4}) piercing damage, or 5 ({@damage 2d4}) piercing damage if the swarm has half of its hit points or fewer."
+      }
+    ]
+  },
+  "swarm-of-wasps": {
+    "name": "Swarm of Wasps",
+    "alignment": "unaligned",
+    "armorClass": "12 (natural armor)",
+    "speed": "5 ft., fly 30 ft.",
+    "senses": "blindsight 10 ft.",
+    "damageResistances": "bludgeoning, piercing, slashing",
+    "conditionImmunities": "charmed, frightened, grappled, paralyzed, petrified, prone, restrained, stunned",
+    "traits": [
+      {
+        "name": "Swarm",
+        "description": "The swarm can occupy another creature's space and vice versa, and the swarm can move through any opening large enough for a Tiny insect. The swarm can't regain hit points or gain temporary hit points."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Bites",
+        "description": "{@atk mw} {@hit 3} to hit, reach 0 ft., one target in the swarm's space. {@h}10 ({@damage 4d4}) piercing damage, or 5 ({@damage 2d4}) piercing damage if the swarm has half of its hit points or fewer."
+      }
+    ]
+  },
+  "thug": {
+    "name": "Thug",
+    "alignment": "any non-good alignment",
+    "armorClass": "11 ({@item leather armor|phb})",
+    "speed": "30 ft.",
+    "languages": "any one language (usually Common)",
+    "traits": [
+      {
+        "name": "Pack Tactics",
+        "description": "The thug has advantage on an attack roll against a creature if at least one of the thug's allies is within 5 feet of the creature and the ally isn't {@condition incapacitated}."
+      }
+    ],
+    "actions": [
+      { "name": "Multiattack", "description": "The thug makes two melee attacks." },
+      {
+        "name": "Mace",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one creature. {@h}5 ({@damage 1d6 + 2}) bludgeoning damage."
+      },
+      {
+        "name": "Heavy Crossbow",
+        "description": "{@atk rw} {@hit 2} to hit, range 100/400 ft., one target. {@h}5 ({@damage 1d10}) piercing damage."
+      }
+    ]
+  },
+  "tiger": {
+    "name": "Tiger",
+    "alignment": "unaligned",
+    "armorClass": "12",
+    "speed": "40 ft.",
+    "senses": "darkvision 60 ft.",
+    "traits": [
+      {
+        "name": "Keen Smell",
+        "description": "The tiger has advantage on Wisdom ({@skill Perception}) checks that rely on smell."
+      },
+      {
+        "name": "Pounce",
+        "description": "If the tiger moves at least 20 feet straight toward a creature and then hits it with a claw attack on the same turn, that target must succeed on a {@dc 13} Strength saving throw or be knocked {@condition prone}. If the target is {@condition prone}, the tiger can make one bite attack against it as a bonus action."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 5} to hit, reach 5 ft., one target. {@h}8 ({@damage 1d10 + 3}) piercing damage."
+      },
+      {
+        "name": "Claw",
+        "description": "{@atk mw} {@hit 5} to hit, reach 5 ft., one target. {@h}7 ({@damage 1d8 + 3}) slashing damage."
+      }
+    ]
+  },
+  "tribal-warrior": {
+    "name": "Tribal Warrior",
+    "alignment": "any alignment",
+    "armorClass": "12 ({@item hide armor|phb})",
+    "speed": "30 ft.",
+    "languages": "any one language",
+    "traits": [
+      {
+        "name": "Pack Tactics",
+        "description": "The warrior has advantage on an attack roll against a creature if at least one of the warrior's allies is within 5 feet of the creature and the ally isn't {@condition incapacitated}."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Spear",
+        "description": "{@atk mw,rw} {@hit 3} to hit, reach 5 ft. or range 20/60 ft., one target. {@h}4 ({@damage 1d6 + 1}) piercing damage, or 5 ({@damage 1d8 + 1}) piercing damage if used with two hands to make a melee attack."
+      }
+    ]
+  },
+  "violet-fungus": {
+    "name": "Violet Fungus",
+    "alignment": "unaligned",
+    "armorClass": "5",
+    "speed": "5 ft.",
+    "senses": "blindsight 30 ft. (blind beyond this radius)",
+    "conditionImmunities": "blinded, deafened, frightened",
+    "traits": [
+      {
+        "name": "False Appearance",
+        "description": "While the violet fungus remains motionless, it is indistinguishable from an ordinary fungus."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "description": "The fungus makes {@dice 1d4} Rotting Touch attacks."
+      },
+      {
+        "name": "Rotting Touch",
+        "description": "{@atk mw} {@hit 2} to hit, reach 10 ft., one creature. {@h}4 ({@damage 1d8}) necrotic damage."
+      }
+    ]
+  },
+  "vulture": {
+    "name": "Vulture",
+    "alignment": "unaligned",
+    "armorClass": "10",
+    "speed": "10 ft., fly 50 ft.",
+    "traits": [
+      {
+        "name": "Keen Sight and Smell",
+        "description": "The vulture has advantage on Wisdom ({@skill Perception}) checks that rely on sight or smell."
+      },
+      {
+        "name": "Pack Tactics",
+        "description": "The vulture has advantage on an attack roll against a creature if at least one of the vulture's allies is within 5 feet of the creature and the ally isn't {@condition incapacitated}."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Beak",
+        "description": "{@atk mw} {@hit 2} to hit, reach 5 ft., one target. {@h}2 ({@damage 1d4}) piercing damage."
+      }
+    ]
+  },
+  "warhorse": {
+    "name": "Warhorse",
+    "alignment": "unaligned",
+    "armorClass": "11",
+    "speed": "60 ft.",
+    "traits": [
+      {
+        "name": "Trampling Charge",
+        "description": "If the horse moves at least 20 feet straight toward a creature and then hits it with a hooves attack on the same turn, that target must succeed on a {@dc 14} Strength saving throw or be knocked {@condition prone}. If the target is {@condition prone}, the horse can make another attack with its hooves against it as a bonus action."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Hooves",
+        "description": "{@atk mw} {@hit 6} to hit, reach 5 ft., one target. {@h}11 ({@damage 2d6 + 4}) bludgeoning damage."
+      }
+    ]
+  },
+  "warhorse-skeleton": {
+    "name": "Warhorse Skeleton",
+    "alignment": "lawful evil",
+    "armorClass": "13 (barding scraps)",
+    "speed": "60 ft.",
+    "senses": "darkvision 60 ft.",
+    "damageVulnerabilities": "bludgeoning",
+    "damageImmunities": "poison",
+    "conditionImmunities": "exhaustion, poisoned",
+    "actions": [
+      {
+        "name": "Hooves",
+        "description": "{@atk mw} {@hit 6} to hit, reach 5 ft., one target. {@h}11 ({@damage 2d6 + 4}) bludgeoning damage."
+      }
+    ]
+  },
+  "weasel": {
+    "name": "Weasel",
+    "alignment": "unaligned",
+    "armorClass": "13",
+    "speed": "30 ft.",
+    "traits": [
+      {
+        "name": "Keen Hearing and Smell",
+        "description": "The weasel has advantage on Wisdom ({@skill Perception}) checks that rely on hearing or smell."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 5} to hit, reach 5 ft., one creature. {@h}1 piercing damage."
+      }
+    ]
+  },
+  "wolf": {
+    "name": "Wolf",
+    "alignment": "unaligned",
+    "armorClass": "13 (natural armor)",
+    "speed": "40 ft.",
+    "traits": [
+      {
+        "name": "Keen Hearing and Smell",
+        "description": "The wolf has advantage on Wisdom ({@skill Perception}) checks that rely on hearing or smell."
+      },
+      {
+        "name": "Pack Tactics",
+        "description": "The wolf has advantage on an attack roll against a creature if at least one of the wolf's allies is within 5 feet of the creature and the ally isn't {@condition incapacitated}."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 4} to hit, reach 5 ft., one target. {@h}7 ({@damage 2d4 + 2}) piercing damage. If the target is a creature, it must succeed on a {@dc 11} Strength saving throw or be knocked {@condition prone}."
+      }
+    ]
+  },
+  "worg": {
+    "name": "Worg",
+    "alignment": "neutral evil",
+    "armorClass": "13 (natural armor)",
+    "speed": "50 ft.",
+    "senses": "darkvision 60 ft.",
+    "languages": "Goblin, Worg",
+    "traits": [
+      {
+        "name": "Keen Hearing and Smell",
+        "description": "The worg has advantage on Wisdom ({@skill Perception}) checks that rely on hearing or smell."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Bite",
+        "description": "{@atk mw} {@hit 5} to hit, reach 5 ft., one target. {@h}10 ({@damage 2d6 + 3}) piercing damage. If the target is a creature, it must succeed on a {@dc 13} Strength saving throw or be knocked {@condition prone}."
+      }
+    ]
+  },
+  "zombie": {
+    "name": "Zombie",
+    "alignment": "neutral evil",
+    "armorClass": "8",
+    "speed": "20 ft.",
+    "senses": "darkvision 60 ft.",
+    "languages": "understands the languages it knew in life but can't speak",
+    "damageImmunities": "poison",
+    "conditionImmunities": "poisoned",
+    "traits": [
+      {
+        "name": "Undead Fortitude",
+        "description": "If damage reduces the zombie to 0 hit points, it must make a Constitution saving throw with a DC of 5 + the damage taken, unless the damage is radiant or from a critical hit. On a success, the zombie drops to 1 hit point instead."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Slam",
+        "description": "{@atk mw} {@hit 3} to hit, reach 5 ft., one target. {@h}4 ({@damage 1d6 + 1}) bludgeoning damage."
+      }
+    ]
+  }
+}

@@ -50,6 +50,7 @@ const TYPE_NAME: Readonly<Record<string, string>> = {
   disease: 'doenças',
   trap: 'armadilhas',
   hazard: 'perigos',
+  creature: 'criaturas',
 };
 
 const LICENSE_LINE: Readonly<Record<string, string>> = {
