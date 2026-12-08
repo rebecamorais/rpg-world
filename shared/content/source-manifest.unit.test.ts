@@ -45,6 +45,28 @@ describe('source manifests', () => {
     expect(uncredited).toEqual([]);
   });
 
+  it('credits each type once per provider, locale and note', () => {
+    const repeated: string[] = [];
+    for (const source of SOURCES) {
+      const seen = new Set<string>();
+      for (const c of source.credits) {
+        for (const type of c.types) {
+          const key = `${source.id} ${c.provider} ${c.locale} ${type} ${c.note ?? ''}`;
+          if (seen.has(key)) repeated.push(key.trim());
+          seen.add(key);
+        }
+      }
+    }
+    expect(repeated).toEqual([]);
+  });
+
+  it('maps each type to a file of its own', () => {
+    for (const source of SOURCES) {
+      const files = Object.values(source.types);
+      expect(new Set(files).size).toBe(files.length);
+    }
+  });
+
   it('serves only locales that exist on disk', () => {
     for (const source of SOURCES) {
       for (const locale of source.servedLocales) {

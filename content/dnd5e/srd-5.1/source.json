@@ -43,7 +43,7 @@
     {
       "provider": "5etools",
       "locale": "en",
-      "types": ["spell", "disease", "trap", "creature"]
+      "types": ["spell"]
     },
     {
       "provider": "5etools",
@@ -91,7 +91,7 @@
     {
       "provider": "rpg-world-community",
       "locale": "pt",
-      "types": ["condition", "disease", "trap", "creature"]
+      "types": ["condition"]
     },
     {
       "provider": "srd-5.1-es",
