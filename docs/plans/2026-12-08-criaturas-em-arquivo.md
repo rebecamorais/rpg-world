@@ -78,6 +78,7 @@ Cada tarefa é um PR.
 
 - [ ] Importar as 330 do XMM e as 6 do XPHB e do XDMG: iniciativa, ações bônus, conjuração por `displayAs`, deslocamento alternativo e à escolha, tamanho duplo, `gear` com a chave do item, "DM" → "GM".
 - [ ] Conferir no PDF do SRD 5.2.1, como na tarefa 1.
+- [ ] Com o Avatar of Death e a Giant Fly do 5.2 no arquivo, devolver aos dois itens o "(see the accompanying stat block)" do PDF (decisão 28 dos itens mágicos).
 
 ### Task 4: conferência final e docs
 
