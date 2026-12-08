@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
-import { conditionIdsOf, parseTags, stripTags, tagsOf } from './tags';
+import en from '../../messages/en.json';
+import pt from '../../messages/pt.json';
+import {
+  STAT_BLOCK_LABELS,
+  type StatBlockLabels,
+  conditionIdsOf,
+  parseTags,
+  stripTags,
+  tagsOf,
+} from './tags';
 
 describe('stripTags', () => {
   it('mostra o texto de exibição ou o corpo', () => {
@@ -76,5 +85,64 @@ describe('conditionIdsOf', () => {
     expect(
       conditionIdsOf('{@condition prone}', undefined, '{@condition blinded} {@condition prone}'),
     ).toEqual(['blinded', 'prone']);
+  });
+});
+
+describe('tags de bloco de estatística', () => {
+  it.each([
+    // SRD 5.1 (Bandit, Ettercap)
+    [
+      '{@atk mw} {@hit 3} to hit, reach 5 ft., one target. {@h}4 ({@damage 1d6 + 1}) slashing damage.',
+      'Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 4 (1d6 + 1) slashing damage.',
+    ],
+    ['{@atk mw,rw} {@hit -1} to hit', 'Melee or Ranged Weapon Attack: -1 to hit'],
+    ['Web {@recharge 5}', 'Web (Recharge 5–6)'],
+    ['Breath {@recharge}', 'Breath (Recharge 6)'],
+    // SRD 5.2.1 (Aboleth, Basilisk, Homunculus)
+    [
+      '{@atkr m} {@hit 9}, reach 15 ft. {@h}12 ({@damage 2d6 + 5}) Bludgeoning damage.',
+      'Melee Attack Roll: +9, reach 15 ft. Hit: 12 (2d6 + 5) Bludgeoning damage.',
+    ],
+    [
+      '{@actSave con} {@dc 12}, each creature. {@actSaveFail 1} Restrained. {@actSaveFail 2} Petrified.',
+      'Constitution Saving Throw: DC 12, each creature. First Failure: Restrained. Second Failure: Petrified.',
+    ],
+    [
+      '{@actSaveFail} Poisoned. {@actSaveFailBy 5} Unconscious. {@actSaveSuccess} Half. {@actSaveSuccessOrFail} Ends.',
+      'Failure: Poisoned. Failure by 5 or More: Unconscious. Success: Half. Failure or Success: Ends.',
+    ],
+    ['{@actTrigger} A spell. {@actResponse} The lich', 'Trigger: A spell. Response: The lich'],
+    ['{@m}Nothing. {@hom}Half.', 'Miss: Nothing. Hit or Miss: Half.'],
+    // A roll shows its second part, the SRD's words
+    [
+      "{@h}{@damage 1d8 + summonSpellLevel|1d8 plus the spell's level} Radiant damage.",
+      "Hit: 1d8 plus the spell's level Radiant damage.",
+    ],
+    ['{@dice 1d34|Playing Card}', 'Playing Card'],
+    ['{@damage 2d6}', '2d6'],
+  ])('%s', (text, expected) => {
+    expect(stripTags(text)).toBe(expected);
+  });
+
+  it('uma tag desconhecida no lugar do código continua mostrando o corpo', () => {
+    expect(stripTags('{@atk zz} and {@actSave luck}')).toBe('zz and luck');
+  });
+
+  it('as palavras vêm na língua da tela', () => {
+    const label: StatBlockLabels = (key, values = {}) =>
+      pt.statBlock[key].replace(/\{(\w+)\}/g, (_, name: string) => values[name] ?? '');
+    expect(stripTags('{@actSave con} {@dc 12|CD 12}. {@actSaveFail} Fica.', label)).toBe(
+      'Salvaguarda de Constituição: CD 12. Falha: Fica.',
+    );
+    expect(parseTags('{@atkr m} {@hit 4}', label).map((n) => n.text)).toEqual([
+      'Jogada de Ataque Corpo a Corpo:',
+      ' ',
+      '+4',
+    ]);
+  });
+
+  it('o messages/en.json tem as mesmas palavras que o padrão, e o pt tem todas', () => {
+    expect(en.statBlock).toEqual(STAT_BLOCK_LABELS);
+    expect(Object.keys(pt.statBlock).sort()).toEqual(Object.keys(STAT_BLOCK_LABELS).sort());
   });
 });
