@@ -12,7 +12,7 @@ export type RollMode = 'normal' | 'advantage' | 'disadvantage' | 'critical';
 export type TagResolver = (tag: string) => { value: number; label: string };
 
 /** The lowest value the principal d20 can count as (Reliable Talent), with why, for the sum. */
-interface MinPrincipal {
+export interface MinPrincipal {
   value: number;
   /** A key the system gives (the rule's id), never text for people. */
   reason: string;

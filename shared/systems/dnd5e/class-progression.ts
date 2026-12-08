@@ -6,6 +6,7 @@ import type {
   ClassSpellcasting,
   ClassTable,
 } from './content/class.schema';
+import type { Edition } from './content/editions';
 import type { AttributeKey } from './types';
 
 /*
@@ -113,20 +114,46 @@ export function tableValue(table: Pick<ClassTable, 'values'>, level: number): nu
 /** A feature that adds half the proficiency bonus to ability checks made without it. */
 export interface HalfProficiency {
   rounding: 'down' | 'up';
+  /**
+   * `any-check`: any ability check that doesn't add the bonus yet (skill, plain ability, tool,
+   * initiative). `skill-check`: only a check that uses a skill proficiency the character lacks.
+   */
+  appliesTo: 'any-check' | 'skill-check';
   /** Only checks of these abilities; every ability when absent. */
   abilities?: readonly AttributeKey[];
 }
 
-/** SRD 5.1: Jack of All Trades (bard) and Remarkable Athlete (Champion), by feature id. */
-const HALF_PROFICIENCY_FEATURES: Record<string, HalfProficiency> = {
-  'jack-of-all-trades': { rounding: 'down' },
-  'remarkable-athlete': { rounding: 'up', abilities: ['STR', 'DEX', 'CON'] },
+/**
+ * The half proficiency rules of each edition, by feature id (rolls design, section 4):
+ * Jack of All Trades (bard) in both, with a narrower reach in 2024, and Remarkable Athlete
+ * (Champion) only in 2014; in 2024 that feature gives advantage instead.
+ */
+const HALF_PROFICIENCY_FEATURES: Record<Edition, Record<string, HalfProficiency>> = {
+  '2014': {
+    'jack-of-all-trades': { rounding: 'down', appliesTo: 'any-check' },
+    'remarkable-athlete': {
+      rounding: 'up',
+      appliesTo: 'any-check',
+      abilities: ['STR', 'DEX', 'CON'],
+    },
+  },
+  '2024': {
+    'jack-of-all-trades': { rounding: 'down', appliesTo: 'skill-check' },
+  },
 };
 
-/** The half proficiency a class (with its subclass) has at a level, if any. */
-export function halfProficiencyAt(features: ClassFeature[], level: number): HalfProficiency | null {
-  const feature = features.find(
-    (f) => f.level <= level && Object.hasOwn(HALF_PROFICIENCY_FEATURES, f.id),
-  );
-  return feature ? HALF_PROFICIENCY_FEATURES[feature.id] : null;
+/**
+ * Every half proficiency rule a character with these features (class and subclass) has at a level
+ * in an edition, with its id. When more than one could apply to a check, the check takes the
+ * largest: they never add up.
+ */
+export function halfProficiencyAt(
+  features: readonly Pick<ClassFeature, 'id' | 'level'>[],
+  level: number,
+  edition: Edition,
+): (HalfProficiency & { id: string })[] {
+  const rules = HALF_PROFICIENCY_FEATURES[edition];
+  return features
+    .filter((f) => f.level <= level && Object.hasOwn(rules, f.id))
+    .map((f) => ({ id: f.id, ...rules[f.id] }));
 }
