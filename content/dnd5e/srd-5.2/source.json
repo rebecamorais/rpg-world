@@ -24,7 +24,8 @@
     "weapon-mastery": "weapon-masteries",
     "rule": "rules",
     "action": "actions",
-    "status": "statuses"
+    "status": "statuses",
+    "disease": "diseases"
   },
   "servedLocales": ["en", "pt"],
   "credits": [
@@ -44,7 +45,8 @@
         "weapon-mastery",
         "rule",
         "action",
-        "status"
+        "status",
+        "disease"
       ]
     },
     {
@@ -75,7 +77,8 @@
         "weapon-mastery",
         "rule",
         "action",
-        "status"
+        "status",
+        "disease"
       ]
     },
     {
