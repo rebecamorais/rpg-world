@@ -7,7 +7,14 @@ import type {
   StatusData,
 } from '@shared/systems/dnd5e/content/rule.schema';
 
-import { type Entry, renderEntries } from './5etools-spells';
+import {
+  type SrdFixes,
+  applySrdFixes,
+  checkFields as checkFieldsOf,
+  renderSrd,
+  unusedFixKeys,
+} from './5etools-common';
+import type { Entry } from './5etools-spells';
 
 /*
  * Converts the 5etools rules glossary (data/variantrules.json), actions (data/actions.json) and
@@ -50,14 +57,7 @@ export type RulesBook = keyof typeof BOOKS;
 /** Fields every kind may carry and the conversion leaves out on purpose (the rest is read). */
 const IGNORED = ['page', 'srd', 'srd52', 'basicRules', 'basicRules2024', 'reprintedAs'];
 
-function checkFields(entry: object, read: string[]) {
-  const known = new Set([...read, ...IGNORED]);
-  const unknown = Object.keys(entry).filter((key) => !known.has(key));
-  if (unknown.length) {
-    const { name } = entry as { name: string };
-    throw new Error(`${name}: fields the importer doesn't know: ${unknown.join(', ')}`);
-  }
-}
+const checkFields = (entry: object, read: string[]) => checkFieldsOf(entry, read, IGNORED);
 
 /**
  * The book's own entries that 5etools marks as SRD. Only PHB and XPHB: the SRD-marked DMG entries
@@ -66,51 +66,7 @@ function checkFields(entry: object, read: string[]) {
 export const isSrdRule = (entry: Common, book: RulesBook) =>
   entry.source === BOOKS[book].source && entry[BOOKS[book].flag] === true;
 
-/**
- * 5etools asks for a number to roll in the Carrying Capacity table
- * (`{@dice #$prompt_number:…$# × 7.5|Str. × 7.5}`); the SRD prints the display text.
- */
-const unprompt = (text: string) => text.replace(/\{@dice #\$prompt_number[^|}]*\|([^}]*)\}/g, '$1');
-
-/** A 5etools link out of the book (`{@link player|https://…}`) keeps only its text. */
-const unlink = (text: string) => text.replace(/\{@link ([^|}]*)\|[^}]*\}/g, '$1');
-
-/** Removes each `{@note …}` (nested tags included) from a line. */
-function withoutNote(line: string) {
-  let out = line;
-  for (let start = out.indexOf('{@note '); start !== -1; start = out.indexOf('{@note ')) {
-    let depth = 0;
-    let end = start;
-    for (; end < out.length; end++) {
-      if (out[end] === '{') depth++;
-      else if (out[end] === '}' && --depth === 0) break;
-    }
-    out = `${out.slice(0, start)}${out.slice(end + 1)}`.trim();
-  }
-  return out;
-}
-
-/**
- * `{@note}` is a 5etools editorial note, not SRD text (Help, 2024: "Additionally, the Help action may
- * be used to stabilize a creature"); a line left empty goes with it.
- */
-const withoutNotes = (text: string) =>
-  text
-    .split('\n')
-    .filter((line) => !line.includes('{@note ') || withoutNote(line) !== '')
-    .map(withoutNote)
-    .join('\n');
-
-const render = (entries: Entry[]) => withoutNotes(unlink(unprompt(renderEntries(entries))));
-
 type Kind = 'rule' | 'action' | 'status';
-
-interface SrdFix {
-  /** The 5etools text as rendered, tags included. */
-  from: string;
-  /** The SRD wording (checked against its PDF); `''` removes the text. */
-  to: string;
-}
 
 /**
  * Where the 5etools text (PHB/XPHB, with the PHB errata) isn't the SRD's: sentences from the paid
@@ -118,7 +74,7 @@ interface SrdFix {
  * found by comparing every sentence with the SRD 5.1 and 5.2.1 PDFs (decision 6 of the plan
  * 2026-12-03-glossario-de-regras-em-arquivo). If 5etools stops having one, the import stops.
  */
-const SRD_FIXES: Readonly<Record<RulesBook, Readonly<Record<string, readonly SrdFix[]>>>> = {
+const SRD_FIXES: Readonly<Record<RulesBook, SrdFixes>> = {
   'srd-5.1': {
     'action:Cast a Spell': [
       {
@@ -231,25 +187,19 @@ const SRD_FIXES: Readonly<Record<RulesBook, Readonly<Record<string, readonly Srd
   },
 };
 
-function srdText(kind: Kind, book: RulesBook, name: string, description: string) {
-  return (SRD_FIXES[book][`${kind}:${name}`] ?? []).reduce((text, { from, to }) => {
-    if (!text.includes(from))
-      throw new Error(
-        `${name}: the text to replace with the SRD's is no longer in the 5etools text`,
-      );
-    return text.replaceAll(from, to);
-  }, description);
-}
+const srdText = (kind: Kind, book: RulesBook, name: string, description: string) =>
+  applySrdFixes(SRD_FIXES[book], `${kind}:${name}`, description);
 
 /** Entries the fix table names that the import didn't see: 5etools renamed or dropped them. */
-export function unusedSrdFixes(book: RulesBook, seen: { kind: Kind; name: string }[]) {
-  const keys = new Set(seen.map(({ kind, name }) => `${kind}:${name}`));
-  return Object.keys(SRD_FIXES[book]).filter((key) => !keys.has(key));
-}
+export const unusedSrdFixes = (book: RulesBook, seen: { kind: Kind; name: string }[]) =>
+  unusedFixKeys(
+    SRD_FIXES[book],
+    seen.map(({ kind, name }) => `${kind}:${name}`),
+  );
 
 const text = (kind: Kind, entry: Common, book: RulesBook): RuleText => ({
   name: entry.name,
-  description: srdText(kind, book, entry.name, render(entry.entries)),
+  description: srdText(kind, book, entry.name, renderSrd(entry.entries)),
 });
 
 export function toRule(rule: FiveToolsRule, book: RulesBook): { data: RuleData; text: RuleText } {

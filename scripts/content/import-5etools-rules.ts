@@ -13,10 +13,6 @@
  * English texts, keeping the 5etools tags in the text. Translations (i18n/<locale>/) come from
  * Weblate and are never touched, apart from creating an empty file for Portuguese the first time.
  */
-import { existsSync } from 'node:fs';
-import path from 'node:path';
-import { type ZodType, z } from 'zod';
-
 import {
   actionDataSchema,
   ruleDataSchema,
@@ -24,12 +20,11 @@ import {
   statusDataSchema,
 } from '@shared/systems/dnd5e/content/rule.schema';
 
-import { writeFormatted } from '../write-formatted';
+import { writeContentFiles } from './5etools-common';
 import {
   type FiveToolsAction,
   type FiveToolsRule,
   type FiveToolsStatus,
-  type RulesBook,
   isSrdRule,
   toAction,
   toRule,
@@ -37,30 +32,6 @@ import {
   unusedSrdFixes,
 } from './5etools-rules';
 import { VERSION, fetchJson } from './5etools-source';
-
-const ROOT = path.join(import.meta.dirname, '../../content/dnd5e');
-
-const write = (file: string, data: unknown) => writeFormatted(file, JSON.stringify(data));
-
-async function writeFiles<D extends { id: string }>(
-  book: RulesBook,
-  file: string,
-  schema: ZodType<D>,
-  converted: { data: D; text: unknown }[],
-) {
-  const sorted = [...converted].sort((a, b) => a.data.id.localeCompare(b.data.id));
-  const data = z.array(schema).parse(sorted.map((c) => c.data));
-  const ids = new Set(data.map((d) => d.id));
-  if (ids.size !== data.length) throw new Error(`${book}/${file}: two entries with the same id`);
-  const texts = Object.fromEntries(sorted.map((c) => [c.data.id, ruleTextSchema.parse(c.text)]));
-
-  const out = path.join(ROOT, book);
-  await write(path.join(out, file), data);
-  await write(path.join(out, 'i18n/en', file), texts);
-  const pt = path.join(out, 'i18n/pt', file);
-  if (!existsSync(pt)) await write(pt, {});
-  return data.length;
-}
 
 async function main() {
   const [{ variantrule }, { action }, { status }] = await Promise.all([
@@ -83,17 +54,21 @@ async function main() {
       throw new Error(`${book}: SRD fixes for entries 5etools no longer has: ${unused.join(', ')}`);
 
     const rules = srdRules.map((r) => toRule(r, book));
-    const nRules = rules.length ? await writeFiles(book, 'rules.json', ruleDataSchema, rules) : 0;
-    const nActions = await writeFiles(
+    const nRules = rules.length
+      ? await writeContentFiles(book, 'rules.json', ruleDataSchema, ruleTextSchema, rules)
+      : 0;
+    const nActions = await writeContentFiles(
       book,
       'actions.json',
       actionDataSchema,
+      ruleTextSchema,
       srdActions.map((a) => toAction(a, book)),
     );
-    const nStatuses = await writeFiles(
+    const nStatuses = await writeContentFiles(
       book,
       'statuses.json',
       statusDataSchema,
+      ruleTextSchema,
       srdStatuses.map((s) => toStatus(s, book)),
     );
     counts.push(`SRD ${book.slice(4)} ${nRules} rules, ${nActions} actions, ${nStatuses} statuses`);
