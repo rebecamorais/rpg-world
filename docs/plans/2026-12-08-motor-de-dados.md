@@ -85,11 +85,13 @@ A issue é um PR (regra do épico); as tarefas são commits dentro dele, cada um
 
 ### Task 2: dado sem viés e avaliação com partes (`shared/dice/random.ts`, `roll.ts`)
 
-- [ ] Teste primeiro (`random.unit.test.ts`), com fonte injetada: `rollDie(6, fila)` com o primeiro valor acima do limite de rejeição consome o segundo; valores no limite exato; `faces` 2 e 100; o padrão chama `crypto.getRandomValues` (espionado).
-- [ ] Distribuição: com um gerador de semente fixa (xorshift no próprio teste), 60 000 rolagens de d6, d20 e d100 passam num qui-quadrado com limiar folgado. Determinístico, sem risco de falhar por acaso no CI.
-- [ ] `evaluate(formula, { resolve, random })` → `RollResult`: cada parte com nome e origem (`{ kind: 'dice', faces, rolls[], subtotal }`, `{ kind: 'tag', tag, label, value }`, `{ kind: 'number', value }`), sinal, `total`. Sem corte de negativo (`1d4 - 3` pode dar −2).
-- [ ] `resolve` que lança ou devolve não-número → `DiceError('unknown-tag')`; nunca soma 0.
-- [ ] Propriedades (`roll.property.unit.test.ts`): o total é a soma das partes com sinal; cada dado fica em `1..faces`; mínimo e máximo da fórmula limitam o total.
+- [x] Teste primeiro (`random.unit.test.ts`), com fonte injetada: `rollDie(6, fila)` com o primeiro valor acima do limite de rejeição consome o segundo; valores no limite exato; `faces` 2 e 100; o padrão chama `crypto.getRandomValues` (espionado).
+- [x] Distribuição: com um gerador de semente fixa (xorshift no próprio teste), 60 000 rolagens de d6, d20 e d100 passam num qui-quadrado com limiar folgado. Determinístico, sem risco de falhar por acaso no CI.
+- [x] `evaluate(formula, { resolve, random })` → `RollResult`: cada parte com nome e origem (`{ kind: 'dice', faces, rolls[], subtotal }`, `{ kind: 'tag', tag, label, value }`, `{ kind: 'number', value }`), sinal, `total`. Sem corte de negativo (`1d4 - 3` pode dar −2).
+- [x] `resolve` que lança ou devolve não-número → `DiceError('unknown-tag')`; nunca soma 0.
+- [x] Propriedades (`roll.property.unit.test.ts`): o total é a soma das partes com sinal; cada dado fica em `1..faces`; mínimo e máximo da fórmula limitam o total.
+
+- Na execução: as fontes de teste (fila de valores, fila por face e o xorshift com semente) ficam em `test/helpers/dice-random.ts`. O teste de distribuição usa o percentil 99,9 do qui-quadrado e prova também que um d6 viciado reprova no mesmo limiar. Uma fonte que devolve algo fora de um inteiro de 32 bits lança `RangeError` (é defeito de quem injeta, não fórmula ruim).
 
 ### Task 3: tipo, modo, dado principal e transformações (`shared/dice/roll.ts`)
 
