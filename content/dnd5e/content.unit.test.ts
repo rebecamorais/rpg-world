@@ -3,7 +3,8 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import { conditionIdsOf, stripTags, tagsOf } from '@shared/content/tags';
+import { contentIdFromName } from '@shared/content/content-key';
+import { stripTags, tagsOf } from '@shared/content/tags';
 import {
   type ClassData,
   classDataSchema,
@@ -489,19 +490,192 @@ describe('chaves de magias e itens salvas nas fichas', () => {
   });
 });
 
-// A condition tag is a link: it must land on a condition of the same book
-describe.each(SOURCES)('tags de condição do %s', (source) => {
-  it('toda tag condition aponta para uma condição do mesmo livro', () => {
-    const ids = new Set(conditionsOf(source).map((c) => c.id));
-    const texts = [
-      ...Object.values(textsOf(source, 'en')),
-      ...Object.values(conditionTextsOf(source, 'en')),
-      ...Object.values(flatTexts(classTextsOf(source, 'en'))),
-    ];
-    const missing = texts.flatMap((text) =>
-      conditionIdsOf(...Object.values(text)).filter((id) => !ids.has(id)),
+/*
+ * A reference tag is a link (or will be): it must land on an entry of the same book, as
+ * `contentIdFromName(target)` gives it, or be one of the SRD mentions that have no entry and stay
+ * plain text. Each one below was checked against the SRD PDF (plan 2026-12-08-fechamento-do-srd).
+ */
+
+/** Tag kind → the content types (`types` in source.json) it can point to. */
+const REFERENCE_TYPES: Readonly<Record<string, readonly string[]>> = {
+  spell: ['spell'],
+  item: ['item'],
+  creature: ['creature'],
+  condition: ['condition'],
+  status: ['status'],
+  action: ['action'],
+  language: ['language'],
+  optfeature: ['optional-feature'],
+  feat: ['feat'],
+  race: ['species'],
+  background: ['background'],
+  class: ['class'],
+  disease: ['disease'],
+  trap: ['trap'],
+  hazard: ['hazard', 'trap'],
+  variantrule: ['rule'],
+  itemMastery: ['weapon-mastery'],
+  sense: ['sense'],
+};
+
+/** Formatting, dice and stat-block tags: not references. */
+const FORMATTING = new Set([
+  'damage',
+  'dice',
+  'hit',
+  'h',
+  'atk',
+  'atkr',
+  'dc',
+  'recharge',
+  'chance',
+  'i',
+  'b',
+  'italic',
+  'bold',
+  'u',
+  'underline',
+  's',
+  'strike',
+  'sup',
+  'sub',
+  'code',
+  'note',
+  'scaledamage',
+  'scaledice',
+  'hom',
+  'hitYourSpellAttack',
+  'actSave',
+  'actSaveFail',
+  'actSaveSuccess',
+  'actSaveSuccessOrFail',
+  'actSaveFailBy',
+  'actTrigger',
+  'actResponse',
+  'd20',
+  'autodice',
+]);
+
+/**
+ * Kinds with no content type: the SRD prints the words, which stay plain text (skill names, the
+ * 5etools list filters, the SRD's own section names, the Life Domain deities, the Deck of Many
+ * Things cards, the weapon properties).
+ */
+const PLAIN_TEXT_KINDS = new Set([
+  'skill',
+  'filter',
+  'book',
+  '5etools',
+  'quickref',
+  'deity',
+  'card',
+  'table',
+  'itemProperty',
+]);
+
+/**
+ * Typed references the SRD prints with no entry of their own (class b): a group of items (Holy
+ * Symbol: Amulet, Emblem, Reliquary), the Beholder of the Deck of Illusions (no stat block in the
+ * SRD 5.1), the "weapon mastery properties" of the Equipment chapter. They render as plain text.
+ */
+const PLAIN_TEXT_TARGETS: Readonly<Record<string, readonly string[]>> = {
+  'srd-5.1': [
+    'creature beholder',
+    'item arcane focus',
+    "item artisan's tools",
+    'item druidic focus',
+    'item holy symbol',
+    'item musical instrument',
+  ],
+  'srd-5.2': [
+    'item arcane focus',
+    "item artisan's tools",
+    'item belt of giant strength',
+    'item druidic focus',
+    'item figurine of wondrous power',
+    'item gaming set',
+    'item holy symbol',
+    'item musical instrument',
+    'item spell scroll',
+    'variantrule weapon mastery properties',
+  ],
+};
+
+/** Names of the paid books and their chapters, which the SRD never cites. */
+const PAID_BOOK_REFERENCE =
+  /^(?:chapter \d+|appendix [a-z]|player's handbook|dungeon master's guide|monster manual)$/;
+
+/** Every English string of the book, all files, with where it is. */
+function englishStrings(source: string) {
+  const found: { where: string; text: string }[] = [];
+  const walk = (value: unknown, where: string) => {
+    if (typeof value === 'string') found.push({ where, text: value });
+    else if (value && typeof value === 'object')
+      Object.entries(value).forEach(([key, inner]) => walk(inner, `${where}/${key}`));
+  };
+  const dir = path.join(import.meta.dirname, source, 'i18n/en');
+  for (const file of readdirSync(dir)) walk(read(source, `i18n/en/${file}`), file.slice(0, -5));
+  return found;
+}
+
+/** Spell ids drop the apostrophe ("Hunter's Mark" → hunters-mark); every other id keeps a dash. */
+const idOf = (kind: string, target: string) =>
+  kind === 'spell' ? contentIdFromName(target.replace(/'/g, '')) : contentIdFromName(target);
+
+describe.each(SOURCES)('referências nos textos do %s', (source) => {
+  const manifest = z
+    .object({ types: z.record(z.string(), z.string()) })
+    .parse(read(source, 'source.json'));
+  const idsOf = (type: string) =>
+    manifest.types[type]
+      ? z
+          .array(z.object({ id: z.string() }).passthrough())
+          .parse(read(source, `${manifest.types[type]}.json`))
+          .map((entry) => entry.id)
+      : [];
+  const strings = englishStrings(source);
+
+  it('toda tag de referência aponta para um id do mesmo livro, ou é texto do SRD sem verbete', () => {
+    const ids = Object.fromEntries(
+      Object.entries(REFERENCE_TYPES).map(([kind, types]) => [kind, new Set(types.flatMap(idsOf))]),
     );
-    expect([...new Set(missing)]).toEqual([]);
+    const plain = new Set(PLAIN_TEXT_TARGETS[source]);
+    const missing = new Set<string>();
+    const allowedButResolved = new Set<string>();
+    for (const { where, text } of strings) {
+      for (const { tag, target } of tagsOf(text)) {
+        if (FORMATTING.has(tag) || PLAIN_TEXT_KINDS.has(tag)) continue;
+        const key = `${tag} ${target}`;
+        if (!Object.hasOwn(REFERENCE_TYPES, tag)) missing.add(`${where}: unknown tag ${tag}`);
+        else if (ids[tag].has(idOf(tag, target))) {
+          if (plain.has(key)) allowedButResolved.add(key);
+        } else if (!plain.has(key)) missing.add(`${where}: ${key}`);
+      }
+    }
+    expect([...missing].sort()).toEqual([]);
+    // The allow list only holds what still has no entry
+    expect([...allowedButResolved]).toEqual([]);
+  });
+
+  it('nenhuma tag cita um capítulo ou um livro pago', () => {
+    const cited = strings.flatMap(({ where, text }) =>
+      tagsOf(text)
+        .filter(({ tag, target }) => tag === 'book' && PAID_BOOK_REFERENCE.test(target))
+        .map(({ target }) => `${where}: ${target}`),
+    );
+    expect(cited).toEqual([]);
+  });
+
+  it('todo id dos dados tem texto em inglês, sem id repetido', () => {
+    for (const [type, file] of Object.entries(manifest.types)) {
+      const ids = idsOf(type);
+      expect(new Set(ids).size, `${type}: ids repetidos`).toBe(ids.length);
+      const en = z.record(z.string(), z.unknown()).parse(read(source, `i18n/en/${file}.json`));
+      expect(
+        ids.filter((id) => !en[id]),
+        `${type}: sem texto em inglês`,
+      ).toEqual([]);
+    }
   });
 });
 
