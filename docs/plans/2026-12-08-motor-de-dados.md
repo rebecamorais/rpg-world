@@ -107,11 +107,13 @@ A issue é um PR (regra do épico); as tarefas são commits dentro dele, cada um
 
 ### Task 4: tags de D&D e aliases (`shared/systems/dnd5e/dice/`)
 
-- [ ] `tags.ts`: `ROLL_TAGS = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA', 'PROF', 'LEVEL']` e `resolveTag(sheet)(tag)` → `{ value, label }` pelos atributos da ficha, `getProficiencyBonus(level)` e o nível. Teste com uma ficha de exemplo.
-- [ ] `tag-aliases.ts` e `toCanonical(text, locale)`: troca os aliases (decisão 6) e as tags canônicas em qualquer caixa por maiúsculas, sem mexer em `d`/`D` dos dados; devolve o texto canônico que vai ser salvo e mandado ao servidor. Teste: `d20 + prof + des` (pt) → `d20 + PROF + DEX`; um alias desconhecido segue como está e o motor o recusa como `unknown-tag` (nunca vira 0).
-- [ ] `parseFormula(text, locale)` do sistema = `toCanonical` + `parse` com `ROLL_TAGS`, e `SavedFormula = { v: 1, formula }` com o texto canônico (desenho: "toda fórmula salva leva `v: 1`"). Uma `v` desconhecida é recusada.
-- [ ] Catraca (`tags.unit.test.ts` + `saved-roll-tags.json`, decisão 8): nenhuma tag some, nenhuma muda de sentido, nenhuma nova fica fora da lista.
-- [ ] O motor recebe as tags só por parâmetro: o teste da Task 1 continua passando sem nenhum import novo em `shared/dice/`.
+- [x] `tags.ts`: `ROLL_TAGS = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA', 'PROF', 'LEVEL']` e `resolveTag(sheet)(tag)` → `{ value, label }` pelos atributos da ficha, `getProficiencyBonus(level)` e o nível. Teste com uma ficha de exemplo.
+- [x] `tag-aliases.ts` e `toCanonical(text, locale)`: troca os aliases (decisão 6) e as tags canônicas em qualquer caixa por maiúsculas, sem mexer em `d`/`D` dos dados; devolve o texto canônico que vai ser salvo e mandado ao servidor. Teste: `d20 + prof + des` (pt) → `d20 + PROF + DEX`; um alias desconhecido segue como está e o motor o recusa como `unknown-tag` (nunca vira 0).
+- [x] `parseFormula(text, locale)` do sistema = `toCanonical` + `parse` com `ROLL_TAGS`, e `SavedFormula = { v: 1, formula }` com o texto canônico (desenho: "toda fórmula salva leva `v: 1`"). Uma `v` desconhecida é recusada.
+- [x] Catraca (`tags.unit.test.ts` + `saved-roll-tags.json`, decisão 8): nenhuma tag some, nenhuma muda de sentido, nenhuma nova fica fora da lista.
+- [x] O motor recebe as tags só por parâmetro: o teste da Task 1 continua passando sem nenhum import novo em `shared/dice/`.
+
+- Na execução: os rótulos das tags são chaves que já existem nas mensagens (`attributes.DEX`, `characterHeader.proficiencyBonus`, `characterHeader.level`), não `ability.DEX` (que não existe); um teste confere que cada rótulo é chave em `en` e `pt`, e a #366 pode trocar por chaves próprias. Para a tag desconhecida chegar ao motor como `unknown-tag` (e não como erro de sintaxe por estar em minúscula), `toCanonical` põe em maiúsculas toda palavra que não é alias nem o `d` de um dado (`sab` em `en` vira `SAB` e é recusada com a tag no erro). A tabela de `en` fica vazia: as tags canônicas já são os nomes em inglês. A versão desconhecida de uma fórmula salva usa um código novo do `DiceError`, `unknown-version`, para a rota traduzir pelo mesmo erro tipado; a decisão 2 não tinha código para isso. A fórmula salva é lida só com as tags canônicas (`readSavedFormula`), sem aliases. `SavedFormula` não é exportado ainda (o knip reprova export sem uso); a #365 exporta quando usar.
 
 ### Task 5: regras por edição e percepção passiva (`shared/systems/dnd5e/`)
 

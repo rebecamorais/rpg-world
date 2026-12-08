@@ -11,7 +11,9 @@ export type DiceErrorCode =
   | 'too-many-dice-in-term'
   | 'too-many-dice'
   | 'principal-die-required'
-  | 'mode-not-allowed';
+  | 'mode-not-allowed'
+  /** A saved formula whose syntax version (`v`) this code does not know. */
+  | 'unknown-version';
 
 export interface DiceErrorDetails {
   /** Where in the text the problem starts (0-based), when it comes from the text. */
