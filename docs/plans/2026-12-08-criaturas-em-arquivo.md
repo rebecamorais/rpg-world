@@ -2,7 +2,7 @@
 
 > **Para agentes:** use superpowers:executing-plans, tarefa por tarefa. Os passos usam caixas (`- [ ]`). Os títulos das tarefas ficam como `### Task N` para o lote do `work-batch` contar as tarefas.
 
-**Estado:** **aprovado pela Rebeca em 08/12**, as quatro tarefas, com as decisões 3, 4, 6 e 7 corrigidas e os requisitos abaixo. É o próximo passo da ordem aprovada em 05/12 (itens mágicos, depois as criaturas, depois armadilhas, perigos e doenças, #372), escrito por um lote sem acompanhamento. **Tarefa 1 feita em 08/12** (as 137 criaturas de ND 0 a 1 do 5.1, conferidas no PDF). **Tarefa 2 feita em 08/12** (as 322 criaturas do 5.1, conferidas no PDF). As tarefas 3 e 4 vêm em PRs próprios. Só os dados; o combate e a ficha ficam para o fim, depois de todo o conteúdo do SRD estar em arquivo (decisão da Rebeca, 30/11).
+**Estado:** **aprovado pela Rebeca em 08/12**, as quatro tarefas, com as decisões 3, 4, 6 e 7 corrigidas e os requisitos abaixo. É o próximo passo da ordem aprovada em 05/12 (itens mágicos, depois as criaturas, depois armadilhas, perigos e doenças, #372), escrito por um lote sem acompanhamento. **Tarefa 1 feita em 08/12** (as 137 criaturas de ND 0 a 1 do 5.1, conferidas no PDF). **Tarefa 2 feita em 08/12** (as 322 criaturas do 5.1, conferidas no PDF). **Tarefas 3 e 4 feitas em 08/12, num PR só** (as 336 criaturas do 5.2.1, conferidas no PDF, e a conferência de covil nos dois PDFs): o plano está entregue. Só os dados; o combate e a ficha ficam para o fim, depois de todo o conteúdo do SRD estar em arquivo (decisão da Rebeca, 30/11).
 
 **Objetivo:** trazer para `content/` as fichas de criatura do SRD das duas edições, no molde dos outros arquivos do SRD, para que o combate da mesa possa depois oferecer "adicionar criatura do SRD" (o terceiro item da #287, fora deste plano).
 
@@ -76,14 +76,14 @@ Cada tarefa é um PR.
 
 ### Task 3: o 5.2
 
-- [ ] Importar as 330 do XMM e as 6 do XPHB e do XDMG: iniciativa, ações bônus, conjuração por `displayAs`, deslocamento alternativo e à escolha, tamanho duplo, `gear` com a chave do item, "DM" → "GM".
-- [ ] Conferir no PDF do SRD 5.2.1, como na tarefa 1.
-- [ ] Com o Avatar of Death e a Giant Fly do 5.2 no arquivo, devolver aos dois itens o "(see the accompanying stat block)" do PDF (decisão 28 dos itens mágicos).
+- [x] Importar as 330 do XMM e as 6 do XPHB e do XDMG: iniciativa, ações bônus, conjuração por `displayAs`, deslocamento alternativo e à escolha, tamanho duplo, `gear` com a chave do item, "DM" → "GM".
+- [x] Conferir no PDF do SRD 5.2.1, como na tarefa 1.
+- [x] Com o Avatar of Death e a Giant Fly do 5.2 no arquivo, devolver aos dois itens o "(see the accompanying stat block)" do PDF (decisão 28 dos itens mágicos).
 
 ### Task 4: conferência final e docs
 
-- [ ] Conferir nos PDFs se algum bloco imprime ações de covil e quantas ações lendárias no covil (decisão 3).
-- [ ] Atualizar o `docs/INDEX.md` (regras do jogo e tabela de planos) e o estado deste plano.
+- [x] Conferir nos PDFs se algum bloco imprime ações de covil e quantas ações lendárias no covil (decisão 3).
+- [x] Atualizar o `docs/INDEX.md` (regras do jogo e tabela de planos) e o estado deste plano.
 
 ## O que a conferência da tarefa 1 achou (08/12)
 
@@ -119,3 +119,33 @@ O 5etools tem 323 blocos no Monster Manual com a flag do SRD; o PDF do SRD 5.1 i
 **Casos especiais:** o Avatar da Morte tem PV em palavras ("half the hit point maximum of its summoner") e ND "—": os dois ficam só no texto, sem número nos dados (XP 0). O alinhamento com chance do Gigante das Nuvens sai como o PDF ("neutral good (50%) or neutral evil (50%)"). A conjuração que o 5etools esconde (`hidden`) não é impressa.
 
 **Correções de redação** (decisão 8, sem mudar mecânica): "an 60-foot", "has following", "its takes", "make on a", "Strength and succeeding", o ponto que falta no Cloaker, a posição do asterisco do Arquimago. O texto fica como o 5etools corrige.
+
+## O que a conferência das tarefas 3 e 4 achou (08/12)
+
+O 5etools marca 336 criaturas do SRD 5.2.1 (330 do Monster Manual, as 4 que as magias do livro do jogador invocam e o Avatar of Death e a Giant Fly do livro do mestre). O PDF imprime **336 blocos**, com os mesmos nomes, nos dois sentidos. Dois scripts conferiram cada linha de estatística (tipo, CA, iniciativa, PV, deslocamento, os seis atributos com modificador e salvaguarda, perícias, resistências, imunidades, equipamento, sentidos, idiomas, ND com XP no covil e bônus de proficiência, parágrafo lendário, nomes dos blocos) e cada frase dos blocos, só no bloco da própria criatura. Sobrou zero frase; das linhas, só os erros do próprio PDF abaixo.
+
+**Formato do 5.2.1:** as linhas impressas ficam como o PDF ("Lawful Evil", "Swim 40 ft.", "Cold, Lightning"). Dados novos: `initiative` (o bônus: Destreza mais o bônus de proficiência uma ou duas vezes, como o 5etools marca), `xpInLair`, `legendaryActionsInLair`, `gear` (chave do item e quantidade), `typeChoices` (Corcel de Outro Mundo) e `speed.choice` (Enxame de Insetos). As ações bônus têm o seu campo, e a conjuração vai entre as ações, as ações bônus, as reações ou as ações lendárias, onde o PDF a imprime (`displayAs`). O parágrafo lendário é o do 5.2.1 ("Legendary Action Uses: 3 (4 in Lair)…"), com o nome curto que o PDF usa ("the mummy" no Mummy Lord, "the sphinx" nas esfinges).
+
+**Diferenças de mecânica** (vale o PDF, cada troca com a página):
+
+- **Dano:** Golpe da Árvore Desperta 14 (3d6 + 4), Bico do Bico-de-Machado 6 (1d8 + 2); o Objeto Animado diz "(Medium or smaller)" no primeiro dano.
+- **Salvaguarda e tipo:** Destreza +2 do Enxame de Ratos; etiqueta "(Druid)" do Druida.
+- **Alinhamento:** o Djinni é "Neutral" (o 5etools tem Caótico e Bom).
+- **Magia com nome de livro pago:** "Melf's Acid Arrow" vira "Acid Arrow", e a lista do Dragão Negro segue a ordem do PDF.
+- **Criaturas invocadas:** o dano e a cura que dependem do nível da magia guardam a rolagem do 5etools e, como texto mostrado, as palavras do PDF ("1d8 plus the spell's level").
+
+**Correções de redação** (sem mudar mecânica): Basilisco ("in the Cone"), Morcego (sem "to hit"), Diabrete ("game statistics"), Íncubo e Súcubo ("it is wearing", "shape-shifts into"), Coruja e Rato ("an Opportunity Attack"), Investida do Dragão Negro Adulto ("moves"), Cão Intermitente ("Blink Dog; understands").
+
+**Erros do próprio PDF, que o arquivo não copia** (o dado segue a regra do SRD, e a linha não fica no texto):
+
+- Arquimago: "Initiative +7 (17)" e "XP 8,000". Pela regra do próprio SRD, Destreza +2 com o bônus de proficiência +4 dá +6, e o ND 12 vale 8.400 XP na tabela do SRD (p. 258). Ficam +6 e 8.400.
+- Gosma Cinzenta "Initiative −2 (13)" e Perseguidor Invisível "+7 (22)": o bônus está certo, o valor entre parênteses não (seria 8 e 17). O arquivo guarda só o bônus.
+- Pontuação: "Truesight 60 ft., Passive Perception" (Avatar da Morte), "Darkvision 60 ft., Passive Perception" (Mosca Gigante), "CR 3 (700 XP; …)" (Filhote de Dragão Dourado), "Neutral evil" (Avatar da Morte).
+
+**Equipamento:** os 39 itens do Gear existem no `items.json` do 5.2, menos o Símbolo Sagrado, que o SRD descreve como um grupo (Amuleto, Emblema ou Relicário, p. 97): ele fica na linha impressa, sem chave de item. Nenhum item entrou só para a referência fechar.
+
+**Covil e efeitos regionais (decisão 3, tarefa 4):** nenhum dos dois PDFs imprime ações de covil nem efeitos regionais. O SRD 5.2.1 imprime só o que muda no covil dentro do bloco (XP, usos de ação lendária e de Resistência Lendária), e isso está no arquivo; o grupo lendário do 5etools (`legendaryGroup`) fica fora.
+
+**Itens mágicos (decisão 28):** com o Avatar da Morte e a Mosca Gigante no arquivo, o Baralho das Muitas Coisas e a Estatueta de Mosca de Ébano voltam a ter o "(see the accompanying stat block)" do PDF (pp. 232 e 222).
+
+**Para o PR das tags (decisão 7):** além de `{@hit}`, `{@h}` e `{@atk}`, as tags de rolagem guardam o texto mostrado na segunda parte (`{@damage 1d8 + summonSpellLevel|1d8 plus the spell's level}`, `{@dice …|…}`), e `{@actSaveFailBy 5}` é "Failure by 5 or More:"; hoje `shared/content/tags.ts` mostra a primeira parte.

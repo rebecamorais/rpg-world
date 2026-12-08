@@ -27,7 +27,8 @@
     "status": "statuses",
     "disease": "diseases",
     "trap": "traps",
-    "hazard": "hazards"
+    "hazard": "hazards",
+    "creature": "creatures"
   },
   "servedLocales": ["en", "pt"],
   "credits": [
@@ -50,7 +51,8 @@
         "status",
         "disease",
         "trap",
-        "hazard"
+        "hazard",
+        "creature"
       ]
     },
     {
@@ -84,7 +86,8 @@
         "status",
         "disease",
         "trap",
-        "hazard"
+        "hazard",
+        "creature"
       ]
     },
     {

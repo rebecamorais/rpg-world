@@ -293,6 +293,200 @@ describe('criaturas do 5etools', () => {
     expect(challengeValue({ name: 'X', cr: '1/8' })).toBe(0.125);
   });
 
+  describe('SRD 5.2.1', () => {
+    const modern = (fields: Partial<FiveToolsCreature> = {}) =>
+      creature({ source: 'XMM', cr: '10', ...fields });
+    const items = new Map([
+      ['javelin', 'Javelin'],
+      ['chain-shirt', 'Chain Shirt'],
+    ]);
+
+    it('as linhas impressas com maiúscula, como no PDF (Aboleth)', () => {
+      const { text } = toCreature(
+        modern({
+          alignment: ['L', 'E'],
+          speed: { walk: 10, swim: 40 },
+          resist: ['cold', 'lightning'],
+          conditionImmune: ['charmed', 'poisoned'],
+        }),
+        'srd-5.2',
+      );
+      expect(text).toMatchObject({
+        alignment: 'Lawful Evil',
+        speed: '10 ft., Swim 40 ft.',
+        damageResistances: 'Cold, Lightning',
+        conditionImmunities: 'Charmed, Poisoned',
+      });
+    });
+
+    it('iniciativa: Destreza mais o bônus de proficiência quantas vezes o bloco diz', () => {
+      // Aboleth: Dex 9 (-1), CR 10 (PB +4), proficiency 2: +7
+      const aboleth = toCreature(modern({ dex: 9, initiative: { proficiency: 2 } }), 'srd-5.2');
+      expect(aboleth.data.initiative).toBe(7);
+      expect(toCreature(modern({ dex: 14 }), 'srd-5.2').data.initiative).toBe(2);
+      // The SRD 5.1 prints no initiative
+      expect(toCreature(creature(), 'srd-5.1').data.initiative).toBeUndefined();
+    });
+
+    it('XP e usos lendários no covil, e o parágrafo do SRD 5.2.1', () => {
+      const { data, text } = toCreature(
+        modern({
+          name: 'Adult Test Dragon',
+          cr: { cr: '10', xpLair: 7200 },
+          legendaryActionsLair: 4,
+          legendary: [{ name: 'Pounce', entries: ['The dragon moves.'] }],
+        }),
+        'srd-5.2',
+      );
+      expect(data).toMatchObject({
+        xp: 5900,
+        xpInLair: 7200,
+        legendaryActions: 3,
+        legendaryActionsInLair: 4,
+      });
+      expect(text.legendaryIntro).toBe(
+        "Legendary Action Uses: 3 (4 in Lair). Immediately after another creature's turn, the dragon can expend a use to take one of the following actions. The dragon regains all expended uses at the start of each of its turns.",
+      );
+    });
+
+    it('a conjuração vai onde o bloco a imprime, com "At Will:" e "1/Day Each:"', () => {
+      const { text } = toCreature(
+        modern({
+          spellcasting: [
+            {
+              name: 'Spellcasting',
+              type: 'spellcasting',
+              headerEntries: ['The mage casts one of the following spells:'],
+              will: ['{@spell Light|XPHB}'],
+              daily: { '1e': ['{@spell Fly|XPHB}'] },
+              ability: 'int',
+              displayAs: 'action',
+            },
+            {
+              name: 'Misty Step (3/Day)',
+              type: 'spellcasting',
+              headerEntries: ['The mage casts {@spell Misty Step|XPHB}.'],
+              daily: { '3': ['{@spell Misty Step|XPHB}'] },
+              ability: 'int',
+              displayAs: 'bonus',
+              hidden: ['daily'],
+            },
+          ],
+        }),
+        'srd-5.2',
+      );
+      expect(text.actions?.at(-1)).toEqual({
+        name: 'Spellcasting',
+        description:
+          'The mage casts one of the following spells:\nAt Will: {@spell Light|XPHB}\n1/Day Each: {@spell Fly|XPHB}',
+      });
+      expect(text.bonusActions).toEqual([
+        { name: 'Misty Step (3/Day)', description: 'The mage casts {@spell Misty Step|XPHB}.' },
+      ]);
+      expect(text.traits).toBeUndefined();
+    });
+
+    it('equipamento pela chave do item; o grupo do SRD só no texto; item fora do SRD para', () => {
+      const { data, text } = toCreature(
+        modern({
+          gear: ['chain shirt|xphb', { item: 'javelin|xphb', quantity: 6 }, 'holy symbol|xphb'],
+        }),
+        'srd-5.2',
+        items,
+      );
+      expect(data.gear).toEqual([
+        { item: 'dnd5e:srd-5.2:item:chain-shirt' },
+        { item: 'dnd5e:srd-5.2:item:javelin', quantity: 6 },
+      ]);
+      expect(text.gear).toBe('Chain Shirt, Javelins (6), Holy Symbol');
+      expect(() => toCreature(modern({ gear: ['wand|xphb'] }), 'srd-5.2', items)).toThrow(
+        'not an SRD 5.2 item',
+      );
+    });
+
+    it('deslocamento à escolha e de outra forma, tipo à escolha', () => {
+      const swarm = toCreature(
+        modern({
+          speed: {
+            walk: 20,
+            choose: { from: ['climb', 'fly'], amount: 20, note: "(DM's choice)" },
+          },
+        }),
+        'srd-5.2',
+      );
+      expect(swarm.data.speed).toEqual({
+        walk: 20,
+        choice: { modes: ['climb', 'fly'], value: 20 },
+      });
+      expect(swarm.text.speed).toBe("20 ft., Climb or Fly 20 ft. (GM's choice)");
+      const were = toCreature(
+        modern({
+          speed: { walk: 30, alternate: { walk: [{ number: 40, condition: '(wolf form only)' }] } },
+        }),
+        'srd-5.2',
+      );
+      expect(were.data.speed).toEqual({ walk: 30 });
+      expect(were.text.speed).toBe('30 ft., 40 ft. (wolf form only)');
+      const steed = toCreature(
+        creature({
+          name: 'Otherworldly Steed',
+          source: 'XPHB',
+          type: { type: { choose: ['celestial', 'fey', 'fiend'] } },
+          cr: undefined,
+          hp: { special: '5 + 10 per spell level' },
+          ac: [{ special: '10 + 1 per spell level' }],
+          pbNote: 'equals your Proficiency Bonus',
+          action: [
+            {
+              name: 'Otherworldly Slam',
+              entries: ['{@h}{@damage 1d8 + summonSpellLevel} damage.'],
+            },
+          ],
+          bonus: [
+            {
+              name: 'Healing Touch (Celestial Only; Recharges after a Long Rest)',
+              entries: ['Regains {@dice 2d8 + summonSpellLevel}.'],
+            },
+          ],
+        }),
+        'srd-5.2',
+      );
+      expect(steed.data).toMatchObject({ typeChoices: ['celestial', 'fey', 'fiend'], xp: 0 });
+      expect(steed.data.type).toBeUndefined();
+      expect(steed.data.armorClass).toBeUndefined();
+      expect(steed.data.initiative).toBeUndefined();
+      expect(steed.text).toMatchObject({
+        armorClass: '10 + 1 per spell level',
+        proficiencyBonus: 'equals your Proficiency Bonus',
+      });
+      // The roll stays; the SRD's words are what the tag shows
+      expect(steed.text.actions?.[0].description).toBe(
+        "{@h}{@damage 1d8 + summonSpellLevel|1d8 plus the spell's level} damage.",
+      );
+    });
+
+    it('imunidade a condição com condição fica só no texto (Arquimago)', () => {
+      const { data, text } = toCreature(
+        modern({
+          conditionImmune: [
+            { conditionImmune: ['charmed'], note: '(with Mind Blank)', cond: true },
+          ] as never,
+        }),
+        'srd-5.2',
+      );
+      expect(data.conditionImmunities).toBeUndefined();
+      expect(text.conditionImmunities).toBe('Charmed (with Mind Blank)');
+    });
+
+    it('"DM" vira "GM" no texto', () => {
+      const { text } = toCreature(
+        modern({ trait: [{ name: 'Restoration', entries: ['A location chosen by the DM.'] }] }),
+        'srd-5.2',
+      );
+      expect(text.traits?.[0].description).toBe('A location chosen by the GM.');
+    });
+  });
+
   it('correção de criatura que o 5etools já não tem é apontada', () => {
     expect(unusedSrdFixes('srd-5.1', ['Duergar'])).toContain('Imp');
     expect(unusedSrdFixes('srd-5.1', ['Duergar'])).not.toContain('Duergar');

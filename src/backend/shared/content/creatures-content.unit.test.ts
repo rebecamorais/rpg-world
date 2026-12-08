@@ -1,5 +1,8 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 
+import { itemKey } from '@shared/content/content-key';
 import {
   creatureDataSchema,
   creatureTextSchema,
@@ -15,6 +18,8 @@ const creatures = loadSources(
   { data: creatureDataSchema, text: creatureTextSchema, translation: creatureTranslationSchema },
   (value) => value,
 );
+
+const CONTENT = path.join(import.meta.dirname, '../../../../content/dnd5e');
 
 const bySource = (source: string) => creatures.find((s) => s.source === source);
 
@@ -41,6 +46,41 @@ describe('criaturas pelo carregador', () => {
         'succubus-incubus',
       ]),
     );
+  });
+
+  it('SRD 5.2.1: as 336 criaturas do PDF, com as que as magias invocam e o Avatar da Morte', () => {
+    const srd52 = bySource('srd-5.2');
+    expect(srd52?.data).toHaveLength(336);
+    expect(srd52?.data.map((c) => c.id)).toEqual(
+      expect.arrayContaining([
+        'aboleth',
+        'adult-black-dragon',
+        'animated-object',
+        'avatar-of-death',
+        'giant-fly',
+        'otherworldly-steed',
+        'succubus',
+        'incubus',
+        'swarm-of-insects',
+      ]),
+    );
+    // Every 2024 block prints an initiative, except the creatures a spell summons
+    const summoned = ['animated-object', 'draconic-spirit', 'giant-insect', 'otherworldly-steed'];
+    for (const c of srd52?.data ?? [])
+      expect(c.initiative === undefined).toBe(summoned.includes(c.id));
+  });
+
+  it('o equipamento aponta para itens do SRD 5.2.1 que existem', () => {
+    const items = new Set(
+      (
+        JSON.parse(readFileSync(path.join(CONTENT, 'srd-5.2/items.json'), 'utf8')) as {
+          id: string;
+        }[]
+      ).map(({ id }) => itemKey('srd-5.2', id)),
+    );
+    const gear = (bySource('srd-5.2')?.data ?? []).flatMap((c) => c.gear ?? []);
+    expect(gear.length).toBeGreaterThan(0);
+    for (const { item } of gear) expect(items).toContain(item);
   });
 
   it('as lendárias têm o número de ações e o parágrafo do SRD', () => {

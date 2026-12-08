@@ -1,5 +1,5 @@
 /**
- * Imports the SRD creatures from 5etools into content/dnd5e/srd-5.1/:
+ * Imports the SRD creatures from 5etools into content/dnd5e/srd-5.1/ and srd-5.2/:
  *
  *   npm run content:creatures
  *
@@ -11,12 +11,15 @@
  * SRD 5.1. Every run rewrites the whole file from 5etools, so a later part only raises `MAX_CHALLENGE`
  * (and the load test fails if a creature already served goes missing).
  */
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+
 import {
   creatureDataSchema,
   creatureTextSchema,
 } from '@shared/systems/dnd5e/content/creature.schema';
 
-import { writeContentFiles } from './5etools-common';
+import { CONTENT_ROOT, writeContentFiles } from './5etools-common';
 import {
   type CreatureBook,
   type FiveToolsCreature,
@@ -28,13 +31,23 @@ import {
 } from './5etools-creatures';
 import { VERSION, fetchJson } from './5etools-source';
 
-/** The parts imported so far, by source (part 1: challenge 0 to 1 of the SRD 5.1). */
-const MAX_CHALLENGE: Readonly<Partial<Record<CreatureBook, number>>> = { 'srd-5.1': Infinity };
+/** The parts imported so far, by source: every challenge of both SRDs. */
+const MAX_CHALLENGE: Readonly<Partial<Record<CreatureBook, number>>> = {
+  'srd-5.1': Infinity,
+  'srd-5.2': Infinity,
+};
 
 const FILES: Readonly<Record<CreatureBook, string[]>> = {
   'srd-5.1': ['bestiary-mm.json', 'bestiary-dmg.json'],
   'srd-5.2': ['bestiary-xmm.json', 'bestiary-xphb.json', 'bestiary-xdmg.json'],
 };
+
+/** The English item names by id, for the SRD 5.2.1 Gear line (items are imported first). */
+async function itemNames(book: CreatureBook) {
+  const file = path.join(CONTENT_ROOT, book, 'i18n/en/items.json');
+  const texts = JSON.parse(await readFile(file, 'utf8')) as Record<string, { name: string }>;
+  return new Map(Object.entries(texts).map(([id, { name }]) => [id, name]));
+}
 
 async function main() {
   const counts: string[] = [];
@@ -51,13 +64,14 @@ async function main() {
       throw new Error(
         `${book}: SRD fixes for creatures 5etools no longer has: ${unused.join(', ')}`,
       );
+    const items = await itemNames(book);
     const part = srd.filter((c) => challengeValue(c) <= max && !isSameBlockAsAnother(c.name, book));
     const n = await writeContentFiles(
       book,
       'creatures.json',
       creatureDataSchema,
       creatureTextSchema,
-      part.map((c) => toCreature(c, book)),
+      part.map((c) => toCreature(c, book, items)),
     );
     counts.push(`SRD ${book.slice(4)} ${n} of ${srd.length} (challenge up to ${max})`);
   }

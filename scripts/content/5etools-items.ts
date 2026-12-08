@@ -531,6 +531,11 @@ const SRD_FIXES: Readonly<Record<ItemBook, Readonly<Record<string, readonly SrdF
         from: /If you have a Bastion \(see the \{@book [^}]*\}\), it is destroyed by some calamity beyond your control\. /,
         to: '',
       },
+      // p. 232: the Avatar of Death is in creatures.json (plan criaturas-em-arquivo, task 3)
+      {
+        from: 'An {@creature Avatar of Death|XDMG} appears',
+        to: 'An {@creature Avatar of Death|XDMG} (see the accompanying stat block) appears',
+      },
     ],
     ...groupFixes(
       ['Gray', 'Rust', 'Tan'].map((color) => `Bag of Tricks, ${color}`),
@@ -550,6 +555,14 @@ const SRD_FIXES: Readonly<Record<ItemBook, Readonly<Record<string, readonly SrdF
       ].map((figurine) => `Figurine of Wondrous Power, ${figurine}`),
       [{ from: 'as specified below.', to: "as specified in the figurine's description." }],
     ),
+    // p. 222: the Giant Fly is in creatures.json (plan criaturas-em-arquivo, task 3)
+    'Figurine of Wondrous Power, Ebony Fly': [
+      { from: 'as specified below.', to: "as specified in the figurine's description." },
+      {
+        from: 'can become a {@creature Giant Fly|XDMG} for',
+        to: 'can become a {@creature Giant Fly|XDMG} (see the accompanying stat block) for',
+      },
+    ],
     ...groupFixes(
       HORNS.filter((horn) => !horn.endsWith('Silver')),
       [

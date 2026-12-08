@@ -78,13 +78,21 @@ export const creatureDataSchema = z
     variantOf: id.optional(),
     /** One size, or more when the SRD 5.2.1 offers a choice ("Medium or Small"). */
     size: z.array(size).min(1),
-    type: z.enum(CREATURE_TYPES),
+    /** Missing when the block offers a choice (`typeChoices`). */
+    type: z.enum(CREATURE_TYPES).optional(),
+    /** SRD 5.2.1 Otherworldly Steed: "Celestial, Fey, or Fiend (Your Choice)". */
+    typeChoices: z.array(z.enum(CREATURE_TYPES)).min(2).optional(),
     /** The type's tags as identifiers, in English: `goblinoid`, `shapechanger`, `any race`. */
     tags: z.array(z.string().min(1)).min(1).optional(),
     /** A swarm of creatures of this size ("Medium swarm of Tiny beasts"). */
     swarmSize: size.optional(),
-    /** Every Armor Class the block prints; the first is the usual one (Ankheg: 14, 11 while prone). */
-    armorClass: z.array(z.number().int().min(0)).min(1),
+    /**
+     * Every Armor Class the block prints; the first is the usual one (Ankheg: 14, 11 while prone).
+     * Missing when it is a formula of the spell that summons it ("10 + 1 per spell level").
+     */
+    armorClass: z.array(z.number().int().min(0)).min(1).optional(),
+    /** SRD 5.2.1: the initiative bonus the block prints ("Initiative +7 (17)": 7). */
+    initiative: bonus.optional(),
     /** Missing when the block prints them in words ("half the hit point maximum of its summoner"). */
     hitPoints: z
       .object({ average: z.number().int().min(1), formula: z.string().min(1) })
@@ -98,6 +106,14 @@ export const creatureDataSchema = z
         fly: feet.optional(),
         swim: feet.optional(),
         hover: z.literal(true).optional(),
+        /** SRD 5.2.1 Swarm of Insects: one of these modes, at this speed ("Climb or Fly 20 ft."). */
+        choice: z
+          .object({
+            modes: z.array(z.enum(['burrow', 'climb', 'fly', 'swim'])).min(2),
+            value: feet,
+          })
+          .strict()
+          .optional(),
       })
       .strict(),
     abilities: z.object(
@@ -131,10 +147,29 @@ export const creatureDataSchema = z
     /** Challenge in its lair or as part of a coven, when the block prints it. */
     challengeInLair: challenge.optional(),
     challengeInCoven: challenge.optional(),
+    /** SRD 5.2.1: the XP when fought in its lair ("XP 5,900, or 7,200 in lair"). */
+    xpInLair: z.number().int().min(1).optional(),
     /** How many legendary actions it can take (usually 3). */
     legendaryActions: z.number().int().min(1).optional(),
+    /** SRD 5.2.1: legendary action uses in its lair ("3 (4 in Lair)"). */
+    legendaryActionsInLair: z.number().int().min(1).optional(),
+    /** SRD 5.2.1: the items of its Gear line, by item key; `quantity` when more than one. */
+    gear: z
+      .array(
+        z
+          .object({
+            item: z.string().regex(/^dnd5e:srd-5\.2:item:[a-z0-9-]+$/),
+            quantity: z.number().int().min(2).optional(),
+          })
+          .strict(),
+      )
+      .min(1)
+      .optional(),
   })
-  .strict();
+  .strict()
+  .refine((c) => (c.type === undefined) !== (c.typeChoices === undefined), {
+    message: 'a creature has a type or a choice of types',
+  });
 
 const block = z.object({ name: z.string().min(1), description: z.string().min(1) }).strict();
 const blocks = z.array(block).min(1).optional();
@@ -151,6 +186,10 @@ export const creatureTextSchema = z
     speed: z.string().min(1),
     /** Only when the block prints the hit points in words, not as a number. */
     hitPoints: line,
+    /** SRD 5.2.1, a summoned creature: "equals your Proficiency Bonus". */
+    proficiencyBonus: line,
+    /** SRD 5.2.1: the Gear line ("Chain Shirt, Javelins (6), Morningstar"). */
+    gear: line,
     senses: line,
     languages: line,
     damageVulnerabilities: line,
@@ -159,6 +198,8 @@ export const creatureTextSchema = z
     conditionImmunities: line,
     traits: blocks,
     actions: blocks,
+    /** SRD 5.2.1. */
+    bonusActions: blocks,
     reactions: blocks,
     /** The paragraph before the legendary actions. */
     legendaryIntro: line,
