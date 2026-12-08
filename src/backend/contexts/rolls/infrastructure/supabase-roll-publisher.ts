@@ -25,7 +25,8 @@ export class SupabaseRollPublisher implements RollPublisher {
       console.warn('Roll not published to the party channel:', (error as Error)?.message);
       return false;
     } finally {
-      await this.adminClient.removeChannel(channel);
+      // Closing must not turn a sent event into `published: false`
+      await this.adminClient.removeChannel(channel).catch(() => undefined);
     }
   }
 }
