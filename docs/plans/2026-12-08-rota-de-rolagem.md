@@ -2,7 +2,7 @@
 
 > **Para agentes:** use superpowers:executing-plans, tarefa por tarefa. Os passos usam caixas (`- [ ]`). Os títulos das tarefas ficam como `### Task N` para o lote do `work-batch` contar as tarefas.
 
-**Estado:** em execução em 08/12 (branch `feat/rota-de-rolagem`, sem PR), sob a aprovação da dona do épico #362 e do desenho. Fonte de verdade: o [desenho de rolagens](../superpowers/specs/2026-12-05-rolagens-design.md), seções 7 e 8 (e 1 a 4 para o motor da #363, já na `main`), e o aceite da #364. Decisões de arquitetura do desenho estão encerradas; este plano só decide o que o desenho deixou para a implementação (decisões de rotina do agente, que a dona pode rever no PR, marcadas **decisão do Claude**).
+**Estado:** tarefas 1 a 6 feitas em 08/12 (branch `feat/rota-de-rolagem`, sem PR), sob a aprovação da dona do épico #362 e do desenho. Fonte de verdade: o [desenho de rolagens](../superpowers/specs/2026-12-05-rolagens-design.md), seções 7 e 8 (e 1 a 4 para o motor da #363, já na `main`), e o aceite da #364. Decisões de arquitetura do desenho estão encerradas; este plano só decide o que o desenho deixou para a implementação (decisões de rotina do agente, que a dona pode rever no PR, marcadas **decisão do Claude**).
 
 **Objetivo:** `POST /api/rolls`. O servidor lê a ficha salva, monta a fórmula com o motor da #363, rola, não grava nada, confere junto ator, personagem, mesa e papel (tabela da seção 7), e, com destino `party:<id>` e sem `hidden`, publica no canal `party:<id>` um evento `roll` com a forma pública do resultado. Nesta etapa o `what` é só `save:`, `skill:`, `check:`, `initiative` e `free:<fórmula>`; as ações são da #365.
 
@@ -33,7 +33,7 @@
 4. **NPC "levado a X".** NPCs não entram em `party_characters`. Conta como levado a X o NPC (`kind = 'npc'`) cujo dono é o mestre de X: as fichas de NPC são do mestre, para as mesas dele. Um NPC de outra pessoa nunca é levado a X.
 5. **Mestre com destino `self`.** Permitido quando a ficha é dele ou quando ele é mestre de alguma mesa em que o personagem está levado (o mesmo que o RLS já deixa ler). Como `self` não fala de mesa, não há mesa errada; a linha "mestre de X, personagem só em Y, qualquer destino" é recusada com destino `party:X`.
 6. **Códigos e status.** Ficha que quem pede não pode ler (ou que não existe, ou foi apagada): 404 `roll_error_character_not_found`, como as outras leituras de ficha. Ficha lida, mas destino não permitido: 403 `roll_error_forbidden`. `hidden` fora de "mestre de X com destino `party:X`": 403 `roll_error_hidden_forbidden`, antes de ler a ficha quando o destino é `self`. Fórmula, modo ou tag recusados pelo motor: 400 `roll_error_invalid_roll` com `reason` (o `code` do `DiceError`) e os detalhes. `what` desconhecido: 400 `roll_error_unknown_roll`; `action:` (etapa 3): 400 `roll_error_unsupported`; `save:`/`skill:`/`check:`/`initiative` sem personagem: 400 `roll_error_character_required`. Limite: 429 `roll_error_rate_limited` com `retryAfter` em segundos. Todos com texto em `messages/{en,pt}.json` (`common.errors`), como exige `error-codes.unit.test.ts`.
-7. **Limite de uso.** Janela deslizante em memória, por instância do servidor: 60 rolagens por minuto por pessoa (desenho, seção 7). Conta todo pedido autenticado à rota, recusado ou não, e é a primeira coisa conferida (antes de qualquer leitura). O mapa apaga as chaves vazias a cada uso, para não crescer. É o único estado fora do container por requisição (RULES §4), de propósito: um limite por requisição não limitaria nada. Relógio injetado nos testes.
+7. **Limite de uso.** Janela deslizante em memória, por instância do servidor: 60 rolagens por minuto por pessoa (desenho, seção 7). Conta todo pedido autenticado que passa pelo limite, mesmo que depois seja recusado pela autorização ou pela fórmula, e é a primeira coisa conferida (antes de qualquer leitura); o pedido recusado pelo próprio limite não conta, para quem insiste não ficar bloqueado para sempre. O mapa apaga as chaves vazias a cada uso, para não crescer. É o único estado fora do container por requisição (RULES §4), de propósito: um limite por requisição não limitaria nada. Relógio injetado nos testes.
 8. **Resposta privada** (`toPrivateRoll`): `rollId` (uuid do servidor), `actorId`, `characterId`, `target` (`self` ou `party:<id>`), `hidden`, `what` normalizado, `type`, `mode`, `parts` e `markers` do motor, `total` do motor, `displayTotal` (o dano mostra no mínimo 0), `warnings` (regras e condições não aplicadas) e `published`.
 9. **Evento público** (`toPublicRoll`, outra função, outro tipo): `rollId`, `actorId`, `characterId`, `what`, `type`, `mode`, `parts`, `markers`, `total`, `displayTotal`. **Sem** `warnings`, sem `target`, sem `hidden`, sem o nome do personagem (os clientes têm o nome dos personagens da mesa pelo roster; um NPC pode estar anônimo no combate). Um teste compara as duas formas pelas chaves.
 10. **`published`.** `true` só quando o Realtime aceitou o evento (`202`). Com destino `self` e com `hidden` é sempre `false`, porque nada é enviado de propósito; o `target` e o `hidden` da resposta dizem por quê. Falha ou exceção ao publicar: `published: false`, sem rolar de novo (o resultado já está pronto antes da publicação; um teste prova que o gerador não é chamado de novo).
@@ -83,42 +83,48 @@ A issue é um PR (regra do épico); as tarefas são commits dentro dele, cada um
 
 ### Task 1: limite de uso e pedido da rota
 
-- [ ] Teste primeiro (`rate-limit.unit.test.ts`): 60 passam, o 61º na mesma janela é recusado com `retryAfter`; depois de um minuto do primeiro, volta a passar; pessoas diferentes não se afetam; chaves vazias somem do mapa.
-- [ ] `domain/rate-limit.ts`: `SlidingWindowLimiter`, relógio injetado.
-- [ ] `domain/RollError.ts` com os códigos da decisão 6 e as mensagens em `en` e `pt`; `error-codes.unit.test.ts` passa a listá-los.
-- [ ] `interfaces/rolls.schemas.ts`: corpo `{ characterId?, target, what, mode, hidden? }` com teste do que é recusado.
+- [x] Teste primeiro (`rate-limit.unit.test.ts`): 60 passam, o 61º na mesma janela é recusado com `retryAfter`; depois de um minuto do primeiro, volta a passar; pessoas diferentes não se afetam; chaves vazias somem do mapa.
+- [x] `domain/rate-limit.ts`: `SlidingWindowLimiter`, relógio injetado.
+- [x] `domain/RollError.ts` com os códigos da decisão 6 e as mensagens em `en` e `pt`; `error-codes.unit.test.ts` passa a listá-los.
+- [x] `interfaces/rolls.schemas.ts`: corpo `{ characterId?, target, what, mode, hidden? }` com teste do que é recusado.
 
 ### Task 2: autorização (função pura)
 
-- [ ] Teste primeiro (`roll-authorization.unit.test.ts`): uma linha de teste por linha da tabela da seção 7, mais membro que saiu, personagem retirado, NPC do mestre, NPC de outra pessoa, `hidden` em cada combinação.
-- [ ] `domain/roll-authorization.ts`: `authorizeRoll(request, facts)`.
+- [x] Teste primeiro (`roll-authorization.unit.test.ts`): uma linha de teste por linha da tabela da seção 7, mais membro que saiu, personagem retirado, NPC do mestre, NPC de outra pessoa, `hidden` em cada combinação.
+- [x] `domain/roll-authorization.ts`: `authorizeRoll(request, facts)`.
 
 ### Task 3: as duas formas do resultado
 
-- [ ] Teste primeiro (`roll-views.unit.test.ts`): a resposta privada leva os avisos; o evento público não leva `warnings`, `target`, `hidden` nem nome; as partes e o total são os mesmos nas duas.
-- [ ] `domain/roll-views.ts`: `toPrivateRoll` e `toPublicRoll`, funções separadas com tipos separados.
+- [x] Teste primeiro (`roll-views.unit.test.ts`): a resposta privada leva os avisos; o evento público não leva `warnings`, `target`, `hidden` nem nome; as partes e o total são os mesmos nas duas.
+- [x] `domain/roll-views.ts`: `toPrivateRoll` e `toPublicRoll`, funções separadas com tipos separados.
 
 ### Task 4: rolador de D&D e caso de uso
 
-- [ ] Teste primeiro (`dnd5e-roller.unit.test.ts`): `save:DEX` com e sem proficiência da classe; `skill:stealth` com especialização; `check:STR`; Talento Confiável; Bardo 2014 com meia proficiência; iniciativa da ficha com o aviso do Pau para Toda Obra de 2014; fórmula livre com e sem tags; `what` desconhecido e `action:`; condições por edição (tabela da decisão 16).
-- [ ] `dnd5e/condition-effects.ts`, `dnd5e/dnd5e-roller.ts`.
-- [ ] Teste primeiro (`roll.use-case.unit.test.ts`, com portas falsas): ordem limite → `hidden` → fatos → autorização → condições (só com mesa e personagem) → rolar → publicar; `hidden` nunca chama o publicador; falha do publicador dá `published: false` e o gerador não é consumido de novo; `DiceError` vira `roll_error_invalid_roll`.
-- [ ] `application/roll.use-case.ts`, portas em `domain/`, infraestrutura Supabase (`supabase-roll-facts.repository.ts`, `supabase-party-conditions.repository.ts`, `supabase-roll-publisher.ts`), `index.ts`, `interfaces/rolls.api.ts`, registro no container e em `getApi`, `app/api/rolls/route.ts` com teste de rota (`route.unit.test.ts`, `@api` falso).
+- [x] Teste primeiro (`dnd5e-roller.unit.test.ts`): `save:DEX` com e sem proficiência da classe; `skill:stealth` com especialização; `check:STR`; Talento Confiável; Bardo 2014 com meia proficiência; iniciativa da ficha com o aviso do Pau para Toda Obra de 2014; fórmula livre com e sem tags; `what` desconhecido e `action:`; condições por edição (tabela da decisão 16).
+- [x] `dnd5e/condition-effects.ts`, `dnd5e/dnd5e-roller.ts`.
+- [x] Teste primeiro (`roll.use-case.unit.test.ts`, com portas falsas): ordem limite → `hidden` → fatos → autorização → condições (só com mesa e personagem) → rolar → publicar; `hidden` nunca chama o publicador; falha do publicador dá `published: false` e o gerador não é consumido de novo; `DiceError` vira `roll_error_invalid_roll`.
+- [x] `application/roll.use-case.ts`, portas em `domain/`, infraestrutura Supabase (`supabase-roll-facts.repository.ts`, `supabase-party-conditions.repository.ts`, `supabase-roll-publisher.ts`), `index.ts`, `interfaces/rolls.api.ts`, registro no container e em `getApi`, `app/api/rolls/route.ts` com teste de rota (`route.unit.test.ts`, `@api` falso).
 
 ### Task 5: integração com o banco real
 
-- [ ] `app/api/rolls/route.integration.test.ts`: chama a rota de verdade com a sessão de cada pessoa (cookies de um cliente logado; `next/headers` já é falso no setup), banco de teste e Realtime:
+- [x] `app/api/rolls/route.integration.test.ts`: chama a rota de verdade com a sessão de cada pessoa (cookies de um cliente logado; `next/headers` já é falso no setup), banco de teste e Realtime:
   - uma linha por linha da tabela da seção 7, mais membro que saiu e personagem retirado da mesa;
   - `hidden` do mestre: 200, `published: false`, quem escuta não recebe; `hidden` de jogador: 403;
   - evento recebido por um membro com a forma pública, sem `warnings`, e a resposta de quem rolou com o aviso da condição;
   - um membro tenta publicar `roll` pelo socket e por REST: ninguém recebe.
-- [ ] `test/helpers/signed-in-client.ts` devolve também os cookies da sessão (só acréscimo).
+- [x] `test/helpers/signed-in-client.ts` devolve também os cookies da sessão (só acréscimo).
 
 ### Task 6: docs e conferência
 
-- [ ] `docs/INDEX.md`: este plano na tabela e a linha "Dados e rolagens" com a rota.
-- [ ] `npm run lint`, `npx tsc --noEmit`, `npm run knip`, unitários completos, integração pela fila.
-- [ ] Revisão independente; achados conferidos e corrigidos aqui.
+- [x] `docs/INDEX.md`: este plano na tabela e a linha "Dados e rolagens" com a rota.
+- [x] `npm run lint`, `npx tsc --noEmit`, `npm run knip`, unitários completos, integração pela fila.
+- [x] Revisão independente; achados conferidos e corrigidos aqui.
+
+## Na execução (08/12)
+
+- **Quem não lê a ficha recebe 404, não 403** (decisão 6, confirmada no banco): a ficha é lida pelo cliente da pessoa (RLS), então o colega de mesa, quem é de fora, o jogador com o NPC do mestre, o mestre de outra mesa e o mestre depois que o personagem saiu da mesa dele não "veem" a ficha e recebem `roll_error_character_not_found`. O 403 `roll_error_forbidden` fica para quem lê a ficha mas não pode rolar ali (o dono com a ficha não trazida, o dono que saiu da mesa ou ainda não é membro ativo, a fórmula livre de quem é de fora). Assim a rota não confirma que uma ficha existe para quem não a lê. Cada caso tem teste em `route.integration.test.ts`.
+- **Classe lida pelo id** (decisão do Claude): o rolador procura a classe da ficha pelo id (sem espaços, em minúsculas), como `update-character`. Uma ficha antiga com a classe em texto livre ("Bardo") fica sem as salvaguardas e as características da classe na rolagem, como já fica na ficha.
+- **Falha ao publicar** é testada no caso de uso (`roll.use-case.unit.test.ts`): o publicador falso falha, a resposta volta com `published: false` e o gerador não é consumido de novo. No banco real não há como derrubar só o Realtime sem derrubar o teste.
 
 ## Riscos para as próximas etapas
 
