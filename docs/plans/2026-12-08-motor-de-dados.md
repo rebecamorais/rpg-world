@@ -95,13 +95,15 @@ A issue é um PR (regra do épico); as tarefas são commits dentro dele, cada um
 
 ### Task 3: tipo, modo, dado principal e transformações (`shared/dice/roll.ts`)
 
-- [ ] `RollType = 'check' | 'save' | 'attack' | 'damage' | 'free'` e `RollMode = 'normal' | 'advantage' | 'disadvantage' | 'critical'`, com a tabela da seção 1 ("Tipo da rolagem"): `check/save/attack` exigem exatamente um dado principal e aceitam `normal/advantage/disadvantage`; `damage` aceita `normal/critical` e trata um d20 como dado de dano; `free` aceita vantagem só com um dado principal, nunca `critical`. Fora disso, `mode-not-allowed` ou `principal-die-required`, **sem rolar** (teste: a fonte injetada não é consumida).
-- [ ] Teste primeiro, com fila injetada: vantagem pega o maior e desvantagem o menor, com os dois d20 nas partes e o que vale marcado; nada mais muda.
-- [ ] Mínimo do d20 (`minPrincipal?: { value: 10, reason }`): só no dado principal, depois de vantagem ou desvantagem; o d20 que vale de 9 ou menos vira 10, e a parte guarda `7→10` e o motivo. Nunca se aplica a `damage` nem a outro d20.
-- [ ] Crítico: só `damage`; dobra a quantidade de todos os termos de dado; números e tags não dobram.
-- [ ] Marcadores: 20 e 1 naturais só no dado principal (o que vale); `critThreshold` (padrão 20) marca `critical: true` no ataque quando o d20 que vale é ≥ a faixa; o 1 continua só marcador.
-- [ ] Limites depois das transformações: `60d6` de dano vira 120 no crítico → `too-many-dice-in-term` com `after: 'critical'`; uma fórmula de 100 dados com vantagem → `too-many-dice` com `after: 'advantage'`. Teste de cada um.
-- [ ] Propriedades: com vantagem, o valor que vale é ≥ cada um dos dois e com desvantagem ≤; o crítico de dano nunca muda números nem tags e dobra exatamente a contagem de dados; com mínimo, o principal nunca fica abaixo de 10.
+- [x] `RollType = 'check' | 'save' | 'attack' | 'damage' | 'free'` e `RollMode = 'normal' | 'advantage' | 'disadvantage' | 'critical'`, com a tabela da seção 1 ("Tipo da rolagem"): `check/save/attack` exigem exatamente um dado principal e aceitam `normal/advantage/disadvantage`; `damage` aceita `normal/critical` e trata um d20 como dado de dano; `free` aceita vantagem só com um dado principal, nunca `critical`. Fora disso, `mode-not-allowed` ou `principal-die-required`, **sem rolar** (teste: a fonte injetada não é consumida).
+- [x] Teste primeiro, com fila injetada: vantagem pega o maior e desvantagem o menor, com os dois d20 nas partes e o que vale marcado; nada mais muda.
+- [x] Mínimo do d20 (`minPrincipal?: { value: 10, reason }`): só no dado principal, depois de vantagem ou desvantagem; o d20 que vale de 9 ou menos vira 10, e a parte guarda `7→10` e o motivo. Nunca se aplica a `damage` nem a outro d20.
+- [x] Crítico: só `damage`; dobra a quantidade de todos os termos de dado; números e tags não dobram.
+- [x] Marcadores: 20 e 1 naturais só no dado principal (o que vale); `critThreshold` (padrão 20) marca `critical: true` no ataque quando o d20 que vale é ≥ a faixa; o 1 continua só marcador.
+- [x] Limites depois das transformações: `60d6` de dano vira 120 no crítico → `too-many-dice-in-term` com `after: 'critical'`; uma fórmula de 100 dados com vantagem → `too-many-dice` com `after: 'advantage'`. Teste de cada um.
+- [x] Propriedades: com vantagem, o valor que vale é ≥ cada um dos dois e com desvantagem ≤; o crítico de dano nunca muda números nem tags e dobra exatamente a contagem de dados; com mínimo, o principal nunca fica abaixo de 10.
+
+- Na execução: os marcadores ficam em `RollResult.markers` (`natural20`, `natural1`, `critical`), só quando há dado principal e o tipo não é `damage`; comparam o d20 natural que vale, antes do mínimo (um 1 que o Talento Confiável sobe para 10 continua marcado como 1). A parte do dado principal leva `principal: { kept, natural, minimum? }`, com `kept` o índice em `rolls` do d20 que vale. Vantagem ou desvantagem na fórmula livre sem dado principal é `principal-die-required`. Um `critThreshold` fora de 2..20 lança `RangeError` (defeito de quem chama, como a fonte de aleatoriedade). A ordem da validação é modo, dado principal, limites depois da transformação, tags; só então rola.
 
 ### Task 4: tags de D&D e aliases (`shared/systems/dnd5e/dice/`)
 

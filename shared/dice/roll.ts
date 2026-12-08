@@ -1,31 +1,78 @@
 import { DiceError } from './errors';
-import type { Formula, Sign } from './parse';
+import { type Formula, type Sign, type Term, checkDiceLimits, principalDie } from './parse';
 import { type RandomSource, cryptoRandom, rollDie } from './random';
 
 /** Where a roll comes from (never from the formula's text): it decides what is checked and allowed. */
 export type RollType = 'check' | 'save' | 'attack' | 'damage' | 'free';
 
+/** How the roll is made, chosen before rolling. */
+export type RollMode = 'normal' | 'advantage' | 'disadvantage' | 'critical';
+
 /** What a tag is worth, from the system: the value and the key of its label (not the text). */
 export type TagResolver = (tag: string) => { value: number; label: string };
 
-export type RollPart =
-  | { kind: 'dice'; sign: Sign; count: number; faces: number; rolls: number[]; subtotal: number }
+/** The lowest value the principal d20 can count as (Reliable Talent), with why, for the sum. */
+interface MinPrincipal {
+  value: number;
+  /** A key the system gives (the rule's id), never text for people. */
+  reason: string;
+}
+
+/** What happened to the principal d20: which roll counts, its natural value and any minimum. */
+interface PrincipalRoll {
+  /** Index in `rolls` of the d20 that counts (advantage and disadvantage roll two). */
+  kept: number;
+  natural: number;
+  minimum?: { from: number; to: number; reason: string };
+}
+
+type RollPart =
+  | {
+      kind: 'dice';
+      sign: Sign;
+      count: number;
+      faces: number;
+      rolls: number[];
+      subtotal: number;
+      principal?: PrincipalRoll;
+    }
   | { kind: 'tag'; sign: Sign; tag: string; label: string; value: number }
   | { kind: 'number'; sign: Sign; value: number };
 
 export interface RollResult {
   type: RollType;
+  mode: RollMode;
   parts: RollPart[];
   /** The sum of the parts with their signs, never cut: the system decides how to show it. */
   total: number;
+  /**
+   * Markers of the principal d20 (the natural value of the one that counts). Absent on damage
+   * and when the formula has no principal die. `critical` is only ever true on an attack.
+   */
+  markers?: { natural20: boolean; natural1: boolean; critical: boolean };
 }
 
 export interface EvaluateOptions {
   type: RollType;
+  /** Defaults to `normal`. */
+  mode?: RollMode;
   resolve: TagResolver;
   /** Tests inject a source; the default is `crypto.getRandomValues`. */
   random?: RandomSource;
+  /** A floor for the principal d20, after advantage or disadvantage; never on damage. */
+  minPrincipal?: MinPrincipal;
+  /** The lowest natural d20 that is a critical hit on an attack (2..20); defaults to 20. */
+  critThreshold?: number;
 }
+
+/** The modes each roll type accepts (design, section 1, "Tipo da rolagem"). */
+const MODES: Record<RollType, readonly RollMode[]> = {
+  check: ['normal', 'advantage', 'disadvantage'],
+  save: ['normal', 'advantage', 'disadvantage'],
+  attack: ['normal', 'advantage', 'disadvantage'],
+  damage: ['normal', 'critical'],
+  free: ['normal', 'advantage', 'disadvantage'],
+};
 
 /** Resolves a tag, or refuses it: a tag that does not resolve to a whole number never counts as 0. */
 function resolveTag(resolve: TagResolver, tag: string): { value: number; label: string } {
@@ -41,28 +88,98 @@ function resolveTag(resolve: TagResolver, tag: string): { value: number; label: 
 }
 
 /**
+ * Checks the type, the mode and the principal die, and the dice limits after the mode's
+ * transformation. Returns the index of the principal die that this roll treats as one (never on
+ * damage), and the terms to roll. Nothing here rolls a die.
+ */
+function prepare(
+  formula: Formula,
+  type: RollType,
+  mode: RollMode,
+): { principal: number | null; terms: Term[] } {
+  if (!MODES[type].includes(mode)) throw new DiceError('mode-not-allowed');
+  if (type === 'damage') {
+    if (mode !== 'critical') return { principal: null, terms: formula.terms };
+    const terms = formula.terms.map((term) =>
+      term.kind === 'dice' ? { ...term, count: term.count * 2 } : term,
+    );
+    checkDiceLimits(terms, 'critical');
+    return { principal: null, terms };
+  }
+  const principal = principalDie(formula);
+  const needsPrincipal = type !== 'free' || mode !== 'normal';
+  if (needsPrincipal && principal === null) throw new DiceError('principal-die-required');
+  if (mode !== 'normal') checkDiceLimits(formula.terms, 'advantage', 1);
+  return { principal, terms: formula.terms };
+}
+
+/** Rolls the principal d20: twice with advantage or disadvantage, then the minimum, if any. */
+function rollPrincipal(
+  mode: RollMode,
+  random: RandomSource,
+  minimum: MinPrincipal | undefined,
+): { rolls: number[]; subtotal: number; principal: PrincipalRoll } {
+  const rolls =
+    mode === 'normal' ? [rollDie(20, random)] : [rollDie(20, random), rollDie(20, random)];
+  let kept = 0;
+  if (mode === 'advantage' && rolls[1] > rolls[0]) kept = 1;
+  if (mode === 'disadvantage' && rolls[1] < rolls[0]) kept = 1;
+  const natural = rolls[kept];
+  if (minimum && natural < minimum.value) {
+    const to = minimum.value;
+    return {
+      rolls,
+      subtotal: to,
+      principal: { kept, natural, minimum: { from: natural, to, reason: minimum.reason } },
+    };
+  }
+  return { rolls, subtotal: natural, principal: { kept, natural } };
+}
+
+/**
  * Rolls a parsed formula: every term becomes a named part (the dice with what they rolled, the
- * tag with its label, the number), and the total is their signed sum. Tags are resolved before
- * any die is rolled, so a refusal consumes no randomness.
+ * tag with its label, the number), and the total is their signed sum. The type, the mode, the
+ * principal die and the limits after the mode are checked, and the tags resolved, before any die
+ * is rolled, so a refusal consumes no randomness.
  */
 export function evaluate(formula: Formula, options: EvaluateOptions): RollResult {
+  const { type, resolve } = options;
+  const mode = options.mode ?? 'normal';
   const random = options.random ?? cryptoRandom;
-  const tags = formula.terms.map((term) =>
-    term.kind === 'tag' ? resolveTag(options.resolve, term.tag) : null,
-  );
-  const parts = formula.terms.map((term, index): RollPart => {
+  const critThreshold = options.critThreshold ?? 20;
+  if (!Number.isInteger(critThreshold) || critThreshold < 2 || critThreshold > 20) {
+    throw new RangeError(`critThreshold ${critThreshold} is not a d20 face from 2 to 20`);
+  }
+  const { principal, terms } = prepare(formula, type, mode);
+  const tags = terms.map((term) => (term.kind === 'tag' ? resolveTag(resolve, term.tag) : null));
+
+  let natural: number | null = null;
+  const parts = terms.map((term, index): RollPart => {
     if (term.kind === 'number') return { kind: 'number', sign: term.sign, value: term.value };
     if (term.kind === 'tag') {
       const { value, label } = tags[index]!;
       return { kind: 'tag', sign: term.sign, tag: term.tag, label, value };
     }
+    const dice = { kind: 'dice' as const, sign: term.sign, count: term.count, faces: term.faces };
+    if (index === principal) {
+      const rolled = rollPrincipal(mode, random, options.minPrincipal);
+      natural = rolled.principal.natural;
+      return { ...dice, ...rolled };
+    }
     const rolls = Array.from({ length: term.count }, () => rollDie(term.faces, random));
-    const subtotal = rolls.reduce((sum, face) => sum + face, 0);
-    return { kind: 'dice', sign: term.sign, count: term.count, faces: term.faces, rolls, subtotal };
+    return { ...dice, rolls, subtotal: rolls.reduce((sum, face) => sum + face, 0) };
   });
   const total = parts.reduce(
     (sum, part) => sum + part.sign * (part.kind === 'dice' ? part.subtotal : part.value),
     0,
   );
-  return { type: options.type, parts, total };
+  const result: RollResult = { type, mode, parts, total };
+  if (natural !== null) {
+    result.markers = {
+      natural20: natural === 20,
+      natural1: natural === 1,
+      critical: type === 'attack' && natural >= critThreshold,
+    };
+  }
+  return result;
 }
