@@ -66,7 +66,7 @@ const withoutNotes = (text: string) =>
 export const renderSrd = (entries: Entry[]) =>
   withoutNotes(unlink(unprompt(renderEntries(entries))));
 
-export interface SrdFix {
+interface SrdFix {
   /** The 5etools text as rendered, tags included. */
   from: string;
   /** The SRD wording (checked against its PDF); `''` removes the text. */

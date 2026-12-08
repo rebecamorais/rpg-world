@@ -243,7 +243,7 @@ function toBonus(creature: FiveToolsCreature, value: string) {
 }
 
 /** XP by challenge rating, SRD 5.1 p. 254 and SRD 5.2.1 p. 258 (the same table). */
-export const XP_BY_CR: Readonly<Record<string, number>> = {
+const XP_BY_CR: Readonly<Record<string, number>> = {
   '0': 10,
   '1/8': 25,
   '1/4': 50,
@@ -575,7 +575,7 @@ function toConditionImmunities(
 }
 
 /** Proficiency bonus by challenge rating (SRD 5.2.1 p. 258): +2 up to CR 4, then +1 every 4. */
-export const proficiencyBonus = (challenge: string) => {
+const proficiencyBonus = (challenge: string) => {
   const [a, b] = challenge.split('/').map(Number);
   const value = b ? a / b : a;
   return 2 + Math.floor((Math.max(value, 1) - 1) / 4);
