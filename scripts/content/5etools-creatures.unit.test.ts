@@ -478,6 +478,60 @@ describe('criaturas do 5etools', () => {
       expect(text.conditionImmunities).toBe('Charmed (with Mind Blank)');
     });
 
+    it('o SRD 5.1 continua como era: minúsculas, "At will:", sem iniciativa nem formas novas', () => {
+      const { data, text } = toCreature(
+        creature({
+          name: 'Mummy Lord',
+          alignment: ['L', 'E'],
+          speed: { walk: 20, swim: 40 },
+          resist: ['cold'],
+          spellcasting: [
+            {
+              name: 'Innate Spellcasting',
+              type: 'spellcasting',
+              headerEntries: ['The mummy lord casts:'],
+              will: ['{@spell light}'],
+              ability: 'wis',
+            },
+          ],
+          legendary: [{ name: 'Attack', entries: ['The mummy lord attacks.'] }],
+          trait: [{ name: 'Note', entries: ['As the DM decides.'] }],
+        }),
+        'srd-5.1',
+      );
+      expect(data.initiative).toBeUndefined();
+      expect(text).toMatchObject({
+        alignment: 'lawful evil',
+        speed: '20 ft., swim 40 ft.',
+        damageResistances: 'cold',
+      });
+      expect(text.traits?.map((b) => b.description)).toEqual([
+        'As the DM decides.',
+        'The mummy lord casts:\nAt will: {@spell light}',
+      ]);
+      expect(text.legendaryIntro).toMatch(/^The mummy lord can take 3 legendary actions/);
+      for (const fields of [
+        { initiative: { proficiency: 1 } },
+        { gear: ['javelin|xphb'] },
+        {
+          speed: { walk: 30, alternate: { walk: [{ number: 40, condition: '(wolf form only)' }] } },
+        },
+        {
+          spellcasting: [
+            { name: 'Spellcasting', type: 'spellcasting', will: ['x'], displayAs: 'action' },
+          ],
+        },
+      ] as Partial<FiveToolsCreature>[])
+        expect(() => toCreature(creature(fields), 'srd-5.1', items)).toThrow();
+    });
+
+    it('pilha de equipamento com plural irregular para a importação', () => {
+      const armor = new Map([['plate-armor', 'Plate Armor']]);
+      expect(() =>
+        toCreature(modern({ gear: [{ item: 'plate armor|xphb', quantity: 2 }] }), 'srd-5.2', armor),
+      ).toThrow('the plural of "Plate Armor"');
+    });
+
     it('"DM" vira "GM" no texto', () => {
       const { text } = toCreature(
         modern({ trait: [{ name: 'Restoration', entries: ['A location chosen by the DM.'] }] }),

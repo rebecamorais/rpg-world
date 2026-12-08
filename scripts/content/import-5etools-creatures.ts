@@ -3,13 +3,13 @@
  *
  *   npm run content:creatures
  *
- * `creatures.json`: the MM/DMG creatures 5etools marks as SRD. Rewrites the data and the English
+ * `creatures.json`: the creatures 5etools marks as SRD (MM and DMG for 5.1; XMM, XPHB and XDMG for 5.2). Rewrites the data and the English
  * texts, keeping the 5etools tags in the text. Translations (i18n/<locale>/) come from Weblate and
  * are never touched, apart from creating an empty file for Portuguese the first time.
  *
- * The plan 2026-12-08-criaturas-em-arquivo imports in parts: part 1 is challenge 0 to 1 of the
- * SRD 5.1. Every run rewrites the whole file from 5etools, so a later part only raises `MAX_CHALLENGE`
- * (and the load test fails if a creature already served goes missing).
+ * The plan 2026-12-08-criaturas-em-arquivo imported in parts, raising `MAX_CHALLENGE`; it now
+ * covers every challenge of both SRDs. Every run rewrites the whole file from 5etools, and the load
+ * test fails if a creature already served goes missing.
  */
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';

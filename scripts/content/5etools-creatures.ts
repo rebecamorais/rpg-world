@@ -372,6 +372,9 @@ function toSpeed(
     [],
   );
   const { alternate = {} } = creature.speed;
+  // Shapes only the SRD 5.2.1 prints: a new 5etools shape in the 5.1 still stops the import
+  if (book !== 'srd-5.2' && (creature.speed.alternate || creature.speed.choose))
+    fail(creature, 'speed choice or alternate speed');
   checkFields({ name: creature.name, ...alternate }, ['name', ...SPEED_MODES], []);
   const data: CreatureData['speed'] = {};
   const printed: string[] = [];
@@ -565,7 +568,7 @@ function toConditionImmunities(
       return word(entry);
     }
     checkFields({ name: creature.name, ...entry }, ['name', 'conditionImmune', 'note', 'cond'], []);
-    if (entry.cond !== true) fail(creature, 'condition immunity group');
+    if (entry.cond !== true || book !== 'srd-5.2') fail(creature, 'condition immunity group');
     return `${entry.conditionImmune.map(word).join(', ')} ${entry.note}`;
   });
   return { ...(always.length ? { data: always } : {}), printed: printed.join(', ') };
@@ -680,6 +683,16 @@ function spellcastingBlock(
  */
 const GEAR_GROUPS: Readonly<Record<string, string>> = { 'holy symbol|xphb': 'Holy Symbol' };
 
+/**
+ * "Javelins (6)": the SRD 5.2.1 Gear line names a stack in the plural. Every stack it prints is a
+ * weapon with a plain "-s" plural; any other name stops the import instead of guessing.
+ */
+function plural(creature: FiveToolsCreature, name: string) {
+  return !/(?:s|x|z|ch|sh|[^aeiou]y|f|fe)$/i.test(name) && !/armor/i.test(name)
+    ? `${name}s`
+    : fail(creature, `the plural of "${name}"`);
+}
+
 /** "Javelins (6)": the SRD 5.2.1 Gear line names a stack in the plural with its count. */
 function toGear(
   creature: FiveToolsCreature,
@@ -700,7 +713,7 @@ function toGear(
     const name = items?.get(id) ?? fail(creature, `gear ${item}, not an SRD 5.2 item`);
     return {
       data: { item: itemKey('srd-5.2', id), ...(quantity > 1 ? { quantity } : {}) },
-      printed: quantity > 1 ? `${name}s (${quantity})` : name,
+      printed: quantity > 1 ? `${plural(creature, name)} (${quantity})` : name,
     };
   });
   const data = entries.flatMap((e) => (e.data ? [e.data] : []));
