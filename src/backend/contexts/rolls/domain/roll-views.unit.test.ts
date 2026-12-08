@@ -1,0 +1,109 @@
+import { describe, expect, it } from 'vitest';
+
+import { type CompletedRoll, toPrivateRoll, toPublicRoll } from './roll-views';
+
+const roll: CompletedRoll = {
+  rollId: 'roll-1',
+  actorId: 'gm',
+  characterId: 'ana',
+  target: { kind: 'party', partyId: 'x' },
+  hidden: false,
+  what: 'skill:stealth',
+  result: {
+    type: 'check',
+    mode: 'advantage',
+    parts: [
+      {
+        kind: 'dice',
+        sign: 1,
+        count: 1,
+        faces: 20,
+        rolls: [4, 15],
+        subtotal: 15,
+        principal: { kept: 1, natural: 15 },
+      },
+      { kind: 'tag', sign: 1, tag: 'DEX', label: 'attributes.DEX', value: 3 },
+    ],
+    total: 18,
+    markers: { natural20: false, natural1: false, critical: false },
+  },
+  displayTotal: 18,
+  warnings: [
+    {
+      code: 'condition-not-applied',
+      condition: 'dnd5e:srd-5.2:condition:exhaustion',
+      level: 2,
+      effect: 'penalty',
+      value: -4,
+    },
+    { code: 'remarkable-athlete-advantage' },
+  ],
+};
+
+// The two shapes of a roll (rolls design, section 7, F16): what the roller gets and what the
+// party's channel gets are built by different functions, and only the first has the warnings
+describe('resposta privada × evento público', () => {
+  it('a resposta privada leva tudo, com os avisos de não aplicado e se publicou', () => {
+    expect(toPrivateRoll(roll, true)).toEqual({
+      rollId: 'roll-1',
+      actorId: 'gm',
+      characterId: 'ana',
+      target: 'party:x',
+      hidden: false,
+      what: 'skill:stealth',
+      type: 'check',
+      mode: 'advantage',
+      parts: roll.result.parts,
+      markers: roll.result.markers,
+      total: 18,
+      displayTotal: 18,
+      warnings: roll.warnings,
+      published: true,
+    });
+  });
+
+  it('o evento público leva só o que a mesa pode ver: nenhum aviso, destino ou hidden', () => {
+    const event = toPublicRoll(roll);
+    expect(Object.keys(event).sort()).toEqual(
+      [
+        'actorId',
+        'characterId',
+        'displayTotal',
+        'markers',
+        'mode',
+        'parts',
+        'rollId',
+        'total',
+        'type',
+        'what',
+      ].sort(),
+    );
+    expect(JSON.stringify(event)).not.toContain('condition');
+    expect(JSON.stringify(event)).not.toContain('remarkable-athlete');
+  });
+
+  it('as duas formas concordam no que é comum: mesma rolagem, mesmas partes, mesmo total', () => {
+    const mine = toPrivateRoll(roll, false);
+    const event = toPublicRoll(roll);
+    for (const key of Object.keys(event) as (keyof typeof event)[]) {
+      expect(event[key]).toEqual(mine[key]);
+    }
+    const onlyPrivate = Object.keys(mine).filter((key) => !(key in event));
+    expect(onlyPrivate.sort()).toEqual(['hidden', 'published', 'target', 'warnings']);
+  });
+
+  it('o evento público é uma cópia: mexer nele não muda a resposta', () => {
+    const event = toPublicRoll(roll);
+    event.parts.pop();
+    expect(roll.result.parts).toHaveLength(2);
+  });
+
+  it('sem marcadores (fórmula sem d20 principal), nenhuma das duas inventa', () => {
+    const plain = {
+      ...roll,
+      result: { ...roll.result, type: 'free' as const, markers: undefined },
+    };
+    expect('markers' in toPrivateRoll(plain, false)).toBe(false);
+    expect('markers' in toPublicRoll(plain)).toBe(false);
+  });
+});
