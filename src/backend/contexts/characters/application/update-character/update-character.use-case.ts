@@ -146,7 +146,11 @@ export class UpdateCharacterUseCase {
     // Before anything is applied: a formula the dice engine would refuse is never saved
     if (updates.actions) {
       const problem = validateSavedActions(updates.actions);
-      if (problem) throw new CharacterError(CharacterErrorCodes.ACTION_INVALID, { ...problem });
+      if (problem) {
+        // `diceCode`, not `code`: the body's `code` is the conflict's (409)
+        const { code, ...where } = problem;
+        throw new CharacterError(CharacterErrorCodes.ACTION_INVALID, { ...where, diceCode: code });
+      }
     }
     for (let attempt = 1; ; attempt++) {
       const character = await this.load(id, ownerUsername);

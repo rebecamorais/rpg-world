@@ -4,8 +4,7 @@
  * same item always gives the same ids, also after an undone removal.
  */
 
-export const ACTION_FORMS = ['melee', 'ranged', 'thrown'] as const;
-export type ActionForm = (typeof ACTION_FORMS)[number];
+export type ActionForm = 'melee' | 'ranged' | 'thrown';
 
 /** A well-formed generated action id; the item key part is the one `ITEM_KEY` accepts. */
 export const GENERATED_ACTION_ID =

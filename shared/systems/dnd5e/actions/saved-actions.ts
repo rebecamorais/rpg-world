@@ -25,7 +25,7 @@ export interface SavedAction {
   damage?: ActionDamage[];
 }
 
-export const MAX_SAVED_ACTIONS = 50;
+const MAX_SAVED_ACTIONS = 50;
 export const MAX_ACTION_NAME = 60;
 export const MAX_DAMAGE_LINES = 4;
 const MAX_HIDDEN_ACTIONS = 200;

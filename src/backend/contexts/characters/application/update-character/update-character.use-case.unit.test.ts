@@ -682,7 +682,7 @@ describe('UpdateCharacterUseCase — campos e dono', () => {
         save({ name: 'Outro', actions: [{ ...poisoned, ...fields }] }),
       ).rejects.toMatchObject({
         message: CharacterErrorCodes.ACTION_INVALID,
-        details: expect.objectContaining({ index: 0, code }),
+        details: expect.objectContaining({ index: 0, diceCode: code }),
       });
       const stored = await repo.findById('char-1');
       expect(stored?.name).toBe('Test');

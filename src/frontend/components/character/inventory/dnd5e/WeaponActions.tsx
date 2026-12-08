@@ -53,7 +53,7 @@ export function useActionEdits() {
 }
 
 /** The attack and damage formulas of an action, as the screen shows them. */
-export function ActionFormulas({
+function ActionFormulas({
   attack,
   damage,
 }: {

@@ -269,7 +269,8 @@ describe('itens equipados (Integration)', () => {
       const stranger = await createSignedInClient('stranger');
       const { data, error } = await move(id, chest, 1, arani, stranger);
       expect(error).toBeNull();
-      expect(data).toBeNull();
+      // A null row comes through the Data API as a row of nulls
+      expect(data?.id ?? null).toBeNull();
       expect(await entry(id)).toMatchObject({ container_id: backpack, equipped: true });
     });
 

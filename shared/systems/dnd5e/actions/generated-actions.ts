@@ -20,7 +20,7 @@ export interface WeaponItem {
   mastery?: string | null;
 }
 
-export type AttackAbility = 'auto' | 'STR' | 'DEX';
+type AttackAbility = 'auto' | 'STR' | 'DEX';
 
 export interface ActionAttack {
   v: 1;
