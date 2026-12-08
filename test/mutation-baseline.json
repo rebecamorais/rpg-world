@@ -1,10 +1,38 @@
 {
-  "date": "2026-12-03",
+  "date": "2026-12-08",
   "versions": { "stryker": "10.1.1", "vitest": "5.1.2", "node": "v26.14.0" },
   "concurrency": 4,
-  "durationSeconds": 87,
-  "total": { "killed": 1920, "survived": 176, "timeout": 17, "noCoverage": 36, "score": 90.13 },
+  "durationSeconds": 107,
+  "total": { "killed": 2628, "survived": 183, "timeout": 28, "noCoverage": 36, "score": 92.38 },
   "modules": {
+    "shared/dice/errors.ts": {
+      "killed": 8,
+      "survived": 0,
+      "timeout": 0,
+      "noCoverage": 0,
+      "score": 100
+    },
+    "shared/dice/parse.ts": {
+      "killed": 230,
+      "survived": 1,
+      "timeout": 10,
+      "noCoverage": 0,
+      "score": 99.59
+    },
+    "shared/dice/random.ts": {
+      "killed": 26,
+      "survived": 0,
+      "timeout": 1,
+      "noCoverage": 0,
+      "score": 100
+    },
+    "shared/dice/roll.ts": {
+      "killed": 187,
+      "survived": 0,
+      "timeout": 0,
+      "noCoverage": 0,
+      "score": 100
+    },
     "shared/systems/dnd5e/calculations.ts": {
       "killed": 34,
       "survived": 0,
@@ -13,11 +41,11 @@
       "score": 100
     },
     "shared/systems/dnd5e/class-progression.ts": {
-      "killed": 124,
+      "killed": 134,
       "survived": 6,
       "timeout": 0,
       "noCoverage": 0,
-      "score": 95.38
+      "score": 95.71
     },
     "shared/systems/dnd5e/class-resources.ts": {
       "killed": 275,
@@ -32,6 +60,55 @@
       "timeout": 2,
       "noCoverage": 0,
       "score": 96.05
+    },
+    "shared/systems/dnd5e/dice/attack-rules.ts": {
+      "killed": 40,
+      "survived": 0,
+      "timeout": 0,
+      "noCoverage": 0,
+      "score": 100
+    },
+    "shared/systems/dnd5e/dice/check-rules.ts": {
+      "killed": 131,
+      "survived": 6,
+      "timeout": 0,
+      "noCoverage": 0,
+      "score": 95.62
+    },
+    "shared/systems/dnd5e/dice/display-total.ts": {
+      "killed": 6,
+      "survived": 0,
+      "timeout": 0,
+      "noCoverage": 0,
+      "score": 100
+    },
+    "shared/systems/dnd5e/dice/formula.ts": {
+      "killed": 10,
+      "survived": 0,
+      "timeout": 0,
+      "noCoverage": 0,
+      "score": 100
+    },
+    "shared/systems/dnd5e/dice/passive-perception.ts": {
+      "killed": 5,
+      "survived": 0,
+      "timeout": 0,
+      "noCoverage": 0,
+      "score": 100
+    },
+    "shared/systems/dnd5e/dice/tag-aliases.ts": {
+      "killed": 33,
+      "survived": 0,
+      "timeout": 0,
+      "noCoverage": 0,
+      "score": 100
+    },
+    "shared/systems/dnd5e/dice/tags.ts": {
+      "killed": 22,
+      "survived": 0,
+      "timeout": 0,
+      "noCoverage": 0,
+      "score": 100
     },
     "shared/systems/dnd5e/hit-dice.ts": {
       "killed": 45,

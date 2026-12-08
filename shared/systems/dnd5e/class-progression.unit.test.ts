@@ -283,28 +283,57 @@ describe('números da tabela da classe (SRD 5.1)', () => {
 });
 
 describe('quem tem meia proficiência', () => {
-  it('bardo: Pau pra Toda Obra do nível 2 em diante, pra baixo, em todo atributo', () => {
+  it('bardo 2014: Pau pra Toda Obra do nível 2 em diante, pra baixo, em qualquer teste', () => {
     const { features } = classOf('bard');
-    expect(halfProficiencyAt(features, 1)).toBeNull();
-    expect(halfProficiencyAt(features, 2)).toEqual({ rounding: 'down' });
+    expect(halfProficiencyAt(features, 1, '2014')).toEqual([]);
+    expect(halfProficiencyAt(features, 2, '2014')).toEqual([
+      { id: 'jack-of-all-trades', rounding: 'down', appliesTo: 'any-check' },
+    ]);
   });
 
-  it('Campeão: Atleta Extraordinário no nível 7, pra cima, só FOR, DES e CON', () => {
+  it('Campeão 2014: Atleta Extraordinário no nível 7, pra cima, só FOR, DES e CON', () => {
     const fighter = classOf('fighter');
     const withChampion = [...fighter.features, ...fighter.subclasses[0].features];
-    expect(halfProficiencyAt(withChampion, 6)).toBeNull();
-    expect(halfProficiencyAt(withChampion, 7)).toEqual({
-      rounding: 'up',
-      abilities: ['STR', 'DEX', 'CON'],
-    });
+    expect(halfProficiencyAt(withChampion, 6, '2014')).toEqual([]);
+    expect(halfProficiencyAt(withChampion, 7, '2014')).toEqual([
+      {
+        id: 'remarkable-athlete',
+        rounding: 'up',
+        appliesTo: 'any-check',
+        abilities: ['STR', 'DEX', 'CON'],
+      },
+    ]);
     // Without the subclass the fighter has none
-    expect(halfProficiencyAt(fighter.features, 20)).toBeNull();
+    expect(halfProficiencyAt(fighter.features, 20, '2014')).toEqual([]);
+  });
+
+  it('bardo multiclasse Campeão 2014: as duas regras, para o teste escolher a maior', () => {
+    const fighter = classOf('fighter');
+    const features = [
+      ...classOf('bard').features,
+      ...fighter.features,
+      ...fighter.subclasses[0].features,
+    ];
+    expect(halfProficiencyAt(features, 7, '2014').map(({ id }) => id)).toEqual([
+      'jack-of-all-trades',
+      'remarkable-athlete',
+    ]);
   });
 
   it('as outras classes não têm', () => {
     for (const c of classes.filter((c) => c.id !== 'bard' && c.id !== 'fighter')) {
-      expect(halfProficiencyAt([...c.features, ...c.subclasses[0].features], 20)).toBeNull();
+      expect(halfProficiencyAt([...c.features, ...c.subclasses[0].features], 20, '2014')).toEqual(
+        [],
+      );
     }
+  });
+
+  it('a edição decide: o mesmo id de 2014 não vale em 2024 se a regra de 2024 não o tem', () => {
+    const fighter = classOf('fighter');
+    // Even with the 2014 feature list, the 2024 rules have no Remarkable Athlete half proficiency
+    expect(
+      halfProficiencyAt([...fighter.features, ...fighter.subclasses[0].features], 20, '2024'),
+    ).toEqual([]);
   });
 });
 
@@ -410,5 +439,38 @@ describe('contagens e números da tabela (SRD 5.2)', () => {
     expect(values52('rogue', 'sneak-attack').values).toEqual(
       LEVELS.map((level) => Math.ceil(level / 2)),
     );
+  });
+});
+
+describe('quem tem meia proficiência (SRD 5.2)', () => {
+  const classes52 = JSON.parse(
+    readFileSync(join(process.cwd(), 'content/dnd5e/srd-5.2/classes.json'), 'utf8'),
+  ) as ClassData[];
+  const class52 = (id: string) => {
+    const found = classes52.find((c) => c.id === id);
+    if (!found) throw new Error(`no class ${id}`);
+    return found;
+  };
+
+  it('bardo 2024: Pau pra Toda Obra do nível 2, pra baixo, só em perícia sem proficiência', () => {
+    const { features } = class52('bard');
+    expect(halfProficiencyAt(features, 1, '2024')).toEqual([]);
+    expect(halfProficiencyAt(features, 2, '2024')).toEqual([
+      { id: 'jack-of-all-trades', rounding: 'down', appliesTo: 'skill-check' },
+    ]);
+  });
+
+  it('Campeão 2024 não tem meia proficiência em nenhum nível', () => {
+    const fighter = class52('fighter');
+    expect(
+      halfProficiencyAt([...fighter.features, ...fighter.subclasses[0].features], 20, '2024'),
+    ).toEqual([]);
+  });
+
+  it('as outras classes não têm', () => {
+    for (const c of classes52.filter((c) => c.id !== 'bard')) {
+      const features = [...c.features, ...c.subclasses.flatMap((sub) => sub.features)];
+      expect(halfProficiencyAt(features, 20, '2024')).toEqual([]);
+    }
   });
 });

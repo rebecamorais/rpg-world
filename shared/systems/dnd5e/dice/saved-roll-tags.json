@@ -1,0 +1,10 @@
+[
+  { "tag": "STR", "meaning": "ability-modifier:STR" },
+  { "tag": "DEX", "meaning": "ability-modifier:DEX" },
+  { "tag": "CON", "meaning": "ability-modifier:CON" },
+  { "tag": "INT", "meaning": "ability-modifier:INT" },
+  { "tag": "WIS", "meaning": "ability-modifier:WIS" },
+  { "tag": "CHA", "meaning": "ability-modifier:CHA" },
+  { "tag": "PROF", "meaning": "proficiency-bonus" },
+  { "tag": "LEVEL", "meaning": "character-level" }
+]

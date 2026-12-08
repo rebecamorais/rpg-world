@@ -67,6 +67,34 @@ describe('D&D import boundary', () => {
     ).toEqual([]);
   });
 
+  /*
+   * The dice engine is generic (rolls design, section 1): it imports no game system at all, not
+   * even the registry, and none of its files may be "solved" by the allowlist. The system passes
+   * it the tags instead.
+   */
+  it('keeps shared/dice free of every game system, with no allowlist entry', () => {
+    const DICE_DIR = 'shared/dice';
+    const SYSTEMS_DIR = 'shared/systems';
+    const diceFiles = walk(DICE_DIR);
+    expect(diceFiles.length).toBeGreaterThan(0);
+    const importsAnySystem = (file: string) =>
+      [...readFileSync(file, 'utf8').matchAll(SPECIFIER)].some(({ 2: specifier }) => {
+        let target: string | null = null;
+        if (specifier.startsWith('@shared/')) {
+          target = path.posix.join('shared', specifier.slice('@shared/'.length));
+        } else if (specifier.startsWith('.')) {
+          target = path.posix.join(path.posix.dirname(file), specifier);
+        }
+        return target === SYSTEMS_DIR || target?.startsWith(`${SYSTEMS_DIR}/`) === true;
+      });
+    expect(
+      diceFiles
+        .filter(importsAnySystem)
+        .map((file) => `${file} importa um sistema; o motor recebe as tags por parâmetro.`),
+    ).toEqual([]);
+    expect(allowlist.filter((file) => file.startsWith(`${DICE_DIR}/`))).toEqual([]);
+  });
+
   it('drops allowlisted files that are gone or no longer import D&D', () => {
     const stale = allowlist.filter(
       (file) => !existsSync(file) || isExempt(file) || !importsSystem(file),
