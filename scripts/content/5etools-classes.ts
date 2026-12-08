@@ -295,6 +295,39 @@ interface ListedFeature {
   gainsSubclassFeature: boolean;
 }
 
+/**
+ * Where a feature's 5etools text names something from the paid books that the SRD doesn't, by book
+ * and feature name. Each `from` must still be in the text, or the import stops.
+ */
+const SRD_FIXES: Readonly<
+  Record<ClassBook, Readonly<Record<string, readonly { from: string; to: string }[]>>>
+> = {
+  'srd-5.1': {
+    // SRD 5.1 p. 34: the SRD ends the paragraph before the Oathbreaker of the DMG
+    'Sacred Oath': [
+      {
+        from: "At the DM's discretion, an impenitent paladin might be forced to abandon this class and adopt another, or perhaps to take the Oathbreaker paladin option that appears in the Dungeon Master's Guide.",
+        to: "At the GM's discretion, an impenitent paladin might be forced to abandon this class and adopt another.",
+      },
+    ],
+    // SRD 5.1 p. 22: the Swamp circle spells are "acid arrow, darkness"
+    'Circle of the Land': [
+      {
+        from: "{@spell darkness}, {@spell Melf's acid arrow}",
+        to: '{@spell acid arrow}, {@spell darkness}',
+      },
+    ],
+  },
+  'srd-5.2': {},
+};
+
+function srdFeatureText(name: string, text: string, book: ClassBook) {
+  return (SRD_FIXES[book][name] ?? []).reduce((fixed, { from, to }) => {
+    if (!fixed.includes(from)) throw new Error(`${name}: the SRD fix no longer matches 5etools`);
+    return fixed.replaceAll(from, to);
+  }, text);
+}
+
 /** Feature data and texts, in the order 5etools lists them; features outside the SRD are left out. */
 function convertFeatures(listed: ListedFeature[], ctx: ClassContext) {
   const srd = listed.filter(({ feature }) => isSrd(feature, ctx.book));
@@ -304,7 +337,11 @@ function convertFeatures(listed: ListedFeature[], ctx: ClassContext) {
       name: feature.name,
       level: feature.level,
       gainsSubclassFeature,
-      description: renderEntries(feature.entries.flatMap((e) => expand(e, ctx, nested))),
+      description: srdFeatureText(
+        feature.name,
+        renderEntries(feature.entries.flatMap((e) => expand(e, ctx, nested))),
+        ctx.book,
+      ),
     })),
   );
   // A feature shown inside another one would be there twice

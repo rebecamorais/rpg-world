@@ -233,31 +233,31 @@ describe('content catalog characterization', () => {
         },
         "list __proto__": {
           "count": 1226,
-          "sha256": "ddb2b986b6468ec3b85a52e7f6fe53544b2b83087a8e4e71e698479ee250f93d",
+          "sha256": "066f467a5cccc79e00c1de160e60b859e3cdbd49705c5433ca90b87f60b67464",
         },
         "list en": {
           "count": 1226,
-          "sha256": "ddb2b986b6468ec3b85a52e7f6fe53544b2b83087a8e4e71e698479ee250f93d",
+          "sha256": "066f467a5cccc79e00c1de160e60b859e3cdbd49705c5433ca90b87f60b67464",
         },
         "list es": {
           "count": 1226,
-          "sha256": "ddb2b986b6468ec3b85a52e7f6fe53544b2b83087a8e4e71e698479ee250f93d",
+          "sha256": "066f467a5cccc79e00c1de160e60b859e3cdbd49705c5433ca90b87f60b67464",
         },
         "list pt": {
           "count": 1226,
-          "sha256": "731e9a979ae44cc091e47d139637ecf30d78d13fe3277b25cdf2f4fa9b8020bc",
+          "sha256": "aa4df1434cd394f1f44104209ab4a95fecded1c51acf272d082976cb55e3406e",
         },
         "list pt_BR": {
           "count": 1226,
-          "sha256": "ddb2b986b6468ec3b85a52e7f6fe53544b2b83087a8e4e71e698479ee250f93d",
+          "sha256": "066f467a5cccc79e00c1de160e60b859e3cdbd49705c5433ca90b87f60b67464",
         },
         "list sv": {
           "count": 1226,
-          "sha256": "ddb2b986b6468ec3b85a52e7f6fe53544b2b83087a8e4e71e698479ee250f93d",
+          "sha256": "066f467a5cccc79e00c1de160e60b859e3cdbd49705c5433ca90b87f60b67464",
         },
         "list undefined": {
           "count": 1226,
-          "sha256": "ddb2b986b6468ec3b85a52e7f6fe53544b2b83087a8e4e71e698479ee250f93d",
+          "sha256": "066f467a5cccc79e00c1de160e60b859e3cdbd49705c5433ca90b87f60b67464",
         },
       }
     `);
@@ -421,31 +421,31 @@ describe('content catalog characterization', () => {
         },
         "2014 druid __proto__": {
           "count": 1,
-          "sha256": "3bd6c7ef8c5bdff8bc8a7cef5353fffaca082c6ed56900b8c0ed572e3debd280",
+          "sha256": "2bae094221fc32889bfbf9f8cef134749302313d603f7496000253bd2909244e",
         },
         "2014 druid en": {
           "count": 1,
-          "sha256": "3bd6c7ef8c5bdff8bc8a7cef5353fffaca082c6ed56900b8c0ed572e3debd280",
+          "sha256": "2bae094221fc32889bfbf9f8cef134749302313d603f7496000253bd2909244e",
         },
         "2014 druid es": {
           "count": 1,
-          "sha256": "3bd6c7ef8c5bdff8bc8a7cef5353fffaca082c6ed56900b8c0ed572e3debd280",
+          "sha256": "2bae094221fc32889bfbf9f8cef134749302313d603f7496000253bd2909244e",
         },
         "2014 druid pt": {
           "count": 1,
-          "sha256": "b23ed4926d92adc050795ca5c20382c0796baf84fdd06781329b7607d334c0e0",
+          "sha256": "e48cb72064fb60dccf55c5571fe209ea143341aed4671815e36461ad1d6bca2f",
         },
         "2014 druid pt_BR": {
           "count": 1,
-          "sha256": "3bd6c7ef8c5bdff8bc8a7cef5353fffaca082c6ed56900b8c0ed572e3debd280",
+          "sha256": "2bae094221fc32889bfbf9f8cef134749302313d603f7496000253bd2909244e",
         },
         "2014 druid sv": {
           "count": 1,
-          "sha256": "3bd6c7ef8c5bdff8bc8a7cef5353fffaca082c6ed56900b8c0ed572e3debd280",
+          "sha256": "2bae094221fc32889bfbf9f8cef134749302313d603f7496000253bd2909244e",
         },
         "2014 druid undefined": {
           "count": 1,
-          "sha256": "3bd6c7ef8c5bdff8bc8a7cef5353fffaca082c6ed56900b8c0ed572e3debd280",
+          "sha256": "2bae094221fc32889bfbf9f8cef134749302313d603f7496000253bd2909244e",
         },
         "2014 fighter __proto__": {
           "count": 1,
@@ -513,15 +513,15 @@ describe('content catalog characterization', () => {
         },
         "2014 paladin __proto__": {
           "count": 1,
-          "sha256": "bf97d7994bfac22b2bab5e39e25127ca692a64646a9cdbd4f940f693851e16c3",
+          "sha256": "e4cc3fbe042a9fb348f071fed4cf0b7c27e9fd8cc14a26a9d0dcfa9db6d7df61",
         },
         "2014 paladin en": {
           "count": 1,
-          "sha256": "bf97d7994bfac22b2bab5e39e25127ca692a64646a9cdbd4f940f693851e16c3",
+          "sha256": "e4cc3fbe042a9fb348f071fed4cf0b7c27e9fd8cc14a26a9d0dcfa9db6d7df61",
         },
         "2014 paladin es": {
           "count": 1,
-          "sha256": "bf97d7994bfac22b2bab5e39e25127ca692a64646a9cdbd4f940f693851e16c3",
+          "sha256": "e4cc3fbe042a9fb348f071fed4cf0b7c27e9fd8cc14a26a9d0dcfa9db6d7df61",
         },
         "2014 paladin pt": {
           "count": 1,
@@ -529,15 +529,15 @@ describe('content catalog characterization', () => {
         },
         "2014 paladin pt_BR": {
           "count": 1,
-          "sha256": "bf97d7994bfac22b2bab5e39e25127ca692a64646a9cdbd4f940f693851e16c3",
+          "sha256": "e4cc3fbe042a9fb348f071fed4cf0b7c27e9fd8cc14a26a9d0dcfa9db6d7df61",
         },
         "2014 paladin sv": {
           "count": 1,
-          "sha256": "bf97d7994bfac22b2bab5e39e25127ca692a64646a9cdbd4f940f693851e16c3",
+          "sha256": "e4cc3fbe042a9fb348f071fed4cf0b7c27e9fd8cc14a26a9d0dcfa9db6d7df61",
         },
         "2014 paladin undefined": {
           "count": 1,
-          "sha256": "bf97d7994bfac22b2bab5e39e25127ca692a64646a9cdbd4f940f693851e16c3",
+          "sha256": "e4cc3fbe042a9fb348f071fed4cf0b7c27e9fd8cc14a26a9d0dcfa9db6d7df61",
         },
         "2014 ranger __proto__": {
           "count": 1,
