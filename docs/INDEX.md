@@ -96,6 +96,7 @@ Estado tirado do cabeçalho de cada plano e do histórico do git, em 2026-12-05.
 - [dnd-2024-novo-sistema.md](plans/2026-10-15-dnd-2024-novo-sistema.md)
 - [feiticeiros-e-maldicoes.md](plans/2026-10-15-feiticeiros-e-maldicoes.md) (perguntas em aberto no fim)
 - [sessoes-calendario-discord.md](plans/2026-10-15-sessoes-calendario-discord.md)
+- [criaturas-em-arquivo.md](plans/2026-12-08-criaturas-em-arquivo.md): rascunho de 08/12 da #287 (criaturas do SRD das duas edições em arquivo, só dados, em quatro PRs), **a aprovar**; decisões 1 a 7 do Claude a conferir.
 - [rolagens-na-ficha.md](plans/2026-12-05-rolagens-na-ficha.md): primeira proposta de rolagens (só no navegador), substituída no mesmo dia pelo [desenho de rolagens](superpowers/specs/2026-12-05-rolagens-design.md). Saiu da [pesquisa de 05/12](research/2026-12-05-srd-ux-crescimento/README.md) (lacunas do SRD, rolagens e crescimento).
 
 **Arquivado:** [limites-de-uso.md](plans/2026-10-15-limites-de-uso.md) (2026-10-21).
