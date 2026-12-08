@@ -103,6 +103,14 @@
       "combat_error_invalid_condition": "Essa condição não é válida.",
       "combat_error_invalid_change": "Essa mudança não vale para jogadores.",
       "combat_error_at_start": "O combate já está no primeiro turno.",
+      "roll_error_character_not_found": "Personagem não encontrado.",
+      "roll_error_forbidden": "Você não pode rolar por este personagem nesta mesa.",
+      "roll_error_hidden_forbidden": "Só o mestre da mesa rola escondido, e só para a mesa dele.",
+      "roll_error_character_required": "Escolha um personagem para esta rolagem.",
+      "roll_error_unknown_roll": "Esta rolagem não existe.",
+      "roll_error_unsupported": "Esta rolagem ainda não está disponível.",
+      "roll_error_invalid_roll": "Não dá para rolar esta fórmula. Confira e tente de novo.",
+      "roll_error_rate_limited": "Rolagens demais em pouco tempo. Espere um pouco e role de novo.",
       "combat_error_character_not_allowed": "Este personagem não pode entrar neste combate.",
       "common_error_network": "Sem conexão. Nada foi salvo.",
       "common_error_offline": "Sem conexão. Confira a internet e tente de novo.",
@@ -2046,5 +2054,12 @@
     "response": "Resposta:",
     "recharge": "(Recarga {from}–6)",
     "rechargeSix": "(Recarga 6)"
+  },
+  "rolls": {
+    "parts": {
+      "sheetInitiative": "Iniciativa da ficha",
+      "jackOfAllTrades": "Pau para Toda Obra",
+      "remarkableAthlete": "Atleta Extraordinário"
+    }
   }
 }
