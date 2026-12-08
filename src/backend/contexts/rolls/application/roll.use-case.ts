@@ -1,0 +1,132 @@
+import { DiceError } from '@shared/dice/errors';
+import { format, parse } from '@shared/dice/parse';
+import type { RandomSource } from '@shared/dice/random';
+import { evaluate } from '@shared/dice/roll';
+
+import { RollError, RollErrorCodes } from '../domain/RollError';
+import type { PartyConditionsRepo } from '../domain/party-conditions.repo';
+import type { SlidingWindowLimiter } from '../domain/rate-limit';
+import { authorizeRoll } from '../domain/roll-authorization';
+import type { RollFactsRepo } from '../domain/roll-facts.repo';
+import type { RollPublisher } from '../domain/roll-publisher.service';
+import type { RollRequest } from '../domain/roll-request';
+import {
+  type CompletedRoll,
+  type PrivateRoll,
+  toPrivateRoll,
+  toPublicRoll,
+} from '../domain/roll-views';
+import type { SystemRoll, SystemRoller } from '../domain/system-roller';
+
+interface RollDeps {
+  limiter: SlidingWindowLimiter;
+  facts: RollFactsRepo;
+  conditions: PartyConditionsRepo;
+  publisher: RollPublisher;
+  /** One roller per game system, by the sheet's `system`. */
+  rollers: Partial<Record<string, SystemRoller>>;
+  newId: () => string;
+  /** Tests inject a source; the default is the engine's `crypto` one. */
+  random?: RandomSource;
+}
+
+const FREE = 'free:';
+/** The sheet rolls of the route's contract (design, section 7): they need a character. */
+const SHEET_ROLL = /^(save|skill|check):|^initiative$/;
+
+/**
+ * `POST /api/rolls` (rolls design, sections 7 and 8): the server reads the saved sheet, rolls,
+ * stores nothing, and publishes the public shape to the party's channel when the target is a party
+ * and the roll is not hidden. In order: the rate limit, `hidden` with `self`, the facts (as the
+ * actor, RLS), the joint authorization, the conditions of the target party's combat, the roll,
+ * then the publication. A failed publication answers `published: false`; nothing is rolled again.
+ */
+export class RollUseCase {
+  constructor(private readonly deps: RollDeps) {}
+
+  async execute(request: RollRequest): Promise<PrivateRoll> {
+    const { actorId, characterId, target, hidden } = request;
+    const limit = this.deps.limiter.take(actorId);
+    if (!limit.ok) {
+      throw new RollError(RollErrorCodes.RATE_LIMITED, {
+        retryAfter: Math.ceil(limit.retryAfterMs / 1000),
+      });
+    }
+    if (hidden && target.kind === 'self') throw new RollError(RollErrorCodes.HIDDEN_FORBIDDEN);
+
+    const partyId = target.kind === 'party' ? target.partyId : undefined;
+    const facts = await this.deps.facts.load({
+      actorId,
+      ...(characterId && { characterId }),
+      ...(partyId && { partyId }),
+    });
+    const { character } = facts;
+    if (characterId && !character) throw new RollError(RollErrorCodes.CHARACTER_NOT_FOUND);
+    authorizeRoll(
+      { actorId, target, hidden },
+      {
+        ...facts,
+        character: character && { ownerId: character.ownerUsername, kind: character.kind },
+      },
+    );
+
+    const conditions =
+      partyId && character ? await this.deps.conditions.conditionsOf(partyId, character.id) : [];
+
+    let rolled: SystemRoll;
+    try {
+      if (character) {
+        const roller = this.deps.rollers[character.system];
+        if (!roller) throw new Error(`no roller for system ${character.system}`);
+        rolled = roller.roll({
+          character,
+          what: request.what,
+          mode: request.mode,
+          conditions,
+          random: this.deps.random,
+        });
+      } else {
+        rolled = this.freeRoll(request);
+      }
+    } catch (error) {
+      if (error instanceof DiceError) {
+        throw new RollError(RollErrorCodes.INVALID_ROLL, { ...error.details, reason: error.code });
+      }
+      throw error;
+    }
+
+    const roll: CompletedRoll = {
+      rollId: this.deps.newId(),
+      actorId,
+      characterId: character?.id ?? null,
+      target,
+      hidden,
+      ...rolled,
+    };
+
+    let published = false;
+    if (partyId && !hidden) {
+      published = await this.deps.publisher.publish(partyId, toPublicRoll(roll)).catch(() => false);
+    }
+    return toPrivateRoll(roll, published);
+  }
+
+  /** The free formula with no character: no system, so no tag resolves (never 0). */
+  private freeRoll({ what, mode }: RollRequest): SystemRoll {
+    if (!what.startsWith(FREE)) {
+      if (SHEET_ROLL.test(what)) throw new RollError(RollErrorCodes.CHARACTER_REQUIRED);
+      if (what.startsWith('action:')) throw new RollError(RollErrorCodes.UNSUPPORTED);
+      throw new RollError(RollErrorCodes.UNKNOWN_ROLL);
+    }
+    const formula = parse(what.slice(FREE.length), { tags: [] });
+    const result = evaluate(formula, {
+      type: 'free',
+      mode,
+      resolve: () => {
+        throw new Error('no character to resolve tags');
+      },
+      random: this.deps.random,
+    });
+    return { what: `${FREE}${format(formula)}`, result, displayTotal: result.total, warnings: [] };
+  }
+}

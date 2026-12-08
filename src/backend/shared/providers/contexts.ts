@@ -6,6 +6,7 @@ import { createFeedbackContext } from '@backend/contexts/feedback';
 import { createItemsContext } from '@backend/contexts/items';
 import { createLoreContext } from '@backend/contexts/lore';
 import { createPartyContext } from '@backend/contexts/parties';
+import { createRollsContext } from '@backend/contexts/rolls';
 import { createSpellsContext } from '@backend/contexts/spells';
 import { createAuthContext, createUserProfileContext } from '@backend/contexts/users';
 
@@ -23,6 +24,7 @@ export class Contexts {
   private _feedback: ReturnType<typeof createFeedbackContext> | null = null;
   private _party: ReturnType<typeof createPartyContext> | null = null;
   private _combat: ReturnType<typeof createCombatContext> | null = null;
+  private _rolls: ReturnType<typeof createRollsContext> | null = null;
 
   constructor(
     private container: {
@@ -106,6 +108,17 @@ export class Contexts {
       this._combat = createCombatContext(this.container.get('userClient'), this.conditions.catalog);
     }
     return this._combat;
+  }
+
+  get rolls() {
+    // The sheet and the party are read as the user (RLS); the service role only reads the combat's
+    // conditions after the roll is authorized, and publishes the public event to the party channel
+    this._rolls ??= createRollsContext({
+      userClient: this.container.get('userClient'),
+      adminClient: this.container.get('adminClient'),
+      classes: this.classes.catalog,
+    });
+    return this._rolls;
   }
 
   get feedback() {
