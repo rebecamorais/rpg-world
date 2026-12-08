@@ -3,6 +3,10 @@ import { isFileIn } from '@backend/shared/application/remove-replaced-asset';
 import { AVATAR_BUCKET } from '@backend/shared/domain/avatar';
 import { StorageRepository } from '@backend/shared/domain/storage.repo';
 
+import {
+  type SavedAction,
+  validateSavedActions,
+} from '@shared/systems/dnd5e/actions/saved-actions';
 import { acceptedSelections, tracksPicksIn } from '@shared/systems/dnd5e/class-choices';
 import { classDefaults } from '@shared/systems/dnd5e/class-defaults';
 import type { ResourceState } from '@shared/systems/dnd5e/class-resources';
@@ -63,6 +67,10 @@ export interface CharacterUpdates {
   classChoices?: Record<string, string[]>;
   /** The whole list of dismissed choices, as the sheet has it. */
   dismissedChoices?: string[];
+  /** The whole list of saved actions, as the sheet has it; every formula is checked. */
+  actions?: SavedAction[];
+  /** The whole list of hidden generated actions. */
+  hiddenActions?: string[];
 }
 
 const MAX_RESOURCES = 200;
@@ -135,6 +143,11 @@ export class UpdateCharacterUseCase {
     updates: CharacterUpdates;
     revision?: number;
   }): Promise<DnD5eCharacter> {
+    // Before anything is applied: a formula the dice engine would refuse is never saved
+    if (updates.actions) {
+      const problem = validateSavedActions(updates.actions);
+      if (problem) throw new CharacterError(CharacterErrorCodes.ACTION_INVALID, { ...problem });
+    }
     for (let attempt = 1; ; attempt++) {
       const character = await this.load(id, ownerUsername);
       if (revision !== undefined && revision !== character.revision) {
@@ -214,6 +227,8 @@ export class UpdateCharacterUseCase {
       resources,
       classChoices,
       dismissedChoices,
+      actions,
+      hiddenActions,
     } = updates;
 
     // Aplica atualizações diretas para campos simples
@@ -269,6 +284,10 @@ export class UpdateCharacterUseCase {
       // The whole list, as the sheet has it; each choice once
       character.dismissedChoices = [...new Set(dismissedChoices)];
     }
+
+    // The whole lists, as the sheet has them (checked in execute)
+    if (actions) character.actions = actions.map((action) => ({ ...action }));
+    if (hiddenActions) character.hiddenActions = [...new Set(hiddenActions)];
   }
 
   /**

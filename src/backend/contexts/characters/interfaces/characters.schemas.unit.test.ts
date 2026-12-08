@@ -111,6 +111,23 @@ describe('characterUpdatesSchema', () => {
     expect(characterUpdatesSchema.safeParse(updates).success).toBe(false);
   });
 
+  it('aceita ações salvas e geradas ocultas, e recusa uma forma errada (#365)', () => {
+    const action = {
+      id: '0b8f6a52-3c1d-4e7a-8d2b-5a9c7e1f4b30',
+      name: 'Unarmed',
+      attack: { v: 1, formula: '1d20 + PROF + STR' },
+    };
+    const hidden = ['gen:dnd5e:srd-5.1:item:dagger:thrown'];
+    expect(characterUpdatesSchema.parse({ actions: [action], hiddenActions: hidden })).toEqual({
+      actions: [action],
+      hiddenActions: hidden,
+    });
+    expect(characterUpdatesSchema.safeParse({ actions: [{ ...action, id: 'x' }] }).success).toBe(
+      false,
+    );
+    expect(characterUpdatesSchema.safeParse({ hiddenActions: ['dagger'] }).success).toBe(false);
+  });
+
   it('deixa a regra de HP máximo para o domínio', () => {
     expect(characterUpdatesSchema.safeParse({ hpMax: 0 }).success).toBe(true);
   });

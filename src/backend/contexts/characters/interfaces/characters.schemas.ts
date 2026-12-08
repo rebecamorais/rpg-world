@@ -2,6 +2,10 @@ import { z } from 'zod';
 
 import { ITEM_KEY, SPELL_KEY } from '@shared/content/content-key';
 import { httpUrlOrEmpty, optional, optionalQuery } from '@shared/http/validation';
+import {
+  hiddenActionsSchema,
+  savedActionsSchema,
+} from '@shared/systems/dnd5e/actions/saved-actions';
 import { CHOICE_KEY } from '@shared/systems/dnd5e/class-choices';
 import {
   MAX_RESOURCE_DESCRIPTION,
@@ -169,6 +173,10 @@ export const characterUpdatesSchema = z.object({
   classChoices: optional(classChoices),
   /** The whole list, as the sheet has it. */
   dismissedChoices: optional(z.array(z.string().max(100).regex(CHOICE_KEY)).max(50)),
+  /** The whole list of saved actions; the formulas are checked by the use case (dice engine). */
+  actions: optional(savedActionsSchema),
+  /** The whole list of hidden generated actions (`gen:` ids). */
+  hiddenActions: optional(hiddenActionsSchema),
 });
 
 export const updateCharacterSchema = z.object({
