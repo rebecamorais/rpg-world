@@ -4,8 +4,10 @@
  *
  *   npm run content:rules
  *
- * - `rules.json`: the SRD 5.2 Rules Glossary (5etools `variantrules.json`). The SRD 5.1 has no
- *   glossary, so it has no `rules.json`.
+ * - `rules.json`: the SRD 5.2 Rules Glossary (5etools `variantrules.json`) and its Multiclassing;
+ *   for the SRD 5.1, which has no glossary, its rules sections (Inspiration, Multiclassing, Cover,
+ *   Resting…). The sections come from the text of the 5etools books (`data/book/`), see
+ *   5etools-book-rules.ts.
  * - `actions.json`: Attack, Dash, Help… (5etools `actions.json`).
  * - `statuses.json`: Bloodied, Concentration, Surprised (`status` in `conditionsdiseases.json`).
  * - `senses.json`: Blindsight, Darkvision, Tremorsense, Truesight (5etools `senses.json`).
@@ -23,6 +25,13 @@ import {
   statusDataSchema,
 } from '@shared/systems/dnd5e/content/rule.schema';
 
+import {
+  type BookId,
+  type FiveToolsBook,
+  SRD_SECTIONS,
+  toSectionRule,
+  unusedSectionFixes,
+} from './5etools-book-rules';
 import { writeContentFiles } from './5etools-common';
 import {
   type FiveToolsAction,
@@ -39,13 +48,25 @@ import {
 } from './5etools-rules';
 import { VERSION, fetchJson } from './5etools-source';
 
+const BOOK_IDS: readonly BookId[] = ['PHB', 'DMG', 'MM', 'XPHB'];
+
+async function fetchBook(id: BookId): Promise<[BookId, FiveToolsBook]> {
+  const { bookData } = await fetchJson<{ bookData: FiveToolsBook[] }>(
+    `book/book-${id.toLowerCase()}.json`,
+  );
+  if (bookData.length !== 1) throw new Error(`book-${id}: ${bookData.length} books in the file`);
+  return [id, bookData[0]];
+}
+
 async function main() {
-  const [{ variantrule }, { action }, { status }, { sense }] = await Promise.all([
+  const [{ variantrule }, { action }, { status }, { sense }, ...books] = await Promise.all([
     fetchJson<{ variantrule: FiveToolsRule[] }>('variantrules.json'),
     fetchJson<{ action: FiveToolsAction[] }>('actions.json'),
     fetchJson<{ status: FiveToolsStatus[] }>('conditionsdiseases.json'),
     fetchJson<{ sense: FiveToolsSense[] }>('senses.json'),
+    ...BOOK_IDS.map(fetchBook),
   ]);
+  const bookOf = Object.fromEntries(books) as Record<BookId, FiveToolsBook>;
 
   const counts: string[] = [];
   for (const book of ['srd-5.2', 'srd-5.1'] as const) {
@@ -59,13 +80,27 @@ async function main() {
       ...srdStatuses.map(({ name }) => ({ kind: 'status' as const, name })),
       ...srdSenses.map(({ name }) => ({ kind: 'sense' as const, name })),
     ]);
+    const sections = SRD_SECTIONS[book];
+    unused.push(
+      ...unusedSectionFixes(
+        book,
+        sections.map(({ name }) => name),
+      ),
+    );
     if (unused.length)
       throw new Error(`${book}: SRD fixes for entries 5etools no longer has: ${unused.join(', ')}`);
 
-    const rules = srdRules.map((r) => toRule(r, book));
-    const nRules = rules.length
-      ? await writeContentFiles(book, 'rules.json', ruleDataSchema, ruleTextSchema, rules)
-      : 0;
+    const rules = [
+      ...srdRules.map((r) => toRule(r, book)),
+      ...sections.map((s) => toSectionRule(s, bookOf[s.book], book)),
+    ];
+    const nRules = await writeContentFiles(
+      book,
+      'rules.json',
+      ruleDataSchema,
+      ruleTextSchema,
+      rules,
+    );
     const nActions = await writeContentFiles(
       book,
       'actions.json',

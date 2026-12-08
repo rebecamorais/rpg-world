@@ -18,6 +18,7 @@ import srd_5_1_feat_en from '../../../../content/dnd5e/srd-5.1/i18n/en/feats.jso
 import srd_5_1_item_en from '../../../../content/dnd5e/srd-5.1/i18n/en/items.json';
 import srd_5_1_language_en from '../../../../content/dnd5e/srd-5.1/i18n/en/languages.json';
 import srd_5_1_optional_feature_en from '../../../../content/dnd5e/srd-5.1/i18n/en/optional-features.json';
+import srd_5_1_rule_en from '../../../../content/dnd5e/srd-5.1/i18n/en/rules.json';
 import srd_5_1_sense_en from '../../../../content/dnd5e/srd-5.1/i18n/en/senses.json';
 import srd_5_1_species_en from '../../../../content/dnd5e/srd-5.1/i18n/en/species.json';
 import srd_5_1_spell_en from '../../../../content/dnd5e/srd-5.1/i18n/en/spells.json';
@@ -33,6 +34,7 @@ import srd_5_1_feat_pt from '../../../../content/dnd5e/srd-5.1/i18n/pt/feats.jso
 import srd_5_1_item_pt from '../../../../content/dnd5e/srd-5.1/i18n/pt/items.json';
 import srd_5_1_language_pt from '../../../../content/dnd5e/srd-5.1/i18n/pt/languages.json';
 import srd_5_1_optional_feature_pt from '../../../../content/dnd5e/srd-5.1/i18n/pt/optional-features.json';
+import srd_5_1_rule_pt from '../../../../content/dnd5e/srd-5.1/i18n/pt/rules.json';
 import srd_5_1_sense_pt from '../../../../content/dnd5e/srd-5.1/i18n/pt/senses.json';
 import srd_5_1_species_pt from '../../../../content/dnd5e/srd-5.1/i18n/pt/species.json';
 import srd_5_1_spell_pt from '../../../../content/dnd5e/srd-5.1/i18n/pt/spells.json';
@@ -41,6 +43,7 @@ import srd_5_1_trap_pt from '../../../../content/dnd5e/srd-5.1/i18n/pt/traps.jso
 import srd_5_1_item_data from '../../../../content/dnd5e/srd-5.1/items.json';
 import srd_5_1_language_data from '../../../../content/dnd5e/srd-5.1/languages.json';
 import srd_5_1_optional_feature_data from '../../../../content/dnd5e/srd-5.1/optional-features.json';
+import srd_5_1_rule_data from '../../../../content/dnd5e/srd-5.1/rules.json';
 import srd_5_1_sense_data from '../../../../content/dnd5e/srd-5.1/senses.json';
 import srd_5_1_species_data from '../../../../content/dnd5e/srd-5.1/species.json';
 import srd_5_1_spell_data from '../../../../content/dnd5e/srd-5.1/spells.json';
@@ -183,6 +186,11 @@ export const CONTENT_FILES: Readonly<Record<string, Readonly<Record<string, Cont
       data: srd_5_1_sense_data,
       texts: srd_5_1_sense_en,
       translations: { pt: srd_5_1_sense_pt },
+    },
+    rule: {
+      data: srd_5_1_rule_data,
+      texts: srd_5_1_rule_en,
+      translations: { pt: srd_5_1_rule_pt },
     },
   },
   'srd-5.2': {

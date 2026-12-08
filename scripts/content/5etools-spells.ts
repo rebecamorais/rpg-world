@@ -151,11 +151,13 @@ export function toSpellData(
 }
 
 /**
- * A table cell: a text, or an object with the row's roll and, sometimes, its own text (the Deck of
+ * A table cell: a text, a number, or an object with the row's roll and, sometimes, its own text (the Deck of
  * Illusions' "Ace of hearts"). Stops on any other cell.
  */
-function renderCell(cell: Entry): string {
+function renderCell(cell: Entry | number): string {
   if (typeof cell === 'string') return cell;
+  // The books' tables write some numbers as numbers (Cover: AC bonus 2)
+  if (typeof cell === 'number') return String(cell);
   if (cell.type !== 'cell') throw new Error(`table cell the importer doesn't know: ${cell.type}`);
   if (cell.entry !== undefined) return renderEntry(cell.entry as Entry).join(' ');
   const roll = cell.roll as { exact?: number; min?: number; max?: number } | undefined;
@@ -173,7 +175,13 @@ function renderEntry(entry: Entry): string[] {
     case 'list':
       return (entry.items as Entry[]).map((item) => `• ${renderEntry(item).join(' ')}`);
     case 'table': {
-      const rows = [entry.colLabels as Entry[] | undefined, ...(entry.rows as Entry[][])];
+      // The books indent some rows (`{ type: 'row', row: [...] }`, Ale under Food, Drink, and Lodging)
+      const rows = [
+        entry.colLabels as Entry[] | undefined,
+        ...(entry.rows as (Entry[] | { type: 'row'; row: Entry[] })[]).map((row) =>
+          Array.isArray(row) ? row : row.row,
+        ),
+      ];
       const lines = rows
         .filter((row) => row !== undefined)
         .map((row) => row.map(renderCell).join(' | '));

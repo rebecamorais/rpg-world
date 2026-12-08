@@ -44,7 +44,7 @@ const TYPE_NAME: Readonly<Record<string, string>> = {
   'optional-feature': 'características opcionais',
   language: 'idiomas',
   'weapon-mastery': 'maestrias de armas',
-  rule: 'glossário de regras',
+  rule: 'regras',
   action: 'ações',
   status: 'estados',
   disease: 'doenças',
