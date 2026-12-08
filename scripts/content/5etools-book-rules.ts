@@ -294,9 +294,6 @@ export const SRD_SECTIONS: Readonly<Record<RulesBook, readonly SrdSection[]>> = 
   ],
 };
 
-/** The 5etools books the sections come from, by id. */
-export type FiveToolsBooks = Readonly<Record<BookId, FiveToolsBook>>;
-
 export function toSectionRule(
   section: SrdSection,
   book: FiveToolsBook,
