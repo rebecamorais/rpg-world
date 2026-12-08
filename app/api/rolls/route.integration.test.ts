@@ -1,0 +1,377 @@
+import { cookies } from 'next/headers';
+
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { SupabaseFactory } from '@lib/supabase';
+
+import { jsonRequest, routeContext } from '../../../test/helpers/mock-api';
+import {
+  addMember,
+  addParticipant,
+  bring,
+  createCharacter,
+  createEncounter,
+  createNpc,
+  createParty,
+} from '../../../test/helpers/parties';
+import { untilNotified, waitFor } from '../../../test/helpers/realtime';
+import { createSignedInClient } from '../../../test/helpers/signed-in-client';
+import { POST } from './route';
+
+type Session = Awaited<ReturnType<typeof createSignedInClient>>;
+type Message = { event: string; payload: Record<string, unknown> };
+type Body = { characterId?: string; target: string; what: string; mode?: string; hidden?: boolean };
+
+const admin = () => SupabaseFactory.createAdmin();
+
+/** Calls the real route as `session`: the mocked `cookies()` hands the route that session's jar. */
+async function rollAs(session: Session, body: Body) {
+  vi.mocked(cookies).mockResolvedValue(session.cookies as never);
+  const res = await POST(
+    jsonRequest('/api/rolls', 'POST', { mode: 'normal', ...body }),
+    routeContext(),
+  );
+  return { status: res.status, body: (await res.json()) as Record<string, unknown> };
+}
+
+/** Subscribes `client` to `party:<id>` as the app will, collecting `roll` events. */
+async function listenToRolls(client: SupabaseClient, partyId: string, ms = 20000) {
+  const deadline = Date.now() + ms;
+  for (;;) {
+    await client.realtime.setAuth();
+    const rolls: Message[] = [];
+    const channel = client
+      .channel(`party:${partyId}`, { config: { private: true } })
+      .on('broadcast', { event: 'roll' }, (m) => rolls.push(m as unknown as Message));
+    const status = await new Promise<string>((resolve) => channel.subscribe((s) => resolve(s)));
+    if (status === 'SUBSCRIBED' || Date.now() >= deadline) return { status, rolls, channel };
+    await client.removeChannel(channel);
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+}
+
+// Rolls design, section 7: who may roll which character, where. Every row of the table is one
+// case here, against the real database (RLS on the reads) and the real Realtime channel.
+describe('POST /api/rolls (Integration)', () => {
+  let gm: Session;
+  let player: Session;
+  let partyId: string;
+  let heroId: string;
+  const sessions: Session[] = [];
+
+  beforeEach(async () => {
+    gm = await createSignedInClient('gm');
+    player = await createSignedInClient('player');
+    sessions.push(gm, player);
+    partyId = await createParty(gm);
+    await addMember(partyId, player.userId, 'active');
+    heroId = await createCharacter(player.userId, { name: 'Arani' });
+  });
+
+  afterEach(async () => {
+    await Promise.all(sessions.splice(0).map((s) => s.client.removeAllChannels()));
+  });
+
+  const party = () => `party:${partyId}`;
+
+  describe('autorização (§7)', () => {
+    it('dono, para si: rola, sem publicar', async () => {
+      const { status, body } = await rollAs(player, {
+        characterId: heroId,
+        target: 'self',
+        what: 'skill:stealth',
+      });
+      expect(status).toBe(200);
+      expect(body).toMatchObject({ characterId: heroId, target: 'self', published: false });
+    });
+
+    // Someone who doesn't read the sheet (RLS) gets 404, as if it didn't exist (plan, decision 6)
+    it('a ficha de outra pessoa, para si, sem ser mestre dela: 404', async () => {
+      const stranger = await createSignedInClient('stranger');
+      sessions.push(stranger);
+      const { status, body } = await rollAs(stranger, {
+        characterId: heroId,
+        target: 'self',
+        what: 'check:DEX',
+      });
+      expect(status).toBe(404);
+      expect(body.error).toBe('roll_error_character_not_found');
+    });
+
+    it('colega de mesa, com a ficha de outro jogador trazida: 404 (não lê a ficha), para si e na mesa', async () => {
+      const colleague = await createSignedInClient('colleague');
+      sessions.push(colleague);
+      await addMember(partyId, colleague.userId, 'active');
+      await bring(player, partyId, heroId);
+      const toSelf = await rollAs(colleague, {
+        characterId: heroId,
+        target: 'self',
+        what: 'check:DEX',
+      });
+      const inParty = await rollAs(colleague, {
+        characterId: heroId,
+        target: party(),
+        what: 'check:DEX',
+      });
+      expect([toSelf.status, inParty.status]).toEqual([404, 404]);
+    });
+
+    it('ficha que não existe (ou que a pessoa não lê): 404', async () => {
+      const { status, body } = await rollAs(player, {
+        characterId: crypto.randomUUID(),
+        target: 'self',
+        what: 'check:DEX',
+      });
+      expect(status).toBe(404);
+      expect(body.error).toBe('roll_error_character_not_found');
+    });
+
+    it('mestre, para si, com a ficha trazida à mesa dele: rola', async () => {
+      await bring(player, partyId, heroId);
+      const { status } = await rollAs(gm, {
+        characterId: heroId,
+        target: 'self',
+        what: 'check:DEX',
+      });
+      expect(status).toBe(200);
+    });
+
+    it('dono membro ativo, ficha trazida, na mesa: rola e publica', async () => {
+      await bring(player, partyId, heroId);
+      const { status, body } = await rollAs(player, {
+        characterId: heroId,
+        target: party(),
+        what: 'save:WIS',
+      });
+      expect(status).toBe(200);
+      expect(body).toMatchObject({ target: party(), hidden: false, published: true });
+    });
+
+    it('dono membro ativo, ficha não trazida: 403', async () => {
+      const { status } = await rollAs(player, {
+        characterId: heroId,
+        target: party(),
+        what: 'check:DEX',
+      });
+      expect(status).toBe(403);
+    });
+
+    it('dono que não é membro ativo (pedido pendente): 403', async () => {
+      const asking = await createSignedInClient('asking');
+      sessions.push(asking);
+      await addMember(partyId, asking.userId, 'requested');
+      const own = await createCharacter(asking.userId, { name: 'Bru' });
+      const { status } = await rollAs(asking, {
+        characterId: own,
+        target: party(),
+        what: 'initiative',
+      });
+      expect(status).toBe(403);
+    });
+
+    it('mestre, com a ficha de um jogador trazida à mesa: rola', async () => {
+      await bring(player, partyId, heroId);
+      const { status, body } = await rollAs(gm, {
+        characterId: heroId,
+        target: party(),
+        what: 'skill:perception',
+      });
+      expect(status).toBe(200);
+      expect(body.actorId).toBe(gm.userId);
+    });
+
+    it('mestre, com o próprio NPC: rola', async () => {
+      const goblin = await createNpc(gm.userId);
+      const { status } = await rollAs(gm, {
+        characterId: goblin,
+        target: party(),
+        what: 'check:STR',
+      });
+      expect(status).toBe(200);
+    });
+
+    // The player can't read the GM's NPC (RLS): it doesn't exist for them, 404 (plan, decision 6)
+    it('jogador com o NPC do mestre: 404', async () => {
+      const goblin = await createNpc(gm.userId);
+      const { status } = await rollAs(player, {
+        characterId: goblin,
+        target: party(),
+        what: 'check:STR',
+      });
+      expect(status).toBe(404);
+    });
+
+    // The GM of X doesn't read a sheet brought only to Y (RLS), so 404; the GM of Y reads it, 403 in X
+    it('mestre da mesa X com a ficha trazida só à mesa Y: recusado', async () => {
+      const otherGm = await createSignedInClient('other-gm');
+      sessions.push(otherGm);
+      const otherParty = await createParty(otherGm, 'Outra Mesa');
+      await addMember(otherParty, player.userId, 'active');
+      await bring(player, otherParty, heroId);
+      const { status } = await rollAs(gm, {
+        characterId: heroId,
+        target: party(),
+        what: 'check:DEX',
+      });
+      expect(status).toBe(404);
+      // And the GM of Y, rolling in X where they are nobody
+      const inX = await rollAs(otherGm, {
+        characterId: heroId,
+        target: party(),
+        what: 'check:DEX',
+      });
+      expect(inX.status).toBe(403);
+    });
+
+    it('fórmula livre sem ficha: para si, na mesa pelo membro e pelo mestre; quem é de fora, 403', async () => {
+      const outsider = await createSignedInClient('outsider');
+      sessions.push(outsider);
+      expect((await rollAs(outsider, { target: 'self', what: 'free:2d6 + 3' })).status).toBe(200);
+      expect((await rollAs(player, { target: party(), what: 'free:1d20' })).status).toBe(200);
+      expect((await rollAs(gm, { target: party(), what: 'free:1d20' })).status).toBe(200);
+      expect((await rollAs(outsider, { target: party(), what: 'free:1d20' })).status).toBe(403);
+    });
+
+    it('membro que saiu da mesa: 403', async () => {
+      await bring(player, partyId, heroId);
+      const { error } = await admin()
+        .from('party_members')
+        .delete()
+        .eq('party_id', partyId)
+        .eq('user_id', player.userId);
+      expect(error).toBeNull();
+      const { status } = await rollAs(player, {
+        characterId: heroId,
+        target: party(),
+        what: 'check:DEX',
+      });
+      expect(status).toBe(403);
+      expect((await rollAs(player, { target: party(), what: 'free:1d20' })).status).toBe(403);
+    });
+
+    // Taken off the party, the sheet is no longer the GM's to read: 404 for the GM
+    it('personagem retirado da mesa: recusado para o dono (403) e para o mestre (404)', async () => {
+      await bring(player, partyId, heroId);
+      const { error } = await admin()
+        .from('party_characters')
+        .delete()
+        .eq('party_id', partyId)
+        .eq('character_id', heroId);
+      expect(error).toBeNull();
+      const asOwner = await rollAs(player, {
+        characterId: heroId,
+        target: party(),
+        what: 'check:DEX',
+      });
+      expect(asOwner.status).toBe(403);
+      const asGm = await rollAs(gm, { characterId: heroId, target: party(), what: 'check:DEX' });
+      expect(asGm.status).toBe(404);
+    });
+  });
+
+  describe('rolagem escondida', () => {
+    it('jogador pedindo escondida: 403 hidden_forbidden, na mesa e para si', async () => {
+      await bring(player, partyId, heroId);
+      const inParty = await rollAs(player, {
+        characterId: heroId,
+        target: party(),
+        what: 'check:DEX',
+        hidden: true,
+      });
+      expect(inParty.status).toBe(403);
+      expect(inParty.body.error).toBe('roll_error_hidden_forbidden');
+      const toSelf = await rollAs(gm, { target: 'self', what: 'free:1d20', hidden: true });
+      expect(toSelf.status).toBe(403);
+      expect(toSelf.body.error).toBe('roll_error_hidden_forbidden');
+    });
+
+    it('mestre na mesa: rola, responde só a ele e nada passa no canal', async () => {
+      const asPlayer = await listenToRolls(player.client, partyId);
+      expect(asPlayer.status).toBe('SUBSCRIBED');
+      // A public roll first, so the channel is known to deliver before checking the silence
+      await untilNotified(asPlayer.rolls, async () => {
+        await rollAs(gm, { target: party(), what: 'free:1d20' });
+      });
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      asPlayer.rolls.length = 0;
+
+      const goblin = await createNpc(gm.userId);
+      const { status, body } = await rollAs(gm, {
+        characterId: goblin,
+        target: party(),
+        what: 'check:DEX',
+        hidden: true,
+      });
+      expect(status).toBe(200);
+      expect(body).toMatchObject({ hidden: true, published: false });
+      expect(await waitFor(asPlayer.rolls, 1, 2000)).toBe(0);
+    });
+  });
+
+  describe('evento público × resposta privada', () => {
+    it('a condição vira aviso só na resposta; o evento da mesa não tem avisos nem alvo', async () => {
+      await bring(player, partyId, heroId);
+      await createEncounter(gm, partyId);
+      const participant = await addParticipant(gm, partyId, heroId, 'player');
+      const { error } = await gm.client.rpc('set_participant_conditions', {
+        p_party_id: partyId,
+        p_participant_id: participant,
+        p_conditions: [{ key: 'dnd5e:srd-5.1:condition:poisoned' }] as never,
+      });
+      expect(error).toBeNull();
+
+      const asGm = await listenToRolls(gm.client, partyId);
+      expect(asGm.status).toBe('SUBSCRIBED');
+      let response: Awaited<ReturnType<typeof rollAs>> | undefined;
+      await untilNotified(asGm.rolls, async () => {
+        response = await rollAs(player, {
+          characterId: heroId,
+          target: party(),
+          what: 'check:DEX',
+        });
+      });
+
+      expect(response!.status).toBe(200);
+      expect(response!.body.warnings).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            code: 'condition-not-applied',
+            condition: 'dnd5e:srd-5.1:condition:poisoned',
+          }),
+        ]),
+      );
+      const event = asGm.rolls.find((m) => m.payload.rollId === response!.body.rollId);
+      expect(event).toBeDefined();
+      expect(event!.payload).not.toHaveProperty('warnings');
+      expect(event!.payload).not.toHaveProperty('target');
+      expect(event!.payload).not.toHaveProperty('hidden');
+      expect(event!.payload).not.toHaveProperty('published');
+      expect(event!.payload).toMatchObject({
+        actorId: player.userId,
+        characterId: heroId,
+        what: 'check:DEX',
+        total: response!.body.total,
+      });
+    });
+  });
+
+  it('cliente não publica no canal da mesa (sem política de INSERT): só o servidor', async () => {
+    const asGm = await listenToRolls(gm.client, partyId);
+    expect(asGm.status).toBe('SUBSCRIBED');
+    await untilNotified(asGm.rolls, async () => {
+      await rollAs(player, { target: party(), what: 'free:1d20' });
+    });
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    asGm.rolls.length = 0;
+
+    const forged = { rollId: 'forged', actorId: player.userId, total: 20 };
+    await player.client.realtime.setAuth();
+    const sender = player.client.channel(`party:${partyId}`, { config: { private: true } });
+    await new Promise<string>((resolve) => sender.subscribe((s) => resolve(s)));
+    await sender.send({ type: 'broadcast', event: 'roll', payload: forged });
+    await sender.httpSend('roll', forged).catch(() => undefined);
+
+    expect(await waitFor(asGm.rolls, 1, 2000)).toBe(0);
+  });
+});

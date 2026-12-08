@@ -14,6 +14,8 @@ const memoryCookieStore = (): ReadonlyRequestCookies => {
 /**
  * Creates a confirmed user and returns a client signed in as them, the same kind of
  * user-scoped client the app uses per request. Queries through it are subject to RLS.
+ * `cookies` is that session's cookie jar, for calling a route handler as this user (the test
+ * points the mocked `next/headers` `cookies()` at it).
  */
 export async function createSignedInClient(label: string) {
   const email = `${label}-${crypto.randomUUID()}@rls.test`;
@@ -27,9 +29,10 @@ export async function createSignedInClient(label: string) {
   });
   if (error || !data.user) throw error ?? new Error('createUser returned no user');
 
-  const client = SupabaseFactory.createClient(memoryCookieStore());
+  const cookies = memoryCookieStore();
+  const client = SupabaseFactory.createClient(cookies);
   const { error: signInError } = await client.auth.signInWithPassword({ email, password });
   if (signInError) throw signInError;
 
-  return { client, userId: data.user.id };
+  return { client, userId: data.user.id, cookies };
 }
