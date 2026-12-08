@@ -21,7 +21,6 @@ const WAITING = [
   'srd-5.2/spell/awaken/description: Monster Manual',
   'srd-5.2/spell/create-undead/description: Monster Manual',
   'srd-5.2/spell/create-undead/higherLevel: Monster Manual',
-  'srd-5.2/class/druid/features/wild-shape/description: Monster Manual',
 ];
 
 /** Every served English string, by file and path. */
@@ -45,5 +44,13 @@ describe('conteúdo servido só com nomes do SRD', () => {
       .filter(({ text }) => PAID_BOOK_NAMES.test(text))
       .map(({ where, text }) => `${where}: ${text.match(PAID_BOOK_NAMES)![0]}`);
     expect(cited).toEqual(WAITING);
+  });
+
+  it('nenhum texto em inglês diz "DM" ou "Dungeon Master": os PDFs dos dois SRD dizem "GM"', () => {
+    const dm = /\bDM\b|Dungeon Master/;
+    const found = englishStrings()
+      .filter(({ text }) => dm.test(text))
+      .map(({ where }) => where);
+    expect(found).toEqual([]);
   });
 });

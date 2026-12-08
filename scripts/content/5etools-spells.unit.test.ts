@@ -139,6 +139,18 @@ describe('conversão das magias do 5etools', () => {
     expect(text.material).toBe('A ball of bat guano and sulfur.');
   });
 
+  it('"DM" vira "GM", como no PDF do SRD 5.2.1', () => {
+    const augury = {
+      ...fireball,
+      entries: ['The DM chooses one of the omens. {@item Spell Scroll|XDMG}'],
+      entriesHigherLevel: [{ type: 'entries', entries: ["At the DM's discretion."] }],
+    };
+    expect(toSpellText(augury)).toMatchObject({
+      description: 'The GM chooses one of the omens. {@item Spell Scroll|XDMG}',
+      higherLevel: "At the GM's discretion.",
+    });
+  });
+
   it('guarda as tags e põe a maiúscula do material fora delas', () => {
     const frightening: FiveToolsSpell = {
       ...fireball,

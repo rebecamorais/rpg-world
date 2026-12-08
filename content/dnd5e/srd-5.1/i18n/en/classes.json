@@ -25,7 +25,7 @@
       },
       "ability-score-improvement-4": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 4th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 4th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "extra-attack": {
         "name": "Extra Attack",
@@ -45,7 +45,7 @@
       },
       "ability-score-improvement-8": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 8th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 8th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "brutal-critical-1-die": {
         "name": "Brutal Critical (1 die)",
@@ -61,7 +61,7 @@
       },
       "ability-score-improvement-12": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 12th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 12th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "brutal-critical-2-dice": {
         "name": "Brutal Critical (2 dice)",
@@ -77,7 +77,7 @@
       },
       "ability-score-improvement-16": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 16th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 16th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "brutal-critical-3-dice": {
         "name": "Brutal Critical (3 dice)",
@@ -89,7 +89,7 @@
       },
       "ability-score-improvement-19": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "primal-champion": {
         "name": "Primal Champion",
@@ -132,7 +132,7 @@
     "features": {
       "bardic-inspiration": {
         "name": "Bardic Inspiration",
-        "description": "You can inspire others through stirring words or music. To do so, you use a bonus action on your turn to choose one creature other than yourself within 60 feet of you who can hear you. That creature gains one Bardic Inspiration die, a {@dice d6}.\nOnce within the next 10 minutes, the creature can roll the die and add the number rolled to one ability check, attack roll, or saving throw it makes. The creature can wait until after it rolls the {@dice d20} before deciding to use the Bardic Inspiration die, but must decide before the DM says whether the roll succeeds or fails. Once the Bardic Inspiration die is rolled, it is lost. A creature can have only one Bardic Inspiration die at a time.\nYou can use this feature a number of times equal to your Charisma modifier (a minimum of once). You regain any expended uses when you finish a long rest.\nYour Bardic Inspiration die changes when you reach certain levels in this class. The die becomes a {@dice d8} at 5th level, a {@dice d10} at 10th level, and a {@dice d12} at 15th level."
+        "description": "You can inspire others through stirring words or music. To do so, you use a bonus action on your turn to choose one creature other than yourself within 60 feet of you who can hear you. That creature gains one Bardic Inspiration die, a {@dice d6}.\nOnce within the next 10 minutes, the creature can roll the die and add the number rolled to one ability check, attack roll, or saving throw it makes. The creature can wait until after it rolls the {@dice d20} before deciding to use the Bardic Inspiration die, but must decide before the GM says whether the roll succeeds or fails. Once the Bardic Inspiration die is rolled, it is lost. A creature can have only one Bardic Inspiration die at a time.\nYou can use this feature a number of times equal to your Charisma modifier (a minimum of once). You regain any expended uses when you finish a long rest.\nYour Bardic Inspiration die changes when you reach certain levels in this class. The die becomes a {@dice d8} at 5th level, a {@dice d10} at 10th level, and a {@dice d12} at 15th level."
       },
       "spellcasting": {
         "name": "Spellcasting",
@@ -156,7 +156,7 @@
       },
       "ability-score-improvement-4": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 4th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 4th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "bardic-inspiration-d8": {
         "name": "Bardic Inspiration (d8)",
@@ -176,7 +176,7 @@
       },
       "ability-score-improvement-8": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 8th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 8th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "song-of-rest-d8": {
         "name": "Song of Rest (d8)",
@@ -196,7 +196,7 @@
       },
       "ability-score-improvement-12": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 12th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 12th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "song-of-rest-d10": {
         "name": "Song of Rest (d10)",
@@ -216,7 +216,7 @@
       },
       "ability-score-improvement-16": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 16th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 16th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "song-of-rest-d12": {
         "name": "Song of Rest (d12)",
@@ -228,7 +228,7 @@
       },
       "ability-score-improvement-19": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "superior-inspiration": {
         "name": "Superior Inspiration",
@@ -243,7 +243,7 @@
         "features": {
           "college-of-lore": {
             "name": "College of Lore",
-            "description": "Bards of the College of Lore know something about most things, collecting bits of knowledge from sources as diverse as scholarly tomes and peasant tales. Whether singing folk ballads in taverns or elaborate compositions in royal courts, these bards use their gifts to hold audiences spellbound. When the applause dies down, the audience members might find themselves questioning everything they held to be true, from their faith in the priesthood of the local temple to their loyalty to the king.\nThe loyalty of these bards lies in the pursuit of beauty and truth, not in fealty to a monarch or following the tenets of a deity. A noble who keeps such a bard as a herald or advisor knows that the bard would rather be honest than politic.\nThe college's members gather in libraries and sometimes in actual colleges, complete with classrooms and dormitories, to share their lore with one another. They also meet at festivals or affairs of state, where they can expose corruption, unravel lies, and poke fun at self-important figures of authority.\nBonus Proficiencies. When you join the College of Lore at 3rd level, you gain proficiency with three skills of your choice.\nCutting Words. Also at 3rd level, you learn how to use your wit to distract, confuse, and otherwise sap the confidence and competence of others. When a creature that you can see within 60 feet of you makes an attack roll, an ability check, or a damage roll, you can use your reaction to expend one of your uses of Bardic Inspiration, rolling a Bardic Inspiration die and subtracting the number rolled from the creature's roll. You can choose to use this feature after the creature makes its roll, but before the DM determines whether the attack roll or ability check succeeds or fails, or before the creature deals its damage. The creature is immune if it can't hear you or if it's immune to being {@condition charmed}."
+            "description": "Bards of the College of Lore know something about most things, collecting bits of knowledge from sources as diverse as scholarly tomes and peasant tales. Whether singing folk ballads in taverns or elaborate compositions in royal courts, these bards use their gifts to hold audiences spellbound. When the applause dies down, the audience members might find themselves questioning everything they held to be true, from their faith in the priesthood of the local temple to their loyalty to the king.\nThe loyalty of these bards lies in the pursuit of beauty and truth, not in fealty to a monarch or following the tenets of a deity. A noble who keeps such a bard as a herald or advisor knows that the bard would rather be honest than politic.\nThe college's members gather in libraries and sometimes in actual colleges, complete with classrooms and dormitories, to share their lore with one another. They also meet at festivals or affairs of state, where they can expose corruption, unravel lies, and poke fun at self-important figures of authority.\nBonus Proficiencies. When you join the College of Lore at 3rd level, you gain proficiency with three skills of your choice.\nCutting Words. Also at 3rd level, you learn how to use your wit to distract, confuse, and otherwise sap the confidence and competence of others. When a creature that you can see within 60 feet of you makes an attack roll, an ability check, or a damage roll, you can use your reaction to expend one of your uses of Bardic Inspiration, rolling a Bardic Inspiration die and subtracting the number rolled from the creature's roll. You can choose to use this feature after the creature makes its roll, but before the GM determines whether the attack roll or ability check succeeds or fails, or before the creature deals its damage. The creature is immune if it can't hear you or if it's immune to being {@condition charmed}."
           },
           "additional-magical-secrets": {
             "name": "Additional Magical Secrets",
@@ -251,7 +251,7 @@
           },
           "peerless-skill": {
             "name": "Peerless Skill",
-            "description": "Starting at 14th level, when you make an ability check, you can expend one use of Bardic Inspiration. Roll a Bardic Inspiration die and add the number rolled to your ability check. You can choose to do so after you roll the die for the ability check, but before the DM tells you whether you succeed or fail."
+            "description": "Starting at 14th level, when you make an ability check, you can expend one use of Bardic Inspiration. Roll a Bardic Inspiration die and add the number rolled to your ability check. You can choose to do so after you roll the die for the ability check, but before the GM tells you whether you succeed or fail."
           }
         },
         "resources": {}
@@ -280,7 +280,7 @@
       },
       "ability-score-improvement-4": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 4th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 4th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "destroy-undead-cr-1-2": {
         "name": "Destroy Undead (CR 1/2)",
@@ -296,7 +296,7 @@
       },
       "ability-score-improvement-8": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 8th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 8th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "destroy-undead-cr-1": {
         "name": "Destroy Undead (CR 1)",
@@ -308,7 +308,7 @@
       },
       "divine-intervention": {
         "name": "Divine Intervention",
-        "description": "Beginning at 10th level, you can call on your deity to intervene on your behalf when your need is great.\nImploring your deity's aid requires you to use your action. Describe the assistance you seek, and roll percentile dice. If you roll a number equal to or lower than your cleric level, your deity intervenes. The DM chooses the nature of the intervention; the effect of any cleric spell or cleric domain spell would be appropriate. If your deity intervenes, you can't use this feature again for 7 days. Otherwise, you can use it again after you finish a long rest.\nAt 20th level, your call for intervention succeeds automatically, no roll required."
+        "description": "Beginning at 10th level, you can call on your deity to intervene on your behalf when your need is great.\nImploring your deity's aid requires you to use your action. Describe the assistance you seek, and roll percentile dice. If you roll a number equal to or lower than your cleric level, your deity intervenes. The GM chooses the nature of the intervention; the effect of any cleric spell or cleric domain spell would be appropriate. If your deity intervenes, you can't use this feature again for 7 days. Otherwise, you can use it again after you finish a long rest.\nAt 20th level, your call for intervention succeeds automatically, no roll required."
       },
       "destroy-undead-cr-2": {
         "name": "Destroy Undead (CR 2)",
@@ -316,7 +316,7 @@
       },
       "ability-score-improvement-12": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 12th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 12th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "destroy-undead-cr-3": {
         "name": "Destroy Undead (CR 3)",
@@ -324,7 +324,7 @@
       },
       "ability-score-improvement-16": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 16th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 16th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "destroy-undead-cr-4": {
         "name": "Destroy Undead (CR 4)",
@@ -340,7 +340,7 @@
       },
       "ability-score-improvement-19": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "divine-intervention-improvement": {
         "name": "Divine Intervention Improvement",
@@ -398,7 +398,7 @@
       },
       "wild-shape": {
         "name": "Wild Shape",
-        "description": "Starting at 2nd level, you can use your action to magically assume the shape of a beast that you have seen before. You can use this feature twice. You regain expended uses when you finish a short or long rest.\nYour druid level determines the beasts you can transform into, as shown in the Beast Shapes table. At 2nd level, for example, you can transform into any beast that has a challenge rating of 1/4 or lower that doesn't have a flying or swimming speed.\nBeast Shapes\nLevel | Max. CR | Limitations | Example\n2nd | {@filter 1/4|bestiary|challenge rating=[&0;&1/4]|type=beast|speed type=!fly;!swim|miscellaneous=!swarm} | No flying or swimming speed | Wolf\n4th | {@filter 1/2|bestiary|challenge rating=[&0;&1/2]|type=beast|speed type=!fly|miscellaneous=!swarm} | No flying speed | Crocodile\n8th | {@filter 1|bestiary|challenge rating=[&0;&1]|type=beast|miscellaneous=!swarm} | — | Giant eagle\nYou can stay in a beast shape for a number of hours equal to half your druid level (rounded down). You then revert to your normal form unless you expend another use of this feature. You can revert to your normal form earlier by using a bonus action on your turn. You automatically revert if you fall {@condition unconscious}, drop to 0 hit points, or die.\nWhile you are transformed, the following rules apply:\n• Your game statistics are replaced by the statistics of the beast, but you retain your alignment, personality, and Intelligence, Wisdom, and Charisma scores. You also retain all of your skill and saving throw proficiencies, in addition to gaining those of the creature. If the creature has the same proficiency as you and the bonus in its stat block is higher than yours, use the creature's bonus instead of yours. If the creature has any legendary or lair actions, you can't use them.\n• When you transform, you assume the beast's hit points and Hit Dice. When you revert to your normal form, you return to the number of hit points you had before you transformed. However, if you revert as a result of dropping to 0 hit points, any excess damage carries over to your normal form. For example, if you take 10 damage in animal form and have only 1 hit point left, you revert and take 9 damage. As long as the excess damage doesn't reduce your normal form to 0 hit points, you aren't knocked {@condition unconscious}.\n• You can't cast spells, and your ability to speak or take any action that requires hands is limited to the capabilities of your beast form. Transforming doesn't break your {@status concentration} on a spell you've already cast, however, or prevent you from taking actions that are part of a spell, such as {@spell call lightning}, that you've already cast.\n• You retain the benefit of any features from your class, race, or other source and can use them if the new form is physically capable of doing so. However, you can't use any of your special senses, such as {@sense darkvision}, unless your new form also has that sense.\n• You choose whether your equipment falls to the ground in your space, merges into your new form, or is worn by it. Worn equipment functions as normal, but the DM decides whether it is practical for the new form to wear a piece of equipment, based on the creature's shape and size. Your equipment doesn't change size or shape to match the new form, and any equipment that the new form can't wear must either fall to the ground or merge with it. Equipment that merges with the form has no effect until you leave the form."
+        "description": "Starting at 2nd level, you can use your action to magically assume the shape of a beast that you have seen before. You can use this feature twice. You regain expended uses when you finish a short or long rest.\nYour druid level determines the beasts you can transform into, as shown in the Beast Shapes table. At 2nd level, for example, you can transform into any beast that has a challenge rating of 1/4 or lower that doesn't have a flying or swimming speed.\nBeast Shapes\nLevel | Max. CR | Limitations | Example\n2nd | {@filter 1/4|bestiary|challenge rating=[&0;&1/4]|type=beast|speed type=!fly;!swim|miscellaneous=!swarm} | No flying or swimming speed | Wolf\n4th | {@filter 1/2|bestiary|challenge rating=[&0;&1/2]|type=beast|speed type=!fly|miscellaneous=!swarm} | No flying speed | Crocodile\n8th | {@filter 1|bestiary|challenge rating=[&0;&1]|type=beast|miscellaneous=!swarm} | — | Giant eagle\nYou can stay in a beast shape for a number of hours equal to half your druid level (rounded down). You then revert to your normal form unless you expend another use of this feature. You can revert to your normal form earlier by using a bonus action on your turn. You automatically revert if you fall {@condition unconscious}, drop to 0 hit points, or die.\nWhile you are transformed, the following rules apply:\n• Your game statistics are replaced by the statistics of the beast, but you retain your alignment, personality, and Intelligence, Wisdom, and Charisma scores. You also retain all of your skill and saving throw proficiencies, in addition to gaining those of the creature. If the creature has the same proficiency as you and the bonus in its stat block is higher than yours, use the creature's bonus instead of yours. If the creature has any legendary or lair actions, you can't use them.\n• When you transform, you assume the beast's hit points and Hit Dice. When you revert to your normal form, you return to the number of hit points you had before you transformed. However, if you revert as a result of dropping to 0 hit points, any excess damage carries over to your normal form. For example, if you take 10 damage in animal form and have only 1 hit point left, you revert and take 9 damage. As long as the excess damage doesn't reduce your normal form to 0 hit points, you aren't knocked {@condition unconscious}.\n• You can't cast spells, and your ability to speak or take any action that requires hands is limited to the capabilities of your beast form. Transforming doesn't break your {@status concentration} on a spell you've already cast, however, or prevent you from taking actions that are part of a spell, such as {@spell call lightning}, that you've already cast.\n• You retain the benefit of any features from your class, race, or other source and can use them if the new form is physically capable of doing so. However, you can't use any of your special senses, such as {@sense darkvision}, unless your new form also has that sense.\n• You choose whether your equipment falls to the ground in your space, merges into your new form, or is worn by it. Worn equipment functions as normal, but the GM decides whether it is practical for the new form to wear a piece of equipment, based on the creature's shape and size. Your equipment doesn't change size or shape to match the new form, and any equipment that the new form can't wear must either fall to the ground or merge with it. Equipment that merges with the form has no effect until you leave the form."
       },
       "druid-circle": {
         "name": "Druid Circle",
@@ -410,7 +410,7 @@
       },
       "ability-score-improvement-4": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 4th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 4th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "druid-circle-feature-6": {
         "name": "Druid Circle feature",
@@ -422,7 +422,7 @@
       },
       "ability-score-improvement-8": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 8th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 8th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "druid-circle-feature-10": {
         "name": "Druid Circle feature",
@@ -430,7 +430,7 @@
       },
       "ability-score-improvement-12": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 12th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 12th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "druid-circle-feature-14": {
         "name": "Druid Circle feature",
@@ -438,7 +438,7 @@
       },
       "ability-score-improvement-16": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 16th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 16th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "timeless-body": {
         "name": "Timeless Body",
@@ -450,7 +450,7 @@
       },
       "ability-score-improvement-19": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "archdruid": {
         "name": "Archdruid",
@@ -508,7 +508,7 @@
       },
       "ability-score-improvement-4": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 4th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 4th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "extra-attack": {
         "name": "Extra Attack",
@@ -516,7 +516,7 @@
       },
       "ability-score-improvement-6": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 6th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 6th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "martial-archetype-feature-7": {
         "name": "Martial Archetype feature",
@@ -524,7 +524,7 @@
       },
       "ability-score-improvement-8": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 8th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 8th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "indomitable": {
         "name": "Indomitable",
@@ -540,7 +540,7 @@
       },
       "ability-score-improvement-12": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 12th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 12th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "indomitable-two-uses": {
         "name": "Indomitable (two uses)",
@@ -548,7 +548,7 @@
       },
       "ability-score-improvement-14": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 14th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 14th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "martial-archetype-feature-15": {
         "name": "Martial Archetype feature",
@@ -556,7 +556,7 @@
       },
       "ability-score-improvement-16": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 16th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 16th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "action-surge-two-uses": {
         "name": "Action Surge (two uses)",
@@ -572,7 +572,7 @@
       },
       "ability-score-improvement-19": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "extra-attack-3": {
         "name": "Extra Attack (3)",
@@ -644,7 +644,7 @@
       },
       "ability-score-improvement-4": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 4th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 4th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "slow-fall": {
         "name": "Slow Fall",
@@ -676,7 +676,7 @@
       },
       "ability-score-improvement-8": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 8th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 8th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "unarmored-movement-improvement": {
         "name": "Unarmored Movement improvement",
@@ -692,7 +692,7 @@
       },
       "ability-score-improvement-12": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 12th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 12th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "tongue-of-the-sun-and-moon": {
         "name": "Tongue of the Sun and Moon",
@@ -708,7 +708,7 @@
       },
       "ability-score-improvement-16": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 16th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 16th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "monastic-tradition-feature-17": {
         "name": "Monastic Tradition feature",
@@ -720,7 +720,7 @@
       },
       "ability-score-improvement-19": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "perfect-self": {
         "name": "Perfect Self",
@@ -788,7 +788,7 @@
       },
       "ability-score-improvement-4": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 4th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 4th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "extra-attack": {
         "name": "Extra Attack",
@@ -804,7 +804,7 @@
       },
       "ability-score-improvement-8": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 8th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 8th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "aura-of-courage": {
         "name": "Aura of Courage",
@@ -816,7 +816,7 @@
       },
       "ability-score-improvement-12": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 12th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 12th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "cleansing-touch": {
         "name": "Cleansing Touch",
@@ -828,7 +828,7 @@
       },
       "ability-score-improvement-16": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 16th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 16th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "aura-improvements": {
         "name": "Aura improvements",
@@ -836,7 +836,7 @@
       },
       "ability-score-improvement-19": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "sacred-oath-feature-20": {
         "name": "Sacred Oath feature",
@@ -905,7 +905,7 @@
       },
       "ability-score-improvement-4": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 4th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 4th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "extra-attack": {
         "name": "Extra Attack",
@@ -921,7 +921,7 @@
       },
       "ability-score-improvement-8": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 8th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 8th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "land-s-stride": {
         "name": "Land's Stride",
@@ -941,7 +941,7 @@
       },
       "ability-score-improvement-12": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 12th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 12th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "vanish": {
         "name": "Vanish",
@@ -957,7 +957,7 @@
       },
       "ability-score-improvement-16": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 16th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 16th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "feral-senses": {
         "name": "Feral Senses",
@@ -965,7 +965,7 @@
       },
       "ability-score-improvement-19": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "foe-slayer": {
         "name": "Foe Slayer",
@@ -1025,7 +1025,7 @@
       },
       "ability-score-improvement-4": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 4th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 4th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "uncanny-dodge": {
         "name": "Uncanny Dodge",
@@ -1041,7 +1041,7 @@
       },
       "ability-score-improvement-8": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 8th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 8th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "roguish-archetype-feature-9": {
         "name": "Roguish Archetype feature",
@@ -1049,7 +1049,7 @@
       },
       "ability-score-improvement-10": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 10th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 10th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "reliable-talent": {
         "name": "Reliable Talent",
@@ -1057,7 +1057,7 @@
       },
       "ability-score-improvement-12": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 12th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 12th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "roguish-archetype-feature-13": {
         "name": "Roguish Archetype feature",
@@ -1073,7 +1073,7 @@
       },
       "ability-score-improvement-16": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 16th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 16th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "roguish-archetype-feature-17": {
         "name": "Roguish Archetype feature",
@@ -1085,7 +1085,7 @@
       },
       "ability-score-improvement-19": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "stroke-of-luck": {
         "name": "Stroke of Luck",
@@ -1141,7 +1141,7 @@
       },
       "ability-score-improvement-4": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 4th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 4th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "sorcerous-origin-feature-6": {
         "name": "Sorcerous Origin feature",
@@ -1149,7 +1149,7 @@
       },
       "ability-score-improvement-8": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 8th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 8th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "metamagic-10": {
         "name": "Metamagic",
@@ -1157,7 +1157,7 @@
       },
       "ability-score-improvement-12": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 12th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 12th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "sorcerous-origin-feature-14": {
         "name": "Sorcerous Origin feature",
@@ -1165,7 +1165,7 @@
       },
       "ability-score-improvement-16": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 16th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 16th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "metamagic-17": {
         "name": "Metamagic",
@@ -1177,7 +1177,7 @@
       },
       "ability-score-improvement-19": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "sorcerous-restoration": {
         "name": "Sorcerous Restoration",
@@ -1238,7 +1238,7 @@
       },
       "ability-score-improvement-4": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 4th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 4th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "otherworldly-patron-feature-6": {
         "name": "Otherworldly Patron feature",
@@ -1246,7 +1246,7 @@
       },
       "ability-score-improvement-8": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 8th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 8th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "otherworldly-patron-feature-10": {
         "name": "Otherworldly Patron feature",
@@ -1258,7 +1258,7 @@
       },
       "ability-score-improvement-12": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 12th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 12th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "mystic-arcanum-7th-level": {
         "name": "Mystic Arcanum (7th level)",
@@ -1274,7 +1274,7 @@
       },
       "ability-score-improvement-16": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 16th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 16th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "mystic-arcanum-9th-level": {
         "name": "Mystic Arcanum (9th level)",
@@ -1282,7 +1282,7 @@
       },
       "ability-score-improvement-19": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "eldritch-master": {
         "name": "Eldritch Master",
@@ -1347,7 +1347,7 @@
       },
       "ability-score-improvement-4": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 4th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 4th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "arcane-tradition-feature-6": {
         "name": "Arcane Tradition feature",
@@ -1355,7 +1355,7 @@
       },
       "ability-score-improvement-8": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 8th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 8th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "arcane-tradition-feature-10": {
         "name": "Arcane Tradition feature",
@@ -1363,7 +1363,7 @@
       },
       "ability-score-improvement-12": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 12th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 12th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "arcane-tradition-feature-14": {
         "name": "Arcane Tradition feature",
@@ -1371,7 +1371,7 @@
       },
       "ability-score-improvement-16": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 16th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 16th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "spell-mastery": {
         "name": "Spell Mastery",
@@ -1379,7 +1379,7 @@
       },
       "ability-score-improvement-19": {
         "name": "Ability Score Improvement",
-        "description": "When you reach 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}."
+        "description": "When you reach 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature."
       },
       "signature-spells": {
         "name": "Signature Spells",

@@ -91,8 +91,12 @@ const file: FiveToolsClassFile = {
       source: 'TCE',
       srd: undefined,
     },
-    feature('Ability Score Improvement', 4, ['You can increase one ability score by 2.']),
-    feature('Ability Score Improvement', 8, ['You can increase one ability score by 2.']),
+    ...[4, 8].map((level) =>
+      feature('Ability Score Improvement', level, [
+        'You can increase one ability score by 2.',
+        'If your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}.',
+      ]),
+    ),
   ],
   subclassFeature: [
     {
@@ -235,6 +239,18 @@ describe('textos das características', () => {
 
   it('recusa um tipo de bloco que não conhece', () => {
     expect(() => withEntries([{ type: 'statblock', name: 'Wolf' }])).toThrow('statblock');
+  });
+
+  it('"DM" vira "GM", como nos PDFs dos dois SRD', () => {
+    expect(withEntries(["The DM's call. {@item Spell Scroll|XDMG}"])).toBe(
+      "The GM's call. {@item Spell Scroll|XDMG}",
+    );
+  });
+
+  it('5.1: a frase dos talentos sai do Aumento de Atributo, que o PDF não imprime', () => {
+    const { features } = toClass(barbarian, ctx, { class: [], subclass: [] }).text;
+    for (const id of ['ability-score-improvement-4', 'ability-score-improvement-8'])
+      expect(features[id].description).toBe('You can increase one ability score by 2.');
   });
 });
 

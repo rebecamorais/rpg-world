@@ -12,6 +12,7 @@ import {
   applySrdFixes,
   checkFields as checkFieldsOf,
   renderSrd,
+  toGm,
   unusedFixKeys,
 } from './5etools-common';
 import type { Entry } from './5etools-spells';
@@ -188,7 +189,7 @@ const SRD_FIXES: Readonly<Record<RulesBook, SrdFixes>> = {
 };
 
 const srdText = (kind: Kind, book: RulesBook, name: string, description: string) =>
-  applySrdFixes(SRD_FIXES[book], `${kind}:${name}`, description);
+  toGm(applySrdFixes(SRD_FIXES[book], `${kind}:${name}`, description));
 
 /** Entries the fix table names that the import didn't see: 5etools renamed or dropped them. */
 export const unusedSrdFixes = (book: RulesBook, seen: { kind: Kind; name: string }[]) =>

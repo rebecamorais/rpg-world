@@ -5,6 +5,7 @@ import type {
   WeaponMasteryText,
 } from '@shared/systems/dnd5e/content/weapon-mastery.schema';
 
+import { toGm } from './5etools-common';
 import { type Entry, renderEntries } from './5etools-spells';
 
 /*
@@ -953,7 +954,7 @@ function srdText(item: FiveToolsItem, description: string) {
     return typeof from === 'string' ? fixed.replaceAll(from, to) : fixed.replace(from, to);
   }, description);
   // Neither SRD says "DM": both say "GM" (part 4, plan decision 26)
-  const gm = text.replace(/\bDM\b/g, 'GM');
+  const gm = toGm(text);
   // The SRD renamed the item: the book's name can't stay in the text either
   if (srdName(item) !== item.name && gm.toLowerCase().includes(item.name.toLowerCase())) {
     throw new Error(

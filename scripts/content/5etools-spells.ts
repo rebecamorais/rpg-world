@@ -1,5 +1,7 @@
 import type { SpellData, SpellText } from '@shared/systems/dnd5e/content/spell.schema';
 
+import { toGm } from './5etools-common';
+
 /*
  * Converts 5etools spells (data/spells/*.json) to the content format (content/dnd5e/<source>/).
  * Only the fields the conversion reads are typed.
@@ -209,8 +211,8 @@ export function toSpellText(spell: FiveToolsSpell): SpellText {
 
   return {
     name: srdName(spell),
-    description: renderEntries(spell.entries),
-    ...(higherLevel ? { higherLevel } : {}),
+    description: toGm(renderEntries(spell.entries)),
+    ...(higherLevel ? { higherLevel: toGm(higherLevel) } : {}),
     ...(material ? { material: sentence(material) } : {}),
     ...triggerOf(spell),
   };

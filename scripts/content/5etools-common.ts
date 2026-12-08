@@ -66,6 +66,13 @@ const withoutNotes = (text: string) =>
 export const renderSrd = (entries: Entry[]) =>
   withoutNotes(unlink(unprompt(renderEntries(entries))));
 
+/**
+ * Neither SRD PDF says "DM": both print "GM" (SRD 5.1: 182 times, SRD 5.2.1: 169). Applied after an
+ * entry's own fixes, whose `from` still has the 5etools "DM". `\b` covers "DM's" and leaves the
+ * `DMG`/`XDMG` sources of the tags alone.
+ */
+export const toGm = (text: string) => text.replace(/\bDM\b/g, 'GM');
+
 interface SrdFix {
   /** The 5etools text as rendered, tags included. */
   from: string;

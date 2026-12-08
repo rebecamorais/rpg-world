@@ -10,7 +10,7 @@ import {
   type DamageType,
 } from '@shared/systems/dnd5e/content/creature.schema';
 
-import { type SrdFixes, applySrdFixes, checkFields, renderSrd } from './5etools-common';
+import { type SrdFixes, applySrdFixes, checkFields, renderSrd, toGm } from './5etools-common';
 import type { Entry } from './5etools-spells';
 
 /*
@@ -404,7 +404,7 @@ function toSpeed(
         : fail(creature, `speed choice ${mode}`),
     );
     data.choice = { modes, value: choose.amount };
-    const note = choose.note.replace(/\bDM\b/g, 'GM');
+    const note = toGm(choose.note);
     printed.push(`${modes.map(printedFor(book)).join(' or ')} ${choose.amount} ft. ${note}`);
   }
   if (creature.speed.canHover) data.hover = true;
@@ -1420,9 +1420,8 @@ export function toCreature(
   const used = new Set<string>();
   const fix = (name: string, text: string) => {
     used.add(`${creature.name}:${name}`);
-    const fixed = applySrdFixes(SRD_FIXES[book], `${creature.name}:${name}`, text);
-    // Neither SRD says "DM": the SRD 5.2.1 says "GM" (decision 26 of the magic items)
-    return book === 'srd-5.2' ? fixed.replace(/\bDM\b/g, 'GM') : fixed;
+    // Neither SRD says "DM" (decision 26 of the magic items, plan fechamento-do-srd)
+    return toGm(applySrdFixes(SRD_FIXES[book], `${creature.name}:${name}`, text));
   };
 
   const spellcasting = (creature.spellcasting ?? []).map((sc) =>

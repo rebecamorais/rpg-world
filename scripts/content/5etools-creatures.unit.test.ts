@@ -506,7 +506,8 @@ describe('criaturas do 5etools', () => {
         damageResistances: 'cold',
       });
       expect(text.traits?.map((b) => b.description)).toEqual([
-        'As the DM decides.',
+        // The SRD 5.1 PDF says "GM" too
+        'As the GM decides.',
         'The mummy lord casts:\nAt will: {@spell light}',
       ]);
       expect(text.legendaryIntro).toMatch(/^The mummy lord can take 3 legendary actions/);

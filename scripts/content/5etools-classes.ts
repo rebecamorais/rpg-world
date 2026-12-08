@@ -14,6 +14,7 @@ import type {
   Steps,
 } from '@shared/systems/dnd5e/content/class.schema';
 
+import { toGm } from './5etools-common';
 import { type Entry, renderEntries } from './5etools-spells';
 
 /*
@@ -310,6 +311,14 @@ const SRD_FIXES: Readonly<
         to: "At the GM's discretion, an impenitent paladin might be forced to abandon this class and adopt another.",
       },
     ],
+    // SRD 5.1 pp. 9, 13, 17…: every Ability Score Improvement ends at "…above 20 using this
+    // feature."; the PDF never mentions feats
+    'Ability Score Improvement': [
+      {
+        from: '\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}.',
+        to: '',
+      },
+    ],
     // SRD 5.1 p. 22: the Swamp circle spells are "acid arrow, darkness"
     'Circle of the Land': [
       {
@@ -318,14 +327,24 @@ const SRD_FIXES: Readonly<
       },
     ],
   },
-  'srd-5.2': {},
+  'srd-5.2': {
+    // SRD 5.2.1 p. 42
+    'Wild Shape': [
+      {
+        from: 'look in the {@book Monster Manual|XMM} or elsewhere for eligible Beasts if the Dungeon Master permits',
+        to: 'look in other sources for eligible Beasts if the Game Master permits',
+      },
+    ],
+  },
 };
 
+/** The feature's text with its fixes, then "GM" for "DM" (neither SRD says "DM"). */
 function srdFeatureText(name: string, text: string, book: ClassBook) {
-  return (SRD_FIXES[book][name] ?? []).reduce((fixed, { from, to }) => {
-    if (!fixed.includes(from)) throw new Error(`${name}: the SRD fix no longer matches 5etools`);
-    return fixed.replaceAll(from, to);
+  const fixed = (SRD_FIXES[book][name] ?? []).reduce((out, { from, to }) => {
+    if (!out.includes(from)) throw new Error(`${name}: the SRD fix no longer matches 5etools`);
+    return out.replaceAll(from, to);
   }, text);
+  return toGm(fixed);
 }
 
 /** Feature data and texts, in the order 5etools lists them; features outside the SRD are left out. */

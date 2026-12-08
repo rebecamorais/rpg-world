@@ -98,6 +98,20 @@ describe('toRule', () => {
     );
   });
 
+  it('"DM" vira "GM" depois das correções do verbete, como nos PDFs dos dois SRD', () => {
+    const challenge = rule({
+      name: 'Challenge Rating',
+      entries: [
+        "The {@book Dungeon Master's Guide|XDMG} provides guidance to the DM. The DM's call.",
+      ],
+    });
+    expect(toRule(challenge, 'srd-5.2').text.description).toBe(
+      '"Gameplay Toolbox" ("Combat Encounters") provides guidance to the GM. The GM\'s call.',
+    );
+    const search = action({ name: 'Search', source: 'PHB', srd: true, entries: ['The DM might'] });
+    expect(toAction(search, 'srd-5.1').text.description).toBe('The GM might');
+  });
+
   it('o link externo do 5etools vira só o texto', () => {
     const { text } = toRule(
       rule({
