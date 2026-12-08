@@ -121,12 +121,22 @@ const BOOKS = {
 
 export type CreatureBook = keyof typeof BOOKS;
 
+/**
+ * Stat blocks the SRD prints that 5etools doesn't mark as SRD, as `<name>|<source>`: the SRD 5.1
+ * prints the Giant Fly under the Figurine of Wondrous Power (p. 222), with no challenge line.
+ */
+const SRD_UNMARKED: Readonly<Record<CreatureBook, readonly string[]>> = {
+  'srd-5.1': ['Giant Fly|DMG'],
+  'srd-5.2': [],
+};
+
 export const isSrdCreature = (
-  creature: { source: string } & Record<string, unknown>,
+  creature: { source: string; name?: unknown } & Record<string, unknown>,
   book: CreatureBook,
 ) =>
   (BOOKS[book].sources as readonly string[]).includes(creature.source) &&
-  creature[BOOKS[book].flag] === true;
+  (creature[BOOKS[book].flag] === true ||
+    SRD_UNMARKED[book].includes(`${String(creature.name)}|${creature.source}`));
 
 /**
  * 5etools index fields: tags it computes from the text, links to images, sounds and other books, and
@@ -522,7 +532,8 @@ function toType(creature: FiveToolsCreature) {
  * summons (Animated Object…), whose hit points depend on the spell.
  */
 const NO_CHALLENGE: Readonly<Record<CreatureBook, ReadonlySet<string>>> = {
-  'srd-5.1': new Set(['Avatar of Death']),
+  // The Giant Fly's block (p. 222) prints no challenge either
+  'srd-5.1': new Set(['Avatar of Death', 'Giant Fly']),
   'srd-5.2': new Set([
     'Animated Object',
     'Avatar of Death',

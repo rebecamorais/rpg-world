@@ -4,6 +4,7 @@ import {
   type FiveToolsCreature,
   challengeValue,
   isSameBlockAsAnother,
+  isSrdCreature,
   toCreature,
   unusedSrdFixes,
 } from './5etools-creatures';
@@ -540,6 +541,22 @@ describe('criaturas do 5etools', () => {
       );
       expect(text.traits?.[0].description).toBe('A location chosen by the GM.');
     });
+  });
+
+  it('5.1: a Mosca Gigante, que o PDF imprime (p. 222) e o 5etools não marca, entra sem ND', () => {
+    const fly = creature({
+      name: 'Giant Fly',
+      source: 'DMG',
+      size: ['L'],
+      cr: undefined,
+      action: undefined,
+    });
+    expect(isSrdCreature(fly as never, 'srd-5.1')).toBe(true);
+    expect(isSrdCreature({ ...fly, name: 'Giant Goat' } as never, 'srd-5.1')).toBe(false);
+    expect(isSrdCreature({ ...fly, source: 'XDMG' } as never, 'srd-5.2')).toBe(false);
+    const { data } = toCreature(fly, 'srd-5.1');
+    expect(data).toMatchObject({ id: 'giant-fly', xp: 0 });
+    expect(data.challenge).toBeUndefined();
   });
 
   it('correção de criatura que o 5etools já não tem é apontada', () => {

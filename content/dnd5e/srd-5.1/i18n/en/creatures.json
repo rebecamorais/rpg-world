@@ -3732,6 +3732,13 @@
       }
     ]
   },
+  "giant-fly": {
+    "name": "Giant Fly",
+    "alignment": "unaligned",
+    "armorClass": "11",
+    "speed": "30 ft., fly 60 ft.",
+    "senses": "darkvision 60 ft."
+  },
   "giant-frog": {
     "name": "Giant Frog",
     "alignment": "unaligned",

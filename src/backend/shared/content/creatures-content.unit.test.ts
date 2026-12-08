@@ -25,10 +25,11 @@ const bySource = (source: string) => creatures.find((s) => s.source === source);
 
 // No catalog reads them yet (the bestiary comes later): this keeps a bad hand edit or Weblate push out of CI
 describe('criaturas pelo carregador', () => {
-  it('SRD 5.1: as 322 criaturas do PDF, as de ND 0 a 1 da parte 1 entre elas', () => {
+  it('SRD 5.1: as 323 criaturas do PDF, as de ND 0 a 1 da parte 1 entre elas', () => {
     const srd51 = bySource('srd-5.1');
-    // 323 in 5etools; the SRD prints the Succubus and the Incubus as one block (p. 349)
-    expect(srd51?.data).toHaveLength(322);
+    // 323 marked in 5etools, less one: the SRD prints the Succubus and the Incubus as one block
+    // (p. 349); plus the Giant Fly, unmarked, that the SRD prints under the Ebony Fly (p. 222)
+    expect(srd51?.data).toHaveLength(323);
     const low = srd51?.data.filter(
       (c) => c.challenge !== undefined && ['0', '1/8', '1/4', '1/2', '1'].includes(c.challenge),
     );
@@ -43,6 +44,7 @@ describe('criaturas pelo carregador', () => {
         'deep-gnome-svirfneblin',
         'ancient-red-dragon',
         'avatar-of-death',
+        'giant-fly',
         'succubus-incubus',
       ]),
     );

@@ -1949,6 +1949,18 @@
     "xp": 10
   },
   {
+    "id": "giant-fly",
+    "size": ["L"],
+    "type": "beast",
+    "armorClass": [11],
+    "hitPoints": { "average": 19, "formula": "3d10 + 3" },
+    "speed": { "walk": 30, "fly": 60 },
+    "abilities": { "STR": 14, "DEX": 13, "CON": 13, "INT": 2, "WIS": 10, "CHA": 3 },
+    "senses": { "darkvision": 60 },
+    "passivePerception": 10,
+    "xp": 0
+  },
+  {
     "id": "giant-frog",
     "size": ["M"],
     "type": "beast",
