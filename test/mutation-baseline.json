@@ -2,8 +2,8 @@
   "date": "2026-12-08",
   "versions": { "stryker": "10.1.1", "vitest": "5.1.2", "node": "v26.14.0" },
   "concurrency": 4,
-  "durationSeconds": 106,
-  "total": { "killed": 2621, "survived": 182, "timeout": 28, "noCoverage": 36, "score": 92.4 },
+  "durationSeconds": 107,
+  "total": { "killed": 2628, "survived": 183, "timeout": 28, "noCoverage": 36, "score": 92.38 },
   "modules": {
     "shared/dice/errors.ts": {
       "killed": 8,
@@ -69,11 +69,11 @@
       "score": 100
     },
     "shared/systems/dnd5e/dice/check-rules.ts": {
-      "killed": 127,
-      "survived": 5,
+      "killed": 131,
+      "survived": 6,
       "timeout": 0,
       "noCoverage": 0,
-      "score": 96.21
+      "score": 95.62
     },
     "shared/systems/dnd5e/dice/display-total.ts": {
       "killed": 6,
@@ -97,7 +97,7 @@
       "score": 100
     },
     "shared/systems/dnd5e/dice/tag-aliases.ts": {
-      "killed": 30,
+      "killed": 33,
       "survived": 0,
       "timeout": 0,
       "noCoverage": 0,
