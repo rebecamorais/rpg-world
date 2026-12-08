@@ -126,6 +126,13 @@ describe('authorizeRoll: tabela da seção 7', () => {
     expect(outcome(OTHER, TO_X, facts({ party: null }))).toBe(RollErrorCodes.FORBIDDEN);
   });
 
+  it('mestre de X com um personagem de jogador dele, não levado a X: não (só o NPC conta como levado)', () => {
+    const pcOfGm = { ownerId: GM, kind: 'pc' as const };
+    expect(outcome(GM, TO_X, facts({ character: pcOfGm, party: partyX(false, false) }))).toBe(
+      RollErrorCodes.FORBIDDEN,
+    );
+  });
+
   it('mesa sem mestre: ninguém é mestre dela', () => {
     const noGm = { gmId: null, actorIsActiveMember: false, characterBrought: true };
     expect(outcome(GM, TO_X, facts({ character: pc, party: noGm }))).toBe(RollErrorCodes.FORBIDDEN);
