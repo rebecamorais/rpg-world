@@ -7,6 +7,7 @@ import {
   toSpellData,
   toSpellId,
   toSpellText,
+  unusedSrdFixes,
 } from './5etools-spells';
 
 // Fireball as 5etools v2.38.0 has it (data/spells/spells-xphb.json), trimmed
@@ -149,6 +150,34 @@ describe('conversão das magias do 5etools', () => {
       description: 'The GM chooses one of the omens. {@item Spell Scroll|XDMG}',
       higherLevel: "At the GM's discretion.",
     });
+  });
+
+  it('5.2: o texto do PDF onde o 5etools cita o Monster Manual ou uma espécie fora do SRD', () => {
+    const createUndead = {
+      ...fireball,
+      name: 'Create Undead',
+      entries: [
+        'Each one becomes a {@creature Ghoul|XMM} (see the {@book Monster Manual|XMM} for its stat block).',
+      ],
+      entriesHigherLevel: [
+        { type: 'entries', entries: ['See the {@book Monster Manual|XMM} for these stat blocks.'] },
+      ],
+    };
+    expect(toSpellText(createUndead)).toMatchObject({
+      description: 'Each one becomes a {@creature Ghoul|XMM} (see “Monsters” for its stat block).',
+      higherLevel: 'See “Monsters” for these stat blocks.',
+    });
+    const reincarnate = {
+      ...fireball,
+      name: 'Reincarnate',
+      entries: [
+        { type: 'table', colLabels: ['1d10', 'Species'], rows: [['1', '{@race Aasimar|XPHB}']] },
+      ],
+      entriesHigherLevel: undefined,
+    };
+    expect(toSpellText(reincarnate).description).toBe('1d10 | Species\n1 | Roll again.');
+    expect(() => toSpellText({ ...reincarnate, entries: ['Other.'] })).toThrow(/Reincarnate/);
+    expect(unusedSrdFixes(['Awaken', 'Create Undead'])).toEqual(['description:Reincarnate']);
   });
 
   it('guarda as tags e põe a maiúscula do material fora delas', () => {

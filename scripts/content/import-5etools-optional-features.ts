@@ -24,6 +24,7 @@ import {
   type OptionalFeatureBook,
   isSrdOptionalFeature,
   toOptionalFeature,
+  unusedSrdFixes,
 } from './5etools-optional-features';
 import { VERSION, fetchJson } from './5etools-source';
 
@@ -53,6 +54,13 @@ async function main() {
   const { optionalfeature } = await fetchJson<{ optionalfeature: FiveToolsOptionalFeature[] }>(
     'optionalfeatures.json',
   );
+  const unused = unusedSrdFixes(
+    optionalfeature
+      .filter((f) => isSrdOptionalFeature(f, 'srd-5.1') || isSrdOptionalFeature(f, 'srd-5.2'))
+      .map((f) => `${f.name}|${f.source}`),
+  );
+  if (unused.length)
+    throw new Error(`SRD fixes for optional features 5etools no longer has: ${unused.join(', ')}`);
   const counts = [
     await importBook('srd-5.2', optionalfeature),
     await importBook('srd-5.1', optionalfeature),

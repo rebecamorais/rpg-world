@@ -12,17 +12,6 @@ vi.mock('server-only', () => ({}));
 const PAID_BOOK_NAMES =
   /\b(?:Heward|Leomund|Mordenkainen|Otiluke|Melf|Tasha|Bigby|Evard|Drawmij|Nystul|Rary|Tenser|Otto|Elminster|Krynn|Takhisis)'?s?\b|Artifact Properties|Player's Handbook|Dungeon Master's Guide|Monster Manual/;
 
-/**
- * Known and waiting: the SRD 5.2.1 says "Monsters" where 5etools links the Monster Manual, but the
- * Spanish translations (Weblate) keep the same tag, and the tags of a translation must match the
- * English. Fixing them needs the Spanish wording too. This list only shrinks.
- */
-const WAITING = [
-  'srd-5.2/spell/awaken/description: Monster Manual',
-  'srd-5.2/spell/create-undead/description: Monster Manual',
-  'srd-5.2/spell/create-undead/higherLevel: Monster Manual',
-];
-
 /** Every served English string, by file and path. */
 function englishStrings() {
   const found: { where: string; text: string }[] = [];
@@ -43,7 +32,7 @@ describe('conteúdo servido só com nomes do SRD', () => {
     const cited = strings
       .filter(({ text }) => PAID_BOOK_NAMES.test(text))
       .map(({ where, text }) => `${where}: ${text.match(PAID_BOOK_NAMES)![0]}`);
-    expect(cited).toEqual(WAITING);
+    expect(cited).toEqual([]);
   });
 
   it('nenhum texto em inglês diz "DM" ou "Dungeon Master": os PDFs dos dois SRD dizem "GM"', () => {

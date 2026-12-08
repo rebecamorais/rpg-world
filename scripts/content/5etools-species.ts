@@ -1,7 +1,8 @@
 import { contentIdFromName } from '@shared/content/content-key';
 import type { SpeciesData, SpeciesText } from '@shared/systems/dnd5e/content/species.schema';
 
-import { type Entry, renderEntries } from './5etools-spells';
+import { renderSrd } from './5etools-common';
+import type { Entry } from './5etools-spells';
 
 /*
  * Converts 5etools races (data/races.json) to the content format: the SRD 5.1 races (PHB) and
@@ -111,7 +112,8 @@ function toTraits(owner: string, entries: Entry[]) {
     return {
       id: contentIdFromName(entry.name),
       name: entry.name,
-      description: renderEntries((entry.entries as Entry[] | undefined) ?? []),
+      // Without 5etools' editorial notes (Elf Trance, 2014: not on p. 4 of the SRD 5.1)
+      description: renderSrd((entry.entries as Entry[] | undefined) ?? []),
     };
   });
   const ids = traits.map((trait) => trait.id);

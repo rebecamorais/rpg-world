@@ -295,7 +295,8 @@ const IRON_FLASK_51 = [
   '91 | {@creature Planetar}',
   '92-95 | {@creature Salamander}',
   '96 | {@creature Solar}',
-  '97-99 | {@creature Succubus||Succubus/incubus}',
+  // The block is "Succubus/Incubus" (p. 349): its id is succubus-incubus
+  '97-99 | {@creature Succubus/Incubus||Succubus/incubus}',
   '100 | {@creature Xorn}',
 ].join('\n');
 
@@ -401,7 +402,11 @@ const SRD_FIXES: Readonly<Record<ItemBook, Readonly<Record<string, readonly SrdF
     'Bag of Holding': [HAVERSACK_51],
     'Portable Hole': [HAVERSACK_51],
     Barding: [{ from: 'Armor table in this chapter', to: 'Armor table' }],
-    'Deck of Illusions': [{ from: 'Succubus/Incubus}', to: 'Succubus or incubus}' }],
+    'Deck of Illusions': [
+      { from: 'Succubus/Incubus}', to: 'Succubus or incubus}' },
+      // The block is "Succubus/Incubus" (p. 349): its id is succubus-incubus
+      { from: '{@creature Succubus||', to: '{@creature Succubus/Incubus||' },
+    ],
     // A sidebar from the DMG, not in the SRD
     'Deck of Many Things': [{ from: /A Question of Enmity\.[^\n]*\n[^\n]*betrayer\.\n/, to: '' }],
     // The SRD keeps the older table, without the creatures that aren't in it (p. 228)
@@ -570,6 +575,13 @@ const SRD_FIXES: Readonly<Record<ItemBook, Readonly<Record<string, readonly SrdF
       ].map((figurine) => `Figurine of Wondrous Power, ${figurine}`),
       [{ from: 'as specified below.', to: "as specified in the figurine's description." }],
     ),
+    // p. 222: "One horn becomes a +1 Lance, and the other becomes a +2 Longsword."; the
+    // magic weapons are the +1 and +2 Weapon entries
+    'Figurine of Wondrous Power, Ivory Goats': [
+      { from: 'as specified below.', to: "as specified in the figurine's description." },
+      { from: '{@item +1 Lance|XDMG}', to: '{@item +1 Weapon|XDMG|+1 Lance}' },
+      { from: '{@item +2 Longsword|XDMG}', to: '{@item +2 Weapon|XDMG|+2 Longsword}' },
+    ],
     // p. 222: the Giant Fly is in creatures.json (plan criaturas-em-arquivo, task 3)
     'Figurine of Wondrous Power, Ebony Fly': [
       { from: 'as specified below.', to: "as specified in the figurine's description." },
