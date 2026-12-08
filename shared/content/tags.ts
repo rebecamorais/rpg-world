@@ -43,7 +43,7 @@ export const STAT_BLOCK_LABELS = {
   rechargeSix: '(Recharge 6)',
 } as const;
 
-export type StatBlockLabel = keyof typeof STAT_BLOCK_LABELS;
+type StatBlockLabel = keyof typeof STAT_BLOCK_LABELS;
 
 /** A label with its values in place: `('failureBy', { amount: '5' })`. */
 export type StatBlockLabels = (label: StatBlockLabel, values?: Record<string, string>) => string;
