@@ -13,7 +13,7 @@ Prática observada, ainda não escrita em lugar nenhum:
 - **Código, nomes e comentários:** inglês.
 - **Docs, planos e specs:** português.
 - **Assunto do commit:** português e inglês (`feat(x): ... / ...`), com o número da issue quando houver.
-- **Textos do app:** nunca fixos no código; `messages/{en,pt,es,sv}.json` (es e sv vêm do Weblate, não edite à mão).
+- **Textos do app:** nunca fixos no código; `messages/{en,pt,es,sv}.json` (es e sv vêm do Weblate, não edite à mão). O `messages-icu.unit.test.ts` reprova tradução com variável, tag ou plural traduzido (o que a tradução automática fez no #377); corrija no Weblate.
 
 ## Processo
 
