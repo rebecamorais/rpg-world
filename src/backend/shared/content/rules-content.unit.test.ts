@@ -40,8 +40,11 @@ function englishTexts(source: string): string[] {
 // No catalog reads them yet (clickable tags come later): this keeps a bad hand edit or Weblate push out of CI
 describe('glossário, ações, estados e sentidos pelo carregador', () => {
   it('as fontes carregam e passam nos schemas, em en e pt', () => {
-    // The SRD 5.1 has no rules glossary
-    expect(summary(rules)).toEqual([['srd-5.2', 115, ['pt']]]);
+    // 5.1: its rules sections (no glossary); 5.2: the glossary and Multiclassing
+    expect(summary(rules)).toEqual([
+      ['srd-5.1', 47, ['pt']],
+      ['srd-5.2', 116, ['pt']],
+    ]);
     expect(summary(actions)).toEqual([
       ['srd-5.1', 19, ['pt']],
       ['srd-5.2', 17, ['pt']],
@@ -54,6 +57,48 @@ describe('glossário, ações, estados e sentidos pelo carregador', () => {
       ['srd-5.1', 4, ['pt']],
       ['srd-5.2', 4, ['pt']],
     ]);
+  });
+
+  it('Inspiração de 2014 no 5.1, separada da Inspiração Heroica de 2024; Multiclasse nas duas', () => {
+    const ids = (source: string) => rules.find((s) => s.source === source)?.data.map((r) => r.id);
+    expect(ids('srd-5.1')).toEqual(expect.arrayContaining(['inspiration', 'multiclassing']));
+    expect(ids('srd-5.1')).not.toContain('heroic-inspiration');
+    expect(ids('srd-5.2')).toEqual(expect.arrayContaining(['heroic-inspiration', 'multiclassing']));
+    expect(ids('srd-5.2')).not.toContain('inspiration');
+  });
+
+  it('as seções de regras do 5.1 não repetem o que já está em ações, estados e sentidos', () => {
+    // Plan 2026-12-08-srd-completude: these SRD subsections are actions.json, statuses.json and
+    // senses.json, so the sections leave them out
+    const elsewhere = [
+      'Opportunity Attacks.',
+      'Two-Weapon Fighting.',
+      'Grappling.',
+      'Shoving a Creature.',
+      'Surprise.',
+      'Other Activity on Your Turn.',
+      'Concentration.',
+      'Blindsight.',
+      'Darkvision.',
+      'Tremorsense.',
+      'Truesight.',
+    ];
+    // The monster rules (p. 257) print their own Blindsight, Darkvision and Truesight; senses.json
+    // has the p. 86 ones, and Tremorsense from p. 257
+    const monsterSenses = ['Blindsight.', 'Darkvision.', 'Truesight.'];
+    const texts = rules.find((s) => s.source === 'srd-5.1')?.texts ?? {};
+    const repeated = Object.entries(texts).flatMap(([id, text]) =>
+      (text.description ?? '')
+        .split('\n')
+        .filter((line) =>
+          elsewhere.some(
+            (title) =>
+              line.startsWith(title) && !(id === 'monsters' && monsterSenses.includes(title)),
+          ),
+        )
+        .map((line) => `${id}: ${line.slice(0, 40)}`),
+    );
+    expect(repeated).toEqual([]);
   });
 
   it('os sentidos têm os ids das chaves de sentido das criaturas', () => {
