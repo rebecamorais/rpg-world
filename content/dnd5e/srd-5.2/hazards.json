@@ -1,0 +1,16 @@
+[
+  { "id": "burning" },
+  { "id": "deep-water", "environmental": true },
+  { "id": "dehydration" },
+  { "id": "extreme-cold", "environmental": true },
+  { "id": "extreme-heat", "environmental": true },
+  { "id": "falling" },
+  { "id": "frigid-water", "environmental": true },
+  { "id": "heavy-precipitation", "environmental": true },
+  { "id": "high-altitude", "environmental": true },
+  { "id": "malnutrition" },
+  { "id": "slippery-ice", "environmental": true },
+  { "id": "strong-wind", "environmental": true },
+  { "id": "suffocation" },
+  { "id": "thin-ice", "environmental": true }
+]

@@ -28,7 +28,11 @@
     "optional-feature": "optional-features",
     "language": "languages",
     "action": "actions",
-    "status": "statuses"
+    "status": "statuses",
+    "disease": "diseases",
+    "trap": "traps",
+    "creature": "creatures",
+    "sense": "senses"
   },
   "servedLocales": ["en", "pt"],
   "credits": [
@@ -55,7 +59,11 @@
         "optional-feature",
         "language",
         "action",
-        "status"
+        "status",
+        "disease",
+        "trap",
+        "creature",
+        "sense"
       ]
     },
     {
@@ -76,7 +84,11 @@
         "optional-feature",
         "language",
         "action",
-        "status"
+        "status",
+        "disease",
+        "trap",
+        "creature",
+        "sense"
       ]
     },
     {

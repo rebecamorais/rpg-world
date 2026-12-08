@@ -5,6 +5,7 @@ import type {
   WeaponMasteryText,
 } from '@shared/systems/dnd5e/content/weapon-mastery.schema';
 
+import { toGm } from './5etools-common';
 import { type Entry, renderEntries } from './5etools-spells';
 
 /*
@@ -263,14 +264,14 @@ const GOLEM_MANUALS = ['Clay', 'Flesh', 'Iron', 'Stone'].map(
 );
 const SEE_MONSTERS = '“Monsters”';
 
-/** The SRDs call it the handy haversack: the wizard's name is the book's. */
+/** The SRDs call it the handy haversack: the wizard's name is the book's, so the link drops it too. */
 const HAVERSACK_51: SrdFix = {
   from: "{@item Heward's handy haversack}",
-  to: "{@item Heward's handy haversack|DMG|handy haversack}",
+  to: '{@item handy haversack}',
 };
 const HAVERSACK_52: SrdFix = {
   from: "{@item Heward's Handy Haversack|XDMG}",
-  to: "{@item Heward's Handy Haversack|XDMG|Handy Haversack}",
+  to: '{@item Handy Haversack|XDMG}',
 };
 
 /** The Iron Flask table of the SRD 5.1 (p. 228). */
@@ -294,7 +295,8 @@ const IRON_FLASK_51 = [
   '91 | {@creature Planetar}',
   '92-95 | {@creature Salamander}',
   '96 | {@creature Solar}',
-  '97-99 | {@creature Succubus||Succubus/incubus}',
+  // The block is "Succubus/Incubus" (p. 349): its id is succubus-incubus
+  '97-99 | {@creature Succubus/Incubus||Succubus/incubus}',
   '100 | {@creature Xorn}',
 ].join('\n');
 
@@ -400,7 +402,11 @@ const SRD_FIXES: Readonly<Record<ItemBook, Readonly<Record<string, readonly SrdF
     'Bag of Holding': [HAVERSACK_51],
     'Portable Hole': [HAVERSACK_51],
     Barding: [{ from: 'Armor table in this chapter', to: 'Armor table' }],
-    'Deck of Illusions': [{ from: 'Succubus/Incubus}', to: 'Succubus or incubus}' }],
+    'Deck of Illusions': [
+      { from: 'Succubus/Incubus}', to: 'Succubus or incubus}' },
+      // The block is "Succubus/Incubus" (p. 349): its id is succubus-incubus
+      { from: '{@creature Succubus||', to: '{@creature Succubus/Incubus||' },
+    ],
     // A sidebar from the DMG, not in the SRD
     'Deck of Many Things': [{ from: /A Question of Enmity\.[^\n]*\n[^\n]*betrayer\.\n/, to: '' }],
     // The SRD keeps the older table, without the creatures that aren't in it (p. 228)
@@ -415,6 +421,20 @@ const SRD_FIXES: Readonly<Record<ItemBook, Readonly<Record<string, readonly SrdF
       { from: 'each of the five towers', to: 'each of the five wizard towers' },
       { from: 'As the Towers of High Sorcery fell', to: 'As the wizard towers fell' },
       { from: "Takhisis ({@creature Tiamat|RoT|Tiamat's} name on Krynn)", to: 'Tiamat' },
+      // Tiamat and the artifact property tables aren't in the SRD 5.1, which prints plain text
+      { from: '{@creature Tiamat|RoT}', to: 'Tiamat' },
+      {
+        from: '{@table Artifact Properties; Minor Beneficial Properties|dmg|minor beneficial properties}',
+        to: 'minor beneficial properties',
+      },
+      {
+        from: '{@table Artifact Properties; Minor Detrimental Properties|dmg|minor detrimental property}',
+        to: 'minor detrimental property',
+      },
+      {
+        from: '{@table Artifact Properties; Major Detrimental Properties|dmg|major detrimental property}',
+        to: 'major detrimental property',
+      },
     ],
     'Pearl of Power': [{ from: 'Once you have used the pearl', to: 'Once you use the pearl' }],
     'Robe of the Archmagi': [{ from: 'against spell and other', to: 'against spells and other' }],
@@ -531,6 +551,11 @@ const SRD_FIXES: Readonly<Record<ItemBook, Readonly<Record<string, readonly SrdF
         from: /If you have a Bastion \(see the \{@book [^}]*\}\), it is destroyed by some calamity beyond your control\. /,
         to: '',
       },
+      // p. 232: the Avatar of Death is in creatures.json (plan criaturas-em-arquivo, task 3)
+      {
+        from: 'An {@creature Avatar of Death|XDMG} appears',
+        to: 'An {@creature Avatar of Death|XDMG} (see the accompanying stat block) appears',
+      },
     ],
     ...groupFixes(
       ['Gray', 'Rust', 'Tan'].map((color) => `Bag of Tricks, ${color}`),
@@ -550,6 +575,21 @@ const SRD_FIXES: Readonly<Record<ItemBook, Readonly<Record<string, readonly SrdF
       ].map((figurine) => `Figurine of Wondrous Power, ${figurine}`),
       [{ from: 'as specified below.', to: "as specified in the figurine's description." }],
     ),
+    // p. 222: "One horn becomes a +1 Lance, and the other becomes a +2 Longsword."; the
+    // magic weapons are the +1 and +2 Weapon entries
+    'Figurine of Wondrous Power, Ivory Goats': [
+      { from: 'as specified below.', to: "as specified in the figurine's description." },
+      { from: '{@item +1 Lance|XDMG}', to: '{@item +1 Weapon|XDMG|+1 Lance}' },
+      { from: '{@item +2 Longsword|XDMG}', to: '{@item +2 Weapon|XDMG|+2 Longsword}' },
+    ],
+    // p. 222: the Giant Fly is in creatures.json (plan criaturas-em-arquivo, task 3)
+    'Figurine of Wondrous Power, Ebony Fly': [
+      { from: 'as specified below.', to: "as specified in the figurine's description." },
+      {
+        from: 'can become a {@creature Giant Fly|XDMG} for',
+        to: 'can become a {@creature Giant Fly|XDMG} (see the accompanying stat block) for',
+      },
+    ],
     ...groupFixes(
       HORNS.filter((horn) => !horn.endsWith('Silver')),
       [
@@ -926,7 +966,7 @@ function srdText(item: FiveToolsItem, description: string) {
     return typeof from === 'string' ? fixed.replaceAll(from, to) : fixed.replace(from, to);
   }, description);
   // Neither SRD says "DM": both say "GM" (part 4, plan decision 26)
-  const gm = text.replace(/\bDM\b/g, 'GM');
+  const gm = toGm(text);
   // The SRD renamed the item: the book's name can't stay in the text either
   if (srdName(item) !== item.name && gm.toLowerCase().includes(item.name.toLowerCase())) {
     throw new Error(

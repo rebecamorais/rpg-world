@@ -29,6 +29,7 @@ import {
   toSpellData,
   toSpellId,
   toSpellText,
+  unusedSrdFixes,
 } from './5etools-spells';
 
 const ROOT = path.join(import.meta.dirname, '../../content/dnd5e');
@@ -80,6 +81,9 @@ async function main() {
   await complete51(phb, srd51);
 
   const srd = spell.filter((s) => s.srd52).sort((a, b) => toSpellId(a).localeCompare(toSpellId(b)));
+  const unused = unusedSrdFixes(srd.map((s) => s.name));
+  if (unused.length)
+    throw new Error(`SRD 5.2: SRD fixes for spells 5etools no longer has: ${unused.join(', ')}`);
 
   const spells = srd.map((s) => {
     // The lookup is keyed by the book's name, in lower case; only the book's own class lists count

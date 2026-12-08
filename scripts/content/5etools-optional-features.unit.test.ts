@@ -4,6 +4,7 @@ import {
   type FiveToolsOptionalFeature,
   isSrdOptionalFeature,
   toOptionalFeature,
+  unusedSrdFixes,
 } from './5etools-optional-features';
 
 const feature = (fields: Partial<FiveToolsOptionalFeature>): FiveToolsOptionalFeature => ({
@@ -130,6 +131,69 @@ describe('toOptionalFeature', () => {
     ).toBeUndefined();
   });
 
+  // Pact of the Chain as 5etools v2.38.0 has it (data/optionalfeatures.json), trimmed
+  const chain = {
+    name: 'Pact of the Chain',
+    entries: [
+      "You choose one of the following special forms: {@creature Imp|XMM}, {@creature Slaad Tadpole|XMM}, or {@creature Venomous Snake|XMM} (see appendix B for the familiar's stat block).",
+    ],
+  };
+
+  it('texto: o do PDF onde o 5etools difere, e GM no lugar de DM', () => {
+    const withSpell = {
+      ...chain,
+      additionalSpells: [{ ability: 'cha', innate: { _: { ritual: ['find familiar|xphb'] } } }],
+    };
+    expect(toOptionalFeature(feature(withSpell)).text.description).toBe(
+      "You choose one of the following special forms: {@creature Imp|XMM}, or {@creature Venomous Snake|XMM} (see “Monsters” for the familiar's stat block).",
+    );
+    const twinned = feature({
+      name: 'Twinned Spell',
+      source: 'PHB',
+      srd: true,
+      srd52: undefined,
+      entries: [
+        "For example, {@spell magic missile} and {@spell scorching ray} aren't eligible, but {@spell ray of frost} and {@spell chromatic orb} are. The DM decides.",
+      ],
+    });
+    expect(toOptionalFeature(twinned).text.description).toBe(
+      "For example, {@spell magic missile} and {@spell scorching ray} aren't eligible, but {@spell ray of frost} is. The GM decides.",
+    );
+    expect(() => toOptionalFeature({ ...twinned, entries: ['Other.'] })).toThrow(
+      /no longer in the 5etools text/,
+    );
+    expect(
+      unusedSrdFixes(['Twinned Spell|PHB', 'Pact of the Blade|PHB', 'Pact of the Chain|PHB']),
+    ).toEqual(['Pact of the Chain|XPHB']);
+  });
+
+  it('texto do SRD 5.1: sem o capítulo 5, e o ataque do familiar como o PDF diz', () => {
+    const blade = feature({
+      name: 'Pact of the Blade',
+      source: 'PHB',
+      srd: true,
+      srd52: undefined,
+      entries: [
+        'You can choose the form that this melee weapon takes each time you create it (see chapter 5 for weapon options). You are proficient with it.',
+      ],
+    });
+    expect(toOptionalFeature(blade).text.description).toBe(
+      'You can choose the form that this melee weapon takes each time you create it. You are proficient with it.',
+    );
+    const chain51 = feature({
+      name: 'Pact of the Chain',
+      source: 'PHB',
+      srd: true,
+      srd52: undefined,
+      entries: [
+        'You can forgo one of your own attacks to allow your familiar to use its reaction to make one attack of its own.',
+      ],
+    });
+    expect(toOptionalFeature(chain51).text.description).toBe(
+      'You can forgo one of your own attacks to allow your familiar to make one attack of its own with its reaction.',
+    );
+  });
+
   it('corrige o que o 5etools codifica diferente do SRD, e para se o 5etools mudar', () => {
     expect(
       toOptionalFeature(
@@ -145,7 +209,7 @@ describe('toOptionalFeature', () => {
     expect(
       toOptionalFeature(
         feature({
-          name: 'Pact of the Chain',
+          ...chain,
           additionalSpells: [{ ability: 'cha', innate: { _: { ritual: ['find familiar|xphb'] } } }],
         }),
       ).data.spells,
@@ -153,7 +217,7 @@ describe('toOptionalFeature', () => {
     expect(() =>
       toOptionalFeature(
         feature({
-          name: 'Pact of the Chain',
+          ...chain,
           additionalSpells: [{ innate: { _: ['find familiar|xphb'] } }],
         }),
       ),

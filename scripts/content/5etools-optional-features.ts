@@ -5,6 +5,7 @@ import type {
   OptionalFeatureText,
 } from '@shared/systems/dnd5e/content/optional-feature.schema';
 
+import { type SrdFixes, applySrdFixes, toGm, unusedFixKeys } from './5etools-common';
 import { type Entry, renderEntries } from './5etools-spells';
 
 /*
@@ -256,6 +257,37 @@ function toFeatChoice(name: string, entries: FiveToolsOptionalFeature['featProgr
   return 'origin' as const;
 }
 
+/**
+ * Where the 5etools text isn't the SRD's, by `<name>|<source>`; each `from` was compared with the
+ * PDF, and the import stops when one is no longer in the text.
+ */
+const SRD_FIXES: SrdFixes = {
+  // SRD 5.1 p. 44: "…aren't eligible, but ray of frost is." (Chromatic Orb isn't in the SRD)
+  'Twinned Spell|PHB': [
+    {
+      from: '{@spell ray of frost} and {@spell chromatic orb} are.',
+      to: '{@spell ray of frost} is.',
+    },
+  ],
+  // SRD 5.1 p. 47: "…each time you create it." (chapter 5 is the Player's Handbook's)
+  'Pact of the Blade|PHB': [{ from: ' (see chapter 5 for weapon options)', to: '' }],
+  // SRD 5.1 p. 47: the wording before the PHB errata
+  'Pact of the Chain|PHB': [
+    {
+      from: 'to use its reaction to make one attack of its own.',
+      to: 'to make one attack of its own with its reaction.',
+    },
+  ],
+  // SRD 5.2.1 p. 74: no Slaad Tadpole, and "(see “Monsters” for the familiar's stat block)"
+  'Pact of the Chain|XPHB': [
+    { from: '{@creature Slaad Tadpole|XMM}, ', to: '' },
+    { from: '(see appendix B for', to: '(see “Monsters” for' },
+  ],
+};
+
+/** Fix keys the import didn't see (`<name>|<source>`): 5etools renamed or dropped them. */
+export const unusedSrdFixes = (seen: string[]) => unusedFixKeys(SRD_FIXES, seen);
+
 /** A class option, as rules data and English text. */
 export function toOptionalFeature(feature: FiveToolsOptionalFeature): {
   data: OptionalFeatureData;
@@ -280,6 +312,15 @@ export function toOptionalFeature(feature: FiveToolsOptionalFeature): {
       ...(skills && { skills }),
       ...(featChoice && { featChoice }),
     },
-    text: { name: feature.name, description: renderEntries(feature.entries) },
+    text: {
+      name: feature.name,
+      description: toGm(
+        applySrdFixes(
+          SRD_FIXES,
+          `${feature.name}|${feature.source}`,
+          renderEntries(feature.entries),
+        ),
+      ),
+    },
   };
 }

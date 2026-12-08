@@ -1,0 +1,10 @@
+[
+  { "id": "collapsing-roof", "kind": "mechanical" },
+  { "id": "falling-net", "kind": "mechanical" },
+  { "id": "fire-breathing-statue", "kind": "magical" },
+  { "id": "pits", "kind": "mechanical" },
+  { "id": "poison-darts", "kind": "mechanical" },
+  { "id": "poison-needle", "kind": "mechanical" },
+  { "id": "rolling-sphere", "kind": "mechanical" },
+  { "id": "sphere-of-annihilation", "kind": "magical" }
+]

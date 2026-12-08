@@ -70,7 +70,7 @@
   },
   "blanket": {
     "name": "Manta",
-    "description": "Mientras estás envuelto en una manta, tienes {@variantrule Advantage|XPHB|Ventaja} en las tiradas de salvación contra el {@hazard extreme cold|XDMG|frío extremo} (ver {@book Efectos ambientales|XDMG})."
+    "description": "Mientras estás envuelto en una manta, tienes {@variantrule Advantage|XPHB|Ventaja} en las tiradas de salvación contra el {@hazard extreme cold|XDMG|frío extremo} (ver Efectos ambientales)."
   },
   "block-and-tackle": {
     "name": "Polipasto",

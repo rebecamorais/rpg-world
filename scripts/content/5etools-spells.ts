@@ -1,5 +1,7 @@
 import type { SpellData, SpellText } from '@shared/systems/dnd5e/content/spell.schema';
 
+import { type SrdFixes, applySrdFixes, toGm, unusedFixKeys } from './5etools-common';
+
 /*
  * Converts 5etools spells (data/spells/*.json) to the content format (content/dnd5e/<source>/).
  * Only the fields the conversion reads are typed.
@@ -199,6 +201,35 @@ const sentence = (text: string) => {
   return /[.!?]$/.test(capitalized) ? capitalized : `${capitalized}.`;
 };
 
+/**
+ * Where the 5etools text of an SRD 5.2 spell isn't the SRD 5.2.1's, by `<field>:<name>`: the Monster
+ * Manual where the SRD says "Monsters", and a species the SRD leaves out. Each `from` was compared
+ * with the PDF; if 5etools stops having one, the import stops.
+ */
+const SRD_FIXES: SrdFixes = {
+  // p. 112: "…the Awakened Shrub or Awakened Tree in “Monsters.”"
+  'description:Awaken': [{ from: 'in the {@book Monster Manual|XMM}.', to: 'in “Monsters.”' }],
+  // p. 121: "(see “Monsters” for its stat block)" and "See “Monsters” for these stat blocks."
+  'description:Create Undead': [
+    { from: '(see the {@book Monster Manual|XMM} for', to: '(see “Monsters” for' },
+  ],
+  'higherLevel:Create Undead': [
+    { from: 'See the {@book Monster Manual|XMM} for', to: 'See “Monsters” for' },
+  ],
+  // p. 158: the table's first row is "Roll again."; the SRD has no Aasimar
+  'description:Reincarnate': [{ from: '1 | {@race Aasimar|XPHB}', to: '1 | Roll again.' }],
+};
+
+const srdText = (field: 'description' | 'higherLevel', name: string, text: string) =>
+  toGm(applySrdFixes(SRD_FIXES, `${field}:${name}`, text));
+
+/** Fix keys of spells the import didn't see: 5etools renamed or dropped them. */
+export const unusedSrdFixes = (names: string[]) =>
+  unusedFixKeys(
+    SRD_FIXES,
+    names.flatMap((name) => [`description:${name}`, `higherLevel:${name}`]),
+  );
+
 export function toSpellText(spell: FiveToolsSpell): SpellText {
   const { m } = spell.components;
   const material = typeof m === 'object' ? m.text : m;
@@ -209,8 +240,8 @@ export function toSpellText(spell: FiveToolsSpell): SpellText {
 
   return {
     name: srdName(spell),
-    description: renderEntries(spell.entries),
-    ...(higherLevel ? { higherLevel } : {}),
+    description: srdText('description', spell.name, renderEntries(spell.entries)),
+    ...(higherLevel ? { higherLevel: srdText('higherLevel', spell.name, higherLevel) } : {}),
     ...(material ? { material: sentence(material) } : {}),
     ...triggerOf(spell),
   };

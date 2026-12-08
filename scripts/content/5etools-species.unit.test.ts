@@ -111,6 +111,25 @@ describe('conversão das espécies do 5etools', () => {
     });
   });
 
+  it('a nota editorial do 5etools ({@note}) sai do traço: não é texto do SRD', () => {
+    const elf = {
+      ...halfElf,
+      entries: [
+        {
+          type: 'entries',
+          name: 'Trance',
+          entries: [
+            'Elves meditate deeply for 4 hours a day.',
+            '{@note If you meditate during a long rest, you finish the rest after only 4 hours.}',
+          ],
+        },
+      ],
+    };
+    expect(toSpecies(elf, [], 'srd-5.1').text.traits.trance.description).toBe(
+      'Elves meditate deeply for 4 hours a day.',
+    );
+  });
+
   it('a sub-raça sem nome soma à raça; a com nome entra em subraces; a fora do SRD fica de fora', () => {
     expect(toSpecies(human, subraces, 'srd-5.1').data.abilityBonuses).toEqual({
       fixed: { STR: 1, DEX: 1 },

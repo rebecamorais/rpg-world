@@ -245,7 +245,20 @@ Tomadas na implementação (do Claude, conferir):
 
 26. **"DM" vira "GM" em todo texto de item,** por uma regra só no importador, e não item a item: os dois PDFs nunca dizem "DM" (o 5.1 diz "GM" 182 vezes, o 5.2.1, 169). Mudou também o texto de dois itens antigos (Lock no 5.1, Trinket no 5.2); as entradas `GM_FIX` das partes 2 e 3 saíram.
 27. **Nos grupos (decisão 22), as frases do grupo seguem o SRD e as da linha ficam as do 5etools.** O 5etools repete em cada item o parágrafo do grupo, às vezes com a redação do livro pago ("from the plane of Ysgard" no 5.1, "5th-level spell slots" no 5.2); essas frases ganham `SRD_FIXES` para todo o grupo (`groupFixes`). As que o 5etools escreveu para a linha ("A brass horn summons 3d4 + 3 berserkers", "made from gray cloth") ficam, pela decisão 6.
-28. **O texto não aponta para ficha de criatura que não está no arquivo:** o SRD 5.2.1 escreve "An Avatar of Death (see the accompanying stat block) appears" e "can become a Giant Fly (see the accompanying stat block)", e as duas fichas ficam para as criaturas (#287). O texto fica sem o parêntese, como no 5etools, para não mandar a pessoa a uma ficha que o app não mostra.
+28. **O texto não aponta para ficha de criatura que não está no arquivo:** o SRD 5.2.1 escreve "An Avatar of Death (see the accompanying stat block) appears" e "can become a Giant Fly (see the accompanying stat block)", e as duas fichas ficam para as criaturas (#287). O texto fica sem o parêntese, como no 5etools, para não mandar a pessoa a uma ficha que o app não mostra. **Resolvida em 08/12:** com as duas criaturas no `creatures.json` do 5.2 (plano das criaturas, tarefa 3), o parêntese voltou.
+
+**Conferidas em 08/12 (Claude, pela delegação da dona):** nenhuma das decisões 21 a 28 é de produto; todas ficam.
+
+| Decisão | Base                                                                                                                         |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| 21      | Decisão existente: a arquitetura do plano já previa todo item mágico do SRD; `EXPECTED_MAGIC` só fecha a importação.         |
+| 22      | Decisão existente (8) e evidência: o SRD não nomeia as linhas dos grupos; o 5.2.1 nomeia as do Cinto, e o nome segue o PDF.  |
+| 23      | Decisões existentes (4 e 20): mesma categoria dos anéis e varinhas, e o instrumento mágico fora das ferramentas.             |
+| 24      | Evidência: o nome e o texto seguem o PDF, pela regra das fontes.                                                             |
+| 25      | Evidência: o SRD dá o custo e o peso da Barda em relação à armadura base; `appliesTo` é o mesmo molde das variantes mágicas. |
+| 26      | Evidência: os dois PDFs dizem "GM" e nunca "DM".                                                                             |
+| 27      | Decisão existente (6) e evidência: as frases do grupo seguem o PDF; as da linha repetem números da tabela do SRD.            |
+| 28      | Evidência e decisão técnica. Quando as criaturas do 5.2 entrarem (tarefa 3 da #287), o parêntese volta, como no PDF.         |
 
 ### Tarefa 9: conversão da parte 4
 

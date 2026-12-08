@@ -1,0 +1,18 @@
+{
+  "blindsight": {
+    "name": "Blindsight",
+    "description": "If you have Blindsight, you can see within a specific range without relying on physical sight. Within that range, you can see anything that isn't behind {@variantrule Cover|XPHB|Total Cover} even if you have the {@condition Blinded|XPHB} condition or are in {@variantrule Darkness|XPHB}. Moreover, in that range, you can see something that has the {@condition Invisible|XPHB} condition."
+  },
+  "darkvision": {
+    "name": "Darkvision",
+    "description": "If you have Darkvision, you can see in {@variantrule Dim Light|XPHB} within a specified range as if it were {@variantrule Bright Light|XPHB} and in {@variantrule Darkness|XPHB} within that range as if it were {@variantrule Dim Light|XPHB}. You discern colors in that {@variantrule Darkness|XPHB} only as shades of gray."
+  },
+  "tremorsense": {
+    "name": "Tremorsense",
+    "description": "A creature with Tremorsense can pinpoint the location of creatures and moving objects within a specific range, provided that the creature with Tremorsense and anything it is detecting are both in contact with the same surface (such as the ground, a wall, or a ceiling) or the same liquid.\nTremorsense can't detect creatures or objects in the air, and it doesn't count as a form of sight."
+  },
+  "truesight": {
+    "name": "Truesight",
+    "description": "If you have Truesight, your vision is enhanced within a specified range. Within that range, your vision pierces through the following:\n• Darkness. You can see in normal and magical {@variantrule Darkness|XPHB}.\n• Invisibility. You see creatures and objects that have the {@condition Invisible|XPHB} condition.\n• Visual Illusions. Visual illusions appear transparent to you, and you automatically succeed on {@variantrule Saving Throw|XPHB|saving throws} against them.\n• Transformations. You discern the true form of any creature or object you see that has been transformed by magic.\n• Ethereal Plane. You see into the Ethereal Plane."
+  }
+}

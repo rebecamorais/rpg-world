@@ -13,6 +13,7 @@ import {
   toSpellcasting,
   toSteps,
   toTable,
+  unusedSrdFixes,
   withIds,
 } from './5etools-classes';
 
@@ -91,8 +92,12 @@ const file: FiveToolsClassFile = {
       source: 'TCE',
       srd: undefined,
     },
-    feature('Ability Score Improvement', 4, ['You can increase one ability score by 2.']),
-    feature('Ability Score Improvement', 8, ['You can increase one ability score by 2.']),
+    ...[4, 8].map((level) =>
+      feature('Ability Score Improvement', level, [
+        'You can increase one ability score by 2.',
+        'If your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}.',
+      ]),
+    ),
   ],
   subclassFeature: [
     {
@@ -235,6 +240,49 @@ describe('textos das características', () => {
 
   it('recusa um tipo de bloco que não conhece', () => {
     expect(() => withEntries([{ type: 'statblock', name: 'Wolf' }])).toThrow('statblock');
+  });
+
+  it('"DM" vira "GM", como nos PDFs dos dois SRD', () => {
+    expect(withEntries(["The DM's call. {@item Spell Scroll|XDMG}"])).toBe(
+      "The GM's call. {@item Spell Scroll|XDMG}",
+    );
+  });
+
+  it('correção pela classe e o nome (<Classe>:<característica>), quando o nome se repete', () => {
+    const bard: FiveToolsClass = {
+      ...barbarian,
+      name: 'Bard',
+      classFeatures: ['Spellcasting|Bard||1'],
+    };
+    const spellcasting = {
+      ...feature('Spellcasting', 1, [
+        'You have learned to cast spells. See {@book chapter 10|PHB|10} for the general rules of spellcasting and {@book chapter 11|PHB|11} for the {@filter bard spell list|spells|class=bard}.',
+        'The Bard table shows how many spell slots you have to cast your {@filter bard spells|spells|class=bard} of 1st level and higher.',
+      ]),
+      className: 'Bard',
+    };
+    const bardFile: FiveToolsClassFile = {
+      class: [bard],
+      subclass: [{ ...file.subclass![0], className: 'Bard', subclassFeatures: [] }],
+      classFeature: [spellcasting],
+    };
+    const { features } = toClass(
+      bard,
+      { ...ctx, file: bardFile },
+      { class: [], subclass: [] },
+    ).text;
+    expect(features.spellcasting.description).toBe(
+      'You have learned to cast spells.\nThe Bard table shows how many spell slots you have to cast your spells of 1st level and higher.',
+    );
+    // Barbarian and Bard were imported: the other classes' keys weren't used
+    expect(unusedSrdFixes('srd-5.1')).toContain('Warlock:Pact Magic');
+    expect(unusedSrdFixes('srd-5.1')).not.toContain('Bard:Spellcasting');
+  });
+
+  it('5.1: a frase dos talentos sai do Aumento de Atributo, que o PDF não imprime', () => {
+    const { features } = toClass(barbarian, ctx, { class: [], subclass: [] }).text;
+    for (const id of ['ability-score-improvement-4', 'ability-score-improvement-8'])
+      expect(features[id].description).toBe('You can increase one ability score by 2.');
   });
 });
 

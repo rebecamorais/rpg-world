@@ -47,6 +47,11 @@ const TYPE_NAME: Readonly<Record<string, string>> = {
   rule: 'glossário de regras',
   action: 'ações',
   status: 'estados',
+  disease: 'doenças',
+  trap: 'armadilhas',
+  hazard: 'perigos',
+  creature: 'criaturas',
+  sense: 'sentidos',
 };
 
 const LICENSE_LINE: Readonly<Record<string, string>> = {

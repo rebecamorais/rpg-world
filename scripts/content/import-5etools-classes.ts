@@ -24,6 +24,7 @@ import {
   isSrdClass,
   toClass,
   toClassId,
+  unusedSrdFixes,
 } from './5etools-classes';
 import { VERSION, fetchJson } from './5etools-source';
 import { CLASS_RESOURCES } from './class-resources';
@@ -56,6 +57,9 @@ function importBook(
     if (!resources) throw new Error(`${book}: no resources listed for ${c.name}`);
     return toClass(c, { book, file, inSrd }, resources, CLASS_TABLES[book][toClassId(c)]);
   });
+  const unused = unusedSrdFixes(book);
+  if (unused.length)
+    throw new Error(`${book}: SRD fixes for features 5etools no longer has: ${unused.join(', ')}`);
   return {
     data: z.array(classDataSchema).parse(converted.map((c) => c.data)),
     texts: Object.fromEntries(converted.map((c) => [c.data.id, classTextSchema.parse(c.text)])),

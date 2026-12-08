@@ -7,6 +7,7 @@ import {
   ruleDataSchema,
   ruleTextSchema,
   ruleTranslationSchema,
+  senseDataSchema,
   statusDataSchema,
 } from '@shared/systems/dnd5e/content/rule.schema';
 
@@ -19,6 +20,7 @@ const schemas = { text: ruleTextSchema, translation: ruleTranslationSchema };
 const rules = loadSources('rule', { data: ruleDataSchema, ...schemas }, (value) => value);
 const actions = loadSources('action', { data: actionDataSchema, ...schemas }, (value) => value);
 const statuses = loadSources('status', { data: statusDataSchema, ...schemas }, (value) => value);
+const senses = loadSources('sense', { data: senseDataSchema, ...schemas }, (value) => value);
 
 const summary = (sources: { source: string; data: unknown[]; translations: object }[]) =>
   sources.map((s) => [s.source, s.data.length, Object.keys(s.translations)]);
@@ -36,7 +38,7 @@ function englishTexts(source: string): string[] {
 }
 
 // No catalog reads them yet (clickable tags come later): this keeps a bad hand edit or Weblate push out of CI
-describe('glossário, ações e estados pelo carregador', () => {
+describe('glossário, ações, estados e sentidos pelo carregador', () => {
   it('as fontes carregam e passam nos schemas, em en e pt', () => {
     // The SRD 5.1 has no rules glossary
     expect(summary(rules)).toEqual([['srd-5.2', 115, ['pt']]]);
@@ -48,12 +50,27 @@ describe('glossário, ações e estados pelo carregador', () => {
       ['srd-5.1', 2, ['pt']],
       ['srd-5.2', 3, ['pt']],
     ]);
+    expect(summary(senses)).toEqual([
+      ['srd-5.1', 4, ['pt']],
+      ['srd-5.2', 4, ['pt']],
+    ]);
+  });
+
+  it('os sentidos têm os ids das chaves de sentido das criaturas', () => {
+    const ids = ['blindsight', 'darkvision', 'tremorsense', 'truesight'];
+    for (const source of senses) expect(source.data.map((s) => s.id)).toEqual(ids);
+    for (const [source, files] of Object.entries(CONTENT_FILES)) {
+      const keys = new Set(
+        (files.creature.data as { senses?: object }[]).flatMap((c) => Object.keys(c.senses ?? {})),
+      );
+      expect([source, [...keys].filter((key) => !ids.includes(key))]).toEqual([source, []]);
+    }
   });
 
   it('só texto do SRD: nenhum texto cita os livros pagos', () => {
     // The SRD (CC-BY) never names them; the 5etools PHB/XPHB texts sometimes do (decision 6 of the plan)
     const books = /Player's Handbook|Dungeon Master's Guide|Monster Manual/;
-    const cited = [rules, actions, statuses].flatMap((sources) =>
+    const cited = [rules, actions, statuses, senses].flatMap((sources) =>
       sources.flatMap((source) =>
         Object.entries(source.texts)
           .filter(([, text]) => books.test(`${text.name}\n${text.description}`))
@@ -74,9 +91,9 @@ describe('glossário, ações e estados pelo carregador', () => {
     // Weapon mastery lives in the SRD's Equipment chapter ("Mastery Properties"), not the glossary
     ['srd-5.2', ['variantrule weapon mastery properties']],
     ['srd-5.1', []],
-  ])('%s: toda tag de regra, ação ou estado nos textos acha a sua entrada', (source, expected) => {
-    // What a later PR needs to make {@variantrule}, {@action} and {@status} clickable
-    const files = { variantrule: rules, action: actions, status: statuses };
+  ])('%s: toda tag de regra, ação, estado ou sentido acha a sua entrada', (source, expected) => {
+    // What a later PR needs to make {@variantrule}, {@action}, {@status} and {@sense} clickable
+    const files = { variantrule: rules, action: actions, status: statuses, sense: senses };
     const missing = new Set<string>();
     for (const text of englishTexts(source)) {
       for (const tag of tagsOf(text)) {

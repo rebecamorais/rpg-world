@@ -1,0 +1,25 @@
+[
+  { "id": "collapsing-roof", "rating": [{ "tier": 1, "threat": "deadly" }], "duration": "instant" },
+  { "id": "falling-net", "rating": [{ "tier": 1, "threat": "nuisance" }], "duration": "instant" },
+  {
+    "id": "fire-casting-statue",
+    "rating": [{ "tier": 1, "threat": "deadly" }],
+    "duration": "instant"
+  },
+  { "id": "hidden-pit", "rating": [{ "tier": 1, "threat": "nuisance" }], "duration": "instant" },
+  { "id": "poisoned-darts", "rating": [{ "tier": 1, "threat": "deadly" }], "duration": "instant" },
+  {
+    "id": "poisoned-needle",
+    "rating": [{ "tier": 1, "threat": "nuisance" }],
+    "duration": "instant"
+  },
+  {
+    "id": "rolling-stone",
+    "rating": [
+      { "tier": 3, "threat": "deadly" },
+      { "tier": 4, "threat": "nuisance" }
+    ],
+    "duration": "special"
+  },
+  { "id": "spiked-pit", "rating": [{ "tier": 1, "threat": "deadly" }], "duration": "instant" }
+]

@@ -4,14 +4,24 @@ import type {
   ActionTime,
   RuleData,
   RuleText,
+  SenseData,
   StatusData,
 } from '@shared/systems/dnd5e/content/rule.schema';
 
-import { type Entry, renderEntries } from './5etools-spells';
+import {
+  type SrdFixes,
+  applySrdFixes,
+  checkFields as checkFieldsOf,
+  renderSrd,
+  toGm,
+  unusedFixKeys,
+} from './5etools-common';
+import type { Entry } from './5etools-spells';
 
 /*
- * Converts the 5etools rules glossary (data/variantrules.json), actions (data/actions.json) and
- * statuses (`status` in data/conditionsdiseases.json) to the content format. Only the fields the
+ * Converts the 5etools rules glossary (data/variantrules.json), actions (data/actions.json),
+ * statuses (`status` in data/conditionsdiseases.json) and senses (data/senses.json) to the content
+ * format. Only the fields the
  * conversion reads are typed; any other field stops the import, so nothing is lost without anyone
  * noticing.
  */
@@ -40,6 +50,8 @@ export interface FiveToolsAction extends Common {
 
 export type FiveToolsStatus = Common;
 
+export type FiveToolsSense = Common;
+
 const BOOKS = {
   'srd-5.1': { source: 'PHB', flag: 'srd' },
   'srd-5.2': { source: 'XPHB', flag: 'srd52' },
@@ -50,14 +62,7 @@ export type RulesBook = keyof typeof BOOKS;
 /** Fields every kind may carry and the conversion leaves out on purpose (the rest is read). */
 const IGNORED = ['page', 'srd', 'srd52', 'basicRules', 'basicRules2024', 'reprintedAs'];
 
-function checkFields(entry: object, read: string[]) {
-  const known = new Set([...read, ...IGNORED]);
-  const unknown = Object.keys(entry).filter((key) => !known.has(key));
-  if (unknown.length) {
-    const { name } = entry as { name: string };
-    throw new Error(`${name}: fields the importer doesn't know: ${unknown.join(', ')}`);
-  }
-}
+const checkFields = (entry: object, read: string[]) => checkFieldsOf(entry, read, IGNORED);
 
 /**
  * The book's own entries that 5etools marks as SRD. Only PHB and XPHB: the SRD-marked DMG entries
@@ -67,50 +72,18 @@ export const isSrdRule = (entry: Common, book: RulesBook) =>
   entry.source === BOOKS[book].source && entry[BOOKS[book].flag] === true;
 
 /**
- * 5etools asks for a number to roll in the Carrying Capacity table
- * (`{@dice #$prompt_number:…$# × 7.5|Str. × 7.5}`); the SRD prints the display text.
+ * The senses the SRD prints. 5.1 has Tremorsense only in its monster rules (p. 257), which 5etools
+ * keeps in the Monster Manual's entry; the other three come from the PHB (p. 86 of the SRD).
  */
-const unprompt = (text: string) => text.replace(/\{@dice #\$prompt_number[^|}]*\|([^}]*)\}/g, '$1');
+const SENSE_SOURCES: Readonly<Record<RulesBook, readonly string[]>> = {
+  'srd-5.1': ['PHB', 'MM'],
+  'srd-5.2': ['XPHB'],
+};
 
-/** A 5etools link out of the book (`{@link player|https://…}`) keeps only its text. */
-const unlink = (text: string) => text.replace(/\{@link ([^|}]*)\|[^}]*\}/g, '$1');
+export const isSrdSense = (entry: Common, book: RulesBook) =>
+  SENSE_SOURCES[book].includes(entry.source) && entry[BOOKS[book].flag] === true;
 
-/** Removes each `{@note …}` (nested tags included) from a line. */
-function withoutNote(line: string) {
-  let out = line;
-  for (let start = out.indexOf('{@note '); start !== -1; start = out.indexOf('{@note ')) {
-    let depth = 0;
-    let end = start;
-    for (; end < out.length; end++) {
-      if (out[end] === '{') depth++;
-      else if (out[end] === '}' && --depth === 0) break;
-    }
-    out = `${out.slice(0, start)}${out.slice(end + 1)}`.trim();
-  }
-  return out;
-}
-
-/**
- * `{@note}` is a 5etools editorial note, not SRD text (Help, 2024: "Additionally, the Help action may
- * be used to stabilize a creature"); a line left empty goes with it.
- */
-const withoutNotes = (text: string) =>
-  text
-    .split('\n')
-    .filter((line) => !line.includes('{@note ') || withoutNote(line) !== '')
-    .map(withoutNote)
-    .join('\n');
-
-const render = (entries: Entry[]) => withoutNotes(unlink(unprompt(renderEntries(entries))));
-
-type Kind = 'rule' | 'action' | 'status';
-
-interface SrdFix {
-  /** The 5etools text as rendered, tags included. */
-  from: string;
-  /** The SRD wording (checked against its PDF); `''` removes the text. */
-  to: string;
-}
+type Kind = 'rule' | 'action' | 'status' | 'sense';
 
 /**
  * Where the 5etools text (PHB/XPHB, with the PHB errata) isn't the SRD's: sentences from the paid
@@ -118,7 +91,7 @@ interface SrdFix {
  * found by comparing every sentence with the SRD 5.1 and 5.2.1 PDFs (decision 6 of the plan
  * 2026-12-03-glossario-de-regras-em-arquivo). If 5etools stops having one, the import stops.
  */
-const SRD_FIXES: Readonly<Record<RulesBook, Readonly<Record<string, readonly SrdFix[]>>>> = {
+const SRD_FIXES: Readonly<Record<RulesBook, SrdFixes>> = {
   'srd-5.1': {
     'action:Cast a Spell': [
       {
@@ -174,6 +147,22 @@ const SRD_FIXES: Readonly<Record<RulesBook, Readonly<Record<string, readonly Srd
       },
       { from: 'If you succeed, you either knock', to: 'If you win the contest, you either knock' },
     ],
+    // p. 86 prints the 2014 wording, before the PHB errata 5etools has
+    'sense:Darkvision': [
+      {
+        from: 'can see in dim light as if it were bright light and in darkness as if it were dim light',
+        to: 'can see in darkness as if the darkness were dim light',
+      },
+      { from: 'discern color in that darkness', to: 'discern color in darkness' },
+    ],
+    // p. 257, in the monster rules: "A monster…" where the Monster Manual says "A creature…"
+    'sense:Tremorsense': [
+      { from: 'A creature with tremorsense', to: 'A monster with tremorsense' },
+      {
+        from: 'provided that the creature and the source',
+        to: 'provided that the monster and the source',
+      },
+    ],
   },
   'srd-5.2': {
     'action:Don or Doff a Shield': [
@@ -193,7 +182,7 @@ const SRD_FIXES: Readonly<Record<RulesBook, Readonly<Record<string, readonly Srd
       {
         from: "The {@book Dungeon Master's Guide|XDMG} provides guidance to the DM",
         // The SRD's own chapter and section names, as it cites them
-        to: '"Gameplay Toolbox" ("Combat Encounters") provides guidance to the GM',
+        to: '“Gameplay Toolbox” (“Combat Encounters”) provides guidance to the GM',
       },
     ],
     'rule:Experience Points': [
@@ -209,47 +198,41 @@ const SRD_FIXES: Readonly<Record<RulesBook, Readonly<Record<string, readonly Srd
     'rule:Hit Point Dice': [
       {
         from: 'as explained in {@book chapter 2|XPHB|2}.',
-        to: 'as explained in "Character Creation."',
+        to: 'as explained in “Character Creation.”',
       },
     ],
     'rule:Initiative': [
       {
         from: 'The combat rules in {@book chapter 1|XPHB|1}',
-        to: 'The combat rules in "Playing the Game"',
+        to: 'The combat rules in “Playing the Game”',
       },
     ],
     'rule:Spell': [
-      { from: 'described in {@book chapter 7|XPHB|7}.', to: 'described in "Spells."' },
+      { from: 'described in {@book chapter 7|XPHB|7}.', to: 'described in “Spells.”' },
     ],
     'rule:Stat Block': [
       { from: 'Med ium', to: 'Medium' },
       // Twice: AC, Initiative, and HP; Ability Scores
-      { from: 'detailed in {@book chapter 1|XPHB|1}.', to: 'detailed in "Playing the Game."' },
-      { from: 'is detailed in the {@book Monster Manual|XMM}.', to: 'is detailed in "Monsters."' },
+      { from: 'detailed in {@book chapter 1|XPHB|1}.', to: 'detailed in “Playing the Game.”' },
+      { from: 'is detailed in the {@book Monster Manual|XMM}.', to: 'is detailed in “Monsters.”' },
     ],
     'rule:Unarmed Strike': [{ from: 'head-butt', to: 'headbutt' }],
   },
 };
 
-function srdText(kind: Kind, book: RulesBook, name: string, description: string) {
-  return (SRD_FIXES[book][`${kind}:${name}`] ?? []).reduce((text, { from, to }) => {
-    if (!text.includes(from))
-      throw new Error(
-        `${name}: the text to replace with the SRD's is no longer in the 5etools text`,
-      );
-    return text.replaceAll(from, to);
-  }, description);
-}
+const srdText = (kind: Kind, book: RulesBook, name: string, description: string) =>
+  toGm(applySrdFixes(SRD_FIXES[book], `${kind}:${name}`, description));
 
 /** Entries the fix table names that the import didn't see: 5etools renamed or dropped them. */
-export function unusedSrdFixes(book: RulesBook, seen: { kind: Kind; name: string }[]) {
-  const keys = new Set(seen.map(({ kind, name }) => `${kind}:${name}`));
-  return Object.keys(SRD_FIXES[book]).filter((key) => !keys.has(key));
-}
+export const unusedSrdFixes = (book: RulesBook, seen: { kind: Kind; name: string }[]) =>
+  unusedFixKeys(
+    SRD_FIXES[book],
+    seen.map(({ kind, name }) => `${kind}:${name}`),
+  );
 
 const text = (kind: Kind, entry: Common, book: RulesBook): RuleText => ({
   name: entry.name,
-  description: srdText(kind, book, entry.name, render(entry.entries)),
+  description: srdText(kind, book, entry.name, renderSrd(entry.entries)),
 });
 
 export function toRule(rule: FiveToolsRule, book: RulesBook): { data: RuleData; text: RuleText } {
@@ -317,4 +300,12 @@ export function toAction(
     },
     text: text('action', action, book),
   };
+}
+
+export function toSense(
+  sense: FiveToolsSense,
+  book: RulesBook,
+): { data: SenseData; text: RuleText } {
+  checkFields(sense, ['name', 'source', 'entries']);
+  return { data: { id: contentIdFromName(sense.name) }, text: text('sense', sense, book) };
 }

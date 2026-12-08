@@ -14,6 +14,7 @@ import type {
   Steps,
 } from '@shared/systems/dnd5e/content/class.schema';
 
+import { toGm } from './5etools-common';
 import { type Entry, renderEntries } from './5etools-spells';
 
 /*
@@ -295,6 +296,185 @@ interface ListedFeature {
   gainsSubclassFeature: boolean;
 }
 
+/**
+ * Where a feature's 5etools text names something from the paid books that the SRD doesn't, by book
+ * and feature name. Each `from` must still be in the text, or the import stops.
+ */
+const SRD_FIXES: Readonly<
+  Record<ClassBook, Readonly<Record<string, readonly { from: string; to: string }[]>>>
+> = {
+  'srd-5.1': {
+    // SRD 5.1 p. 34: the SRD ends the paragraph before the Oathbreaker of the DMG
+    'Sacred Oath': [
+      {
+        from: "At the DM's discretion, an impenitent paladin might be forced to abandon this class and adopt another, or perhaps to take the Oathbreaker paladin option that appears in the Dungeon Master's Guide.",
+        to: "At the GM's discretion, an impenitent paladin might be forced to abandon this class and adopt another.",
+      },
+    ],
+    // SRD 5.1 pp. 9, 13, 17…: every Ability Score Improvement ends at "…above 20 using this
+    // feature."; the PDF never mentions feats
+    'Ability Score Improvement': [
+      {
+        from: '\nIf your DM allows the use of feats, you may instead take a {@5etools feat|feats.html}.',
+        to: '',
+      },
+    ],
+    // SRD 5.1 p. 12: "…how many spell slots you have to cast your spells of 1st level and higher."
+    'Bard:Spellcasting': [
+      {
+        from: ' See {@book chapter 10|PHB|10} for the general rules of spellcasting and {@book chapter 11|PHB|11} for the {@filter bard spell list|spells|class=bard}.',
+        to: '',
+      },
+      {
+        from: 'cast your {@filter bard spells|spells|class=bard} of 1st level',
+        to: 'cast your spells of 1st level',
+      },
+    ],
+    // SRD 5.1 p. 16: "…how many spell slots you have to cast your spells of 1st level and higher."
+    'Cleric:Spellcasting': [
+      {
+        from: ' See {@book chapter 10|PHB|10} for the general rules of spellcasting and {@book chapter 11|PHB|11} for a selection of {@filter cleric spells|spells|class=cleric}.',
+        to: '',
+      },
+      {
+        from: 'cast your {@filter cleric spells|spells|class=cleric} of 1st level',
+        to: 'cast your spells of 1st level',
+      },
+    ],
+    // SRD 5.1 p. 20: "…how many spell slots you have to cast your spells of 1st level and higher."
+    'Druid:Spellcasting': [
+      {
+        from: ' See {@book chapter 10|PHB|10} for the general rules of spellcasting and {@book chapter 11|PHB|11} for the {@filter druid spell list|spells|class=druid}.',
+        to: '',
+      },
+      {
+        from: 'cast your {@filter druid spells|spells|class=druid} of 1st level',
+        to: 'cast your spells of 1st level',
+      },
+    ],
+    // SRD 5.1 p. 36: "…how many spell slots you have to cast your spells of 1st level and higher."
+    'Ranger:Spellcasting': [
+      {
+        from: ' See {@book chapter 10|PHB|10} for the general rules of spellcasting and {@book chapter 11|PHB|11} for the {@filter ranger spell list|spells|class=ranger}.',
+        to: '',
+      },
+      {
+        from: 'cast your {@filter ranger spells|spells|class=ranger} of 1st level',
+        to: 'cast your spells of 1st level',
+      },
+    ],
+    // SRD 5.1 p. 43: "…how many spell slots you have to cast your spells of 1st level and higher."
+    'Sorcerer:Spellcasting': [
+      {
+        from: ' See {@book chapter 10|PHB|10} for the general rules of spellcasting and {@book chapter 11|PHB|11} for the {@filter sorcerer spell list|spells|class=sorcerer}.',
+        to: '',
+      },
+      {
+        from: 'cast your {@filter sorcerer spells|spells|class=sorcerer} of 1st level',
+        to: 'cast your spells of 1st level',
+      },
+    ],
+    // SRD 5.1 p. 31: "…how many spell slots you have to cast your spells."
+    'Paladin:Spellcasting': [
+      {
+        from: ' See {@book chapter 10|PHB|10} for the general rules of spellcasting and {@book chapter 11|PHB|11} for the {@filter paladin spell list|spells|class=paladin}.',
+        to: '',
+      },
+      {
+        from: 'cast your {@filter paladin spells|spells|class=paladin}.',
+        to: 'cast your spells.',
+      },
+    ],
+    // SRD 5.1 p. 47: "…how many spell slots you have." and "To cast the 1st-level spell thunderwave…"
+    'Warlock:Pact Magic': [
+      {
+        from: ' See {@book chapter 10|PHB|10} for the general rules of spellcasting and {@book chapter 11|PHB|11} for the {@filter warlock spell list|spells|class=warlock}.',
+        to: '',
+      },
+      {
+        from: 'have to cast your {@filter warlock spells|spells|class=warlock} of 1st through 5th level.',
+        to: 'have.',
+      },
+      { from: '{@spell witch bolt}', to: '{@spell thunderwave}' },
+    ],
+    // SRD 5.1 p. 52: the paragraph ends at "…the first glimmerings of your true power."
+    'Wizard:Spellcasting': [
+      {
+        from: ' See {@book chapter 10|PHB|10} for the general rules of spellcasting and {@book chapter 11|PHB|11} for the {@filter wizard spell list|spells|class=wizard}.',
+        to: '',
+      },
+    ],
+    // SRD 5.1 p. 47
+    'Eldritch Invocations': [
+      {
+        from: 'A list of the available options can be found on the {@filter Optional Features|optionalfeatures|Feature Type=EI} page.',
+        to: 'Your invocation options are detailed at the end of the class description.',
+      },
+    ],
+    // SRD 5.1 p. 22: the Swamp circle spells are "acid arrow, darkness"
+    'Circle of the Land': [
+      {
+        from: "{@spell darkness}, {@spell Melf's acid arrow}",
+        to: '{@spell acid arrow}, {@spell darkness}',
+      },
+    ],
+  },
+  'srd-5.2': {
+    // SRD 5.2.1 pp. 32, 36…: "See “Spells” for the rules on spellcasting." in the 8 casters
+    ...Object.fromEntries(
+      ['Bard', 'Cleric', 'Druid', 'Paladin', 'Ranger', 'Sorcerer', 'Wizard'].map((c) => [
+        `${c}:Spellcasting`,
+        [{ from: '{@book chapter 7|XPHB|7}', to: '“Spells”' }],
+      ]),
+    ),
+    // SRD 5.2.1 p. 71
+    'Warlock:Pact Magic': [
+      { from: '{@book chapter 7|XPHB|7}', to: '“Spells”' },
+      { from: '{@spell Witch Bolt|XPHB}', to: '{@spell Charm Person|XPHB}' },
+    ],
+    // SRD 5.2.1 p. 59 and p. 62: "from the language tables in “Character Creation.”"
+    'Ranger:Deft Explorer': [
+      { from: '{@book chapter 2|XPHB|2|Choose Languages}.', to: '“Character Creation.”' },
+    ],
+    "Rogue:Thieves' Cant": [
+      { from: '{@book chapter 2|XPHB|2|Choose Languages}.', to: '“Character Creation.”' },
+    ],
+    // SRD 5.2.1 p. 42
+    'Wild Shape': [
+      {
+        from: 'look in the {@book Monster Manual|XMM} or elsewhere for eligible Beasts if the Dungeon Master permits',
+        to: 'look in other sources for eligible Beasts if the Game Master permits',
+      },
+      { from: '(see appendix B for', to: '(see “Animals” in “Monsters” for' },
+    ],
+  },
+};
+
+const usedFixes: Record<ClassBook, Set<string>> = { 'srd-5.1': new Set(), 'srd-5.2': new Set() };
+
+/** Fix keys the import didn't use since it started: 5etools renamed or dropped the feature. */
+export const unusedSrdFixes = (book: ClassBook) =>
+  Object.keys(SRD_FIXES[book]).filter((key) => !usedFixes[book].has(key));
+
+/**
+ * The feature's text with its fixes, then "GM" for "DM" (neither SRD says "DM"). A fix is keyed by
+ * the feature's name, or by `<Class>:<feature>` where classes share the name with other texts
+ * (Spellcasting).
+ */
+function srdFeatureText(feature: FiveToolsFeature, text: string, book: ClassBook) {
+  const keys = [feature.name, `${feature.className}:${feature.name}`].filter((key) =>
+    Object.hasOwn(SRD_FIXES[book], key),
+  );
+  const fixed = keys.reduce((byKey, key) => {
+    usedFixes[book].add(key);
+    return SRD_FIXES[book][key].reduce((out, { from, to }) => {
+      if (!out.includes(from)) throw new Error(`${key}: the SRD fix no longer matches 5etools`);
+      return out.replaceAll(from, to);
+    }, byKey);
+  }, text);
+  return toGm(fixed);
+}
+
 /** Feature data and texts, in the order 5etools lists them; features outside the SRD are left out. */
 function convertFeatures(listed: ListedFeature[], ctx: ClassContext) {
   const srd = listed.filter(({ feature }) => isSrd(feature, ctx.book));
@@ -304,7 +484,11 @@ function convertFeatures(listed: ListedFeature[], ctx: ClassContext) {
       name: feature.name,
       level: feature.level,
       gainsSubclassFeature,
-      description: renderEntries(feature.entries.flatMap((e) => expand(e, ctx, nested))),
+      description: srdFeatureText(
+        feature,
+        renderEntries(feature.entries.flatMap((e) => expand(e, ctx, nested))),
+        ctx.book,
+      ),
     })),
   );
   // A feature shown inside another one would be there twice
