@@ -101,6 +101,23 @@ describe('glossário, ações, estados e sentidos pelo carregador', () => {
     expect(repeated).toEqual([]);
   });
 
+  it('as seções vindas dos livros não citam os livros por tag nem trazem frase partida por ponto', () => {
+    // The 5etools book text has "class. having" where the PDF has "class, having" (plan 2026-12-08-srd-completude)
+    const sections = [
+      ...Object.values(rules.find((s) => s.source === 'srd-5.1')?.texts ?? {}),
+      rules.find((s) => s.source === 'srd-5.2')?.texts.multiclassing,
+    ];
+    const found = sections.flatMap((text) => {
+      const description = text?.description ?? '';
+      return [
+        ...(description.match(/\{@book [^}]*\}/g) ?? []),
+        // "20 by 20 ft. or larger" is the abbreviation
+        ...(description.match(/(?<!\bft)\. [a-z]+/g) ?? []),
+      ];
+    });
+    expect(found).toEqual([]);
+  });
+
   it('os sentidos têm os ids das chaves de sentido das criaturas', () => {
     const ids = ['blindsight', 'darkvision', 'tremorsense', 'truesight'];
     for (const source of senses) expect(source.data.map((s) => s.id)).toEqual(ids);

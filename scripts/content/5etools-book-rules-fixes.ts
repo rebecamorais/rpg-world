@@ -287,6 +287,8 @@ export const SECTION_FIXES: Readonly<Record<RulesBook, SrdFixes>> = {
       },
     ],
     'section:Monsters': [
+      { from: 'Unless noted otherwise. an innate', to: 'Unless noted otherwise, an innate' },
+      { from: 'If you do so. you might cause', to: 'If you do so, you might cause' },
       {
         from: "See the {@book Player's Handbook|PHB|9|Creature Size} for more information",
         to: 'See “Creature Size” for more information',
@@ -358,6 +360,9 @@ export const SECTION_FIXES: Readonly<Record<RulesBook, SrdFixes>> = {
       { from: 'the Armor table in this chapter can be', to: 'the Armor table can be' },
     ],
     'section:Movement': [
+      { from: 'mountain slope all sorts of movement', to: 'mountain slope—all sorts of movement' },
+      { from: '| -5 penalty to passive', to: '| −5 penalty to passive' },
+      { from: '| 24 miles | -\n', to: '| 24 miles | —\n' },
       {
         from: " The Dungeon Master's Guide contains more information on special methods of travel.",
         to: '',
@@ -394,6 +399,10 @@ export const SECTION_FIXES: Readonly<Record<RulesBook, SrdFixes>> = {
       { from: 'If four Large creatures crowd', to: 'If five Large creatures crowd' },
     ],
     'section:Multiclassing': [
+      {
+        from: 'in your new class. having a natural aptitude',
+        to: 'in your new class, having a natural aptitude',
+      },
       {
         from: '\nIf a cantrip of yours increases in power at higher levels, the increase is based on your character level, not your level in a particular class.',
         to: '',
@@ -552,6 +561,10 @@ export const SECTION_FIXES: Readonly<Record<RulesBook, SrdFixes>> = {
   },
   'srd-5.2': {
     'section:Multiclassing': [
+      {
+        from: 'as shown in the {@book Character Advancement table|XPHB|2|Character Advancement}. For example',
+        to: 'as shown in the Character Advancement table. For example',
+      },
       {
         from: 'as shown in the {@book Character Advancement table|XPHB|2|Character Advancement} in this chapter.',
         to: 'as shown in the Character Advancement table in “Character Creation.”',
