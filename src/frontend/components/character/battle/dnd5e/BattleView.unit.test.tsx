@@ -280,6 +280,33 @@ describe('BattleView', () => {
     expect(screen.getByRole('button', { name: t.apply.button })).toBeInTheDocument();
   });
 
+  it('tempo esgotado: o ataque do NPC volta sem o nome da ação e ainda é o resultado oficial', async () => {
+    // The party's event says "attack" only (owner, 2026-12-09); the GM asked for a named one
+    state.targets = [{ partyId: 'p1', name: 'Table A', combat: true, inCombat: true }];
+    vi.mocked(rpgWorldApi.post).mockRejectedValue(new DOMException('aborted', 'AbortError'));
+    renderBattle();
+    await userEvent.click(screen.getByRole('button', { name: /^Roll Attack.*Scimitar/ }));
+    expect(await screen.findByText(t.result.unknown)).toBeInTheDocument();
+    act(() =>
+      state.onPartyRoll!({
+        rollId: 'r10',
+        actorId: 'u1',
+        characterId: null,
+        what: 'action:undisclosed:attack',
+        type: 'attack',
+        mode: 'normal',
+        parts: [],
+        total: 19,
+        displayTotal: 19,
+      } satisfies PublicRoll),
+    );
+    await waitFor(() => expect(screen.getByTestId('roll-total')).toHaveTextContent('19'));
+    // In the history it is an attack, with no name
+    expect(
+      within(screen.getByTestId('roll-history')).getByText(messages.rolls.what.attack),
+    ).toBeInTheDocument();
+  });
+
   it('tempo esgotado: um evento meu de antes do pedido não vira a resposta', async () => {
     state.targets = [{ partyId: 'p1', name: 'Table A', combat: true, inCombat: true }];
     renderBattle();

@@ -335,6 +335,7 @@ A rota confere tudo junto, na mesma consulta, antes de rolar:
   - **A quem rolou:** tudo, incluindo os avisos de "não aplicado".
   - **Ao evento público:** só o que todos na mesa podem ver: quem, por qual personagem, o que rolou, os dados, as partes vindas da fórmula e da ficha que já são visíveis na mesa, e o total. **Sem** os avisos de condições e regras não aplicadas: as condições de um participante seguem a visibilidade do combate (`combate-identificacao-e-visibilidade`), e o aviso podia vazá-las.
   - Na dúvida sobre uma parte, ela fica só na resposta privada.
+  - **Rolagem pública do mestre por um NPC (dona, 09/12):** a mesa vê o mestre como autor, a categoria (ataque, dano, perícia…), os dados, os modificadores e o total. O nome do NPC, o da ação e o da arma **não saem do servidor**: `characterId` vai `null`, `label` e `itemRef` não vão, e o `what` da ação vira `action:undisclosed:attack` ou `action:undisclosed:damage:0`. A resposta ao mestre continua completa. As rolagens dos jogadores não mudam, e não há configuração de visibilidade nesta etapa. Revelar uma escondida (seção 9) continua mostrando só o total.
   - É a primeira mensagem com conteúdo nesse canal. É segura porque é pública para todos que escutam (a mesma política `party_channel_listen`) e só sai do servidor. Fica registrado no comentário da rota.
 - **Rolagem escondida nunca vai para o canal.**
 - **Falha ao publicar (revisão):**
