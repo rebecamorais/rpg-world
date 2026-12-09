@@ -74,14 +74,14 @@ export default function StatusView() {
           <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-6" data-column="main">
             {/* The VitalsBar already has the hit points on phones and tablets: there the resources
                 go first. On a desktop, and in the party's panel, there is no bar */}
-            <div className={embedded ? 'order-1' : 'order-2 lg:order-1'}>
-              <CombatStatsSection />
-            </div>
             {rowVisible && (
               <div className={embedded ? 'order-2' : 'order-1 lg:order-2'}>
                 <ResourcesRow />
               </div>
             )}
+            <div className={embedded ? 'order-1' : 'order-2 lg:order-1'}>
+              <CombatStatsSection />
+            </div>
             <div className="order-6">
               <SkillsSection />
             </div>

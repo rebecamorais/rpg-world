@@ -44,7 +44,9 @@ function StatBlock({
       )}
       {...props}
     >
-      <div className="flex flex-col items-center gap-1 px-1 py-2">
+      {/* Measured on the block itself: in a narrow one (three across a small phone) the icon goes
+          over the value, so the value keeps the whole width */}
+      <div className="@container flex flex-col items-center gap-1 px-1 py-2">
         <span className="text-muted-foreground max-w-full text-center text-xs">
           {shortLabel ? (
             <>
@@ -55,7 +57,7 @@ function StatBlock({
             label
           )}
         </span>
-        <div className="flex min-w-0 items-center gap-2">
+        <div className="flex max-w-full min-w-0 flex-col items-center gap-1 @min-[5.5rem]:flex-row @min-[5.5rem]:gap-2">
           <Hint label={label} hint={hint} className="shrink-0">
             <AppIcon
               name={icon}

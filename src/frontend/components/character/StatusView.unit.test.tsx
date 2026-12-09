@@ -74,6 +74,35 @@ describe('StatusView', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('fechar a identidade com um campo inválido não prende o salvar da ficha', async () => {
+    params.value = { id: 'c1' };
+    renderStatus({ ...character, class: 'wizard', level: 4 });
+    await userEvent.click(
+      screen.getByRole('button', { name: messages.characterHeader.editIdentity }),
+    );
+    await userEvent.clear(screen.getByLabelText(messages.characterHeader.xp));
+    await userEvent.click(
+      screen.getByRole('button', { name: messages.characterHeader.closeIdentity }),
+    );
+
+    await userEvent.clear(screen.getByLabelText('AC'));
+    await userEvent.type(screen.getByLabelText('AC'), '17');
+
+    for (const save of screen.getAllByRole('button', { name: /^Save/ })) expect(save).toBeEnabled();
+  });
+
+  it('configurar a magia pela primeira vez devolve o foco à engrenagem do card', async () => {
+    params.value = { id: 'c1' };
+    renderStatus();
+    await userEvent.click(screen.getByRole('button', { name: messages.magicSystem.setUp }));
+    await userEvent.click(screen.getByRole('tab', { name: 'Spell points' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Done' }));
+
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Configure magic system' })).toHaveFocus(),
+    );
+  });
+
   describe('testes contra a morte', () => {
     const isBefore = (a: Element, b: Element) =>
       !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);

@@ -38,7 +38,8 @@ interface NumberInputProps extends Omit<
   containerClassName?: string;
 }
 
-const NUMBER = /^-?\d+([.,]\d+)?$/;
+/** "+3" counts too: it is how a bonus is written, and how `signed` shows it. */
+const NUMBER = /^[+-]?\d+([.,]\d+)?$/;
 
 /** The number in `text`, or why it isn't one this field accepts. */
 function parse(

@@ -46,6 +46,13 @@ describe('NumberInput', () => {
 
     expect(onValueChange).toHaveBeenLastCalledWith(-1);
     expect(field()).toHaveValue('-1');
+
+    await user.clear(field());
+    await user.type(field(), '+3');
+    await user.tab();
+    expect(onValueChange).toHaveBeenLastCalledWith(3);
+    expect(field()).toHaveValue('+3');
+    expect(field()).not.toBeInvalid();
   });
 
   it('decimal em repouso usa a vírgula ou o ponto do idioma', () => {

@@ -163,6 +163,9 @@ Um PR, com um commit por tarefa, testes antes do código, imagens de referência
 - **Testes contra a morte:** só o PV move o card de lugar; marcar ou zerar nunca o tira de baixo do dedo. Na ficha só de leitura, sem marcas e com PV positivo, ele não aparece.
 - **Magia:** sem sistema escolhido, vale o que estiver salvo (pontos ou espaços); sem nada salvo, o jogador vê "Configurar magia" e quem só lê não vê nada. O descanso usa a mesma regra (`magicSystemOf`).
 - **Perícias e salvaguardas:** a edição fica num diálogo aberto pela engrenagem do card, com o estado escrito em cada linha. Vai para o rascunho, como antes.
+- **Da revisão de código:** fechar a edição da identidade desmonta os campos, para um XP inválido não travar o salvar sem aparecer; a iniciativa aceita "+3"; em bloco estreito o ícone fica acima do número; o foco volta à engrenagem depois de configurar a magia pela primeira vez; ficha sem classe diz "Nível 3" no resumo; quem só lê não vê um sistema de magia escolhido e vazio.
+- **Fica para a dona:** ao curar de 0 PV com o "+" no desktop, o card dos testes contra a morte sai do topo e o resto da página sobe, com os botões junto. É o efeito do destaque pedido; "Ajustar PV" cura de uma vez e não sofre isso.
+- **Ordem de leitura no celular e no tablet:** recursos e combate já seguem a ordem da tela, mas a coluna lateral (testes contra a morte, salvaguardas e atributos) ainda vem antes deles no teclado e no leitor de tela.
 - **Nomes visíveis também na mesa:** o bloco de número é o mesmo no combate da mesa e na prévia da página inicial, então os nomes aparecem lá também.
 - **Medidas** (1280×800 e 390×844): o card de PV cabe inteiro na primeira tela do desktop (começava em 816 px), e os espaços de magia ficam a menos de 1000 px no celular (eram 1478). O teste `status-first-screen.e2e.test.ts` guarda as duas.
 - **Não verificado:** leitor de tela de verdade e uma pessoa fazendo o roteiro de 9 tarefas.

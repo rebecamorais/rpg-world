@@ -107,7 +107,7 @@ const HealthValues = ({ currentHp, maxHp, tempHp, onHpChange }: HealthValuesProp
             max={SMALLINT_MAX}
             onValueChange={(next) => onHpChange('hpTemp', next)}
             showIcon={false}
-            className="text-warning-flare h-auto w-8 p-0 text-center font-mono text-xs font-bold md:text-xs"
+            className="text-warning-flare h-auto w-8 p-0 text-center font-mono text-xs font-bold md:text-xs pointer-coarse:h-11 pointer-coarse:w-11"
           />
           <span className="text-xs">)</span>
         </div>

@@ -79,8 +79,9 @@ const CombatHeader = () => {
 
   return (
     // Columns by the card's own width, not the screen's: with the sidebar open, or in the party's
-    // sheet panel, the card is much narrower than the viewport. Five fit from 34rem. The hit dice block holds three things ("5/5 d8"): two columns while there
-    // are three, a wider one once all five sit side by side
+    // sheet panel, the card is much narrower than the viewport. Five fit from 34rem. The hit dice
+    // block holds three things ("5/5 d8"): two columns while there are three, a wider one once all
+    // five sit side by side
     <CardHeader className="border-border bg-muted/30 @container border-b px-4 py-4 group-data-vitals-bar/combat:max-lg:order-last group-data-vitals-bar/combat:max-lg:border-t group-data-vitals-bar/combat:max-lg:border-b-0 md:px-6 md:py-3">
       <div
         data-testid="combat-stats"
@@ -171,7 +172,7 @@ const CombatHeader = () => {
           >
             <SelectTrigger
               aria-label={t('hitDice')}
-              className="ml-1.5 h-7 gap-0.5 border-none bg-transparent p-0 font-mono text-base font-bold shadow-none backdrop-blur-none hover:bg-transparent [&>span]:line-clamp-none"
+              className="ml-1.5 h-7 gap-0.5 border-none bg-transparent p-0 font-mono text-base font-bold shadow-none backdrop-blur-none hover:bg-transparent pointer-coarse:h-11 pointer-coarse:min-w-11 [&>span]:line-clamp-none"
             >
               <SelectValue>{hitDie}</SelectValue>
             </SelectTrigger>
@@ -222,6 +223,7 @@ const CardConfigButton = ({ label, onClick }: { label: string; onClick: () => vo
     variant="ghost"
     size="icon"
     aria-label={label}
+    data-card-config
     onClick={onClick}
     className="text-muted-foreground hover:text-character-flare touch-target relative z-10 h-7 w-7"
   >
@@ -239,7 +241,10 @@ const ResourceGrid = () => {
   // Kept out of the cards: switching the magic system swaps the card, which would close it
   const [config, setConfig] = useState<CombatConfigSection | null>(null);
   // A character with no magic gets no empty card, only the way to set it up
-  const magicSystem = magicSystemOf(character);
+  const chosenSystem = magicSystemOf(character);
+  const nothingSaved = magicSystemOf({ ...character, spellcastingSystem: undefined }) === null;
+  // Chosen but still empty: only who can fill it needs to see it
+  const magicSystem = readOnly && nothingSaved ? null : chosenSystem;
 
   return (
     // Side by side only when each card has room for its row of − value +: the card's width decides,
@@ -288,7 +293,21 @@ const ResourceGrid = () => {
       </div>
 
       <Dialog open={config !== null} onOpenChange={(open) => !open && setConfig(null)}>
-        {config && <CombatStatsDialog section={config} system={magicSystem} />}
+        {config && (
+          <CombatStatsDialog
+            section={config}
+            system={magicSystem}
+            onCloseAutoFocus={(event) => {
+              // "Set up magic" gave way to the card: the focus goes to the card's gear
+              const card = document.getElementById('sheet-spell-slots');
+              if (config !== 'magic' || card?.contains(document.activeElement)) return;
+              const button = card?.querySelector<HTMLElement>('[data-card-config], button');
+              if (!button) return;
+              event.preventDefault();
+              button.focus();
+            }}
+          />
+        )}
       </Dialog>
     </CardContent>
   );

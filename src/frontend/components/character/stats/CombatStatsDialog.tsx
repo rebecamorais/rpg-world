@@ -30,11 +30,13 @@ export type CombatConfigSection = 'hp' | 'magic';
 export const CombatStatsDialog = ({
   section,
   system,
+  onCloseAutoFocus,
 }: {
   /** Hit points or the magic system: each card opens its own part. */
   section: CombatConfigSection;
   /** The magic the sheet tracks, null when none. */
   system: MagicSystem | null;
+  onCloseAutoFocus?: (event: Event) => void;
 }) => {
   const character = useLoadedCharacter();
   const { update } = useCharacterActions();
@@ -46,6 +48,7 @@ export const CombatStatsDialog = ({
 
   return (
     <DialogContent
+      onCloseAutoFocus={onCloseAutoFocus}
       className="character-context border-border bg-background p-0 shadow-2xl sm:max-w-[420px]"
       style={characterTheme(character.accentColor).style}
     >

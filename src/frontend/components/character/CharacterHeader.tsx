@@ -178,7 +178,8 @@ export default function CharacterHeader() {
   // The fields wait behind a button on every screen: at the table, the hit points matter more,
   // and reading who the character is never edits it
   const summary = [
-    [choices.classLabel(classNameStr), level].filter(Boolean).join(' '),
+    // With no class, a bare "3" would say nothing
+    [choices.classLabel(classNameStr) || t('level'), level].join(' '),
     choices.raceLabel(race),
   ]
     .filter(Boolean)
@@ -258,9 +259,10 @@ export default function CharacterHeader() {
           </div>
         </div>
 
-        {/* The fields only: the image can be viewed on a read-only sheet too */}
+        {/* The fields only: the image can be viewed on a read-only sheet too. Closed, they are gone,
+            not just hidden: an invalid one left behind would hold the whole sheet's save unseen */}
         <div id="char-identity" className="min-w-0" hidden={!identityOpen}>
-          {readOnly ? (
+          {!identityOpen ? null : readOnly ? (
             <ReadOnlyIdentity
               level={level}
               pb={pb}
@@ -329,7 +331,7 @@ export default function CharacterHeader() {
                           max={10_000_000}
                           value={xp}
                           onValueChange={(next) => update({ xp: next })}
-                          className="text-character-flare h-5 w-16 text-right font-mono text-xs md:text-xs"
+                          className="text-character-flare h-5 w-16 text-right font-mono text-xs md:text-xs pointer-coarse:h-11"
                         />
                         <span className="text-muted-foreground">
                           / {format.number(nextLevelXp)}
