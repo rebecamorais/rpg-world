@@ -96,6 +96,8 @@ export function BattleView() {
     const last = lastParty.current;
     if (last && !targets.some((p) => p.partyId === last.id)) {
       setRemovedFrom(last.name);
+      // Only me from now on, never another party by itself, nor this one if it comes back
+      setChosenNow('self');
       lastParty.current = null;
     }
     if (target !== 'self' && partyName) lastParty.current = { id: target, name: partyName };

@@ -176,6 +176,33 @@ describe('BattleView', () => {
     });
   });
 
+  it('a mesa escolhida que sai da lista: só para mim, mesmo com outra mesa em combate, e não volta sozinha', async () => {
+    const tableA = { partyId: 'p1', name: 'Table A', combat: false, inCombat: false };
+    const tableB = { partyId: 'p2', name: 'Table B', combat: true, inCombat: true };
+    state.targets = [tableA, tableB];
+    const { rerender } = renderBattle();
+    await userEvent.click(screen.getByRole('radio', { name: /Table A/ }));
+    expect(screen.getByRole('radio', { name: /Table A/ })).toBeChecked();
+
+    state.targets = [tableB];
+    rerender(
+      <UserProvider user={{ id: 'u1', email: 'u1@example.com' }}>
+        <BattleView />
+      </UserProvider>,
+    );
+    await waitFor(() => expect(screen.getByRole('radio', { name: t.target.self })).toBeChecked());
+    expect(screen.getByText(t.target.removed.replace('{name}', 'Table A'))).toBeInTheDocument();
+
+    // Back on the list later: it is not marked again by itself
+    state.targets = [tableA, tableB];
+    rerender(
+      <UserProvider user={{ id: 'u1', email: 'u1@example.com' }}>
+        <BattleView />
+      </UserProvider>,
+    );
+    expect(screen.getByRole('radio', { name: t.target.self })).toBeChecked();
+  });
+
   it('falha de rede: oferece rolar localmente, e só rola no toque, sem chamar a rota de novo', async () => {
     vi.mocked(rpgWorldApi.post).mockRejectedValue(new TypeError('Failed to fetch'));
     renderBattle();
