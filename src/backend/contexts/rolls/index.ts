@@ -17,6 +17,8 @@ import { SupabaseRollTargetsRepository } from './infrastructure/supabase-roll-ta
  * would limit nothing. Best effort: it does not hold across instances.
  */
 const limiter = new SlidingWindowLimiter({ limit: 60, windowMs: 60_000 });
+/** The Battle's list of parties, its own count: read on every notice and every 30 s (#366). */
+const targetsLimiter = new SlidingWindowLimiter({ limit: 120, windowMs: 60_000 });
 
 export const createRollsContext = ({
   userClient,
@@ -37,7 +39,10 @@ export const createRollsContext = ({
     rollers: { dnd5e: new Dnd5eRoller(classes, items) },
     newId: () => crypto.randomUUID(),
   });
-  const targets = new RollTargetsUseCase(new SupabaseRollTargetsRepository(userClient));
+  const targets = new RollTargetsUseCase(
+    new SupabaseRollTargetsRepository(userClient),
+    targetsLimiter,
+  );
   return { roll: roll.execute.bind(roll), targets: targets.execute.bind(targets) };
 };
 

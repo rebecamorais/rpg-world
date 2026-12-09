@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { RollErrorCodes } from '../domain/RollError';
+import { RollError, RollErrorCodes } from '../domain/RollError';
+import { SlidingWindowLimiter } from '../domain/rate-limit';
 import type { RollTargetsRepo, TargetParty } from '../domain/roll-targets.repo';
 import { RollTargetsUseCase } from './roll-targets.use-case';
 
@@ -47,7 +48,13 @@ function repo({
 }
 
 const list = (actorId: string, characterId: string, over?: Parameters<typeof repo>[0]) =>
-  new RollTargetsUseCase(repo(over)).execute({ actorId, characterId });
+  new RollTargetsUseCase(
+    repo(over),
+    new SlidingWindowLimiter({ limit: 120, windowMs: 60_000 }),
+  ).execute({
+    actorId,
+    characterId,
+  });
 
 describe('RollTargetsUseCase', () => {
   it('dono de personagem de jogador: as mesas em que é membro ativo e o levou, com o combate', async () => {
@@ -89,5 +96,35 @@ describe('RollTargetsUseCase', () => {
     await expect(list('stranger', 'nope')).rejects.toMatchObject({
       code: RollErrorCodes.CHARACTER_NOT_FOUND,
     });
+  });
+});
+
+describe('limite de pedidos', () => {
+  it('passado o limite da pessoa, recusa com rate_limited e quando tentar de novo, sem ler nada', async () => {
+    let now = 0;
+    const limiter = new SlidingWindowLimiter({ limit: 2, windowMs: 60_000, now: () => now });
+    let reads = 0;
+    const counting = repo();
+    const useCase = new RollTargetsUseCase(
+      {
+        ...counting,
+        character: async (id) => {
+          reads++;
+          return counting.character(id);
+        },
+      },
+      limiter,
+    );
+    await useCase.execute({ actorId: OWNER, characterId: HERO });
+    now = 1_000;
+    await useCase.execute({ actorId: OWNER, characterId: HERO });
+    now = 2_000;
+    const refused = await useCase.execute({ actorId: OWNER, characterId: HERO }).catch((e) => e);
+    expect(refused).toBeInstanceOf(RollError);
+    expect(refused.code).toBe(RollErrorCodes.RATE_LIMITED);
+    expect(refused.details).toEqual({ retryAfter: 58 });
+    expect(reads).toBe(2);
+    // Another person has their own count
+    await expect(useCase.execute({ actorId: GM, characterId: GOBLIN })).resolves.toBeDefined();
   });
 });

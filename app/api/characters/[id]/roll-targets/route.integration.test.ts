@@ -125,4 +125,18 @@ describe('GET /api/characters/:id/roll-targets (Integration)', () => {
     sessions.push(stranger);
     expect((await targetsAs(stranger, heroId)).status).toBe(404);
   });
+
+  // Its own count, apart from the rolls': 120 a minute per person, then 429 with when to retry
+  it('limite: o pedido 121 no mesmo minuto é recusado com 429; outra pessoa segue', async () => {
+    const stranger = await createSignedInClient('looper');
+    sessions.push(stranger);
+    for (let i = 0; i < 120; i++) expect((await targetsAs(stranger, heroId)).status).toBe(404);
+    const refused = await targetsAs(stranger, heroId);
+    expect(refused.status).toBe(429);
+    expect(refused.body).toMatchObject({
+      error: 'roll_error_rate_limited',
+      retryAfter: expect.any(Number),
+    });
+    expect((await targetsAs(player, heroId)).status).toBe(200);
+  }, 120_000);
 });
