@@ -143,7 +143,7 @@ function ActionRow({
  * The sheet's attacks, read only (plan of #366, decision 5): what `actionsOnSheet` puts in the
  * Battle (each equipped weapon's actions, then the actions without an item), each with its attack
  * and damage buttons. The damage's "critical" is per action: marked by itself after that action's
- * critical hit, and cleared after the damage is rolled. Nothing here edits the sheet.
+ * critical hit, and cleared by its next attack. Nothing here edits the sheet.
  */
 export function AttacksList({
   actions,

@@ -110,6 +110,17 @@ function Harness({ r }: { r: Roller }) {
       >
         rolled-damage
       </button>
+      <button
+        type="button"
+        onClick={() =>
+          marks.afterRoll(
+            { what: `action:gen:${DAGGER}:melee:attack`, actionId: `gen:${DAGGER}:melee` },
+            false,
+          )
+        }
+      >
+        missed
+      </button>
     </>
   );
 }
@@ -150,7 +161,7 @@ describe('AttacksList', () => {
     expect(dagger).toHaveTextContent('Properties: Finesse, Light, Thrown');
   });
 
-  it('crítico marcado sozinho depois de um acerto crítico, só daquela ação, desmarcável, e limpo ao rolar o dano', async () => {
+  it('crítico marcado sozinho depois de um acerto crítico, só daquela ação, desmarcável, e limpo só no próximo ataque', async () => {
     const r = roller();
     renderWithProviders(<Harness r={r} />);
     const critOf = (name: string) =>
@@ -170,7 +181,10 @@ describe('AttacksList', () => {
     await userEvent.click(critOf('Dagger (melee)'));
     expect(critOf('Dagger (melee)')).not.toBeChecked();
     await userEvent.click(critOf('Dagger (melee)'));
+    // Every damage line of the hit is critical: the mark stays
     await userEvent.click(screen.getByText('rolled-damage'));
+    expect(critOf('Dagger (melee)')).toBeChecked();
+    await userEvent.click(screen.getByText('missed'));
     expect(critOf('Dagger (melee)')).not.toBeChecked();
   });
 

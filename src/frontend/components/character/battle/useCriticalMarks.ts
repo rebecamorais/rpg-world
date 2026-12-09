@@ -4,7 +4,8 @@ import type { RollRequest } from './roll-request';
 
 /**
  * Which actions' next damage is critical (plan of #366, decision 11): marked by itself after a
- * critical hit of that action, changed by hand, and cleared once that action's damage is rolled.
+ * critical hit of that action, changed by hand, and cleared by that action's next attack. Every
+ * damage line of a critical hit doubles its dice, so rolling one line keeps the mark for the next.
  */
 export function useCriticalMarks() {
   const [marked, setMarked] = useState<ReadonlySet<string>>(new Set());
@@ -18,15 +19,10 @@ export function useCriticalMarks() {
     });
   }, []);
 
-  /** After a roll: a critical attack marks its action, a damage roll clears it. */
+  /** After a roll: an attack marks its action when critical and clears it when not. */
   const afterRoll = useCallback(
     (request: Pick<RollRequest, 'what' | 'actionId'>, critical: boolean) => {
-      if (!request.actionId) return;
-      if (request.what.endsWith(':attack')) {
-        if (critical) set(request.actionId, true);
-      } else {
-        set(request.actionId, false);
-      }
+      if (request.actionId && request.what.endsWith(':attack')) set(request.actionId, critical);
     },
     [set],
   );
