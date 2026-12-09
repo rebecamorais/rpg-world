@@ -141,4 +141,41 @@ describe('ações (#366)', () => {
     expect(toPublicRoll(roll)).not.toHaveProperty('itemRef');
     expect(toPrivateRoll(roll, false)).not.toHaveProperty('critRange');
   });
+
+  // Owner's decision of 2026-12-09: an action's name could give away the monster
+  describe('rolagem pública do mestre por um NPC', () => {
+    const bite: CompletedRoll = { ...attack, characterId: 'dragon', characterIsNpc: true };
+
+    it('o evento não leva o NPC, o nome da ação nem a arma; a categoria, os dados e o total sim', () => {
+      const event = toPublicRoll(bite);
+      expect(event).toEqual({
+        rollId: 'roll-1',
+        actorId: 'gm',
+        characterId: null,
+        what: 'action:undisclosed:attack',
+        type: roll.result.type,
+        mode: 'advantage',
+        parts: roll.result.parts,
+        markers: roll.result.markers,
+        total: 18,
+        displayTotal: 18,
+      });
+    });
+
+    it('o id de uma ação gerada traz a arma: também não vai', () => {
+      const what = 'action:gen:dnd5e:srd-5.1:item:dagger:melee:damage:0';
+      const event = toPublicRoll({ ...bite, what, action: undefined });
+      expect(JSON.stringify(event)).not.toContain('dagger');
+      expect(event.what).toBe('action:undisclosed:damage:0');
+    });
+
+    it('a resposta do mestre continua completa', () => {
+      expect(toPrivateRoll(bite, true)).toMatchObject({
+        characterId: 'dragon',
+        what: attack.what,
+        label: 'Golpe certeiro',
+        itemRef: 'dnd5e:srd-5.2:item:dagger',
+      });
+    });
+  });
 });

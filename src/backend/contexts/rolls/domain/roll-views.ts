@@ -1,4 +1,5 @@
 import type { RollMode, RollResult, RollType } from '@shared/dice/roll';
+import { undisclosedWhat } from '@shared/dice/undisclosed-action';
 
 import { type RollTarget, targetText } from './roll-request';
 
@@ -59,8 +60,9 @@ export interface PrivateRoll {
 /**
  * The `roll` event on `party:<id>`: only what everyone at the table may see. No warnings (a
  * condition follows the combat's visibility, and the warning could leak it), no target, no hidden
- * flag, no character name (members have the names they may see from the roster). When in doubt,
- * a field stays out of here.
+ * flag, no character name (members have the names they may see from the roster). An NPC's roll
+ * says only who rolled, the category, the dice and the total (owner, 2026-12-09): its action or
+ * weapon could give the monster away. When in doubt, a field stays out of here.
  */
 export interface PublicRoll {
   rollId: string;
@@ -73,7 +75,7 @@ export interface PublicRoll {
   markers?: Markers;
   total: number;
   displayTotal: number;
-  /** A saved action's written name, built by the server from the saved sheet. */
+  /** A saved action's written name, built by the server from the saved sheet. Never an NPC's. */
   label?: string;
   itemRef?: string;
 }
@@ -115,13 +117,13 @@ export function toPublicRoll(roll: CompletedRoll): PublicRoll {
     actorId: roll.actorId,
     // An NPC's id would only tell players the id of a sheet they can't read (security review)
     characterId: roll.characterIsNpc ? null : roll.characterId,
-    what: roll.what,
+    what: roll.characterIsNpc ? undisclosedWhat(roll.what) : roll.what,
     type: result.type,
     mode: result.mode,
     parts: copy(result.parts),
     ...(result.markers && { markers: { ...result.markers } }),
     total: result.total,
     displayTotal: roll.displayTotal,
-    ...actionFields(roll),
+    ...(roll.characterIsNpc ? {} : actionFields(roll)),
   };
 }

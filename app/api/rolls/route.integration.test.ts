@@ -436,16 +436,33 @@ describe('POST /api/rolls (Integration)', () => {
       expect(body.error).toBe('roll_error_item_not_equipped');
     });
 
-    it('o mestre rola a ação do NPC dele na mesa', async () => {
+    it('o mestre rola a ação do NPC dele na mesa: a mesa não recebe o NPC nem a arma', async () => {
       const goblin = await createNpc(gm.userId);
       await carry(goblin, DAGGER, true);
-      const { status, body } = await rollAs(gm, {
-        characterId: goblin,
-        target: party(),
-        what: attack,
+      const asPlayer = await listenToRolls(player.client, partyId);
+      expect(asPlayer.status).toBe('SUBSCRIBED');
+      let response: Awaited<ReturnType<typeof rollAs>> | undefined;
+      await untilNotified(asPlayer.rolls, async () => {
+        response = await rollAs(gm, { characterId: goblin, target: party(), what: attack });
       });
-      expect(status).toBe(200);
-      expect(body).toMatchObject({ type: 'attack', published: true });
+
+      expect(response!.status).toBe(200);
+      expect(response!.body).toMatchObject({
+        type: 'attack',
+        what: attack,
+        characterId: goblin,
+        published: true,
+      });
+      const event = asPlayer.rolls.find((m) => m.payload.rollId === response!.body.rollId);
+      expect(event!.payload).toMatchObject({
+        actorId: gm.userId,
+        characterId: null,
+        type: 'attack',
+        what: 'action:undisclosed:attack',
+        total: response!.body.total,
+      });
+      expect(JSON.stringify(event!.payload)).not.toContain('dagger');
+      expect(JSON.stringify(event!.payload)).not.toContain(goblin);
     });
 
     it('colega de mesa com a ação de outra ficha: 404', async () => {

@@ -24,6 +24,7 @@ import {
 
 import type { PublicRoll } from '@backend/contexts/rolls/domain/roll-views';
 
+import { undisclosedWhat } from '@shared/dice/undisclosed-action';
 import { SheetRollError } from '@shared/systems/dnd5e/dice/sheet-roll';
 
 import { ApplyInitiative } from '../ApplyInitiative';
@@ -54,6 +55,10 @@ interface Shown {
 
 // How long after a timeout one's own `roll` event still counts as that roll's answer
 const LATE_EVENT_MS = 30_000;
+
+/** Whether an event is the one this request asked for: an NPC's action comes back without its name. */
+const answers = (heard: string, asked: string) =>
+  heard === asked || heard === undisclosedWhat(asked);
 
 /**
  * The Battle tab (#366): the sheet's numbers read only, a die beside each one, where the roll
@@ -167,7 +172,7 @@ export function BattleView() {
         if (
           current?.outcome.kind !== 'unknown' ||
           roll.actorId !== userId ||
-          roll.what !== current.request.what ||
+          !answers(roll.what, current.request.what) ||
           Date.now() - (current.waitingSince ?? 0) > LATE_EVENT_MS
         ) {
           return current;
@@ -266,7 +271,7 @@ export function BattleView() {
         case 'unknown': {
           // The event of this roll may have arrived while the request waited
           const heard = ownEvents.current.findLast(
-            (e) => e.heardAt >= startedAt && e.entry.what === request.what,
+            (e) => e.heardAt >= startedAt && answers(e.entry.what, request.what),
           );
           if (heard) {
             show(
