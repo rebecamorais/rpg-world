@@ -11,7 +11,7 @@
     "id": "5etools",
     "name": "5etools",
     "url": "https://github.com/5etools-mirror-3/5etools-src",
-    "description": "Dados e textos em inglês do SRD extraídos do 5etools (<https://github.com/5etools-mirror-3/5etools-src>, versão fixada em `scripts/content/5etools-source.ts`), só das entradas que ele marca como SRD, nas duas edições. Os textos são do SRD e seguem a licença dele (CC BY 4.0, atribuições acima)."
+    "description": "Dados e textos em inglês do SRD extraídos do 5etools (<https://github.com/5etools-mirror-3/5etools-src>, versão fixada em `scripts/content/5etools-source.ts`), só das entradas que ele marca como SRD, nas duas edições. As seções de regras que o 5etools só tem no texto dos livros (as regras gerais do SRD 5.1 e a Multiclasse das duas edições) saem desse texto, só as que o PDF do SRD imprime, com a redação corrigida pelo PDF. Os textos são do SRD e seguem a licença dele (CC BY 4.0, atribuições acima)."
   },
   {
     "id": "srd-5.1-es",

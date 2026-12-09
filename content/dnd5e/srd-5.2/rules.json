@@ -76,6 +76,7 @@
   { "id": "long-rest" },
   { "id": "magical-effect" },
   { "id": "monster" },
+  { "id": "multiclassing" },
   { "id": "nonplayer-character" },
   { "id": "object" },
   { "id": "occupied-space" },

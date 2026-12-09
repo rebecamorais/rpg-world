@@ -110,7 +110,10 @@ Esta é a fonte da regra; os outros docs apontam para cá.
 
 - **Ordem (30/11):** primeiro os dados do SRD em arquivo; as mudanças de ficha, criação, Mochila, combate e telas ficam para depois. Cada PR de conteúdo é só dados.
 - **Pronto (05/12):** o conteúdo do SRD está pronto para começar as mudanças de ficha quando as entregas de **dados** da fase estão em arquivo, aprovadas e integradas na `main`. Uma issue que também traz mudança de ficha (como a #283 ou a metade de ficha da #288) não precisa estar fechada; a parte de ficha dela entra depois, junto com as outras.
-- **Quais entregas de dados:** a lista é da dona e ainda não foi fechada.
+- **Quais entregas de dados (dona, SRD-D1, 08/12):** a lista está fechada; detalhes e provas em [srd-completude](2026-12-08-srd-completude.md#lista-de-entregas-de-dados-srd-d1).
+  - **Integradas na `main`:** magias, itens (comuns, venenos, navios, Barda, todos os mágicos), condições com o efeito da Exaustão, classes, raças/espécies, antecedentes, talentos, características opcionais, idiomas, maestria de armas, glossário de 2024, ações, estados, sentidos, doenças, armadilhas, perigos, criaturas e a tabela de bugigangas de 2024 (`items.json#trinket`).
+  - **Pendente:** as regras gerais do SRD 5.1 (47 seções, com a Inspiração de 2014) e a Multiclasse das duas edições, em `rules.json` (branch `feat/srd-completude`). Com ela integrada, as entregas de dados estão completas.
+  - **Fora de propósito:** os Panteões e os Planos de Existência do 5.1; o texto corrido dos capítulos do 5.2.1 fora do glossário (o glossário já define cada termo); a tabela de bugigangas do 5.1, que o SRD 5.1 não tem; as traduções em português dos arquivos novos, que vêm pelo Weblate.
 - **Quem depende disto:** as rolagens ([desenho](../superpowers/specs/2026-12-05-rolagens-design.md), épico #362) e as partes de ficha das issues de conteúdo.
 
 ---
