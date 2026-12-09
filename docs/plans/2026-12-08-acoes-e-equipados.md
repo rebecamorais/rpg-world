@@ -2,7 +2,7 @@
 
 > **Para agentes:** use superpowers:executing-plans, tarefa por tarefa. Os passos usam caixas (`- [ ]`). Os títulos das tarefas ficam como `### Task N` para o lote do `work-batch` contar as tarefas.
 
-**Estado:** em execução em 08/12 (branch `feat/acoes-e-equipados`, sem PR), sob a aprovação do épico #362 e do desenho pela dona. Fonte de verdade: o [desenho de rolagens](../superpowers/specs/2026-12-05-rolagens-design.md), seções 5 e 6 (e 1 a 4 para o motor, já na `main` pela #363), e o aceite da #365. As decisões de arquitetura do desenho estão encerradas; este plano só decide o que o desenho deixou para a implementação (decisões do Claude, que a dona pode rever no PR).
+**Estado:** tarefas 1 a 6 feitas em 08/12 (branch `feat/acoes-e-equipados`, sem PR), sob a aprovação do épico #362 e do desenho pela dona. Fonte de verdade: o [desenho de rolagens](../superpowers/specs/2026-12-05-rolagens-design.md), seções 5 e 6 (e 1 a 4 para o motor, já na `main` pela #363), e o aceite da #365. As decisões de arquitetura do desenho estão encerradas; este plano só decide o que o desenho deixou para a implementação (decisões do Claude, que a dona pode rever no PR).
 
 **Objetivo:** o estado "equipado" nas pilhas da mochila (migration só de adição) e as ações: geradas das armas equipadas, com id estável, e salvas pela pessoa em `system_data.actions`, validadas no servidor pelo motor de dados, com o ciclo de vida das tabelas das seções 5 e 6. Edição na Mochila.
 
@@ -59,36 +59,49 @@
 
 ### Task 1: migration e funções do banco
 
-- [ ] Testes primeiro (`inventory-equipped.integration.test.ts`): cada linha da tabela do `equipped`; a migration não muda nenhuma linha (roda de novo numa transação desfeita e compara `inventory_items` e `characters` de um dono antes e depois); grants (anon não executa as funções novas).
-- [ ] `duplicate-character.integration.test.ts`: `equipped` copiado.
-- [ ] Migration; `lib/types/database.ts` com a coluna e as funções.
+- [x] Testes primeiro (`inventory-equipped.integration.test.ts`): cada linha da tabela do `equipped`; a migration não muda nenhuma linha (roda de novo numa transação desfeita e compara `inventory_items` e `characters` de um dono antes e depois); grants (anon não executa as funções novas).
+- [x] `equipped` copiado ao duplicar (no mesmo `inventory-equipped.integration.test.ts`).
+- [x] Migration; `lib/types/database.ts` com a coluna e as funções.
 
 ### Task 2: equipar pela API
 
-- [ ] Testes do repositório, do caso de uso (categoria, item desconhecido, dono) e da rota.
-- [ ] `InventoryEntry.equipped`, `setEquipped`, `addItem(..., equipped)`, schemas e rota.
+- [x] Testes do repositório, do caso de uso (categoria, item desconhecido, dono) e da rota.
+- [x] `InventoryEntry.equipped`, `setEquipped`, `addItem(..., equipped)`, schemas e rota.
 
 ### Task 3: ações no sistema
 
-- [ ] Testes: ids; tabela das armas cobre as duas fontes; geração (acuidade, distância, arremesso, versátil, `PROF` só com proficiência, dardo, item sem dano); F13; ciclo de vida (uma por linha); validação (tag desconhecida, fora dos limites, dano que passa do limite no crítico, acerto sem d20, `replaces` mal formado, ids repetidos).
-- [ ] Código em `shared/systems/dnd5e/actions/`.
+- [x] Testes: ids; tabela das armas cobre as duas fontes; geração (acuidade, distância, arremesso, versátil, `PROF` só com proficiência, dardo, item sem dano); F13; ciclo de vida (uma por linha); validação (tag desconhecida, fora dos limites, dano que passa do limite no crítico, acerto sem d20, `replaces` mal formado, ids repetidos).
+- [x] Código em `shared/systems/dnd5e/actions/`.
 
 ### Task 4: ficha guarda as ações
 
-- [ ] Testes: mapper e `toJSON`; caso de uso aceita e recusa; schema da API; ida e volta (`supabase-character.repository.integration.test.ts`) com `actions`, `hiddenActions` e `settings`.
-- [ ] Entidade, mapper, `CharacterUpdates`, schema, erro novo e mensagem.
+- [x] Testes: mapper e `toJSON`; caso de uso aceita e recusa; schema da API; ida e volta (`supabase-character.repository.integration.test.ts`) com `actions`, `hiddenActions` e `settings`.
+- [x] Entidade, mapper, `CharacterUpdates`, schema, erro novo e mensagem.
 
 ### Task 5: Mochila
 
-- [ ] Testes de componente (`Backpack.unit.test.tsx` e os novos): equipar, só nas categorias certas, não no baú; ações da arma; ajustar copia a fórmula padrão e grava com `replaces`; ocultar; fórmula inválida mostra o erro e não grava; ações sem item com apagar.
-- [ ] Componentes e textos em `messages/en.json` e `messages/pt.json`.
-- [ ] Conferir no app, nos dois temas e no celular.
+- [x] Testes de componente (`dnd5e/BackpackActions.unit.test.tsx`): equipar, só nas categorias certas, não no baú; ações da arma; ajustar copia a fórmula padrão e grava com `replaces`; ocultar; fórmula inválida mostra o erro e não grava; ações sem item com apagar.
+- [x] Componentes e textos em `messages/en.json` e `messages/pt.json`.
+- [x] Conferir no app, nos dois temas e no celular.
 
 ### Task 6: docs e conferência
 
-- [ ] `docs/INDEX.md`: este plano e a linha de "Dados e rolagens".
-- [ ] `npx tsc --noEmit`, `npm run lint`, `npm run knip`, unidade inteira, integração e e2e pela fila; revisão independente.
+- [x] `docs/INDEX.md`: este plano e a linha de "Dados e rolagens".
+- [x] `npx tsc --noEmit`, `npm run lint`, `npm run knip`, unidade inteira, integração e e2e pela fila; revisão independente.
+
+## Na execução
+
+- **Fronteira do sistema:** os componentes novos da Mochila que leem as regras de D&D ficam em `src/frontend/components/character/inventory/dnd5e/` (a catraca libera a pasta `dnd5e`); o `Backpack.tsx` só os monta, por um contexto (`item-extras.tsx`) que o baú da mesa não fornece.
+- **Fórmulas na tela:** mostradas com as tags do idioma (`toLocalized`, novo em `tag-aliases.ts`: `DEX` vira `DES` em `pt`) e gravadas canônicas.
+- **Erro ao salvar:** `character_error_action_invalid` com `index`, `field`, `line` e `diceCode` (não `code`, que no corpo da resposta é o do conflito 409).
+- **Uma função que devolve uma linha vazia** chega pela Data API como uma linha de nulos, não `null` (teste de `move_inventory_item` com dono errado).
+- **Baselines:** as quatro da Mochila (`sheet-inventory`, claro e escuro, desktop e celular) mudaram só pelo card "Ações sem item"; atualizadas pelo `npm run test:visual -- --update-snapshots`, e as outras 18 seguem iguais.
+- **Revisão independente (08/12):** procederam e foram corrigidos: o acerto salvo agora é conferido também com vantagem (`1d20 + 99d6` passava ao salvar e falhava ao rolar com vantagem); `move_inventory_item` junta as pilhas quando outra transação cria a do destino no meio (antes dava erro de UNIQUE); o gatilho também não deixa equipar na algibeira; o tipo do dano salvo é um dos `DAMAGE_TYPES`; o botão de equipar se chama "Equipar {nome}" com `aria-pressed` (antes dizia "Equipado" nos dois estados). Não corrigidos, anotados: a repetição de uma mudança de lugar com a mesma chave, depois de a pilha inteira ir para outro dono, devolve vazio (a função não tem uso no app ainda); um item que saiu do conteúdo não mostra o botão de desequipar (a API aceita); a tela não avisa antes de passar de 50 ações ou 200 ocultas (o servidor recusa).
 
 ## Para a dona
 
-(preenchido no fim da execução)
+1. **Juntar pilhas noutro personagem:** segui o desenho ao pé da letra: ao mover uma pilha para outro personagem que já tem o mesmo item equipado, a pilha juntada fica **desequipada** ("senão `false`"). Se a intenção era manter o equipado de quem recebe, é uma linha no `move_inventory_item`.
+2. **Card "Ações sem item" sempre visível** na Mochila, com "Nova ação" (para o Ataque Desarmado e outras sem item); o desenho só fala das ações cujo item saiu. Mudou as baselines da Mochila.
+3. **Onde as ações salvam:** pelo rascunho e a barra de Salvar, como os outros campos da ficha; equipar salva na hora, como o resto da mochila.
+4. **Mover sem tela:** `move_inventory_item` existe no banco e tem testes, mas o app ainda não tem tela de mover entre lugares.
+5. **Arma simples ou marcial** vem de uma tabela no sistema (`weapon-bases.ts`), não do importador; um teste falha se uma arma nova com dano ficar de fora.
