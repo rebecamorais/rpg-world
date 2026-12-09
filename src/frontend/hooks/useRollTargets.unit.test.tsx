@@ -35,6 +35,20 @@ describe('useRollTargets', () => {
     expect(rpgWorldApi.get).toHaveBeenCalledWith('/api/characters/c1/roll-targets');
   });
 
+  // "Only me" opens no channel, so no notice says a combat started: the list is read again
+  it('sem canal aberto, lê de novo a cada 30 s', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      vi.mocked(rpgWorldApi.get).mockResolvedValue([]);
+      renderHookWithProviders(() => useRollTargets('c1'));
+      await waitFor(() => expect(rpgWorldApi.get).toHaveBeenCalledTimes(1));
+      await vi.advanceTimersByTimeAsync(30_000);
+      await waitFor(() => expect(rpgWorldApi.get).toHaveBeenCalledTimes(2));
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('desligado (demo), não pede nada', () => {
     renderHookWithProviders(() => useRollTargets('c1', { enabled: false }));
     expect(rpgWorldApi.get).not.toHaveBeenCalled();

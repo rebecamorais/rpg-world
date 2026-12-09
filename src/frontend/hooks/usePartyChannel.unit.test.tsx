@@ -113,6 +113,17 @@ describe('usePartyChannel', () => {
     expect(invalidate).not.toHaveBeenCalledWith({ queryKey: encounterQueryKey('party-1') });
   });
 
+  // A combat that starts or ends changes where the character's roll goes (plan of #366, decision 7)
+  it('o aviso "encounter" busca de novo os destinos de rolagem', async () => {
+    const { queryClient } = renderHookWithProviders(() => usePartyChannel('party-1'));
+    const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
+    await subscribed();
+
+    await act(async () => broadcast('encounter'));
+
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ROLL_TARGETS_QUERY_KEY });
+  });
+
   it('cada SUBSCRIBED busca de novo a mesa e o baú também', async () => {
     const { queryClient } = renderHookWithProviders(() => usePartyChannel('party-1'));
     const invalidate = vi.spyOn(queryClient, 'invalidateQueries');

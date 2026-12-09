@@ -23,9 +23,10 @@ import { getSupabaseBrowserClient } from '@lib/supabase-browser';
 type Notice = { queries: QueryKey[]; pendingWrite?: QueryKey };
 
 const notices = (partyId: string): Record<'encounter' | 'party' | 'chest', Notice> => ({
-  // Combat changes, and sheets saved while in it
+  // Combat changes, and sheets saved while in it; a combat that starts or ends also changes
+  // where each character's roll goes (#366)
   encounter: {
-    queries: [encounterQueryKey(partyId)],
+    queries: [encounterQueryKey(partyId), ROLL_TARGETS_QUERY_KEY],
     pendingWrite: encounterQueryKey(partyId),
   },
   // Who is at the table, the characters they brought, the party itself; the party list shows the

@@ -10,9 +10,13 @@ import type { PublicRoll } from '@backend/contexts/rolls/domain/roll-views';
 
 export type { RollTargetView };
 
+// "Only me" listens to no party, so no notice says a combat started there
+const REFETCH_MS = 30_000;
+
 /**
  * The parties this person may roll the character to, from the server (the same rule as the roll
- * route). Fetched again when a party notice says the table changed, and after a 403 on a roll.
+ * route). Fetched again when a party or combat notice says the table changed, after a 403 on a
+ * roll, and every 30 s while the tab is visible, for the parties whose channel isn't open.
  */
 export function useRollTargets(characterId: string, { enabled = true } = {}) {
   return useQuery({
@@ -20,6 +24,7 @@ export function useRollTargets(characterId: string, { enabled = true } = {}) {
     queryFn: () => rpgWorldApi.get<RollTargetView[]>(`/api/characters/${characterId}/roll-targets`),
     enabled: enabled && !!characterId,
     retry: false,
+    refetchInterval: REFETCH_MS,
   });
 }
 
