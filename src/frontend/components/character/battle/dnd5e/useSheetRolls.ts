@@ -1,0 +1,53 @@
+import { useMemo } from 'react';
+
+import { useLoadedCharacter } from '@frontend/context/CharacterContext';
+import { useClassResources } from '@frontend/hooks/useClassResources';
+import { useInventory } from '@frontend/hooks/useInventory';
+import { rollLocally } from '@frontend/lib/rolls/dnd5e/local-roll';
+
+import type { RollMode } from '@shared/dice/roll';
+import type { CarriedStack, SheetAction } from '@shared/systems/dnd5e/actions/action-lifecycle';
+import type { WeaponItem } from '@shared/systems/dnd5e/actions/generated-actions';
+import { battleActions } from '@shared/systems/dnd5e/dice/action-roll';
+import {
+  type ClassLookup,
+  checkDisplay,
+  rollSheetOf,
+  sheetRules,
+} from '@shared/systems/dnd5e/dice/sheet-roll';
+
+/**
+ * The sheet on screen as the rolls read it (plan of #366, decision 4): the same `rollSheetOf`,
+ * `checkDisplay` and `battleActions` the server uses, with the class content the Status already
+ * loads and the character's own containers. The numbers shown are the ones the route adds, and a
+ * local roll sums the same.
+ */
+export function useSheetRolls(characterId: string) {
+  const character = useLoadedCharacter();
+  const sheet = useMemo(() => rollSheetOf(character), [character]);
+  const { content } = useClassResources(character.edition ?? '2014', sheet.classId);
+  const { inventory } = useInventory(characterId);
+
+  return useMemo(() => {
+    // The rules only ever ask for the sheet's own class, in its rule edition: the one loaded here
+    const classes: ClassLookup = { resources: () => content };
+    const entries = inventory?.items ?? [];
+    const stacks: CarriedStack[] = entries.map((e) => ({ ref: e.ref, equipped: e.equipped }));
+    const byRef = new Map(entries.flatMap((e) => (e.item ? [[e.ref, e.item] as const] : [])));
+    const items = (ref: string): WeaponItem | null => byRef.get(ref) ?? null;
+    const actions: SheetAction[] = battleActions(sheet, sheetRules(sheet, classes), {
+      stacks,
+      items,
+    });
+
+    return {
+      sheet,
+      actions,
+      /** The item behind an action, from the backpack (its name and properties). */
+      itemOf: (ref: string | undefined) => (ref ? (byRef.get(ref) ?? null) : null),
+      display: (what: string) => checkDisplay(sheet, what, { classes }),
+      rollLocal: (what: string, mode: RollMode) =>
+        rollLocally(sheet, what, mode, { classes, stacks, items }),
+    };
+  }, [sheet, content, inventory]);
+}

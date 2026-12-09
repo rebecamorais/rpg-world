@@ -37,7 +37,7 @@ const part = z.discriminatedUnion('kind', [
  * dropped, and fields it does not know (a `warnings` that should never be there) are stripped, so
  * nothing outside the public shape reaches the screen.
  */
-export const publicRollSchema = z.object({
+const publicRollSchema = z.object({
   rollId: z.string().min(1),
   actorId: z.string().min(1),
   characterId: z.string().nullable(),

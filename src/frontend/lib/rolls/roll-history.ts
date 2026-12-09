@@ -10,13 +10,13 @@ export const HISTORY_LIMIT = 100;
 const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 const VERSION = 1;
 
-export const HISTORY_PREFIX = 'rpgworld:rolls:';
+const HISTORY_PREFIX = 'rpgworld:rolls:';
 export const TARGET_PREFIX = 'rpgworld:roll-target:';
 
 /** The account's key, or the demo's (no account). */
 export const historyKey = (userId: string | null) => `${HISTORY_PREFIX}${userId ?? 'demo'}`;
 
-export interface HistoryWarning {
+interface HistoryWarning {
   code: string;
   [detail: string]: unknown;
 }

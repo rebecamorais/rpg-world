@@ -10,6 +10,9 @@ const Popover = PopoverPrimitive.Root;
 
 const PopoverTrigger = PopoverPrimitive.Trigger;
 
+/** Places the content next to an element that is not the trigger (`virtualRef`). */
+const PopoverAnchor = PopoverPrimitive.Anchor;
+
 function PopoverContent({
   className,
   sideOffset = 4,
@@ -31,4 +34,4 @@ function PopoverContent({
   );
 }
 
-export { Popover, PopoverTrigger, PopoverContent };
+export { Popover, PopoverTrigger, PopoverAnchor, PopoverContent };

@@ -318,7 +318,8 @@
       "spells": "Grimório",
       "inventory": "Inventário",
       "appearance": "Aparência",
-      "label": "Abas da ficha"
+      "label": "Abas da ficha",
+      "battle": "Batalha"
     },
     "emptyStates": {
       "lore": "A biografia e características físicas aparecerão aqui em breve.",
@@ -2135,7 +2136,12 @@
     "warnings": {
       "weapon-not-proficient": "Sem proficiência nesta arma: o bônus de proficiência não entra.",
       "weapon-property-not-applied": "{property}: pode dar desvantagem neste ataque. Não aplicado.",
-      "crit-range-not-applied": "Sua faixa de crítico ({from}–20) só vale para armas e Ataque Desarmado: esta rolagem usou 20."
+      "crit-range-not-applied": "Sua faixa de crítico ({from}–20) só vale para armas e Ataque Desarmado: esta rolagem usou 20.",
+      "condition-not-applied": "{condition}: {effect}. Não aplicado.",
+      "remarkable-athlete-advantage": "Atleta Extraordinário dá vantagem nesta rolagem. Escolha vantagem antes de rolar.",
+      "jack-of-all-trades-initiative": "Pau para Toda Obra somaria metade do bônus de proficiência à iniciativa. Não somado.",
+      "remarkable-athlete-initiative": "Atleta Extraordinário somaria metade do bônus de proficiência à iniciativa. Não somado.",
+      "other": "Uma regra pode afetar esta rolagem e não foi aplicada."
     },
     "target": {
       "legend": "Rolar para",
@@ -2146,6 +2152,99 @@
       "toSelf": "Só para você",
       "offline": "A conexão com a mesa caiu; rolagens podem faltar.",
       "removed": "Você não está mais em {name}. Agora as rolagens são só para você."
+    },
+    "battle": {
+      "vitals": "Números do combate",
+      "modeLegend": "Próxima rolagem",
+      "modes": {
+        "normal": "Normal",
+        "advantage": "Vantagem",
+        "disadvantage": "Desvantagem"
+      },
+      "modeNeedsD20": "Vantagem e desvantagem precisam de exatamente um d20.",
+      "saves": "Salvaguardas",
+      "skills": "Perícias",
+      "abilities": "Testes de atributo",
+      "attacks": "Ataques",
+      "attacksEmpty": "Nenhum ataque ainda. Equipe uma arma na Mochila, ou escreva uma ação lá.",
+      "attack": "Ataque",
+      "damage": "Dano",
+      "critical": "Crítico",
+      "criticalHint": "Dobra os dados de dano.",
+      "properties": "Propriedades: {list}",
+      "halfHint": "{rule}: metade do bônus de proficiência, arredondada para baixo.",
+      "roll": "Rolar {what}",
+      "withMode": {
+        "advantage": "com vantagem",
+        "disadvantage": "com desvantagem",
+        "critical": "como crítico"
+      },
+      "forParty": "para {name}",
+      "demoLocal": "No demo toda rolagem é local: nada é enviado."
+    },
+    "what": {
+      "save": "Salvaguarda de {ability}",
+      "check": "Teste de {ability}",
+      "initiative": "Iniciativa",
+      "attackOf": "Ataque: {name}",
+      "damageOf": "Dano: {name}",
+      "attack": "Ataque",
+      "damage": "Dano",
+      "free": "{formula}"
+    },
+    "result": {
+      "total": "Total",
+      "showSum": "Ver a soma",
+      "kept": "vale",
+      "fromFormula": "da fórmula",
+      "natural20": "20 natural",
+      "natural1": "1 natural",
+      "critical": "Acerto crítico",
+      "critRange": "crítico ({from}–20, {rule})",
+      "rules": {
+        "improved-critical": "Crítico Aprimorado",
+        "superior-critical": "Crítico Superior",
+        "reliable-talent": "Talento Confiável"
+      },
+      "modes": {
+        "advantage": "com vantagem",
+        "disadvantage": "com desvantagem",
+        "critical": "crítico"
+      },
+      "warnings": "Não aplicado",
+      "notPublished": "Rolado, mas não chegou à mesa.",
+      "copy": "Copiar o texto",
+      "copied": "Copiado",
+      "local": "Local, não verificada",
+      "failed": "A rolagem não chegou ao servidor.",
+      "rollLocally": "Rolar localmente",
+      "unknown": "Sem resposta a tempo: pode ter chegado à mesa.",
+      "retryAfter": "Tente de novo em {seconds} s.",
+      "announce": "{what}: {total}"
+    },
+    "history": {
+      "title": "Histórico",
+      "empty": "Nenhuma rolagem ainda.",
+      "unavailable": "Histórico indisponível neste navegador. As rolagens funcionam.",
+      "gm": "Mestre",
+      "someone": "Alguém da mesa",
+      "you": "Você",
+      "by": "{actor} por {character}",
+      "local": "local"
+    },
+    "free": {
+      "title": "Rolagem livre",
+      "formula": "Fórmula",
+      "placeholder": "1d20 + DES",
+      "dice": "Dados"
+    },
+    "effects": {
+      "disadvantage": "desvantagem",
+      "advantage": "vantagem",
+      "auto-fail": "falha automática",
+      "may-fail": "pode falhar",
+      "may-affect": "pode afetar esta rolagem",
+      "penalty": "−{value} na rolagem"
     }
   }
 }

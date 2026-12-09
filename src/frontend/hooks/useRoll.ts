@@ -33,11 +33,7 @@ export type RollOutcome =
   | { status: 'busy' };
 
 /** A history entry for this person's own answer from the route. */
-export function ownEntry(
-  roll: PrivateRoll,
-  who: HistoryEntry['who'],
-  at = Date.now(),
-): HistoryEntry {
+function ownEntry(roll: PrivateRoll, who: HistoryEntry['who'], at = Date.now()): HistoryEntry {
   const partyId = roll.target.startsWith('party:') ? roll.target.slice('party:'.length) : undefined;
   return {
     id: roll.rollId,

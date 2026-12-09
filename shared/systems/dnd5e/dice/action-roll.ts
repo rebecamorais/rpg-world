@@ -28,7 +28,7 @@ export interface ActionSources {
 const ACTION = /^action:(.+):(attack|damage:(\d+))$/;
 
 /** The sheet's active weapon proficiencies, by id, as the Proficiencies card shows them. */
-export function weaponProficienciesOf(sheet: RollSheet, context: SheetRules): string[] {
+function weaponProficienciesOf(sheet: RollSheet, context: SheetRules): string[] {
   const shown = effectiveProficiencies(sheet.proficiencies, {
     defaults: context.defaults,
     content: context.content,

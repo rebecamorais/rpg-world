@@ -4,9 +4,13 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { SheetTabBar } from './SheetTabBar';
 
-const route = vi.hoisted(() => ({ pathname: '/', search: '' }));
+const route = vi.hoisted(() => ({
+  pathname: '/',
+  search: '',
+  params: { id: 'c1' } as Record<string, string>,
+}));
 vi.mock('next/navigation', () => ({
-  useParams: () => ({ id: 'c1' }),
+  useParams: () => route.params,
   usePathname: () => route.pathname,
   useSearchParams: () => new URLSearchParams(route.search),
 }));
@@ -14,12 +18,18 @@ vi.mock('next/navigation', () => ({
 const tabs = messages.characters.tabs;
 
 describe('SheetTabBar', () => {
-  it('leva às quatro abas da ficha e marca a aberta', () => {
+  it('leva às cinco abas da ficha, a Batalha depois do Status, e marca a aberta', () => {
     route.pathname = '/system/dnd5e/character/c1/spells';
     renderWithProviders(<SheetTabBar characterId="c1" system="dnd5e" />);
 
     const nav = screen.getByRole('navigation', { name: tabs.label });
-    expect(nav.querySelectorAll('a')).toHaveLength(4);
+    const links = [...nav.querySelectorAll('a')].map((a) => a.textContent);
+    expect(links).toEqual([tabs.status, tabs.battle, tabs.lore, tabs.spells, tabs.inventory]);
+    expect(nav.querySelector('ul')).toHaveClass('grid-cols-5');
+    expect(screen.getByRole('link', { name: tabs.battle })).toHaveAttribute(
+      'href',
+      '/system/dnd5e/character/c1/battle',
+    );
     expect(screen.getByRole('link', { name: tabs.spells })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('link', { name: tabs.status })).not.toHaveAttribute('aria-current');
     expect(screen.getByRole('link', { name: tabs.status })).toHaveAttribute(
@@ -61,5 +71,17 @@ describe('SheetTabBar', () => {
       '/system/dnd5e/character/c1/lore',
     );
     route.search = '';
+  });
+
+  // Rolling by someone else's sheet is #367: the GM reading a player's sheet gets no Battle
+  it('na ficha lida pelo mestre na mesa, sem a Batalha: quatro abas', () => {
+    route.params = { partyId: 'p1', id: 'c1' };
+    route.pathname = '/parties/p1/characters/c1';
+    renderWithProviders(<SheetTabBar characterId="c1" system="dnd5e" />);
+    const nav = screen.getByRole('navigation', { name: tabs.label });
+    expect(nav.querySelectorAll('a')).toHaveLength(4);
+    expect(screen.queryByRole('link', { name: tabs.battle })).not.toBeInTheDocument();
+    expect(nav.querySelector('ul')).toHaveClass('grid-cols-4');
+    route.params = { id: 'c1' };
   });
 });
