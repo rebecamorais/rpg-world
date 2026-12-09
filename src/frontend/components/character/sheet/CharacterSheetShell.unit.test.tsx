@@ -13,6 +13,7 @@ const PATH = '/parties/p1/characters/c1';
 vi.mock('next/navigation', () => ({
   useParams: () => ({ partyId: 'p1' }),
   usePathname: () => PATH,
+  useSearchParams: () => new URLSearchParams(),
   useRouter: () => ({ push: vi.fn() }),
 }));
 vi.mock('@frontend/context/UserContext', () => ({

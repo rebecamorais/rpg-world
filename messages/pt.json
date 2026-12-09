@@ -2136,6 +2136,16 @@
       "weapon-not-proficient": "Sem proficiência nesta arma: o bônus de proficiência não entra.",
       "weapon-property-not-applied": "{property}: pode dar desvantagem neste ataque. Não aplicado.",
       "crit-range-not-applied": "Sua faixa de crítico ({from}–20) só vale para armas e Ataque Desarmado: esta rolagem usou 20."
+    },
+    "target": {
+      "legend": "Rolar para",
+      "self": "Só para mim",
+      "combat": "em combate",
+      "lastTime": "Última vez: {name}",
+      "toParty": "Para: {name}",
+      "toSelf": "Só para você",
+      "offline": "A conexão com a mesa caiu; rolagens podem faltar.",
+      "removed": "Você não está mais em {name}. Agora as rolagens são só para você."
     }
   }
 }

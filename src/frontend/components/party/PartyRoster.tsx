@@ -19,6 +19,7 @@ export function PartyRoster({
   people,
   myCharacterIds = [],
   emptyAction,
+  partyId,
 }: {
   roster: RosterCharacter[];
   people: PartyPerson[];
@@ -26,6 +27,8 @@ export function PartyRoster({
   myCharacterIds?: string[];
   /** The way to bring someone, shown while the table is empty. */
   emptyAction?: React.ReactNode;
+  /** The party shown: "Edit sheet" carries it to the sheet. */
+  partyId?: string;
 }) {
   const t = useTranslations('parties.page');
   const usernames = new Map(people.map((p) => [p.userId, p.username]));
@@ -72,6 +75,7 @@ export function PartyRoster({
                         name={character.name}
                         source={{ kind: 'own' }}
                         canEdit
+                        fromParty={partyId}
                       />
                     </div>
                   )}

@@ -149,7 +149,7 @@ describe('CombatRow', () => {
       expect(screen.getByText(fill(t.deathSaves, { successes: 2, failures: 1 }))).toBeVisible();
     });
 
-    it('o nome abre a ficha certa: a da mesa para jogador, a normal para inimigo', () => {
+    it('o nome abre a ficha certa: a da mesa para jogador, a normal (com a mesa) para inimigo', () => {
       renderRow();
       expect(screen.getByRole('link', { name: /^Arani/ })).toHaveAttribute(
         'href',
@@ -159,7 +159,7 @@ describe('CombatRow', () => {
       renderRow(goblin());
       expect(screen.getByRole('link', { name: /^Goblin/ })).toHaveAttribute(
         'href',
-        '/system/dnd5e/character/goblin',
+        '/system/dnd5e/character/goblin?party=party-1',
       );
     });
 

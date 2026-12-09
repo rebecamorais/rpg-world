@@ -4,10 +4,11 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { SheetTabBar } from './SheetTabBar';
 
-const route = vi.hoisted(() => ({ pathname: '/' }));
+const route = vi.hoisted(() => ({ pathname: '/', search: '' }));
 vi.mock('next/navigation', () => ({
   useParams: () => ({ id: 'c1' }),
   usePathname: () => route.pathname,
+  useSearchParams: () => new URLSearchParams(route.search),
 }));
 
 const tabs = messages.characters.tabs;
@@ -42,5 +43,23 @@ describe('SheetTabBar', () => {
     // The menu shows from sm up and the bar hides from md up: same breakpoints as the Sidebar
     const nav = screen.getByRole('navigation', { name: tabs.label });
     expect(nav).toHaveClass('sm:left-(--sidebar-offset)', 'md:hidden');
+  });
+
+  it('o contexto da mesa (?party=) segue de aba em aba; um valor que não é id não segue', () => {
+    route.pathname = '/system/dnd5e/character/c1';
+    route.search = '?party=6f1c2a4e-8b3d-4c5e-9f7a-1b2c3d4e5f60';
+    const { unmount } = renderWithProviders(<SheetTabBar characterId="c1" system="dnd5e" />);
+    expect(screen.getByRole('link', { name: tabs.lore })).toHaveAttribute(
+      'href',
+      '/system/dnd5e/character/c1/lore?party=6f1c2a4e-8b3d-4c5e-9f7a-1b2c3d4e5f60',
+    );
+    unmount();
+    route.search = '?party=<script>';
+    renderWithProviders(<SheetTabBar characterId="c1" system="dnd5e" />);
+    expect(screen.getByRole('link', { name: tabs.lore })).toHaveAttribute(
+      'href',
+      '/system/dnd5e/character/c1/lore',
+    );
+    route.search = '';
   });
 });

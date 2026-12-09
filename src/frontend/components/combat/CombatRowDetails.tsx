@@ -182,6 +182,7 @@ export function CombatRowDetails({
           name={row.name}
           source={isNpc ? { kind: 'own' } : { kind: 'party', partyId }}
           canEdit={isNpc}
+          fromParty={partyId}
         />
         {swapWith.map((neighbor) => (
           <Button

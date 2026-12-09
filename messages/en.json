@@ -2136,6 +2136,16 @@
       "weapon-not-proficient": "Not proficient with this weapon: the proficiency bonus isn’t added.",
       "weapon-property-not-applied": "{property}: may give disadvantage on this attack. Not applied.",
       "crit-range-not-applied": "Your critical range ({from}–20) only counts for weapons and Unarmed Strike: this roll used 20."
+    },
+    "target": {
+      "legend": "Roll for",
+      "self": "Only me",
+      "combat": "in combat",
+      "lastTime": "Last time: {name}",
+      "toParty": "To: {name}",
+      "toSelf": "Only for you",
+      "offline": "The connection to the table dropped; rolls may be missing.",
+      "removed": "You’re no longer at {name}. Rolls are only for you now."
     }
   }
 }
