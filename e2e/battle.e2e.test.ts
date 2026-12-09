@@ -88,7 +88,9 @@ test.describe('aba Batalha (#366)', () => {
     expect(rolled).toMatchObject({ type: 'damage', mode: 'critical' });
     expect(rolled.parts[0]).toMatchObject({ kind: 'dice', count: 2, faces: 4 });
     await page.keyboard.press('Escape');
-    // Cleared once the damage is rolled
+    // Kept for the hit's other damage lines; the next attack (or the person) clears it
+    await expect(dagger.getByRole('checkbox', { name: /Critical/ })).toBeChecked();
+    await dagger.getByRole('checkbox', { name: /Critical/ }).uncheck();
     await expect(dagger.getByRole('checkbox', { name: /Critical/ })).not.toBeChecked();
   });
 
