@@ -4,6 +4,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -15,6 +16,7 @@ import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
 import { rpgWorldApi } from '@frontend/lib/api-client/rpg-world-api';
+import { browserStorage, clearRollStorage, historyKey } from '@frontend/lib/rolls/roll-history';
 
 import { createDemoTransport } from './transport';
 import type { DemoData } from './types';
@@ -88,6 +90,8 @@ export function DemoProvider({ data, children }: { data: DemoData; children: Rea
     rpgWorldApi.setTransport(createDemoTransport(data, refuseWrite));
     return () => rpgWorldApi.setTransport(null);
   }, [data, refuseWrite]);
+  // The demo's local rolls are the visit's only: they go when the visitor leaves the demo
+  useEffect(() => () => clearRollStorage(browserStorage, [historyKey(null)]), []);
 
   const value = useMemo<DemoState>(
     () => ({ isDemo: true, data, refuseWrite, inviteOpen, setInviteOpen }),

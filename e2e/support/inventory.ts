@@ -20,3 +20,16 @@ export async function packBackpack(
     expect(added.ok(), `adding ${id}`).toBe(true);
   }
 }
+
+/** Equips the character's first stack of the item `itemId`, through the API. */
+export async function equip(page: Page, characterId: string, itemId: string) {
+  const res = await page.request.get(`/api/characters/${characterId}/inventory?locale=en`);
+  const { items } = (await res.json()) as { items: { id: string; ref: string }[] };
+  const entry = items.find((i) => i.ref.endsWith(`:item:${itemId}`));
+  expect(entry, `${itemId} is in the backpack`).toBeTruthy();
+  const patched = await page.request.patch(
+    `/api/characters/${characterId}/inventory/items/${entry!.id}?locale=en`,
+    { data: { equipped: true } },
+  );
+  expect(patched.ok(), `equipping ${itemId}`).toBe(true);
+}

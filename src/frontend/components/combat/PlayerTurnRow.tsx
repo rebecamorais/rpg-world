@@ -185,6 +185,7 @@ export function PlayerTurnRow({
               name={name}
               source={{ kind: 'own' }}
               canEdit
+              fromParty={partyId}
             />
           )}
         </div>

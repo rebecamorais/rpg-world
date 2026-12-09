@@ -7,12 +7,12 @@ export const RollErrorCodes = {
   FORBIDDEN: 'roll_error_forbidden',
   /** `hidden` from anyone but the party's GM rolling to that party. */
   HIDDEN_FORBIDDEN: 'roll_error_hidden_forbidden',
-  /** A sheet roll (save, skill, check, initiative) sent without a character. */
+  /** A sheet roll (save, skill, check, initiative, action) sent without a character. */
   CHARACTER_REQUIRED: 'roll_error_character_required',
   /** A `what` this route does not know. */
   UNKNOWN_ROLL: 'roll_error_unknown_roll',
-  /** A `what` of a later step (actions, #365). */
-  UNSUPPORTED: 'roll_error_unsupported',
+  /** An action of the sheet that is not in its Battle: its item is not equipped, or gone. */
+  ITEM_NOT_EQUIPPED: 'roll_error_item_not_equipped',
   /** The dice engine refused the formula or the mode; `reason` is its code. */
   INVALID_ROLL: 'roll_error_invalid_roll',
   RATE_LIMITED: 'roll_error_rate_limited',

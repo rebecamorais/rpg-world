@@ -3,6 +3,8 @@ import { useLocale } from 'next-intl';
 
 import { rpgWorldApi } from '@client';
 
+import { clearRollStorage } from '@frontend/lib/rolls/roll-history';
+
 // A full page load, not router.push: the session cookie changed, so the server components and
 // the query cache of the previous user must not survive the navigation
 function reloadAt(path: string) {
@@ -29,6 +31,8 @@ export function useAuth() {
     } catch (err) {
       console.error('Sign out error:', err);
     } finally {
+      // The roll history and saved targets stay in this browser only: none survive a sign out
+      clearRollStorage();
       reloadAt(localizedHref('/login', locale));
     }
   };

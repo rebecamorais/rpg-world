@@ -90,9 +90,7 @@ export default function SpellSearchDialog({
   const [sheetFilters] = useState<Filters>(() => ({
     ...NO_FILTERS,
     edition: inferEdition(learnedSpells),
-    class: matchCharacterClass(character?.class, (c) =>
-      tSpellsData(`classes.${c}` as Parameters<typeof tSpellsData>[0]),
-    ),
+    class: matchCharacterClass(character?.class),
   }));
   const [filters, setFilters] = useState<Filters>(sheetFilters);
   const setFilter = <K extends keyof Filters>(key: K, value: Filters[K]) =>

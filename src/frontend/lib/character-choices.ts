@@ -3,7 +3,8 @@ import {
   CharacterBackground,
   CharacterRace,
 } from '@frontend/constants/character-choices';
-import { CharacterClass } from '@frontend/types/spells';
+import { matchClassId } from '@frontend/lib/dnd5e-class-match';
+import type { CharacterClass } from '@frontend/types/spells';
 
 /** Lowercase, no accents, words separated by single spaces: "Meio-Elfo" → "meio elfo". */
 function normalize(text: string): string {
@@ -45,24 +46,6 @@ function matchOption<T extends string>(
   );
 }
 
-// The pt names, masculine and feminine (plus a few es forms): the sheet keeps the class as free
-// text, so a "Mago" written with the app in pt must still match with the app in en. The current
-// locale's label comes from `labelOf`; the ids are the en names
-const CLASS_FORMS: Record<CharacterClass, string[]> = {
-  [CharacterClass.BARBARIAN]: ['barbaro', 'barbara'],
-  [CharacterClass.BARD]: ['bardo', 'barda'],
-  [CharacterClass.CLERIC]: ['clerigo', 'cleriga'],
-  [CharacterClass.DRUID]: ['druida'],
-  [CharacterClass.FIGHTER]: ['guerreiro', 'guerreira'],
-  [CharacterClass.MONK]: ['monge', 'monja'],
-  [CharacterClass.PALADIN]: ['paladino', 'paladina'],
-  [CharacterClass.RANGER]: ['patrulheiro', 'patrulheira'],
-  [CharacterClass.ROGUE]: ['ladino', 'ladina'],
-  [CharacterClass.SORCERER]: ['feiticeiro', 'feiticeira', 'hechicera'],
-  [CharacterClass.WARLOCK]: ['bruxo', 'bruxa', 'bruja'],
-  [CharacterClass.WIZARD]: ['mago', 'maga'],
-};
-
 const FEMININE_RACES: Partial<Record<CharacterRace, string[]>> = {
   [CharacterRace.DRAGONBORN]: ['draconata'],
   [CharacterRace.DWARF]: ['ana', 'enana'],
@@ -74,12 +57,13 @@ const FEMININE_RACES: Partial<Record<CharacterRace, string[]>> = {
   [CharacterRace.ORC]: ['orca'],
 };
 
-/** The system class in a character's class field ("wizard", "Mago", "Clériga 5"), or null. */
-export function matchCharacterClass(
-  text: string | null | undefined,
-  labelOf: (cls: CharacterClass) => string,
-): CharacterClass | null {
-  return matchOption(text, Object.values(CharacterClass), labelOf, CLASS_FORMS);
+/**
+ * The system class in a character's class field ("wizard", "Mago", "Clériga 5"), or null. The
+ * same matcher the roll route uses (`matchClassId`), so the screen and the server read the same
+ * class from the same text.
+ */
+export function matchCharacterClass(text: string | null | undefined): CharacterClass | null {
+  return matchClassId(text) as CharacterClass | null;
 }
 
 /** The listed race in a character's race field ("elf", "Elfa", "Meio-Elfo"), or null. */

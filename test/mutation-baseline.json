@@ -1,9 +1,9 @@
 {
-  "date": "2026-12-08",
+  "date": "2026-12-09",
   "versions": { "stryker": "10.1.1", "vitest": "5.1.2", "node": "v26.14.0" },
   "concurrency": 4,
-  "durationSeconds": 208,
-  "total": { "killed": 2855, "survived": 206, "timeout": 30, "noCoverage": 38, "score": 92.2 },
+  "durationSeconds": 266,
+  "total": { "killed": 3428, "survived": 295, "timeout": 30, "noCoverage": 57, "score": 90.76 },
   "modules": {
     "shared/dice/errors.ts": {
       "killed": 8,
@@ -61,6 +61,13 @@
       "noCoverage": 0,
       "score": 96.05
     },
+    "shared/systems/dnd5e/dice/action-roll.ts": {
+      "killed": 162,
+      "survived": 26,
+      "timeout": 0,
+      "noCoverage": 10,
+      "score": 81.82
+    },
     "shared/systems/dnd5e/dice/attack-rules.ts": {
       "killed": 40,
       "survived": 0,
@@ -96,8 +103,22 @@
       "noCoverage": 0,
       "score": 100
     },
+    "shared/systems/dnd5e/dice/sheet-roll-error.ts": {
+      "killed": 0,
+      "survived": 1,
+      "timeout": 0,
+      "noCoverage": 0,
+      "score": 0
+    },
+    "shared/systems/dnd5e/dice/sheet-roll.ts": {
+      "killed": 181,
+      "survived": 26,
+      "timeout": 0,
+      "noCoverage": 3,
+      "score": 86.19
+    },
     "shared/systems/dnd5e/dice/tag-aliases.ts": {
-      "killed": 33,
+      "killed": 45,
       "survived": 0,
       "timeout": 0,
       "noCoverage": 0,
@@ -125,11 +146,11 @@
       "score": 93.55
     },
     "src/backend/contexts/characters/application": {
-      "killed": 457,
-      "survived": 50,
+      "killed": 504,
+      "survived": 52,
       "timeout": 8,
       "noCoverage": 3,
-      "score": 89.77
+      "score": 90.3
     },
     "src/backend/contexts/characters/domain": {
       "killed": 61,
@@ -195,18 +216,18 @@
       "score": 82.22
     },
     "src/backend/contexts/rolls/application": {
-      "killed": 89,
-      "survived": 11,
+      "killed": 111,
+      "survived": 18,
       "timeout": 0,
-      "noCoverage": 2,
-      "score": 87.25
+      "noCoverage": 3,
+      "score": 84.09
     },
     "src/backend/contexts/rolls/domain": {
-      "killed": 138,
+      "killed": 155,
       "survived": 14,
       "timeout": 0,
       "noCoverage": 0,
-      "score": 90.79
+      "score": 91.72
     },
     "src/backend/contexts/spells/application": {
       "killed": 1,
@@ -228,6 +249,20 @@
       "timeout": 0,
       "noCoverage": 0,
       "score": 71.43
+    },
+    "src/frontend/lib/rolls/roll-history.ts": {
+      "killed": 89,
+      "survived": 24,
+      "timeout": 0,
+      "noCoverage": 5,
+      "score": 75.42
+    },
+    "src/frontend/lib/rolls/roll-target.ts": {
+      "killed": 43,
+      "survived": 3,
+      "timeout": 0,
+      "noCoverage": 0,
+      "score": 93.48
     }
   }
 }

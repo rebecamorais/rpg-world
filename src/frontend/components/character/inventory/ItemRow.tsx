@@ -108,41 +108,45 @@ export function ItemRow({ entry, onQuantity, onRemove }: Props) {
         </div>
         <div className="min-w-0 flex-1 basis-40">
           {item ? (
-            // Not a <button>: a disabled fieldset (the GM's read-only view) disables buttons, and the
-            // GM still needs to read the item's rules
-            <span
-              role="button"
-              tabIndex={0}
-              aria-expanded={open}
-              aria-controls={detailsId}
-              aria-label={t('details', { name })}
-              data-focus-key={entry.id}
-              onClick={() => setOpen((o) => !o)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  setOpen((o) => !o);
-                }
-              }}
-              className="text-foreground focus-visible:outline-ring flex w-full cursor-pointer items-start gap-1.5 text-left font-medium focus-visible:outline-2"
-            >
-              <AppIcon
-                name="ChevronRight"
-                size={14}
-                aria-hidden="true"
-                className={cn(
-                  // On the first line's middle when the name takes two
-                  'text-muted-foreground mt-[0.3125rem] shrink-0 transition-transform',
-                  open && 'rotate-90',
-                )}
-              />
-              {/* Two lines before cutting, between words: the name is what the row is for, and
+            // The "Equipped" tag stays outside the button: inside, the button's visible text
+            // ("Dagger Equipped") was not part of its name ("Details for Dagger")
+            <div className="flex items-start gap-1.5">
+              {/* Not a <button>: a disabled fieldset (the GM's read-only view) disables buttons, and
+                the GM still needs to read the item's rules */}
+              <span
+                role="button"
+                tabIndex={0}
+                aria-expanded={open}
+                aria-controls={detailsId}
+                aria-label={t('details', { name })}
+                data-focus-key={entry.id}
+                onClick={() => setOpen((o) => !o)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setOpen((o) => !o);
+                  }
+                }}
+                className="text-foreground focus-visible:outline-ring flex min-w-0 flex-1 cursor-pointer items-start gap-1.5 text-left font-medium focus-visible:outline-2"
+              >
+                <AppIcon
+                  name="ChevronRight"
+                  size={14}
+                  aria-hidden="true"
+                  className={cn(
+                    // On the first line's middle when the name takes two
+                    'text-muted-foreground mt-[0.3125rem] shrink-0 transition-transform',
+                    open && 'rotate-90',
+                  )}
+                />
+                {/* Two lines before cutting, between words: the name is what the row is for, and
                   truncated at 390px "Explorer's Pack" and "Explorer's Kit" read the same */}
-              <span title={name} className="line-clamp-2 min-w-0 break-normal hyphens-auto">
-                {name}
+                <span title={name} className="line-clamp-2 min-w-0 break-normal hyphens-auto">
+                  {name}
+                </span>
               </span>
               {entry.equipped && <EquippedTag />}
-            </span>
+            </div>
           ) : (
             <div>
               <p

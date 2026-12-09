@@ -3,6 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { CharacterRepo } from '@backend/contexts/characters/domain/repository';
 
 import type { LoadedRollFacts, RollFactsRepo } from '../domain/roll-facts.repo';
+import type { CarriedStack } from '../domain/system-roller';
 
 const failed = (what: string, error: { message: string }) =>
   new Error(`Failed to read ${what} for a roll: ${error.message}`);
@@ -28,13 +29,32 @@ export class SupabaseRollFactsRepository implements RollFactsRepo {
     characterId?: string;
     partyId?: string;
   }): Promise<LoadedRollFacts> {
-    const [character, party, actorGmsACharacterParty] = await Promise.all([
+    const [character, party, actorGmsACharacterParty, stacks] = await Promise.all([
       characterId ? this.characters.findById(characterId) : null,
       partyId ? this.party(partyId, actorId, characterId) : null,
       // Only `self` asks it: a party target is checked against that party
       characterId && !partyId ? this.gmsAPartyWith(characterId, actorId) : false,
+      characterId ? this.stacks(characterId) : [],
     ]);
-    return { character, party, actorGmsACharacterParty };
+    return { character, party, actorGmsACharacterParty, stacks };
+  }
+
+  /**
+   * The stacks of the character's own containers (backpack and chests, never the party chest,
+   * which has no `character_id`), for its actions. What the actor can't read (RLS) is not there.
+   */
+  private async stacks(characterId: string): Promise<CarriedStack[]> {
+    const { data, error } = await this.client
+      .from('containers')
+      .select('inventory_items(item_ref, equipped)')
+      .eq('character_id', characterId);
+    if (error) throw failed('the containers', error);
+    return (data ?? []).flatMap((row) =>
+      ((row.inventory_items ?? []) as { item_ref: string; equipped: boolean }[]).map((item) => ({
+        ref: item.item_ref,
+        equipped: item.equipped,
+      })),
+    );
   }
 
   private async party(

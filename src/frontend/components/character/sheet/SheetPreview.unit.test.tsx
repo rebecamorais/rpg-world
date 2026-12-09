@@ -39,4 +39,21 @@ describe('SheetPreview', () => {
     expect(edit).toHaveAttribute('href', '/system/dnd5e/character/c1');
     expect(edit).toHaveAttribute('target', '_blank');
   });
+
+  it('aberta da mesa, "Editar ficha" leva a mesa junto (?party=)', async () => {
+    renderWithProviders(
+      <SheetPreview
+        characterId="c1"
+        name="Arani"
+        source={{ kind: 'own' }}
+        canEdit
+        fromParty="p1"
+      />,
+    );
+    await userEvent.click(screen.getByRole('button', { name: `${t.open} Arani` }));
+    expect(await screen.findByRole('link', { name: `${t.edit} ${t.newTab}` })).toHaveAttribute(
+      'href',
+      '/system/dnd5e/character/c1?party=p1',
+    );
+  });
 });

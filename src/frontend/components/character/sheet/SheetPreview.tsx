@@ -39,11 +39,14 @@ export function SheetPreview({
   name,
   source,
   canEdit = false,
+  fromParty,
 }: {
   characterId: string;
   name: string;
   source: SheetViewerSource;
   canEdit?: boolean;
+  /** The party this is opened from: "Edit sheet" carries it, so the Battle rolls there first. */
+  fromParty?: string;
 }) {
   const t = useTranslations('sheetViewer');
   const wide = useMediaQuery('(min-width: 768px)') === true;
@@ -75,7 +78,7 @@ export function SheetPreview({
           {canEdit && (
             <Button asChild variant="outline" size="sm" className="self-start">
               <AppLink
-                href={sheetHref(DEFAULT_SYSTEM, characterId)}
+                href={`${sheetHref(DEFAULT_SYSTEM, characterId)}${fromParty ? `?party=${fromParty}` : ''}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`${t('edit')} ${t('newTab')}`}

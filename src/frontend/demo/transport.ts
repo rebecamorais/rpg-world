@@ -25,6 +25,11 @@ function read(data: DemoData, path: string, query: URLSearchParams): unknown {
     throw notFound();
   }
   if (['/api/items', '/api/conditions', '/api/spells'].includes(path)) return [];
+  if (path === '/api/content/classes') {
+    const content = data.classes[`${query.get('edition')}:${query.get('class')}`];
+    if (!content) throw notFound();
+    return content;
+  }
 
   const sheet = SHEET.exec(path);
   if (!sheet) throw notFound();

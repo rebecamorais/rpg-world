@@ -6,11 +6,14 @@ import type {
   InventoryContainer,
   InventoryDto,
 } from '@backend/contexts/characters/domain/repository/inventory.repo';
+import { getClassCatalog } from '@backend/contexts/classes/infrastructure/srd-classes';
 import { getItemCatalog } from '@backend/contexts/items';
 import type { MyParties } from '@backend/contexts/parties/domain/Party';
 import type { PartyView, RolePlayCard } from '@backend/contexts/parties/domain/PartyView';
 import { getSpellCatalog } from '@backend/contexts/spells';
 
+import { matchClassId } from '@shared/systems/dnd5e/class-match';
+import type { ClassContent } from '@shared/systems/dnd5e/class-resources';
 import { SKILLS_CATALOG } from '@shared/systems/dnd5e/constants/skill';
 import type { SkillKey } from '@shared/systems/dnd5e/constants/skill';
 import type { AttributeKey, DnD5eCharacter } from '@shared/systems/dnd5e/types';
@@ -101,6 +104,7 @@ function buildInventory(
   coins: { gp: number; sp: number; cp: number },
   locale: DemoLocale,
   chest = false,
+  equipped: readonly string[] = [],
 ): InventoryDto {
   const catalog = getItemCatalog();
   const empty = { cp: 0, sp: 0, ep: 0, gp: 0, pp: 0 };
@@ -134,7 +138,7 @@ function buildInventory(
       containerId: container.id,
       ref: itemKey(id),
       quantity,
-      equipped: false,
+      equipped: equipped.includes(id),
       item: resolved.get(itemKey(id)) ?? null,
     })),
   };
@@ -152,6 +156,7 @@ export function buildDemoData(locale: DemoLocale): DemoData {
   const spells: Record<string, string[]> = {};
   const inventories: Record<string, InventoryDto> = {};
   const inspirations: Record<string, Inspiration> = {};
+  const classes: Record<string, ClassContent> = {};
 
   for (const hero of HEROES) {
     const sheet = SHEETS[hero.slug];
@@ -176,7 +181,18 @@ export function buildDemoData(locale: DemoLocale): DemoData {
       treasure: character.treasure,
     };
     spells[hero.slug] = (sheet.caster?.spells ?? []).map(spellKey);
-    inventories[hero.slug] = buildInventory(hero.slug, sheet.gear, sheet.coins, locale);
+    inventories[hero.slug] = buildInventory(
+      hero.slug,
+      sheet.gear,
+      sheet.coins,
+      locale,
+      false,
+      sheet.equipped,
+    );
+    // The class rules the Battle reads (the demo's sheets have no edition: 2014's)
+    const classId = matchClassId(hero.className.en);
+    const content = classId && getClassCatalog().resources('2014', classId, locale);
+    if (classId && content) classes[`2014:${classId}`] = content;
     inspirations[hero.slug] = inspirationOf(hero.slug, locale);
   }
 
@@ -275,6 +291,7 @@ export function buildDemoData(locale: DemoLocale): DemoData {
     chest: buildInventory(DEMO_PARTY_ID, CHEST.gear, CHEST.coins, locale, true),
     npcs,
     inspirations,
+    classes,
   };
 }
 

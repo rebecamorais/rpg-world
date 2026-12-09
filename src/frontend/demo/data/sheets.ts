@@ -25,6 +25,8 @@ export interface Sheet {
   skills: SkillKey[];
   caster?: { ability: AttributeKey; slots: number[]; spells: string[] };
   gear: [id: string, quantity: number][];
+  /** Gear ids worn or held: the weapons the Battle shows. */
+  equipped?: string[];
   coins: { gp: number; sp: number; cp: number };
 }
 
@@ -266,6 +268,7 @@ export const SHEETS: Record<string, Sheet> = {
       ['sprig-of-mistletoe', 1],
       ['explorer-s-pack', 1],
     ],
+    equipped: ['scimitar'],
     coins: { gp: 20, sp: 9, cp: 0 },
   },
   ching: {

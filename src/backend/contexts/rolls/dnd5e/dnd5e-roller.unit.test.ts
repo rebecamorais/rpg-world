@@ -8,6 +8,7 @@ import {
 import { Attributes } from '@backend/contexts/characters/domain/value-object/Attributes';
 import { HealthPoints } from '@backend/contexts/characters/domain/value-object/HealthPoints';
 import { getClassCatalog } from '@backend/contexts/classes/infrastructure/srd-classes';
+import { getItemCatalog } from '@backend/contexts/items/infrastructure/srd-items';
 
 import { DiceError } from '@shared/dice/errors';
 
@@ -40,7 +41,7 @@ const roll = (
     mode?: 'normal' | 'advantage' | 'disadvantage' | 'critical';
     conditions?: ParticipantCondition[];
   } = {},
-) => roller.roll({ character, what, mode, conditions, random: faceSource(...faces) });
+) => roller.roll({ character, what, mode, conditions, stacks: [], random: faceSource(...faces) });
 
 /** The non-dice parts as `TAG value`, to read the sum at a glance. */
 const sum = (result: ReturnType<typeof roll>) =>
@@ -182,9 +183,9 @@ describe('Dnd5eRoller: fórmula livre', () => {
   });
 });
 
-describe('Dnd5eRoller: o que não é desta etapa', () => {
+describe('Dnd5eRoller: o que não rola', () => {
   it.each([
-    ['action:abc:attack', RollErrorCodes.UNSUPPORTED],
+    ['action:abc:attack', RollErrorCodes.UNKNOWN_ROLL],
     ['skill:cooking', RollErrorCodes.UNKNOWN_ROLL],
     ['save:LUCK', RollErrorCodes.UNKNOWN_ROLL],
     ['save:dex', RollErrorCodes.UNKNOWN_ROLL],
@@ -225,5 +226,72 @@ describe('Dnd5eRoller: condições do combate (não aplicadas)', () => {
       { code: 'jack-of-all-trades-initiative' },
       { code: 'condition-not-applied', condition: poisoned.key, effect: 'disadvantage' },
     ]);
+  });
+});
+
+describe('Dnd5eRoller: ações (#366)', () => {
+  const items = getItemCatalog();
+  const armed = new Dnd5eRoller(getClassCatalog(), items);
+  const DAGGER = 'dnd5e:srd-5.2:item:dagger';
+  const what = `action:gen:${DAGGER}:melee`;
+  const rollAction = (
+    character: DnD5eCharacter,
+    rolled: string,
+    { equipped = true, mode = 'normal' as 'normal' | 'critical', faces = [12] } = {},
+  ) =>
+    armed.roll({
+      character,
+      what: rolled,
+      mode,
+      conditions: [{ key: 'dnd5e:srd-5.2:condition:poisoned' }],
+      stacks: [{ ref: DAGGER, equipped }],
+      random: faceSource(...faces),
+    });
+
+  it('acerto: tipo ataque, avisos de regra e de condição; dano sem condição', () => {
+    const attack = rollAction(sheet({ edition: '2024' }), `${what}:attack`);
+    expect(attack.result.type).toBe('attack');
+    expect(attack.warnings).toEqual([
+      { code: 'weapon-not-proficient' },
+      {
+        code: 'condition-not-applied',
+        condition: 'dnd5e:srd-5.2:condition:poisoned',
+        effect: 'disadvantage',
+      },
+    ]);
+    const damage = rollAction(sheet({ edition: '2024' }), `${what}:damage:0`, {
+      mode: 'critical',
+      faces: [1, 4],
+    });
+    expect(damage.result.type).toBe('damage');
+    expect(damage.result.total).toBe(1 + 4 + 2);
+    expect(damage.warnings).toEqual([]);
+  });
+
+  it('Campeão: faixa 19 marca o crítico e vai na resposta', () => {
+    const champion = sheet({
+      classStr: 'fighter',
+      subclass: 'Champion',
+      level: 3,
+      edition: '2024',
+    });
+    const attack = rollAction(champion, `${what}:attack`, { faces: [19] });
+    expect(attack.result.markers?.critical).toBe(true);
+    expect(attack.critRange).toEqual({ from: 19, rule: 'improved-critical' });
+  });
+
+  it('arma desequipada: roll_error_item_not_equipped', () => {
+    expect(codeOf(() => rollAction(sheet(), `${what}:attack`, { equipped: false }))).toBe(
+      RollErrorCodes.ITEM_NOT_EQUIPPED,
+    );
+  });
+
+  it('o maior id gerado das duas fontes cabe no limite do what (140)', () => {
+    const longest = items
+      .list()
+      .filter((item) => item.damage)
+      .map((item) => `action:gen:${item.key}:thrown:damage:3`)
+      .reduce((a, b) => (b.length > a.length ? b : a));
+    expect(longest.length).toBeLessThanOrEqual(140);
   });
 });

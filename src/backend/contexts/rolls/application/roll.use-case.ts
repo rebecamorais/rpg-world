@@ -32,7 +32,7 @@ interface RollDeps {
 
 const FREE = 'free:';
 /** The sheet rolls of the route's contract (design, section 7): they need a character. */
-const SHEET_ROLL = /^(save|skill|check):|^initiative$/;
+const SHEET_ROLL = /^(save|skill|check|action):|^initiative$/;
 
 /**
  * `POST /api/rolls` (rolls design, sections 7 and 8): the server reads the saved sheet, rolls,
@@ -83,6 +83,7 @@ export class RollUseCase {
           what: request.what,
           mode: request.mode,
           conditions,
+          stacks: facts.stacks,
           random: this.deps.random,
         });
       } else {
@@ -116,7 +117,6 @@ export class RollUseCase {
   private freeRoll({ what, mode }: RollRequest): SystemRoll {
     if (!what.startsWith(FREE)) {
       if (SHEET_ROLL.test(what)) throw new RollError(RollErrorCodes.CHARACTER_REQUIRED);
-      if (what.startsWith('action:')) throw new RollError(RollErrorCodes.UNSUPPORTED);
       throw new RollError(RollErrorCodes.UNKNOWN_ROLL);
     }
     const formula = parse(what.slice(FREE.length), { tags: [] });

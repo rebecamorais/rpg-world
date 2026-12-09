@@ -7,16 +7,21 @@ import type { ParticipantCondition } from '../domain/system-roller';
  * What each condition does to the rolls of this step (rolls design, section 8): the app applies
  * none of it, the roll only lists it as "not applied". Read from the text of each source's
  * conditions.json (plan, decision 16). The edition is the condition key's source, not the
- * sheet's: the GM marks conditions by the party's book. Attack rolls come with the actions (#365).
+ * sheet's: the GM marks conditions by the party's book. The attack row came with the Battle's
+ * actions (#366); damage gets no condition warning.
  */
 
 /** The roll a condition is checked against. `free` is a free formula with a principal d20. */
 export type ConditionRoll =
-  { kind: 'check' } | { kind: 'initiative' } | { kind: 'save'; ability: string } | { kind: 'free' };
+  | { kind: 'check' }
+  | { kind: 'initiative' }
+  | { kind: 'save'; ability: string }
+  | { kind: 'attack' }
+  | { kind: 'free' };
 
 type Effect = 'disadvantage' | 'advantage' | 'auto-fail' | 'may-fail';
 
-/** The effect on a check, save or initiative, or nothing; `free` is decided from these. */
+/** The effect on a check, save, initiative or attack, or nothing; `free` is decided from these. */
 type Rule = (roll: Exclude<ConditionRoll, { kind: 'free' }>, level: number) => Effect | null;
 
 const onChecks =
@@ -29,20 +34,42 @@ const onSkillChecks =
   (roll) =>
     roll.kind === 'check' ? effect : null;
 
+const onAttacks =
+  (effect: Effect): Rule =>
+  (roll) =>
+    roll.kind === 'attack' ? effect : null;
+
+/** The first rule that has an effect on the roll. */
+const either =
+  (...rules: Rule[]): Rule =>
+  (roll, level) =>
+    rules.reduce<Effect | null>((found, rule) => found ?? rule(roll, level), null);
+
 const failsStrDexSaves: Rule = (roll) =>
   roll.kind === 'save' && (roll.ability === 'STR' || roll.ability === 'DEX') ? 'auto-fail' : null;
 
 const SHARED: Record<string, Rule> = {
-  // "automatically fails any ability check that requires sight" / "hearing"
-  blinded: onSkillChecks('may-fail'),
+  // "automatically fails any ability check that requires sight"; "the creature's attack rolls
+  // have disadvantage"
+  blinded: either(onSkillChecks('may-fail'), onAttacks('disadvantage')),
   deafened: onSkillChecks('may-fail'),
-  frightened: onChecks('disadvantage'),
-  poisoned: onChecks('disadvantage'),
+  // "disadvantage on ability checks and attack rolls while the source of its fear is within sight"
+  frightened: either(onChecks('disadvantage'), onAttacks('disadvantage')),
+  // "disadvantage on attack rolls and ability checks"
+  poisoned: either(onChecks('disadvantage'), onAttacks('disadvantage')),
+  // "the creature's attack rolls have advantage"
+  invisible: onAttacks('advantage'),
+  // "The creature has disadvantage on attack rolls"
+  prone: onAttacks('disadvantage'),
   paralyzed: failsStrDexSaves,
   petrified: failsStrDexSaves,
   stunned: failsStrDexSaves,
   unconscious: failsStrDexSaves,
-  restrained: (roll) => (roll.kind === 'save' && roll.ability === 'DEX' ? 'disadvantage' : null),
+  // "disadvantage on Dexterity saving throws"; "the creature's attack rolls have disadvantage"
+  restrained: either(
+    (roll) => (roll.kind === 'save' && roll.ability === 'DEX' ? 'disadvantage' : null),
+    onAttacks('disadvantage'),
+  ),
 };
 
 const RULES: Record<Edition, Record<string, Rule>> = {
@@ -50,7 +77,7 @@ const RULES: Record<Edition, Record<string, Rule>> = {
     ...SHARED,
     // The table: level 1 disadvantage on ability checks; level 3 on attack rolls and saving throws
     exhaustion: (roll, level) => {
-      if (roll.kind === 'save') return level >= 3 ? 'disadvantage' : null;
+      if (roll.kind === 'save' || roll.kind === 'attack') return level >= 3 ? 'disadvantage' : null;
       return level >= 1 ? 'disadvantage' : null;
     },
   },
@@ -59,7 +86,12 @@ const RULES: Record<Edition, Record<string, Rule>> = {
     // "If you're Incapacitated when you roll Initiative, you have Disadvantage on the roll."
     incapacitated: (roll) => (roll.kind === 'initiative' ? 'disadvantage' : null),
     // "If you're Invisible when you roll Initiative, you have Advantage on the roll."
-    invisible: (roll) => (roll.kind === 'initiative' ? 'advantage' : null),
+    invisible: either(
+      (roll) => (roll.kind === 'initiative' ? 'advantage' : null),
+      onAttacks('advantage'),
+    ),
+    // "Disadvantage on attack rolls against any target other than the grappler"
+    grappled: onAttacks('disadvantage'),
   },
 };
 
@@ -69,6 +101,7 @@ const EXHAUSTION_2024_PER_LEVEL = -2;
 const KEY = /^dnd5e:srd-5\.([12]):condition:([a-z0-9-]+)$/;
 const EDITION_OF: Record<string, Edition> = { '1': '2014', '2': '2024' };
 
+// The free formula is never an attack: the attack row stays out of "affects some d20"
 const ANY_D20: Exclude<ConditionRoll, { kind: 'free' }>[] = [
   { kind: 'check' },
   { kind: 'initiative' },

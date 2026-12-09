@@ -4,6 +4,7 @@ import type { InventoryDto } from '@backend/contexts/characters/domain/repositor
 import type { MyParties } from '@backend/contexts/parties/domain/Party';
 import type { PartyView } from '@backend/contexts/parties/domain/PartyView';
 
+import type { ClassContent } from '@shared/systems/dnd5e/class-resources';
 import type { DnD5eCharacter } from '@shared/systems/dnd5e/types';
 import type { CharacterSummary } from '@shared/types/character';
 
@@ -26,6 +27,8 @@ export interface DemoData {
   chest: InventoryDto;
   npcs: CharacterSummary[];
   inspirations: Record<string, Inspiration>;
+  /** The heroes' class content by `<edition>:<class id>`, as `/api/content/classes` answers it. */
+  classes: Record<string, ClassContent>;
 }
 
 export type DemoLocale = 'en' | 'pt';

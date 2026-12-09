@@ -1,0 +1,71 @@
+'use client';
+
+import { useFormatter, useTranslations } from 'next-intl';
+
+import type { HistoryEntry } from '@frontend/lib/rolls/roll-history';
+import { cn } from '@frontend/lib/utils';
+
+/**
+ * This browser's rolls, newest first (plan of #366, decision 8): one's own and the marked party's,
+ * each saying who rolled by which character ("GM" for the party's GM), the local ones marked.
+ */
+export function RollHistoryList({
+  entries,
+  available,
+  labelOf,
+}: {
+  entries: readonly HistoryEntry[];
+  available: boolean;
+  labelOf: (entry: HistoryEntry) => string;
+}) {
+  const t = useTranslations('rolls.history');
+  const format = useFormatter();
+
+  const whoOf = (entry: HistoryEntry) => {
+    if (entry.origin === 'own') return entry.who.character ?? t('you');
+    const actor = entry.who.gm ? t('gm') : (entry.who.actor ?? t('someone'));
+    return entry.who.character && !entry.who.gm
+      ? t('by', { actor, character: entry.who.character })
+      : actor;
+  };
+
+  return (
+    <section className="flex flex-col gap-2" aria-labelledby="roll-history-title">
+      <h2 id="roll-history-title" className="text-label text-muted-foreground">
+        {t('title')}
+      </h2>
+      {!available ? (
+        <p className="text-caption text-muted-foreground" role="status">
+          {t('unavailable')}
+        </p>
+      ) : entries.length === 0 ? (
+        <p className="text-caption text-muted-foreground">{t('empty')}</p>
+      ) : (
+        <ol className="flex flex-col gap-1" data-testid="roll-history">
+          {entries.map((entry) => (
+            <li
+              key={entry.id}
+              className={cn(
+                'border-border flex items-center justify-between gap-3 rounded-md border px-3 py-2',
+                entry.origin === 'party' && 'bg-muted/40',
+              )}
+            >
+              <div className="flex min-w-0 flex-col">
+                <span className="truncate text-sm">{labelOf(entry)}</span>
+                <span className="text-caption text-muted-foreground truncate">
+                  {whoOf(entry)}
+                  {entry.local && ` · ${t('local')}`}
+                  {' · '}
+                  <time dateTime={new Date(entry.at).toISOString()} data-testid="roll-time">
+                    {format.dateTime(entry.at, { hour: '2-digit', minute: '2-digit' })}
+                  </time>
+                </span>
+              </div>
+              <span className="font-mono text-lg font-bold tabular-nums">{entry.displayTotal}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
+  );
+}

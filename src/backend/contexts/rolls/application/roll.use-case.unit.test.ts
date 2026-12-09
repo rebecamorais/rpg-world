@@ -42,6 +42,7 @@ function setup(facts: Partial<LoadedRollFacts> = {}) {
         character: hero,
         party: null,
         actorGmsACharacterParty: false,
+        stacks: [],
         ...facts,
       })),
     },
@@ -201,7 +202,7 @@ describe('RollUseCase', () => {
     }
     expect(
       await codeOf(useCase.execute(request({ characterId: undefined, what: 'action:x:attack' }))),
-    ).toBe(RollErrorCodes.UNSUPPORTED);
+    ).toBe(RollErrorCodes.CHARACTER_REQUIRED);
     expect(await codeOf(useCase.execute(request({ characterId: undefined, what: 'luck' })))).toBe(
       RollErrorCodes.UNKNOWN_ROLL,
     );

@@ -6,7 +6,11 @@ import CharacterNavSection from './CharacterNavSection';
 
 const NAME = 'Revisão F2 A Chilli, a gata que comanda a mesa';
 
-vi.mock('next/navigation', () => ({ useParams: () => ({}), usePathname: () => '/x' }));
+vi.mock('next/navigation', () => ({
+  useParams: () => ({}),
+  usePathname: () => '/x',
+  useSearchParams: () => new URLSearchParams(),
+}));
 vi.mock('@frontend/hooks/useCharacter', () => ({
   useCharacter: () => ({
     character: { id: 'c1', name: NAME, system: 'dnd5e', class: 'wizard', avatarUrl: null },

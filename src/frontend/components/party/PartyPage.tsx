@@ -226,6 +226,7 @@ export function PartyTableTab({ partyId }: { partyId: string }) {
           {t('characters')}
         </h2>
         <PartyRoster
+          partyId={party.id}
           roster={party.roster}
           people={party.people}
           myCharacterIds={party.myCharacterIds}

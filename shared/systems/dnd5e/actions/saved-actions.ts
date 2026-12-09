@@ -22,6 +22,8 @@ export interface SavedAction {
   itemRef?: string;
   /** The id of a generated action this one takes the place of. */
   replaces?: string;
+  /** An Unarmed Strike: it takes the class's critical range like a weapon (section 4, F18). */
+  unarmed?: true;
   attack?: ActionAttack;
   damage?: ActionDamage[];
 }
@@ -40,6 +42,7 @@ const savedActionSchema = z
     name: z.string().trim().min(1).max(MAX_ACTION_NAME),
     itemRef: z.string().max(200).regex(ITEM_KEY).optional(),
     replaces: generatedId.optional(),
+    unarmed: z.literal(true).optional(),
     attack: z
       .object({
         v: z.literal(1),

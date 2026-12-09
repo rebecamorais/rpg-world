@@ -124,8 +124,10 @@ describe('Mochila: equipar e ações (#365)', () => {
       renderBackpack([entry('e1', DAGGER, true)]);
       await open(user, 'Dagger');
 
-      const row = screen.getByRole('button', { name: 'Details for Dagger' });
-      expect(within(row).getByText('Equipped')).toBeInTheDocument();
+      // Beside the details button, not inside it: its visible text must stay within its name
+      const details = screen.getByRole('button', { name: 'Details for Dagger' });
+      expect(within(details).queryByText('Equipped')).not.toBeInTheDocument();
+      expect(within(details.parentElement!).getByText('Equipped')).toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Equip Dagger' })).toHaveAttribute(
         'aria-pressed',
         'true',
@@ -380,6 +382,34 @@ describe('Mochila: equipar e ações (#365)', () => {
           },
         ]),
       );
+    });
+
+    it('marcar como Ataque Desarmado grava unarmed; desmarcar tira', async () => {
+      const user = userEvent.setup();
+      const { draft } = renderBackpack([], sheet({ actions: [unarmed] }));
+
+      await user.click(await screen.findByRole('button', { name: 'Adjust Unarmed Strike' }));
+      let dialog = await screen.findByRole('dialog');
+      await user.click(within(dialog).getByRole('checkbox', { name: /Unarmed Strike/ }));
+      await user.click(within(dialog).getByRole('button', { name: 'Done' }));
+      await waitFor(() => expect(draft().actions).toEqual([{ ...unarmed, unarmed: true }]));
+
+      await user.click(screen.getByRole('button', { name: 'Adjust Unarmed Strike' }));
+      dialog = await screen.findByRole('dialog');
+      const box = within(dialog).getByRole('checkbox', { name: /Unarmed Strike/ });
+      expect(box).toBeChecked();
+      await user.click(box);
+      await user.click(within(dialog).getByRole('button', { name: 'Done' }));
+      await waitFor(() => expect(draft().actions).toEqual([unarmed]));
+    });
+
+    it('ação de item fora da mochila não oferece Ataque Desarmado', async () => {
+      const user = userEvent.setup();
+      renderBackpack([], sheet({ actions: [lost] }));
+
+      await user.click(await screen.findByRole('button', { name: 'Adjust Old axe' }));
+      const dialog = await screen.findByRole('dialog');
+      expect(within(dialog).queryByRole('checkbox')).not.toBeInTheDocument();
     });
   });
 });

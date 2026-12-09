@@ -1,7 +1,5 @@
-import { cookies } from 'next/headers';
-
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SupabaseFactory } from '@lib/supabase';
 
@@ -17,9 +15,18 @@ import {
 } from '../../../test/helpers/parties';
 import { untilNotified, waitFor } from '../../../test/helpers/realtime';
 import { createSignedInClient } from '../../../test/helpers/signed-in-client';
-import { POST } from './route';
 
 type Session = Awaited<ReturnType<typeof createSignedInClient>>;
+
+// The suite shares modules across files (`isolate: false`): a route loaded by an earlier file
+// keeps that file's `cookies` mock, so the route is loaded fresh, bound to this file's mock
+let cookies: (typeof import('next/headers'))['cookies'];
+let POST: (typeof import('./route'))['POST'];
+beforeAll(async () => {
+  vi.resetModules();
+  ({ cookies } = await import('next/headers'));
+  ({ POST } = await import('./route'));
+});
 type Message = { event: string; payload: Record<string, unknown> };
 type Body = { characterId?: string; target: string; what: string; mode?: string; hidden?: boolean };
 
@@ -369,6 +376,144 @@ describe('POST /api/rolls (Integration)', () => {
       const event = asPlayer.rolls.find((m) => m.payload.rollId === response!.body.rollId);
       expect(event).toBeDefined();
       expect(event!.payload).toMatchObject({ actorId: gm.userId, characterId: null });
+    });
+  });
+
+  describe('ações (#366)', () => {
+    const DAGGER = 'dnd5e:srd-5.1:item:dagger';
+    const attack = `action:gen:${DAGGER}:melee:attack`;
+    const damage = `action:gen:${DAGGER}:melee:damage:0`;
+
+    /** Puts the item in the character's backpack, as the Backpack does. */
+    async function carry(characterId: string, ref: string, equipped: boolean) {
+      const { data: bag, error } = await admin()
+        .from('containers')
+        .select('id')
+        .eq('character_id', characterId)
+        .eq('kind', 'backpack')
+        .single();
+      if (error) throw error;
+      const inserted = await admin()
+        .from('inventory_items')
+        .insert({ container_id: bag.id, item_ref: ref, quantity: 1, equipped });
+      if (inserted.error) throw inserted.error;
+    }
+
+    it('acerto e dano de uma arma equipada, para si e na mesa; o evento leva o id, sem avisos', async () => {
+      await carry(heroId, DAGGER, true);
+      await bring(player, partyId, heroId);
+      const toSelf = await rollAs(player, { characterId: heroId, target: 'self', what: attack });
+      expect(toSelf.status).toBe(200);
+      expect(toSelf.body).toMatchObject({ type: 'attack', what: attack, published: false });
+
+      const asGm = await listenToRolls(gm.client, partyId);
+      expect(asGm.status).toBe('SUBSCRIBED');
+      let response: Awaited<ReturnType<typeof rollAs>> | undefined;
+      await untilNotified(asGm.rolls, async () => {
+        response = await rollAs(player, {
+          characterId: heroId,
+          target: party(),
+          what: damage,
+          mode: 'critical',
+        });
+      });
+      expect(response!.status).toBe(200);
+      expect(response!.body).toMatchObject({ type: 'damage', mode: 'critical', published: true });
+      const event = asGm.rolls.find((m) => m.payload.rollId === response!.body.rollId);
+      expect(event!.payload).toMatchObject({ what: damage, type: 'damage' });
+      expect(event!.payload).not.toHaveProperty('warnings');
+      expect(event!.payload).not.toHaveProperty('label');
+    });
+
+    it('arma desequipada: 400 roll_error_item_not_equipped', async () => {
+      await carry(heroId, DAGGER, false);
+      const { status, body } = await rollAs(player, {
+        characterId: heroId,
+        target: 'self',
+        what: attack,
+      });
+      expect(status).toBe(400);
+      expect(body.error).toBe('roll_error_item_not_equipped');
+    });
+
+    it('o mestre rola a ação do NPC dele na mesa', async () => {
+      const goblin = await createNpc(gm.userId);
+      await carry(goblin, DAGGER, true);
+      const { status, body } = await rollAs(gm, {
+        characterId: goblin,
+        target: party(),
+        what: attack,
+      });
+      expect(status).toBe(200);
+      expect(body).toMatchObject({ type: 'attack', published: true });
+    });
+
+    it('colega de mesa com a ação de outra ficha: 404', async () => {
+      const colleague = await createSignedInClient('colleague');
+      sessions.push(colleague);
+      await addMember(partyId, colleague.userId, 'active');
+      await carry(heroId, DAGGER, true);
+      await bring(player, partyId, heroId);
+      const { status } = await rollAs(colleague, {
+        characterId: heroId,
+        target: party(),
+        what: attack,
+      });
+      expect(status).toBe(404);
+    });
+
+    it('ação salva: o evento leva o nome escrito na ficha; o cliente não manda rótulo', async () => {
+      const saved = {
+        id: crypto.randomUUID(),
+        name: 'Golpe da Arani',
+        itemRef: DAGGER,
+        attack: { v: 1, formula: '1d20 + DEX + 2' },
+      };
+      const { data: row, error } = await admin()
+        .from('characters')
+        .select('system_data')
+        .eq('id', heroId)
+        .single();
+      if (error) throw error;
+      const updated = await admin()
+        .from('characters')
+        .update({
+          system_data: { ...(row.system_data as Record<string, unknown>), actions: [saved] },
+        })
+        .eq('id', heroId);
+      if (updated.error) throw updated.error;
+      await carry(heroId, DAGGER, true);
+      await bring(player, partyId, heroId);
+
+      const asGm = await listenToRolls(gm.client, partyId);
+      expect(asGm.status).toBe('SUBSCRIBED');
+      const what = `action:${saved.id}:attack`;
+      let response: Awaited<ReturnType<typeof rollAs>> | undefined;
+      await untilNotified(asGm.rolls, async () => {
+        response = await rollAs(player, { characterId: heroId, target: party(), what });
+      });
+      expect(response!.status).toBe(200);
+      const event = asGm.rolls.find((m) => m.payload.rollId === response!.body.rollId);
+      expect(event!.payload).toMatchObject({ what, label: saved.name, itemRef: DAGGER });
+
+      vi.mocked(cookies).mockResolvedValue(player.cookies as never);
+      const forged = await POST(
+        jsonRequest('/api/rolls', 'POST', {
+          characterId: heroId,
+          target: party(),
+          what,
+          mode: 'normal',
+          label: 'Bola de fogo',
+        }),
+        routeContext(),
+      );
+      expect(forged.status).toBe(400);
+    });
+
+    it('ação sem personagem: roll_error_character_required', async () => {
+      const { status, body } = await rollAs(player, { target: 'self', what: attack });
+      expect(status).toBe(400);
+      expect(body.error).toBe('roll_error_character_required');
     });
   });
 

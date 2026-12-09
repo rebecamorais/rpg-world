@@ -34,6 +34,8 @@ import { toCanonical, toLocalized } from '@shared/systems/dnd5e/dice/tag-aliases
 /** What the dialog edits: a name and formulas, as saved (canonical text, `v: 1`). */
 export interface ActionDraft {
   name: string;
+  /** An Unarmed Strike: it takes the class's critical range like a weapon. */
+  unarmed?: true;
   attack?: ActionAttack;
   damage?: ActionDamage[];
 }
@@ -80,6 +82,7 @@ export function ActionDialog({
   initial,
   onSave,
   style,
+  allowUnarmed = false,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -87,6 +90,8 @@ export function ActionDialog({
   initial: ActionDraft;
   onSave: (draft: ActionDraft) => void;
   style?: React.CSSProperties;
+  /** An action with no item may be marked as an Unarmed Strike. */
+  allowUnarmed?: boolean;
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -95,6 +100,7 @@ export function ActionDialog({
           title={title}
           initial={initial}
           style={style}
+          allowUnarmed={allowUnarmed}
           onSave={(draft) => {
             onSave(draft);
             onOpenChange(false);
@@ -110,11 +116,13 @@ function ActionForm({
   initial,
   onSave,
   style,
+  allowUnarmed,
 }: {
   title: string;
   initial: ActionDraft;
   onSave: (draft: ActionDraft) => void;
   style?: React.CSSProperties;
+  allowUnarmed: boolean;
 }) {
   const t = useTranslations('characters.actions');
   const tAttributes = useTranslations('attributes');
@@ -129,6 +137,7 @@ function ActionForm({
     (initial.damage ?? []).map((line) => ({ ...line, formula: toLocalized(line.formula, locale) })),
   );
   const [submitted, setSubmitted] = useState(false);
+  const [unarmed, setUnarmed] = useState(initial.unarmed === true);
 
   const nameError = name.trim() ? null : t('errors.nameRequired');
   const attackRead = attack.trim() ? read(attack, locale, attackProblem) : null;
@@ -146,6 +155,7 @@ function ActionForm({
     if (!valid) return;
     onSave({
       name: name.trim(),
+      ...(allowUnarmed && unarmed && { unarmed: true }),
       ...(attackRead && typeof attackRead !== 'string' && { attack: attackRead }),
       ...(damage.length > 0 && {
         damage: damage.map((line, i) => ({
@@ -287,6 +297,21 @@ function ActionForm({
             </Button>
           )}
         </fieldset>
+
+        {allowUnarmed && (
+          <label className="flex min-h-11 cursor-pointer items-start gap-2 py-1 text-sm">
+            <input
+              type="checkbox"
+              checked={unarmed}
+              onChange={(e) => setUnarmed(e.target.checked)}
+              className="focus-ring accent-character-flare mt-0.5 size-4 shrink-0"
+            />
+            <span className="flex flex-col">
+              <span>{t('unarmed')}</span>
+              <span className="text-muted-foreground text-caption">{t('unarmedHint')}</span>
+            </span>
+          </label>
+        )}
 
         {submitted && nothing && (
           <p className="text-danger-flare text-caption" role="alert">

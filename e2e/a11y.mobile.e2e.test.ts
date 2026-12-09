@@ -2,7 +2,13 @@ import { violations } from './support/axe';
 import { characterUrl, createCharacter, expect, hydrated, test } from './support/fixtures';
 
 test.describe('acessibilidade no celular', () => {
-  for (const path of ['/', '/login', '/demo', '/demo/characters/mirela']) {
+  for (const path of [
+    '/',
+    '/login',
+    '/demo',
+    '/demo/characters/mirela',
+    '/demo/characters/mirela/battle',
+  ]) {
     test(`página pública ${path}`, async ({ page }) => {
       await page.goto(path);
       await page.getByRole('main').waitFor();
@@ -13,7 +19,12 @@ test.describe('acessibilidade no celular', () => {
 
   test('ficha e lista logadas', async ({ page, user: _ }) => {
     const id = await createCharacter(page, 'Pocket Hero');
-    for (const path of ['/characters', characterUrl(id), characterUrl(id, '/spells')]) {
+    for (const path of [
+      '/characters',
+      characterUrl(id),
+      characterUrl(id, '/spells'),
+      characterUrl(id, '/battle'),
+    ]) {
       await page.goto(path);
       await page.getByRole('main').first().waitFor();
       await page.waitForTimeout(500);

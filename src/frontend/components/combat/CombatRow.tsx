@@ -29,7 +29,7 @@ import { ZoomablePortrait } from './ZoomablePortrait';
 /** An npc (enemy or ally) opens the GM's own sheet; a player's, the read-only one of the party. */
 const sheetHrefOf = (partyId: string, row: GmRow) =>
   row.side !== 'player'
-    ? sheetHref(DEFAULT_SYSTEM, row.characterId)
+    ? `${sheetHref(DEFAULT_SYSTEM, row.characterId)}?party=${partyId}`
     : `/parties/${partyId}/characters/${row.characterId}`;
 
 /**

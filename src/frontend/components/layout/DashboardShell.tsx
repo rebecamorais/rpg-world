@@ -4,6 +4,7 @@ import { cookies } from 'next/headers';
 
 import { getApi } from '@api';
 
+import { DemoRollsCleanup } from '@frontend/components/layout/DemoRollsCleanup';
 import { MainContent } from '@frontend/components/layout/PageFrame';
 import Sidebar from '@frontend/components/layout/Sidebar';
 import { SeededQuery } from '@frontend/components/providers/SeededQuery';
@@ -46,6 +47,7 @@ export default function DashboardShell({
     <SeededQuery queryKey={PROFILE_QUERY_KEY} data={profile}>
       <SeededQuery queryKey={PARTIES_QUERY_KEY} data={parties}>
         <UserProvider user={user}>
+          <DemoRollsCleanup />
           <div
             data-dashboard
             className="group/dashboard bg-sidebar text-foreground flex min-h-[calc(100vh-var(--header-height))]"

@@ -58,4 +58,30 @@ describe('useAuth.signOut', () => {
 
     expect(location.href).toBe('/login');
   });
+
+  it('apaga o histórico de rolagens e os destinos salvos deste navegador antes de sair', async () => {
+    const values = new Map([
+      ['rpgworld:rolls:u1', '{}'],
+      ['rpgworld:rolls:u2', '{}'],
+      ['rpgworld:roll-target:u1:c1', 'p'],
+      ['other', 'x'],
+    ]);
+    const localStorage = {
+      get length() {
+        return values.size;
+      },
+      key: (i: number) => [...values.keys()][i] ?? null,
+      removeItem: (key: string) => {
+        expect(location.href).toBe('');
+        values.delete(key);
+      },
+    };
+    location.href = '';
+    vi.stubGlobal('window', { location, localStorage });
+
+    await useAuth().signOut();
+
+    expect([...values.keys()]).toEqual(['other']);
+    expect(location.href).toBe('/login');
+  });
 });

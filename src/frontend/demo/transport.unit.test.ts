@@ -14,6 +14,7 @@ const data = {
   chest: { items: [] },
   npcs: [{ id: 'joan' }],
   inspirations: {},
+  classes: { '2014:druid': { features: [] } },
 } as unknown as DemoData;
 
 describe('createDemoTransport', () => {
@@ -37,13 +38,17 @@ describe('createDemoTransport', () => {
     await expect(t('GET', '/api/spells?level=1')).resolves.toEqual([]);
     await expect(t('GET', '/api/items')).resolves.toEqual([]);
     await expect(t('GET', '/api/conditions')).resolves.toEqual([]);
+    // The heroes' class rules, for the Battle
+    await expect(
+      t('GET', '/api/content/classes?edition=2014&class=druid&locale=en'),
+    ).resolves.toEqual(data.classes['2014:druid']);
   });
 
   it('leaves the session check to the network', () => {
     expect(t('GET', '/api/auth/session')).toBeUndefined();
   });
 
-  it('answers 404 to anything else', async () => {
+  it('answers 404 to anything else (a class no hero has, too)', async () => {
     await expect(t('GET', '/api/qualquer-coisa')).rejects.toMatchObject({ status: 404 });
     await expect(
       t('GET', '/api/content/classes?edition=2014&class=monk&locale=en'),

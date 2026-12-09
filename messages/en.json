@@ -116,7 +116,8 @@
       "combat_error_character_not_allowed": "This character can't join this combat.",
       "common_error_network": "No connection. Nothing was saved.",
       "common_error_offline": "No connection. Check your internet and try again.",
-      "profile_error_username_invalid": "Use 3 to 30 lowercase letters, numbers or _."
+      "profile_error_username_invalid": "Use 3 to 30 lowercase letters, numbers or _.",
+      "roll_error_item_not_equipped": "This action’s item isn’t equipped. Equip it in the Inventory to roll it."
     },
     "save": "Save",
     "saving": "Saving…",
@@ -317,7 +318,8 @@
       "spells": "Spellbook",
       "inventory": "Inventory",
       "appearance": "Appearance",
-      "label": "Sheet tabs"
+      "label": "Sheet tabs",
+      "battle": "Battle"
     },
     "emptyStates": {
       "lore": "Biography and physical characteristics will appear here soon.",
@@ -603,7 +605,9 @@
         "principal-die-required": "The attack needs exactly one 1d20.",
         "unknown-version": "This formula was saved by a newer version of the app.",
         "other": "This formula can't be rolled."
-      }
+      },
+      "unarmed": "Unarmed Strike",
+      "unarmedHint": "Uses your class’s critical range, like a weapon."
     }
   },
   "characterHeader": {
@@ -2128,6 +2132,125 @@
       "sheetInitiative": "Initiative from the sheet",
       "jackOfAllTrades": "Jack of All Trades",
       "remarkableAthlete": "Remarkable Athlete"
+    },
+    "warnings": {
+      "weapon-not-proficient": "Not proficient with this weapon: the proficiency bonus isn’t added.",
+      "weapon-property-not-applied": "{property}: may give disadvantage on this attack. Not applied.",
+      "crit-range-not-applied": "Your critical range ({from}–20) only counts for weapons and Unarmed Strike: this roll used 20.",
+      "condition-not-applied": "{condition}: {effect}. Not applied.",
+      "remarkable-athlete-advantage": "Remarkable Athlete gives advantage on this roll. Pick advantage before rolling.",
+      "jack-of-all-trades-initiative": "Jack of All Trades would add half your proficiency bonus to initiative. Not added.",
+      "remarkable-athlete-initiative": "Remarkable Athlete would add half your proficiency bonus to initiative. Not added.",
+      "other": "A rule may affect this roll and wasn’t applied."
+    },
+    "target": {
+      "legend": "Roll for",
+      "self": "Only me",
+      "combat": "in combat",
+      "lastTime": "Last time: {name}",
+      "toParty": "To: {name}",
+      "toSelf": "Only for you",
+      "offline": "The connection to the table dropped; rolls may be missing.",
+      "removed": "You’re no longer at {name}. Rolls are only for you now."
+    },
+    "battle": {
+      "vitals": "Combat numbers",
+      "modeLegend": "Next roll",
+      "modes": {
+        "normal": "Normal",
+        "advantage": "Advantage",
+        "disadvantage": "Disadvantage"
+      },
+      "modeNeedsD20": "Advantage and disadvantage need exactly one d20.",
+      "saves": "Saving throws",
+      "skills": "Skills",
+      "abilities": "Ability checks",
+      "attacks": "Attacks",
+      "attacksEmpty": "No attacks yet. Equip a weapon in the Inventory, or write an action there.",
+      "attack": "Attack",
+      "damage": "Damage",
+      "critical": "Critical",
+      "criticalHint": "Doubles the damage dice.",
+      "properties": "Properties: {list}",
+      "halfHint": "{rule}: half your proficiency bonus, rounded down.",
+      "roll": "Roll {what}",
+      "withMode": {
+        "advantage": "with advantage",
+        "disadvantage": "with disadvantage",
+        "critical": "as a critical"
+      },
+      "forParty": "for {name}",
+      "demoLocal": "In the demo every roll is local: nothing is sent."
+    },
+    "what": {
+      "save": "{ability} save",
+      "check": "{ability} check",
+      "initiative": "Initiative",
+      "attackOf": "Attack: {name}",
+      "damageOf": "Damage: {name}",
+      "attack": "Attack",
+      "damage": "Damage",
+      "free": "{formula}"
+    },
+    "result": {
+      "total": "Total",
+      "showSum": "Show the sum",
+      "kept": "counts",
+      "fromFormula": "from the formula",
+      "natural20": "Natural 20",
+      "natural1": "Natural 1",
+      "critical": "Critical hit",
+      "critRange": "critical ({from}–20, {rule})",
+      "rules": {
+        "improved-critical": "Improved Critical",
+        "superior-critical": "Superior Critical",
+        "reliable-talent": "Reliable Talent"
+      },
+      "modes": {
+        "advantage": "with advantage",
+        "disadvantage": "with disadvantage",
+        "critical": "critical"
+      },
+      "warnings": "Not applied",
+      "notPublished": "Rolled, but it didn’t reach the table.",
+      "copy": "Copy the text",
+      "copied": "Copied",
+      "local": "Local, not verified",
+      "failed": "The roll didn’t reach the server.",
+      "rollLocally": "Roll locally",
+      "unknown": "No answer in time: it may have reached the table.",
+      "retryAfter": "Try again in {seconds} s.",
+      "announce": "{what}: {total}"
+    },
+    "history": {
+      "title": "History",
+      "empty": "No rolls yet.",
+      "unavailable": "History unavailable in this browser. Rolls still work.",
+      "gm": "GM",
+      "someone": "Someone at the table",
+      "you": "You",
+      "by": "{actor} for {character}",
+      "local": "local"
+    },
+    "free": {
+      "title": "Free roll",
+      "formula": "Formula",
+      "placeholder": "1d20 + DEX",
+      "dice": "Dice"
+    },
+    "effects": {
+      "disadvantage": "disadvantage",
+      "advantage": "advantage",
+      "auto-fail": "automatic failure",
+      "may-fail": "may fail",
+      "may-affect": "may affect this roll",
+      "penalty": "−{value} on the roll"
+    },
+    "apply": {
+      "button": "Apply to the combat",
+      "applied": "Applied: {value}",
+      "choose": "Apply to the combat, for:",
+      "outOfRange": "The combat takes initiatives from −10 to 99."
     }
   }
 }

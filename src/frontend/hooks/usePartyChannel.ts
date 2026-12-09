@@ -7,11 +7,15 @@ import { useDemo } from '@frontend/demo/DemoContext';
 import { useOnline } from '@frontend/hooks/useOnline';
 import {
   PARTIES_QUERY_KEY,
+  ROLL_TARGETS_QUERY_KEY,
   encounterQueryKey,
   partyChestMutationKey,
   partyChestQueryKey,
   partyQueryKey,
 } from '@frontend/lib/query-keys';
+import { readPublicRoll } from '@frontend/lib/rolls/public-roll.schema';
+
+import type { PublicRoll } from '@backend/contexts/rolls/domain/roll-views';
 
 import { getSupabaseBrowserClient } from '@lib/supabase-browser';
 
@@ -19,14 +23,15 @@ import { getSupabaseBrowserClient } from '@lib/supabase-browser';
 type Notice = { queries: QueryKey[]; pendingWrite?: QueryKey };
 
 const notices = (partyId: string): Record<'encounter' | 'party' | 'chest', Notice> => ({
-  // Combat changes, and sheets saved while in it
+  // Combat changes, and sheets saved while in it; a combat that starts or ends also changes
+  // where each character's roll goes (#366)
   encounter: {
-    queries: [encounterQueryKey(partyId)],
+    queries: [encounterQueryKey(partyId), ROLL_TARGETS_QUERY_KEY],
     pendingWrite: encounterQueryKey(partyId),
   },
   // Who is at the table, the characters they brought, the party itself; the party list shows the
-  // pending requests and the names too
-  party: { queries: [partyQueryKey(partyId), PARTIES_QUERY_KEY] },
+  // pending requests and the names too; and where each character may roll
+  party: { queries: [partyQueryKey(partyId), PARTIES_QUERY_KEY, ROLL_TARGETS_QUERY_KEY] },
   // The chest's coins and items
   chest: { queries: [partyChestQueryKey(partyId)], pendingWrite: partyChestMutationKey(partyId) },
 });
@@ -55,16 +60,28 @@ async function refresh(queryClient: QueryClient, { queries, pendingWrite }: Noti
  * fetches all of them again too. `live` is false while the channel isn't subscribed or the
  * browser is offline: the channel takes a while to notice a dropped network, and until then the
  * screen would look current while nothing reaches it.
+ *
+ * With `onRoll`, it also hears the server's `roll` events (#366): each one checked against the
+ * public shape (anything else is dropped) and passed on once per `rollId`. The callback can change
+ * without reopening the channel.
  */
-export function usePartyChannel(partyId: string) {
+export function usePartyChannel(
+  partyId: string | null,
+  { onRoll }: { onRoll?: (roll: PublicRoll) => void } = {},
+) {
   const queryClient = useQueryClient();
   const { isDemo } = useDemo();
   const online = useOnline();
   const [subscribed, setSubscribed] = useState(false);
+  const rollHandler = useRef(onRoll);
+  useEffect(() => {
+    rollHandler.current = onRoll;
+  });
+  const listensToRolls = onRoll !== undefined;
 
   useEffect(() => {
     // The demo is a fixed catalog: there is no channel to listen to
-    if (isDemo) return;
+    if (isDemo || !partyId) return;
     const client = getSupabaseBrowserClient();
     const byEvent = notices(partyId);
     const refreshAll = () =>
@@ -80,6 +97,15 @@ export function usePartyChannel(partyId: string) {
       for (const [event, notice] of Object.entries(byEvent)) {
         channel.on('broadcast', { event }, () => refresh(queryClient, notice));
       }
+      if (listensToRolls) {
+        const heard = new Set<string>();
+        channel.on('broadcast', { event: 'roll' }, (message: { payload?: unknown }) => {
+          const roll = readPublicRoll(message?.payload);
+          if (!roll || heard.has(roll.rollId)) return;
+          heard.add(roll.rollId);
+          rollHandler.current?.(roll);
+        });
+      }
       channel.subscribe((status) => {
         const isSubscribed = status === 'SUBSCRIBED';
         setSubscribed(isSubscribed);
@@ -90,8 +116,9 @@ export function usePartyChannel(partyId: string) {
     return () => {
       cancelled = true;
       if (channel) client.removeChannel(channel);
+      setSubscribed(false);
     };
-  }, [partyId, queryClient, isDemo]);
+  }, [partyId, queryClient, isDemo, listensToRolls]);
 
   // Back online with the channel still subscribed (it never noticed): what changed meanwhile
   // came as broadcasts nobody heard, so everything is fetched again
@@ -99,7 +126,7 @@ export function usePartyChannel(partyId: string) {
   useEffect(() => {
     const cameBack = online && !wasOnline.current;
     wasOnline.current = online;
-    if (!cameBack || isDemo) return;
+    if (!cameBack || isDemo || !partyId) return;
     for (const { queries, pendingWrite } of Object.values(notices(partyId))) {
       if (pendingWrite && queryClient.isMutating({ mutationKey: pendingWrite }) > 0) continue;
       for (const queryKey of queries) void queryClient.invalidateQueries({ queryKey });

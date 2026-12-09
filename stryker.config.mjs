@@ -25,6 +25,9 @@ const config = {
     // The dice engine and the D&D roll rules (#363)
     'shared/dice/**/*.ts',
     'shared/systems/dnd5e/dice/**/*.ts',
+    // The Battle's history and roll target, in the browser (#366)
+    'src/frontend/lib/rolls/roll-history.ts',
+    'src/frontend/lib/rolls/roll-target.ts',
     '!**/*.test.ts',
     '!**/*.repo.ts',
   ],
