@@ -5,6 +5,12 @@ import type { RollMode, RollResult } from '@shared/dice/roll';
 
 import type { RollWarning } from './roll-views';
 
+/** A stack in one of the character's own containers: the item's key and whether it is equipped. */
+export interface CarriedStack {
+  ref: string;
+  equipped: boolean;
+}
+
 /** A condition of a combat participant, as `encounter_participants.conditions` keeps it. */
 export interface ParticipantCondition {
   /** A content key: `dnd5e:srd-5.2:condition:prone`. */
@@ -21,6 +27,8 @@ export interface SystemRollInput {
    * with `self`: there is no party, nothing is read.
    */
   conditions: ParticipantCondition[];
+  /** The stacks in the character's own containers (never the party chest), for its actions. */
+  stacks: CarriedStack[];
   random?: RandomSource;
 }
 
@@ -31,6 +39,10 @@ export interface SystemRoll {
   result: RollResult;
   displayTotal: number;
   warnings: RollWarning[];
+  /** An attack's critical range when it is not 20: only for who rolled. */
+  critRange?: { from: number; rule: string };
+  /** An action's written name and item, built here from the saved sheet, never by the client. */
+  action?: { label?: string; itemRef?: string };
 }
 
 /**

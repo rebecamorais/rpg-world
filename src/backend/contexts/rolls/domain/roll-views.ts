@@ -23,6 +23,10 @@ export interface CompletedRoll {
   /** The total as shown: damage at least 0 (`displayTotal` of the system). */
   displayTotal: number;
   warnings: RollWarning[];
+  /** An attack's critical range when it is not 20 (`{ from: 19, rule: 'improved-critical' }`). */
+  critRange?: { from: number; rule: string };
+  /** An action's written name and item, from the saved sheet. */
+  action?: { label?: string; itemRef?: string };
 }
 
 type Parts = RollResult['parts'];
@@ -45,6 +49,11 @@ export interface PrivateRoll {
   warnings: RollWarning[];
   /** Whether the party's channel took the event; false for `self` and hidden rolls (nothing sent). */
   published: boolean;
+  critRange?: { from: number; rule: string };
+  /** A saved action's written name (decision 1 of the owner, 09/12), built by the server. */
+  label?: string;
+  /** A saved action's item key, so the table sees what was rolled. */
+  itemRef?: string;
 }
 
 /**
@@ -64,9 +73,17 @@ export interface PublicRoll {
   markers?: Markers;
   total: number;
   displayTotal: number;
+  /** A saved action's written name, built by the server from the saved sheet. */
+  label?: string;
+  itemRef?: string;
 }
 
 const copy = <T>(value: T): T => structuredClone(value);
+
+const actionFields = ({ action }: CompletedRoll) => ({
+  ...(action?.label && { label: action.label }),
+  ...(action?.itemRef && { itemRef: action.itemRef }),
+});
 
 export function toPrivateRoll(roll: CompletedRoll, published: boolean): PrivateRoll {
   const { result } = roll;
@@ -85,6 +102,8 @@ export function toPrivateRoll(roll: CompletedRoll, published: boolean): PrivateR
     displayTotal: roll.displayTotal,
     warnings: copy(roll.warnings),
     published,
+    ...(roll.critRange && { critRange: { ...roll.critRange } }),
+    ...actionFields(roll),
   };
 }
 
@@ -103,5 +122,6 @@ export function toPublicRoll(roll: CompletedRoll): PublicRoll {
     ...(result.markers && { markers: { ...result.markers } }),
     total: result.total,
     displayTotal: roll.displayTotal,
+    ...actionFields(roll),
   };
 }

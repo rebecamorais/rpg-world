@@ -131,3 +131,21 @@ describe('validação das fórmulas ao salvar (motor de dados)', () => {
     ).toBeNull();
   });
 });
+
+describe('Ataque Desarmado (#366)', () => {
+  const punch = {
+    id: '3e1c9b75-6f4a-4b8d-9a2e-8d0f1b4c7e63',
+    name: 'Soco',
+    attack: { v: 1 as const, formula: '1d20 + PROF + STR' },
+  };
+
+  it('a marca unarmed é aceita e volta igual', () => {
+    const parsed = savedActionsSchema.parse([{ ...punch, unarmed: true }]);
+    expect(parsed).toEqual([{ ...punch, unarmed: true }]);
+  });
+
+  it('só true: false ou outro valor é recusado', () => {
+    expect(savedActionsSchema.safeParse([{ ...punch, unarmed: false }]).success).toBe(false);
+    expect(savedActionsSchema.safeParse([{ ...punch, unarmed: 'yes' }]).success).toBe(false);
+  });
+});

@@ -75,6 +75,7 @@ describe('sheetRoll: a mesma soma que o Dnd5eRoller', () => {
           what,
           mode: 'normal',
           conditions: [],
+          stacks: [],
           random: faceSource(7),
         });
         expect(prepared.what).toBe(server.what);
@@ -115,6 +116,7 @@ describe('rollSheetOf: a classe por uma função só', () => {
       what: 'check:STR',
       mode: 'normal',
       conditions: [],
+      stacks: [],
       random: faceSource(10),
     });
     expect(server.result.total).toBe(
@@ -123,6 +125,7 @@ describe('rollSheetOf: a classe por uma função só', () => {
         what: 'check:STR',
         mode: 'normal',
         conditions: [],
+        stacks: [],
         random: faceSource(10),
       }).result.total,
     );

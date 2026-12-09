@@ -55,7 +55,7 @@ export function ActionsWithoutItem({
 
   const save = (draft: ActionDraft) => {
     const base = editing === 'new' || !editing ? { id: crypto.randomUUID() } : editing;
-    const { attack: _a, damage: _d, ...rest } = base as SavedAction;
+    const { attack: _a, damage: _d, unarmed: _u, ...rest } = base as SavedAction;
     edits.put({ ...rest, ...draft });
   };
 
@@ -103,6 +103,7 @@ export function ActionsWithoutItem({
             : { name: '', attack: { v: 1, formula: '1d20 + PROF + STR' } }
         }
         onSave={save}
+        allowUnarmed={editing === 'new' || (editing !== null && !editing.itemRef)}
         style={characterTheme(character.accentColor).style}
       />
     </SectionCard>

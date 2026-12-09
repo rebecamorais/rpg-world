@@ -3,7 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { SupabaseCharacterRepository } from '@backend/contexts/characters/infrastructure/repositories/supabase-character.repository';
 
 import { RollUseCase } from './application/roll.use-case';
-import { type ClassLookup, Dnd5eRoller } from './dnd5e/dnd5e-roller';
+import { type ClassLookup, Dnd5eRoller, type ItemLookup } from './dnd5e/dnd5e-roller';
 import { SlidingWindowLimiter } from './domain/rate-limit';
 import { SupabasePartyConditionsRepository } from './infrastructure/supabase-party-conditions.repository';
 import { SupabaseRollFactsRepository } from './infrastructure/supabase-roll-facts.repository';
@@ -20,17 +20,19 @@ export const createRollsContext = ({
   userClient,
   adminClient,
   classes,
+  items,
 }: {
   userClient: SupabaseClient;
   adminClient: SupabaseClient;
   classes: ClassLookup;
+  items: ItemLookup;
 }) => {
   const roll = new RollUseCase({
     limiter,
     facts: new SupabaseRollFactsRepository(userClient, new SupabaseCharacterRepository(userClient)),
     conditions: new SupabasePartyConditionsRepository(adminClient),
     publisher: new SupabaseRollPublisher(adminClient),
-    rollers: { dnd5e: new Dnd5eRoller(classes) },
+    rollers: { dnd5e: new Dnd5eRoller(classes, items) },
     newId: () => crypto.randomUUID(),
   });
   return { roll: roll.execute.bind(roll) };

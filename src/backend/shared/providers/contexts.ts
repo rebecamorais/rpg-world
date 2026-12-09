@@ -117,6 +117,7 @@ export class Contexts {
       userClient: this.container.get('userClient'),
       adminClient: this.container.get('adminClient'),
       classes: this.classes.catalog,
+      items: this.items.catalog,
     });
     return this._rolls;
   }

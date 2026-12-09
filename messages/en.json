@@ -116,7 +116,8 @@
       "combat_error_character_not_allowed": "This character can't join this combat.",
       "common_error_network": "No connection. Nothing was saved.",
       "common_error_offline": "No connection. Check your internet and try again.",
-      "profile_error_username_invalid": "Use 3 to 30 lowercase letters, numbers or _."
+      "profile_error_username_invalid": "Use 3 to 30 lowercase letters, numbers or _.",
+      "roll_error_item_not_equipped": "This action’s item isn’t equipped. Equip it in the Inventory to roll it."
     },
     "save": "Save",
     "saving": "Saving…",
@@ -603,7 +604,9 @@
         "principal-die-required": "The attack needs exactly one 1d20.",
         "unknown-version": "This formula was saved by a newer version of the app.",
         "other": "This formula can't be rolled."
-      }
+      },
+      "unarmed": "Unarmed Strike",
+      "unarmedHint": "Uses your class’s critical range, like a weapon."
     }
   },
   "characterHeader": {
@@ -2128,6 +2131,11 @@
       "sheetInitiative": "Initiative from the sheet",
       "jackOfAllTrades": "Jack of All Trades",
       "remarkableAthlete": "Remarkable Athlete"
+    },
+    "warnings": {
+      "weapon-not-proficient": "Not proficient with this weapon: the proficiency bonus isn’t added.",
+      "weapon-property-not-applied": "{property}: may give disadvantage on this attack. Not applied.",
+      "crit-range-not-applied": "Your critical range ({from}–20) only counts for weapons and Unarmed Strike: this roll used 20."
     }
   }
 }

@@ -114,3 +114,31 @@ describe('resposta privada × evento público', () => {
     expect('markers' in toPublicRoll(plain)).toBe(false);
   });
 });
+
+describe('ações (#366)', () => {
+  const attack: CompletedRoll = {
+    ...roll,
+    what: 'action:00000000-0000-4000-8000-000000000001:attack',
+    critRange: { from: 19, rule: 'improved-critical' },
+    action: { label: 'Golpe certeiro', itemRef: 'dnd5e:srd-5.2:item:dagger' },
+  };
+
+  it('a faixa de crítico vai só na resposta privada', () => {
+    expect(toPrivateRoll(attack, true).critRange).toEqual({ from: 19, rule: 'improved-critical' });
+    expect(toPublicRoll(attack)).not.toHaveProperty('critRange');
+  });
+
+  it('o nome escrito e o item da ação salva vão aos dois, montados pelo servidor', () => {
+    expect(toPublicRoll(attack)).toMatchObject({
+      label: 'Golpe certeiro',
+      itemRef: 'dnd5e:srd-5.2:item:dagger',
+    });
+    expect(toPrivateRoll(attack, false)).toMatchObject({ label: 'Golpe certeiro' });
+  });
+
+  it('sem ação, nenhum dos campos aparece', () => {
+    expect(toPublicRoll(roll)).not.toHaveProperty('label');
+    expect(toPublicRoll(roll)).not.toHaveProperty('itemRef');
+    expect(toPrivateRoll(roll, false)).not.toHaveProperty('critRange');
+  });
+});

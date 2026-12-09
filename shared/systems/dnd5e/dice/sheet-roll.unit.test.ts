@@ -1,0 +1,284 @@
+import { faceSource } from '@tests/helpers/dice-random';
+import { describe, expect, it } from 'vitest';
+
+import { getClassCatalog } from '@backend/contexts/classes/infrastructure/srd-classes';
+
+import { evaluate } from '@shared/dice/roll';
+
+import type { WeaponItem } from '../actions/generated-actions';
+import type { SavedAction } from '../actions/saved-actions';
+import { type RollSheet, SheetRollError, rollSheetOf, sheetRoll } from './sheet-roll';
+
+const classes = getClassCatalog();
+
+const DAGGER: WeaponItem = {
+  key: 'dnd5e:srd-5.2:item:dagger',
+  id: 'dagger',
+  damage: { dice: '1d4', type: 'piercing' },
+  versatile: null,
+  properties: ['F', 'L', 'T'],
+};
+const LONGSWORD: WeaponItem = {
+  key: 'dnd5e:srd-5.2:item:longsword',
+  id: 'longsword',
+  damage: { dice: '1d8', type: 'slashing' },
+  versatile: '1d10',
+  properties: ['V'],
+};
+const GREATSWORD_2014: WeaponItem = {
+  key: 'dnd5e:srd-5.1:item:greatsword',
+  id: 'greatsword',
+  damage: { dice: '2d6', type: 'slashing' },
+  versatile: null,
+  properties: ['H', '2H'],
+};
+const GREATSWORD: WeaponItem = { ...GREATSWORD_2014, key: 'dnd5e:srd-5.2:item:greatsword' };
+const LONGBOW: WeaponItem = {
+  key: 'dnd5e:srd-5.2:item:longbow',
+  id: 'longbow',
+  damage: { dice: '1d8', type: 'piercing' },
+  versatile: null,
+  properties: ['A', 'H', '2H'],
+};
+const CATALOG = new Map(
+  [DAGGER, LONGSWORD, GREATSWORD_2014, GREATSWORD, LONGBOW].map((item) => [item.key, item]),
+);
+const items = (ref: string) => CATALOG.get(ref) ?? null;
+
+const sheet = (over: Partial<Parameters<typeof rollSheetOf>[0]> = {}): RollSheet =>
+  rollSheetOf({
+    edition: '2024',
+    level: 1,
+    class: '',
+    attributes: { STR: 10, DEX: 16, CON: 12, INT: 10, WIS: 8, CHA: 10 },
+    savingThrowProficiencies: {},
+    skills: {},
+    initiative: 0,
+    ...over,
+  });
+
+const equipped = (...refs: string[]) => refs.map((ref) => ({ ref, equipped: true }));
+
+const prepare = (rollSheet: RollSheet, what: string, stacks = equipped(DAGGER.key)) =>
+  sheetRoll(rollSheet, what, { classes, stacks, items });
+
+const roll = (
+  rollSheet: RollSheet,
+  what: string,
+  {
+    faces = [10],
+    mode = 'normal',
+    stacks = equipped(DAGGER.key),
+  }: {
+    faces?: number[];
+    mode?: 'normal' | 'critical';
+    stacks?: { ref: string; equipped: boolean }[];
+  } = {},
+) => {
+  const prepared = prepare(rollSheet, what, stacks);
+  return {
+    prepared,
+    result: evaluate(prepared.formula, {
+      type: prepared.type,
+      mode,
+      resolve: prepared.resolve,
+      random: faceSource(...faces),
+      ...(prepared.critThreshold && { critThreshold: prepared.critThreshold }),
+    }),
+  };
+};
+
+const tags = (result: ReturnType<typeof roll>['result']) =>
+  result.parts.flatMap((part) => (part.kind === 'tag' ? [`${part.tag} ${part.value}`] : []));
+
+const codeOf = (fn: () => unknown) => {
+  try {
+    fn();
+  } catch (error) {
+    if (error instanceof SheetRollError) return error.code;
+    throw error;
+  }
+  return 'no error';
+};
+
+const dagger = `action:gen:${DAGGER.key}:melee`;
+const fighter = { class: 'fighter', level: 3 };
+
+describe('sheetRoll: ações', () => {
+  it('acerto da adaga com proficiência: d20 + PROF + o maior de FOR e DES (acuidade, F13)', () => {
+    const { prepared, result } = roll(sheet(fighter), `${dagger}:attack`);
+    expect(prepared.type).toBe('attack');
+    expect(prepared.what).toBe(`${dagger}:attack`);
+    expect(tags(result)).toEqual(['PROF 2', 'DEX 3']);
+    expect(prepared.warnings).toEqual([]);
+  });
+
+  it('sem proficiência: sem PROF e com o aviso', () => {
+    const { prepared, result } = roll(sheet(), `${dagger}:attack`);
+    expect(tags(result)).toEqual(['DEX 3']);
+    expect(prepared.warnings).toEqual([{ code: 'weapon-not-proficient' }]);
+  });
+
+  it('acuidade escolhe na hora: com FOR maior, FOR', () => {
+    const strong = sheet({ ...fighter, attributes: { ...sheet().attributes, STR: 18 } });
+    expect(tags(roll(strong, `${dagger}:attack`).result)).toEqual(['PROF 2', 'STR 4']);
+  });
+
+  it('dano: linha 0 e a versátil na linha 1; linha que não existe é desconhecida', () => {
+    const sword = `action:gen:${LONGSWORD.key}:melee`;
+    const stacks = equipped(LONGSWORD.key);
+    const one = roll(sheet(fighter), `${sword}:damage:0`, { faces: [5], stacks });
+    expect(one.prepared.type).toBe('damage');
+    expect(one.result.total).toBe(5);
+    const two = roll(sheet(fighter), `${sword}:damage:1`, { faces: [9], stacks });
+    expect(two.result.parts[0]).toMatchObject({ faces: 10 });
+    expect(codeOf(() => prepare(sheet(fighter), `${sword}:damage:2`, stacks))).toBe('unknown-roll');
+  });
+
+  it('crítico no dano dobra só os dados', () => {
+    const { result } = roll(sheet(fighter), `${dagger}:damage:0`, {
+      faces: [2, 3],
+      mode: 'critical',
+    });
+    expect(result.parts[0]).toMatchObject({ count: 2, rolls: [2, 3] });
+    expect(result.total).toBe(2 + 3 + 3);
+  });
+
+  it('ação salva com fórmula própria rola só a fórmula escrita', () => {
+    const saved: SavedAction = {
+      id: '00000000-0000-4000-8000-000000000001',
+      name: 'Golpe certeiro',
+      itemRef: DAGGER.key,
+      attack: { v: 1, formula: '1d20 + 5', ability: 'STR' },
+      damage: [{ v: 1, formula: '2d4 + 1', type: 'piercing' }],
+    };
+    const { prepared, result } = roll(
+      sheet({ ...fighter, actions: [saved] }),
+      `action:${saved.id}:attack`,
+    );
+    expect(result.total).toBe(15);
+    expect(prepared.action).toEqual({ label: 'Golpe certeiro', itemRef: DAGGER.key });
+  });
+
+  it('o rótulo da ação gerada não vem de lugar nenhum: o cliente monta o nome gerado', () => {
+    expect(prepare(sheet(fighter), `${dagger}:attack`).action).toEqual({});
+  });
+
+  it('Campeão nível 3: faixa 19 nas geradas e na salva com arma; a faixa vai na resposta', () => {
+    const champion = sheet({ ...fighter, subclass: 'Champion' });
+    const attack = roll(champion, `${dagger}:attack`, { faces: [19] });
+    expect(attack.prepared.critThreshold).toBe(19);
+    expect(attack.prepared.critRange).toEqual({ from: 19, rule: 'improved-critical' });
+    expect(attack.result.markers?.critical).toBe(true);
+    const saved: SavedAction = {
+      id: '00000000-0000-4000-8000-000000000002',
+      name: 'Estocada',
+      itemRef: DAGGER.key,
+      attack: { v: 1, formula: '1d20 + 4' },
+    };
+    const withSaved = sheet({ ...fighter, subclass: 'Champion', actions: [saved] });
+    expect(prepare(withSaved, `action:${saved.id}:attack`).critThreshold).toBe(19);
+  });
+
+  it('Campeão 2014 nível 15: Crítico Superior, 18', () => {
+    const champion = sheet({ ...fighter, level: 15, edition: '2014', subclass: 'Champion' });
+    expect(prepare(champion, `${dagger}:attack`).critRange).toEqual({
+      from: 18,
+      rule: 'superior-critical',
+    });
+  });
+
+  it('salva sem item numa ficha de Campeão: faixa 20 e o aviso; marcada desarmada: faixa 19', () => {
+    const punch: SavedAction = {
+      id: '00000000-0000-4000-8000-000000000003',
+      name: 'Soco',
+      attack: { v: 1, formula: '1d20 + PROF + STR' },
+    };
+    const champion = sheet({ ...fighter, subclass: 'Champion', actions: [punch] });
+    const plain = prepare(champion, `action:${punch.id}:attack`);
+    expect(plain.critThreshold).toBeUndefined();
+    expect(plain.warnings).toEqual([{ code: 'crit-range-not-applied', from: 19 }]);
+    for (const edition of ['2014', '2024'] as const) {
+      const unarmed = sheet({
+        ...fighter,
+        edition,
+        subclass: 'Champion',
+        actions: [{ ...punch, unarmed: true }],
+      });
+      const marked = prepare(unarmed, `action:${punch.id}:attack`);
+      expect(marked.critThreshold).toBe(19);
+      expect(marked.warnings).toEqual([]);
+    }
+  });
+
+  it('pesada em 2014: aviso só para criatura Pequena', () => {
+    const stacks = equipped(GREATSWORD_2014.key);
+    const what = `action:gen:${GREATSWORD_2014.key}:melee:attack`;
+    const human = sheet({ ...fighter, edition: '2014', race: 'Humano' });
+    expect(prepare(human, what, stacks).warnings).toEqual([]);
+    const gnome = sheet({ ...fighter, edition: '2014', race: 'Gnomo' });
+    expect(prepare(gnome, what, stacks).warnings).toEqual([
+      { code: 'weapon-property-not-applied', property: 'H' },
+    ]);
+  });
+
+  it('pesada em 2024: corpo a corpo com FOR abaixo de 13, à distância com DES abaixo de 13', () => {
+    const melee = `action:gen:${GREATSWORD.key}:melee:attack`;
+    const ranged = `action:gen:${LONGBOW.key}:ranged:attack`;
+    const stacks = equipped(GREATSWORD.key, LONGBOW.key);
+    const weak = sheet({ ...fighter, attributes: { ...sheet().attributes, STR: 12, DEX: 16 } });
+    expect(prepare(weak, melee, stacks).warnings).toEqual([
+      { code: 'weapon-property-not-applied', property: 'H' },
+    ]);
+    expect(prepare(weak, ranged, stacks).warnings).toEqual([]);
+    const clumsy = sheet({ ...fighter, attributes: { ...sheet().attributes, STR: 13, DEX: 12 } });
+    expect(prepare(clumsy, melee, stacks).warnings).toEqual([]);
+    expect(prepare(clumsy, ranged, stacks).warnings).toEqual([
+      { code: 'weapon-property-not-applied', property: 'H' },
+    ]);
+  });
+
+  it('o dano não tem aviso de propriedade nem de proficiência', () => {
+    const weak = sheet({ attributes: { ...sheet().attributes, STR: 8 } });
+    const what = `action:gen:${GREATSWORD.key}:melee:damage:0`;
+    expect(prepare(weak, what, equipped(GREATSWORD.key)).warnings).toEqual([]);
+  });
+
+  it('id na ficha mas fora da Batalha: item não equipado; id que não existe: desconhecido', () => {
+    const notEquipped = [{ ref: DAGGER.key, equipped: false }];
+    expect(codeOf(() => prepare(sheet(), `${dagger}:attack`, notEquipped))).toBe(
+      'item-not-equipped',
+    );
+    // Another character's dagger: the id is well formed, the item exists, but not on this sheet
+    expect(codeOf(() => prepare(sheet(), `${dagger}:attack`, []))).toBe('item-not-equipped');
+    const hidden = sheet({ hiddenActions: [`gen:${DAGGER.key}:melee`] });
+    expect(codeOf(() => prepare(hidden, `${dagger}:attack`))).toBe('item-not-equipped');
+    const saved: SavedAction = {
+      id: '00000000-0000-4000-8000-000000000004',
+      name: 'Com a espada guardada',
+      itemRef: LONGSWORD.key,
+      attack: { v: 1, formula: '1d20 + 3' },
+    };
+    expect(codeOf(() => prepare(sheet({ actions: [saved] }), `action:${saved.id}:attack`))).toBe(
+      'item-not-equipped',
+    );
+    expect(codeOf(() => prepare(sheet(), `action:${crypto.randomUUID()}:attack`))).toBe(
+      'unknown-roll',
+    );
+    expect(codeOf(() => prepare(sheet(), 'action:gen:dnd5e:srd-5.2:item:nope:melee:attack'))).toBe(
+      'unknown-roll',
+    );
+    expect(codeOf(() => prepare(sheet(), `${dagger}:swing`))).toBe('unknown-roll');
+  });
+
+  it('ação sem acerto: rolar o acerto é desconhecido', () => {
+    const fireball: SavedAction = {
+      id: '00000000-0000-4000-8000-000000000005',
+      name: 'Dano extra',
+      damage: [{ v: 1, formula: '1d6', type: 'fire' }],
+    };
+    expect(
+      codeOf(() => prepare(sheet({ actions: [fireball] }), `action:${fireball.id}:attack`)),
+    ).toBe('unknown-roll');
+  });
+});

@@ -2,6 +2,7 @@ import type { Character } from '@backend/contexts/characters/domain/entity/Chara
 import { DnD5eCharacter } from '@backend/contexts/characters/domain/entity/DnD5eCharacter';
 
 import { evaluate } from '@shared/dice/roll';
+import type { WeaponItem } from '@shared/systems/dnd5e/actions/generated-actions';
 import { displayTotal } from '@shared/systems/dnd5e/dice/display-total';
 import {
   type ClassLookup,
@@ -18,6 +19,13 @@ import { rollSheetOfCharacter } from './roll-sheet';
 
 export type { ClassLookup };
 
+/** The item catalog the actions read (the items context's catalog is one). */
+export interface ItemLookup {
+  find(key: string): WeaponItem | null;
+}
+
+const NO_ITEMS: ItemLookup = { find: () => null };
+
 /** The roll the conditions are checked against, or null when none can affect it. */
 function conditionRollOf(subject: RollSubject): ConditionRoll | null {
   switch (subject.kind) {
@@ -27,6 +35,10 @@ function conditionRollOf(subject: RollSubject): ConditionRoll | null {
       return { kind: 'initiative' };
     case 'free':
       return subject.hasD20 ? { kind: 'free' } : null;
+    case 'attack':
+      return { kind: 'attack' };
+    case 'damage':
+      return null;
     default:
       return { kind: 'check' };
   }
@@ -34,7 +46,7 @@ function conditionRollOf(subject: RollSubject): ConditionRoll | null {
 
 const ROUTE_ERRORS = {
   'unknown-roll': RollErrorCodes.UNKNOWN_ROLL,
-  unsupported: RollErrorCodes.UNSUPPORTED,
+  'item-not-equipped': RollErrorCodes.ITEM_NOT_EQUIPPED,
 } as const;
 
 /**
@@ -43,13 +55,18 @@ const ROUTE_ERRORS = {
  * warnings, after the rules' own.
  */
 export class Dnd5eRoller implements SystemRoller {
-  constructor(private readonly classes: ClassLookup) {}
+  constructor(
+    private readonly classes: ClassLookup,
+    private readonly items: ItemLookup = NO_ITEMS,
+  ) {}
 
-  roll({ character, what, mode, conditions, random }: SystemRollInput): SystemRoll {
+  roll({ character, what, mode, conditions, stacks, random }: SystemRollInput): SystemRoll {
     let prepared;
     try {
       prepared = sheetRoll(rollSheetOfCharacter(asDnd5e(character)), what, {
         classes: this.classes,
+        stacks,
+        items: (ref) => this.items.find(ref),
       });
     } catch (error) {
       if (error instanceof SheetRollError) throw new RollError(ROUTE_ERRORS[error.code]);
@@ -61,6 +78,7 @@ export class Dnd5eRoller implements SystemRoller {
       resolve: prepared.resolve,
       random,
       ...(prepared.minPrincipal && { minPrincipal: prepared.minPrincipal }),
+      ...(prepared.critThreshold && { critThreshold: prepared.critThreshold }),
     });
     const conditionRoll = conditionRollOf(prepared.subject);
     const warnings: RollWarning[] = [
@@ -72,6 +90,8 @@ export class Dnd5eRoller implements SystemRoller {
       result,
       displayTotal: displayTotal(prepared.type, result.total),
       warnings,
+      ...(prepared.critRange && { critRange: prepared.critRange }),
+      ...(prepared.action && { action: prepared.action }),
     };
   }
 }

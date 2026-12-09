@@ -1,0 +1,177 @@
+import { parse } from '@shared/dice/parse';
+
+import { parseGeneratedActionId } from '../actions/action-ids';
+import { type CarriedStack, type SheetAction, actionsOnSheet } from '../actions/action-lifecycle';
+import { resolveAttackFormula } from '../actions/effective-attack';
+import type { WeaponItem } from '../actions/generated-actions';
+import { RANGED_WITHOUT_AMMUNITION, WEAPONS } from '../actions/weapon-bases';
+import { normalizeName } from '../class-match';
+import { effectiveProficiencies } from '../proficiencies';
+import { critThreshold } from './attack-rules';
+import type { PreparedRoll, RollSheet, RuleWarning, SheetRules } from './sheet-roll';
+import { SheetRollError } from './sheet-roll-error';
+import { ROLL_TAGS, resolveTag } from './tags';
+
+/*
+ * The attack and damage of the Battle's actions (rolls design, section 6, "Ao rolar, o servidor
+ * resolve de novo"): the list is built again from the sheet, its carried stacks and the content,
+ * with the same `actionsOnSheet` the Backpack and the Battle read. Only an action in that list
+ * rolls.
+ */
+
+/** What the actions read besides the sheet: its own containers' stacks and the item catalog. */
+export interface ActionSources {
+  stacks: readonly CarriedStack[];
+  items: (ref: string) => WeaponItem | null;
+}
+
+const ACTION = /^action:(.+):(attack|damage:(\d+))$/;
+
+/** The sheet's active weapon proficiencies, by id, as the Proficiencies card shows them. */
+export function weaponProficienciesOf(sheet: RollSheet, context: SheetRules): string[] {
+  const shown = effectiveProficiencies(sheet.proficiencies, {
+    defaults: context.defaults,
+    content: context.content,
+    level: sheet.level,
+    subclassId: context.subclassId,
+    classChoices: sheet.classChoices,
+  });
+  return shown.weapons.flatMap((p) => (p.active && p.id ? [p.id] : []));
+}
+
+/** The actions the Battle shows for this sheet. */
+export function battleActions(
+  sheet: RollSheet,
+  context: SheetRules,
+  { stacks, items }: ActionSources,
+): SheetAction[] {
+  return actionsOnSheet({
+    stacks,
+    catalog: items,
+    saved: sheet.actions,
+    hidden: sheet.hiddenActions,
+    attributes: context.attributes,
+    weaponProficiencies: weaponProficienciesOf(sheet, context),
+  }).battle;
+}
+
+/** Whether the id is one of this sheet's actions at all, in the Battle or not. */
+function existsOnSheet(id: string, sheet: RollSheet, items: ActionSources['items']): boolean {
+  if (sheet.actions.some((action) => action.id === id)) return true;
+  const generated = parseGeneratedActionId(id);
+  return generated !== null && items(generated.itemRef) !== null;
+}
+
+// The SRD 5.1 Small races; the sheet keeps the race as free text, in en or pt
+const SMALL_RACES = new Set(['gnome', 'gnomo', 'gnoma', 'halfling']);
+const isSmall = (race: string | undefined) =>
+  !!race &&
+  normalizeName(race)
+    .split(' ')
+    .some((word) => SMALL_RACES.has(word));
+
+/** Melee or ranged, for the Heavy property: a generated action says it, a saved one by its item. */
+function rangeOf(action: SheetAction, item: WeaponItem): 'melee' | 'ranged' {
+  if (action.kind === 'generated') return action.form === 'ranged' ? 'ranged' : 'melee';
+  const base = WEAPONS[item.id]?.base ?? item.id;
+  return item.properties.includes('A') || RANGED_WITHOUT_AMMUNITION.includes(base)
+    ? 'ranged'
+    : 'melee';
+}
+
+/**
+ * Heavy, when it affects this attack (rolls design, section 6): 2014, "Small creatures have
+ * disadvantage on attack rolls with heavy weapons"; 2024, disadvantage with a Melee Heavy weapon
+ * when Strength is below 13 and with a Ranged one when Dexterity is below 13.
+ */
+function heavyApplies(
+  sheet: RollSheet,
+  context: SheetRules,
+  action: SheetAction,
+  item: WeaponItem,
+) {
+  if (!item.properties.includes('H')) return false;
+  if ((sheet.edition ?? '2014') === '2014') return isSmall(sheet.race);
+  const score =
+    rangeOf(action, item) === 'ranged' ? context.attributes.DEX : context.attributes.STR;
+  return score < 13;
+}
+
+const CRIT_RULE: Record<number, string> = { 19: 'improved-critical', 18: 'superior-critical' };
+
+function itemOf(action: SheetAction, items: ActionSources['items']): WeaponItem | null {
+  return action.itemRef ? items(action.itemRef) : null;
+}
+
+/** What the public event may say about a saved action: its written name and its item. */
+const actionLabel = (action: SheetAction): PreparedRoll['action'] =>
+  action.kind === 'saved'
+    ? { label: action.name, ...(action.itemRef && { itemRef: action.itemRef }) }
+    : {};
+
+/** Reads `action:<id>:attack` or `action:<id>:damage:<line>` and builds what the engine rolls. */
+export function prepareActionRoll(
+  sheet: RollSheet,
+  what: string,
+  context: SheetRules,
+  sources: ActionSources,
+): PreparedRoll {
+  const match = ACTION.exec(what);
+  if (!match) throw new SheetRollError('unknown-roll');
+  const [, id, rolled, line] = match;
+  const action = battleActions(sheet, context, sources).find((a) => a.id === id);
+  if (!action) {
+    throw new SheetRollError(
+      existsOnSheet(id, sheet, sources.items) ? 'item-not-equipped' : 'unknown-roll',
+    );
+  }
+  const resolve = resolveTag({ level: sheet.level, attributes: context.attributes });
+  const item = itemOf(action, sources.items);
+
+  if (rolled === 'attack') {
+    const text = resolveAttackFormula(action, context.attributes);
+    if (text === null) throw new SheetRollError('unknown-roll');
+    const warnings: RuleWarning[] = [];
+    if (action.kind === 'generated' && !action.proficient) {
+      warnings.push({ code: 'weapon-not-proficient' });
+    }
+    if (item && heavyApplies(sheet, context, action, item)) {
+      warnings.push({ code: 'weapon-property-not-applied', property: 'H' });
+    }
+    // Weapon actions and Unarmed Strike take the class's critical range (section 4, F18)
+    const threshold = critThreshold({ level: sheet.level, features: context.rules.features });
+    const weaponLinked =
+      action.kind === 'generated' ||
+      (item !== null && item.damage !== null) ||
+      (action.kind === 'saved' && action.unarmed === true);
+    const crit =
+      threshold < 20 && weaponLinked
+        ? { critThreshold: threshold, critRange: { from: threshold, rule: CRIT_RULE[threshold] } }
+        : {};
+    if (threshold < 20 && !weaponLinked) {
+      warnings.push({ code: 'crit-range-not-applied', from: threshold });
+    }
+    return {
+      what,
+      type: 'attack',
+      subject: { kind: 'attack' },
+      formula: parse(text, { tags: ROLL_TAGS }),
+      resolve,
+      ...crit,
+      warnings,
+      action: actionLabel(action),
+    };
+  }
+
+  const damage = action.damage?.[Number(line)];
+  if (!damage) throw new SheetRollError('unknown-roll');
+  return {
+    what,
+    type: 'damage',
+    subject: { kind: 'damage' },
+    formula: parse(damage.formula, { tags: ROLL_TAGS }),
+    resolve,
+    warnings: [],
+    action: actionLabel(action),
+  };
+}

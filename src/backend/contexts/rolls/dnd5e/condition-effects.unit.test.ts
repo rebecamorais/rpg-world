@@ -144,3 +144,52 @@ describe('conditionWarnings', () => {
     ).toEqual([]);
   });
 });
+
+// The `attack` row (plan of #366, task 2), by the text of each source's conditions.json
+describe('conditionWarnings: jogada de ataque', () => {
+  const ATTACK: ConditionRoll = { kind: 'attack' };
+
+  it('Cego, Amedrontado, Envenenado, Caído e Contido: desvantagem nas duas edições', () => {
+    for (const edition of ['5.1', '5.2'] as const) {
+      for (const id of ['blinded', 'frightened', 'poisoned', 'prone', 'restrained']) {
+        expect(effects(ATTACK, { key: key(edition, id) })).toEqual([
+          [key(edition, id), 'disadvantage'],
+        ]);
+      }
+    }
+  });
+
+  it('Invisível: vantagem nas duas edições', () => {
+    for (const edition of ['5.1', '5.2'] as const) {
+      expect(effects(ATTACK, { key: key(edition, 'invisible') })).toEqual([
+        [key(edition, 'invisible'), 'advantage'],
+      ]);
+    }
+  });
+
+  it('Agarrado só em 2024 (alvo que não é quem agarra)', () => {
+    expect(effects(ATTACK, { key: key('5.2', 'grappled') })).toEqual([
+      [key('5.2', 'grappled'), 'disadvantage'],
+    ]);
+    expect(effects(ATTACK, { key: key('5.1', 'grappled') })).toEqual([]);
+  });
+
+  it('Exaustão: 2014 desvantagem a partir do nível 3; 2024 −2 por nível', () => {
+    expect(effects(ATTACK, { key: key('5.1', 'exhaustion'), level: 2 })).toEqual([]);
+    expect(effects(ATTACK, { key: key('5.1', 'exhaustion'), level: 3 })).toEqual([
+      [key('5.1', 'exhaustion'), 'disadvantage'],
+    ]);
+    expect(warnings(ATTACK, { key: key('5.2', 'exhaustion'), level: 2 })).toEqual([
+      expect.objectContaining({ effect: 'penalty', value: -4 }),
+    ]);
+  });
+
+  it('o resto não mexe no ataque; a linha de ataque fica fora da fórmula livre', () => {
+    for (const id of ['paralyzed', 'stunned', 'charmed', 'deafened', 'incapacitated']) {
+      expect(effects(ATTACK, { key: key('5.2', id) })).toEqual([]);
+    }
+    // Invisible and grappled only affect attacks (and 2024 initiative): the free formula
+    expect(effects({ kind: 'free' }, { key: key('5.1', 'invisible') })).toEqual([]);
+    expect(effects({ kind: 'free' }, { key: key('5.1', 'prone') })).toEqual([]);
+  });
+});

@@ -11,7 +11,9 @@ import { SKILLS_CATALOG, type SkillKey } from '../constants/skill';
 import type { Edition } from '../content/editions';
 import type { SavedProficiencies } from '../proficiencies';
 import type { AttributeKey, CharacterSkill } from '../types';
+import { type ActionSources, prepareActionRoll } from './action-roll';
 import { type CheckRequest, checkBonus } from './check-rules';
+import { SheetRollError } from './sheet-roll-error';
 import { ROLL_TAGS, resolveTag } from './tags';
 
 /*
@@ -81,22 +83,15 @@ export function rollSheetOf(source: RollSheetSource): RollSheet {
   };
 }
 
-/** Why a `what` can't be rolled on this sheet; the route turns it into its own error. */
-export type SheetRollErrorCode = 'unknown-roll' | 'unsupported';
-
-export class SheetRollError extends Error {
-  constructor(readonly code: SheetRollErrorCode) {
-    super(code);
-    this.name = 'SheetRollError';
-  }
-}
+export { SheetRollError } from './sheet-roll-error';
 
 /** What the roll is about, for the conditions that may affect it. */
 export type RollSubject =
   | { kind: 'save' | 'check'; ability: AttributeKey }
   | { kind: 'skill'; skill: SkillKey }
   | { kind: 'initiative' }
-  | { kind: 'free'; hasD20: boolean };
+  | { kind: 'free'; hasD20: boolean }
+  | { kind: 'attack' | 'damage' };
 
 /** A rule the sheet gives but the app does not apply, by code (no text). */
 export interface RuleWarning {
@@ -113,7 +108,13 @@ export interface PreparedRoll {
   formula: Formula;
   resolve: TagResolver;
   minPrincipal?: MinPrincipal;
+  /** The lowest natural d20 that is a critical hit, when not 20 (weapon actions only). */
+  critThreshold?: number;
+  /** The same, for the sum: from which face and by which rule (`improved-critical`). */
+  critRange?: { from: number; rule: string };
   warnings: RuleWarning[];
+  /** An action's written name and item, for the party's event; the server builds it. */
+  action?: { label?: string; itemRef?: string };
 }
 
 const ABILITY = /^(save|check):(STR|DEX|CON|INT|WIS|CHA)$/;
@@ -122,7 +123,7 @@ const FREE = 'free:';
 
 const skillWhat = (skill: SkillKey) => `skill:${skill.toLowerCase().replaceAll('_', '-')}`;
 
-type SheetCheck = Exclude<RollSubject, { kind: 'free' }>;
+type SheetCheck = Exclude<RollSubject, { kind: 'free' | 'attack' | 'damage' }>;
 
 function readCheck(what: string): SheetCheck | null {
   if (what === 'initiative') return { kind: 'initiative' };
@@ -182,7 +183,7 @@ export function sheetRules(sheet: RollSheet, classes: ClassLookup) {
   };
 }
 
-type SheetRules = ReturnType<typeof sheetRules>;
+export type SheetRules = ReturnType<typeof sheetRules>;
 
 function checkRequest(roll: SheetCheck, sheet: RollSheet, context: SheetRules): CheckRequest {
   const { rules, attributes, saves } = context;
@@ -249,7 +250,7 @@ function prepareCheck(check: SheetCheck, what: string, sheet: RollSheet, context
 export function sheetRoll(
   sheet: RollSheet,
   what: string,
-  { classes }: { classes: ClassLookup },
+  { classes, stacks = [], items = () => null }: { classes: ClassLookup } & Partial<ActionSources>,
 ): PreparedRoll {
   const context = sheetRules(sheet, classes);
   if (what.startsWith(FREE)) {
@@ -265,7 +266,7 @@ export function sheetRoll(
   }
   const check = readCheck(what);
   if (check) return prepareCheck(check, what, sheet, context).prepared;
-  if (what.startsWith('action:')) throw new SheetRollError('unsupported');
+  if (what.startsWith('action:')) return prepareActionRoll(sheet, what, context, { stacks, items });
   throw new SheetRollError('unknown-roll');
 }
 

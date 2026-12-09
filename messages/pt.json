@@ -116,7 +116,8 @@
       "combat_error_character_not_allowed": "Este personagem não pode entrar neste combate.",
       "common_error_network": "Sem conexão. Nada foi salvo.",
       "common_error_offline": "Sem conexão. Confira a internet e tente de novo.",
-      "profile_error_username_invalid": "Use de 3 a 30 letras minúsculas, números ou _."
+      "profile_error_username_invalid": "Use de 3 a 30 letras minúsculas, números ou _.",
+      "roll_error_item_not_equipped": "O item desta ação não está equipado. Equipe no Inventário para rolar."
     },
     "save": "Salvar",
     "saving": "Salvando…",
@@ -603,7 +604,9 @@
         "principal-die-required": "O acerto precisa de exatamente um 1d20.",
         "unknown-version": "Essa fórmula foi salva por uma versão mais nova do app.",
         "other": "Essa fórmula não dá para rolar."
-      }
+      },
+      "unarmed": "Ataque Desarmado",
+      "unarmedHint": "Usa a faixa de crítico da sua classe, como uma arma."
     }
   },
   "characterHeader": {
@@ -2128,6 +2131,11 @@
       "sheetInitiative": "Iniciativa da ficha",
       "jackOfAllTrades": "Pau para Toda Obra",
       "remarkableAthlete": "Atleta Extraordinário"
+    },
+    "warnings": {
+      "weapon-not-proficient": "Sem proficiência nesta arma: o bônus de proficiência não entra.",
+      "weapon-property-not-applied": "{property}: pode dar desvantagem neste ataque. Não aplicado.",
+      "crit-range-not-applied": "Sua faixa de crítico ({from}–20) só vale para armas e Ataque Desarmado: esta rolagem usou 20."
     }
   }
 }
