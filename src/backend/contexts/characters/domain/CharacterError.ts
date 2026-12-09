@@ -19,6 +19,10 @@ export const CharacterErrorCodes = {
   SPELL_NOT_FOUND: 'character_error_spell_not_found',
   ITEM_NOT_FOUND: 'character_error_item_not_found',
   CONTAINER_NOT_FOUND: 'character_error_container_not_found',
+  /** Only weapons, armor and shields are equipped (rolls design, section 5). */
+  ITEM_NOT_EQUIPPABLE: 'character_error_item_not_equippable',
+  /** A saved action the engine refuses (details: which action, which field, the dice code). */
+  ACTION_INVALID: 'character_error_action_invalid',
   ITEM_LIMIT: 'character_error_item_limit',
   /** The same limit on a party chest, which isn't a character's backpack. */
   CHEST_ITEM_LIMIT: 'character_error_chest_item_limit',

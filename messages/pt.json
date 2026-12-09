@@ -87,6 +87,8 @@
       "character_error_spell_not_found": "Magia não encontrada.",
       "character_error_item_not_found": "Item não encontrado.",
       "character_error_container_not_found": "Lugar não encontrado.",
+      "character_error_item_not_equippable": "Só armas, armaduras e escudos podem ser equipados.",
+      "character_error_action_invalid": "Uma ação tem uma fórmula que não dá para rolar. Confira antes de salvar.",
       "character_error_item_limit": "A mochila está cheia: um personagem guarda no máximo 500 itens diferentes.",
       "character_error_chest_item_limit": "O baú está cheio: uma mesa guarda no máximo 500 itens diferentes.",
       "character_error_resource_limit": "Um personagem tem no máximo 200 caixinhas de recurso.",
@@ -533,10 +535,76 @@
         "gear": "Equipamento",
         "other": "Outros"
       },
-      "added": "Item adicionado: {name} (agora {quantity})"
+      "added": "Item adicionado: {name} (agora {quantity})",
+      "equip": "Equipar",
+      "equipped": "Equipado",
+      "equipNamed": "Equipar {name}",
+      "tileEquipped": "{name}, {quantity} un., equipado"
     },
     "untranslatedNotice": "Descrição em inglês por enquanto.",
-    "untranslatedHelp": "Ajude a traduzir"
+    "untranslatedHelp": "Ajude a traduzir",
+    "actions": {
+      "title": "Ações",
+      "new": "Nova ação",
+      "newTitle": "Nova ação",
+      "editTitle": "Ajustar ação",
+      "dialogHint": "As mudanças vão para a ficha; Salvar guarda.",
+      "name": "Nome",
+      "attack": "Acerto",
+      "damage": "Dano",
+      "damageVersatile": "Dano (duas mãos)",
+      "ability": "Atributo",
+      "damageLine": "Fórmula do dano {number}",
+      "damageType": "Tipo do dano {number}",
+      "removeDamage": "Tirar o dano {number}",
+      "addDamage": "Mais um dano",
+      "formulaHint": "Dados, números e tags: FOR, DES, CON, INT, SAB, CAR, PROF, NÍVEL.",
+      "done": "Pronto",
+      "generatedName": "{item} ({form})",
+      "forms": {
+        "melee": "corpo a corpo",
+        "ranged": "à distância",
+        "thrown": "arremesso"
+      },
+      "notEquippedHint": "Na Batalha, só com o item equipado.",
+      "notProficient": "Sem proficiência nesta arma.",
+      "hiddenTag": "oculta",
+      "replacedBy": "substituída por {name}",
+      "adjust": "Ajustar",
+      "adjustNamed": "Ajustar {name}",
+      "hide": "Ocultar",
+      "hideNamed": "Ocultar {name}",
+      "show": "Mostrar",
+      "showNamed": "Mostrar {name}",
+      "remove": "Apagar",
+      "removeNamed": "Apagar {name}",
+      "withoutItem": "Ações sem item",
+      "withoutItemHint": "Ações sem item na mochila, como um Ataque Desarmado, ou cujo item saiu dela.",
+      "withoutItemEmpty": "Nenhuma ação sem item.",
+      "orphan": {
+        "not-carried": "O item não está na mochila.",
+        "unknown-item": "Item desconhecido."
+      },
+      "errors": {
+        "nameRequired": "Dê um nome à ação.",
+        "nothingToRoll": "Escreva um acerto ou um dano."
+      },
+      "diceErrors": {
+        "syntax": "Essa fórmula não dá para rolar. Use dados, números e tags ligados por + ou -.",
+        "empty": "Escreva a fórmula.",
+        "too-long": "A fórmula é longa demais (no máximo 120 caracteres).",
+        "too-many-terms": "A fórmula tem partes demais (no máximo 12).",
+        "bad-faces": "Os dados têm 2, 3, 4, 6, 8, 10, 12, 20 ou 100 lados.",
+        "bad-quantity": "Role pelo menos 1 dado.",
+        "number-out-of-range": "Os números vão de 0 a 999.",
+        "unknown-tag": "A fórmula tem uma tag que a ficha não conhece.",
+        "too-many-dice-in-term": "Dados demais (no máximo 100, também quando o crítico os dobra).",
+        "too-many-dice": "Dados demais na fórmula (no máximo 100, também quando o crítico os dobra).",
+        "principal-die-required": "O acerto precisa de exatamente um 1d20.",
+        "unknown-version": "Essa fórmula foi salva por uma versão mais nova do app.",
+        "other": "Essa fórmula não dá para rolar."
+      }
+    }
   },
   "characterHeader": {
     "namePlaceholder": "Nome do Personagem",

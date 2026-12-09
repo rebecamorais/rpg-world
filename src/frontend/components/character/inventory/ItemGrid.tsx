@@ -11,7 +11,9 @@ import { cn } from '@frontend/lib/utils';
 
 import { ItemDetails } from './ItemDetails';
 import { ItemImage } from './ItemImage';
+import { EquippedTag } from './ItemRow';
 import { QuantityStepper, RemoveItemButton } from './QuantityStepper';
+import { useItemExtras } from './item-extras';
 import { ADD_ITEM_FOCUS, groupEntries, groupOf, itemGroupStyle } from './item-visuals';
 import { useIsRemoved, useRemovedItem } from './removed-items';
 
@@ -64,7 +66,11 @@ export function ItemGrid({ entries, onQuantity, onRemove, onAdd, canAdd }: Props
               tabIndex={0}
               aria-pressed={isSelected}
               aria-controls={isSelected ? panelId : undefined}
-              aria-label={t('tile', { name, quantity: entry.quantity })}
+              aria-label={
+                entry.equipped
+                  ? t('tileEquipped', { name, quantity: entry.quantity })
+                  : t('tile', { name, quantity: entry.quantity })
+              }
               aria-busy={isPendingEntry(entry) || undefined}
               data-focus-key={entry.id}
               onClick={() => toggle(entry)}
@@ -83,6 +89,11 @@ export function ItemGrid({ entries, onQuantity, onRemove, onAdd, canAdd }: Props
               style={itemGroupStyle(groupOf(entry.item?.category ?? null))}
             >
               <ItemImage item={entry.item} size={32} />
+              {entry.equipped && (
+                <span className="bg-character text-character-on absolute top-0.5 left-0.5 flex size-4 items-center justify-center rounded-full">
+                  <AppIcon name="Check" size={12} aria-hidden="true" />
+                </span>
+              )}
               {entry.quantity > 1 && (
                 <span className="text-foreground text-label absolute top-0.5 right-1 font-mono font-bold tabular-nums">
                   ×{entry.quantity}
@@ -159,6 +170,7 @@ function GridPanel({
   const t = useTranslations('characters.inventory');
   const tCommon = useTranslations('common');
   const { removed, undo } = useRemovedItem(entry.id);
+  const extras = useItemExtras();
   const pending = isPendingEntry(entry);
   const { item, quantity } = entry;
   const name = item?.name ?? entry.ref;
@@ -204,13 +216,16 @@ function GridPanel({
             </Button>
           </div>
         ) : (
-          <p
-            id={nameId}
-            title={name}
-            className="text-foreground line-clamp-2 min-w-0 font-medium break-normal hyphens-auto"
-          >
-            {name}
-          </p>
+          <div className="flex min-w-0 items-start gap-1.5">
+            <p
+              id={nameId}
+              title={name}
+              className="text-foreground line-clamp-2 min-w-0 font-medium break-normal hyphens-auto"
+            >
+              {name}
+            </p>
+            {entry.equipped && <EquippedTag />}
+          </div>
         )}
         {pending && (
           <span role="status" className="text-muted-foreground text-caption">
@@ -230,7 +245,10 @@ function GridPanel({
       </div>
       <div className={cn(removed && 'opacity-40')} inert={removed}>
         {item ? (
-          <ItemDetails item={item} />
+          <div className="flex flex-col gap-3">
+            <ItemDetails item={item} />
+            {extras?.(entry)}
+          </div>
         ) : (
           <p className="text-muted-foreground text-caption">{t('unknownHint')}</p>
         )}

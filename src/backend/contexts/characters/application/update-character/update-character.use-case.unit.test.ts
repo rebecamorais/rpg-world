@@ -634,4 +634,59 @@ describe('UpdateCharacterUseCase — campos e dono', () => {
       });
     });
   });
+  describe('ações salvas (#365)', () => {
+    const DAGGER = 'dnd5e:srd-5.1:item:dagger';
+    const poisoned = {
+      id: '0b8f6a52-3c1d-4e7a-8d2b-5a9c7e1f4b30',
+      name: 'Adaga envenenada',
+      itemRef: DAGGER,
+      replaces: `gen:${DAGGER}:melee`,
+      attack: { v: 1 as const, formula: '1d20 + PROF + DEX' },
+      damage: [{ v: 1 as const, formula: '1d4 + DEX + 1d6', type: 'piercing' }],
+    };
+    const save = (updates: CharacterUpdates) =>
+      useCase.execute({ id: 'char-1', ownerUsername: 'owner-1', updates });
+
+    it('grava a lista inteira de ações e de geradas ocultas', async () => {
+      const result = await save({ actions: [poisoned], hiddenActions: [`gen:${DAGGER}:thrown`] });
+
+      expect(result.actions).toEqual([poisoned]);
+      expect(result.hiddenActions).toEqual([`gen:${DAGGER}:thrown`]);
+      expect((await repo.findById('char-1'))?.toJSON()).toMatchObject({
+        actions: [poisoned],
+        hiddenActions: [`gen:${DAGGER}:thrown`],
+      });
+
+      expect((await save({ actions: [] })).actions).toEqual([]);
+    });
+
+    it('as geradas ocultas ficam uma vez cada', async () => {
+      const hidden = `gen:${DAGGER}:thrown`;
+      expect((await save({ hiddenActions: [hidden, hidden] })).hiddenActions).toEqual([hidden]);
+    });
+
+    it.each([
+      ['tag desconhecida', { attack: { v: 1 as const, formula: '1d20 + DES' } }, 'unknown-tag'],
+      [
+        'acerto sem d20',
+        { attack: { v: 1 as const, formula: '1d6 + STR' } },
+        'principal-die-required',
+      ],
+      [
+        'dano fora dos limites no crítico',
+        { damage: [{ v: 1 as const, formula: '51d6', type: 'fire' }] },
+        'too-many-dice-in-term',
+      ],
+    ])('recusa ao salvar: %s, sem gravar nada', async (_name, fields, code) => {
+      await expect(
+        save({ name: 'Outro', actions: [{ ...poisoned, ...fields }] }),
+      ).rejects.toMatchObject({
+        message: CharacterErrorCodes.ACTION_INVALID,
+        details: expect.objectContaining({ index: 0, diceCode: code }),
+      });
+      const stored = await repo.findById('char-1');
+      expect(stored?.name).toBe('Test');
+      expect((stored as DnD5eCharacter).actions).toBeUndefined();
+    });
+  });
 });

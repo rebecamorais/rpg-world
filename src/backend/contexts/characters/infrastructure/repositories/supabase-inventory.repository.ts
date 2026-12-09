@@ -19,6 +19,7 @@ const toEntry = (row: ItemRow): InventoryEntry => ({
   containerId: row.container_id,
   ref: row.item_ref,
   quantity: row.quantity,
+  equipped: row.equipped,
 });
 
 /**
@@ -74,7 +75,7 @@ export class SupabaseInventoryRepository implements InventoryRepo {
     const { data, error } = await this.client
       .from('containers')
       .select(
-        'id, kind, name, position, coins, inventory_items(id, container_id, item_ref, quantity, created_at)',
+        'id, kind, name, position, coins, inventory_items(id, container_id, item_ref, quantity, equipped, created_at)',
       )
       .eq(this.owner, ownerId)
       .order('position')
@@ -96,13 +97,28 @@ export class SupabaseInventoryRepository implements InventoryRepo {
     return { containers, items };
   }
 
-  async addItem(ownerId: string, containerId: string, ref: string, quantity: number, key?: string) {
+  async addItem(
+    ownerId: string,
+    containerId: string,
+    ref: string,
+    quantity: number,
+    key?: string,
+    equipped?: boolean,
+  ) {
     if (!(await this.ownsContainer(ownerId, containerId))) return null;
 
     const args = { p_container_id: containerId, p_item_ref: ref, p_quantity: quantity };
-    const { data, error } = key
-      ? await this.client.rpc('add_inventory_item_once', { ...args, p_key: key })
-      : await this.client.rpc('add_inventory_item', args);
+    // An undo brings the stack back as it was, equipped included (the version with p_equipped)
+    const { data, error } =
+      equipped !== undefined
+        ? await this.client.rpc('add_inventory_item_once', {
+            ...args,
+            p_key: key ?? crypto.randomUUID(),
+            p_equipped: equipped,
+          })
+        : key
+          ? await this.client.rpc('add_inventory_item_once', { ...args, p_key: key })
+          : await this.client.rpc('add_inventory_item', args);
     if (error)
       throw limitError(error, this.owner) ?? new Error(`Failed to add item: ${error.message}`);
     return toEntry(data);
@@ -132,6 +148,18 @@ export class SupabaseInventoryRepository implements InventoryRepo {
         limitError(error, this.owner) ?? new Error(`Failed to change quantity: ${error.message}`)
       );
     return data;
+  }
+
+  async setEquipped(ownerId: string, itemId: string, equipped: boolean) {
+    const ids = await this.containerIds(ownerId);
+    const { data, error } = await this.client
+      .from('inventory_items')
+      .update({ equipped })
+      .eq('id', itemId)
+      .in('container_id', ids)
+      .select('id');
+    if (error) throw new Error(`Failed to set equipped: ${error.message}`);
+    return data.length > 0;
   }
 
   async remove(ownerId: string, itemId: string) {

@@ -40,6 +40,22 @@ describe('/api/characters/[id]/inventory/items/[itemId]', () => {
     });
   });
 
+  it('PATCH com equipped marca a pilha e devolve o estado', async () => {
+    api.charactersApi.setItemEquipped.mockResolvedValue({ equipped: true });
+
+    const res = await PATCH(jsonRequest(url, 'PATCH', { equipped: true }), context());
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ equipped: true });
+    expect(api.charactersApi.setItemEquipped).toHaveBeenCalledWith(ID, SESSION_USER.id, ITEM, true);
+  });
+
+  it('PATCH com equipped que não é booleano responde 400', async () => {
+    const res = await PATCH(jsonRequest(url, 'PATCH', { equipped: 'yes' }), context());
+    expect(res.status).toBe(400);
+    expect(api.charactersApi.setItemEquipped).not.toHaveBeenCalled();
+  });
+
   it('PATCH com delta sem chave responde 400', async () => {
     const res = await PATCH(jsonRequest(url, 'PATCH', { delta: 1 }), context());
     expect(res.status).toBe(400);

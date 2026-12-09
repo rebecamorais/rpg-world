@@ -159,6 +159,30 @@ describe('SupabaseInventoryRepository: operações com chave', () => {
     ]);
   });
 
+  it('addItem com equipped (o desfazer) usa a versão de add_inventory_item_once com p_equipped', async () => {
+    const row = {
+      id: 'i1',
+      container_id: 'k1',
+      item_ref: 'r',
+      quantity: 1,
+      equipped: true,
+      created_at: '',
+    };
+    const { repo, calls } = repoAnswering(row, 'character_id');
+
+    expect(await repo.addItem('c1', 'k1', 'r', 1, 'key-1', true)).toEqual({
+      id: 'i1',
+      containerId: 'k1',
+      ref: 'r',
+      quantity: 1,
+      equipped: true,
+    });
+    expect(calls[0]).toEqual([
+      'add_inventory_item_once',
+      { p_container_id: 'k1', p_item_ref: 'r', p_quantity: 1, p_key: 'key-1', p_equipped: true },
+    ]);
+  });
+
   it.each([
     ['not_enough_coins', CharacterErrorCodes.NOT_ENOUGH_COINS],
     ['item_quantity_conflict', CharacterErrorCodes.ITEM_QUANTITY_CONFLICT],
@@ -219,5 +243,54 @@ describe('SupabaseInventoryRepository: operações com chave', () => {
     await expect(
       repo.setCoinsIfUnchanged('p1', 'k1', { gp: 70 }, { gp: 50 }, 'key'),
     ).rejects.toMatchObject({ message: CharacterErrorCodes.COINS_CHANGED, kind: 'conflict' });
+  });
+});
+
+describe('SupabaseInventoryRepository.setEquipped', () => {
+  /** A client that records the update and the filters, and finds `found` rows. */
+  function repoUpdating(found: number) {
+    const calls: unknown[][] = [];
+    const containers = {
+      select: () => containers,
+      eq: async () => ({ data: [{ id: 'bag' }], error: null }),
+    };
+    const items = {
+      update: (values: unknown) => {
+        calls.push(['update', values]);
+        return items;
+      },
+      eq: (...args: unknown[]) => {
+        calls.push(['eq', ...args]);
+        return items;
+      },
+      in: (...args: unknown[]) => {
+        calls.push(['in', ...args]);
+        return items;
+      },
+      select: async () => ({
+        data: Array.from({ length: found }, () => ({ id: 'i1' })),
+        error: null,
+      }),
+    };
+    const client = {
+      from: (table: string) => (table === 'containers' ? containers : items),
+    } as unknown as SupabaseClient<Database>;
+    return { repo: new SupabaseInventoryRepository(client), calls };
+  }
+
+  it('grava só na entrada de um lugar do dono', async () => {
+    const { repo, calls } = repoUpdating(1);
+
+    expect(await repo.setEquipped('c1', 'i1', true)).toBe(true);
+    expect(calls).toEqual([
+      ['update', { equipped: true }],
+      ['eq', 'id', 'i1'],
+      ['in', 'container_id', ['bag']],
+    ]);
+  });
+
+  it('entrada que não é do dono: false', async () => {
+    const { repo } = repoUpdating(0);
+    expect(await repo.setEquipped('c1', 'i1', false)).toBe(false);
   });
 });

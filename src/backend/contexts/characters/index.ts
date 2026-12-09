@@ -26,6 +26,7 @@ import {
   GetInventoryUseCase,
   RemoveInventoryItemUseCase,
   SetInventoryCoinsUseCase,
+  SetInventoryItemEquippedUseCase,
   SetInventoryItemQuantityUseCase,
 } from './application/inventory/inventory.use-cases';
 import {
@@ -113,6 +114,11 @@ export const createCharacterContext = (
     repository,
     inventoryRepository,
   );
+  const setInventoryItemEquippedUseCase = new SetInventoryItemEquippedUseCase(
+    repository,
+    inventoryRepository,
+    itemCatalog,
+  );
   const changeInventoryCoinsUseCase = new ChangeInventoryCoinsUseCase(
     repository,
     inventoryRepository,
@@ -161,6 +167,7 @@ export const createCharacterContext = (
     changeItemQuantity: changeInventoryItemQuantityUseCase.execute.bind(
       changeInventoryItemQuantityUseCase,
     ),
+    setItemEquipped: setInventoryItemEquippedUseCase.execute.bind(setInventoryItemEquippedUseCase),
     changeCoins: changeInventoryCoinsUseCase.execute.bind(changeInventoryCoinsUseCase),
     changePartyChestItemQuantity: changePartyChestItemQuantityUseCase.execute.bind(
       changePartyChestItemQuantityUseCase,

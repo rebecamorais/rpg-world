@@ -40,6 +40,29 @@ function common(): CommonCharacterFields {
 }
 
 describe('dnd5eSheetMapper', () => {
+  it('reads actions, hidden actions and settings as stored, and writes them back (#365)', () => {
+    const stored = {
+      actions: [
+        {
+          id: '0b8f6a52-3c1d-4e7a-8d2b-5a9c7e1f4b30',
+          name: 'Unarmed',
+          attack: { v: 1, formula: '1d20 + PROF + STR' },
+        },
+      ],
+      hiddenActions: ['gen:dnd5e:srd-5.1:item:dagger:thrown'],
+      settings: { halfProficiency: { 'jack-of-all-trades': false }, future: { kept: true } },
+    };
+    const json = dnd5eSheetMapper.fromRow(row({ system_data: stored }), common()).toJSON();
+    expect(json).toMatchObject(stored);
+  });
+
+  it('a sheet without them stays without them', () => {
+    const json = dnd5eSheetMapper.fromRow(row({ system_data: {} }), common()).toJSON();
+    expect(json.actions).toBeUndefined();
+    expect(json.hiddenActions).toBeUndefined();
+    expect(json.settings).toBeUndefined();
+  });
+
   it('keeps the old 30 ft speed for a sheet saved without one', () => {
     expect(dnd5eSheetMapper.fromRow(row({ system_data: {} }), common()).toJSON().speed).toBe(30);
   });

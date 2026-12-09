@@ -12,6 +12,7 @@ import { cn } from '@frontend/lib/utils';
 import { ItemDetails } from './ItemDetails';
 import { ItemImage } from './ItemImage';
 import { QuantityStepper, RemoveItemButton } from './QuantityStepper';
+import { useItemExtras } from './item-extras';
 import { groupOf, itemGroupStyle } from './item-visuals';
 import { useRemovedItem } from './removed-items';
 import { useItemFormat } from './useItemFormat';
@@ -34,6 +35,7 @@ export function ItemRow({ entry, onQuantity, onRemove }: Props) {
   const pending = isPendingEntry(entry);
   const [open, setOpen] = useState(false);
   const { removed, undo } = useRemovedItem(entry.id);
+  const extras = useItemExtras();
   const { item, quantity } = entry;
   const name = item?.name ?? entry.ref;
   const group = groupOf(item?.category ?? null);
@@ -139,6 +141,7 @@ export function ItemRow({ entry, onQuantity, onRemove }: Props) {
               <span title={name} className="line-clamp-2 min-w-0 break-normal hyphens-auto">
                 {name}
               </span>
+              {entry.equipped && <EquippedTag />}
             </span>
           ) : (
             <div>
@@ -166,8 +169,20 @@ export function ItemRow({ entry, onQuantity, onRemove }: Props) {
       {item && open && (
         <div id={detailsId} className="bg-background/40 flex flex-col gap-3 px-4 pt-1 pb-3">
           <ItemDetails item={item} />
+          {extras?.(entry)}
         </div>
       )}
     </li>
+  );
+}
+
+/** "Equipped", next to the name: this stack is at hand. */
+export function EquippedTag() {
+  const t = useTranslations('characters.inventory');
+  return (
+    <span className="bg-character-surface text-character-flare text-caption mt-0.5 inline-flex shrink-0 items-center gap-1 rounded-full px-2 font-medium">
+      <AppIcon name="Check" size={12} aria-hidden="true" />
+      {t('equipped')}
+    </span>
   );
 }

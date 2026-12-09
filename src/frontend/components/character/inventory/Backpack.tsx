@@ -31,6 +31,9 @@ import { AddItemDialog } from './AddItemDialog';
 import { GroupedItemList } from './GroupedItemList';
 import { ItemGrid } from './ItemGrid';
 import { ItemListSkeleton } from './ItemListSkeleton';
+import { ActionsWithoutItem } from './dnd5e/ActionsWithoutItem';
+import { BackpackItemExtras } from './dnd5e/BackpackItemExtras';
+import { ItemExtrasProvider } from './item-extras';
 import { ADD_ITEM_FOCUS, groupEntries } from './item-visuals';
 import { RemovedItemsProvider, useRemovedItems } from './removed-items';
 import { useItemFormat } from './useItemFormat';
@@ -42,23 +45,39 @@ function commonEdition(entries: InventoryItem[]): Edition {
   return count['2014'] > count['2024'] ? '2014' : '2024';
 }
 
-/** What the character carries, apart from the coins. */
+/**
+ * What the character carries, apart from the coins. A weapon, armor or shield can be marked as
+ * equipped, and a weapon's actions are adjusted here; the saved actions with no item in the
+ * backpack have their own card below.
+ */
 export function Backpack() {
   const t = useTranslations('characters.inventory');
   const character = useLoadedCharacter();
   const inventory = useInventory(character.id);
+  const { setEquipped } = inventory;
+  const extras = (entry: InventoryItem) => (
+    <BackpackItemExtras entry={entry} onEquip={(equipped) => setEquipped(entry.id, equipped)} />
+  );
 
   return (
-    <ItemList
-      inventory={inventory}
-      viewKey={INVENTORY_VIEW_KEYS.backpack}
-      icon="Backpack"
-      title={t('title')}
-      hint={t('hint')}
-      empty={t('empty')}
-      emptyHint={t('emptyHint')}
-      dialogStyle={characterTheme(character.accentColor).style}
-    />
+    <>
+      <ItemExtrasProvider value={extras}>
+        <ItemList
+          inventory={inventory}
+          viewKey={INVENTORY_VIEW_KEYS.backpack}
+          icon="Backpack"
+          title={t('title')}
+          hint={t('hint')}
+          empty={t('empty')}
+          emptyHint={t('emptyHint')}
+          dialogStyle={characterTheme(character.accentColor).style}
+        />
+      </ItemExtrasProvider>
+      <ActionsWithoutItem
+        entries={inventory.inventory?.items ?? []}
+        loading={inventory.isLoading}
+      />
+    </>
   );
 }
 

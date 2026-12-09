@@ -16,6 +16,8 @@ export interface InventoryEntry {
   containerId: string;
   ref: string;
   quantity: number;
+  /** This stack is at hand (a weapon, armor or shield). Never on the party chest. */
+  equipped: boolean;
 }
 
 export interface InventoryItem extends InventoryEntry {
@@ -37,7 +39,8 @@ export interface InventoryRepo {
   find(ownerId: string): Promise<{ containers: InventoryContainer[]; items: InventoryEntry[] }>;
   /**
    * Adds to the entry already in the container, if any (summed in the database). A `key` already
-   * used by this person adds nothing and answers the entry as it is.
+   * used by this person adds nothing and answers the entry as it is. `equipped` (an undo) brings
+   * the stack back equipped; on a stack already there, it stays equipped if either was.
    */
   addItem(
     ownerId: string,
@@ -45,6 +48,7 @@ export interface InventoryRepo {
     ref: string,
     quantity: number,
     key?: string,
+    equipped?: boolean,
   ): Promise<InventoryEntry | null>;
   setQuantity(ownerId: string, itemId: string, quantity: number): Promise<boolean>;
   /**
@@ -57,6 +61,8 @@ export interface InventoryRepo {
     delta: number,
     key: string,
   ): Promise<number | null>;
+  /** Marks the stack as at hand, or not. The database keeps it false on the party chest. */
+  setEquipped(ownerId: string, itemId: string, equipped: boolean): Promise<boolean>;
   remove(ownerId: string, itemId: string): Promise<boolean>;
   setCoins(ownerId: string, containerId: string, coins: Coins): Promise<boolean>;
   /** Adds `delta` to each coin in the database (the same rules as `changeQuantity`). */

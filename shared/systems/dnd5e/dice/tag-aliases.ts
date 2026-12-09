@@ -46,3 +46,17 @@ export function toCanonical(input: string, locale: string): string {
     return Object.hasOwn(aliases, key) ? aliases[key] : word.toUpperCase();
   });
 }
+
+/**
+ * A canonical formula as a screen in `locale` shows it: each tag becomes its first alias there, in
+ * upper case (`DEX` → `DES` in `pt`). `toCanonical` reads it back to the same text.
+ */
+export function toLocalized(formula: string, locale: string): string {
+  const base = locale.split('-')[0].toLowerCase();
+  const aliases = Object.hasOwn(TAG_ALIASES, base) ? TAG_ALIASES[base] : {};
+  const shown = new Map<string, string>();
+  for (const [alias, tag] of Object.entries(aliases)) {
+    if (!shown.has(tag)) shown.set(tag, alias.toUpperCase());
+  }
+  return formula.replace(/[A-Z]+/g, (word) => shown.get(word) ?? word);
+}

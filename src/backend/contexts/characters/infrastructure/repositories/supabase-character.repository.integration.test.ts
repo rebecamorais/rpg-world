@@ -185,6 +185,33 @@ const CLASS_CHOICES_2024: SheetFixture = {
   },
 };
 
+// Saved actions, hidden generated actions and the sheet's options (#365, 2026-12-08).
+const ACTIONS_AND_SETTINGS: SheetFixture = {
+  name: 'Era 5 - Elara',
+  columns: { level: 5, hp_current: 30, hp_max: 38 },
+  systemData: {
+    ...CLASS_CHOICES_2024.systemData,
+    actions: [
+      {
+        id: '0b8f6a52-3c1d-4e7a-8d2b-5a9c7e1f4b30',
+        name: 'Adaga envenenada',
+        itemRef: 'dnd5e:srd-5.2:item:dagger',
+        replaces: 'gen:dnd5e:srd-5.2:item:dagger:melee',
+        attack: { v: 1, formula: '1d20 + PROF + DEX' },
+        damage: [{ v: 1, formula: '1d4 + DEX + 1d6', type: 'piercing' }],
+      },
+      {
+        id: '2d0b8c74-5e3f-4a9c-8f4d-7c1e9a3b6d52',
+        name: 'Ataque desarmado',
+        attack: { v: 1, formula: '1d20 + PROF + STR', ability: 'STR' },
+        damage: [{ v: 1, formula: '1 + STR', type: 'bludgeoning', versatile: false }],
+      },
+    ],
+    hiddenActions: ['gen:dnd5e:srd-5.2:item:dagger:thrown'],
+    settings: { halfProficiency: { 'jack-of-all-trades': false } },
+  },
+};
+
 // A sheet with nothing in `system_data`, as a seed or an old path leaves it.
 const EMPTY_SYSTEM_DATA: SheetFixture = { name: 'Vazia - Elo', systemData: {} };
 
@@ -268,6 +295,21 @@ describe('ida e volta da ficha pelo repositório (Integration)', () => {
 
     it('edição 2024 com escolhas da classe (#243, #246)', async () => {
       await expectRoundTrip(CLASS_CHOICES_2024);
+    });
+
+    it('ações salvas, geradas ocultas e opções da ficha (#365)', async () => {
+      await expectRoundTrip(ACTIONS_AND_SETTINGS);
+    });
+
+    it('ações salvas pelo caso de uso, salvando só o nome depois', async () => {
+      const id = await insert(ACTIONS_AND_SETTINGS);
+      const before = await rawRow(id);
+      await new UpdateCharacterUseCase(repo).execute({
+        id,
+        ownerUsername: ownerId,
+        updates: { name: 'Outro nome' },
+      });
+      expect((await rawRow(id)).system_data).toEqual(before.system_data);
     });
 
     it('system_data vazio', async () => {

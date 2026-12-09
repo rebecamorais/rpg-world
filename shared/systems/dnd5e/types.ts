@@ -1,5 +1,6 @@
 import type { CharacterBase } from '@shared/types/character';
 
+import type { SavedAction } from './actions/saved-actions';
 import type { ClassChoiceSelections } from './class-choices';
 import type { ResourceState } from './class-resources';
 import type { SkillKey } from './constants';
@@ -59,6 +60,12 @@ interface DnD5eCharacterData {
   classChoices?: ClassChoiceSelections;
   /** The class's choices the player chose to leave open, by the choice's identity. */
   dismissedChoices?: string[];
+  /** Actions the person saved; the generated ones (from equipped weapons) are not stored. */
+  actions?: SavedAction[];
+  /** Generated actions (`gen:` ids) the person hid. */
+  hiddenActions?: string[];
+  /** The sheet's options (`halfProficiency`...), kept as stored. */
+  settings?: Record<string, unknown>;
 
   // D&D 5e Specific Lore
   personalityTraits?: string;

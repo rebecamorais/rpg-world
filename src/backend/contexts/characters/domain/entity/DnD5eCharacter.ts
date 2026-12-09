@@ -1,5 +1,6 @@
 import { Lore } from '@backend/contexts/lore/domain/Lore';
 
+import type { SavedAction } from '@shared/systems/dnd5e/actions/saved-actions';
 import type { ClassChoiceSelections } from '@shared/systems/dnd5e/class-choices';
 import type { ResourceState } from '@shared/systems/dnd5e/class-resources';
 import type { SkillKey } from '@shared/systems/dnd5e/constants/skill';
@@ -55,6 +56,9 @@ export interface DnD5eCharacterOptions {
   resources?: Record<string, ResourceState>;
   classChoices?: ClassChoiceSelections;
   dismissedChoices?: string[];
+  actions?: SavedAction[];
+  hiddenActions?: string[];
+  settings?: Record<string, unknown>;
   hpTemp?: number;
   lore?: Lore;
   accentColor?: string;
@@ -96,6 +100,12 @@ export class DnD5eCharacter extends Character {
   public classChoices?: ClassChoiceSelections;
   /** The class's choices the player left open on purpose, by the choice's identity. */
   public dismissedChoices?: string[];
+  /** The actions the person saved (rolls design, section 6); the generated ones are not stored. */
+  public actions?: SavedAction[];
+  /** Generated actions (`gen:` ids) the person hid. */
+  public hiddenActions?: string[];
+  /** The sheet's options (`halfProficiency`...), kept as stored; nothing edits them yet. */
+  public settings?: Record<string, unknown>;
 
   constructor(options: DnD5eCharacterOptions) {
     super(
@@ -139,6 +149,9 @@ export class DnD5eCharacter extends Character {
     this.resources = options.resources;
     this.classChoices = options.classChoices;
     this.dismissedChoices = options.dismissedChoices;
+    this.actions = options.actions;
+    this.hiddenActions = options.hiddenActions;
+    this.settings = options.settings;
   }
 
   toJSON(): Record<string, unknown> {
@@ -188,6 +201,9 @@ export class DnD5eCharacter extends Character {
       resources: this.resources,
       classChoices: this.classChoices,
       dismissedChoices: this.dismissedChoices,
+      actions: this.actions,
+      hiddenActions: this.hiddenActions,
+      settings: this.settings,
     };
   }
 }

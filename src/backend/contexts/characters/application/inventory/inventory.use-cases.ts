@@ -22,7 +22,12 @@ export interface AddInventoryItemInput {
   quantity: number;
   /** Idempotency key: the same key twice adds once. */
   key?: string;
+  /** An undo brings the stack back equipped (only a weapon, armor or shield). */
+  equipped?: boolean;
 }
+
+/** What can be equipped: weapons, armor and shields (rolls design, section 5). */
+const EQUIPPABLE: readonly string[] = ['weapon', 'armor', 'shield'];
 
 /**
  * The character's containers and entries; an entry whose item left the catalog has `item: null`
@@ -68,13 +73,24 @@ export class AddInventoryItemUseCase {
   async execute(
     characterId: string,
     requesterId: string,
-    { ref, containerId, quantity, key }: AddInventoryItemInput,
+    { ref, containerId, quantity, key, equipped }: AddInventoryItemInput,
     locale?: string,
   ): Promise<InventoryItem> {
     await assertOwnsCharacter(this.characters, characterId, requesterId, 'write');
-    if (!this.items.find(ref)) throw new CharacterError(CharacterErrorCodes.ITEM_NOT_FOUND);
+    const found = this.items.find(ref);
+    if (!found) throw new CharacterError(CharacterErrorCodes.ITEM_NOT_FOUND);
+    if (equipped && !EQUIPPABLE.includes(found.category)) {
+      throw new CharacterError(CharacterErrorCodes.ITEM_NOT_EQUIPPABLE);
+    }
 
-    const entry = await this.inventory.addItem(characterId, containerId, ref, quantity, key);
+    const entry = await this.inventory.addItem(
+      characterId,
+      containerId,
+      ref,
+      quantity,
+      key,
+      equipped,
+    );
     if (!entry) throw new CharacterError(CharacterErrorCodes.CONTAINER_NOT_FOUND);
 
     const [item] = this.items.findByKeys([ref], locale);
@@ -99,6 +115,37 @@ export class SetInventoryItemQuantityUseCase {
     if (!(await this.inventory.setQuantity(characterId, itemId, quantity))) {
       throw new CharacterError(CharacterErrorCodes.ITEM_NOT_FOUND);
     }
+  }
+}
+
+export class SetInventoryItemEquippedUseCase {
+  constructor(
+    private readonly characters: CharacterRepo,
+    private readonly inventory: InventoryRepo,
+    private readonly items: ItemLookup,
+  ) {}
+
+  /**
+   * Marks a stack of the character's as at hand, or not. Only a weapon, armor or shield is
+   * equipped; anything can be unequipped (an item that left the catalog too).
+   */
+  async execute(
+    characterId: string,
+    requesterId: string,
+    itemId: string,
+    equipped: boolean,
+  ): Promise<{ equipped: boolean }> {
+    await assertOwnsCharacter(this.characters, characterId, requesterId, 'write');
+    const { items: entries } = await this.inventory.find(characterId);
+    const entry = entries.find((e) => e.id === itemId);
+    if (!entry) throw new CharacterError(CharacterErrorCodes.ITEM_NOT_FOUND);
+    if (equipped && !EQUIPPABLE.includes(this.items.find(entry.ref)?.category ?? '')) {
+      throw new CharacterError(CharacterErrorCodes.ITEM_NOT_EQUIPPABLE);
+    }
+    if (!(await this.inventory.setEquipped(characterId, itemId, equipped))) {
+      throw new CharacterError(CharacterErrorCodes.ITEM_NOT_FOUND);
+    }
+    return { equipped };
   }
 }
 

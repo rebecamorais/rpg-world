@@ -27,11 +27,14 @@ type AddVars = {
   containerId: string;
   quantity: number;
   key: string;
+  /** An undo brings the stack back equipped. */
+  equipped?: boolean;
   preview?: ItemDto;
 };
 /** What an add changed in the cache before the answer: a row of its own, or another's quantity. */
 type Added = { pendingId: string } | { shiftedId: string } | undefined;
 type QuantityVars = { itemId: string; delta: number; key: string };
+type EquipVars = { itemId: string; equipped: boolean };
 type CoinsVars = { containerId: string; delta: CoinsDelta; key: string };
 /** A coin typed by hand: its final `value`, and what the screen showed (`seen`) when typing began. */
 type TypedCoinVars = { containerId: string; coin: Coin; value: number; seen: number; key: string };
@@ -255,6 +258,7 @@ function useInventoryAt(path: string, ownerKey: string, { shared = false } = {})
         containerId: v.containerId,
         ref: v.ref,
         quantity: v.quantity,
+        equipped: v.equipped ?? false,
         item: v.preview,
       };
       queryClient.setQueryData<InventoryDto>(key, (c) =>
@@ -291,6 +295,30 @@ function useInventoryAt(path: string, ownerKey: string, { shared = false } = {})
         err,
         () => shiftQuantity(v.itemId, -v.delta),
         () => quantity.mutate(v),
+        goneMessage(err),
+      ),
+  });
+
+  /** Puts `equipped` on an entry in the cache. */
+  const putEquipped = (itemId: string, equipped: boolean) =>
+    queryClient.setQueryData<InventoryDto>(key, (c) =>
+      c ? { ...c, items: c.items.map((i) => (i.id === itemId ? { ...i, equipped } : i)) } : c,
+    );
+
+  // Setting the flag twice gives the same result: no key needed
+  const equip = useMutation({
+    ...settle,
+    mutationFn: (v: EquipVars) =>
+      rpgWorldApi.patch(`${path}/items/${v.itemId}`, { equipped: v.equipped }),
+    onMutate: (v) => {
+      void queryClient.cancelQueries({ queryKey: key });
+      putEquipped(v.itemId, v.equipped);
+    },
+    onError: (err, v): void =>
+      failed(
+        err,
+        () => putEquipped(v.itemId, !v.equipped),
+        () => equip.mutate(v),
         goneMessage(err),
       ),
   });
@@ -416,16 +444,28 @@ function useInventoryAt(path: string, ownerKey: string, { shared = false } = {})
       if (!current || current.quantity === n || isPendingEntry(current)) return;
       quantity.mutate({ itemId, delta: n - current.quantity, key: crypto.randomUUID() });
     },
+    /** Marks a stack as at hand, or not (a character's weapon, armor or shield). */
+    setEquipped: (itemId: string, equipped: boolean) => {
+      const current = cached()?.items.find((i) => i.id === itemId);
+      if (!current || current.equipped === equipped || isPendingEntry(current)) return;
+      equip.mutate({ itemId, equipped });
+    },
     removeItem: (itemId: string) => {
       if (!isPendingEntry({ id: itemId })) remove.mutate(itemId);
     },
-    /** Puts back an entry that was removed (for an "undo"): same ref, quantity and container. */
-    restoreItem: (item: Pick<InventoryItem, 'ref' | 'quantity' | 'containerId'>) =>
+    /**
+     * Puts back an entry that was removed (for an "undo"): same ref, quantity and container, and
+     * equipped if it was.
+     */
+    restoreItem: (
+      item: Pick<InventoryItem, 'ref' | 'quantity' | 'containerId'> & { equipped?: boolean },
+    ) =>
       add.mutate({
         ref: item.ref,
         containerId: item.containerId,
         quantity: item.quantity,
         key: crypto.randomUUID(),
+        ...(item.equipped && { equipped: true }),
       }),
     /**
      * Shows `next` in the coin pouch at once; the server gets the difference, coin by coin. For
