@@ -1,0 +1,167 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+  HISTORY_LIMIT,
+  type HistoryEntry,
+  clearRollStorage,
+  historyKey,
+  rollHistory,
+} from './roll-history';
+
+const DAY = 24 * 60 * 60 * 1000;
+/** The test clock: every entry near it is fresh. */
+const T = 10 * DAY;
+
+/** An in-memory Storage, like the browser's. */
+function memoryStorage(): Storage {
+  const values = new Map<string, string>();
+  return {
+    get length() {
+      return values.size;
+    },
+    key: (index) => [...values.keys()][index] ?? null,
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => void values.set(key, String(value)),
+    removeItem: (key) => void values.delete(key),
+    clear: () => values.clear(),
+  };
+}
+
+const entry = (id: string, at: number, over: Partial<HistoryEntry> = {}): HistoryEntry => ({
+  id,
+  at,
+  origin: 'own',
+  local: false,
+  who: {},
+  what: 'skill:stealth',
+  type: 'check',
+  mode: 'normal',
+  parts: [],
+  total: 10,
+  displayTotal: 10,
+  ...over,
+});
+
+const setup = (storage: Storage | null = memoryStorage(), now = 10 * DAY) => {
+  let clock = now;
+  const history = rollHistory(
+    () => storage,
+    historyKey('user-1'),
+    () => clock,
+  );
+  return { history, storage, tick: (ms: number) => (clock += ms) };
+};
+
+describe('roll-history', () => {
+  it('grava e lê, a mais nova primeiro', () => {
+    const { history } = setup();
+    history.add(entry('a', T - 2));
+    history.add(entry('b', T - 1));
+    expect(history.read().entries.map((e) => e.id)).toEqual(['b', 'a']);
+    expect(history.read().available).toBe(true);
+  });
+
+  it('a 101ª entrada tira a mais velha', () => {
+    const { history } = setup();
+    for (let i = 0; i <= HISTORY_LIMIT; i++) history.add(entry(`r${i}`, T - 1000 + i));
+    const { entries } = history.read();
+    expect(entries).toHaveLength(HISTORY_LIMIT);
+    expect(entries.at(-1)!.id).toBe('r1');
+  });
+
+  it('entrada de 7 dias e 1 ms sai ao ler e ao gravar', () => {
+    const { history, storage } = setup();
+    history.add(entry('old', 10 * DAY - 7 * DAY - 1));
+    history.add(entry('new', 10 * DAY - 7 * DAY));
+    expect(history.read().entries.map((e) => e.id)).toEqual(['new']);
+    expect(storage!.getItem(historyKey('user-1'))).not.toContain('"old"');
+  });
+
+  it('a resposta privada e o evento do canal com o mesmo rollId viram uma, nas duas ordens', () => {
+    const own = entry('r1', T - 5, { warnings: [{ code: 'weapon-not-proficient' }] });
+    const party = entry('r1', T - 4, { origin: 'party', who: { actor: 'Ana' } });
+
+    const first = setup();
+    first.history.add(own);
+    first.history.add(party);
+    expect(first.history.read().entries).toEqual([own]);
+
+    const second = setup();
+    second.history.add(party);
+    second.history.add(own);
+    expect(second.history.read().entries).toEqual([own]);
+  });
+
+  it('cada conta tem a sua chave; o demo também', () => {
+    const storage = memoryStorage();
+    rollHistory(() => storage, historyKey('user-1')).add(entry('a', Date.now()));
+    expect(rollHistory(() => storage, historyKey('user-2')).read().entries).toEqual([]);
+    expect(historyKey(null)).toBe('rpgworld:rolls:demo');
+  });
+
+  it('JSON quebrado e versão desconhecida recomeçam vazio, sem lançar', () => {
+    const storage = memoryStorage();
+    storage.setItem(historyKey('user-1'), '{not json');
+    expect(setup(storage).history.read().entries).toEqual([]);
+    storage.setItem(historyKey('user-1'), JSON.stringify({ v: 2, entries: [entry('a', 1)] }));
+    expect(setup(storage).history.read().entries).toEqual([]);
+    storage.setItem(historyKey('user-1'), JSON.stringify({ v: 1, entries: 'nope' }));
+    expect(setup(storage).history.read().entries).toEqual([]);
+  });
+
+  it('localStorage que lança no acesso, no getItem ou no setItem: nada sai para fora', () => {
+    const blocked = rollHistory(() => {
+      throw new Error('SecurityError');
+    }, historyKey('user-1'));
+    expect(blocked.read()).toEqual({ entries: [], available: false });
+    expect(() => blocked.add(entry('a', 1))).not.toThrow();
+
+    const broken = memoryStorage();
+    broken.getItem = () => {
+      throw new Error('denied');
+    };
+    expect(setup(broken).history.read().available).toBe(false);
+
+    const full = memoryStorage();
+    full.setItem = () => {
+      throw new Error('QuotaExceededError');
+    };
+    const { history } = setup(full);
+    expect(() => history.add(entry('a', 10 * DAY))).not.toThrow();
+    expect(history.read().available).toBe(false);
+  });
+
+  it('sem localStorage nenhum: indisponível', () => {
+    expect(setup(null).history.read()).toEqual({ entries: [], available: false });
+  });
+});
+
+describe('clearRollStorage', () => {
+  it('apaga as chaves de histórico e de destino de todas as contas, e só elas', () => {
+    const storage = memoryStorage();
+    storage.setItem('rpgworld:rolls:user-1', '{}');
+    storage.setItem('rpgworld:rolls:demo', '{}');
+    storage.setItem('rpgworld:roll-target:user-2:c1', 'p');
+    storage.setItem('rpgworld:theme', 'dark');
+    clearRollStorage(() => storage);
+    expect(storage.length).toBe(1);
+    expect(storage.getItem('rpgworld:theme')).toBe('dark');
+  });
+
+  it('só um prefixo, quando pedido (o demo)', () => {
+    const storage = memoryStorage();
+    storage.setItem('rpgworld:rolls:demo', '{}');
+    storage.setItem('rpgworld:rolls:user-1', '{}');
+    clearRollStorage(() => storage, [historyKey(null)]);
+    expect(storage.getItem('rpgworld:rolls:user-1')).toBe('{}');
+    expect(storage.getItem('rpgworld:rolls:demo')).toBeNull();
+  });
+
+  it('não lança sem localStorage', () => {
+    expect(() =>
+      clearRollStorage(() => {
+        throw new Error('blocked');
+      }),
+    ).not.toThrow();
+  });
+});

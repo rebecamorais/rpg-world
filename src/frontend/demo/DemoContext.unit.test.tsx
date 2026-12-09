@@ -50,6 +50,21 @@ describe('DemoProvider', () => {
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
   });
 
+  it('apaga o histórico de rolagens do demo ao sair do demo, e só ele', () => {
+    localStorage.setItem('rpgworld:rolls:demo', '{}');
+    localStorage.setItem('rpgworld:rolls:u1', '{}');
+    const { unmount } = render(
+      <DemoProvider data={data}>
+        <Probe />
+      </DemoProvider>,
+    );
+    expect(localStorage.getItem('rpgworld:rolls:demo')).toBe('{}');
+    unmount();
+    expect(localStorage.getItem('rpgworld:rolls:demo')).toBeNull();
+    expect(localStorage.getItem('rpgworld:rolls:u1')).toBe('{}');
+    localStorage.clear();
+  });
+
   it('has its own QueryClient', () => {
     const outer = new QueryClient();
     const clients: QueryClient[] = [];

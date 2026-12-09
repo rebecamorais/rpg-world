@@ -20,3 +20,7 @@ export const partyInviteQueryKey = (code: string) => ['party-invite', code] as c
 export const partyChestQueryKey = (partyId: string) => ['inventory', `party-${partyId}`] as const;
 export const partyChestMutationKey = (partyId: string) =>
   ['inventory-write', `party-${partyId}`] as const;
+/** Where this person may roll a character (`GET /api/characters/:id/roll-targets`). */
+export const rollTargetsQueryKey = (characterId: string) => ['roll-targets', characterId] as const;
+/** Every character's roll targets: a party notice may change any of them. */
+export const ROLL_TARGETS_QUERY_KEY = ['roll-targets'] as const;
