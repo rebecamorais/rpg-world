@@ -47,6 +47,16 @@ vi.mock('@frontend/hooks/useConditions', () => ({
   useConditions: () => ({ byKey: new Map(), list: [], isLoading: false }),
 }));
 vi.mock('@frontend/hooks/useParty', () => ({ useParty: () => ({ party: undefined }) }));
+vi.mock('@frontend/hooks/useEncounter', () => ({
+  useEncounter: () => ({
+    encounter: {
+      role: 'player',
+      turns: [{ participantId: 'pm', isMine: true, characterId: 'mirela', name: 'Mirela' }],
+    },
+    setMyInitiative: { mutate: vi.fn(), isPending: false },
+    updateParticipant: { mutate: vi.fn(), isPending: false },
+  }),
+}));
 vi.mock('@frontend/hooks/useRollTargets', () => ({
   useRollTargets: () => ({ data: state.targets, isSuccess: true }),
   useTargetChannel: (
@@ -210,5 +220,34 @@ describe('BattleView', () => {
     await waitFor(() => expect(screen.getByTestId('roll-total')).toHaveTextContent('19'));
     expect(screen.queryByRole('button', { name: t.result.rollLocally })).not.toBeInTheDocument();
     expect(within(screen.getByTestId('roll-history')).getByText('19')).toBeInTheDocument();
+  });
+
+  it('aplicar ao combate: só na iniciativa oficial para a mesa com o personagem no combate', async () => {
+    state.targets = [{ partyId: 'p1', name: 'Table A', combat: true, inCombat: true }];
+    vi.mocked(rpgWorldApi.post).mockResolvedValue(
+      official({ what: 'initiative', target: 'party:p1', published: true }),
+    );
+    const { unmount } = renderBattle();
+    await userEvent.click(screen.getByRole('button', { name: 'Roll Initiative for Table A' }));
+    expect(await screen.findByRole('button', { name: t.apply.button })).toBeInTheDocument();
+    unmount();
+
+    // Only for me: nothing to apply
+    state.targets = [{ partyId: 'p1', name: 'Table A', combat: true, inCombat: false }];
+    vi.mocked(rpgWorldApi.post).mockResolvedValue(official({ what: 'initiative' }));
+    renderBattle();
+    await userEvent.click(screen.getByRole('button', { name: 'Roll Initiative' }));
+    await screen.findByTestId('roll-total');
+    expect(screen.queryByRole('button', { name: t.apply.button })).not.toBeInTheDocument();
+  });
+
+  it('a local nunca oferece aplicar ao combate', async () => {
+    state.targets = [{ partyId: 'p1', name: 'Table A', combat: true, inCombat: true }];
+    vi.mocked(rpgWorldApi.post).mockRejectedValue(new TypeError('Failed to fetch'));
+    renderBattle();
+    await userEvent.click(screen.getByRole('button', { name: 'Roll Initiative for Table A' }));
+    await userEvent.click(await screen.findByRole('button', { name: t.result.rollLocally }));
+    expect(await screen.findByText(t.result.local)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: t.apply.button })).not.toBeInTheDocument();
   });
 });

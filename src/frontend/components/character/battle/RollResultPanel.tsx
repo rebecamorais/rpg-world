@@ -62,6 +62,7 @@ export function RollResultPanel({
   outcome,
   onRollLocally,
   renderTitle = (text) => <h2 className="text-title">{text}</h2>,
+  children,
 }: {
   /** What was rolled, as the screen names it. */
   title: string;
@@ -70,6 +71,8 @@ export function RollResultPanel({
   outcome: PanelOutcome;
   /** Rolls in this browser; only after the person asks, only after a failure. */
   onRollLocally?: () => void;
+  /** What can be done with an official result (apply the initiative to the combat). */
+  children?: React.ReactNode;
 }) {
   const t = useTranslations('rolls.result');
   const { getMessage } = useErrorMessage();
@@ -176,6 +179,7 @@ export function RollResultPanel({
           </Button>
         </div>
       )}
+      {children}
     </div>
   );
 }

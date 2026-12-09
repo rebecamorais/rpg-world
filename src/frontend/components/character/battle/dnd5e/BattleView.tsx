@@ -26,6 +26,7 @@ import type { PublicRoll } from '@backend/contexts/rolls/domain/roll-views';
 
 import { SheetRollError } from '@shared/systems/dnd5e/dice/sheet-roll';
 
+import { ApplyInitiative } from '../ApplyInitiative';
 import { BattleVitals } from '../BattleVitals';
 import { RollAnnouncer } from '../RollAnnouncer';
 import { RollHistoryList } from '../RollHistoryList';
@@ -47,6 +48,8 @@ interface Shown {
   outcome: PanelOutcome;
   /** When the outcome is `unknown`: since when the party's event may still arrive. */
   waitingSince?: number;
+  /** The party it was sent to, when this character is in that party's combat. */
+  combatParty?: string;
 }
 
 // How long after a timeout one's own `roll` event still counts as that roll's answer
@@ -213,6 +216,10 @@ export function BattleView() {
       if (isDemo) return rollHere(request);
 
       setPending(request.what);
+      const combatParty =
+        target !== 'self' && targets.some((p) => p.partyId === target && p.inCombat)
+          ? target
+          : undefined;
       const outcome = await api.roll({
         target: target === 'self' ? 'self' : `party:${target}`,
         what: request.what,
@@ -224,7 +231,11 @@ export function BattleView() {
           return;
         case 'done': {
           show(
-            { request, outcome: { kind: 'roll', roll: { ...outcome.roll, local: false } } },
+            {
+              request,
+              outcome: { kind: 'roll', roll: { ...outcome.roll, local: false } },
+              combatParty,
+            },
             request.title,
           );
           marks.afterRoll(request, !!outcome.roll.markers?.critical);
@@ -247,7 +258,7 @@ export function BattleView() {
           );
       }
     },
-    [mode, isDemo, rollHere, api, target, show, marks],
+    [mode, isDemo, rollHere, api, target, targets, show, marks],
   );
 
   const roller: Roller = {
@@ -311,7 +322,18 @@ export function BattleView() {
               outcome={shown.outcome}
               renderTitle={renderTitle}
               onRollLocally={canRollLocally ? () => rollHere(shown.request) : undefined}
-            />
+            >
+              {shown.outcome.kind === 'roll' &&
+                !shown.outcome.roll.local &&
+                shown.request.what === 'initiative' &&
+                shown.combatParty && (
+                  <ApplyInitiative
+                    partyId={shown.combatParty}
+                    characterId={id}
+                    total={shown.outcome.roll.total}
+                  />
+                )}
+            </RollResultPanel>
           )}
         </RollResultSurface>
       )}

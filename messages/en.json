@@ -2245,6 +2245,12 @@
       "may-fail": "may fail",
       "may-affect": "may affect this roll",
       "penalty": "−{value} on the roll"
+    },
+    "apply": {
+      "button": "Apply to the combat",
+      "applied": "Applied: {value}",
+      "choose": "Apply to the combat, for:",
+      "outOfRange": "The combat takes initiatives from −10 to 99."
     }
   }
 }

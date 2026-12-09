@@ -2245,6 +2245,12 @@
       "may-fail": "pode falhar",
       "may-affect": "pode afetar esta rolagem",
       "penalty": "−{value} na rolagem"
+    },
+    "apply": {
+      "button": "Aplicar ao combate",
+      "applied": "Aplicado: {value}",
+      "choose": "Aplicar ao combate, para:",
+      "outOfRange": "O combate aceita iniciativas de −10 a 99."
     }
   }
 }
