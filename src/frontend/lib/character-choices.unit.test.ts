@@ -14,14 +14,6 @@ import {
   matchCharacterRace,
 } from './character-choices';
 
-const PT: Partial<Record<CharacterClass, string>> = {
-  [CharacterClass.WIZARD]: 'Mago',
-  [CharacterClass.CLERIC]: 'Clérigo',
-  [CharacterClass.PALADIN]: 'Paladino',
-  [CharacterClass.WARLOCK]: 'Bruxo',
-};
-const labelOf = (cls: CharacterClass) => PT[cls] ?? cls;
-
 describe('matchCharacterClass', () => {
   it.each([
     ['Wizard', CharacterClass.WIZARD],
@@ -33,13 +25,13 @@ describe('matchCharacterClass', () => {
     ['Clériga 3', CharacterClass.CLERIC],
     ['Bruxa', CharacterClass.WARLOCK],
   ])('%s → %s', (text, expected) => {
-    expect(matchCharacterClass(text, labelOf)).toBe(expected);
+    expect(matchCharacterClass(text)).toBe(expected);
   });
 
   it.each([[''], [null], [undefined], ['Artífice'], ['Magoado']])(
     '%s não é uma classe do sistema',
     (text) => {
-      expect(matchCharacterClass(text, labelOf)).toBeNull();
+      expect(matchCharacterClass(text)).toBeNull();
     },
   );
 
@@ -50,7 +42,7 @@ describe('matchCharacterClass', () => {
     ['Patrulheiro', CharacterClass.RANGER],
     ['Bárbaro', CharacterClass.BARBARIAN],
   ])('com o app em en, %s → %s', (text, expected) => {
-    expect(matchCharacterClass(text, (cls) => cls)).toBe(expected);
+    expect(matchCharacterClass(text)).toBe(expected);
   });
 });
 

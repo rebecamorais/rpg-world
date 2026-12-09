@@ -45,7 +45,7 @@ export function useCharacterChoices() {
     raceLabelOf,
     backgroundLabelOf,
     alignmentLabelOf,
-    classOf: (text: Text) => matchCharacterClass(text, classLabelOf),
+    classOf: (text: Text) => matchCharacterClass(text),
     raceOf: (text: Text) => matchCharacterRace(text, raceLabelOf),
     backgroundOf: (text: Text) => matchCharacterBackground(text, backgroundLabelOf),
     alignmentOf: (text: Text) => matchCharacterAlignment(text, alignmentLabelOf),
