@@ -8,6 +8,7 @@ import { rpgWorldApi } from '@client';
 import { usePartyChest } from '@frontend/hooks/useInventory';
 import {
   PARTIES_QUERY_KEY,
+  ROLL_TARGETS_QUERY_KEY,
   encounterQueryKey,
   partyChestQueryKey,
   partyQueryKey,
@@ -16,7 +17,7 @@ import {
 import { usePartyChannel } from './usePartyChannel';
 
 type StatusCallback = (status: string) => void;
-type BroadcastCallback = () => void;
+type BroadcastCallback = (message?: { payload?: unknown }) => void;
 
 // A stand-in for the Supabase channel: the test drives subscribe statuses and broadcasts
 const fake = vi.hoisted(() => {
@@ -107,6 +108,8 @@ describe('usePartyChannel', () => {
 
     expect(invalidate).toHaveBeenCalledWith({ queryKey: partyQueryKey('party-1') });
     expect(invalidate).toHaveBeenCalledWith({ queryKey: PARTIES_QUERY_KEY });
+    // Who may roll where changes with the link too (plan of #366, decision 9)
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ROLL_TARGETS_QUERY_KEY });
     expect(invalidate).not.toHaveBeenCalledWith({ queryKey: encounterQueryKey('party-1') });
   });
 
@@ -252,6 +255,62 @@ describe('usePartyChannel', () => {
       expect(result.current.live).toBe(true);
       expect(invalidate).toHaveBeenCalledWith({ queryKey: encounterQueryKey('party-1') });
       vi.restoreAllMocks();
+    });
+  });
+  describe('evento roll (#366)', () => {
+    const roll = (rollId: string, over: Record<string, unknown> = {}) => ({
+      rollId,
+      actorId: 'u2',
+      characterId: null,
+      what: 'free:1d20',
+      type: 'free',
+      mode: 'normal',
+      parts: [{ kind: 'dice', sign: 1, count: 1, faces: 20, rolls: [7], subtotal: 7 }],
+      total: 7,
+      displayTotal: 7,
+      ...over,
+    });
+
+    it('o roll válido chama o callback uma vez por rollId; inválido é ignorado', async () => {
+      const onRoll = vi.fn();
+      renderHookWithProviders(() => usePartyChannel('party-1', { onRoll }));
+      await subscribed();
+
+      await act(async () => fake.state.broadcasts.roll!({ payload: roll('r1') }));
+      await act(async () => fake.state.broadcasts.roll!({ payload: roll('r1') }));
+      await act(async () => fake.state.broadcasts.roll!({ payload: { rollId: 'r2' } }));
+
+      expect(onRoll).toHaveBeenCalledTimes(1);
+      expect(onRoll).toHaveBeenCalledWith(expect.objectContaining({ rollId: 'r1', total: 7 }));
+    });
+
+    it('campos a mais do evento não chegam ao callback', async () => {
+      const onRoll = vi.fn();
+      renderHookWithProviders(() => usePartyChannel('party-1', { onRoll }));
+      await subscribed();
+      await act(async () =>
+        fake.state.broadcasts.roll!({ payload: roll('r3', { warnings: [{ code: 'x' }] }) }),
+      );
+      expect(onRoll.mock.calls[0][0]).not.toHaveProperty('warnings');
+    });
+
+    it('trocar o callback não reabre o canal', async () => {
+      const { rerender } = renderHookWithProviders(
+        ({ onRoll }: { onRoll: () => void }) => usePartyChannel('party-1', { onRoll }),
+        { initialProps: { onRoll: vi.fn() } },
+      );
+      await subscribed();
+      const later = vi.fn();
+      rerender({ onRoll: later });
+      await act(async () => fake.state.broadcasts.roll!({ payload: roll('r4') }));
+      expect(later).toHaveBeenCalledTimes(1);
+      expect(fake.client.removeChannel).not.toHaveBeenCalled();
+    });
+
+    it('sem onRoll, não escuta roll', async () => {
+      renderHookWithProviders(() => usePartyChannel('party-1'));
+      await subscribed();
+      expect(fake.state.broadcasts.roll).toBeUndefined();
     });
   });
 });
