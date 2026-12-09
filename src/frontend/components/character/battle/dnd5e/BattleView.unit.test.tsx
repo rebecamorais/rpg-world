@@ -222,6 +222,58 @@ describe('BattleView', () => {
     expect(within(screen.getByTestId('roll-history')).getByText('19')).toBeInTheDocument();
   });
 
+  it('tempo esgotado: o próprio evento que chegou antes da resposta vira o resultado oficial', async () => {
+    // The server publishes before it answers: the event can arrive while the request still waits
+    state.targets = [{ partyId: 'p1', name: 'Table A', combat: true, inCombat: true }];
+    let reject: (error: unknown) => void = () => {};
+    vi.mocked(rpgWorldApi.post).mockReturnValue(
+      new Promise((_, rej) => {
+        reject = rej;
+      }),
+    );
+    renderBattle();
+    await userEvent.click(screen.getByRole('button', { name: 'Roll Initiative for Table A' }));
+    const event: PublicRoll = {
+      rollId: 'r8',
+      actorId: 'u1',
+      characterId: 'mirela',
+      what: 'initiative',
+      type: 'check',
+      mode: 'normal',
+      parts: [],
+      total: 17,
+      displayTotal: 17,
+    };
+    act(() => state.onPartyRoll!(event));
+    await act(async () => reject(new DOMException('aborted', 'AbortError')));
+    await waitFor(() => expect(screen.getByTestId('roll-total')).toHaveTextContent('17'));
+    expect(screen.queryByText(t.result.unknown)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: t.result.rollLocally })).not.toBeInTheDocument();
+    // Still the combat's initiative: it can be applied
+    expect(screen.getByRole('button', { name: t.apply.button })).toBeInTheDocument();
+  });
+
+  it('tempo esgotado: um evento meu de antes do pedido não vira a resposta', async () => {
+    state.targets = [{ partyId: 'p1', name: 'Table A', combat: true, inCombat: true }];
+    renderBattle();
+    act(() =>
+      state.onPartyRoll!({
+        rollId: 'old',
+        actorId: 'u1',
+        characterId: 'mirela',
+        what: 'skill:stealth',
+        type: 'check',
+        mode: 'normal',
+        parts: [],
+        total: 5,
+        displayTotal: 5,
+      } satisfies PublicRoll),
+    );
+    vi.mocked(rpgWorldApi.post).mockRejectedValue(new DOMException('aborted', 'AbortError'));
+    await userEvent.click(screen.getByRole('button', { name: 'Roll Stealth for Table A' }));
+    expect(await screen.findByText(t.result.unknown)).toBeInTheDocument();
+  });
+
   it('aplicar ao combate: só na iniciativa oficial para a mesa com o personagem no combate', async () => {
     state.targets = [{ partyId: 'p1', name: 'Table A', combat: true, inCombat: true }];
     vi.mocked(rpgWorldApi.post).mockResolvedValue(

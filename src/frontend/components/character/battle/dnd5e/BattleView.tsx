@@ -115,6 +115,9 @@ export function BattleView() {
   const [open, setOpen] = useState(false);
   const [announcement, setAnnouncement] = useState('');
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  // My own rolls heard on the party's channel: the server publishes before it answers, so on a
+  // timeout the event may already be here (decision 14)
+  const ownEvents = useRef<{ entry: HistoryEntry; heardAt: number }[]>([]);
 
   const show = useCallback(
     (next: Shown, title: string) => {
@@ -154,6 +157,9 @@ export function BattleView() {
         ...(roll.itemRef && { itemRef: roll.itemRef }),
       };
       history.add(entry);
+      if (roll.actorId === userId) {
+        ownEvents.current = [...ownEvents.current.slice(-19), { entry, heardAt: Date.now() }];
+      }
       // A timed-out roll of mine that did reach the party: it is the official answer (decision 14)
       setShown((current) => {
         if (
@@ -167,6 +173,7 @@ export function BattleView() {
         return {
           request: current.request,
           outcome: { kind: 'roll', roll: { ...entry, published: true } },
+          combatParty: current.combatParty,
         };
       });
     },
@@ -220,6 +227,7 @@ export function BattleView() {
         target !== 'self' && targets.some((p) => p.partyId === target && p.inCombat)
           ? target
           : undefined;
+      const startedAt = Date.now();
       const outcome = await api.roll({
         target: target === 'self' ? 'self' : `party:${target}`,
         what: request.what,
@@ -251,11 +259,28 @@ export function BattleView() {
           );
         case 'failed':
           return show({ request, outcome: { kind: 'failed' } }, request.title);
-        case 'unknown':
+        case 'unknown': {
+          // The event of this roll may have arrived while the request waited
+          const heard = ownEvents.current.findLast(
+            (e) => e.heardAt >= startedAt && e.entry.what === request.what,
+          );
+          if (heard) {
+            show(
+              {
+                request,
+                outcome: { kind: 'roll', roll: { ...heard.entry, published: true } },
+                combatParty,
+              },
+              request.title,
+            );
+            marks.afterRoll(request, !!heard.entry.markers?.critical);
+            return;
+          }
           return show(
-            { request, outcome: { kind: 'unknown' }, waitingSince: Date.now() },
+            { request, outcome: { kind: 'unknown' }, waitingSince: Date.now(), combatParty },
             request.title,
           );
+        }
       }
     },
     [mode, isDemo, rollHere, api, target, targets, show, marks],
