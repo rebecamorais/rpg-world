@@ -5,6 +5,7 @@ import { DnD5eCharacter } from '@backend/contexts/characters/domain/entity/DnD5e
 import { Attributes } from '@backend/contexts/characters/domain/value-object/Attributes';
 import { HealthPoints } from '@backend/contexts/characters/domain/value-object/HealthPoints';
 import { getClassCatalog } from '@backend/contexts/classes/infrastructure/srd-classes';
+import { getItemCatalog } from '@backend/contexts/items/infrastructure/srd-items';
 
 import { Dnd5eRoller } from '../dnd5e/dnd5e-roller';
 import { RollError, RollErrorCodes } from '../domain/RollError';
@@ -50,7 +51,7 @@ function setup(facts: Partial<LoadedRollFacts> = {}) {
       conditionsOf: vi.fn(async () => [{ key: 'dnd5e:srd-5.2:condition:poisoned' }]),
     },
     publisher: { publish: vi.fn(async () => true) },
-    rollers: { dnd5e: new Dnd5eRoller(getClassCatalog()) },
+    rollers: { dnd5e: new Dnd5eRoller(getClassCatalog(), getItemCatalog()) },
     newId: () => 'roll-1',
     random,
   };
@@ -126,6 +127,38 @@ describe('RollUseCase', () => {
     expect(partyId).toBe(PARTY);
     expect(event).not.toHaveProperty('warnings');
     expect(event).toMatchObject({ rollId: 'roll-1', total: result.total, parts: result.parts });
+  });
+
+  it('NPC do mestre na mesa: publica sem NPC, ação nem arma; a resposta vem completa', async () => {
+    const DAGGER = 'dnd5e:srd-5.1:item:dagger';
+    const what = `action:gen:${DAGGER}:melee:attack`;
+    const npc = new DnD5eCharacter({
+      id: CHARACTER,
+      name: 'Dragão Ancião',
+      ownerUsername: GM,
+      kind: 'npc',
+      attributes: new Attributes({ DEX: 14 }),
+      hp: new HealthPoints(10, 10),
+      level: 1,
+    });
+    const { useCase, deps } = setup({
+      character: npc,
+      party: { gmId: GM, actorIsActiveMember: false, characterBrought: false },
+      stacks: [{ ref: DAGGER, equipped: true }],
+    });
+
+    const result = await useCase.execute({ ...toParty, actorId: GM, what });
+
+    expect(result).toMatchObject({ characterId: CHARACTER, what, published: true });
+    const [, event] = deps.publisher.publish.mock.calls[0] as unknown as [string, object];
+    expect(event).toMatchObject({
+      actorId: GM,
+      characterId: null,
+      what: 'action:undisclosed:attack',
+      type: 'attack',
+      total: result.total,
+    });
+    expect(JSON.stringify(event)).not.toMatch(/dagger|char-1|Dragão/);
   });
 
   it('hidden do mestre: autoriza, nunca publica, published false e sem recibo nesta etapa', async () => {
