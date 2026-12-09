@@ -1,7 +1,5 @@
-import { cookies } from 'next/headers';
-
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SupabaseFactory } from '@lib/supabase';
 
@@ -17,9 +15,18 @@ import {
 } from '../../../test/helpers/parties';
 import { untilNotified, waitFor } from '../../../test/helpers/realtime';
 import { createSignedInClient } from '../../../test/helpers/signed-in-client';
-import { POST } from './route';
 
 type Session = Awaited<ReturnType<typeof createSignedInClient>>;
+
+// The suite shares modules across files (`isolate: false`): a route loaded by an earlier file
+// keeps that file's `cookies` mock, so the route is loaded fresh, bound to this file's mock
+let cookies: (typeof import('next/headers'))['cookies'];
+let POST: (typeof import('./route'))['POST'];
+beforeAll(async () => {
+  vi.resetModules();
+  ({ cookies } = await import('next/headers'));
+  ({ POST } = await import('./route'));
+});
 type Message = { event: string; payload: Record<string, unknown> };
 type Body = { characterId?: string; target: string; what: string; mode?: string; hidden?: boolean };
 

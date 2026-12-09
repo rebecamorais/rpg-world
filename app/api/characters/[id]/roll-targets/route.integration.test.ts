@@ -1,6 +1,4 @@
-import { cookies } from 'next/headers';
-
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SupabaseFactory } from '@lib/supabase';
 
@@ -15,10 +13,20 @@ import {
   createParty,
 } from '../../../../../test/helpers/parties';
 import { createSignedInClient } from '../../../../../test/helpers/signed-in-client';
-import { POST as roll } from '../../../rolls/route';
-import { GET } from './route';
 
 type Session = Awaited<ReturnType<typeof createSignedInClient>>;
+
+// The suite shares modules across files (`isolate: false`): a route loaded by an earlier file
+// keeps that file's `cookies` mock, so the routes are loaded fresh, bound to this file's mock
+let cookies: (typeof import('next/headers'))['cookies'];
+let GET: (typeof import('./route'))['GET'];
+let roll: (typeof import('../../../rolls/route'))['POST'];
+beforeAll(async () => {
+  vi.resetModules();
+  ({ cookies } = await import('next/headers'));
+  ({ GET } = await import('./route'));
+  ({ POST: roll } = await import('../../../rolls/route'));
+});
 type Target = { partyId: string; name: string; combat: boolean; inCombat: boolean };
 
 async function targetsAs(session: Session, characterId: string) {
