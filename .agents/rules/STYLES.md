@@ -6,6 +6,8 @@ trigger: always_on
 
 Para garantir consistência visual, a tipografia usa utilitários por papel definidos em `app/globals.css`. Cada papel fixa família, tamanho, peso e altura de linha juntos: escolha o papel em vez de combinar `text-xs font-bold tracking-widest`. Evite valores arbitrários (ex: `text-[10px]`) exceto em casos de extrema necessidade técnica.
 
+**Comportamento**: consultar nunca altera dados, editar é explícito, e o nome de um número fica sempre à vista. Regras: `docs/principios-de-ux.md`.
+
 ### Escala por Papel:
 
 | Classe             | Uso Comum                                                                     |
