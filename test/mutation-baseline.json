@@ -2,8 +2,8 @@
   "date": "2026-12-09",
   "versions": { "stryker": "10.1.1", "vitest": "5.1.2", "node": "v26.14.0" },
   "concurrency": 4,
-  "durationSeconds": 312,
-  "total": { "killed": 3423, "survived": 295, "timeout": 29, "noCoverage": 57, "score": 90.75 },
+  "durationSeconds": 266,
+  "total": { "killed": 3428, "survived": 295, "timeout": 30, "noCoverage": 57, "score": 90.76 },
   "modules": {
     "shared/dice/errors.ts": {
       "killed": 8,
@@ -13,9 +13,9 @@
       "score": 100
     },
     "shared/dice/parse.ts": {
-      "killed": 229,
+      "killed": 228,
       "survived": 1,
-      "timeout": 11,
+      "timeout": 12,
       "noCoverage": 0,
       "score": 99.59
     },
@@ -216,11 +216,11 @@
       "score": 82.22
     },
     "src/backend/contexts/rolls/application": {
-      "killed": 105,
+      "killed": 111,
       "survived": 18,
       "timeout": 0,
       "noCoverage": 3,
-      "score": 83.33
+      "score": 84.09
     },
     "src/backend/contexts/rolls/domain": {
       "killed": 155,
