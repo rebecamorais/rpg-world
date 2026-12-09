@@ -274,6 +274,27 @@ describe('BattleView', () => {
     expect(await screen.findByText(t.result.unknown)).toBeInTheDocument();
   });
 
+  it('um segundo toque com a rolagem a caminho não pede de novo nem apaga o "rolando"', async () => {
+    let resolve: (roll: PrivateRoll) => void = () => {};
+    vi.mocked(rpgWorldApi.post).mockReturnValue(
+      new Promise((res) => {
+        resolve = res;
+      }),
+    );
+    renderBattle();
+    const button = screen.getByRole('button', { name: 'Roll Stealth' });
+    await userEvent.click(button);
+    expect(button).toHaveAttribute('aria-busy', 'true');
+    await userEvent.click(screen.getByRole('radio', { name: t.battle.modes.advantage }));
+    await userEvent.click(button);
+    expect(button).toHaveAttribute('aria-busy', 'true');
+    expect(rpgWorldApi.post).toHaveBeenCalledTimes(1);
+    // The mode picked for the next roll is still there
+    expect(screen.getByRole('radio', { name: t.battle.modes.advantage })).toBeChecked();
+    await act(async () => resolve(official()));
+    expect(await screen.findByTestId('roll-total')).toHaveTextContent('14');
+  });
+
   it('aplicar ao combate: só na iniciativa oficial para a mesa com o personagem no combate', async () => {
     state.targets = [{ partyId: 'p1', name: 'Table A', combat: true, inCombat: true }];
     vi.mocked(rpgWorldApi.post).mockResolvedValue(

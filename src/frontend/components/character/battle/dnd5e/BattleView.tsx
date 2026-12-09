@@ -216,6 +216,8 @@ export function BattleView() {
 
   const roll = useCallback(
     async (asked: RollRequest) => {
+      // One roll at a time: a second touch neither asks again nor spends the picked mode
+      if (pending !== null) return;
       const request = { ...asked, mode: asked.mode ?? mode };
       setAnchor(asked.anchor);
       // The picker's mode is for the next roll only
@@ -233,10 +235,10 @@ export function BattleView() {
         what: request.what,
         mode: request.mode,
       });
+      // Another roll is on its way: its "rolling" stays until it answers
+      if (outcome.status === 'busy') return;
       setPending(null);
       switch (outcome.status) {
-        case 'busy':
-          return;
         case 'done': {
           show(
             {
@@ -283,7 +285,7 @@ export function BattleView() {
         }
       }
     },
-    [mode, isDemo, rollHere, api, target, targets, show, marks],
+    [pending, mode, isDemo, rollHere, api, target, targets, show, marks],
   );
 
   const roller: Roller = {
