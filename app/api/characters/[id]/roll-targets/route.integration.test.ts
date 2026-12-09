@@ -1,0 +1,120 @@
+import { cookies } from 'next/headers';
+
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { SupabaseFactory } from '@lib/supabase';
+
+import { jsonRequest, routeContext } from '../../../../../test/helpers/mock-api';
+import {
+  addMember,
+  addParticipant,
+  bring,
+  createCharacter,
+  createEncounter,
+  createNpc,
+  createParty,
+} from '../../../../../test/helpers/parties';
+import { createSignedInClient } from '../../../../../test/helpers/signed-in-client';
+import { POST as roll } from '../../../rolls/route';
+import { GET } from './route';
+
+type Session = Awaited<ReturnType<typeof createSignedInClient>>;
+type Target = { partyId: string; name: string; combat: boolean; inCombat: boolean };
+
+async function targetsAs(session: Session, characterId: string) {
+  vi.mocked(cookies).mockResolvedValue(session.cookies as never);
+  const res = await GET(
+    jsonRequest(`/api/characters/${characterId}/roll-targets`),
+    routeContext({ id: characterId }),
+  );
+  return { status: res.status, body: (await res.json()) as Target[] };
+}
+
+async function rollAs(session: Session, characterId: string, partyId: string) {
+  vi.mocked(cookies).mockResolvedValue(session.cookies as never);
+  const res = await roll(
+    jsonRequest('/api/rolls', 'POST', {
+      characterId,
+      target: `party:${partyId}`,
+      what: 'check:DEX',
+      mode: 'normal',
+    }),
+    routeContext(),
+  );
+  return res.status;
+}
+
+// Plan of #366, decision 6: the picker's list follows `authorizeRoll`, against the real database
+describe('GET /api/characters/:id/roll-targets (Integration)', () => {
+  let gm: Session;
+  let player: Session;
+  let partyA: string;
+  let partyB: string;
+  let outside: string;
+  let heroId: string;
+  const sessions: Session[] = [];
+
+  beforeEach(async () => {
+    gm = await createSignedInClient('gm');
+    player = await createSignedInClient('player');
+    const otherGm = await createSignedInClient('other-gm');
+    sessions.push(gm, player, otherGm);
+    partyA = await createParty(gm, 'Mesa A');
+    partyB = await createParty(gm, 'Mesa B');
+    outside = await createParty(otherGm, 'Mesa de Fora');
+    for (const party of [partyA, partyB, outside]) await addMember(party, player.userId, 'active');
+    heroId = await createCharacter(player.userId, { name: 'Arani' });
+    await bring(player, partyA, heroId);
+    await bring(player, partyB, heroId);
+    await createEncounter(gm, partyA);
+    await addParticipant(gm, partyA, heroId, 'player');
+    await createEncounter(gm, partyB);
+  });
+
+  afterEach(async () => {
+    await Promise.all(sessions.splice(0).map((s) => s.client.removeAllChannels()));
+  });
+
+  it('jogador: as mesas em que levou o personagem, com o combate e se ele está nele', async () => {
+    const { status, body } = await targetsAs(player, heroId);
+    expect(status).toBe(200);
+    expect(body).toEqual([
+      { partyId: partyA, name: 'Mesa A', combat: true, inCombat: true },
+      { partyId: partyB, name: 'Mesa B', combat: true, inCombat: false },
+    ]);
+  });
+
+  it('coerência: cada mesa listada aceita a rolagem; a de fora, não', async () => {
+    const { body } = await targetsAs(player, heroId);
+    for (const { partyId } of body) expect(await rollAs(player, heroId, partyId)).toBe(200);
+    expect(await rollAs(player, heroId, outside)).toBe(403);
+  });
+
+  it('NPC do mestre: todas as mesas dele, sem combate com o NPC', async () => {
+    const goblin = await createNpc(gm.userId);
+    const { body } = await targetsAs(gm, goblin);
+    expect(body).toEqual([
+      { partyId: partyA, name: 'Mesa A', combat: true, inCombat: false },
+      { partyId: partyB, name: 'Mesa B', combat: true, inCombat: false },
+    ]);
+    for (const { partyId } of body) expect(await rollAs(gm, goblin, partyId)).toBe(200);
+  });
+
+  it('membro que saiu: a mesa some da lista e a rolagem é recusada', async () => {
+    const removed = await SupabaseFactory.createAdmin()
+      .from('party_members')
+      .delete()
+      .eq('party_id', partyB)
+      .eq('user_id', player.userId);
+    expect(removed.error).toBeNull();
+    const { body } = await targetsAs(player, heroId);
+    expect(body.map((t) => t.partyId)).toEqual([partyA]);
+    expect(await rollAs(player, heroId, partyB)).toBe(403);
+  });
+
+  it('ficha que a pessoa não lê: 404', async () => {
+    const stranger = await createSignedInClient('stranger');
+    sessions.push(stranger);
+    expect((await targetsAs(stranger, heroId)).status).toBe(404);
+  });
+});
