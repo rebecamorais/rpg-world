@@ -231,7 +231,8 @@ test.describe('telas logadas', () => {
     await snap(page, 'profile', [page.getByText(user.email)]);
   });
 
-  test('aba Batalha', async ({ page, user: _ }) => {
+  // Lower case: the title is the username, and a username takes no capitals
+  test('aba batalha', async ({ page, user: _ }) => {
     await battleShots(page, await heroCharacter(page));
   });
 });
@@ -314,7 +315,12 @@ test.describe('tema claro', () => {
     await snap(page, 'combat-light');
   });
 
-  test('aba Batalha', async ({ page, user: _ }) => {
+  test('aba batalha', async ({ page, user: _ }, testInfo) => {
+    // Fixed username so the sidebar looks the same on every run
+    const res = await page.request.patch('/api/profile', {
+      data: { username: `${testInfo.project.name}_light_battle`.replace(/\W+/g, '_') },
+    });
+    expect(res.ok(), `PATCH profile failed with ${res.status()}`).toBe(true);
     await battleShots(page, await heroCharacter(page), '-light');
   });
 });

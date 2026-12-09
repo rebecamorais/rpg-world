@@ -123,7 +123,7 @@ export function RollResultPanel({
 
   return (
     <div className="flex flex-col gap-3" data-testid="roll-result">
-      <div className="flex items-baseline justify-between gap-3">
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 pr-8">
         {renderTitle(title)}
         {roll.mode !== 'normal' && (
           <span className="text-caption text-muted-foreground">{t(`modes.${roll.mode}`)}</span>
