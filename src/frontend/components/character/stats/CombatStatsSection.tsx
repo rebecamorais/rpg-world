@@ -197,7 +197,8 @@ const CombatHeader = () => {
           shortLabel={t('passivePerceptionAbbr')}
           hint={t('hints.passivePerception')}
         >
-          {passivePerception}
+          {/* As tall as the fields beside it on a touch screen, so the numbers line up */}
+          <span className={cn(!readOnly && 'pointer-coarse:leading-11')}>{passivePerception}</span>
         </StatBlock>
       </div>
     </CardHeader>
