@@ -103,6 +103,14 @@
       "combat_error_invalid_condition": "That condition is not valid.",
       "combat_error_invalid_change": "That change doesn't apply to players.",
       "combat_error_at_start": "The combat is already at its first turn.",
+      "roll_error_character_not_found": "Character not found.",
+      "roll_error_forbidden": "You can’t roll for this character at this table.",
+      "roll_error_hidden_forbidden": "Only the table’s GM can roll hidden, and only to that table.",
+      "roll_error_character_required": "Choose a character for this roll.",
+      "roll_error_unknown_roll": "This roll doesn’t exist.",
+      "roll_error_unsupported": "This roll isn’t available yet.",
+      "roll_error_invalid_roll": "This formula can’t be rolled. Check it and try again.",
+      "roll_error_rate_limited": "Too many rolls in a short time. Wait a moment and roll again.",
       "combat_error_character_not_allowed": "This character can't join this combat.",
       "common_error_network": "No connection. Nothing was saved.",
       "common_error_offline": "No connection. Check your internet and try again.",
@@ -2046,5 +2054,12 @@
     "response": "Response:",
     "recharge": "(Recharge {from}–6)",
     "rechargeSix": "(Recharge 6)"
+  },
+  "rolls": {
+    "parts": {
+      "sheetInitiative": "Initiative from the sheet",
+      "jackOfAllTrades": "Jack of All Trades",
+      "remarkableAthlete": "Remarkable Athlete"
+    }
   }
 }

@@ -1,0 +1,85 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+
+import type { CharacterRepo } from '@backend/contexts/characters/domain/repository';
+
+import type { LoadedRollFacts, RollFactsRepo } from '../domain/roll-facts.repo';
+
+const failed = (what: string, error: { message: string }) =>
+  new Error(`Failed to read ${what} for a roll: ${error.message}`);
+
+/**
+ * The facts of a roll, read through the actor's own client, so RLS decides what they see: the
+ * sheet (owner, or GM of a party it is brought to), the target party's GM, the actor's own
+ * membership and whether the character is in that party. The reads go out together, before any
+ * die is rolled (plan, decision 3).
+ */
+export class SupabaseRollFactsRepository implements RollFactsRepo {
+  constructor(
+    private readonly client: SupabaseClient,
+    private readonly characters: Pick<CharacterRepo, 'findById'>,
+  ) {}
+
+  async load({
+    actorId,
+    characterId,
+    partyId,
+  }: {
+    actorId: string;
+    characterId?: string;
+    partyId?: string;
+  }): Promise<LoadedRollFacts> {
+    const [character, party, actorGmsACharacterParty] = await Promise.all([
+      characterId ? this.characters.findById(characterId) : null,
+      partyId ? this.party(partyId, actorId, characterId) : null,
+      // Only `self` asks it: a party target is checked against that party
+      characterId && !partyId ? this.gmsAPartyWith(characterId, actorId) : false,
+    ]);
+    return { character, party, actorGmsACharacterParty };
+  }
+
+  private async party(
+    partyId: string,
+    actorId: string,
+    characterId: string | undefined,
+  ): Promise<LoadedRollFacts['party']> {
+    const [party, membership, link] = await Promise.all([
+      this.client.from('parties').select('gm_id').eq('id', partyId).maybeSingle(),
+      this.client
+        .from('party_members')
+        .select('status')
+        .eq('party_id', partyId)
+        .eq('user_id', actorId)
+        .maybeSingle(),
+      characterId
+        ? this.client
+            .from('party_characters')
+            .select('character_id')
+            .eq('party_id', partyId)
+            .eq('character_id', characterId)
+            .maybeSingle()
+        : null,
+    ]);
+    if (party.error) throw failed('the party', party.error);
+    if (membership.error) throw failed('the membership', membership.error);
+    if (link?.error) throw failed('the party character', link.error);
+    // A party the actor has no link to at all is not visible: nothing is allowed there
+    if (!party.data) return null;
+    return {
+      gmId: (party.data.gm_id as string | null) ?? null,
+      actorIsActiveMember: membership.data?.status === 'active',
+      characterBrought: Boolean(link?.data),
+    };
+  }
+
+  /** Whether the actor runs a party the character is brought to. */
+  private async gmsAPartyWith(characterId: string, actorId: string): Promise<boolean> {
+    const { data, error } = await this.client
+      .from('party_characters')
+      .select('party_id, parties!inner(gm_id)')
+      .eq('character_id', characterId)
+      .eq('parties.gm_id', actorId)
+      .limit(1);
+    if (error) throw failed('the GM parties', error);
+    return (data?.length ?? 0) > 0;
+  }
+}

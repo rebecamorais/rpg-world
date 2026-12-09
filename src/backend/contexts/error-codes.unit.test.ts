@@ -10,6 +10,7 @@ import { CombatErrorCodes } from './combat/domain/CombatError';
 import { FeedbackErrorCodes } from './feedback/domain/FeedbackError';
 import { LoreErrorCodes } from './lore/domain/LoreError';
 import { PartyErrorCodes } from './parties/domain/PartyError';
+import { RollErrorCodes } from './rolls/domain/RollError';
 import { UserErrorCodes } from './users/domain/UserError';
 
 // Every code the backend can send to the client is shown through `common.errors.<code>`;
@@ -20,6 +21,7 @@ const CODES = [
   ...Object.values(FeedbackErrorCodes),
   ...Object.values(LoreErrorCodes),
   ...Object.values(PartyErrorCodes),
+  ...Object.values(RollErrorCodes),
   ...Object.values(UserErrorCodes),
   INVALID_REQUEST,
   UNEXPECTED_ERROR,

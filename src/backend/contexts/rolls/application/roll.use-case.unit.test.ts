@@ -1,0 +1,235 @@
+import { faceSource } from '@tests/helpers/dice-random';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { DnD5eCharacter } from '@backend/contexts/characters/domain/entity/DnD5eCharacter';
+import { Attributes } from '@backend/contexts/characters/domain/value-object/Attributes';
+import { HealthPoints } from '@backend/contexts/characters/domain/value-object/HealthPoints';
+import { getClassCatalog } from '@backend/contexts/classes/infrastructure/srd-classes';
+
+import { Dnd5eRoller } from '../dnd5e/dnd5e-roller';
+import { RollError, RollErrorCodes } from '../domain/RollError';
+import { SlidingWindowLimiter } from '../domain/rate-limit';
+import type { LoadedRollFacts } from '../domain/roll-facts.repo';
+import type { RollRequest } from '../domain/roll-request';
+import { RollUseCase } from './roll.use-case';
+
+const OWNER = 'owner';
+const GM = 'gm';
+const PARTY = 'party-x';
+const CHARACTER = 'char-1';
+
+const hero = new DnD5eCharacter({
+  id: CHARACTER,
+  name: 'Ana',
+  ownerUsername: OWNER,
+  attributes: new Attributes({ DEX: 14 }),
+  hp: new HealthPoints(10, 10),
+  level: 1,
+});
+
+const brought = (actorIsActiveMember: boolean): LoadedRollFacts['party'] => ({
+  gmId: GM,
+  actorIsActiveMember,
+  characterBrought: true,
+});
+
+function setup(facts: Partial<LoadedRollFacts> = {}) {
+  const random = faceSource(12, 12, 12, 12);
+  const deps = {
+    limiter: new SlidingWindowLimiter({ limit: 60, windowMs: 60_000 }),
+    facts: {
+      load: vi.fn(async () => ({
+        character: hero,
+        party: null,
+        actorGmsACharacterParty: false,
+        ...facts,
+      })),
+    },
+    conditions: {
+      conditionsOf: vi.fn(async () => [{ key: 'dnd5e:srd-5.2:condition:poisoned' }]),
+    },
+    publisher: { publish: vi.fn(async () => true) },
+    rollers: { dnd5e: new Dnd5eRoller(getClassCatalog()) },
+    newId: () => 'roll-1',
+    random,
+  };
+  return { useCase: new RollUseCase(deps), deps, random };
+}
+
+const request = (over: Partial<RollRequest> = {}): RollRequest => ({
+  actorId: OWNER,
+  characterId: CHARACTER,
+  target: { kind: 'self' },
+  what: 'skill:stealth',
+  mode: 'normal',
+  hidden: false,
+  ...over,
+});
+
+const codeOf = async (promise: Promise<unknown>) => {
+  try {
+    await promise;
+    return 'ok';
+  } catch (error) {
+    if (error instanceof RollError) return error.code;
+    throw error;
+  }
+};
+
+describe('RollUseCase', () => {
+  let toParty: RollRequest;
+  beforeEach(() => {
+    toParty = request({ target: { kind: 'party', partyId: PARTY } });
+  });
+
+  it('self: rola pela ficha, não lê condições nem publica, published false', async () => {
+    const { useCase, deps } = setup();
+    const result = await useCase.execute(request());
+    expect(result).toMatchObject({
+      rollId: 'roll-1',
+      actorId: OWNER,
+      characterId: CHARACTER,
+      target: 'self',
+      hidden: false,
+      what: 'skill:stealth',
+      total: 14,
+      warnings: [],
+      published: false,
+    });
+    expect(deps.facts.load).toHaveBeenCalledWith({ actorId: OWNER, characterId: CHARACTER });
+    expect(deps.conditions.conditionsOf).not.toHaveBeenCalled();
+    expect(deps.publisher.publish).not.toHaveBeenCalled();
+  });
+
+  it('party:X: lê as condições só de X, publica a forma pública e responde a privada', async () => {
+    const { useCase, deps } = setup({ party: brought(true) });
+    const result = await useCase.execute(toParty);
+    expect(deps.facts.load).toHaveBeenCalledWith({
+      actorId: OWNER,
+      characterId: CHARACTER,
+      partyId: PARTY,
+    });
+    expect(deps.conditions.conditionsOf).toHaveBeenCalledWith(PARTY, CHARACTER);
+    expect(result.published).toBe(true);
+    expect(result.warnings).toEqual([
+      {
+        code: 'condition-not-applied',
+        condition: 'dnd5e:srd-5.2:condition:poisoned',
+        effect: 'disadvantage',
+      },
+    ]);
+    const [partyId, event] = deps.publisher.publish.mock.calls[0] as unknown as [
+      string,
+      Record<string, unknown>,
+    ];
+    expect(partyId).toBe(PARTY);
+    expect(event).not.toHaveProperty('warnings');
+    expect(event).toMatchObject({ rollId: 'roll-1', total: result.total, parts: result.parts });
+  });
+
+  it('hidden do mestre: autoriza, nunca publica, published false e sem recibo nesta etapa', async () => {
+    const { useCase, deps } = setup({ party: brought(false) });
+    const result = await useCase.execute({ ...toParty, actorId: GM, hidden: true });
+    expect(result).toMatchObject({ hidden: true, published: false, target: `party:${PARTY}` });
+    expect(result).not.toHaveProperty('receipt');
+    expect(deps.publisher.publish).not.toHaveBeenCalled();
+  });
+
+  it('hidden com destino self: 403 antes de ler qualquer coisa', async () => {
+    const { useCase, deps } = setup();
+    expect(await codeOf(useCase.execute(request({ hidden: true })))).toBe(
+      RollErrorCodes.HIDDEN_FORBIDDEN,
+    );
+    expect(deps.facts.load).not.toHaveBeenCalled();
+  });
+
+  it('hidden de quem não é mestre: 403, sem rolar nem publicar', async () => {
+    const { useCase, deps, random } = setup({ party: brought(true) });
+    expect(await codeOf(useCase.execute({ ...toParty, hidden: true }))).toBe(
+      RollErrorCodes.HIDDEN_FORBIDDEN,
+    );
+    expect(random.remaining()).toBe(4);
+    expect(deps.publisher.publish).not.toHaveBeenCalled();
+  });
+
+  it('falha ao publicar: published false, e o resultado não é rolado de novo', async () => {
+    const { useCase, deps, random } = setup({ party: brought(true) });
+    deps.publisher.publish.mockResolvedValueOnce(false);
+    const failed = await useCase.execute(toParty);
+    expect(failed.published).toBe(false);
+    expect(failed.total).toBe(14);
+    expect(random.remaining()).toBe(3);
+    expect(deps.publisher.publish).toHaveBeenCalledTimes(1);
+
+    deps.publisher.publish.mockRejectedValueOnce(new Error('socket'));
+    const thrown = await useCase.execute(toParty);
+    expect(thrown.published).toBe(false);
+    expect(random.remaining()).toBe(2);
+  });
+
+  it('personagem que não se lê: 404; destino não permitido: 403, sem ler condições', async () => {
+    const missing = setup({ character: null });
+    expect(await codeOf(missing.useCase.execute(request()))).toBe(
+      RollErrorCodes.CHARACTER_NOT_FOUND,
+    );
+
+    const notBrought = setup({
+      party: { gmId: GM, actorIsActiveMember: true, characterBrought: false },
+    });
+    expect(await codeOf(notBrought.useCase.execute(toParty))).toBe(RollErrorCodes.FORBIDDEN);
+    expect(notBrought.deps.conditions.conditionsOf).not.toHaveBeenCalled();
+  });
+
+  it('sem personagem: fórmula livre genérica, sem tags; testes da ficha pedem personagem', async () => {
+    const { useCase, deps } = setup({ character: null });
+    const free = await useCase.execute(
+      request({ characterId: undefined, what: 'free:d20+2', mode: 'advantage' }),
+    );
+    expect(free).toMatchObject({ what: 'free:1d20 + 2', type: 'free', total: 14, warnings: [] });
+    expect(deps.facts.load).toHaveBeenCalledWith({ actorId: OWNER });
+
+    const tagged = useCase.execute(request({ characterId: undefined, what: 'free:1d20 + DEX' }));
+    await expect(tagged).rejects.toMatchObject({
+      code: RollErrorCodes.INVALID_ROLL,
+      details: { reason: 'unknown-tag', tag: 'DEX' },
+    });
+
+    for (const what of ['initiative', 'save:DEX', 'skill:stealth', 'check:STR']) {
+      expect(await codeOf(useCase.execute(request({ characterId: undefined, what })))).toBe(
+        RollErrorCodes.CHARACTER_REQUIRED,
+      );
+    }
+    expect(
+      await codeOf(useCase.execute(request({ characterId: undefined, what: 'action:x:attack' }))),
+    ).toBe(RollErrorCodes.UNSUPPORTED);
+    expect(await codeOf(useCase.execute(request({ characterId: undefined, what: 'luck' })))).toBe(
+      RollErrorCodes.UNKNOWN_ROLL,
+    );
+  });
+
+  it('erro do motor vira roll_error_invalid_roll com o código dele', async () => {
+    const { useCase } = setup();
+    await expect(useCase.execute(request({ mode: 'critical' }))).rejects.toMatchObject({
+      code: RollErrorCodes.INVALID_ROLL,
+      details: { reason: 'mode-not-allowed' },
+    });
+  });
+
+  it('limite de uso: a 61ª no minuto é 429, antes de ler a ficha', async () => {
+    const { useCase, deps } = setup();
+    for (let i = 0; i < 60; i++) {
+      await useCase.execute(request({ characterId: undefined, what: 'free:1' }));
+    }
+    const refused = useCase.execute(request());
+    await expect(refused).rejects.toMatchObject({ code: RollErrorCodes.RATE_LIMITED });
+    await expect(refused).rejects.toHaveProperty('details.retryAfter');
+    expect(deps.facts.load).toHaveBeenCalledTimes(60);
+  });
+
+  it('ficha de um sistema sem rolador: erro inesperado (500), nunca uma rolagem errada', async () => {
+    const { useCase } = setup({
+      character: Object.assign(Object.create(hero), { system: 'other' }) as DnD5eCharacter,
+    });
+    await expect(useCase.execute(request())).rejects.toThrow(/other/);
+  });
+});
