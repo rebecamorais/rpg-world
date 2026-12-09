@@ -109,6 +109,29 @@ const actionLabel = (action: SheetAction): PreparedRoll['action'] =>
     ? { label: action.name, ...(action.itemRef && { itemRef: action.itemRef }) }
     : {};
 
+/**
+ * What an attack adds to its dice ("+6"), as the Battle shows it before rolling: the fixed parts of
+ * the same formula `prepareActionRoll` gives the engine. Null when the action has no attack.
+ */
+export function attackBonus(
+  sheet: RollSheet,
+  action: SheetAction,
+  context: SheetRules,
+  sources: ActionSources,
+): number | null {
+  if (!action.attack) return null;
+  const { formula, resolve } = prepareActionRoll(
+    sheet,
+    `action:${action.id}:attack`,
+    context,
+    sources,
+  );
+  return formula.terms.reduce((sum, term) => {
+    if (term.kind === 'dice') return sum;
+    return sum + term.sign * (term.kind === 'tag' ? resolve(term.tag).value : term.value);
+  }, 0);
+}
+
 /** Reads `action:<id>:attack` or `action:<id>:damage:<line>` and builds what the engine rolls. */
 export function prepareActionRoll(
   sheet: RollSheet,

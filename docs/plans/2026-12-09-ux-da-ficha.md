@@ -27,14 +27,14 @@
 
 ### Critérios de aceite (dona, 09/12)
 
-- [ ] PV visível na primeira tela, em desktop e celular representativos.
-- [ ] Com 0 PV, os testes contra a morte ganham prioridade visual sozinhos. Com PV positivo, não ocupam espaço à toa e continuam acessíveis.
-- [ ] Recursos de classe e espaços de magia dizem quanto há sem depender só de cor ou quadradinho.
-- [ ] Recurso que não se aplica ao personagem não aparece.
-- [ ] Nada importante depende de passar o mouse.
-- [ ] A ajuda é curta, acessível e não polui a tela.
-- [ ] Conferido em 2014 e 2024, conjurador e não conjurador, jogador e mestre, claro e escuro, desktop, tablet e celular.
-- [ ] As cinco abas, os dados existentes e as decisões da Batalha ficam como estão.
+- [x] PV visível na primeira tela, em desktop e celular representativos.
+- [x] Com 0 PV, os testes contra a morte ganham prioridade visual sozinhos. Com PV positivo, não ocupam espaço à toa e continuam acessíveis.
+- [x] Recursos de classe e espaços de magia dizem quanto há sem depender só de cor ou quadradinho.
+- [x] Recurso que não se aplica ao personagem não aparece.
+- [x] Nada importante depende de passar o mouse.
+- [x] A ajuda é curta, acessível e não polui a tela.
+- [x] Conferido em 2014 e 2024, conjurador e não conjurador, jogador e mestre, claro e escuro, desktop, tablet e celular.
+- [x] As cinco abas, os dados existentes e as decisões da Batalha ficam como estão.
 
 O princípio por trás destas decisões vale para o app inteiro: [princípios de UX](../principios-de-ux.md).
 
@@ -155,3 +155,14 @@ Um PR, com um commit por tarefa, testes antes do código, imagens de referência
 - Espaços de magia à vista no Grimório, e recursos ou testes contra a morte na Batalha.
 - O cartão de PV repetido no celular: o passe só o põe mais abaixo. Tirá-lo pede outro lugar para o PV máximo, a CA e os dados de vida.
 - Tour de primeira visita e layout personalizável.
+
+## O que mudou na execução (Claude)
+
+- **Cabeçalho:** o resumo é "Druida 9 · Gnomo", com o bônus de proficiência e o XP na segunda linha. Ficha sem classe abre já nos campos.
+- **Ordem no celular e no tablet:** os espaços de magia vêm antes do card de PV, e os números do combate por último, porque a barra do topo já mostra PV, CA, iniciativa, deslocamento e percepção. No desktop e no painel da mesa, números e PV vêm primeiro.
+- **Testes contra a morte:** só o PV move o card de lugar; marcar ou zerar nunca o tira de baixo do dedo. Na ficha só de leitura, sem marcas e com PV positivo, ele não aparece.
+- **Magia:** sem sistema escolhido, vale o que estiver salvo (pontos ou espaços); sem nada salvo, o jogador vê "Configurar magia" e quem só lê não vê nada. O descanso usa a mesma regra (`magicSystemOf`).
+- **Perícias e salvaguardas:** a edição fica num diálogo aberto pela engrenagem do card, com o estado escrito em cada linha. Vai para o rascunho, como antes.
+- **Nomes visíveis também na mesa:** o bloco de número é o mesmo no combate da mesa e na prévia da página inicial, então os nomes aparecem lá também.
+- **Medidas** (1280×800 e 390×844): o card de PV cabe inteiro na primeira tela do desktop (começava em 816 px), e os espaços de magia ficam a menos de 1000 px no celular (eram 1478). O teste `status-first-screen.e2e.test.ts` guarda as duas.
+- **Não verificado:** leitor de tela de verdade e uma pessoa fazendo o roteiro de 9 tarefas.

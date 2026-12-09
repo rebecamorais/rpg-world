@@ -612,7 +612,7 @@
   },
   "characterHeader": {
     "namePlaceholder": "Nome do Personagem",
-    "proficiencyBonus": "Bônus",
+    "proficiencyBonus": "Bônus de proficiência",
     "class": "Classe",
     "classPlaceholder": "Definir classe…",
     "level": "Nível",
@@ -631,7 +631,11 @@
     "backgroundOtherPlaceholder": "Nome do antecedente",
     "alignmentOtherPlaceholder": "Alinhamento",
     "hideIdentity": "Esconder detalhes",
-    "showIdentity": "Ver detalhes"
+    "showIdentity": "Ver detalhes",
+    "proficiencyBonusHint": "Soma nas rolagens em que você é proficiente. Cresce com o nível.",
+    "editIdentity": "Editar",
+    "closeIdentity": "Fechar edição",
+    "xpSummary": "{xp, number} / {next, number} XP"
   },
   "sheetSettings": {
     "classResourcesTitle": "Recursos de classe",
@@ -664,10 +668,14 @@
   "classResources": {
     "newTitle": "Novo: recursos de classe",
     "newText": "Escolha a edição para ver os recursos da sua classe e o que volta no descanso.",
-    "short": "curto",
-    "long": "longo",
     "editLabel": "Editar recursos de classe",
-    "title": "Recursos de classe"
+    "title": "Recursos de classe",
+    "shortRest": "descanso curto",
+    "longRest": "descanso longo",
+    "hint": "O que sua classe pode usar um número limitado de vezes. Toque num quadrado para gastar ou recuperar; o descanso devolve.",
+    "readHint": "O que a classe pode usar um número limitado de vezes. O descanso devolve.",
+    "short": "curto",
+    "long": "longo"
   },
   "resourceEditor": {
     "title": "Caixinhas",
@@ -770,10 +778,10 @@
     "undo": "Desfazer",
     "summary": "Combate num relance",
     "speedShort": "Desloc.",
-    "passivePerceptionShort": "Percepção",
     "initiativeShort": "Inic.",
     "passivePerceptionAbbr": "Perc. passiva",
-    "adjustHpEnter": "Enter aplica: {action}"
+    "adjustHpEnter": "Enter aplica: {action}",
+    "hitPointsHint": "Com 0, você cai. O PV temporário é perdido primeiro, e cura não o recupera."
   },
   "hitDiceRemaining": {
     "label": "Dados de vida restantes"
@@ -864,7 +872,12 @@
     "systemPlaceholder": "Magia",
     "configure": "Configurar sistema de magia",
     "slotAvailable": "Espaço {slot} do {level}º nível, disponível",
-    "slotSpent": "Espaço {slot} do {level}º nível, gasto"
+    "slotSpent": "Espaço {slot} do {level}º nível, gasto",
+    "slotCount": "{available} de {max}",
+    "slotsHint": "Conjurar uma magia de 1º nível ou mais gasta um espaço do nível dela ou maior. Truques não gastam.",
+    "pointsHint": "Conjurar uma magia gasta pontos: quanto maior o nível, mais pontos.",
+    "noSlots": "Nenhum espaço ainda. Defina nas configurações (a engrenagem).",
+    "setUp": "Configurar magia"
   },
   "usePips": {
     "summary": "{label}, {available} de {max} disponíveis",
@@ -872,7 +885,8 @@
     "spent": "{label} {slot}, gasto",
     "unlimited": "ilimitado",
     "spendOne": "Gastar um uso de {label}",
-    "returnOne": "Devolver um uso de {label}"
+    "returnOne": "Devolver um uso de {label}",
+    "count": "{available} de {max}"
   },
   "dashboard": {
     "menu": "Menu",
@@ -995,7 +1009,6 @@
     "expertiseIn": "Especialista em {label}",
     "noProficiencyIn": "Sem proficiência em {label}",
     "legend": "Legenda",
-    "legendHint": "Toque numa perícia para alternar.",
     "usesAttribute": "Usa {attribute}.",
     "descriptions": {
       "ACROBATICS": "Manter o equilíbrio, fazer acrobacias e escapar de apertos com agilidade.",
@@ -1016,7 +1029,10 @@
       "SLEIGHT_OF_HAND": "Truques de mão, bater carteiras e esconder objetos.",
       "STEALTH": "Esconder-se e mover-se sem ser notado.",
       "SURVIVAL": "Rastrear, caçar, se orientar e evitar perigos naturais."
-    }
+    },
+    "configure": "Editar proficiências das perícias",
+    "configureHint": "Toque numa perícia para passar de nenhuma a proficiente e a especialista.",
+    "legendEdit": "Para mudar, use as configurações deste card (a engrenagem)."
   },
   "attributes": {
     "title": "Atributos",
@@ -1039,7 +1055,8 @@
     "bulkEditTitle": "Valores base dos atributos",
     "bulkEditDescription": "Ajuste os valores base de todos os atributos de uma vez (1 a 30).",
     "save": "Salvar",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "hint": "O número grande é o modificador, que soma nas rolagens. O pequeno é o valor de onde ele sai."
   },
   "savingThrows": {
     "title": "Salvaguardas",
@@ -1053,7 +1070,13 @@
     "hint": "Rolagem para resistir a magias, venenos e outros perigos: d20 + modificador do atributo + proficiência, se marcada.",
     "deathSavesHint": "Com 0 PV, role um d20 a cada turno: 10 ou mais é sucesso. 3 sucessos estabilizam; 3 falhas, morte. Um 1 conta como duas falhas; um 20 te levanta com 1 PV.",
     "deathSavesReset": "Testes contra a morte zerados",
-    "undo": "Desfazer"
+    "undo": "Desfazer",
+    "showDeathSaves": "Mostrar testes contra a morte",
+    "hideDeathSaves": "Esconder testes contra a morte",
+    "show": "Mostrar",
+    "hide": "Esconder",
+    "configure": "Editar proficiências das salvaguardas",
+    "configureHint": "Toque numa salvaguarda para marcar ou desmarcar."
   },
   "proficiencies": {
     "title": "Proficiências e idiomas",
@@ -2166,7 +2189,7 @@
       "skills": "Perícias",
       "abilities": "Testes de atributo",
       "attacks": "Ataques",
-      "attacksEmpty": "Nenhum ataque ainda. Equipe uma arma na Mochila, ou escreva uma ação lá.",
+      "attacksEmpty": "Nenhum ataque ainda. Equipe uma arma na aba Inventário, ou escreva uma ação lá.",
       "attack": "Ataque",
       "damage": "Dano",
       "critical": "Crítico",

@@ -27,6 +27,8 @@ interface NumberInputProps extends Omit<
    * isn't focused; typing is always the plain number. For fields that pass four digits, like XP.
    */
   grouped?: boolean;
+  /** Shows "+2" for a bonus while the field isn't focused; typing is always the plain number. */
+  signed?: boolean;
   /** Renders a GhostInput (inline sheet field) instead of a boxed Input. */
   ghost?: boolean;
   /** For GhostInput: whether to show its pencil icon. */
@@ -70,6 +72,7 @@ function NumberInput({
   max,
   decimal = false,
   grouped = false,
+  signed = false,
   ghost = false,
   showIcon,
   onValidityChange,
@@ -90,7 +93,15 @@ function NumberInput({
 
   const editing = edit !== null && edit.base === value;
   const text = editing ? edit.text : String(value);
-  const shown = grouped && !focused && !editing ? format.number(value) : text;
+  // At rest, as the reader writes numbers: "6,500", "10,5" in Portuguese, "+2" for a bonus
+  const shown =
+    (grouped || signed || decimal) && !focused && !editing
+      ? format.number(value, {
+          useGrouping: grouped,
+          maximumFractionDigits: 20,
+          signDisplay: signed ? 'always' : 'auto',
+        })
+      : text;
   const result = parse(text, { min, max, decimal });
   const error = editing && showError ? result.error : undefined;
   // The form's save waits while the text isn't valid, even before the error shows

@@ -8,7 +8,8 @@ import { evaluate } from '@shared/dice/roll';
 import type { WeaponItem } from '../actions/generated-actions';
 import type { SavedAction } from '../actions/saved-actions';
 import type { AttributeKey } from '../types';
-import { type RollSheet, SheetRollError, rollSheetOf, sheetRoll } from './sheet-roll';
+import { attackBonus, battleActions } from './action-roll';
+import { type RollSheet, SheetRollError, rollSheetOf, sheetRoll, sheetRules } from './sheet-roll';
 
 const classes = getClassCatalog();
 
@@ -118,6 +119,16 @@ describe('sheetRoll: ações', () => {
     const { prepared, result } = roll(sheet(), `${dagger}:attack`);
     expect(tags(result)).toEqual(['DEX 3']);
     expect(prepared.warnings).toEqual([{ code: 'weapon-not-proficient' }]);
+  });
+
+  it('attackBonus é o que a rolagem soma ao dado', () => {
+    const sources = { stacks: equipped(DAGGER.key), items };
+    for (const s of [sheet(fighter), sheet()]) {
+      const rules = sheetRules(s, classes);
+      const action = battleActions(s, rules, sources).find((a) => `action:${a.id}` === dagger)!;
+      const { result } = roll(s, `${dagger}:attack`, { faces: [10] });
+      expect(attackBonus(s, action, rules, sources)).toBe(result.total - 10);
+    }
   });
 
   it('acuidade escolhe na hora: com FOR maior, FOR', () => {

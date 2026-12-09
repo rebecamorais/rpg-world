@@ -21,6 +21,7 @@ import type { ResourceBox } from '@shared/systems/dnd5e/class-resources';
 import { editionSource } from '@shared/systems/dnd5e/content/editions';
 
 const RESTS = ['short', 'long'] as const;
+const REST_LABEL = { short: 'shortRest', long: 'longRest' } as const;
 
 /** The class resources (Rage, Ki…) with their uses, next to the death saves. */
 export function ResourcesCard({ boxes }: { boxes: ResourceBox[] }) {
@@ -39,7 +40,11 @@ export function ResourcesCard({ boxes }: { boxes: ResourceBox[] }) {
     // settings gear that every editable card has, here leading to where the boxes are set up
     <SectionCard id="sheet-resources">
       <SectionCard.Header>
-        <SectionCard.Title icon="rolling-energy" iconVariant="game">
+        <SectionCard.Title
+          icon="rolling-energy"
+          iconVariant="game"
+          hint={t(readOnly ? 'readHint' : 'hint')}
+        >
           {t('title')}
         </SectionCard.Title>
         {!readOnly && (
@@ -118,7 +123,7 @@ export function ResourcesCard({ boxes }: { boxes: ResourceBox[] }) {
                       key={rest}
                       className="text-caption border-character-muted text-muted-foreground rounded-sm border px-1.5"
                     >
-                      {t(rest)}
+                      {t(REST_LABEL[rest])}
                     </span>
                   ),
                 )}

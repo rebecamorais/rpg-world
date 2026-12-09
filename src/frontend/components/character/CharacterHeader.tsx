@@ -6,8 +6,10 @@ import { useFormatter, useTranslations } from 'next-intl';
 
 import { CharacterPortrait } from '@frontend/components/character/CharacterPortrait';
 import { ChoiceSelect } from '@frontend/components/character/ChoiceSelect';
+import { Button } from '@frontend/components/ui/button';
 import { Card, CardContent } from '@frontend/components/ui/card';
 import { FieldLabel, InlineField } from '@frontend/components/ui/field';
+import { HelpHint } from '@frontend/components/ui/hint';
 import { NumberInput } from '@frontend/components/ui/number-input';
 import { NumberStepper } from '@frontend/components/ui/number-stepper';
 import { Progress } from '@frontend/components/ui/progress';
@@ -27,7 +29,6 @@ import {
 import { useCharacterChoices } from '@frontend/hooks/useCharacterChoices';
 import { useSheetSource } from '@frontend/hooks/useSheetSource';
 import { setLevel } from '@frontend/lib/character-sheet-updates';
-import { cn } from '@frontend/lib/utils';
 import { CharacterClass } from '@frontend/types/spells';
 
 import { getProficiencyBonus } from '@shared/systems/dnd5e/calculations';
@@ -46,6 +47,17 @@ function ReadOnlyValue({ label, value }: { label: string; value: string | null |
       <dt className="text-label text-muted-foreground">{label}</dt>
       <dd className="text-heading text-foreground break-words">{value || '—'}</dd>
     </div>
+  );
+}
+
+/** "Proficiency bonus", with what it is on tap. */
+function ProficiencyBonusLabel() {
+  const t = useTranslations('characterHeader');
+  return (
+    <span className="inline-flex items-center gap-1">
+      {t('proficiencyBonus')}
+      <HelpHint label={t('proficiencyBonus')} hint={t('proficiencyBonusHint')} />
+    </span>
   );
 }
 
@@ -148,7 +160,8 @@ export default function CharacterHeader() {
   const choices = useCharacterChoices();
   const tImage = useTranslations('avatarUpload');
   const [isViewerOpen, setIsViewerOpen] = useState(false);
-  const [identityOpen, setIdentityOpen] = useState(false);
+  // A sheet with no class yet opens on the fields: there is nothing to sum up
+  const [identityOpen, setIdentityOpen] = useState(!readOnly && !classNameStr);
 
   // Simple XP progress calculation
   const xpThresholds = [
@@ -162,18 +175,26 @@ export default function CharacterHeader() {
     Math.max(0, ((xp - currentLevelXp) / (nextLevelXp - currentLevelXp)) * 100),
   );
 
-  // On a phone the fields wait behind a toggle: at the table, the hit points matter more
+  // The fields wait behind a button on every screen: at the table, the hit points matter more,
+  // and reading who the character is never edits it
   const summary = [
     [choices.classLabel(classNameStr), level].filter(Boolean).join(' '),
     choices.raceLabel(race),
   ]
     .filter(Boolean)
     .join(' · ');
+  const toggleLabel = readOnly
+    ? identityOpen
+      ? t('hideIdentity')
+      : t('showIdentity')
+    : identityOpen
+      ? t('closeIdentity')
+      : t('editIdentity');
 
   return (
     <Card className="overflow-hidden shadow-sm">
-      <CardContent className="flex flex-col gap-5 p-5 md:flex-row">
-        <div className="flex items-center gap-4 self-start">
+      <CardContent className="flex flex-col gap-5 p-4">
+        <div className="flex items-center gap-4">
           {/* The button sits over the avatar instead of wrapping it: the initials would be its
               visible text and not match the aria-label (WCAG 2.5.3). The avatar is hidden from
               screen readers: the h1 already names the character */}
@@ -181,7 +202,7 @@ export default function CharacterHeader() {
             <CharacterPortrait
               avatarUrl={avatarUrl}
               characterClass={classNameStr}
-              className="h-20 w-20 shrink-0 md:h-48 md:w-48"
+              className="h-16 w-16 shrink-0 md:h-20 md:w-20"
             />
             {avatarUrl ? (
               <button
@@ -209,22 +230,36 @@ export default function CharacterHeader() {
             )}
           </div>
 
-          <div className="flex min-w-0 flex-col items-start gap-1 md:hidden">
-            {summary && <p className="text-body text-foreground">{summary}</p>}
-            <button
-              type="button"
-              aria-expanded={identityOpen}
-              aria-controls="char-identity"
-              onClick={() => setIdentityOpen((open) => !open)}
-              className="focus-ring touch-target text-primary-flare -ml-1 rounded-sm px-1 text-sm underline"
-            >
-              {identityOpen ? t('hideIdentity') : t('showIdentity')}
-            </button>
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+              {summary && <p className="text-heading text-foreground min-w-0">{summary}</p>}
+              <Button
+                variant="outline"
+                size="sm"
+                aria-expanded={identityOpen}
+                aria-controls="char-identity"
+                onClick={() => setIdentityOpen((open) => !open)}
+              >
+                {toggleLabel}
+              </Button>
+            </div>
+            {/* Open, the fields below say the same */}
+            {!identityOpen && (
+              <div className="text-caption flex flex-wrap items-center gap-x-4 gap-y-1">
+                <span className="text-muted-foreground flex items-center gap-1">
+                  <ProficiencyBonusLabel />
+                  <span className="text-character-flare font-mono font-bold">+{pb}</span>
+                </span>
+                <span className="text-muted-foreground tabular-nums">
+                  {t('xpSummary', { xp, next: nextLevelXp })}
+                </span>
+              </div>
+            )}
           </div>
         </div>
 
         {/* The fields only: the image can be viewed on a read-only sheet too */}
-        <div id="char-identity" className={cn('min-w-0 flex-1', !identityOpen && 'max-md:hidden')}>
+        <div id="char-identity" className="min-w-0" hidden={!identityOpen}>
           {readOnly ? (
             <ReadOnlyIdentity
               level={level}
@@ -272,8 +307,8 @@ export default function CharacterHeader() {
                     </div>
 
                     <div className="flex flex-1 items-center gap-2">
-                      <span className="text-label text-muted-foreground whitespace-nowrap">
-                        {t('proficiencyBonus')}
+                      <span className="text-label text-muted-foreground">
+                        <ProficiencyBonusLabel />
                       </span>
                       <div className="bg-muted/40 text-character-flare flex h-8 min-w-8 items-center justify-center rounded-md px-2 font-mono text-sm font-bold">
                         +{pb}

@@ -19,7 +19,7 @@ const character = {
 function renderDialog(section: CombatConfigSection) {
   return renderWithCharacter(
     <Dialog open>
-      <CombatStatsDialog section={section} />
+      <CombatStatsDialog section={section} system={null} />
     </Dialog>,
     character,
   );

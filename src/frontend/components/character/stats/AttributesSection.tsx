@@ -77,7 +77,9 @@ export default function AttributesSection() {
   return (
     <SectionCard>
       <SectionCard.Header>
-        <SectionCard.Title icon="Shield">{t('title')}</SectionCard.Title>
+        <SectionCard.Title icon="Shield" hint={t('hint')}>
+          {t('title')}
+        </SectionCard.Title>
 
         <SectionCard.Actions>
           <Dialog

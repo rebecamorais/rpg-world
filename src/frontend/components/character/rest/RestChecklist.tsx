@@ -22,6 +22,7 @@ import { getModifier } from '@shared/systems/dnd5e/calculations';
 import { classBasics, effectiveHitDie } from '@shared/systems/dnd5e/class-defaults';
 import { songOfRest } from '@shared/systems/dnd5e/class-resources';
 import { hitDiceRemaining } from '@shared/systems/dnd5e/hit-dice';
+import { magicSystemOf } from '@shared/systems/dnd5e/magic-system';
 import type { DnD5eCharacter } from '@shared/systems/dnd5e/types';
 
 import { useResourceBoxes } from '../resources/useResourceBoxes';
@@ -32,9 +33,9 @@ const FOCUSABLE =
 /** Layers Esc belongs to: a dialog, or a popover/select/menu floating over the sheet. */
 const OTHER_LAYER = '[role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper]';
 
-/** What the long rest gives back to the sheet's magic, if it tracks any (points is the default). */
+/** What the long rest gives back to the sheet's magic, if it tracks any. */
 function magicToRestore(character: DnD5eCharacter): 'slots' | 'points' | null {
-  if (character.spellcastingSystem === 'slots') {
+  if (magicSystemOf(character) === 'slots') {
     const slots = Object.values(character.spellSlots ?? {});
     return slots.some((slot) => slot.max > 0) ? 'slots' : null;
   }

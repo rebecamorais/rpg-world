@@ -27,12 +27,15 @@ function useActionName() {
 function ActionRow({
   action,
   item,
+  bonus,
   roller,
   critical,
   onCriticalChange,
 }: {
   action: SheetAction;
   item: NamedItem | null;
+  /** What the attack adds to its dice; null without an attack. */
+  bonus: number | null;
   roller: Roller;
   critical: boolean;
   onCriticalChange: (critical: boolean) => void;
@@ -67,6 +70,11 @@ function ActionRow({
         <div className="flex items-center justify-between gap-3">
           <span className="text-sm">
             {t('battle.attack')}{' '}
+            {bonus !== null && (
+              <span className="font-mono text-base font-bold tabular-nums">
+                {bonus >= 0 ? `+${bonus}` : `−${-bonus}`}
+              </span>
+            )}{' '}
             <span className="text-muted-foreground font-mono">
               {toLocalized(action.attack.formula, locale)}
             </span>
@@ -148,12 +156,14 @@ function ActionRow({
 export function AttacksList({
   actions,
   itemOf,
+  attackBonusOf,
   roller,
   critical,
   onCriticalChange,
 }: {
   actions: readonly SheetAction[];
   itemOf: (ref: string | undefined) => NamedItem | null;
+  attackBonusOf: (action: SheetAction) => number | null;
   roller: Roller;
   /** The actions whose next damage is critical. */
   critical: ReadonlySet<string>;
@@ -175,6 +185,7 @@ export function AttacksList({
                 key={action.id}
                 action={action}
                 item={itemOf(action.itemRef)}
+                bonus={attackBonusOf(action)}
                 roller={roller}
                 critical={critical.has(action.id)}
                 onCriticalChange={(value) => onCriticalChange(action.id, value)}

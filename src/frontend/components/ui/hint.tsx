@@ -4,6 +4,7 @@ import * as React from 'react';
 
 import { useTranslations } from 'next-intl';
 
+import { AppIcon } from '@frontend/components/ui/icon';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@frontend/components/ui/tooltip';
 import { cn } from '@frontend/lib/utils';
 
@@ -56,5 +57,18 @@ export function Hint({ label, hint, children, className }: HintProps) {
         {hint && <div className="text-muted-foreground">{hint}</div>}
       </TooltipContent>
     </Tooltip>
+  );
+}
+
+/** The "?" beside a term: a short explanation, only for whoever asks for it. */
+export function HelpHint({ label, hint }: Required<Pick<HintProps, 'label' | 'hint'>>) {
+  return (
+    <Hint
+      label={label}
+      hint={hint}
+      className="text-muted-foreground hover:text-foreground inline-flex size-6 items-center justify-center"
+    >
+      <AppIcon name="CircleHelp" size={14} aria-hidden="true" />
+    </Hint>
   );
 }

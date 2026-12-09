@@ -222,11 +222,11 @@ describe('CombatRow', () => {
     it('clicar na linha abre; clicar num campo da linha aberta não fecha', async () => {
       renderRow(goblin());
       expect(details('Goblin')).toHaveAttribute('aria-expanded', 'false');
-      expect(screen.getByText(`${messages.combatStats.armorClass}:`)).not.toBeVisible();
+      expect(screen.getByText(messages.combatStats.armorClass)).not.toBeVisible();
 
       await userEvent.click(screen.getByText('5 / 7'));
       expect(details('Goblin')).toHaveAttribute('aria-expanded', 'true');
-      expect(screen.getByText(`${messages.combatStats.armorClass}:`)).toBeVisible();
+      expect(screen.getByText(messages.combatStats.armorClass)).toBeVisible();
 
       await userEvent.click(screen.getByLabelText(fill(t.hpOf, { name: 'Goblin' })));
       await userEvent.click(screen.getByLabelText(fill(t.initiativeOf, { name: 'Goblin' })));
@@ -286,9 +286,9 @@ describe('CombatRow', () => {
       expect(
         screen.getByRole('button', { name: `${messages.sheetViewer.open} Goblin` }),
       ).toBeVisible();
-      expect(screen.getByText(`${messages.combatStats.armorClass}:`)).toBeVisible();
-      expect(screen.getByText(`${t.passivePerception}:`)).toBeVisible();
-      expect(screen.getByText(`${messages.combatStats.speed}:`)).toBeVisible();
+      expect(screen.getByText(messages.combatStats.armorClass)).toBeVisible();
+      expect(screen.getByText(t.passivePerception)).toBeVisible();
+      expect(screen.getByText(messages.combatStats.speed)).toBeVisible();
 
       await userEvent.click(
         screen.getByRole('button', { name: fill(t.remove, { name: 'Goblin' }) }),

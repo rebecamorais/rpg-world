@@ -34,6 +34,7 @@ const HealthHeader = ({ action }: { action?: React.ReactNode }) => {
       icon="Heart"
       iconClassName="text-danger-flare"
       title={t('hitPointsShort')}
+      hint={t('hitPointsHint')}
       action={action}
     />
   );
@@ -59,7 +60,7 @@ const HealthValues = ({ currentHp, maxHp, tempHp, onHpChange }: HealthValuesProp
           aria-label={t('loseHp')}
           onClick={() => onHpChange('hpCurrent', Math.max(0, currentHp - 1))}
           disabled={currentHp <= 0}
-          className="h-9 w-9 rounded-full"
+          className="h-9 w-9 rounded-full pointer-coarse:size-11"
         >
           <AppIcon name="Minus" size={16} />
         </Button>
@@ -89,7 +90,7 @@ const HealthValues = ({ currentHp, maxHp, tempHp, onHpChange }: HealthValuesProp
           aria-label={t('gainHp')}
           onClick={() => onHpChange('hpCurrent', Math.min(maxHp, currentHp + 1))}
           disabled={currentHp >= maxHp}
-          className="h-9 w-9 rounded-full"
+          className="h-9 w-9 rounded-full pointer-coarse:size-11"
         >
           <AppIcon name="Plus" size={16} />
         </Button>

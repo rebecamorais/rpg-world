@@ -1,5 +1,6 @@
 import * as React from 'react';
 
+import { HelpHint } from '@frontend/components/ui/hint';
 import { AppIcon, type IconName } from '@frontend/components/ui/icon';
 import { cn } from '@frontend/lib/utils';
 
@@ -13,6 +14,7 @@ export function ResourceCardHeader({
   iconVariant,
   iconClassName,
   title,
+  hint,
   badge,
   action,
 }: {
@@ -20,7 +22,9 @@ export function ResourceCardHeader({
   iconVariant?: React.ComponentProps<typeof AppIcon>['variant'];
   /** The resource's color, e.g. `text-danger-flare`. */
   iconClassName: string;
-  title: React.ReactNode;
+  title: string;
+  /** What the resource is, behind a "?" beside the title. */
+  hint?: string;
   /** Shown before the action, e.g. "7 / 7". */
   badge?: React.ReactNode;
   action?: React.ReactNode;
@@ -36,6 +40,7 @@ export function ResourceCardHeader({
           aria-hidden="true"
         />
         {title}
+        {hint && <HelpHint label={title} hint={hint} />}
       </div>
       <div className="flex items-center gap-1">
         {badge}

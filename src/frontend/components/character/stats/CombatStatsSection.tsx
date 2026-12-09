@@ -33,10 +33,12 @@ import {
   setHitDie,
   setSpellPoints,
 } from '@frontend/lib/character-sheet-updates';
+import { cn } from '@frontend/lib/utils';
 
 import { calculatePassivePerception } from '@shared/systems/dnd5e/calculations';
 import { effectiveHitDie } from '@shared/systems/dnd5e/class-defaults';
 import { HIT_DIE_OPTIONS } from '@shared/systems/dnd5e/hit-dice';
+import { magicSystemOf } from '@shared/systems/dnd5e/magic-system';
 import type { DnD5eCharacter } from '@shared/systems/dnd5e/types';
 
 import { AdjustHitPoints } from './AdjustHitPoints';
@@ -44,7 +46,7 @@ import { CombatConfigSection, CombatStatsDialog } from './CombatStatsDialog';
 
 // Sized to its content, so a unit (speed's "m") sits right after the number
 const STAT_INPUT =
-  'field-sizing-content h-7 w-auto min-w-[1ch] p-0 font-mono text-xl font-bold focus-visible:px-1 md:text-xl';
+  'field-sizing-content h-7 w-auto min-w-[1ch] p-0 font-mono text-xl font-bold focus-visible:px-1 md:text-xl pointer-coarse:h-11 pointer-coarse:min-w-11 pointer-coarse:text-center';
 
 /** The select's value for "back to the class's die": not a die, so it never gets stored. */
 const FOLLOW_CLASS = 'class';
@@ -77,13 +79,12 @@ const CombatHeader = () => {
 
   return (
     // Columns by the card's own width, not the screen's: with the sidebar open, or in the party's
-    // sheet panel, the card is much narrower than the viewport. Icon-only blocks are narrow: five
-    // fit from 28rem. The hit dice block holds three things ("5/5 d8"): two columns while there
+    // sheet panel, the card is much narrower than the viewport. Five fit from 34rem. The hit dice block holds three things ("5/5 d8"): two columns while there
     // are three, a wider one once all five sit side by side
-    <CardHeader className="border-border bg-muted/30 @container border-b px-4 py-4 md:px-6 md:py-3">
+    <CardHeader className="border-border bg-muted/30 @container border-b px-4 py-4 group-data-vitals-bar/combat:max-lg:order-last group-data-vitals-bar/combat:max-lg:border-t group-data-vitals-bar/combat:max-lg:border-b-0 md:px-6 md:py-3">
       <div
         data-testid="combat-stats"
-        className="grid grid-cols-3 gap-3 @md:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,1.7fr)_minmax(0,1fr)]"
+        className="grid grid-cols-3 gap-3 @min-[34rem]:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,1.5fr)_minmax(0,1fr)]"
       >
         <StatBlock icon="shoulder-armor" label={t('armorClass')} hint={t('hints.armorClass')}>
           <NumberInput
@@ -104,6 +105,7 @@ const CombatHeader = () => {
             aria-label={t('initiative')}
             // Initiative can be negative, and the iPhone's numeric keypad has no minus sign
             inputMode="text"
+            signed
             value={character.initiative}
             min={-1_000}
             max={1_000}
@@ -116,6 +118,7 @@ const CombatHeader = () => {
         <StatBlock
           icon="boot-prints"
           label={t('speed')}
+          shortLabel={t('speedShort')}
           hint={t('hints.speed')}
           unit={t('speedUnit')}
         >
@@ -134,8 +137,7 @@ const CombatHeader = () => {
 
         <StatBlock
           id="sheet-hit-dice"
-          // Wider than its neighbours, so it stays side by side when they stack: centred in the row's height
-          className="col-span-2 flex items-center @md:col-span-1"
+          className="col-span-2 @min-[34rem]:col-span-1"
           icon="dice-target"
           label={t('hitDice')}
           hint={t('hints.hitDice')}
@@ -191,6 +193,7 @@ const CombatHeader = () => {
           icon="Eye"
           iconVariant="system"
           label={tCharacters('passivePerception')}
+          shortLabel={t('passivePerceptionAbbr')}
           hint={t('hints.passivePerception')}
         >
           {passivePerception}
@@ -235,12 +238,14 @@ const ResourceGrid = () => {
   const { readOnly } = useSheetSource(id);
   // Kept out of the cards: switching the magic system swaps the card, which would close it
   const [config, setConfig] = useState<CombatConfigSection | null>(null);
+  // A character with no magic gets no empty card, only the way to set it up
+  const magicSystem = magicSystemOf(character);
 
   return (
     // Side by side only when each card has room for its row of − value +: the card's width decides,
     // not the screen's (sidebar open at 768px, the party's sheet panel)
     <CardContent className="@container p-4 sm:p-6">
-      <div className="grid grid-cols-1 gap-6 @xl:grid-cols-2">
+      <div className={cn('grid grid-cols-1 gap-6', magicSystem && '@xl:grid-cols-2')}>
         <HealthPointsCard
           id="sheet-hp"
           currentHp={character.hpCurrent ?? 0}
@@ -260,25 +265,48 @@ const ResourceGrid = () => {
           }
         />
 
-        <MagicSystemCard
-          id="sheet-spell-slots"
-          character={character}
-          onPointsChange={(field, value) => saveNow(setSpellPoints(field, value)).catch(ignore)}
-          onSlotsChange={(level, max, used) => saveNow(setSlotUsed(level, max, used)).catch(ignore)}
-          action={<CardConfigButton label={tm('configure')} onClick={() => setConfig('magic')} />}
-        />
+        {!magicSystem && !readOnly && (
+          <div id="sheet-spell-slots" className="flex items-center justify-center">
+            <Button variant="ghost" size="sm" onClick={() => setConfig('magic')}>
+              <AppIcon name="Sparkles" size="sm" aria-hidden="true" />
+              {tm('setUp')}
+            </Button>
+          </div>
+        )}
+        {magicSystem && (
+          <MagicSystemCard
+            className="group-data-vitals-bar/combat:max-lg:order-first"
+            id="sheet-spell-slots"
+            character={character}
+            onPointsChange={(field, value) => saveNow(setSpellPoints(field, value)).catch(ignore)}
+            onSlotsChange={(level, max, used) =>
+              saveNow(setSlotUsed(level, max, used)).catch(ignore)
+            }
+            action={<CardConfigButton label={tm('configure')} onClick={() => setConfig('magic')} />}
+          />
+        )}
       </div>
 
       <Dialog open={config !== null} onOpenChange={(open) => !open && setConfig(null)}>
-        {config && <CombatStatsDialog section={config} />}
+        {config && <CombatStatsDialog section={config} system={magicSystem} />}
       </Dialog>
     </CardContent>
   );
 };
 
+/**
+ * The combat numbers, then the hit points and the magic. On a phone or a tablet the VitalsBar
+ * already has the numbers and the hit points on top, so there the magic comes first and the numbers
+ * last; `data-vitals-bar` says the bar is on the page (the party's panel has none).
+ */
 export default function CombatStatsSection() {
+  const { id } = useCharacterMeta();
+  const { embedded } = useSheetSource(id);
   return (
-    <Card className="overflow-hidden shadow-sm">
+    <Card
+      data-vitals-bar={!embedded || undefined}
+      className="group/combat flex flex-col overflow-hidden shadow-sm"
+    >
       <CombatHeader />
       <ResourceGrid />
     </Card>

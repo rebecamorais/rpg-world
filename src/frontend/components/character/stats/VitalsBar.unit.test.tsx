@@ -34,7 +34,7 @@ describe('VitalsBar', () => {
       within(bar).getByText(name, { selector: '.sr-only' }).closest('div');
     expect(stat(t.armorClass)).toHaveTextContent('14');
     expect(stat(t.initiative)).toHaveTextContent('+2');
-    expect(stat(t.speed)).toHaveTextContent(`9${t.speedUnit}`);
+    expect(stat(t.speed)).toHaveTextContent(`9 ${t.speedUnit}`);
     expect(stat(messages.characters.passivePerception)).toBeInTheDocument();
     expect(within(bar).getByRole('button', { name: t.adjustHp })).toBeInTheDocument();
   });

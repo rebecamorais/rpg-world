@@ -1,5 +1,6 @@
 import { type ResourceBox, recoveryOn } from '@shared/systems/dnd5e/class-resources';
 import { readHitDice } from '@shared/systems/dnd5e/hit-dice';
+import { magicSystemOf } from '@shared/systems/dnd5e/magic-system';
 import { effectiveState } from '@shared/systems/dnd5e/sheet-values';
 import type { DnD5eCharacter } from '@shared/systems/dnd5e/types';
 
@@ -28,7 +29,7 @@ export function restRecovery(
     fields.hitDice = { ...(die && { die }), spent: stillSpent };
     items.push('hit-dice-back');
 
-    if (character.spellcastingSystem === 'slots') {
+    if (magicSystemOf(character) === 'slots') {
       const slots = Object.entries(character.spellSlots ?? {});
       if (slots.some(([, slot]) => slot.max > 0)) {
         fields.spellSlots = Object.fromEntries(

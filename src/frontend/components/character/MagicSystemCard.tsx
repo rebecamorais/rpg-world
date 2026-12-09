@@ -3,11 +3,10 @@ import * as React from 'react';
 import { useTranslations } from 'next-intl';
 
 import type { DnD5eCharacter } from '@shared/systems/dnd5e';
+import { magicSystemOf } from '@shared/systems/dnd5e/magic-system';
 
 import { SpellPoints } from './magic-system/SpellPoints';
 import { SpellSlots } from './magic-system/SpellSlots';
-
-export type MagicSystem = 'slots' | 'points';
 
 export interface MagicSystemCardProps extends React.ComponentProps<'div'> {
   character: DnD5eCharacter;
@@ -26,7 +25,8 @@ export function MagicSystemCard({
   ...props
 }: MagicSystemCardProps) {
   const t = useTranslations('magicSystem');
-  const system = character.spellcastingSystem || 'points';
+  const system = magicSystemOf(character);
+  if (!system) return null;
 
   // The system is changed in the card's settings (the gear), so here it is just the title
   const systemLabel = system === 'slots' ? t('spellSlots') : t('spellPoints');
@@ -35,7 +35,7 @@ export function MagicSystemCard({
     return (
       <SpellPoints
         current={character.spellPoints?.current || 0}
-        max={character.spellPoints?.max || 1}
+        max={character.spellPoints?.max ?? 0}
         onPointsChange={onPointsChange}
         systemLabel={systemLabel}
         action={action}

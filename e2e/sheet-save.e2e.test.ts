@@ -83,7 +83,8 @@ test.describe('salvar a ficha', () => {
     const id = await createCharacter(page, 'Dying Hero');
     await page.goto(characterUrl(id));
 
-    const first = await hydrated(page.getByRole('button', { name: 'Death save failure 1' }));
+    await (await hydrated(page.getByRole('button', { name: 'Show death saves' }))).click();
+    const first = page.getByRole('button', { name: 'Death save failure 1' });
     await first.click();
     await page.getByRole('button', { name: 'Death save failure 2' }).click();
 

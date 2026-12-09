@@ -17,12 +17,8 @@ import SavingThrowsSection from '@frontend/components/character/stats/SavingThro
 import SkillsSection from '@frontend/components/character/stats/SkillsSection';
 import { VitalsBar } from '@frontend/components/character/stats/VitalsBar';
 import { ErrorState } from '@frontend/components/ui/empty-state';
-import { useCharacterMeta } from '@frontend/context/CharacterContext';
+import { useCharacterMeta, useLoadedCharacter } from '@frontend/context/CharacterContext';
 import { useSheetSource } from '@frontend/hooks/useSheetSource';
-import { cn } from '@frontend/lib/utils';
-
-/** Tablets have two columns only for the resources and the death saves; the rest takes both. */
-const WIDE = 'md:max-lg:col-span-2';
 
 /**
  * The Status tab of the character sheet. Each section reads the character from
@@ -33,6 +29,10 @@ export default function StatusView() {
   const { embedded } = useSheetSource(id);
   const t = useTranslations('characters');
   const rowVisible = useResourcesRowVisible();
+  const { hpCurrent } = useLoadedCharacter();
+  // Down, the death saves are the turn: they come before everything. Only the hit points move the
+  // card, never its own marks, so a mark never takes it from under the finger
+  const down = (hpCurrent ?? 0) <= 0;
 
   return (
     <div className="flex flex-col gap-6">
@@ -42,6 +42,12 @@ export default function StatusView() {
           party's viewer: there the sheet is a panel, and the combat already shows the HP */}
       {!embedded && <VitalsBar />}
 
+      {down && (
+        <SheetFieldset>
+          <DeathSavesCard down />
+        </SheetFieldset>
+      )}
+
       <CharacterHeader />
 
       {/* Right under the class it comes from: the class's picks still open */}
@@ -49,34 +55,37 @@ export default function StatusView() {
 
       <SheetFieldset>
         {/* Desktop: two columns that stack on their own, so a tall card on one side never opens a
-            gap on the other. Below that the columns dissolve and `order` interleaves the cards:
-            what changes during play (resources, death saves, combat) comes first. */}
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-[280px_minmax(0,1fr)]">
+            gap on the other; the hit points open the main one. Below that the columns dissolve and
+            `order` interleaves the cards: what changes during play comes first. */}
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
           <div className="contents lg:flex lg:flex-col lg:gap-6" data-column="side">
-            {/* Tablets: beside the resources when there are any */}
-            <div className={cn('order-2', !rowVisible && WIDE)}>
-              <DeathSavesCard />
-            </div>
-            <div className={cn('order-4', WIDE)}>
+            {!down && (
+              <div className="order-3 empty:hidden">
+                <DeathSavesCard />
+              </div>
+            )}
+            <div className="order-4">
               <SavingThrowsSection />
             </div>
-            <div className={cn('order-5', WIDE)}>
+            <div className="order-5">
               <AttributesSection />
             </div>
           </div>
           <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-6" data-column="main">
+            {/* The VitalsBar already has the hit points on phones and tablets: there the resources
+                go first. On a desktop, and in the party's panel, there is no bar */}
+            <div className={embedded ? 'order-1' : 'order-2 lg:order-1'}>
+              <CombatStatsSection />
+            </div>
             {rowVisible && (
-              <div className="order-1">
+              <div className={embedded ? 'order-2' : 'order-1 lg:order-2'}>
                 <ResourcesRow />
               </div>
             )}
-            <div className={cn('order-3', WIDE)}>
-              <CombatStatsSection />
-            </div>
-            <div className={cn('order-6', WIDE)}>
+            <div className="order-6">
               <SkillsSection />
             </div>
-            <div className={cn('order-7', WIDE)}>
+            <div className="order-7">
               <ProficienciesSection />
             </div>
           </div>

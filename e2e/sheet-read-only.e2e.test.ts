@@ -49,12 +49,17 @@ test.describe('ficha só leitura', () => {
 
     // Identity as text: no select with a chevron, no "Define…"
     await expect(viewer.getByRole('combobox', { name: 'Race' })).toHaveCount(0);
+    await viewer.getByRole('button', { name: 'Show details' }).click();
     await expect(viewer.getByText('Elf', { exact: true })).toBeVisible();
     await expect(viewer.getByText(/^Define /)).toHaveCount(0);
 
     // An explanation is reading, not editing: it opens in the read-only sheet too
     await viewer.getByRole('button', { name: 'What is Initiative?' }).click();
     await expect(page.getByRole('tooltip')).toContainText('Added to the d20');
+
+    // Skills are there to read, with no way to edit them
+    await expect(viewer.getByText('No proficiency in Stealth')).toBeVisible();
+    await expect(viewer.getByRole('button', { name: 'Edit skill proficiencies' })).toHaveCount(0);
 
     // The values stay; the buttons that would change them are on the page, and hidden (counted
     // first: a hidden-element check passes on a button that isn't there at all)

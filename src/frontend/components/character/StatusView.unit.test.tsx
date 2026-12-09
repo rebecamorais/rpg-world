@@ -74,6 +74,54 @@ describe('StatusView', () => {
     ).not.toBeInTheDocument();
   });
 
+  describe('testes contra a morte', () => {
+    const isBefore = (a: Element, b: Element) =>
+      !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+
+    it('com 0 PV vêm antes de tudo, já abertos', () => {
+      params.value = { id: 'c1' };
+      renderStatus({ ...character, hpCurrent: 0 });
+
+      const mark = screen.getByRole('button', { name: 'Death save success 1' });
+      expect(isBefore(mark, document.getElementById('char-identity')!)).toBe(true);
+      expect(isBefore(mark, document.getElementById('sheet-hp')!)).toBe(true);
+    });
+
+    it('com PV ficam recolhidos, depois dos pontos de vida no celular, e continuam acessíveis', () => {
+      params.value = { id: 'c1' };
+      renderStatus({ ...character, hpCurrent: 5 });
+
+      expect(
+        screen.queryByRole('button', { name: 'Death save success 1' }),
+      ).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Show death saves' })).toBeInTheDocument();
+    });
+  });
+
+  describe('magia que não se aplica', () => {
+    it('sem nada salvo, não há pontos de magia zerados, só o caminho para configurar', () => {
+      params.value = { id: 'c1' };
+      renderStatus();
+
+      expect(screen.queryByLabelText('Spell points')).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: messages.magicSystem.setUp })).toBeInTheDocument();
+    });
+
+    it('na ficha só de leitura não aparece nada', () => {
+      params.value = { partyId: 'p1', id: 'c1' };
+      renderStatus();
+
+      expect(document.getElementById('sheet-spell-slots')).toBeNull();
+    });
+
+    it('espaços salvos sem o sistema escolhido aparecem', () => {
+      params.value = { id: 'c1' };
+      renderStatus({ ...character, spellSlots: { '1': { max: 2, used: 1 } } });
+
+      expect(screen.getByRole('button', { name: 'Level 1 slot 1, available' })).toBeInTheDocument();
+    });
+  });
+
   describe('ajustar a imagem', () => {
     const withAvatar = { ...character, avatarUrl: SAVED_AVATAR };
 
@@ -161,18 +209,18 @@ describe('StatusView no celular', () => {
   it('a identidade vira uma linha e os campos abrem por um botão', async () => {
     params.value = { id: 'c1' };
     renderStatus({ ...character, class: 'wizard', level: 4 });
-    const toggle = screen.getByRole('button', { name: messages.characterHeader.showIdentity });
+    const toggle = screen.getByRole('button', { name: messages.characterHeader.editIdentity });
 
     expect(screen.getByText('Wizard 4')).toBeInTheDocument();
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    expect(document.getElementById('char-identity')).toHaveClass('max-md:hidden');
+    expect(document.getElementById('char-identity')).not.toBeVisible();
 
     await userEvent.click(toggle);
 
     expect(
-      screen.getByRole('button', { name: messages.characterHeader.hideIdentity }),
+      screen.getByRole('button', { name: messages.characterHeader.closeIdentity }),
     ).toHaveAttribute('aria-expanded', 'true');
-    expect(document.getElementById('char-identity')).not.toHaveClass('max-md:hidden');
+    expect(document.getElementById('char-identity')).toBeVisible();
   });
 });
 

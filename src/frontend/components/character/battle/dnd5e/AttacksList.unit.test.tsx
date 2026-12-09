@@ -83,6 +83,7 @@ function Harness({ r }: { r: Roller }) {
     <>
       <AttacksList
         actions={battle}
+        attackBonusOf={(action) => (action.id === 's1' ? 6 : null)}
         itemOf={(ref) => (ref ? (items[ref] ?? null) : null)}
         roller={r}
         critical={marks.marked}
@@ -194,10 +195,18 @@ describe('AttacksList', () => {
     expect(screen.queryByRole('button', { name: /Adjust/ })).not.toBeInTheDocument();
   });
 
+  it('o acerto mostra quanto soma, ao lado da fórmula', () => {
+    renderWithProviders(<Harness r={roller()} />);
+    expect(screen.getByText('Poisoned blade').closest('li')).toHaveTextContent(
+      'Attack +6 1d20 + PROF + DEX',
+    );
+  });
+
   it('sem ações: diz como ter uma', () => {
     renderWithProviders(
       <AttacksList
         actions={[]}
+        attackBonusOf={() => null}
         itemOf={() => null}
         roller={roller()}
         critical={new Set()}

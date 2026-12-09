@@ -11,9 +11,9 @@ import { DeathSavesCard } from './DeathSavesCard';
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
-function renderCard(deathSaves = { successes: 1, failures: 2 }) {
+function renderCard(deathSaves = { successes: 1, failures: 2 }, down = false) {
   const character = { ...createDnD5eCharacter('o', 'x'), id: 'c1', deathSaves } as DnD5eCharacter;
-  return renderWithCharacter(<DeathSavesCard />, character);
+  return renderWithCharacter(<DeathSavesCard down={down} />, character);
 }
 
 describe('DeathSavesCard', () => {
@@ -51,8 +51,25 @@ describe('DeathSavesCard', () => {
     expect(toast.success).not.toHaveBeenCalled();
   });
 
-  it('sem nada marcado, zerar fica desabilitado', () => {
+  it('com PV e sem marcas é uma linha só, e abre no toque', async () => {
     renderCard({ successes: 0, failures: 0 });
+    expect(screen.queryByRole('button', { name: 'Death save success 1' })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Show death saves' }));
+
+    expect(screen.getByRole('button', { name: 'Death save success 1' })).toBeInTheDocument();
+  });
+
+  it('com marcas, abre sozinho; zerar não fecha o card debaixo do dedo', async () => {
+    renderCard({ successes: 1, failures: 0 });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Reset death saves' }));
+
+    expect(screen.getByRole('button', { name: 'Death save success 1' })).toBeInTheDocument();
+  });
+
+  it('sem nada marcado, zerar fica desabilitado', () => {
+    renderCard({ successes: 0, failures: 0 }, true);
 
     expect(screen.getByRole('button', { name: 'Reset death saves' })).toBeDisabled();
   });

@@ -84,7 +84,7 @@ test('os números de combate mostram só o ícone, e o nome abre no ícone', asy
   await page.goto(characterUrl(id));
 
   // The combat card's header (the hit dice block sits in its grid): five numbers in one row,
-  // icon and value only
+  // each with its name on screen
   const header = page.locator('#sheet-hit-dice').locator('xpath=../..');
   const blocks = header.locator(':scope > .grid > *');
   await expect(blocks).toHaveCount(5);
@@ -92,7 +92,10 @@ test('os números de combate mostram só o ícone, e o nome abre no ícone', asy
     els.map((el) => Math.round(el.getBoundingClientRect().top)),
   );
   expect(new Set(tops).size).toBe(1);
-  // Each icon names its number: on hover with a mouse, on tap on a phone
+  for (const name of ['AC', 'Initiative', 'Speed', 'Hit dice', 'Pass. Perc.']) {
+    await expect(header.getByText(name, { exact: true }).first()).toBeVisible();
+  }
+  // Each icon explains its number: on hover with a mouse, on tap on a phone
   for (const label of ['AC', 'Initiative', 'Speed', 'Hit dice', 'Passive Perception']) {
     await expect(header.getByRole('button', { name: `What is ${label}?` })).toBeVisible();
   }
