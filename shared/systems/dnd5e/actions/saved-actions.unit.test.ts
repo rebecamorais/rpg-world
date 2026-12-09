@@ -40,6 +40,7 @@ describe('forma das ações salvas (schema)', () => {
     ['versão desconhecida', { attack: { v: 2, formula: '1d20' } }],
     ['sem acerto nem dano', { attack: undefined, damage: undefined }],
     ['cinco linhas de dano', { damage: Array(5).fill({ v: 1, formula: '1d4', type: 'piercing' }) }],
+    ['tipo de dano desconhecido', { damage: [{ v: 1, formula: '1d4', type: 'sonic' }] }],
     ['ability fora da lista', { attack: { v: 1, formula: '1d20', ability: 'CON' } }],
   ])('recusa %s', (_name, fields) => {
     expect(savedActionsSchema.safeParse([action(fields as Partial<SavedAction>)]).success).toBe(
@@ -113,6 +114,15 @@ describe('validação das fórmulas ao salvar (motor de dados)', () => {
         }),
       ]),
     ).toEqual({ index: 0, field: 'damage', line: 1, code: 'too-many-dice-in-term' });
+  });
+
+  it('o acerto que passaria do limite com vantagem é recusado já ao salvar', () => {
+    expect(validateSavedActions([action({ attack: { v: 1, formula: '1d20 + 98d6' } })])).toBeNull();
+    expect(validateSavedActions([action({ attack: { v: 1, formula: '1d20 + 99d6' } })])).toEqual({
+      index: 0,
+      field: 'attack',
+      code: 'too-many-dice',
+    });
   });
 
   it('dano com d20 é só um dado de dano', () => {

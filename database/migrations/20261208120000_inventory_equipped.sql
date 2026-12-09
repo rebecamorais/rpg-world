@@ -21,7 +21,7 @@ ALTER TABLE public.inventory_items
 
 -- 2. O equipado não sai do personagem
 --
--- No baú da mesa, false. Mudar de lugar para outro dono (o baú da mesa ou outro personagem),
+-- No baú da mesa (e na algibeira), false. Mudar de lugar para outro dono (o baú da mesa ou outro personagem),
 -- false. Dentro do mesmo personagem, mantém. SECURITY DEFINER para ler os dois lugares mesmo sem
 -- RLS que os mostre; só lê containers pelo id e não devolve nada a quem chamou.
 CREATE OR REPLACE FUNCTION private.keep_equipped_with_owner()
@@ -32,16 +32,18 @@ SET search_path = ''
 AS $$
 DECLARE
   v_new_character uuid;
+  v_new_kind text;
   v_old_character uuid;
 BEGIN
   IF NOT NEW.equipped THEN
     RETURN NEW;
   END IF;
 
-  SELECT character_id INTO v_new_character
+  SELECT character_id, kind INTO v_new_character, v_new_kind
   FROM public.containers
   WHERE id = NEW.container_id;
-  IF v_new_character IS NULL THEN
+  -- Only the character's backpacks and chests hold what is at hand (desenho, seção 5)
+  IF v_new_character IS NULL OR v_new_kind NOT IN ('backpack', 'chest') THEN
     NEW.equipped := false;
     RETURN NEW;
   END IF;
@@ -182,45 +184,56 @@ BEGIN
   v_same_character := v_target_character IS NOT NULL
     AND v_target_character IS NOT DISTINCT FROM v_source_character;
 
-  SELECT * INTO v_target
-  FROM public.inventory_items
-  WHERE container_id = p_container_id AND item_ref = v_source.item_ref
-  FOR UPDATE;
+  -- Em laço: se outra transação pôs o mesmo item no destino depois da leitura (o FOR UPDATE não
+  -- trava uma linha que ainda não existe), a gravação bate na UNIQUE e a volta seguinte junta as
+  -- duas pilhas
+  LOOP
+    SELECT * INTO v_target
+    FROM public.inventory_items
+    WHERE container_id = p_container_id AND item_ref = v_source.item_ref
+    FOR UPDATE;
 
-  IF FOUND THEN
-    IF v_target.quantity + p_quantity > 9999 THEN
-      RAISE EXCEPTION USING MESSAGE = 'item_quantity_limit', ERRCODE = 'P0001';
-    END IF;
-    UPDATE public.inventory_items
-    SET quantity = v_target.quantity + p_quantity,
-        equipped = v_same_character AND (v_target.equipped OR v_source.equipped)
-    WHERE id = v_target.id
-    RETURNING * INTO v_row;
-    IF p_quantity = v_source.quantity THEN
-      DELETE FROM public.inventory_items WHERE id = v_source.id;
-    ELSE
+    IF FOUND THEN
+      IF v_target.quantity + p_quantity > 9999 THEN
+        RAISE EXCEPTION USING MESSAGE = 'item_quantity_limit', ERRCODE = 'P0001';
+      END IF;
       UPDATE public.inventory_items
-      SET quantity = v_source.quantity - p_quantity
-      WHERE id = v_source.id;
+      SET quantity = v_target.quantity + p_quantity,
+          equipped = v_same_character AND (v_target.equipped OR v_source.equipped)
+      WHERE id = v_target.id
+      RETURNING * INTO v_row;
+      IF p_quantity = v_source.quantity THEN
+        DELETE FROM public.inventory_items WHERE id = v_source.id;
+      ELSE
+        UPDATE public.inventory_items
+        SET quantity = v_source.quantity - p_quantity
+        WHERE id = v_source.id;
+      END IF;
+      RETURN v_row;
     END IF;
-    RETURN v_row;
-  END IF;
 
-  IF p_quantity = v_source.quantity THEN
-    UPDATE public.inventory_items
-    SET container_id = p_container_id,
-        equipped = v_same_character AND v_source.equipped
-    WHERE id = v_source.id
-    RETURNING * INTO v_row;
-    RETURN v_row;
-  END IF;
-
-  UPDATE public.inventory_items
-  SET quantity = v_source.quantity - p_quantity
-  WHERE id = v_source.id;
-  INSERT INTO public.inventory_items (container_id, item_ref, quantity, equipped)
-  VALUES (p_container_id, v_source.item_ref, p_quantity, v_same_character AND v_source.equipped)
-  RETURNING * INTO v_row;
+    BEGIN
+      IF p_quantity = v_source.quantity THEN
+        UPDATE public.inventory_items
+        SET container_id = p_container_id,
+            equipped = v_same_character AND v_source.equipped
+        WHERE id = v_source.id
+        RETURNING * INTO v_row;
+      ELSE
+        INSERT INTO public.inventory_items (container_id, item_ref, quantity, equipped)
+        VALUES (
+          p_container_id, v_source.item_ref, p_quantity, v_same_character AND v_source.equipped
+        )
+        RETURNING * INTO v_row;
+        UPDATE public.inventory_items
+        SET quantity = v_source.quantity - p_quantity
+        WHERE id = v_source.id;
+      END IF;
+      RETURN v_row;
+    EXCEPTION WHEN unique_violation THEN
+      -- A pilha do destino apareceu agora: junta na próxima volta
+    END;
+  END LOOP;
   RETURN v_row;
 END;
 $$;

@@ -197,6 +197,11 @@ describe('itens equipados (Integration)', () => {
       expect((await entry(id))?.equipped).toBe(false);
     });
 
+    it('na algibeira também não', async () => {
+      const id = await put(await containerOf(arani, 'coin_pouch'), 1, true);
+      expect((await entry(id))?.equipped).toBe(false);
+    });
+
     it('parte da pilha: a nova linha segue o destino, a de origem mantém', async () => {
       const id = await put(backpack, 5, true);
 

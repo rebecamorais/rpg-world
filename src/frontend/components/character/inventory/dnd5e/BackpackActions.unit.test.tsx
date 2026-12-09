@@ -110,7 +110,7 @@ describe('Mochila: equipar e ações (#365)', () => {
       renderBackpack([entry('e1', DAGGER)]);
       await open(user, 'Dagger');
 
-      const toggle = screen.getByRole('button', { name: 'Equipped: Dagger' });
+      const toggle = screen.getByRole('button', { name: 'Equip Dagger' });
       expect(toggle).toHaveAttribute('aria-pressed', 'false');
       await user.click(toggle);
 
@@ -126,7 +126,7 @@ describe('Mochila: equipar e ações (#365)', () => {
 
       const row = screen.getByRole('button', { name: 'Details for Dagger' });
       expect(within(row).getByText('Equipped')).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Equipped: Dagger' })).toHaveAttribute(
+      expect(screen.getByRole('button', { name: 'Equip Dagger' })).toHaveAttribute(
         'aria-pressed',
         'true',
       );
@@ -138,8 +138,8 @@ describe('Mochila: equipar e ações (#365)', () => {
       await open(user, 'Shield');
       await open(user, 'Rope');
 
-      expect(screen.getByRole('button', { name: 'Equipped: Shield' })).toBeInTheDocument();
-      expect(screen.queryByRole('button', { name: 'Equipped: Rope' })).toBeNull();
+      expect(screen.getByRole('button', { name: 'Equip Shield' })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Equip Rope' })).toBeNull();
       // Only a weapon has actions
       expect(screen.queryByRole('region', { name: 'Actions' })).toBeNull();
     });
@@ -150,7 +150,7 @@ describe('Mochila: equipar e ações (#365)', () => {
       renderWithProviders(<PartyChest partyId="p1" />);
       await open(user, 'Dagger');
 
-      expect(screen.queryByRole('button', { name: 'Equipped: Dagger' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Equip Dagger' })).toBeNull();
       expect(screen.queryByText('Actions')).toBeNull();
     });
 

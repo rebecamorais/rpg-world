@@ -4,6 +4,7 @@ import { ITEM_KEY } from '@shared/content/content-key';
 import { DiceError, type DiceErrorCode } from '@shared/dice/errors';
 import { DICE_LIMITS, checkDiceLimits, principalDie } from '@shared/dice/parse';
 
+import { DAMAGE_TYPES } from '../content/creature.schema';
 import { readSavedFormula } from '../dice/formula';
 import { GENERATED_ACTION_ID } from './action-ids';
 import type { ActionAttack, ActionDamage } from './generated-actions';
@@ -52,10 +53,7 @@ const savedActionSchema = z
         z.object({
           v: z.literal(1),
           formula,
-          type: z
-            .string()
-            .max(40)
-            .regex(/^[a-z][a-z-]*$/),
+          type: z.enum(DAMAGE_TYPES),
           versatile: z.boolean().optional(),
         }),
       )
@@ -88,14 +86,18 @@ const codeOf = (error: unknown): DiceErrorCode => {
 };
 
 /**
- * Whether the dice engine would roll each formula: the attack needs exactly one principal d20;
- * a damage line is checked also as it becomes on a critical (every die doubled). The first
+ * Whether the dice engine would roll each formula: the attack needs exactly one principal d20 and
+ * is checked also as it becomes with advantage (a second d20); a damage line is checked also as it
+ * becomes on a critical (every die doubled). The first
  * problem, or null.
  */
 export function attackProblem(attack: Pick<ActionAttack, 'v' | 'formula'>): DiceErrorCode | null {
   try {
     const parsed = readSavedFormula(attack);
-    return principalDie(parsed) === null ? 'principal-die-required' : null;
+    if (principalDie(parsed) === null) return 'principal-die-required';
+    // As rolled with advantage or disadvantage: one more d20
+    checkDiceLimits(parsed.terms, 'advantage', 1);
+    return null;
   } catch (error) {
     return codeOf(error);
   }

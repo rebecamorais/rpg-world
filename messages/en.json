@@ -538,7 +538,7 @@
       "added": "{name} added ({quantity} now)",
       "equip": "Equip",
       "equipped": "Equipped",
-      "equipNamed": "Equipped: {name}",
+      "equipNamed": "Equip {name}",
       "tileEquipped": "{name}, {quantity}, equipped"
     },
     "untranslatedNotice": "Description in English for now.",

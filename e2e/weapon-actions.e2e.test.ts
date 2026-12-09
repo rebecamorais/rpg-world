@@ -14,7 +14,7 @@ test.describe('ações da arma (#365)', () => {
     const equipped = page.waitForResponse(
       (r) => r.url().includes('/inventory/items/') && r.request().method() === 'PATCH' && r.ok(),
     );
-    await page.getByRole('button', { name: 'Equipped: Dagger' }).click();
+    await page.getByRole('button', { name: 'Equip Dagger' }).click();
     await equipped;
 
     await page.getByRole('button', { name: 'Adjust Dagger (melee)' }).click();
@@ -33,7 +33,7 @@ test.describe('ações da arma (#365)', () => {
 
     await page.reload();
     await (await hydrated(page.getByRole('button', { name: 'Details for Dagger' }))).click();
-    await expect(page.getByRole('button', { name: 'Equipped: Dagger' })).toHaveAttribute(
+    await expect(page.getByRole('button', { name: 'Equip Dagger' })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
