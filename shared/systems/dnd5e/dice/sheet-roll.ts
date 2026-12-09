@@ -72,7 +72,10 @@ export function rollSheetOf(source: RollSheetSource): RollSheet {
     classId: matchClassId(source.class),
     ...(source.subclass && { subclass: source.subclass }),
     ...(source.race && { race: source.race }),
-    attributes: { ...source.attributes },
+    // A sheet's DTO only has the scores someone set; the entity reads a missing one as 10
+    attributes: Object.fromEntries(
+      ATTRIBUTE_KEYS.map((key) => [key, source.attributes?.[key] ?? 10]),
+    ) as Record<AttributeKey, number>,
     savingThrowProficiencies: { ...source.savingThrowProficiencies },
     skills: { ...source.skills },
     initiative: source.initiative,

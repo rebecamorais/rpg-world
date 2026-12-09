@@ -41,6 +41,7 @@ test.describe('acessibilidade (axe)', () => {
     '/demo/characters/mirela/lore',
     '/demo/characters/mirela/spells',
     '/demo/characters/mirela/inventory',
+    '/demo/characters/mirela/battle',
   ]) {
     test(`página pública ${path}`, async ({ page }) => {
       await page.goto(path);
@@ -96,6 +97,7 @@ test.describe('acessibilidade (axe)', () => {
       characterUrl(id, '/lore'),
       characterUrl(id, '/spells'),
       characterUrl(id, '/inventory'),
+      characterUrl(id, '/battle'),
       characterUrl(id, '/appearance'),
       '/settings/profile',
       '/change-password',
@@ -106,6 +108,17 @@ test.describe('acessibilidade (axe)', () => {
       expect.soft(await violations(page), path).toEqual([]);
       expect.soft(await landmarks(page), path).toEqual({ main: 1, h1: 1 });
     }
+  });
+
+  test('aba Batalha com o resultado aberto', async ({ page, user: _ }) => {
+    const id = await createCharacter(page, 'Rolling Hero');
+    await page.goto(characterUrl(id, '/battle'));
+    await (await hydrated(page.getByRole('button', { name: 'Roll Stealth' }))).click();
+    await page.getByTestId('roll-total').waitFor();
+    await page.getByText('Show the sum').click();
+    await page.waitForTimeout(300);
+    expect(await violations(page)).toEqual([]);
+    expect(await landmarks(page)).toEqual({ main: 1, h1: 1 });
   });
 
   // The player picks any color, a preset or their own; text in that color is adjusted until it

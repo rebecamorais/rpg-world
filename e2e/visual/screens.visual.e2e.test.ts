@@ -11,6 +11,7 @@ import {
   test,
 } from '../support/fixtures';
 import { SPELLS } from '../support/global-setup';
+import { equip, packBackpack } from '../support/inventory';
 
 /**
  * Visual baselines of the main screens, desktop and phone (`npm run test:visual`).
@@ -43,6 +44,49 @@ async function snap(page: Page, name: string, mask: ReturnType<Page['locator']>[
   );
   expect(overflow, `${name} scrolls horizontally`).toBe(0);
   await expect(page).toHaveScreenshot(`${name}.png`, { fullPage: true, mask });
+}
+
+/** A fixed answer of the roll route, so the result's image never depends on the dice. */
+const FIXED_ROLL = {
+  rollId: 'visual-roll',
+  actorId: 'visual',
+  characterId: null,
+  target: 'self',
+  hidden: false,
+  what: 'skill:stealth',
+  type: 'check',
+  mode: 'advantage',
+  parts: [
+    {
+      kind: 'dice',
+      sign: 1,
+      count: 1,
+      faces: 20,
+      rolls: [6, 15],
+      subtotal: 15,
+      principal: { kept: 1, natural: 15 },
+    },
+    { kind: 'tag', sign: 1, tag: 'DEX', label: 'attributes.DEX', value: 2 },
+  ],
+  markers: { natural20: false, natural1: false, critical: false },
+  total: 17,
+  displayTotal: 17,
+  warnings: [{ code: 'remarkable-athlete-advantage' }],
+  published: false,
+};
+
+/** The Battle tab with an equipped dagger, then its result panel (`sheet-battle`, `sheet-battle-result`). */
+async function battleShots(page: Page, id: string, suffix = '') {
+  await packBackpack(page, id, [{ id: 'dagger', quantity: 1 }]);
+  await equip(page, id, 'dagger');
+  await page.route('**/api/rolls', (route) => route.fulfill({ json: FIXED_ROLL }));
+  await page.goto(characterUrl(id, '/battle'));
+  await expect(page.getByText('Dagger (melee)')).toBeVisible();
+  await snap(page, `sheet-battle${suffix}`);
+  await page.getByRole('radio', { name: 'Advantage', exact: true }).check();
+  await page.getByRole('button', { name: 'Roll Stealth with advantage' }).click();
+  await expect(page.getByTestId('roll-total')).toHaveText('17');
+  await snap(page, `sheet-battle-result${suffix}`, [page.getByTestId('roll-time')]);
 }
 
 async function heroCharacter(page: Page): Promise<string> {
@@ -186,6 +230,10 @@ test.describe('telas logadas', () => {
     await page.getByRole('main').first().waitFor();
     await snap(page, 'profile', [page.getByText(user.email)]);
   });
+
+  test('aba Batalha', async ({ page, user: _ }) => {
+    await battleShots(page, await heroCharacter(page));
+  });
 });
 
 test.describe('tema claro', () => {
@@ -264,5 +312,9 @@ test.describe('tema claro', () => {
       page.getByRole('list', { name: 'Combat order' }).getByRole('listitem'),
     ).toHaveCount(2);
     await snap(page, 'combat-light');
+  });
+
+  test('aba Batalha', async ({ page, user: _ }) => {
+    await battleShots(page, await heroCharacter(page), '-light');
   });
 });

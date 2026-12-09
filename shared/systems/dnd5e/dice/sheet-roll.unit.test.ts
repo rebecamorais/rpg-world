@@ -7,6 +7,7 @@ import { evaluate } from '@shared/dice/roll';
 
 import type { WeaponItem } from '../actions/generated-actions';
 import type { SavedAction } from '../actions/saved-actions';
+import type { AttributeKey } from '../types';
 import { type RollSheet, SheetRollError, rollSheetOf, sheetRoll } from './sheet-roll';
 
 const classes = getClassCatalog();
@@ -280,5 +281,15 @@ describe('sheetRoll: ações', () => {
     expect(
       codeOf(() => prepare(sheet({ actions: [fireball] }), `action:${fireball.id}:attack`)),
     ).toBe('unknown-roll');
+  });
+});
+
+describe('rollSheetOf', () => {
+  // A new sheet's DTO only has the scores someone set; the entity reads the rest as 10
+  it('um atributo que falta vale 10, como na entidade do servidor', () => {
+    const partial = sheet({ attributes: { DEX: 16 } as Record<AttributeKey, number> });
+    expect(partial.attributes).toEqual({ STR: 10, DEX: 16, CON: 10, INT: 10, WIS: 10, CHA: 10 });
+    expect(roll(partial, 'check:STR').result.total).toBe(10);
+    expect(roll(partial, 'skill:stealth').result.total).toBe(13);
   });
 });

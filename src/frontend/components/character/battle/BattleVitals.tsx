@@ -42,21 +42,20 @@ export function BattleVitals({ roller }: { roller: Roller }) {
           <dt className="text-muted-foreground text-xs">{t('armorClass')}</dt>
           <dd className="font-mono text-base font-bold tabular-nums">{character.ac ?? 0}</dd>
         </div>
-        <div className="bg-muted/40 flex items-center justify-center gap-2 rounded-md py-1 pl-2">
-          <div className="flex flex-col items-center">
-            <dt className="text-muted-foreground text-xs">{t('initiative')}</dt>
-            <dd className="font-mono text-base font-bold tabular-nums">
-              {signed(character.initiative ?? 0)}
-            </dd>
-          </div>
-          <RollButton
-            what={initiative}
-            mode={roller.mode}
-            party={roller.party}
-            busy={roller.pending === 'initiative'}
-            disabled={roller.pending !== null && roller.pending !== 'initiative'}
-            onRoll={(anchor) => roller.roll({ what: 'initiative', title: initiative, anchor })}
-          />
+        {/* The die sits in the value: a <dl> takes only dt and dd in each group */}
+        <div className="bg-muted/40 flex flex-col items-center justify-center rounded-md py-1">
+          <dt className="text-muted-foreground text-xs">{t('initiative')}</dt>
+          <dd className="flex items-center gap-2 font-mono text-base font-bold tabular-nums">
+            {signed(character.initiative ?? 0)}
+            <RollButton
+              what={initiative}
+              mode={roller.mode}
+              party={roller.party}
+              busy={roller.pending === 'initiative'}
+              disabled={roller.pending !== null && roller.pending !== 'initiative'}
+              onRoll={(anchor) => roller.roll({ what: 'initiative', title: initiative, anchor })}
+            />
+          </dd>
         </div>
         <div className="bg-muted/40 flex flex-col items-center justify-center rounded-md py-1">
           <dt className="text-muted-foreground text-xs">{t('speed')}</dt>

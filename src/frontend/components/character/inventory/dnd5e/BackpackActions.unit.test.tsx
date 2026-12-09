@@ -124,8 +124,10 @@ describe('Mochila: equipar e ações (#365)', () => {
       renderBackpack([entry('e1', DAGGER, true)]);
       await open(user, 'Dagger');
 
-      const row = screen.getByRole('button', { name: 'Details for Dagger' });
-      expect(within(row).getByText('Equipped')).toBeInTheDocument();
+      // Beside the details button, not inside it: its visible text must stay within its name
+      const details = screen.getByRole('button', { name: 'Details for Dagger' });
+      expect(within(details).queryByText('Equipped')).not.toBeInTheDocument();
+      expect(within(details.parentElement!).getByText('Equipped')).toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Equip Dagger' })).toHaveAttribute(
         'aria-pressed',
         'true',
