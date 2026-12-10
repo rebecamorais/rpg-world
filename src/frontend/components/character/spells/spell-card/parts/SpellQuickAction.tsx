@@ -7,8 +7,9 @@ import { Spinner } from '@frontend/components/ui/spinner';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@frontend/components/ui/tooltip';
 import { cn } from '@frontend/lib/utils';
 
+// Over the card's own colour, with any tint on top of it: an open card's drawing passes right here
 const BUTTON =
-  'focus-ring touch-target flex size-10 items-center justify-center rounded-lg border transition-colors disabled:cursor-wait disabled:opacity-70';
+  'focus-ring touch-target bg-card bg-linear-to-r flex size-10 items-center justify-center rounded-lg border transition-colors disabled:cursor-wait disabled:opacity-70';
 
 /**
  * While its spell saves the button is disabled: the same spot turns into the opposite action once
@@ -75,7 +76,7 @@ export function LearnSpellAction({
         label={learnLabel}
         pending={pending}
         onClick={onLearn}
-        className="border-border text-muted-foreground hover:border-character hover:bg-character-surface hover:text-character-flare"
+        className="border-border text-muted-foreground hover:border-character hover:from-character-surface hover:to-character-surface hover:text-character-flare"
       >
         <AppIcon name="Plus" size={18} aria-hidden="true" />
       </QuickActionButton>
@@ -87,7 +88,7 @@ export function LearnSpellAction({
       label={forgetLabel}
       pending={pending}
       onClick={onForget}
-      className="group/learned border-character-muted bg-character-surface text-character-flare hover:border-danger-muted hover:bg-danger-surface hover:text-danger-flare focus-visible:text-danger-flare"
+      className="group/learned border-character-muted from-character-surface to-character-surface text-character-flare hover:border-danger-muted hover:from-danger-surface hover:to-danger-surface hover:text-danger-flare focus-visible:text-danger-flare"
     >
       <AppIcon
         name="Check"
@@ -126,7 +127,7 @@ export function PrepareSpellAction({
       onClick={onToggle}
       className={
         isPrepared
-          ? 'border-warning-muted bg-warning-surface text-warning-flare hover:border-warning'
+          ? 'border-warning-muted from-warning-surface to-warning-surface text-warning-flare hover:border-warning'
           : 'border-border text-muted-foreground hover:border-warning-muted hover:text-warning-flare'
       }
     >

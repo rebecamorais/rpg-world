@@ -30,7 +30,7 @@ export const SpellActions = React.memo(
           if (pending) return;
           onForgetSpell?.(spell.id);
         }}
-        className="focus-ring text-danger-flare hover:bg-danger-surface flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors aria-disabled:cursor-wait aria-disabled:opacity-70"
+        className="focus-ring bg-card text-danger-flare hover:from-danger-surface hover:to-danger-surface flex items-center gap-2 rounded-lg bg-linear-to-r px-4 py-2 text-sm font-semibold transition-colors aria-disabled:cursor-wait aria-disabled:opacity-70"
       >
         <AppIcon name="Trash2" size={18} aria-hidden="true" />
         {displayValues.forgetLabel}

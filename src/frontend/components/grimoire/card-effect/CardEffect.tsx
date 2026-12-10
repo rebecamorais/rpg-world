@@ -68,8 +68,10 @@ export function EffectLayers({ effect }: { effect: EffectId }) {
   );
 }
 
-/** The class for the reading text under an effect: a see-through veil with a fine dot grain. */
+/** For the reading text over an effect: an almost opaque veil, framed by a row of fine dots. */
 export const effectTextBackdrop = styles.textBackdrop;
+/** The same veil without the frame, for a short text anywhere on the card (a title, a label). */
+export const effectTextVeil = styles.textVeil;
 
 /** The same layers in the shape a card takes as a prop. Build once per id (stable for memo). */
 export function cardEffect(id: EffectId): CardEffect {
