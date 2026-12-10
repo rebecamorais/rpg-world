@@ -53,3 +53,29 @@ Do Claude (conferir):
 - [x] **Passo 4:** rodar, pela fila, `npm run test:e2e:ci-like -- e2e/layout-bars.mobile.spec.ts:150 --repeat-each=20 --retries=0`. Esperado: 20/20.
 - [x] **Passo 5:** rodar `npm run test:visual` para o card de combate (ou a suíte visual inteira, se não der para filtrar). Esperado: nenhuma baseline muda. Feito em 08/12 na `main` com o #355: a suíte inteira, 22 de 22, nenhuma baseline mudou.
 - [x] **Passo 6:** commit `test(e2e): card de combate por um gancho estável, não pela profundidade do DOM / combat card through a stable hook, not DOM depth (#306)`.
+
+## Dívida: e2e instáveis em paralelo, na máquina local (09/12)
+
+Registrada a pedido da dona, fora do escopo da #396. **A causa não está provada.**
+
+| Rodada (09/12)                     | Processos | Resultado        | Carga da máquina                              |
+| ---------------------------------- | --------- | ---------------- | --------------------------------------------- |
+| Suíte completa, primeira           | 12        | 12 falhas em 273 | não medida durante a rodada                   |
+| Imagens de referência, logo depois | 12        | 2 falhas em 26   | não medida durante a rodada                   |
+| Só os arquivos das falhas          | 3         | 83 de 83         | 11 no início                                  |
+| Suíte completa                     | 4         | 307 de 307       | com uma revisão de código rodando em paralelo |
+| Suíte completa, código final       | 12        | 2 falhas em 311  | 7 no início, 35 no fim                        |
+| Suíte completa, código final       | 4         | 311 de 311       | 35 no início                                  |
+
+**O que se sabe**
+
+- A máquina tem 24 núcleos e 15 GB de memória, e o Playwright usa 12 processos por padrão. No CI são três partes, e elas passaram.
+- As falhas são, na maioria, tempo esgotado em páginas e chamadas à API. Na primeira rodada houve também uma conexão caída (`ECONNRESET`), um trace corrompido e um valor vazio num texto do combate (`combat.e2e.test.ts:209`).
+- Dois testes falharam nas duas suítes com 12 processos: `parties.e2e.test.ts:26` (entrar pelo link e o mestre aprovar) e `resource-boxes.e2e.test.ts:4`.
+
+**O que não se sabe**
+
+- Passar com menos processos combina com falta de recurso na máquina, mas não prova que seja só isso: uma corrida real no app ou no teste também aparece mais sob carga.
+- Não foi medido o que satura primeiro: CPU, memória, o servidor Next único ou o Supabase local.
+
+**Próximo passo, quando virar tarefa:** repetir `parties:26` e `resource-boxes:4` com 12 processos até falhar, ler o trace e o log do servidor e só então decidir entre corrigir a corrida e limitar os processos locais. Não mudar `retries` nem `failOnFlakyTests` para esconder a falha.
