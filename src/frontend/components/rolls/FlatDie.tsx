@@ -16,6 +16,7 @@ export function FlatDie({
   value,
   rolling = false,
   dropped = false,
+  kept = false,
   tone,
   accent = false,
   size = 'md',
@@ -24,6 +25,8 @@ export function FlatDie({
   value?: number | string;
   rolling?: boolean;
   dropped?: boolean;
+  /** The one that counts, of two: filled, beside the one that is dropped. */
+  kept?: boolean;
   tone?: 'good' | 'bad';
   /** In the character's color: part of something to press. */
   accent?: boolean;
@@ -35,7 +38,7 @@ export function FlatDie({
         'relative inline-grid shrink-0 place-items-center font-mono font-bold tabular-nums',
         size === 'sm' ? 'size-7 text-xs' : 'size-12 text-base',
         dropped ? 'text-muted-foreground opacity-60' : 'text-foreground',
-        accent && 'text-character-flare',
+        (accent || kept) && 'text-character-flare',
         tone === 'good' && 'text-success-flare',
         tone === 'bad' && 'text-danger-flare',
       )}
@@ -44,8 +47,13 @@ export function FlatDie({
         viewBox="0 0 24 24"
         aria-hidden="true"
         className={cn(
-          'absolute inset-0 size-full fill-none stroke-current',
-          rolling ? 'text-character-flare motion-safe:animate-spin' : 'stroke-[1.4]',
+          'absolute inset-0 size-full stroke-current',
+          kept ? 'fill-current/20' : 'fill-none',
+          rolling
+            ? 'text-character-flare motion-safe:animate-spin'
+            : kept
+              ? 'stroke-2'
+              : 'stroke-[1.4]',
         )}
       >
         <path d={OUTLINE[faces] ?? OUTLINE[6]} strokeLinejoin="round" />

@@ -197,7 +197,8 @@ export class DiceMeshes {
     const made = {
       geometry: buildGeometry(kind),
       map,
-      material: new MeshStandardMaterial({ map, roughness: 0.48, metalness: 0 }),
+      // Transparent from the start: turned on later, without a new shader, it does nothing
+      material: new MeshStandardMaterial({ map, roughness: 0.48, metalness: 0, transparent: true }),
     };
     this.made.set(kind, made);
     return made;

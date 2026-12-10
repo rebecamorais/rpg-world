@@ -4,10 +4,12 @@ import {
   DirectionalLight,
   HemisphereLight,
   Mesh,
+  MeshBasicMaterial,
   type MeshStandardMaterial,
   PCFShadowMap,
   PerspectiveCamera,
   PlaneGeometry,
+  RingGeometry,
   Scene,
   ShadowMaterial,
   WebGLRenderer,
@@ -23,7 +25,8 @@ import { type Throw, makeThrow } from './throw';
 const CAMERA_HEIGHT = 30;
 /** CSS pixels per scene unit; a die is about 2.4 units across. */
 const ZOOM = { few: 34, many: 25 };
-const REST_MS = 1500;
+/** How long the dice lie on their values before they fade; the next roll takes them away sooner. */
+const REST_MS = 4000;
 const FADE_MS = 240;
 const SPIN = 13;
 
@@ -43,6 +46,8 @@ export class DiceRenderer {
   private readonly camera = new PerspectiveCamera(30, 1, 1, 80);
   private readonly sun = new DirectionalLight(0xffffff, 2.6);
   private readonly floor: Mesh<PlaneGeometry, ShadowMaterial>;
+  /** Around the d20 that counts, when advantage or disadvantage drops the other. */
+  private readonly halo: Mesh<RingGeometry, MeshBasicMaterial>;
   private readonly meshes: DiceMeshes;
   private flying: Flying[] = [];
   private thrown: Throw | null = null;
@@ -75,7 +80,13 @@ export class DiceRenderer {
     this.floor = new Mesh(new PlaneGeometry(80, 80), new ShadowMaterial({ opacity: 0.42 }));
     this.floor.rotation.x = -Math.PI / 2;
     this.floor.receiveShadow = true;
-    this.scene.add(this.sun, this.floor);
+    this.halo = new Mesh(
+      new RingGeometry(1.8, 2.05, 64),
+      new MeshBasicMaterial({ color: theme.glow, transparent: true }),
+    );
+    this.halo.rotation.x = -Math.PI / 2;
+    this.halo.visible = false;
+    this.scene.add(this.sun, this.floor, this.halo);
     canvas.addEventListener('webglcontextlost', this.handleLost);
   }
 
@@ -143,6 +154,7 @@ export class DiceRenderer {
       this.scene.remove(mesh);
       mesh.material.dispose();
     }
+    this.halo.visible = false;
     const wasDrawn = this.flying.length > 0;
     this.flying = [];
     this.thrown = null;
@@ -159,6 +171,8 @@ export class DiceRenderer {
     this.meshes.dispose();
     this.floor.geometry.dispose();
     this.floor.material.dispose();
+    this.halo.geometry.dispose();
+    this.halo.material.dispose();
     this.sun.shadow.map?.dispose();
     this.renderer.dispose();
     // Browsers allow few contexts at once, and wait for the collector to take one back
@@ -246,14 +260,28 @@ export class DiceRenderer {
     this.canvas.dataset.reads = this.readings().join(' ');
   }
 
-  /** The dropped d20 goes pale and small; a critical's warms up. Then everything stops. */
+  /**
+   * Of two d20, the dropped one goes pale and small, and the one that counts grows inside a ring; a
+   * critical's dice warm up. Then everything stops.
+   */
   private poseRest(t: number): boolean {
+    const choice = this.dice.some((die) => !die.kept);
     this.flying.forEach(({ mesh }, i) => {
       if (this.dice[i]?.kept === false) {
-        mesh.material.transparent = true;
-        mesh.material.opacity = 1 - 0.68 * t;
-        mesh.scale.setScalar(1 - 0.16 * t);
-      } else if (this.critical) {
+        mesh.material.opacity = 1 - 0.65 * t;
+        mesh.castShadow = false;
+        mesh.scale.setScalar(1 - 0.25 * t);
+        return;
+      }
+      if (choice) {
+        mesh.scale.setScalar(1 + 0.3 * t);
+        // Over the other die, when they stopped side by side
+        mesh.position.y = this.landings![i].height + 1.5 * t;
+        this.halo.visible = true;
+        this.halo.position.copy(mesh.position);
+        this.halo.material.opacity = t;
+      }
+      if (this.critical) {
         mesh.material.emissive = new Color(this.theme.glow);
         mesh.material.emissiveIntensity = 0.3 * Math.sin(Math.PI * Math.min(1, t) * 0.75);
       }

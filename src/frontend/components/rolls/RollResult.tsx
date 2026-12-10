@@ -54,6 +54,7 @@ function Dice({ roll }: { roll: ShownRoll }) {
   );
   if (dice.length === 0 || dice.length > 8) return null;
   const small = dice.length > 2;
+  const choice = dice.some((die) => die.dropped);
   return (
     <span className={cn('flex shrink-0 flex-wrap gap-1', small && 'max-w-32')} aria-hidden="true">
       {dice.map(({ counts, ...die }, i) => (
@@ -61,6 +62,7 @@ function Dice({ roll }: { roll: ShownRoll }) {
           key={i}
           {...die}
           size={small ? 'sm' : 'md'}
+          kept={counts && choice}
           tone={
             counts && roll.markers?.natural20
               ? 'good'

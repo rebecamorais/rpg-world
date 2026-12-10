@@ -2,7 +2,7 @@
 
 > **Para agentes:** use superpowers:executing-plans, tarefa por tarefa. Os títulos das tarefas ficam como `### Task N` para o lote do `work-batch` contar as tarefas.
 
-**Estado:** aprovado pela Rebeca em 10/12 (D1 a D4, na [spec](../superpowers/specs/2026-12-10-interacao-de-rolagem-design.md#decisões-da-dona)). PR 1 implementado, esperando a revisão dela. **Nenhum dos dois entra na `main` nem vai para produção sem a aprovação dela.**
+**Estado:** aprovado pela Rebeca em 10/12 (D1 a D4, na [spec](../superpowers/specs/2026-12-10-interacao-de-rolagem-design.md#decisões-da-dona)). Os dois PRs entraram em 10/12 (#401 e #402), com a aprovação dela. Depois do teste dela em produção, o dado que vale ganhou destaque e os dados ficam 4 s na tela ([retorno](#retorno-da-dona-depois-do-teste-1012)).
 
 **Objetivo:** uma Batalha com um grupo de ações por vez, rolagem de um toque e retorno claro, com dados 3D opcionais que pousam no resultado do servidor.
 
@@ -69,7 +69,13 @@ As mesmas telas do mesmo personagem (Arani, mago de nível 5 com uma adaga), nas
 
 ### Task 7: aparelhos de verdade
 
+- **Testado pela dona em produção em 10/12:** sem engasgo nem aquecimento. Ela não disse em qual aparelho; o leitor de tela segue sem teste.
 - Um Android intermediário e um iPhone com Safari: 8d6 sem engasgo visível, sem aquecer em dez rolagens seguidas, leitor de tela lendo um anúncio por rolagem. **É da dona**: o agente não tem os aparelhos.
+
+### Retorno da dona depois do teste (10/12)
+
+- **Na vantagem e na desvantagem, o dado que vale não se destacava.** O descartado deveria ficar pálido, mas a transparência nunca pegava: o material era compilado como opaco. Corrigido, e o que vale agora cresce dentro de um anel dourado. No painel, o dado plano que vale fica preenchido na cor do personagem.
+- **Os dados sumiam cedo.** Passaram de 1,5 s para 4 s parados (`REST_MS`, em `dice-renderer.ts`). A próxima rolagem os tira antes, e eles não seguram nenhum toque.
 
 ## Depois, em issues próprias
 
