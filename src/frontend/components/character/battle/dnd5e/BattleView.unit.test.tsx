@@ -126,7 +126,13 @@ const rollStealth = async () => {
 const total = () => screen.findByTestId('roll-total', {}, { timeout: 2000 });
 const history = () => screen.getByTestId('roll-panel').querySelector('#roll-panel-history')!;
 
-const TABLE_A: RollTargetView = { partyId: 'p1', name: 'Table A', combat: true, inCombat: true };
+const TABLE_A: RollTargetView = {
+  partyId: 'p1',
+  name: 'Table A',
+  gm: false,
+  combat: true,
+  inCombat: true,
+};
 const lostAnswer = () =>
   vi.mocked(rpgWorldApi.post).mockRejectedValue(new TypeError('Failed to fetch'));
 
@@ -420,7 +426,7 @@ describe('BattleView', () => {
 
   it('a mesa escolhida que sai da lista: só para mim, mesmo com outra mesa em combate, e não volta sozinha', async () => {
     const tableA = { ...TABLE_A, combat: false, inCombat: false };
-    const tableB = { partyId: 'p2', name: 'Table B', combat: true, inCombat: true };
+    const tableB = { partyId: 'p2', name: 'Table B', gm: false, combat: true, inCombat: true };
     state.targets = [tableA, tableB];
     const { rerender } = renderBattle();
     const target = () => screen.getByRole('combobox');
@@ -625,6 +631,34 @@ describe('BattleView', () => {
     await userEvent.click(screen.getByRole('button', { name: /^Initiative/ }));
     await total();
     expect(screen.queryByRole('button', { name: t.apply.button })).not.toBeInTheDocument();
+  });
+
+  it('escondida só existe na mesa que a pessoa mestra, e o dano a seguir também vai escondido', async () => {
+    state.targets = [TABLE_A];
+    const { unmount } = renderBattle();
+    expect(screen.queryByRole('checkbox', { name: /^Hidden/ })).not.toBeInTheDocument();
+    unmount();
+
+    state.targets = [{ ...TABLE_A, gm: true }];
+    vi.mocked(rpgWorldApi.post).mockImplementation(async (_, body) =>
+      official({
+        what: (body as { what: string }).what,
+        type: 'attack',
+        target: 'party:p1',
+        hidden: true,
+      }),
+    );
+    renderBattle();
+    await userEvent.click(screen.getByRole('checkbox', { name: /^Hidden/ }));
+    await userEvent.click(screen.getByRole('button', { name: /^To hit .* hidden$/ }));
+    await total();
+    await userEvent.click(screen.getByRole('button', { name: /^Roll damage/ }));
+    await waitFor(() => expect(posts()).toHaveLength(2));
+    expect(posts()).toEqual([
+      expect.objectContaining({ target: 'party:p1', hidden: true }),
+      expect.objectContaining({ target: 'party:p1', hidden: true }),
+    ]);
+    localStorage.clear();
   });
 
   it('a local nunca oferece aplicar ao combate', async () => {

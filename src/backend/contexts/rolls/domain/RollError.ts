@@ -17,6 +17,12 @@ export const RollErrorCodes = {
   INVALID_ROLL: 'roll_error_invalid_roll',
   /** No answer held for this request here; it may still have been rolled. */
   NOT_HELD: 'roll_error_not_held',
+  /** A hidden roll of another person or party, or of someone who is no longer its GM. */
+  REVEAL_FORBIDDEN: 'roll_error_reveal_forbidden',
+  /** Not a receipt this server signed (or its key is gone). */
+  RECEIPT_INVALID: 'roll_error_receipt_invalid',
+  /** Genuine, but past its 12 hours. */
+  RECEIPT_EXPIRED: 'roll_error_receipt_expired',
   RATE_LIMITED: 'roll_error_rate_limited',
 } as const;
 
@@ -28,6 +34,7 @@ const ERROR_KINDS: Partial<Record<RollErrorCode, AppErrorKind>> = {
   [RollErrorCodes.NOT_HELD]: 'not_found',
   [RollErrorCodes.FORBIDDEN]: 'forbidden',
   [RollErrorCodes.HIDDEN_FORBIDDEN]: 'forbidden',
+  [RollErrorCodes.REVEAL_FORBIDDEN]: 'forbidden',
   [RollErrorCodes.RATE_LIMITED]: 'rate_limited',
 };
 

@@ -47,6 +47,7 @@ export function appEnv(): Record<string, string> {
     SUPABASE_SECRET_KEY: supabase.secretKey,
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: TURNSTILE_TEST_SITE_KEY,
     TURNSTILE_SECRET_KEY: TURNSTILE_TEST_SECRET_KEY,
+    ROLL_RECEIPT_KEYS: `test:${'t'.repeat(32)}`,
     // Never send real e-mails from a test run: they go to the test stack's Inbucket instead
     RESEND_API_KEY: '',
     LOCAL_SMTP_PORT: '54425',

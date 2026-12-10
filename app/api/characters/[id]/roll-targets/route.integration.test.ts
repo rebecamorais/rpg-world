@@ -87,8 +87,8 @@ describe('GET /api/characters/:id/roll-targets (Integration)', () => {
     const { status, body } = await targetsAs(player, heroId);
     expect(status).toBe(200);
     expect(body).toEqual([
-      { partyId: partyA, name: 'Mesa A', combat: true, inCombat: true },
-      { partyId: partyB, name: 'Mesa B', combat: true, inCombat: false },
+      { partyId: partyA, name: 'Mesa A', gm: false, combat: true, inCombat: true },
+      { partyId: partyB, name: 'Mesa B', gm: false, combat: true, inCombat: false },
     ]);
   });
 
@@ -102,8 +102,8 @@ describe('GET /api/characters/:id/roll-targets (Integration)', () => {
     const goblin = await createNpc(gm.userId);
     const { body } = await targetsAs(gm, goblin);
     expect(body).toEqual([
-      { partyId: partyA, name: 'Mesa A', combat: true, inCombat: false },
-      { partyId: partyB, name: 'Mesa B', combat: true, inCombat: false },
+      { partyId: partyA, name: 'Mesa A', gm: true, combat: true, inCombat: false },
+      { partyId: partyB, name: 'Mesa B', gm: true, combat: true, inCombat: false },
     ]);
     for (const { partyId } of body) expect(await rollAs(gm, goblin, partyId)).toBe(200);
   });

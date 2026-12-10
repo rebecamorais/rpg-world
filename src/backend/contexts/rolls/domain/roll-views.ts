@@ -1,6 +1,7 @@
 import type { RollMode, RollResult, RollType } from '@shared/dice/roll';
 import { undisclosedWhat } from '@shared/dice/undisclosed-action';
 
+import type { ReceiptPayload } from './roll-receipt';
 import { type RollTarget, targetText } from './roll-request';
 
 /** Something the roll could be affected by but the app does not apply (rolls design, section 8). */
@@ -59,6 +60,8 @@ export interface PrivateRoll {
   label?: string;
   /** A saved action's item key, so the table sees what was rolled. */
   itemRef?: string;
+  /** Only on a hidden roll: what the GM sends back to reveal its total, and until when (ms). */
+  receipt?: { token: string; until: number };
 }
 
 /**
@@ -86,6 +89,22 @@ export interface PublicRoll {
   itemRef?: string;
 }
 
+/**
+ * The `roll` event of a hidden roll the GM chose to show (rolls design, section 9): the total and
+ * nothing else, not even what was rolled. The screen says "GM".
+ */
+export interface RevealedRoll {
+  rollId: string;
+  revealed: true;
+  displayTotal: number;
+}
+
+export const toRevealedRoll = ({ rollId, total }: ReceiptPayload): RevealedRoll => ({
+  rollId,
+  revealed: true,
+  displayTotal: total,
+});
+
 const copy = <T>(value: T): T => structuredClone(value);
 
 const actionFields = ({ action }: CompletedRoll) => ({
@@ -93,7 +112,11 @@ const actionFields = ({ action }: CompletedRoll) => ({
   ...(action?.itemRef && { itemRef: action.itemRef }),
 });
 
-export function toPrivateRoll(roll: CompletedRoll, published: boolean): PrivateRoll {
+export function toPrivateRoll(
+  roll: CompletedRoll,
+  published: boolean,
+  receipt?: PrivateRoll['receipt'],
+): PrivateRoll {
   const { result } = roll;
   return {
     rollId: roll.rollId,
@@ -113,6 +136,7 @@ export function toPrivateRoll(roll: CompletedRoll, published: boolean): PrivateR
     published,
     ...(roll.critRange && { critRange: { ...roll.critRange } }),
     ...actionFields(roll),
+    ...(receipt && { receipt }),
   };
 }
 

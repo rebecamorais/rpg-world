@@ -73,15 +73,17 @@ describe('SheetTabBar', () => {
     route.search = '';
   });
 
-  // Rolling by someone else's sheet is #367: the GM reading a player's sheet gets no Battle
-  it('na ficha lida pelo mestre na mesa, sem a Batalha: quatro abas', () => {
+  // Read only, but the GM rolls by it (#367)
+  it('na ficha lida pelo mestre na mesa, a Batalha também está lá', () => {
     route.params = { partyId: 'p1', id: 'c1' };
     route.pathname = '/parties/p1/characters/c1';
     renderWithProviders(<SheetTabBar characterId="c1" system="dnd5e" />);
     const nav = screen.getByRole('navigation', { name: tabs.label });
-    expect(nav.querySelectorAll('a')).toHaveLength(4);
-    expect(screen.queryByRole('link', { name: tabs.battle })).not.toBeInTheDocument();
-    expect(nav.querySelector('ul')).toHaveClass('grid-cols-4');
+    expect(nav.querySelectorAll('a')).toHaveLength(5);
+    expect(screen.getByRole('link', { name: tabs.battle })).toHaveAttribute(
+      'href',
+      '/parties/p1/characters/c1/battle',
+    );
     route.params = { id: 'c1' };
   });
 });

@@ -10,7 +10,9 @@ import { toast } from 'sonner';
 
 import { APIError } from '@client';
 
+import { useHeardRoll } from '@frontend/components/character/battle/usePartyRolls';
 import { useYourTurnToast } from '@frontend/components/combat/useYourTurnToast';
+import { RollSessionProvider, useRollSession } from '@frontend/components/rolls/RollSession';
 import { LoadingState } from '@frontend/components/shared/LoadingState';
 import { OfflineNotice } from '@frontend/components/shared/OfflineNotice';
 import { PageContainer } from '@frontend/components/shared/PageContainer';
@@ -68,15 +70,29 @@ function useGoneFromParty(partyId: string, role: PartyRole | null, notFound: boo
 }
 
 /**
- * Frame of every party tab (Table, Combat, Journal, Chest): the party's name, the GM's way to
+ * Frame of every party tab (Table, Combat, Rolls, Journal, Chest): the party's name, the GM's way to
  * manage it or the player's own menu, the tabs, and the live channel that keeps them all fresh.
  * A player hears that their turn came on any tab. Offline, a notice stays on screen on every tab
  * (Chest and Journal too, which have no "Reconnecting…" of their own).
+ *
+ * The rolls live above the tabs: changing tab loses none on its way. What the party rolls goes to
+ * this browser's history from here too, on the channel the frame already has open (a second one on
+ * the same topic would close the first).
  */
 export function PartyFrame({ partyId, children }: { partyId: string; children: ReactNode }) {
+  return (
+    <RollSessionProvider key={partyId} rollerId={`party:${partyId}`}>
+      <Frame partyId={partyId}>{children}</Frame>
+    </RollSessionProvider>
+  );
+}
+
+function Frame({ partyId, children }: { partyId: string; children: ReactNode }) {
   const t = useTranslations('parties');
   const { party, isLoading, error } = useParty(partyId);
-  const { live } = usePartyChannel(partyId);
+  const session = useRollSession();
+  const onRoll = useHeardRoll({ partyId, characterId: null, session });
+  const { live } = usePartyChannel(partyId, { onRoll });
   useYourTurnToast(partyId);
   const gone = useGoneFromParty(
     partyId,
@@ -108,7 +124,7 @@ export function PartyFrame({ partyId, children }: { partyId: string; children: R
       <OfflineNotice />
       {/* Room at the bottom for the phone's tab bar */}
       <div className="flex flex-col gap-6 pb-20 md:pb-0">
-        <PartyTabs partyId={party.id} />
+        <PartyTabs partyId={party.id} isGm={party.role === 'gm'} />
         <PartyLiveContext.Provider value={live}>{children}</PartyLiveContext.Provider>
       </div>
     </PageContainer>

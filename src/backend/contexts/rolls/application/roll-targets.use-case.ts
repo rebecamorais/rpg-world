@@ -6,6 +6,8 @@ import type { RollTargetsRepo, TargetParty } from '../domain/roll-targets.repo';
 export interface RollTargetView {
   partyId: string;
   name: string;
+  /** This person runs it: there they may roll hidden. */
+  gm: boolean;
   combat: boolean;
   inCombat: boolean;
 }
@@ -60,6 +62,7 @@ export class RollTargetsUseCase {
       parties.map(async (party) => ({
         partyId: party.partyId,
         name: party.name,
+        gm: party.gmId === actorId,
         ...(await this.repo.combatOf(party.partyId, characterId, party.gmId === actorId)),
       })),
     );

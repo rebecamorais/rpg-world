@@ -15,6 +15,9 @@ const targetSchema = z.string().transform((value, ctx): RollTarget => {
   return z.NEVER;
 });
 
+/** `POST /api/parties/:id/rolls/reveal`: only the receipt; the total is the one signed in it. */
+export const revealBodySchema = z.strictObject({ receipt: z.string().min(1).max(2_000) });
+
 /**
  * `POST /api/rolls` (rolls design, section 7): what to roll and where, never the numbers. The mode
  * is chosen before rolling. Unknown fields are refused.

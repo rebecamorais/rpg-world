@@ -5,7 +5,6 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
 import type { IconName } from '@frontend/components/ui/icon';
-import { useDemo } from '@frontend/demo/DemoContext';
 import { useSheetSource } from '@frontend/hooks/useSheetSource';
 import { CharacterTab } from '@frontend/types/character-sheet';
 
@@ -28,24 +27,12 @@ export function useSheetTabs(characterId: string, system?: string): SheetTabLink
   const t = useTranslations('characters.tabs');
   const pathname = usePathname();
   const navParty = useNavParty();
-  const { pagesPath, readOnly } = useSheetSource(characterId, system);
-  const { isDemo } = useDemo();
-  // Rolling by someone else's sheet is #367: the GM's read-only view of a player's sheet has none
-  const battle = !readOnly || isDemo;
+  const { pagesPath } = useSheetSource(characterId, system);
   const query = navParty ? `?party=${navParty}` : '';
 
   const tabs: Omit<SheetTabLink, 'isActive'>[] = [
     { id: CharacterTab.STATUS, label: t('status'), icon: 'Shield', href: pagesPath },
-    ...(battle
-      ? [
-          {
-            id: CharacterTab.BATTLE,
-            label: t('battle'),
-            icon: 'Dices' as const,
-            href: `${pagesPath}/battle`,
-          },
-        ]
-      : []),
+    { id: CharacterTab.BATTLE, label: t('battle'), icon: 'Dices', href: `${pagesPath}/battle` },
     { id: CharacterTab.LORE, label: t('lore'), icon: 'Files', href: `${pagesPath}/lore` },
     { id: CharacterTab.SPELLS, label: t('spells'), icon: 'BookOpen', href: `${pagesPath}/spells` },
     {

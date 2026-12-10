@@ -6,7 +6,7 @@ import { usePartyChannel } from '@frontend/hooks/usePartyChannel';
 import { rollTargetsQueryKey } from '@frontend/lib/query-keys';
 
 import type { RollTargetView } from '@backend/contexts/rolls/application/roll-targets.use-case';
-import type { PublicRoll } from '@backend/contexts/rolls/domain/roll-views';
+import type { PublicRoll, RevealedRoll } from '@backend/contexts/rolls/domain/roll-views';
 
 export type { RollTargetView };
 
@@ -37,7 +37,7 @@ export function useRollTargets(characterId: string, { enabled = true } = {}) {
 export function useTargetChannel(
   partyId: string | null,
   targets: readonly RollTargetView[] | undefined,
-  onRoll: (roll: PublicRoll) => void,
+  onRoll: (roll: PublicRoll | RevealedRoll) => void,
 ) {
   const listening = partyId && targets?.some((t) => t.partyId === partyId) ? partyId : null;
   return { ...usePartyChannel(listening, { onRoll }), listening };

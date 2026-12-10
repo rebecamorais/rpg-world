@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import type { PublicRoll } from '@backend/contexts/rolls/domain/roll-views';
+import type { PublicRoll, RevealedRoll } from '@backend/contexts/rolls/domain/roll-views';
 
 const sign = z.union([z.literal(1), z.literal(-1)]);
 
@@ -55,8 +55,17 @@ const publicRollSchema = z.object({
   itemRef: z.string().max(200).optional(),
 }) satisfies z.ZodType<PublicRoll>;
 
+/** A hidden roll the GM chose to show: the total, whatever else came with it is dropped. */
+const revealedRollSchema = z.object({
+  rollId: z.string().min(1),
+  revealed: z.literal(true),
+  displayTotal: z.number().int(),
+}) satisfies z.ZodType<RevealedRoll>;
+
 /** The event as the screen may show it, or null when it is not a well-formed `roll`. */
-export function readPublicRoll(payload: unknown): PublicRoll | null {
+export function readPublicRoll(payload: unknown): PublicRoll | RevealedRoll | null {
+  const revealed = revealedRollSchema.safeParse(payload);
+  if (revealed.success) return revealed.data;
   const parsed = publicRollSchema.safeParse(payload);
   return parsed.success ? parsed.data : null;
 }

@@ -11,6 +11,7 @@ import type { HistoryEntry } from '@frontend/lib/rolls/roll-history';
 import { cn } from '@frontend/lib/utils';
 
 import { FlatDie } from './FlatDie';
+import { RevealRoll } from './RevealRoll';
 import { RollHistoryList } from './RollHistoryList';
 import { RollResult } from './RollResult';
 import type { RollSession } from './RollSession';
@@ -89,7 +90,11 @@ function UnknownView({
     <div className="flex flex-col gap-2" data-testid="roll-result">
       <h2 className="text-heading font-sans wrap-anywhere">{request.title}</h2>
       <p role="alert" className="text-warning-flare text-sm">
-        {request.party ? t('unknownParty', { name: request.party.name }) : t('unknownSelf')}
+        {request.hidden
+          ? t('unknownHidden')
+          : request.party
+            ? t('unknownParty', { name: request.party.name })
+            : t('unknownSelf')}
       </p>
       <div className="flex flex-wrap gap-2">
         <Button
@@ -124,6 +129,7 @@ function UnknownView({
  */
 export function RollPanel({
   session,
+  partyId,
   header,
   notices,
   labelOf,
@@ -131,6 +137,8 @@ export function RollPanel({
   onRollHere,
 }: {
   session: RollSession;
+  /** The party rolls go to now: only its hidden rolls can be revealed from here. */
+  partyId: string | null;
   /** Where rolls go. */
   header: ReactNode;
   notices?: ReactNode;
@@ -153,6 +161,27 @@ export function RollPanel({
   const earlier = history.entries.filter(
     (entry) => entry.id !== shown?.id && (!rollingId || entry.requestId !== rollingId),
   );
+
+  // What the history learned since the answer: that the total was revealed
+  const latest = (entry: HistoryEntry) =>
+    history.entries.find(({ id }) => id === entry.id) ?? entry;
+
+  // Without a receipt (the history drops it past its time), the GM can only say the total out loud
+  const revealOf = (entry: HistoryEntry, name: string, compact = false) => {
+    if (!entry.hidden || entry.local) return null;
+    const known = latest(entry);
+    // The history is the account's: a reveal at another party would be a surprise to both
+    if (!known.revealed && (!known.receipt || known.partyId !== partyId)) return null;
+    return (
+      <RevealRoll
+        key={entry.id}
+        entry={known}
+        name={name}
+        compact={compact}
+        onRevealed={history.add}
+      />
+    );
+  };
 
   // A button here may go away with the result it belonged to ("Roll damage"): the keyboard then
   // stays in the panel instead of going back to the top of the page. A removed element gives no
@@ -214,7 +243,8 @@ export function RollPanel({
         )}
         {state.phase === 'rolling' && <RollingView rolling={state} onSkip={controller.reveal} />}
         {state.phase === 'result' && (
-          <RollResult key={state.roll.id} title={state.request.title} roll={state.roll}>
+          <RollResult key={state.roll.id} title={state.request.title} roll={latest(state.roll)}>
+            {revealOf(state.roll, state.request.title)}
             {next?.(state.request, state.roll)}
           </RollResult>
         )}
@@ -247,6 +277,7 @@ export function RollPanel({
           entries={earlier}
           available={history.available}
           labelOf={labelOf}
+          actionOf={(entry) => revealOf(entry, labelOf(entry), true)}
         />
       </div>
 

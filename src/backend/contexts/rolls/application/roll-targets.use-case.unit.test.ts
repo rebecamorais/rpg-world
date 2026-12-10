@@ -59,8 +59,8 @@ const list = (actorId: string, characterId: string, over?: Parameters<typeof rep
 describe('RollTargetsUseCase', () => {
   it('dono de personagem de jogador: as mesas em que é membro ativo e o levou, com o combate', async () => {
     expect(await list(OWNER, HERO)).toEqual([
-      { partyId: 'a', name: 'Mesa A', combat: true, inCombat: true },
-      { partyId: 'b', name: 'Mesa B', combat: true, inCombat: false },
+      { partyId: 'a', name: 'Mesa A', gm: false, combat: true, inCombat: true },
+      { partyId: 'b', name: 'Mesa B', gm: false, combat: true, inCombat: false },
     ]);
   });
 
@@ -70,26 +70,29 @@ describe('RollTargetsUseCase', () => {
 
   it('membro que saiu: a mesa some', async () => {
     expect(await list(OWNER, HERO, { memberOf: { [OWNER]: ['b'] } })).toEqual([
-      { partyId: 'b', name: 'Mesa B', combat: true, inCombat: false },
+      { partyId: 'b', name: 'Mesa B', gm: false, combat: true, inCombat: false },
     ]);
   });
 
   it('NPC do mestre: todas as mesas dele; combate sem o NPC não marca inCombat', async () => {
     expect(await list(GM, GOBLIN, { combats: { a: [HERO] } })).toEqual([
-      { partyId: 'a', name: 'Mesa A', combat: true, inCombat: false },
-      { partyId: 'b', name: 'Mesa B', combat: false, inCombat: false },
+      { partyId: 'a', name: 'Mesa A', gm: true, combat: true, inCombat: false },
+      { partyId: 'b', name: 'Mesa B', gm: true, combat: false, inCombat: false },
     ]);
   });
 
   it('o mestre com a ficha de um jogador levada à mesa dele: só essas mesas', async () => {
     expect(await list(GM, HERO, { brought: { [HERO]: ['a'] } })).toEqual([
-      { partyId: 'a', name: 'Mesa A', combat: true, inCombat: true },
+      { partyId: 'a', name: 'Mesa A', gm: true, combat: true, inCombat: true },
     ]);
   });
 
   it('dono que também é mestre de uma mesa com o personagem: as duas, sem repetir', async () => {
     const both = await list(OWNER, HERO, { brought: { [HERO]: ['a', 'c'] } });
-    expect(both.map((p) => p.partyId)).toEqual(['a', 'c']);
+    expect(both.map((p) => [p.partyId, p.gm])).toEqual([
+      ['a', false],
+      ['c', true],
+    ]);
   });
 
   it('ficha que a pessoa não lê: 404 como a rota de rolagem', async () => {

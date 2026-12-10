@@ -10,6 +10,7 @@ import type { RecentRolls } from '../domain/recent-rolls';
 import { authorizeRoll } from '../domain/roll-authorization';
 import type { RollFactsRepo } from '../domain/roll-facts.repo';
 import type { RollPublisher } from '../domain/roll-publisher.service';
+import type { RollReceipts } from '../domain/roll-receipt';
 import type { RollRequest } from '../domain/roll-request';
 import {
   type CompletedRoll,
@@ -25,6 +26,8 @@ interface RollDeps {
   facts: RollFactsRepo;
   conditions: PartyConditionsRepo;
   publisher: RollPublisher;
+  /** Signs the hidden rolls, so their total can be revealed later. */
+  receipts: Pick<RollReceipts, 'issue'>;
   /** One roller per game system, by the sheet's `system`. */
   rollers: Partial<Record<string, SystemRoller>>;
   newId: () => string;
@@ -127,7 +130,17 @@ export class RollUseCase {
     if (partyId && !hidden) {
       published = await this.deps.publisher.publish(partyId, toPublicRoll(roll)).catch(() => false);
     }
-    return toPrivateRoll(roll, published);
+    const receipt =
+      partyId && hidden
+        ? this.deps.receipts.issue({
+            rollId: roll.rollId,
+            actorId,
+            partyId,
+            characterId: roll.characterId,
+            total: roll.displayTotal,
+          })
+        : null;
+    return toPrivateRoll(roll, published, receipt ?? undefined);
   }
 
   /** The free formula with no character: no system, so no tag resolves (never 0). */

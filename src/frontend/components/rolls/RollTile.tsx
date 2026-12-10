@@ -42,7 +42,7 @@ export function RollTile({
     `${label} ${valueText},`,
     press.title === label ? t('rollThis') : t('roll', { what: press.title }),
     mode !== 'normal' && t(`withMode.${mode}`),
-    roller.party && t('forParty', { name: roller.party }),
+    roller.hidden ? t('hiddenRoll') : roller.party && t('forParty', { name: roller.party }),
   ]
     .filter(Boolean)
     .join(' ');

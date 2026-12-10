@@ -5,8 +5,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { RollTargetNotices, RollTargetPicker } from './RollTargetPicker';
 
-const A = { partyId: 'a', name: 'Table A', combat: true, inCombat: true };
-const B = { partyId: 'b', name: 'Table B', combat: false, inCombat: false };
+const A = { partyId: 'a', name: 'Table A', gm: false, combat: true, inCombat: true };
+const B = { partyId: 'b', name: 'Table B', gm: false, combat: false, inCombat: false };
 
 const renderPicker = (props: Partial<Parameters<typeof RollTargetPicker>[0]> = {}) => {
   const onChange = vi.fn();

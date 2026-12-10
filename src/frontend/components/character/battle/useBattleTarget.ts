@@ -3,7 +3,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavParty } from '@frontend/components/character/sheet/useSheetTabs';
 import { useCurrentUser } from '@frontend/context/UserContext';
 import { useDemo } from '@frontend/demo/DemoContext';
+import { useHiddenRolls } from '@frontend/hooks/useHiddenRolls';
 import { useRollTargets } from '@frontend/hooks/useRollTargets';
+import { useSheetSource } from '@frontend/hooks/useSheetSource';
 import { browserStorage } from '@frontend/lib/rolls/roll-history';
 import {
   type RollTargetChoice,
@@ -20,11 +22,14 @@ export function useBattleTarget(characterId: string) {
   const userId = currentUser?.id ?? null;
   const query = useRollTargets(characterId, { enabled: !isDemo });
   const targets = useMemo(() => (isDemo ? [] : (query.data ?? [])), [isDemo, query.data]);
-  const navParty = useNavParty();
+  // The GM reading the sheet at their table rolls there first
+  const { partyId: sheetParty } = useSheetSource(characterId);
+  const navParty = useNavParty() ?? sheetParty;
   const [chosenNow, setChosenNow] = useState<RollTargetChoice | null>(null);
   const value = isDemo ? 'self' : pickTarget({ chosenNow, navPartyId: navParty, targets });
   const marked = targets.find((p) => p.partyId === value);
   const name = marked?.name ?? null;
+  const { hidden, setHidden } = useHiddenRolls(marked?.gm ? marked.partyId : null);
   const preference = useMemo(
     () => (userId && !isDemo ? readTargetPreference(browserStorage, userId, characterId) : null),
     [userId, isDemo, characterId],
@@ -56,6 +61,10 @@ export function useBattleTarget(characterId: string) {
     combatParty: marked?.inCombat ? marked.partyId : undefined,
     suggestion: suggestedTarget(preference, targets),
     removedFrom,
+    /** Only the GM of the marked party may roll hidden there. */
+    canHide: marked?.gm === true,
+    hidden,
+    setHidden,
     choose(choice: RollTargetChoice) {
       setChosenNow(choice);
       setRemovedFrom(null);

@@ -38,6 +38,8 @@ export interface RollRequest extends RollPress {
   foundMark?: boolean;
   /** The party it goes to, or null for only this person. */
   party: { id: string; name: string } | null;
+  /** Rolled by the GM of that party for their own eyes. */
+  hidden?: boolean;
   /** The party whose combat this character is in, when the roll goes there. */
   combatParty?: string;
 }
@@ -51,4 +53,6 @@ export interface Roller {
   mode: D20Mode;
   /** The marked party's name, or null for only me. */
   party: string | null;
+  /** The next roll is the GM's alone, even with a party marked. */
+  hidden?: boolean;
 }

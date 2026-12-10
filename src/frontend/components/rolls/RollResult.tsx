@@ -25,6 +25,8 @@ export type ShownRoll = Pick<
   | 'local'
   | 'partyId'
   | 'critRange'
+  | 'hidden'
+  | 'revealed'
 >;
 
 /** The text to paste where the roll didn't arrive: "Stealth: 17 = 1d20 (15) + 2". */
@@ -148,7 +150,13 @@ export function RollResult({
           {t('local')}
         </p>
       )}
-      {roll.published === false && roll.partyId && (
+      {roll.hidden && !roll.revealed && (
+        <p className="text-caption text-muted-foreground flex items-center gap-1.5">
+          <AppIcon name="EyeOff" size={14} aria-hidden="true" />
+          {t('hidden')}
+        </p>
+      )}
+      {roll.published === false && roll.partyId && !roll.hidden && (
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-caption text-warning-flare">{t('notPublished')}</p>
           <Button type="button" variant="outline" size="sm" onClick={copy}>

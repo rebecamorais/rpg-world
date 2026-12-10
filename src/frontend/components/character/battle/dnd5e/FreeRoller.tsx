@@ -20,9 +20,9 @@ const DICE = [4, 6, 8, 10, 12, 20, 100] as const;
 /** The canonical formula of what was typed, whether it has one d20 to roll twice, or the code. */
 type Read = { canonical: string; hasD20: boolean; code?: undefined } | { code: DiceErrorCode };
 
-function read(text: string, locale: string): Read {
+function read(text: string, locale: string, tags: readonly string[]): Read {
   try {
-    const formula = parse(toCanonical(text, locale), { tags: ROLL_TAGS });
+    const formula = parse(toCanonical(text, locale), { tags });
     return {
       canonical: format(formula),
       hasD20: principalDie(formula) !== null,
@@ -38,7 +38,14 @@ function read(text: string, locale: string): Read {
  * language (`1d20 + DES`), checked by the dice engine before it is sent, and sent canonical. Without
  * exactly one d20, advantage and disadvantage don't apply: the roll goes normal, and it says so.
  */
-export function FreeRoller({ roller }: { roller: Roller }) {
+export function FreeRoller({
+  roller,
+  tags = ROLL_TAGS,
+}: {
+  roller: Roller;
+  /** What a formula may name; none without a sheet to read it from. */
+  tags?: readonly string[];
+}) {
   const t = useTranslations('rolls');
   const tErrors = useTranslations('characters.actions.diceErrors');
   const locale = useLocale();
@@ -46,7 +53,7 @@ export function FreeRoller({ roller }: { roller: Roller }) {
   const errorId = useId();
   const [text, setText] = useState('');
   const [shownError, setShownError] = useState<DiceErrorCode | null>(null);
-  const typed = text.trim() ? read(text, locale) : null;
+  const typed = text.trim() ? read(text, locale, tags) : null;
   const ok = typed && typed.code === undefined ? typed : null;
   const noD20 = ok && !ok.hasD20 && roller.mode !== 'normal';
 
@@ -71,7 +78,9 @@ export function FreeRoller({ roller }: { roller: Roller }) {
           const name = [
             `d${faces}, ${t('battle.rollThis')}`,
             withMode && t(`battle.withMode.${roller.mode as 'advantage'}`),
-            roller.party && t('battle.forParty', { name: roller.party }),
+            roller.hidden
+              ? t('battle.hiddenRoll')
+              : roller.party && t('battle.forParty', { name: roller.party }),
           ];
           return (
             <li key={faces}>
@@ -116,7 +125,7 @@ export function FreeRoller({ roller }: { roller: Roller }) {
               setText(event.target.value);
               setShownError(null);
             }}
-            placeholder={t('free.placeholder')}
+            placeholder={t(tags.length > 0 ? 'free.placeholder' : 'free.placeholderNoTags')}
             autoComplete="off"
             spellCheck={false}
             aria-invalid={shownError ? true : undefined}

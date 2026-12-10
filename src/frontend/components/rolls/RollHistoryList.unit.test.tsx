@@ -47,6 +47,11 @@ describe('RollHistoryList', () => {
           }),
           entry({ id: 'd', origin: 'party', who: {}, what: 'save:DEX' }),
           entry({ id: 'e', local: true, what: 'check:STR' }),
+          entry({
+            id: 'f',
+            origin: 'party',
+            who: { actor: 'gm-user', gm: true, character: 'Arani' },
+          }),
         ]}
       />,
     );
@@ -55,6 +60,7 @@ describe('RollHistoryList', () => {
     expect(rows[1]).toContain('ana for Arani');
     expect(rows[2]).toContain(t.gm);
     expect(rows[2]).not.toContain('gm-user');
+    expect(rows[5]).toContain(`${t.gm} for Arani`);
     expect(rows[3]).toContain(t.someone);
     expect(rows[4]).toContain(`Mirela · ${t.local}`);
   });

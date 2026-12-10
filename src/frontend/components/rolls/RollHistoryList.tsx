@@ -1,5 +1,7 @@
 'use client';
 
+import type { ReactNode } from 'react';
+
 import { useFormatter, useTranslations } from 'next-intl';
 
 import type { HistoryEntry } from '@frontend/lib/rolls/roll-history';
@@ -14,12 +16,15 @@ export function RollHistoryList({
   available,
   labelOf,
   afterShown = false,
+  actionOf,
 }: {
   /** The newest roll is shown elsewhere and left out of `entries`. */
   afterShown?: boolean;
   entries: readonly HistoryEntry[];
   available: boolean;
   labelOf: (entry: HistoryEntry) => string;
+  /** What can still be done with an earlier roll. */
+  actionOf?: (entry: HistoryEntry) => ReactNode;
 }) {
   const t = useTranslations('rolls.history');
   const format = useFormatter();
@@ -27,9 +32,7 @@ export function RollHistoryList({
   const whoOf = (entry: HistoryEntry) => {
     if (entry.origin === 'own') return entry.who.character ?? t('you');
     const actor = entry.who.gm ? t('gm') : (entry.who.actor ?? t('someone'));
-    return entry.who.character && !entry.who.gm
-      ? t('by', { actor, character: entry.who.character })
-      : actor;
+    return entry.who.character ? t('by', { actor, character: entry.who.character }) : actor;
   };
 
   return (
@@ -60,13 +63,19 @@ export function RollHistoryList({
                 <span className="text-caption text-muted-foreground truncate">
                   {whoOf(entry)}
                   {entry.local && ` · ${t('local')}`}
+                  {entry.hidden && ` · ${t('hidden')}`}
                   {' · '}
                   <time dateTime={new Date(entry.at).toISOString()} data-testid="roll-time">
                     {format.dateTime(entry.at, { hour: '2-digit', minute: '2-digit' })}
                   </time>
                 </span>
               </div>
-              <span className="font-mono text-lg font-bold tabular-nums">{entry.displayTotal}</span>
+              <div className="flex shrink-0 items-center gap-3">
+                {actionOf?.(entry)}
+                <span className="font-mono text-lg font-bold tabular-nums">
+                  {entry.displayTotal}
+                </span>
+              </div>
             </li>
           ))}
         </ol>

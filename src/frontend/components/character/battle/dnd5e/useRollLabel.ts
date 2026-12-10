@@ -3,6 +3,7 @@ import { useCallback } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 
 import { useItems } from '@frontend/hooks/useItems';
+import { REVEALED } from '@frontend/lib/rolls/roll-history';
 
 import { parseGeneratedActionId } from '@shared/systems/dnd5e/actions/action-ids';
 import { toLocalized } from '@shared/systems/dnd5e/dice/tag-aliases';
@@ -36,6 +37,7 @@ export function useRollLabel() {
       own?: (ref: string) => { name: string } | null,
     ): string => {
       if (what === 'initiative') return t('initiative');
+      if (what === REVEALED) return t('revealed');
       const [kind, rest] = [what.slice(0, what.indexOf(':')), what.slice(what.indexOf(':') + 1)];
       if (kind === 'save' || kind === 'check') {
         return t(kind, { ability: tAttributes(rest as 'STR') });

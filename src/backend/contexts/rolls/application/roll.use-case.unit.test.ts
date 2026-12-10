@@ -53,6 +53,7 @@ function setup(facts: Partial<LoadedRollFacts> = {}) {
       conditionsOf: vi.fn(async () => [{ key: 'dnd5e:srd-5.2:condition:poisoned' }]),
     },
     publisher: { publish: vi.fn(async () => true) },
+    receipts: { issue: vi.fn(() => ({ token: 'signed', until: 99 })) },
     rollers: { dnd5e: new Dnd5eRoller(getClassCatalog(), getItemCatalog()) },
     newId: () => 'roll-1',
     random,
@@ -199,12 +200,29 @@ describe('RollUseCase', () => {
     expect(JSON.stringify(event)).not.toMatch(/dagger|char-1|Dragão/);
   });
 
-  it('hidden do mestre: autoriza, nunca publica, published false e sem recibo nesta etapa', async () => {
+  it('hidden do mestre: autoriza, nunca publica, published false, com o recibo do total', async () => {
     const { useCase, deps } = setup({ party: brought(false) });
     const result = await useCase.execute({ ...toParty, actorId: GM, hidden: true });
     expect(result).toMatchObject({ hidden: true, published: false, target: `party:${PARTY}` });
-    expect(result).not.toHaveProperty('receipt');
+    expect(result.receipt).toEqual({ token: 'signed', until: 99 });
+    expect(deps.receipts.issue).toHaveBeenCalledExactlyOnceWith({
+      rollId: 'roll-1',
+      actorId: GM,
+      partyId: PARTY,
+      characterId: CHARACTER,
+      total: result.displayTotal,
+    });
     expect(deps.publisher.publish).not.toHaveBeenCalled();
+  });
+
+  it('rolagem pública ou só para si não tem recibo; escondida sem chave também não', async () => {
+    const { useCase, deps } = setup({ party: brought(false) });
+    expect(await useCase.execute({ ...toParty, actorId: GM })).not.toHaveProperty('receipt');
+    expect(await useCase.execute(request())).not.toHaveProperty('receipt');
+    expect(deps.receipts.issue).not.toHaveBeenCalled();
+    deps.receipts.issue.mockReturnValue(null as never);
+    const unsigned = await useCase.execute({ ...toParty, actorId: GM, hidden: true });
+    expect(unsigned).not.toHaveProperty('receipt');
   });
 
   it('hidden com destino self: 403 antes de ler qualquer coisa', async () => {
