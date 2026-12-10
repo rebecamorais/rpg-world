@@ -109,7 +109,9 @@ const posts = () =>
 
 const tree = (battle = true) => (
   <UserProvider user={{ id: 'u1', email: 'u1@example.com' }}>
-    <RollSessionProvider rollerName="Mirela">{battle && <BattleView />}</RollSessionProvider>
+    <RollSessionProvider rollerId="mirela" rollerName="Mirela">
+      {battle && <BattleView />}
+    </RollSessionProvider>
   </UserProvider>
 );
 const renderBattle = () => renderWithProviders(tree());
@@ -153,6 +155,7 @@ describe('BattleView', () => {
       .mockReset()
       .mockRejectedValue(new APIError('x', 404, { error: 'roll_error_not_held' }));
     localStorage.clear();
+    sessionStorage.clear();
     localStorage.setItem('rpgworld:roll-look:u1', 'instant');
   });
 
@@ -315,6 +318,49 @@ describe('BattleView', () => {
     expect(JSON.parse(localStorage.getItem('rpgworld:rolls:u1')!).entries).toMatchObject([
       { id: 'r1', origin: 'own', displayTotal: 14 },
     ]);
+  });
+
+  describe('página recarregada no meio da rolagem', () => {
+    it('acha a rolagem e mostra, sem rolar outra; o dano vem logo abaixo', async () => {
+      vi.mocked(rpgWorldApi.post).mockReturnValue(new Promise(() => {}));
+      const { unmount } = renderBattle();
+      await userEvent.click(screen.getByRole('button', { name: /^To hit/ }));
+      unmount();
+      const { requestId, what } = posts()[0];
+      vi.mocked(rpgWorldApi.get).mockResolvedValue(official({ what, type: 'attack' }));
+      renderBattle();
+      expect(await total()).toHaveTextContent('14');
+      expect(rpgWorldApi.get).toHaveBeenCalledExactlyOnceWith(
+        `/api/rolls?requestId=${requestId}`,
+        expect.anything(),
+      );
+      expect(rpgWorldApi.post).toHaveBeenCalledTimes(1);
+      expect(
+        screen.getByRole('button', { name: new RegExp(`^${t.battle.rollDamage}`) }),
+      ).toBeInTheDocument();
+      expect(sessionStorage).toHaveLength(0);
+    });
+
+    it('sem resposta guardada, diz que não sabe', async () => {
+      vi.mocked(rpgWorldApi.post).mockReturnValue(new Promise(() => {}));
+      const { unmount } = renderBattle();
+      await rollStealth();
+      unmount();
+      renderBattle();
+      expect(await screen.findByRole('alert')).toHaveTextContent(t.result.unknownSelf);
+      expect(screen.queryByTestId('roll-total')).not.toBeInTheDocument();
+    });
+
+    it('uma rolagem que já terminou não volta', async () => {
+      vi.mocked(rpgWorldApi.post).mockResolvedValue(official());
+      const { unmount } = renderBattle();
+      await rollStealth();
+      await total();
+      unmount();
+      renderBattle();
+      expect(screen.getByText(t.panel.idle)).toBeInTheDocument();
+      expect(rpgWorldApi.get).not.toHaveBeenCalled();
+    });
   });
 
   describe('vantagem e desvantagem', () => {

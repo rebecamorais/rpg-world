@@ -60,11 +60,14 @@ const DOUBLE_PRESS_MS = 450;
 
 export function createRollController<Request extends { what: string }, Roll>({
   recall,
+  onSettled,
   newId = () => crypto.randomUUID(),
   now = () => performance.now(),
 }: {
   /** Asks for the answer to a request again, without rolling; null when nobody has it. */
   recall: (requestId: string) => Promise<RollAnswer<Roll> | null>;
+  /** What became of this request is now known: its result, or that it was refused. */
+  onSettled?: (requestId: string) => void;
   newId?: () => string;
   now?: () => number;
 }) {
@@ -90,6 +93,7 @@ export function createRollController<Request extends { what: string }, Roll>({
   const deliver = (job: J, roll: Roll, recovered = false) => {
     if (job.delivered) return;
     job.delivered = true;
+    onSettled?.(job.id);
     // A roll recovered after another one took the screen still goes to the history
     if (job === current) set({ phase: 'result', request: job.request, roll });
     handlers?.onResult(job.request, roll, { recovered, outdated: job !== current });
@@ -104,19 +108,19 @@ export function createRollController<Request extends { what: string }, Roll>({
     deliver(job, roll);
   };
 
-  const refuse = (job: J, { code, retryAfter }: { code: string; retryAfter?: number }) =>
+  const refuse = (job: J, { code, retryAfter }: { code: string; retryAfter?: number }) => {
+    onSettled?.(job.id);
     set({
       phase: 'refused',
       request: job.request,
       code,
       ...(retryAfter !== undefined && { retryAfter }),
     });
+  };
 
   /** Looks for the lost answer. It never asks for a new roll. */
-  const check = async () => {
-    const job = current;
-    if (!job || state.phase !== 'unknown') return;
-    set({ ...state, checking: true });
+  const look = async (job: J) => {
+    set({ phase: 'unknown', request: job.request, checking: true });
     const answer = await recall(job.id).catch(() => null);
     if (job.delivered) return;
     if (answer?.status === 'done') return deliver(job, answer.roll, true);
@@ -150,9 +154,8 @@ export function createRollController<Request extends { what: string }, Roll>({
       handlers?.onNoResult?.(job.request);
       return;
     }
-    set({ phase: 'unknown', request: job.request, checking: true });
     handlers?.onNoResult?.(job.request);
-    void check();
+    void look(job);
   };
 
   return {
@@ -212,7 +215,28 @@ export function createRollController<Request extends { what: string }, Roll>({
     },
 
     reveal,
-    check,
+
+    /** Looks again, unless it already is. */
+    async check() {
+      if (current && state.phase === 'unknown' && !state.checking) await look(current);
+    },
+
+    /**
+     * A roll sent before the page was loaded again: its answer is looked for, never rolled. Only
+     * on a screen where nothing has been rolled yet.
+     */
+    resume(id: string, request: Request) {
+      if (state.phase !== 'idle') return;
+      current = {
+        id,
+        request,
+        look: 'instant',
+        startedAt: now(),
+        heard: null,
+        delivered: false,
+      };
+      void look(current);
+    },
 
     /**
      * A roll of this person heard on the party's channel. True when it is the one on screen: it is

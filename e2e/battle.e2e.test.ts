@@ -236,6 +236,31 @@ test.describe('aba Batalha (#366)', () => {
     expect(rolls).toBe(1);
   });
 
+  test('página recarregada no meio: a rolagem feita aparece, sem rolar outra', async ({
+    page,
+    user: _,
+  }) => {
+    const id = await createCharacter(page, 'Reloaded');
+    await openBattle(page, id);
+    let rolls = 0;
+    let made: { displayTotal: number } | undefined;
+    // The server rolls, and its answer never arrives
+    await page.route('**/api/rolls', async (route) => {
+      rolls += 1;
+      made = await (await route.fetch()).json();
+    });
+    await group(page, 'Checks');
+    await stealth(page).click();
+    await expect.poll(() => made?.displayTotal).toBeDefined();
+    await page.reload();
+    await expect(page.getByTestId('roll-total')).toHaveText(String(made?.displayTotal));
+    await expect(result(page).getByRole('heading')).toContainText('Stealth');
+    // Known now: the next reload has nothing to look for
+    await page.reload();
+    await expect(page.getByText('Tap a number to roll it.')).toBeVisible();
+    expect(rolls).toBe(1);
+  });
+
   test('tempo esgotado: não afirma o que não sabe, e não rola de novo', async ({
     page,
     user: _,

@@ -51,7 +51,8 @@ Não existe o estado "falhou, nada foi rolado": queda de rede, tempo esgotado e 
 - `GET /api/rolls?requestId=` devolve o resultado guardado, só a quem pediu. Nunca rola. Se não houver, `roll_error_not_held`, que **não** prova que nada foi rolado.
 - Sem resposta, a tela procura sozinha uma vez, de novo quando a rede volta e quando a pessoa pede. Nunca refaz o pedido.
 - O evento da mesa leva o `requestId`. Se for o do pedido que está na tela, ele é a resposta. Antes a comparação era pelo nome da ação.
-- **Limites conhecidos:** outra instância do servidor não tem a resposta, e recarregar a página no meio da rolagem perde o pedido (o evento da mesa continua no histórico dos outros). Garantia completa exigiria gravar rolagens no banco, contra a decisão de não gravar nada.
+- **Recarregar a página** não perde a rolagem (dona, 10/12): qual pedido ficou sem resposta é guardado no `sessionStorage` da aba, por conta e personagem, por 2 minutos, sem nenhum número. Ao voltar, a tela procura a resposta; nunca rola de novo. Sair da conta apaga.
+- **Limites conhecidos:** outra instância do servidor não tem a resposta, e fechar a aba no meio da rolagem perde o pedido (o evento da mesa continua no histórico dos outros). Garantia completa exigiria gravar rolagens no banco, contra a decisão de não gravar nada.
 
 ## Sair da tela
 

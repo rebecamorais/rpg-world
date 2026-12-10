@@ -199,6 +199,45 @@ describe('createRollController', () => {
     });
   });
 
+  describe('a página foi recarregada', () => {
+    it('procura a resposta do pedido de antes, sem rolar, e entrega uma vez', async () => {
+      const { controller, recall, onResult, asked, state } = setup({
+        recall: vi.fn(async () => done(12)),
+      });
+      controller.resume('before', { what: 'a' });
+      expect(state()).toMatchObject({ phase: 'unknown', checking: true });
+      void controller.check();
+      await wait(0);
+      expect(recall).toHaveBeenCalledExactlyOnceWith('before');
+      expect(state()).toMatchObject({ phase: 'result', roll: 12 });
+      expect(onResult).toHaveBeenCalledOnce();
+      expect(asked).toHaveLength(0);
+    });
+
+    it('não toma o lugar de uma rolagem feita aqui', async () => {
+      const { controller, press, recall, state } = setup();
+      press('b');
+      controller.resume('before', { what: 'a' });
+      expect(recall).not.toHaveBeenCalled();
+      expect(state()).toMatchObject({ request: { what: 'b' } });
+    });
+  });
+
+  it('onSettled: no resultado e na recusa; nunca enquanto não se sabe', async () => {
+    const onSettled = vi.fn();
+    const answers: Answer[] = [done(1), { status: 'refused', code: 'no' }, { status: 'unknown' }];
+    for (const [i, answer] of answers.entries()) {
+      const controller = createRollController<{ what: string }, number>({
+        recall: async () => null,
+        onSettled,
+        newId: () => `id${i}`,
+      });
+      controller.roll({ what: 'a' }, { look: 'instant', ask: async () => answer });
+      await wait(0);
+    }
+    expect(onSettled.mock.calls).toEqual([['id0'], ['id1']]);
+  });
+
   describe('a tela some', () => {
     it('no pouso: entrega na hora', async () => {
       const { press, asked, controller, onResult } = setup();

@@ -112,7 +112,7 @@ export function CharacterSheetShell({ children }: { children: ReactNode }) {
           {readOnly && partyId && <ReadOnlyBar partyId={partyId} />}
           <OfflineNotice />
           {/* Above the tabs, so changing tab in the middle of a roll doesn't lose it */}
-          <RollSessionProvider key={id} rollerName={character.name}>
+          <RollSessionProvider key={id} rollerId={id} rollerName={character.name}>
             {children}
           </RollSessionProvider>
         </div>

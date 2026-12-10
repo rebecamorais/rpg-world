@@ -103,7 +103,9 @@ export function BattleView() {
       party: target.party,
       combatParty: target.combatParty,
     };
-    session.roll(request, (requestId) => (isDemo ? here(request) : official(request, requestId)));
+    session.roll(request, (requestId) => (isDemo ? here(request) : official(request, requestId)), {
+      local: isDemo,
+    });
   };
 
   const roller: Roller = {
@@ -199,7 +201,12 @@ export function BattleView() {
         }
         labelOf={(entry) => labelOf(entry, sheet.itemOf)}
         next={next}
-        onRollHere={(request) => session.roll(request, () => here(request), { deliberate: true })}
+        onRollHere={(request) =>
+          session.roll(request, () => here(request), {
+            deliberate: true,
+            local: true,
+          })
+        }
       />
     </div>
   );
