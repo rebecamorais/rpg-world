@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 
 import { RollTile } from '@frontend/components/rolls/RollTile';
-import type { Roller } from '@frontend/components/rolls/roll-request';
+import type { PressedDice, Roller } from '@frontend/components/rolls/roll-request';
 import { Button } from '@frontend/components/ui/button';
 
 import type { SheetAction } from '@shared/systems/dnd5e/actions/action-lifecycle';
@@ -18,8 +18,8 @@ export interface DamageLine {
   text: string;
   criticalText: string;
   type: string;
-  /** Its first die. */
-  faces?: number;
+  /** Its dice, not doubled. */
+  dice?: PressedDice[];
   versatile: boolean;
 }
 
@@ -101,7 +101,7 @@ function ActionCard({
               what: line.what,
               title: t('what.damageOf', { name }),
               mode: critical ? 'critical' : 'normal',
-              faces: line.faces,
+              dice: line.dice,
               actionId: action.id,
             }}
             roller={roller}
@@ -199,7 +199,7 @@ export function DamageNext({
               what: line.what,
               title,
               mode: critical ? 'critical' : 'normal',
-              faces: line.faces,
+              dice: line.dice,
               actionId,
             })
           }

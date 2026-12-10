@@ -9,7 +9,7 @@ import { PRESENTATIONS } from '@frontend/lib/rolls/roll-presentation';
 import type { RollSession } from './RollSession';
 
 /** How this person's rolls appear, everywhere they roll. */
-export function RollPresentationPicker({ look }: { look: RollSession['look'] }) {
+export function RollPresentationPicker({ look, stage }: Pick<RollSession, 'look' | 'stage'>) {
   const t = useTranslations('rolls.look');
   const name = useId();
   return (
@@ -31,6 +31,11 @@ export function RollPresentationPicker({ look }: { look: RollSession['look'] }) 
           </span>
         </label>
       ))}
+      {look.chosen === 'immersive' && !look.reduced && stage.status === 'unavailable' && (
+        <p role="status" className="text-caption text-warning-flare">
+          {t('unavailable')}
+        </p>
+      )}
       {look.reduced && <p className="text-caption text-muted-foreground">{t('reduced')}</p>}
     </fieldset>
   );

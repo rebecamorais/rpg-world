@@ -392,6 +392,94 @@ test.describe('aba Batalha (#366)', () => {
       .toBeNull();
   });
 
+  test('dados 3D: só quem liga baixa, e eles param no número do servidor', async ({
+    page,
+    user: _,
+  }) => {
+    // Whatever the files are called: three.js and the physics, by what is written in them
+    const heavy = new Set<string>();
+    const reading: Promise<void>[] = [];
+    page.on('response', (response) => {
+      if (response.request().resourceType() !== 'script') return;
+      reading.push(
+        response.text().then(
+          (code) => {
+            if (/webglcontextlost|ConvexPolyhedron/.test(code)) heavy.add(response.url());
+          },
+          () => {},
+        ),
+      );
+    });
+    const id = await createCharacter(page, 'Dice');
+    await openBattle(page, id);
+    await group(page, 'Checks');
+    await stealth(page).click();
+    await expect(page.getByTestId('roll-total')).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    await Promise.all(reading);
+    expect([...heavy]).toEqual([]);
+    await expect(page.getByTestId('dice-tray')).toHaveCount(0);
+
+    await group(page, 'Dice');
+    await page.getByRole('radio', { name: /^3D dice/ }).check();
+    const tray = page.getByTestId('dice-tray');
+    await expect(tray).toHaveAttribute('data-ready', 'true', { timeout: 20_000 });
+    expect(heavy.size).toBeGreaterThan(0);
+
+    await group(page, 'Checks');
+    await page.getByRole('radio', { name: 'Advantage', exact: true }).check();
+    const rolled = rolling(page);
+    await stealth(page).click();
+    const body = await (await rolled).json();
+    // How the dice really lie on the table, read from their position
+    await expect(tray).toHaveAttribute('data-reads', (body.parts[0].rolls as number[]).join(' '));
+    await expect(page.getByTestId('roll-total')).toHaveText(String(body.displayTotal));
+  });
+
+  test('WebGL perdido com os dados no ar: o resultado aparece, com um só pedido', async ({
+    page,
+    user: _,
+  }) => {
+    const id = await createCharacter(page, 'Lost');
+    await openBattle(page, id);
+    await group(page, 'Dice');
+    await page.getByRole('radio', { name: /^3D dice/ }).check();
+    const tray = page.getByTestId('dice-tray');
+    await expect(tray).toHaveAttribute('data-ready', 'true', { timeout: 20_000 });
+    let rolls = 0;
+    let answer = () => {};
+    const held = new Promise<void>((resolve) => (answer = resolve));
+    await page.route('**/api/rolls', async (route) => {
+      rolls += 1;
+      await held;
+      await route.continue();
+    });
+    await page.getByRole('button', { name: 'd20, roll' }).click();
+    await expect(page.getByTestId('roll-state')).toHaveAttribute('data-phase', 'rolling');
+    await tray.evaluate((canvas: HTMLCanvasElement) =>
+      canvas.getContext('webgl2')!.getExtension('WEBGL_lose_context')!.loseContext(),
+    );
+    await expect(tray).toHaveCount(0);
+    answer();
+    await expect(page.getByTestId('roll-total')).toBeVisible();
+    await expect(page.getByText('3D dice don’t work on this device')).toBeVisible();
+    expect(rolls).toBe(1);
+  });
+
+  test('sem WebGL: avisa, e a rolagem aparece no modo Rápido', async ({ page, user: _ }) => {
+    await page.addInitScript(() => {
+      HTMLCanvasElement.prototype.getContext = () => null;
+    });
+    const id = await createCharacter(page, 'Flat');
+    await openBattle(page, id);
+    await group(page, 'Dice');
+    await page.getByRole('radio', { name: /^3D dice/ }).check();
+    await expect(page.getByText('3D dice don’t work on this device')).toBeVisible();
+    await group(page, 'Checks');
+    await stealth(page).click();
+    await expect(page.getByTestId('roll-total')).toBeVisible();
+  });
+
   test('movimento reduzido: instantâneo, e nada do painel anima', async ({ page, user: _ }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const id = await createCharacter(page, 'Still');

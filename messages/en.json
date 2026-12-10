@@ -2303,7 +2303,12 @@
         "name": "Instant",
         "description": "The result appears as soon as it is ready."
       },
-      "reduced": "This device asks for less motion, so results appear at once."
+      "reduced": "This device asks for less motion, so results appear at once.",
+      "immersive": {
+        "name": "3D dice",
+        "description": "Dice roll across the screen, for about a second."
+      },
+      "unavailable": "3D dice don’t work on this device, so rolls appear as Quick."
     }
   }
 }

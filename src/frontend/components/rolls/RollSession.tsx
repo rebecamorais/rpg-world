@@ -23,6 +23,7 @@ import type { HistoryEntry } from '@frontend/lib/rolls/roll-history';
 
 import type { D20Mode, RollRequest } from './roll-request';
 import { useCriticalMarks } from './useCriticalMarks';
+import { useDiceStage } from './useDiceStage';
 
 type Ask = (requestId: string) => Promise<RollAnswer<HistoryEntry>>;
 
@@ -33,6 +34,7 @@ function useRollSessionState(rollerId: string, rollerName: string) {
   const history = useRollHistory();
   const marks = useCriticalMarks();
   const look = useRollPresentation();
+  const stage = useDiceStage();
   const online = useOnline();
   const [mode, setMode] = useState<D20Mode>('normal');
   const who = useMemo(() => ({ character: rollerName }), [rollerName]);
@@ -85,11 +87,13 @@ function useRollSessionState(rollerId: string, rollerName: string) {
   }, [online, controller]);
 
   const chosen = look.presentation;
+  const { accepts } = stage;
   /** False when the press repeats a roll on its way; it then spends nothing. */
   const roll = useCallback(
     (request: RollRequest, ask: Ask, { deliberate = false, local = false } = {}): boolean => {
       const taken = controller.roll(request, {
-        look: chosen,
+        // Dice still loading, broken, or too many for the table: drawn flat
+        look: chosen === 'immersive' && !accepts(request) ? 'quick' : chosen,
         deliberate,
         ask(requestId) {
           // One made here has no answer to come back for
@@ -102,10 +106,10 @@ function useRollSessionState(rollerId: string, rollerName: string) {
       if (taken && spent) setMode((now) => (now === spent ? 'normal' : now));
       return taken;
     },
-    [controller, chosen, pending],
+    [controller, chosen, accepts, pending],
   );
 
-  return { state, roll, controller, history, marks, mode, setMode, look, who };
+  return { state, roll, controller, history, marks, mode, setMode, look, stage, who };
 }
 
 export type RollSession = ReturnType<typeof useRollSessionState>;

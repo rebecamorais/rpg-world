@@ -69,13 +69,13 @@ Não existe o estado "falhou, nada foi rolado": queda de rede, tempo esgotado e 
 
 ## Tempos
 
-| Modo                         | Toque até o número | Pouso mínimo depois da resposta |
-| ---------------------------- | ------------------ | ------------------------------- |
-| Instantâneo                  | o da resposta      | 0                               |
-| Rápido                       | 550 ms             | 180 ms                          |
-| Imersivo (PR 2), a confirmar | 1.100 ms           | 650 ms                          |
+| Modo                | Toque até o número | Pouso mínimo depois da resposta |
+| ------------------- | ------------------ | ------------------------------- |
+| Instantâneo         | o da resposta      | 0                               |
+| Rápido              | 550 ms             | 180 ms                          |
+| Dados 3D (Imersivo) | 1.100 ms           | 650 ms                          |
 
-`pouso = máximo(mínimo, alvo − espera)`. Erros aparecem na hora. O mesmo botão é ignorado até o resultado dele aparecer e por 450 ms depois do toque.
+`pouso = máximo(mínimo, alvo − espera)`. Nos dados 3D, uma rolagem até 4 s depois do último resultado tem alvo de 750 ms. Erros aparecem na hora. O mesmo botão é ignorado até o resultado dele aparecer e por 450 ms depois do toque.
 
 A preferência é da conta, neste navegador (`rpgworld:roll-look:<userId>`; o demo tem a dele). "Reduzir movimento" usa sempre o Instantâneo, sem mudar o que foi escolhido.
 
@@ -91,9 +91,11 @@ A preferência é da conta, neste navegador (`rpgworld:roll-look:<userId>`; o de
 - Nada avisa a mesa que alguém começou a rolar: isso revelaria uma rolagem escondida (#367).
 - A rolagem dos outros entra no histórico quando chega. **Ninguém espera para parecer sincronizado** (pedido da dona).
 
-## Dados 3D (PR 2)
+## Dados 3D
 
 - Só com o modo Imersivo ligado, e carregados depois que a página fica ociosa. **Com o modo desligado, nem código nem recurso do 3D entram no primeiro download**, conferido no build.
 - Se não estão prontos no toque, ou o WebGL cai, aquela rolagem usa o dado plano. Nenhuma falha de desenho refaz o pedido.
 - Até 12 sólidos; acima disso, e para d2 e d3, o dado plano. O d100 são dois dados.
-- A camada não recebe toques e é `aria-hidden`. Som desligado por padrão.
+- A camada não recebe toques e é `aria-hidden`. Não há som.
+- O desenho só observa a sessão de rolagem: quem mostra o número é o relógio do controlador, com ou sem desenho.
+- A cor é um parâmetro do `DiceTray`; hoje é a do personagem. A escolha pelo jogador fica para depois (dona, 10/12).

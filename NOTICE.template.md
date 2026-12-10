@@ -22,6 +22,13 @@ Creative Commons Attribution 3.0 (CC BY 3.0), disponível em
 Usado em: ícones de jogo da interface (`src/frontend/constants/game-icons.svg`), inclusive as
 imagens padrão dos itens.
 
+## Dados 3D
+
+O modo "Dados 3D" das rolagens usa duas bibliotecas sob a licença MIT, cujo texto acompanha cada
+pacote: [three.js](https://github.com/mrdoob/three.js) (Copyright © 2010-2026 three.js authors) e
+[cannon-es](https://github.com/pmndrs/cannon-es) (Copyright (c) 2015 cannon.js Authors). Os dados
+são desenhados pelo próprio app, sem imagens nem modelos de terceiros.
+
 ## Marcas
 
 O RPG World não é afiliado, endossado nem patrocinado pela Wizards of the Coast. Dungeons & Dragons

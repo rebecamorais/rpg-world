@@ -23,6 +23,8 @@ export type RollState<Request, Roll> =
       look: Presentation;
       answered: boolean;
       slow: boolean;
+      /** For what is drawn landing on it. Nothing may write it down before the result. */
+      landing?: { roll: Roll; ms: number };
     }
   | { phase: 'result'; request: Request; roll: Roll }
   /** `checking`: asking for the lost answer again, which never rolls. */
@@ -48,6 +50,8 @@ interface Job<Request, Roll> {
   request: Request;
   look: Presentation;
   startedAt: number;
+  /** From the last result shown to this press. */
+  sinceLast: number;
   /** This roll as heard on the party's channel, which may come before the answer, or instead. */
   heard: Roll | null;
   delivered: boolean;
@@ -78,6 +82,7 @@ export function createRollController<Request extends { what: string }, Roll>({
   let current: J | null = null;
   let held: { job: J; roll: Roll } | null = null;
   let last = { what: '', at: -Infinity };
+  let shownAt = -Infinity;
   let timers: ReturnType<typeof setTimeout>[] = [];
   const listeners = new Set<() => void>();
 
@@ -93,6 +98,7 @@ export function createRollController<Request extends { what: string }, Roll>({
   const deliver = (job: J, roll: Roll, recovered = false) => {
     if (job.delivered) return;
     job.delivered = true;
+    if (job === current) shownAt = now();
     onSettled?.(job.id);
     // A roll recovered after another one took the screen still goes to the history
     if (job === current) set({ phase: 'result', request: job.request, roll });
@@ -135,7 +141,7 @@ export function createRollController<Request extends { what: string }, Roll>({
     stopTimers();
     if (answer.status === 'done') {
       held = { job, roll: answer.roll };
-      const ms = landingMs(job.look, now() - job.startedAt);
+      const ms = landingMs(job.look, now() - job.startedAt, job.sinceLast);
       if (ms === 0 || !attached) return reveal();
       set({
         phase: 'rolling',
@@ -144,6 +150,7 @@ export function createRollController<Request extends { what: string }, Roll>({
         look: job.look,
         answered: true,
         slow: false,
+        landing: { roll: answer.roll, ms },
       });
       // A timer, never the end of an animation: those don't run in a hidden tab
       timers.push(setTimeout(reveal, ms));
@@ -197,6 +204,7 @@ export function createRollController<Request extends { what: string }, Roll>({
         request,
         look,
         startedAt: at,
+        sinceLast: at - shownAt,
         heard: null,
         delivered: false,
       };
@@ -232,6 +240,7 @@ export function createRollController<Request extends { what: string }, Roll>({
         request,
         look: 'instant',
         startedAt: now(),
+        sinceLast: Infinity,
         heard: null,
         delivered: false,
       };
