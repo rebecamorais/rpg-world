@@ -3,6 +3,8 @@ import type { RollRequest } from '../domain/roll-request';
 
 export const makeRollsApi = (rollsContext: RollsContext) => ({
   roll: (request: RollRequest) => rollsContext.roll(request),
+  /** The answer to a request of `actorId` that got lost on the way. Never rolls. */
+  recall: (requestId: string, actorId: string) => rollsContext.recall(actorId, requestId),
   /** The parties `actorId` may roll this character to, with their combat. */
   targets: (characterId: string, actorId: string) => rollsContext.targets({ actorId, characterId }),
 });

@@ -57,7 +57,7 @@ async function refresh(queryClient: QueryClient, { queries, pendingWrite }: Noti
  * "encounter" for the combat (and a sheet in it being saved), "party" for who is at the table and
  * what they brought, "chest" for the chest. The view is then fetched again through the API, so
  * nobody receives what they may not see. Every SUBSCRIBED, including after a dropped connection,
- * fetches all of them again too. `live` is false while the channel isn't subscribed or the
+ * fetches all of them again too; a refused one fetches where each character may roll. `live` is false while the channel isn't subscribed or the
  * browser is offline: the channel takes a while to notice a dropped network, and until then the
  * screen would look current while nothing reaches it.
  *
@@ -110,6 +110,10 @@ export function usePartyChannel(
         const isSubscribed = status === 'SUBSCRIBED';
         setSubscribed(isSubscribed);
         if (isSubscribed) refreshAll();
+        // Refused or never answered: maybe no longer at the table, and no broadcast will say so
+        else if (status !== 'CLOSED') {
+          void queryClient.invalidateQueries({ queryKey: ROLL_TARGETS_QUERY_KEY });
+        }
       });
     })();
 

@@ -117,7 +117,8 @@
       "common_error_network": "No connection. Nothing was saved.",
       "common_error_offline": "No connection. Check your internet and try again.",
       "profile_error_username_invalid": "Use 3 to 30 lowercase letters, numbers or _.",
-      "roll_error_item_not_equipped": "This action’s item isn’t equipped. Equip it in the Inventory to roll it."
+      "roll_error_item_not_equipped": "This action’s item isn’t equipped. Equip it in the Inventory to roll it.",
+      "roll_error_not_held": "No answer is held for this roll."
     },
     "save": "Save",
     "saving": "Saving…",
@@ -2167,14 +2168,13 @@
       "other": "A rule may affect this roll and wasn’t applied."
     },
     "target": {
-      "legend": "Roll for",
+      "legend": "Rolls go to",
       "self": "Only me",
       "combat": "in combat",
-      "lastTime": "Last time: {name}",
-      "toParty": "To: {name}",
       "toSelf": "Only for you",
       "offline": "The connection to the table dropped; rolls may be missing.",
-      "removed": "You’re no longer at {name}. Rolls are only for you now."
+      "removed": "You’re no longer at {name}. Rolls are only for you now.",
+      "lastUsed": "last time"
     },
     "battle": {
       "vitals": "Combat numbers",
@@ -2185,16 +2185,10 @@
         "disadvantage": "Disadvantage"
       },
       "modeNeedsD20": "Advantage and disadvantage need exactly one d20.",
-      "saves": "Saving throws",
       "skills": "Skills",
       "abilities": "Ability checks",
-      "attacks": "Attacks",
       "attacksEmpty": "No attacks yet. Equip a weapon in the Inventory tab, or write an action there.",
-      "attack": "Attack",
       "damage": "Damage",
-      "critical": "Critical",
-      "criticalHint": "Doubles the damage dice.",
-      "properties": "Properties: {list}",
       "halfHint": "{rule}: half your proficiency bonus, rounded down.",
       "roll": "Roll {what}",
       "withMode": {
@@ -2203,7 +2197,19 @@
         "critical": "as a critical"
       },
       "forParty": "for {name}",
-      "demoLocal": "In the demo every roll is local: nothing is sent."
+      "demoLocal": "In the demo every roll is local: nothing is sent.",
+      "groups": "What to roll",
+      "groupNames": {
+        "attacks": "Attacks",
+        "saves": "Saves",
+        "checks": "Checks",
+        "dice": "Dice"
+      },
+      "rollThis": "roll",
+      "rollDamage": "Roll damage",
+      "rollCriticalDamage": "Roll critical damage",
+      "toHit": "To hit",
+      "nextCritical": "Next damage is a critical hit"
     },
     "what": {
       "save": "{ability} save",
@@ -2217,9 +2223,7 @@
     },
     "result": {
       "total": "Total",
-      "showSum": "Show the sum",
       "kept": "counts",
-      "fromFormula": "from the formula",
       "natural20": "Natural 20",
       "natural1": "Natural 1",
       "critical": "Critical hit",
@@ -2235,15 +2239,19 @@
         "critical": "critical"
       },
       "warnings": "Not applied",
-      "notPublished": "Rolled, but it didn’t reach the table.",
+      "notPublished": "Rolled, but there is no confirmation that it reached the table.",
       "copy": "Copy the text",
       "copied": "Copied",
       "local": "Local, not verified",
-      "failed": "The roll didn’t reach the server.",
-      "rollLocally": "Roll locally",
-      "unknown": "No answer in time: it may have reached the table.",
+      "rollLocally": "Roll on this device",
       "retryAfter": "Try again in {seconds} s.",
-      "announce": "{what}: {total}"
+      "announce": "{what}: {total}",
+      "dropped": "doesn’t count",
+      "unknownParty": "No answer from the server. The roll may have reached {name}: check with the table before rolling again.",
+      "unknownSelf": "No answer from the server, so there is no result to show.",
+      "check": "Look for the answer",
+      "checking": "Looking…",
+      "notFound": "Not found. That doesn’t mean it wasn’t rolled."
     },
     "history": {
       "title": "History",
@@ -2253,13 +2261,14 @@
       "someone": "Someone at the table",
       "you": "You",
       "by": "{actor} for {character}",
-      "local": "local"
+      "local": "local",
+      "noEarlier": "No earlier rolls."
     },
     "free": {
-      "title": "Free roll",
-      "formula": "Formula",
+      "formula": "Several dice",
       "placeholder": "1d20 + DEX",
-      "dice": "Dice"
+      "dice": "Dice",
+      "roll": "Roll"
     },
     "effects": {
       "disadvantage": "disadvantage",
@@ -2274,6 +2283,27 @@
       "applied": "Applied: {value}",
       "choose": "Apply to the combat, for:",
       "outOfRange": "The combat takes initiatives from −10 to 99."
+    },
+    "panel": {
+      "label": "Rolls",
+      "idle": "Tap a number to roll it.",
+      "rolling": "Rolling…",
+      "slow": "Still waiting for the server…",
+      "skip": "Rolling… tap to see it now",
+      "history": "History",
+      "nextMode": "Next d20: {mode}"
+    },
+    "look": {
+      "legend": "How your rolls appear",
+      "quick": {
+        "name": "Quick",
+        "description": "The die turns for about half a second."
+      },
+      "instant": {
+        "name": "Instant",
+        "description": "The result appears as soon as it is ready."
+      },
+      "reduced": "This device asks for less motion, so results appear at once."
     }
   }
 }

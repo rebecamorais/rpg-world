@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { messages, renderWithProviders } from '@tests/helpers/render';
 import { describe, expect, it, vi } from 'vitest';
 
-import { RollResultPanel, type ShownRoll } from './RollResultPanel';
+import { RollResult, type ShownRoll } from './RollResult';
 
 vi.mock('@frontend/hooks/useConditions', () => {
   const list = [{ key: 'dnd5e:srd-5.1:condition:poisoned', name: 'Poisoned' }];
@@ -15,8 +15,6 @@ vi.mock('@frontend/hooks/useConditions', () => {
 const t = messages.rolls.result;
 
 const stealth: ShownRoll = {
-  what: 'skill:stealth',
-  type: 'check',
   mode: 'advantage',
   parts: [
     {
@@ -32,38 +30,28 @@ const stealth: ShownRoll = {
     { kind: 'number', sign: -1, value: 1 },
   ],
   markers: { natural20: false, natural1: false, critical: false },
-  total: 17,
   displayTotal: 17,
   warnings: [],
   published: true,
   local: false,
+  partyId: 'p1',
 };
 
-const show = (roll: Partial<ShownRoll>, onRollLocally?: () => void) =>
-  renderWithProviders(
-    <RollResultPanel
-      title="Stealth"
-      outcome={{ kind: 'roll', roll: { ...stealth, ...roll } }}
-      onRollLocally={onRollLocally}
-    />,
-  );
+const show = (roll: Partial<ShownRoll>) =>
+  renderWithProviders(<RollResult title="Stealth" roll={{ ...stealth, ...roll }} />);
 
-describe('RollResultPanel', () => {
-  it('o total grande, o modo e a soma com cada parte traduzida', async () => {
+describe('RollResult', () => {
+  it('o total, o modo e a soma sempre à vista, com cada parte traduzida', () => {
     show({});
     expect(screen.getByTestId('roll-total')).toHaveTextContent('17');
-    expect(screen.getByText(t.modes.advantage)).toBeInTheDocument();
-    await userEvent.click(screen.getByText(t.showSum));
+    expect(screen.getByRole('heading')).toHaveTextContent(`Stealth ${t.modes.advantage}`);
     const sum = screen.getByTestId('roll-sum');
     // Both d20s, the one that counts marked, the other struck through
     expect(within(sum).getByText('4')).toHaveClass('line-through');
-    expect(within(sum).getByText('15', { exact: false })).toHaveTextContent(`15 (${t.kept})`);
-    expect(within(sum).getByText('Dexterity')).toBeInTheDocument();
-    expect(within(sum).getByText(t.fromFormula)).toBeInTheDocument();
-    expect(sum).toHaveTextContent('− 1');
+    expect(sum).toHaveTextContent(`4 (${t.dropped}) 15 (${t.kept}) + 3 Dexterity − 1`);
   });
 
-  it('d20 elevado pelo Talento Confiável: 7→10 com o nome da regra', async () => {
+  it('d20 elevado pelo Talento Confiável: 7→10 com o nome da regra', () => {
     show({
       mode: 'normal',
       parts: [
@@ -82,8 +70,9 @@ describe('RollResultPanel', () => {
         },
       ],
     });
-    await userEvent.click(screen.getByText(t.showSum));
-    expect(screen.getByTestId('roll-sum')).toHaveTextContent(`7→10(${t.rules['reliable-talent']})`);
+    expect(screen.getByTestId('roll-sum')).toHaveTextContent(
+      `7→10 (${t.rules['reliable-talent']})`,
+    );
   });
 
   it('20 e 1 naturais e o crítico são ditos em palavra, com cor de token', () => {
@@ -94,7 +83,6 @@ describe('RollResultPanel', () => {
     expect(screen.getByText(t.natural1)).toHaveClass('text-danger-flare');
     second.unmount();
     show({
-      type: 'attack',
       markers: { natural20: false, natural1: false, critical: true },
       critRange: { from: 19, rule: 'improved-critical' },
     });
@@ -159,39 +147,26 @@ describe('RollResultPanel', () => {
     expect(screen.queryByText(t.notPublished)).not.toBeInTheDocument();
   });
 
-  it('falha: oferece rolar localmente, e só rola no toque', async () => {
-    const onRollLocally = vi.fn();
-    renderWithProviders(
-      <RollResultPanel
-        title="Stealth"
-        outcome={{ kind: 'failed' }}
-        onRollLocally={onRollLocally}
-      />,
-    );
-    expect(screen.getByRole('alert')).toHaveTextContent(t.failed);
-    expect(onRollLocally).not.toHaveBeenCalled();
-    await userEvent.click(screen.getByRole('button', { name: t.rollLocally }));
-    expect(onRollLocally).toHaveBeenCalledTimes(1);
+  it('só para mim: nunca diz que não chegou à mesa', () => {
+    show({ published: false, partyId: undefined });
+    expect(screen.queryByText(t.notPublished)).not.toBeInTheDocument();
   });
 
-  it('tempo esgotado: pode ter chegado à mesa', () => {
-    renderWithProviders(
-      <RollResultPanel title="Stealth" outcome={{ kind: 'unknown' }} onRollLocally={vi.fn()} />,
-    );
-    expect(screen.getByRole('alert')).toHaveTextContent(t.unknown);
-  });
-
-  it('recusa (4xx): a mensagem do código, sem a opção local', () => {
-    renderWithProviders(
-      <RollResultPanel
-        title="Stealth"
-        outcome={{ kind: 'refused', code: 'roll_error_rate_limited', retryAfter: 3 }}
-      />,
-    );
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      messages.common.errors.roll_error_rate_limited,
-    );
-    expect(screen.getByRole('alert')).toHaveTextContent('Try again in 3 s.');
-    expect(screen.queryByRole('button', { name: t.rollLocally })).not.toBeInTheDocument();
+  it('muitos dados: a soma sem cada face; um negativo entra subtraindo', () => {
+    show({
+      mode: 'normal',
+      parts: [
+        {
+          kind: 'dice',
+          sign: 1,
+          count: 20,
+          faces: 6,
+          rolls: Array.from({ length: 20 }, () => 3),
+          subtotal: 60,
+        },
+        { kind: 'tag', sign: 1, tag: 'STR', label: 'attributes.STR', value: -1 },
+      ],
+    });
+    expect(screen.getByTestId('roll-sum')).toHaveTextContent('20d6 (60) − 1 Strength');
   });
 });

@@ -8,13 +8,15 @@ import { rollLocally } from '@frontend/lib/rolls/dnd5e/local-roll';
 import type { RollMode } from '@shared/dice/roll';
 import type { CarriedStack, SheetAction } from '@shared/systems/dnd5e/actions/action-lifecycle';
 import type { WeaponItem } from '@shared/systems/dnd5e/actions/generated-actions';
-import { attackBonus, battleActions } from '@shared/systems/dnd5e/dice/action-roll';
+import { attackBonus, battleActions, damageText } from '@shared/systems/dnd5e/dice/action-roll';
 import {
   type ClassLookup,
   checkDisplay,
   rollSheetOf,
   sheetRules,
 } from '@shared/systems/dnd5e/dice/sheet-roll';
+
+import type { DamageLine } from './ActionCards';
 
 /**
  * The sheet on screen as the rolls read it (plan of #366, decision 4): the same `rollSheetOf`,
@@ -39,11 +41,26 @@ export function useSheetRolls(characterId: string) {
     const actions: SheetAction[] = battleActions(sheet, rules, { stacks, items });
 
     return {
-      sheet,
+      /** The backpack has loaded, so `actions` is the whole list. */
+      ready: inventory !== undefined,
       actions,
       /** The item behind an action, from the backpack (its name and properties). */
       itemOf: (ref: string | undefined) => (ref ? (byRef.get(ref) ?? null) : null),
       attackBonusOf: (action: SheetAction) => attackBonus(sheet, action, rules, { stacks, items }),
+      damageOf: (action: SheetAction): DamageLine[] =>
+        (action.damage ?? []).map((line, index) => {
+          const what = `action:${action.id}:damage:${index}`;
+          const textOf = (critical: boolean) =>
+            damageText(sheet, what, rules, { stacks, items }, { critical });
+          return {
+            what,
+            text: textOf(false),
+            criticalText: textOf(true),
+            type: line.type,
+            faces: Number(/d(\d+)/.exec(line.formula)?.[1] ?? 20),
+            versatile: !!line.versatile,
+          };
+        }),
       display: (what: string) => checkDisplay(sheet, what, { classes }),
       rollLocal: (what: string, mode: RollMode) =>
         rollLocally(sheet, what, mode, { classes, stacks, items }),

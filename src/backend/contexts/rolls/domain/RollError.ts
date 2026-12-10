@@ -15,6 +15,8 @@ export const RollErrorCodes = {
   ITEM_NOT_EQUIPPED: 'roll_error_item_not_equipped',
   /** The dice engine refused the formula or the mode; `reason` is its code. */
   INVALID_ROLL: 'roll_error_invalid_roll',
+  /** No answer held for this request here; it may still have been rolled. */
+  NOT_HELD: 'roll_error_not_held',
   RATE_LIMITED: 'roll_error_rate_limited',
 } as const;
 
@@ -23,6 +25,7 @@ export type RollErrorCode = (typeof RollErrorCodes)[keyof typeof RollErrorCodes]
 // Codes not listed here are validation errors.
 const ERROR_KINDS: Partial<Record<RollErrorCode, AppErrorKind>> = {
   [RollErrorCodes.CHARACTER_NOT_FOUND]: 'not_found',
+  [RollErrorCodes.NOT_HELD]: 'not_found',
   [RollErrorCodes.FORBIDDEN]: 'forbidden',
   [RollErrorCodes.HIDDEN_FORBIDDEN]: 'forbidden',
   [RollErrorCodes.RATE_LIMITED]: 'rate_limited',

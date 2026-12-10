@@ -13,7 +13,10 @@ export function RollHistoryList({
   entries,
   available,
   labelOf,
+  afterShown = false,
 }: {
+  /** The newest roll is shown elsewhere and left out of `entries`. */
+  afterShown?: boolean;
   entries: readonly HistoryEntry[];
   available: boolean;
   labelOf: (entry: HistoryEntry) => string;
@@ -39,15 +42,17 @@ export function RollHistoryList({
           {t('unavailable')}
         </p>
       ) : entries.length === 0 ? (
-        <p className="text-caption text-muted-foreground">{t('empty')}</p>
+        <p className="text-caption text-muted-foreground">
+          {t(afterShown ? 'noEarlier' : 'empty')}
+        </p>
       ) : (
-        <ol className="flex flex-col gap-1" data-testid="roll-history">
+        <ol className="flex flex-col" data-testid="roll-history">
           {entries.map((entry) => (
             <li
               key={entry.id}
               className={cn(
-                'border-border flex items-center justify-between gap-3 rounded-md border px-3 py-2',
-                entry.origin === 'party' && 'bg-muted/40',
+                'border-border flex items-center justify-between gap-3 border-b py-2 last:border-0',
+                entry.origin === 'party' && 'bg-muted/40 -mx-2 rounded-md px-2',
               )}
             >
               <div className="flex min-w-0 flex-col">

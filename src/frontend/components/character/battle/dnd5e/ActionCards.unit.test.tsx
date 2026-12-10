@@ -3,13 +3,14 @@ import userEvent from '@testing-library/user-event';
 import { messages, renderWithProviders } from '@tests/helpers/render';
 import { describe, expect, it, vi } from 'vitest';
 
-import { actionsOnSheet } from '@shared/systems/dnd5e/actions/action-lifecycle';
+import type { Roller } from '@frontend/components/rolls/roll-request';
+import { useCriticalMarks } from '@frontend/components/rolls/useCriticalMarks';
+
+import { type SheetAction, actionsOnSheet } from '@shared/systems/dnd5e/actions/action-lifecycle';
 import type { WeaponItem } from '@shared/systems/dnd5e/actions/generated-actions';
 import type { SavedAction } from '@shared/systems/dnd5e/actions/saved-actions';
 
-import type { Roller } from '../roll-request';
-import { useCriticalMarks } from '../useCriticalMarks';
-import { AttacksList } from './AttacksList';
+import { ActionCards, type DamageLine } from './ActionCards';
 
 const t = messages.rolls.battle;
 
@@ -77,13 +78,23 @@ const roller = (over: Partial<Roller> = {}): Roller => ({
   ...over,
 });
 
+const damageOf = (action: SheetAction): DamageLine[] =>
+  (action.damage ?? []).map((line, i) => ({
+    what: `action:${action.id}:damage:${i}`,
+    text: '1d4+3',
+    criticalText: '2d4+3',
+    type: line.type,
+    versatile: false,
+  }));
+
 function Harness({ r }: { r: Roller }) {
   const marks = useCriticalMarks();
   return (
     <>
-      <AttacksList
+      <ActionCards
         actions={battle}
-        attackBonusOf={(action) => (action.id === 's1' ? 6 : null)}
+        attackBonusOf={(action) => (action.attack ? 6 : null)}
+        damageOf={damageOf}
         itemOf={(ref) => (ref ? (items[ref] ?? null) : null)}
         roller={r}
         critical={marks.marked}
@@ -115,7 +126,11 @@ function Harness({ r }: { r: Roller }) {
         type="button"
         onClick={() =>
           marks.afterRoll(
-            { what: `action:gen:${DAGGER}:melee:attack`, actionId: `gen:${DAGGER}:melee` },
+            {
+              what: `action:gen:${DAGGER}:melee:attack`,
+              actionId: `gen:${DAGGER}:melee`,
+              foundMark: true,
+            },
             false,
           )
         }
@@ -129,9 +144,9 @@ function Harness({ r }: { r: Roller }) {
 const names = () =>
   within(screen.getByTestId('battle-attacks'))
     .getAllByRole('listitem')
-    .map((li) => li.querySelector('p')!.textContent);
+    .map((li) => li.querySelector('h3')!.textContent);
 
-describe('AttacksList', () => {
+describe('ActionCards', () => {
   it('as ações da Batalha: geradas, salvas, sem a oculta e sem a substituída, sem item no fim', () => {
     renderWithProviders(<Harness r={roller()} />);
     expect(names()).toEqual(['Dagger (melee)', 'Poisoned blade', 'Big swing', 'Unarmed Strike']);
@@ -142,14 +157,14 @@ describe('AttacksList', () => {
     renderWithProviders(<Harness r={r} />);
     await userEvent.click(
       screen.getByRole('button', {
-        name: 'Roll Attack: Dagger (melee) with advantage for Table X',
+        name: 'To hit +6, Roll Attack: Dagger (melee) with advantage for Table X',
       }),
     );
     expect(r.roll).toHaveBeenCalledWith(
       expect.objectContaining({ what: `action:gen:${DAGGER}:melee:attack` }),
     );
     await userEvent.click(
-      screen.getByRole('button', { name: 'Roll Damage: Unarmed Strike for Table X' }),
+      screen.getByRole('button', { name: 'Damage 1d4+3, Roll Damage: Unarmed Strike for Table X' }),
     );
     expect(r.roll).toHaveBeenLastCalledWith(
       expect.objectContaining({ what: 'action:s2:damage:0', mode: 'normal' }),
@@ -159,7 +174,7 @@ describe('AttacksList', () => {
   it('lembretes de propriedade pelo nome', () => {
     renderWithProviders(<Harness r={roller()} />);
     const dagger = screen.getByText('Dagger (melee)').closest('li')!;
-    expect(dagger).toHaveTextContent('Properties: Finesse, Light, Thrown');
+    expect(dagger).toHaveTextContent('Piercing · Finesse, Light, Thrown');
   });
 
   it('crítico marcado sozinho depois de um acerto crítico, só daquela ação, desmarcável, e limpo só no próximo ataque', async () => {
@@ -167,7 +182,7 @@ describe('AttacksList', () => {
     renderWithProviders(<Harness r={r} />);
     const critOf = (name: string) =>
       within(screen.getByText(name).closest('li')!).getByRole('checkbox', {
-        name: new RegExp(t.critical),
+        name: t.nextCritical,
       });
     expect(critOf('Dagger (melee)')).not.toBeChecked();
 
@@ -175,7 +190,9 @@ describe('AttacksList', () => {
     expect(critOf('Dagger (melee)')).toBeChecked();
     expect(critOf('Unarmed Strike')).not.toBeChecked();
     await userEvent.click(
-      screen.getByRole('button', { name: 'Roll Damage: Dagger (melee) as a critical' }),
+      screen.getByRole('button', {
+        name: 'Damage 2d4+3, Roll Damage: Dagger (melee) as a critical',
+      }),
     );
     expect(r.roll).toHaveBeenLastCalledWith(expect.objectContaining({ mode: 'critical' }));
 
@@ -195,18 +212,12 @@ describe('AttacksList', () => {
     expect(screen.queryByRole('button', { name: /Adjust/ })).not.toBeInTheDocument();
   });
 
-  it('o acerto mostra quanto soma, ao lado da fórmula', () => {
-    renderWithProviders(<Harness r={roller()} />);
-    expect(screen.getByText('Poisoned blade').closest('li')).toHaveTextContent(
-      'Attack +6 1d20 + PROF + DEX',
-    );
-  });
-
   it('sem ações: diz como ter uma', () => {
     renderWithProviders(
-      <AttacksList
+      <ActionCards
         actions={[]}
         attackBonusOf={() => null}
+        damageOf={() => []}
         itemOf={() => null}
         roller={roller()}
         critical={new Set()}

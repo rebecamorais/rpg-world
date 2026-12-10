@@ -22,13 +22,21 @@ type Session = Awaited<ReturnType<typeof createSignedInClient>>;
 // keeps that file's `cookies` mock, so the route is loaded fresh, bound to this file's mock
 let cookies: (typeof import('next/headers'))['cookies'];
 let POST: (typeof import('./route'))['POST'];
+let GET: (typeof import('./route'))['GET'];
 beforeAll(async () => {
   vi.resetModules();
   ({ cookies } = await import('next/headers'));
-  ({ POST } = await import('./route'));
+  ({ POST, GET } = await import('./route'));
 });
 type Message = { event: string; payload: Record<string, unknown> };
-type Body = { characterId?: string; target: string; what: string; mode?: string; hidden?: boolean };
+type Body = {
+  characterId?: string;
+  target: string;
+  what: string;
+  mode?: string;
+  hidden?: boolean;
+  requestId?: string;
+};
 
 const admin = () => SupabaseFactory.createAdmin();
 
@@ -39,6 +47,13 @@ async function rollAs(session: Session, body: Body) {
     jsonRequest('/api/rolls', 'POST', { mode: 'normal', ...body }),
     routeContext(),
   );
+  return { status: res.status, body: (await res.json()) as Record<string, unknown> };
+}
+
+/** Looks for the lost answer of `session`'s own request. */
+async function recallAs(session: Session, requestId: string) {
+  vi.mocked(cookies).mockResolvedValue(session.cookies as never);
+  const res = await GET(jsonRequest(`/api/rolls?requestId=${requestId}`, 'GET'), routeContext());
   return { status: res.status, body: (await res.json()) as Record<string, unknown> };
 }
 
@@ -81,6 +96,28 @@ describe('POST /api/rolls (Integration)', () => {
   });
 
   const party = () => `party:${partyId}`;
+
+  it('pedido repetido: rola e publica uma vez; a resposta perdida só volta a quem rolou', async () => {
+    await bring(player, partyId, heroId);
+    const { status, rolls } = await listenToRolls(gm.client, partyId);
+    expect(status).toBe('SUBSCRIBED');
+    const requestId = crypto.randomUUID();
+    const asked = { characterId: heroId, target: party(), what: 'skill:stealth', requestId };
+    const first = await rollAs(player, asked);
+    const again = await rollAs(player, asked);
+    expect(again).toEqual(first);
+    expect(await recallAs(player, requestId)).toEqual(first);
+    expect(await recallAs(gm, requestId)).toMatchObject({
+      status: 404,
+      body: { error: 'roll_error_not_held' },
+    });
+
+    // Events keep their order: a second one of the first roll would be before this one
+    const later = await rollAs(player, { ...asked, requestId: crypto.randomUUID() });
+    await waitFor(rolls, 2);
+    expect(rolls.map((m) => m.payload.rollId)).toEqual([first.body.rollId, later.body.rollId]);
+    expect(rolls[0].payload.requestId).toBe(requestId);
+  });
 
   describe('autorização (§7)', () => {
     it('dono, para si: rola, sem publicar', async () => {

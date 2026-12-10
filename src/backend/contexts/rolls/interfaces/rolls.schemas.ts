@@ -25,4 +25,5 @@ export const rollBodySchema = z.strictObject({
   what: z.string().min(1).max(WHAT_MAX),
   mode: z.enum(['normal', 'advantage', 'disadvantage', 'critical']),
   hidden: z.boolean().default(false),
+  requestId: z.uuid().optional(),
 });

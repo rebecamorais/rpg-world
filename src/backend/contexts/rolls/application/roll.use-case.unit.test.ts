@@ -10,6 +10,7 @@ import { getItemCatalog } from '@backend/contexts/items/infrastructure/srd-items
 import { Dnd5eRoller } from '../dnd5e/dnd5e-roller';
 import { RollError, RollErrorCodes } from '../domain/RollError';
 import { SlidingWindowLimiter } from '../domain/rate-limit';
+import { RecentRolls } from '../domain/recent-rolls';
 import type { LoadedRollFacts } from '../domain/roll-facts.repo';
 import type { RollRequest } from '../domain/roll-request';
 import { RollUseCase } from './roll.use-case';
@@ -38,6 +39,7 @@ function setup(facts: Partial<LoadedRollFacts> = {}) {
   const random = faceSource(12, 12, 12, 12);
   const deps = {
     limiter: new SlidingWindowLimiter({ limit: 60, windowMs: 60_000 }),
+    recent: new RecentRolls({ ttlMs: 60_000, max: 10 }),
     facts: {
       load: vi.fn(async () => ({
         character: hero,
@@ -82,6 +84,42 @@ describe('RollUseCase', () => {
   let toParty: RollRequest;
   beforeEach(() => {
     toParty = request({ target: { kind: 'party', partyId: PARTY } });
+  });
+
+  describe('pedido repetido ou resposta perdida', () => {
+    const ID = '0b54c3a1-5d2e-4f60-8a7b-9c0d1e2f3a4b';
+
+    it('o mesmo requestId rola, publica e conta no limite uma vez só', async () => {
+      const { useCase, deps } = setup({ party: brought(true) });
+      const take = vi.spyOn(deps.limiter, 'take');
+      const asked = { ...toParty, requestId: ID };
+      const [first, second] = await Promise.all([useCase.execute(asked), useCase.execute(asked)]);
+      expect(second).toEqual(first);
+      expect(await useCase.execute(asked)).toEqual(first);
+      expect(deps.publisher.publish).toHaveBeenCalledTimes(1);
+      expect(deps.publisher.publish).toHaveBeenCalledWith(
+        PARTY,
+        expect.objectContaining({ requestId: ID }),
+      );
+      expect(take).toHaveBeenCalledTimes(1);
+    });
+
+    it('recall devolve a resposta a quem pediu, sem rolar; a outra pessoa, nada', async () => {
+      const { useCase, deps } = setup();
+      const first = await useCase.execute(request({ requestId: ID }));
+      expect(await useCase.recall(OWNER, ID)).toEqual(first);
+      expect(await codeOf(useCase.recall(GM, ID))).toBe(RollErrorCodes.NOT_HELD);
+      expect(deps.facts.load).toHaveBeenCalledTimes(1);
+    });
+
+    it('um pedido recusado não fica guardado: pode ser feito de novo', async () => {
+      const { useCase, deps } = setup();
+      const asked = request({ requestId: ID, actorId: 'stranger' });
+      expect(await codeOf(useCase.execute(asked))).toBe(RollErrorCodes.FORBIDDEN);
+      expect(await codeOf(useCase.recall('stranger', ID))).toBe(RollErrorCodes.NOT_HELD);
+      expect(await codeOf(useCase.execute(asked))).toBe(RollErrorCodes.FORBIDDEN);
+      expect(deps.facts.load).toHaveBeenCalledTimes(2);
+    });
   });
 
   it('self: rola pela ficha, não lê condições nem publica, published false', async () => {

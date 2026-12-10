@@ -117,7 +117,8 @@
       "common_error_network": "Sem conexão. Nada foi salvo.",
       "common_error_offline": "Sem conexão. Confira a internet e tente de novo.",
       "profile_error_username_invalid": "Use de 3 a 30 letras minúsculas, números ou _.",
-      "roll_error_item_not_equipped": "O item desta ação não está equipado. Equipe no Inventário para rolar."
+      "roll_error_item_not_equipped": "O item desta ação não está equipado. Equipe no Inventário para rolar.",
+      "roll_error_not_held": "Nenhuma resposta guardada para esta rolagem."
     },
     "save": "Salvar",
     "saving": "Salvando…",
@@ -2167,14 +2168,13 @@
       "other": "Uma regra pode afetar esta rolagem e não foi aplicada."
     },
     "target": {
-      "legend": "Rolar para",
+      "legend": "Rolagens vão para",
       "self": "Só para mim",
       "combat": "em combate",
-      "lastTime": "Última vez: {name}",
-      "toParty": "Para: {name}",
       "toSelf": "Só para você",
       "offline": "A conexão com a mesa caiu; rolagens podem faltar.",
-      "removed": "Você não está mais em {name}. Agora as rolagens são só para você."
+      "removed": "Você não está mais em {name}. Agora as rolagens são só para você.",
+      "lastUsed": "última vez"
     },
     "battle": {
       "vitals": "Números do combate",
@@ -2185,16 +2185,10 @@
         "disadvantage": "Desvantagem"
       },
       "modeNeedsD20": "Vantagem e desvantagem precisam de exatamente um d20.",
-      "saves": "Salvaguardas",
       "skills": "Perícias",
       "abilities": "Testes de atributo",
-      "attacks": "Ataques",
       "attacksEmpty": "Nenhum ataque ainda. Equipe uma arma na aba Inventário, ou escreva uma ação lá.",
-      "attack": "Ataque",
       "damage": "Dano",
-      "critical": "Crítico",
-      "criticalHint": "Dobra os dados de dano.",
-      "properties": "Propriedades: {list}",
       "halfHint": "{rule}: metade do bônus de proficiência, arredondada para baixo.",
       "roll": "Rolar {what}",
       "withMode": {
@@ -2203,7 +2197,19 @@
         "critical": "como crítico"
       },
       "forParty": "para {name}",
-      "demoLocal": "No demo toda rolagem é local: nada é enviado."
+      "demoLocal": "No demo toda rolagem é local: nada é enviado.",
+      "groups": "O que rolar",
+      "groupNames": {
+        "attacks": "Ataques",
+        "saves": "Salvag.",
+        "checks": "Testes",
+        "dice": "Dados"
+      },
+      "rollThis": "rolar",
+      "rollDamage": "Rolar dano",
+      "rollCriticalDamage": "Rolar dano crítico",
+      "toHit": "Acerto",
+      "nextCritical": "O próximo dano é crítico"
     },
     "what": {
       "save": "Salvaguarda de {ability}",
@@ -2217,9 +2223,7 @@
     },
     "result": {
       "total": "Total",
-      "showSum": "Ver a soma",
       "kept": "vale",
-      "fromFormula": "da fórmula",
       "natural20": "20 natural",
       "natural1": "1 natural",
       "critical": "Acerto crítico",
@@ -2235,15 +2239,19 @@
         "critical": "crítico"
       },
       "warnings": "Não aplicado",
-      "notPublished": "Rolado, mas não chegou à mesa.",
+      "notPublished": "Rolado, mas sem confirmação de que chegou à mesa.",
       "copy": "Copiar o texto",
       "copied": "Copiado",
       "local": "Local, não verificada",
-      "failed": "A rolagem não chegou ao servidor.",
-      "rollLocally": "Rolar localmente",
-      "unknown": "Sem resposta a tempo: pode ter chegado à mesa.",
+      "rollLocally": "Rolar neste aparelho",
       "retryAfter": "Tente de novo em {seconds} s.",
-      "announce": "{what}: {total}"
+      "announce": "{what}: {total}",
+      "dropped": "não conta",
+      "unknownParty": "O servidor não respondeu. A rolagem pode ter chegado a {name}: confira com a mesa antes de rolar de novo.",
+      "unknownSelf": "O servidor não respondeu, então não há resultado para mostrar.",
+      "check": "Procurar a resposta",
+      "checking": "Procurando…",
+      "notFound": "Não encontrada. Isso não quer dizer que não foi rolada."
     },
     "history": {
       "title": "Histórico",
@@ -2253,13 +2261,14 @@
       "someone": "Alguém da mesa",
       "you": "Você",
       "by": "{actor} por {character}",
-      "local": "local"
+      "local": "local",
+      "noEarlier": "Nenhuma rolagem anterior."
     },
     "free": {
-      "title": "Rolagem livre",
-      "formula": "Fórmula",
+      "formula": "Vários dados",
       "placeholder": "1d20 + DES",
-      "dice": "Dados"
+      "dice": "Dados",
+      "roll": "Rolar"
     },
     "effects": {
       "disadvantage": "desvantagem",
@@ -2274,6 +2283,27 @@
       "applied": "Aplicado: {value}",
       "choose": "Aplicar ao combate, para:",
       "outOfRange": "O combate aceita iniciativas de −10 a 99."
+    },
+    "panel": {
+      "label": "Rolagens",
+      "idle": "Toque em um número para rolar.",
+      "rolling": "Rolando…",
+      "slow": "Ainda esperando o servidor…",
+      "skip": "Rolando… toque para ver agora",
+      "history": "Histórico",
+      "nextMode": "Próximo d20: {mode}"
+    },
+    "look": {
+      "legend": "Como suas rolagens aparecem",
+      "quick": {
+        "name": "Rápido",
+        "description": "O dado gira por cerca de meio segundo."
+      },
+      "instant": {
+        "name": "Instantâneo",
+        "description": "O resultado aparece assim que fica pronto."
+      },
+      "reduced": "Este aparelho pede menos movimento, então o resultado aparece na hora."
     }
   }
 }

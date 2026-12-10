@@ -79,7 +79,7 @@ export const api = {
     voteGmClaim: vi.fn(),
     cancelGmClaim: vi.fn(),
   },
-  rollsApi: { roll: vi.fn(), targets: vi.fn() },
+  rollsApi: { roll: vi.fn(), recall: vi.fn(), targets: vi.fn() },
 };
 
 export const getApi = async () => api;

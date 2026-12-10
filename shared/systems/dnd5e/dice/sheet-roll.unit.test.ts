@@ -8,7 +8,7 @@ import { evaluate } from '@shared/dice/roll';
 import type { WeaponItem } from '../actions/generated-actions';
 import type { SavedAction } from '../actions/saved-actions';
 import type { AttributeKey } from '../types';
-import { attackBonus, battleActions } from './action-roll';
+import { attackBonus, battleActions, damageText } from './action-roll';
 import { type RollSheet, SheetRollError, rollSheetOf, sheetRoll, sheetRules } from './sheet-roll';
 
 const classes = getClassCatalog();
@@ -129,6 +129,36 @@ describe('sheetRoll: ações', () => {
       const { result } = roll(s, `${dagger}:attack`, { faces: [10] });
       expect(attackBonus(s, action, rules, sources)).toBe(result.total - 10);
     }
+  });
+
+  it('damageText: os dados e o que a ficha soma; no crítico, só os dados dobram', () => {
+    const line = `${dagger}:damage:0`;
+    const textOf = (dex: number, critical = false) => {
+      const s = sheet({ attributes: { STR: 1, DEX: dex, CON: 10, INT: 10, WIS: 10, CHA: 10 } });
+      const sources = { stacks: equipped(DAGGER.key), items };
+      return damageText(s, line, sheetRules(s, classes), sources, { critical });
+    };
+    expect(textOf(16)).toBe('1d4+3');
+    expect(textOf(16, true)).toBe('2d4+3');
+    expect(textOf(10)).toBe('1d4');
+    expect(textOf(8)).toBe('1d4−1');
+  });
+
+  it('damageText de uma fórmula salva: vários dados, subtração e sem dado nenhum', () => {
+    const textOf = (formula: string) => {
+      const saved: SavedAction = {
+        id: 'text',
+        name: 'Text',
+        damage: [{ v: 1, formula, type: 'fire' }],
+      };
+      const s = sheet({ ...fighter, actions: [saved] });
+      const sources = { stacks: [], items };
+      return damageText(s, 'action:text:damage:0', sheetRules(s, classes), sources);
+    };
+    expect(textOf('2d6 + 1d8 + 1')).toBe('2d6+1d8+1');
+    expect(textOf('2d6 - 1d4 - 3')).toBe('2d6−1d4−3');
+    expect(textOf('1 + DEX')).toBe('4');
+    expect(textOf('1 - 3')).toBe('−2');
   });
 
   it('acuidade escolhe na hora: com FOR maior, FOR', () => {

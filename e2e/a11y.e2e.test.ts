@@ -113,11 +113,15 @@ test.describe('acessibilidade (axe)', () => {
   test('aba Batalha com o resultado aberto', async ({ page, user: _ }) => {
     const id = await createCharacter(page, 'Rolling Hero');
     await page.goto(characterUrl(id, '/battle'));
-    await (await hydrated(page.getByRole('button', { name: 'Roll Stealth' }))).click();
-    await page.getByTestId('roll-total').waitFor();
-    await page.getByText('Show the sum').click();
-    await page.waitForTimeout(300);
-    expect(await violations(page)).toEqual([]);
+    await hydrated(page.getByRole('button', { name: /^Initiative / }));
+    for (const name of ['Attacks', 'Saves', 'Checks', 'Dice']) {
+      await page.getByRole('tab', { name, exact: true }).click();
+      await page.getByRole('radio', { name: 'Advantage', exact: true }).check();
+      await page.getByRole('button', { name: /^Initiative / }).click();
+      await page.getByTestId('roll-total').waitFor();
+      expect.soft(await violations(page), name).toEqual([]);
+      await page.waitForTimeout(500);
+    }
     expect(await landmarks(page)).toEqual({ main: 1, h1: 1 });
   });
 

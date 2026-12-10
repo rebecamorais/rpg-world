@@ -16,14 +16,4 @@ describe('RollModePicker', () => {
     await userEvent.click(screen.getByRole('radio', { name: t.modes.advantage }));
     expect(onChange).toHaveBeenCalledWith('advantage');
   });
-
-  it('sem d20, desabilitado com o motivo', () => {
-    renderWithProviders(
-      <RollModePicker value="normal" onChange={vi.fn()} disabledReason={t.modeNeedsD20} />,
-    );
-    for (const radio of screen.getAllByRole('radio')) expect(radio).toBeDisabled();
-    expect(screen.getByRole('group', { name: t.modeLegend })).toHaveAccessibleDescription(
-      t.modeNeedsD20,
-    );
-  });
 });

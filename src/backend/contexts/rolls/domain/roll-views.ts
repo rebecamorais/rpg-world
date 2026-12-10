@@ -12,6 +12,8 @@ export interface RollWarning {
 /** A roll the server made: everything it knows, before choosing what each audience sees. */
 export interface CompletedRoll {
   rollId: string;
+  /** The id the asker gave this request, so they know their own roll on the channel. */
+  requestId?: string;
   actorId: string;
   characterId: string | null;
   /** NPC sheets are the GM's: their id stays out of the public event (players can't read them). */
@@ -36,6 +38,8 @@ type Markers = NonNullable<RollResult['markers']>;
 /** The answer to who rolled: everything, the "not applied" warnings included. */
 export interface PrivateRoll {
   rollId: string;
+  /** The id the asker gave this request, so they know their own roll on the channel. */
+  requestId?: string;
   actorId: string;
   characterId: string | null;
   target: string;
@@ -66,6 +70,8 @@ export interface PrivateRoll {
  */
 export interface PublicRoll {
   rollId: string;
+  /** The id the asker gave this request, so they know their own roll on the channel. */
+  requestId?: string;
   actorId: string;
   characterId: string | null;
   what: string;
@@ -91,6 +97,7 @@ export function toPrivateRoll(roll: CompletedRoll, published: boolean): PrivateR
   const { result } = roll;
   return {
     rollId: roll.rollId,
+    ...(roll.requestId && { requestId: roll.requestId }),
     actorId: roll.actorId,
     characterId: roll.characterId,
     target: targetText(roll.target),
@@ -114,6 +121,7 @@ export function toPublicRoll(roll: CompletedRoll): PublicRoll {
   const { result } = roll;
   return {
     rollId: roll.rollId,
+    ...(roll.requestId && { requestId: roll.requestId }),
     actorId: roll.actorId,
     // An NPC's id would only tell players the id of a sheet they can't read (security review)
     characterId: roll.characterIsNpc ? null : roll.characterId,

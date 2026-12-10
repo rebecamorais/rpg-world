@@ -405,6 +405,8 @@ Toda soma que poderia ser afetada por algo que o app não aplica diz isso, com n
 
 ## 11. Aba Batalha
 
+> **Mudou em 10/12 (dona):** a tela, o resultado, o modo e a resposta perdida seguem a [interação de rolagem](2026-12-10-interacao-de-rolagem-design.md). O resto desta seção continua valendo.
+
 - **Onde:** uma aba nova na ficha, ao lado de Status, Lore, Magias e Mochila **(dona)**.
 - **Celular:** a barra passa a ter 5 abas; o ícone não pode repetir o `Sword`, que a Mochila já usa (`useSheetTabs.ts:25-35`) **(revisão, F10)**.
 - **Só leitura (dona).** Mostra:

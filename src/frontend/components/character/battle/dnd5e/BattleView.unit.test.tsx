@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { APIError, rpgWorldApi } from '@client';
 
+import { RollSessionProvider } from '@frontend/components/rolls/RollSession';
 import { UserProvider } from '@frontend/context/UserContext';
 import { buildDemoData } from '@frontend/demo/data/build';
 import type { RollTargetView } from '@frontend/hooks/useRollTargets';
@@ -103,276 +104,534 @@ const official = (over: Partial<PrivateRoll> = {}): PrivateRoll => ({
   ...over,
 });
 
-const renderBattle = () =>
-  renderWithProviders(
-    <UserProvider user={{ id: 'u1', email: 'u1@example.com' }}>
-      <BattleView />
-    </UserProvider>,
-  );
+const posts = () =>
+  vi.mocked(rpgWorldApi.post).mock.calls.map((call) => call[1] as Record<string, string>);
+
+const tree = (battle = true) => (
+  <UserProvider user={{ id: 'u1', email: 'u1@example.com' }}>
+    <RollSessionProvider rollerId="mirela" rollerName="Mirela">
+      {battle && <BattleView />}
+    </RollSessionProvider>
+  </UserProvider>
+);
+const renderBattle = () => renderWithProviders(tree());
+
+const openGroup = (name: keyof typeof t.battle.groupNames) =>
+  userEvent.click(screen.getByRole('tab', { name: t.battle.groupNames[name] }));
+/** Presses a skill's button, wherever the person is. */
+const rollStealth = async () => {
+  await openGroup('checks');
+  await userEvent.click(screen.getByRole('button', { name: /^Stealth/ }));
+};
+const total = () => screen.findByTestId('roll-total', {}, { timeout: 2000 });
+const history = () => screen.getByTestId('roll-panel').querySelector('#roll-panel-history')!;
+
+const TABLE_A: RollTargetView = { partyId: 'p1', name: 'Table A', combat: true, inCombat: true };
+const lostAnswer = () =>
+  vi.mocked(rpgWorldApi.post).mockRejectedValue(new TypeError('Failed to fetch'));
+
+/** My own roll on the party's channel, tied to the last request. */
+const event = (over: Partial<PublicRoll> = {}): PublicRoll => ({
+  rollId: 'r9',
+  requestId: posts().at(-1)?.requestId,
+  actorId: 'u1',
+  characterId: 'mirela',
+  what: 'skill:stealth',
+  type: 'check',
+  mode: 'normal',
+  parts: [],
+  total: 19,
+  displayTotal: 19,
+  ...over,
+});
 
 describe('BattleView', () => {
   beforeEach(() => {
     state.isDemo = false;
     state.targets = [];
     vi.mocked(rpgWorldApi.post).mockReset();
+    // Nobody holds the lost answer, unless a test says so
+    vi.mocked(rpgWorldApi.get)
+      .mockReset()
+      .mockRejectedValue(new APIError('x', 404, { error: 'roll_error_not_held' }));
     localStorage.clear();
+    sessionStorage.clear();
+    localStorage.setItem('rpgworld:roll-look:u1', 'instant');
   });
 
-  it('só leitura: nenhum campo da ficha, só a fórmula livre', () => {
+  it('um grupo por vez, e nenhum campo da ficha: só a fórmula livre', async () => {
     renderBattle();
-    expect(screen.queryAllByRole('spinbutton')).toHaveLength(0);
+    for (const group of ['attacks', 'saves', 'checks'] as const) {
+      await openGroup(group);
+      expect(screen.queryAllByRole('spinbutton')).toHaveLength(0);
+      expect(screen.queryAllByRole('textbox')).toHaveLength(0);
+    }
+    expect(screen.queryByText('Scimitar (melee)')).not.toBeInTheDocument();
+    await openGroup('dice');
     expect(screen.getAllByRole('textbox')).toEqual([screen.getByLabelText(t.free.formula)]);
   });
 
-  it('a Batalha da Mirela (demo): um ataque com a cimitarra e as regras do Druida', () => {
+  it('toda rolagem da ficha continua possível', async () => {
     state.isDemo = true;
+    const offered = new Set<string>();
     renderBattle();
-    expect(screen.getByText('Scimitar (melee)')).toBeInTheDocument();
-    // Druid saving throws: Intelligence and Wisdom (+2), WIS 17 → +3 +2
-    const wisdom = screen.getByText('Wisdom save').closest('li')!;
-    expect(wisdom).toHaveTextContent('+5');
-    // Nature is proficient on her sheet: INT 14 → +2 +2
-    expect(screen.getByText('Nature').closest('li')).toHaveTextContent('+4');
+    for (const group of ['attacks', 'saves', 'checks', 'dice'] as const) {
+      await openGroup(group);
+      for (const button of within(screen.getByRole('tabpanel')).getAllByRole('button')) {
+        const name = button.getAttribute('aria-label');
+        if (name) offered.add(name);
+      }
+    }
+    // Scimitar: attack and damage; 6 saves; 18 skills and 6 ability checks; 7 dice
+    expect(offered.size).toBe(2 + 6 + 24 + 7);
+    expect(screen.getByRole('button', { name: /^Initiative/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: t.free.roll })).toBeInTheDocument();
   });
 
-  it('no demo: sem seletor de destino, e a rolagem é local desde o primeiro toque', async () => {
+  it('a Batalha da Mirela (demo): a cimitarra com os números somados e as regras do Druida', async () => {
     state.isDemo = true;
     renderBattle();
-    expect(screen.queryByRole('radio', { name: t.target.self })).not.toBeInTheDocument();
+    const card = screen.getByText('Scimitar (melee)').closest('li')!;
+    expect(within(card).getByRole('button', { name: /^Damage/ })).toHaveTextContent(/1d6\+\d$/);
+    await openGroup('saves');
+    // Druid saving throws: Intelligence and Wisdom (+2), WIS 17 → +3 +2
+    expect(screen.getByRole('button', { name: /^Wisdom/ })).toHaveTextContent('+5');
+    await openGroup('checks');
+    // Nature is proficient on her sheet: INT 14 → +2 +2
+    expect(screen.getByRole('button', { name: /^Nature/ })).toHaveTextContent('+4');
+  });
+
+  it('no demo: sem destino, e a rolagem é local desde o primeiro toque', async () => {
+    state.isDemo = true;
+    renderBattle();
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
     expect(screen.getByText(t.battle.demoLocal)).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Roll Stealth' }));
-    expect(await screen.findByText(t.result.local)).toBeInTheDocument();
+    await rollStealth();
+    await total();
+    expect(screen.getByText(t.result.local)).toBeInTheDocument();
     expect(rpgWorldApi.post).not.toHaveBeenCalled();
     expect(screen.getByTestId('roll-announcer')).toHaveTextContent(/^Stealth: -?\d+$/);
   });
 
-  it('rola pela rota para "só para mim", mostra o resultado e o modo volta para normal', async () => {
+  it('rola pela rota para "só para mim" e mostra o resultado, sem falar de mesa', async () => {
     vi.mocked(rpgWorldApi.post).mockResolvedValue(official({ mode: 'advantage' }));
     renderBattle();
     await userEvent.click(screen.getByRole('radio', { name: t.battle.modes.advantage }));
-    await userEvent.click(screen.getByRole('button', { name: 'Roll Stealth with advantage' }));
-    expect(rpgWorldApi.post).toHaveBeenCalledWith(
-      '/api/rolls',
-      { characterId: 'mirela', target: 'self', what: 'skill:stealth', mode: 'advantage' },
-      expect.anything(),
-    );
-    expect(await screen.findByTestId('roll-total')).toHaveTextContent('14');
-    // The result is a dialog over the page (a phone here): the page behind it is hidden meanwhile
-    expect(screen.getByRole('radio', { name: t.battle.modes.normal, hidden: true })).toBeChecked();
+    await rollStealth();
+    expect(posts()).toEqual([
+      {
+        characterId: 'mirela',
+        target: 'self',
+        what: 'skill:stealth',
+        mode: 'advantage',
+        requestId: expect.any(String),
+      },
+    ]);
+    expect(await total()).toHaveTextContent('14');
+    expect(screen.queryByText(t.result.notPublished)).not.toBeInTheDocument();
     expect(screen.getByTestId('roll-announcer')).toHaveTextContent('Stealth: 14');
   });
 
+  it('rápido: nada conta o resultado antes de o dado pousar', async () => {
+    localStorage.setItem('rpgworld:roll-look:u1', 'quick');
+    state.targets = [TABLE_A];
+    let answer!: (roll: PrivateRoll) => void;
+    vi.mocked(rpgWorldApi.post).mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    renderBattle();
+    await rollStealth();
+    // The party's event comes first, then the answer
+    act(() => state.onPartyRoll!(event({ rollId: 'r1', total: 14, displayTotal: 14 })));
+    await act(async () => answer(official({ target: 'party:p1', published: true })));
+    expect(screen.queryByTestId('roll-total')).not.toBeInTheDocument();
+    expect(screen.getByTestId('roll-announcer')).toBeEmptyDOMElement();
+    expect(history()).toHaveTextContent(t.history.empty);
+    expect(await total()).toHaveTextContent('14');
+    expect(JSON.parse(localStorage.getItem('rpgworld:rolls:u1')!).entries).toHaveLength(1);
+  });
+
+  it('outra aba da conta anota a rolagem que ainda está no ar aqui: o número não aparece antes', async () => {
+    localStorage.setItem('rpgworld:roll-look:u1', 'quick');
+    state.targets = [TABLE_A];
+    vi.mocked(rpgWorldApi.post).mockReturnValue(new Promise(() => {}));
+    renderBattle();
+    await rollStealth();
+    const entries = [
+      {
+        ...event({ displayTotal: 19 }),
+        id: 'r9',
+        at: Date.now(),
+        origin: 'party',
+        who: {},
+        local: false,
+      },
+    ];
+    act(() => {
+      localStorage.setItem('rpgworld:rolls:u1', JSON.stringify({ v: 1, entries }));
+      window.dispatchEvent(new StorageEvent('storage', { key: 'rpgworld:rolls:u1' }));
+    });
+    expect(history()).not.toHaveTextContent('19');
+  });
+
+  it('a resposta que chega depois de trocar de ficha aparece no histórico da outra', async () => {
+    let answer!: (roll: PrivateRoll) => void;
+    vi.mocked(rpgWorldApi.post).mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    const { unmount } = renderBattle();
+    await rollStealth();
+    unmount();
+    renderBattle();
+    expect(history()).toHaveTextContent(t.history.empty);
+    await act(async () => answer(official()));
+    expect(history()).toHaveTextContent('14');
+  });
+
+  it('a rolagem de outra pessoa entra no histórico na hora, sem esperar a minha', async () => {
+    localStorage.setItem('rpgworld:roll-look:u1', 'quick');
+    state.targets = [TABLE_A];
+    vi.mocked(rpgWorldApi.post).mockReturnValue(new Promise(() => {}));
+    renderBattle();
+    await rollStealth();
+    act(() => state.onPartyRoll!(event({ actorId: 'u2', requestId: 'theirs', displayTotal: 8 })));
+    expect(history()).toHaveTextContent('8');
+  });
+
+  it('mudar de aba no meio da rolagem: o resultado está lá na volta, uma vez só', async () => {
+    let answer!: (roll: PrivateRoll) => void;
+    vi.mocked(rpgWorldApi.post).mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    const { rerender } = renderBattle();
+    await rollStealth();
+    rerender(tree(false));
+    await act(async () => answer(official()));
+    rerender(tree());
+    expect(await total()).toHaveTextContent('14');
+    expect(JSON.parse(localStorage.getItem('rpgworld:rolls:u1')!).entries).toHaveLength(1);
+    expect(rpgWorldApi.post).toHaveBeenCalledTimes(1);
+  });
+
+  it('sair da ficha no meio da rolagem: o resultado vai para o histórico', async () => {
+    localStorage.setItem('rpgworld:roll-look:u1', 'quick');
+    let answer!: (roll: PrivateRoll) => void;
+    vi.mocked(rpgWorldApi.post).mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    const { unmount } = renderBattle();
+    await rollStealth();
+    unmount();
+    await act(async () => answer(official()));
+    expect(JSON.parse(localStorage.getItem('rpgworld:rolls:u1')!).entries).toMatchObject([
+      { id: 'r1', origin: 'own', displayTotal: 14 },
+    ]);
+  });
+
+  describe('página recarregada no meio da rolagem', () => {
+    it('acha a rolagem e mostra, sem rolar outra; o dano vem logo abaixo', async () => {
+      vi.mocked(rpgWorldApi.post).mockReturnValue(new Promise(() => {}));
+      const { unmount } = renderBattle();
+      await userEvent.click(screen.getByRole('button', { name: /^To hit/ }));
+      unmount();
+      const { requestId, what } = posts()[0];
+      vi.mocked(rpgWorldApi.get).mockResolvedValue(official({ what, type: 'attack' }));
+      renderBattle();
+      expect(await total()).toHaveTextContent('14');
+      expect(rpgWorldApi.get).toHaveBeenCalledExactlyOnceWith(
+        `/api/rolls?requestId=${requestId}`,
+        expect.anything(),
+      );
+      expect(rpgWorldApi.post).toHaveBeenCalledTimes(1);
+      expect(
+        screen.getByRole('button', { name: new RegExp(`^${t.battle.rollDamage}`) }),
+      ).toBeInTheDocument();
+      expect(sessionStorage).toHaveLength(0);
+    });
+
+    it('sem resposta guardada, diz que não sabe', async () => {
+      vi.mocked(rpgWorldApi.post).mockReturnValue(new Promise(() => {}));
+      const { unmount } = renderBattle();
+      await rollStealth();
+      unmount();
+      renderBattle();
+      expect(await screen.findByRole('alert')).toHaveTextContent(t.result.unknownSelf);
+      expect(screen.queryByTestId('roll-total')).not.toBeInTheDocument();
+    });
+
+    it('uma rolagem que já terminou não volta', async () => {
+      vi.mocked(rpgWorldApi.post).mockResolvedValue(official());
+      const { unmount } = renderBattle();
+      await rollStealth();
+      await total();
+      unmount();
+      renderBattle();
+      expect(screen.getByText(t.panel.idle)).toBeInTheDocument();
+      expect(rpgWorldApi.get).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('vantagem e desvantagem', () => {
+    const advantage = () => screen.getByRole('radio', { name: t.battle.modes.advantage });
+    const normal = () => screen.getByRole('radio', { name: t.battle.modes.normal });
+
+    it('vale para um d20 e volta para normal; um dado sem d20 não gasta', async () => {
+      vi.mocked(rpgWorldApi.post).mockResolvedValue(official());
+      renderBattle();
+      await userEvent.click(advantage());
+      expect(screen.getByText('Next d20: Advantage')).toBeInTheDocument();
+      await openGroup('dice');
+      await userEvent.click(screen.getByRole('button', { name: 'd6, roll' }));
+      await total();
+      expect(posts()[0].mode).toBe('normal');
+      expect(advantage()).toBeChecked();
+      await rollStealth();
+      expect(posts()[1].mode).toBe('advantage');
+      expect(normal()).toBeChecked();
+    });
+
+    it('volta a ficar escolhida quando não houve resultado', async () => {
+      vi.mocked(rpgWorldApi.post).mockRejectedValue(
+        new APIError('x', 429, { error: 'roll_error_rate_limited', retryAfter: 3 }),
+      );
+      renderBattle();
+      await userEvent.click(advantage());
+      await rollStealth();
+      await screen.findByRole('alert');
+      expect(advantage()).toBeChecked();
+    });
+
+    it('resposta perdida e depois encontrada: foi gasta', async () => {
+      lostAnswer();
+      renderBattle();
+      await userEvent.click(advantage());
+      await rollStealth();
+      const check = await screen.findByRole('button', { name: t.result.check });
+      expect(advantage()).toBeChecked();
+      vi.mocked(rpgWorldApi.get).mockResolvedValue(official({ mode: 'advantage' }));
+      await userEvent.click(check);
+      await total();
+      expect(normal()).toBeChecked();
+    });
+  });
+
   it('uma mesa com o personagem em combate vem marcada, e a rolagem vai para ela', async () => {
-    state.targets = [{ partyId: 'p1', name: 'Table A', combat: true, inCombat: true }];
+    state.targets = [TABLE_A];
     vi.mocked(rpgWorldApi.post).mockResolvedValue(
       official({ target: 'party:p1', published: true }),
     );
     renderBattle();
-    expect(screen.getByRole('radio', { name: /Table A/ })).toBeChecked();
-    await userEvent.click(screen.getByRole('button', { name: 'Roll Initiative for Table A' }));
-    expect(vi.mocked(rpgWorldApi.post).mock.calls[0][1]).toMatchObject({
-      target: 'party:p1',
-      what: 'initiative',
-    });
+    expect(screen.getByRole('combobox')).toHaveTextContent('Table A');
+    await userEvent.click(screen.getByRole('button', { name: /^Initiative .* for Table A$/ }));
+    expect(posts()[0]).toMatchObject({ target: 'party:p1', what: 'initiative' });
   });
 
   it('a mesa escolhida que sai da lista: só para mim, mesmo com outra mesa em combate, e não volta sozinha', async () => {
-    const tableA = { partyId: 'p1', name: 'Table A', combat: false, inCombat: false };
+    const tableA = { ...TABLE_A, combat: false, inCombat: false };
     const tableB = { partyId: 'p2', name: 'Table B', combat: true, inCombat: true };
     state.targets = [tableA, tableB];
     const { rerender } = renderBattle();
-    await userEvent.click(screen.getByRole('radio', { name: /Table A/ }));
-    expect(screen.getByRole('radio', { name: /Table A/ })).toBeChecked();
+    const target = () => screen.getByRole('combobox');
+    act(() => target().focus());
+    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard('{ArrowUp}{Enter}');
+    expect(target()).toHaveTextContent('Table A');
 
     state.targets = [tableB];
-    rerender(
-      <UserProvider user={{ id: 'u1', email: 'u1@example.com' }}>
-        <BattleView />
-      </UserProvider>,
-    );
-    await waitFor(() => expect(screen.getByRole('radio', { name: t.target.self })).toBeChecked());
+    rerender(tree());
+    await waitFor(() => expect(target()).toHaveTextContent(t.target.self));
     expect(screen.getByText(t.target.removed.replace('{name}', 'Table A'))).toBeInTheDocument();
 
     // Back on the list later: it is not marked again by itself
     state.targets = [tableA, tableB];
-    rerender(
-      <UserProvider user={{ id: 'u1', email: 'u1@example.com' }}>
-        <BattleView />
-      </UserProvider>,
-    );
-    expect(screen.getByRole('radio', { name: t.target.self })).toBeChecked();
+    rerender(tree());
+    expect(target()).toHaveTextContent(t.target.self);
   });
 
-  it('falha de rede: oferece rolar localmente, e só rola no toque, sem chamar a rota de novo', async () => {
-    vi.mocked(rpgWorldApi.post).mockRejectedValue(new TypeError('Failed to fetch'));
-    renderBattle();
-    await userEvent.click(screen.getByRole('button', { name: 'Roll Stealth' }));
-    expect(await screen.findByText(t.result.failed)).toBeInTheDocument();
-    expect(screen.queryByText(t.result.local)).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: t.result.rollLocally }));
-    expect(await screen.findByText(t.result.local)).toBeInTheDocument();
-    expect(rpgWorldApi.post).toHaveBeenCalledTimes(1);
-  });
-
-  it('recusa (4xx): sem a opção local', async () => {
+  it('recusa (4xx): a mensagem, sem procurar resposta nem rolar neste aparelho', async () => {
     vi.mocked(rpgWorldApi.post).mockRejectedValue(
       new APIError('roll_error_forbidden', 403, { error: 'roll_error_forbidden' }),
     );
     renderBattle();
-    await userEvent.click(screen.getByRole('button', { name: 'Roll Stealth' }));
+    await rollStealth();
     expect(await screen.findByRole('alert')).toHaveTextContent(
       messages.common.errors.roll_error_forbidden,
     );
     expect(screen.queryByRole('button', { name: t.result.rollLocally })).not.toBeInTheDocument();
+    expect(rpgWorldApi.get).not.toHaveBeenCalled();
   });
 
-  it('tempo esgotado: o próprio evento que chega pela mesa vira o resultado oficial', async () => {
-    state.targets = [{ partyId: 'p1', name: 'Table A', combat: true, inCombat: true }];
-    vi.mocked(rpgWorldApi.post).mockRejectedValue(new DOMException('aborted', 'AbortError'));
-    renderBattle();
-    await userEvent.click(screen.getByRole('button', { name: 'Roll Stealth for Table A' }));
-    expect(await screen.findByText(t.result.unknown)).toBeInTheDocument();
-    const event: PublicRoll = {
-      rollId: 'r9',
-      actorId: 'u1',
-      characterId: 'mirela',
-      what: 'skill:stealth',
-      type: 'check',
-      mode: 'normal',
-      parts: [],
-      total: 19,
-      displayTotal: 19,
-    };
-    act(() => state.onPartyRoll!(event));
-    await waitFor(() => expect(screen.getByTestId('roll-total')).toHaveTextContent('19'));
-    expect(screen.queryByRole('button', { name: t.result.rollLocally })).not.toBeInTheDocument();
-    expect(within(screen.getByTestId('roll-history')).getByText('19')).toBeInTheDocument();
+  describe('resposta perdida', () => {
+    const unknown = t.result.unknownParty.replace('{name}', 'Table A');
+
+    it('não diz que nada foi rolado, e nunca pede de novo sozinha', async () => {
+      state.targets = [TABLE_A];
+      lostAnswer();
+      renderBattle();
+      await rollStealth();
+      expect(await screen.findByRole('alert')).toHaveTextContent(unknown);
+      await screen.findByRole('button', { name: t.result.check });
+      expect(rpgWorldApi.get).toHaveBeenCalledExactlyOnceWith(
+        `/api/rolls?requestId=${posts()[0].requestId}`,
+        expect.anything(),
+      );
+      await userEvent.click(screen.getByRole('button', { name: t.result.rollLocally }));
+      expect(await screen.findByText(t.result.local)).toBeInTheDocument();
+      expect(rpgWorldApi.post).toHaveBeenCalledTimes(1);
+    });
+
+    it('procurar sem achar diz o que isso quer dizer', async () => {
+      lostAnswer();
+      renderBattle();
+      await rollStealth();
+      const check = await screen.findByRole('button', { name: t.result.check });
+      expect(screen.queryByText(t.result.notFound)).not.toBeInTheDocument();
+      await userEvent.click(check);
+      expect(await screen.findByText(t.result.notFound)).toBeInTheDocument();
+    });
+
+    it('rolar neste aparelho não desfaz a vantagem escolhida depois', async () => {
+      lostAnswer();
+      renderBattle();
+      await userEvent.click(screen.getByRole('radio', { name: t.battle.modes.advantage }));
+      await rollStealth();
+      await screen.findByRole('button', { name: t.result.check });
+      const other = screen.getByRole('radio', { name: t.battle.modes.disadvantage });
+      await userEvent.click(other);
+      await userEvent.click(screen.getByRole('button', { name: t.result.rollLocally }));
+      await total();
+      expect(other).toBeChecked();
+    });
+
+    it('um crítico recuperado depois de outro ataque não marca o dano', async () => {
+      lostAnswer();
+      renderBattle();
+      await userEvent.click(screen.getByRole('button', { name: /^To hit/ }));
+      await screen.findByRole('button', { name: t.result.check });
+      let found!: (roll: PrivateRoll) => void;
+      vi.mocked(rpgWorldApi.get).mockReturnValue(new Promise((resolve) => (found = resolve)));
+      await userEvent.click(screen.getByRole('button', { name: t.result.check }));
+      const attack = { type: 'attack', what: posts()[0].what } as const;
+      const markers = { natural20: false, natural1: false, critical: false };
+      vi.mocked(rpgWorldApi.post).mockResolvedValue(official({ ...attack, rollId: 'r2', markers }));
+      await userEvent.click(screen.getByRole('button', { name: /^Initiative/ }));
+      await total();
+      await act(async () =>
+        found(official({ ...attack, markers: { ...markers, natural20: true, critical: true } })),
+      );
+      expect(screen.getByRole('checkbox', { name: t.battle.nextCritical })).not.toBeChecked();
+    });
+
+    it('de volta à rede, procura a resposta sozinha', async () => {
+      lostAnswer();
+      renderBattle();
+      await rollStealth();
+      await screen.findByRole('button', { name: t.result.check });
+      vi.mocked(rpgWorldApi.get).mockResolvedValue(official());
+      const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+      act(() => void window.dispatchEvent(new Event('offline')));
+      online.mockReturnValue(true);
+      act(() => void window.dispatchEvent(new Event('online')));
+      expect(await total()).toHaveTextContent('14');
+      expect(rpgWorldApi.post).toHaveBeenCalledTimes(1);
+      online.mockRestore();
+    });
+
+    it('o próprio evento que chega depois é o resultado oficial, e a iniciativa pode ir para o combate', async () => {
+      state.targets = [TABLE_A];
+      lostAnswer();
+      renderBattle();
+      await userEvent.click(screen.getByRole('button', { name: /^Initiative/ }));
+      await screen.findByRole('button', { name: t.result.check });
+      act(() => state.onPartyRoll!(event({ what: 'initiative', displayTotal: 17, total: 17 })));
+      expect(await total()).toHaveTextContent('17');
+      expect(screen.queryByText(unknown)).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: t.apply.button })).toBeInTheDocument();
+    });
+
+    it('o ataque do NPC, que a mesa vê sem nome, volta com o nome para quem rolou', async () => {
+      state.targets = [TABLE_A];
+      lostAnswer();
+      renderBattle();
+      await userEvent.click(screen.getByRole('button', { name: /^To hit/ }));
+      await screen.findByRole('button', { name: t.result.check });
+      act(() =>
+        state.onPartyRoll!(
+          event({ characterId: null, what: 'action:undisclosed:attack', type: 'attack' }),
+        ),
+      );
+      expect(await total()).toHaveTextContent('19');
+      expect(screen.getByRole('heading', { name: 'Attack: Scimitar (melee)' })).toBeInTheDocument();
+    });
+
+    it('um evento meu de outro pedido não vira a resposta', async () => {
+      state.targets = [TABLE_A];
+      lostAnswer();
+      renderBattle();
+      await rollStealth();
+      await screen.findByRole('button', { name: t.result.check });
+      act(() => state.onPartyRoll!(event({ requestId: 'another-device' })));
+      expect(screen.getByRole('alert')).toHaveTextContent(unknown);
+      expect(history()).toHaveTextContent('19');
+    });
   });
 
-  it('tempo esgotado: o próprio evento que chegou antes da resposta vira o resultado oficial', async () => {
-    // The server publishes before it answers: the event can arrive while the request still waits
-    state.targets = [{ partyId: 'p1', name: 'Table A', combat: true, inCombat: true }];
-    let reject: (error: unknown) => void = () => {};
-    vi.mocked(rpgWorldApi.post).mockReturnValue(
-      new Promise((_, rej) => {
-        reject = rej;
-      }),
-    );
+  it('um segundo toque com a rolagem a caminho não pede de novo nem gasta o modo', async () => {
+    let answer!: (roll: PrivateRoll) => void;
+    vi.mocked(rpgWorldApi.post).mockReturnValue(new Promise((resolve) => (answer = resolve)));
     renderBattle();
-    await userEvent.click(screen.getByRole('button', { name: 'Roll Initiative for Table A' }));
-    const event: PublicRoll = {
-      rollId: 'r8',
-      actorId: 'u1',
-      characterId: 'mirela',
-      what: 'initiative',
-      type: 'check',
-      mode: 'normal',
-      parts: [],
-      total: 17,
-      displayTotal: 17,
-    };
-    act(() => state.onPartyRoll!(event));
-    await act(async () => reject(new DOMException('aborted', 'AbortError')));
-    await waitFor(() => expect(screen.getByTestId('roll-total')).toHaveTextContent('17'));
-    expect(screen.queryByText(t.result.unknown)).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: t.result.rollLocally })).not.toBeInTheDocument();
-    // Still the combat's initiative: it can be applied
-    expect(screen.getByRole('button', { name: t.apply.button })).toBeInTheDocument();
-  });
-
-  it('tempo esgotado: o ataque do NPC volta sem o nome da ação e ainda é o resultado oficial', async () => {
-    // The party's event says "attack" only (owner, 2026-12-09); the GM asked for a named one
-    state.targets = [{ partyId: 'p1', name: 'Table A', combat: true, inCombat: true }];
-    vi.mocked(rpgWorldApi.post).mockRejectedValue(new DOMException('aborted', 'AbortError'));
-    renderBattle();
-    await userEvent.click(screen.getByRole('button', { name: /^Roll Attack.*Scimitar/ }));
-    expect(await screen.findByText(t.result.unknown)).toBeInTheDocument();
-    act(() =>
-      state.onPartyRoll!({
-        rollId: 'r10',
-        actorId: 'u1',
-        characterId: null,
-        what: 'action:undisclosed:attack',
-        type: 'attack',
-        mode: 'normal',
-        parts: [],
-        total: 19,
-        displayTotal: 19,
-      } satisfies PublicRoll),
-    );
-    await waitFor(() => expect(screen.getByTestId('roll-total')).toHaveTextContent('19'));
-    // In the history it is an attack, with no name
-    expect(
-      within(screen.getByTestId('roll-history')).getByText(messages.rolls.what.attack),
-    ).toBeInTheDocument();
-  });
-
-  it('tempo esgotado: um evento meu de antes do pedido não vira a resposta', async () => {
-    state.targets = [{ partyId: 'p1', name: 'Table A', combat: true, inCombat: true }];
-    renderBattle();
-    act(() =>
-      state.onPartyRoll!({
-        rollId: 'old',
-        actorId: 'u1',
-        characterId: 'mirela',
-        what: 'skill:stealth',
-        type: 'check',
-        mode: 'normal',
-        parts: [],
-        total: 5,
-        displayTotal: 5,
-      } satisfies PublicRoll),
-    );
-    vi.mocked(rpgWorldApi.post).mockRejectedValue(new DOMException('aborted', 'AbortError'));
-    await userEvent.click(screen.getByRole('button', { name: 'Roll Stealth for Table A' }));
-    expect(await screen.findByText(t.result.unknown)).toBeInTheDocument();
-  });
-
-  it('um segundo toque com a rolagem a caminho não pede de novo nem apaga o "rolando"', async () => {
-    let resolve: (roll: PrivateRoll) => void = () => {};
-    vi.mocked(rpgWorldApi.post).mockReturnValue(
-      new Promise((res) => {
-        resolve = res;
-      }),
-    );
-    renderBattle();
-    const button = screen.getByRole('button', { name: 'Roll Stealth' });
-    await userEvent.click(button);
+    await rollStealth();
+    const button = screen.getByRole('button', { name: /^Stealth/ });
     expect(button).toHaveAttribute('aria-busy', 'true');
     await userEvent.click(screen.getByRole('radio', { name: t.battle.modes.advantage }));
     await userEvent.click(button);
-    expect(button).toHaveAttribute('aria-busy', 'true');
     expect(rpgWorldApi.post).toHaveBeenCalledTimes(1);
-    // The mode picked for the next roll is still there
     expect(screen.getByRole('radio', { name: t.battle.modes.advantage })).toBeChecked();
-    await act(async () => resolve(official()));
-    expect(await screen.findByTestId('roll-total')).toHaveTextContent('14');
+    await act(async () => answer(official()));
+    expect(await total()).toHaveTextContent('14');
+  });
+
+  it('acerto crítico: o dano vem logo abaixo, já crítico, e vale só para aquela ação', async () => {
+    vi.mocked(rpgWorldApi.post).mockImplementation(async (_url, body) => {
+      const { what, mode } = body as { what: string; mode: PrivateRoll['mode'] };
+      const attack = what.endsWith(':attack');
+      return official({
+        rollId: what,
+        what,
+        mode,
+        type: attack ? 'attack' : 'damage',
+        markers: attack ? { natural20: true, natural1: false, critical: true } : undefined,
+      });
+    });
+    renderBattle();
+    await userEvent.click(screen.getByRole('button', { name: /^To hit/ }));
+    expect(await screen.findByText(t.result.critical, { selector: 'p' })).toBeInTheDocument();
+    expect(screen.getByTestId('roll-announcer')).toHaveTextContent(`. ${t.result.critical}`);
+    await userEvent.click(
+      screen.getByRole('button', { name: new RegExp(`^${t.battle.rollCriticalDamage} 2d6`) }),
+    );
+    // Its button went away with the attack's result; the keyboard stays in the panel
+    expect(screen.getByTestId('roll-panel')).toHaveFocus();
+    await waitFor(() => expect(posts()[1]).toMatchObject({ mode: 'critical' }));
+    expect(posts()[1].what).toMatch(/:damage:0$/);
   });
 
   it('aplicar ao combate: só na iniciativa oficial para a mesa com o personagem no combate', async () => {
-    state.targets = [{ partyId: 'p1', name: 'Table A', combat: true, inCombat: true }];
+    state.targets = [TABLE_A];
     vi.mocked(rpgWorldApi.post).mockResolvedValue(
       official({ what: 'initiative', target: 'party:p1', published: true }),
     );
     const { unmount } = renderBattle();
-    await userEvent.click(screen.getByRole('button', { name: 'Roll Initiative for Table A' }));
+    await userEvent.click(screen.getByRole('button', { name: /^Initiative/ }));
     expect(await screen.findByRole('button', { name: t.apply.button })).toBeInTheDocument();
     unmount();
 
     // Only for me: nothing to apply
-    state.targets = [{ partyId: 'p1', name: 'Table A', combat: true, inCombat: false }];
+    state.targets = [{ ...TABLE_A, inCombat: false }];
     vi.mocked(rpgWorldApi.post).mockResolvedValue(official({ what: 'initiative' }));
     renderBattle();
-    await userEvent.click(screen.getByRole('button', { name: 'Roll Initiative' }));
-    await screen.findByTestId('roll-total');
+    await userEvent.click(screen.getByRole('button', { name: /^Initiative/ }));
+    await total();
     expect(screen.queryByRole('button', { name: t.apply.button })).not.toBeInTheDocument();
   });
 
   it('a local nunca oferece aplicar ao combate', async () => {
-    state.targets = [{ partyId: 'p1', name: 'Table A', combat: true, inCombat: true }];
-    vi.mocked(rpgWorldApi.post).mockRejectedValue(new TypeError('Failed to fetch'));
+    state.targets = [TABLE_A];
+    lostAnswer();
     renderBattle();
-    await userEvent.click(screen.getByRole('button', { name: 'Roll Initiative for Table A' }));
+    await userEvent.click(screen.getByRole('button', { name: /^Initiative/ }));
     await userEvent.click(await screen.findByRole('button', { name: t.result.rollLocally }));
     expect(await screen.findByText(t.result.local)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: t.apply.button })).not.toBeInTheDocument();
