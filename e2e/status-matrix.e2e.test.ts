@@ -1,4 +1,4 @@
-import type { Browser, Page } from '@playwright/test';
+import type { Browser, Locator, Page } from '@playwright/test';
 
 import { violations } from './support/axe';
 import {
@@ -52,18 +52,24 @@ async function save(page: Page, id: string, updates: object) {
 /** The cards of the Status, in the order of the page, with where each one is on screen. */
 const cards = (page: Page) =>
   page.evaluate(() => {
-    const find: Record<string, string> = {
-      identity: '#char-identity',
-      numbers: '[data-testid="combat-stats"]',
-      hp: '#sheet-hp',
-      magic: '#sheet-spell-slots',
-      resources: '#sheet-resources',
-      saves: '[data-testid="save-STR"]',
-      skills: '[data-testid="skill-ACROBATICS"]',
+    const titled = (title: string) =>
+      [...document.querySelectorAll('main h2, [role="dialog"] h2')].find(
+        (heading) => heading.getClientRects().length > 0 && heading.textContent?.includes(title),
+      );
+    const find: Record<string, Element | null | undefined> = {
+      identity: document.querySelector('#char-identity'),
+      numbers: document.querySelector('[data-testid="combat-stats"]'),
+      hp: document.querySelector('#sheet-hp'),
+      magic: document.querySelector('#sheet-spell-slots'),
+      resources: document.querySelector('#sheet-resources'),
+      deathSaves: titled('Death saves'),
+      saves: document.querySelector('[data-testid="save-STR"]'),
+      attributes: titled('Attributes'),
+      skills: document.querySelector('[data-testid="skill-ACROBATICS"]'),
+      proficiencies: titled('Proficiencies & Languages'),
     };
     return Object.entries(find)
-      .flatMap(([name, selector]) => {
-        const element = document.querySelector(selector);
+      .flatMap(([name, element]) => {
         if (!element || (name !== 'identity' && !element.getClientRects().length)) return [];
         const { left, top } = (
           name === 'identity' ? element.parentElement! : element
@@ -76,10 +82,42 @@ const cards = (page: Page) =>
       .map(({ name, left, top }) => ({ name, left, top }));
   });
 
-/** One column: every card comes after the previous one, below it or to its right. */
-function expectReadingOrder(found: { name: string; left: number; top: number }[]) {
+/**
+ * The page has exactly the `expected` cards, in that order (what the keyboard and a screen reader
+ * follow), and on one column that is also the order on screen: top to bottom, then left to right.
+ */
+async function expectOrder(page: Page, expected: string[], { oneColumn }: { oneColumn: boolean }) {
+  const found = await cards(page);
+  expect(found.map((c) => c.name)).toEqual(expected);
+  if (!oneColumn) return;
   const onScreen = [...found].sort((a, b) => a.top - b.top || a.left - b.left);
-  expect(found.map((c) => c.name)).toEqual(onScreen.map((c) => c.name));
+  expect(onScreen.map((c) => c.name)).toEqual(expected);
+}
+
+/** The cards this sheet should have. Not there: magic that doesn't apply, marks a GM can't make. */
+function expectedOrder(screen: Screen, role: 'player' | 'gm', caster: boolean, panel = false) {
+  // The player of a sheet with no magic still gets "Set up magic" in its place, after the HP
+  const magic = caster || role === 'player' ? ['magic'] : [];
+  const deathSaves = role === 'player' ? ['deathSaves'] : [];
+  const side = [...deathSaves, 'saves', 'attributes'];
+  const rest = ['skills', 'proficiencies'];
+  const numbersFirst = ['numbers', 'hp', ...magic, 'resources'];
+  if (screen === 'desktop') return ['identity', ...side, ...numbersFirst, ...rest];
+  if (panel) return ['identity', ...numbersFirst, ...side, ...rest];
+  const play = caster ? [...magic, 'hp'] : ['hp', ...magic];
+  return ['identity', 'resources', ...play, 'numbers', ...side, ...rest];
+}
+
+/** Every control of the cards is off or gone; what is left to press only explains or opens. */
+async function expectNothingToEdit(scope: Locator) {
+  const controls = scope.locator(
+    '[data-group] :is(button, input, textarea, select, [role="combobox"]):visible:enabled',
+  );
+  await expect(scope.locator('[data-group] input').first()).toBeDisabled();
+  const names = await controls.evaluateAll((all) =>
+    all.map((el) => el.getAttribute('aria-label') ?? el.textContent),
+  );
+  expect(names).toEqual([]);
 }
 
 async function openAsPlayer(page: Page, sheet: (typeof SHEETS)[number]) {
@@ -175,7 +213,10 @@ for (const [name, viewport] of Object.entries(SCREENS) as [
             role === 'gm' ? 0 : 1,
           );
 
-          if (name !== 'desktop') expectReadingOrder(await cards(page));
+          if (role === 'gm') await expectNothingToEdit(main);
+          await expectOrder(page, expectedOrder(name, role, sheet.caster), {
+            oneColumn: name !== 'desktop',
+          });
           expect(await violations(page)).toEqual([]);
         });
       }
@@ -201,43 +242,68 @@ for (const [name, viewport] of Object.entries(SCREENS) as [
       await expect(hp).toHaveValue('41');
       await expect(hp).toBeInViewport({ ratio: 1 });
       await expect(panel.locator('#sheet-spell-slots')).toContainText('3 of 4');
-      await expect(panel.getByRole('button', { name: /^(Edit|Configure|Set up)/ })).toHaveCount(0);
-      if (name !== 'desktop') expectReadingOrder(await cards(page));
+      await expectNothingToEdit(panel);
+      await expect(panel.getByRole('button', { name: 'Adjust HP' })).toHaveCount(0);
+      await expectOrder(page, expectedOrder(name, 'gm', true, true), {
+        oneColumn: name !== 'desktop',
+      });
       expect(await violations(page, { include: '[role="dialog"]' })).toEqual([]);
     });
   });
 }
 
+const TAB_ORDER = {
+  desktop: ['side', 'numbers', 'hp', 'magic', 'resources', 'rest'],
+  tablet: ['resources', 'magic', 'hp', 'numbers', 'side', 'rest'],
+  phone: ['resources', 'magic', 'hp', 'numbers', 'side', 'rest'],
+};
+
+for (const name of ['desktop', 'tablet', 'phone'] as const) {
+  test.describe(`teclado no ${name}`, () => {
+    test.use({ viewport: SCREENS[name], hasTouch: name !== 'desktop' });
+
+    for (const hpCurrent of [41, 0]) {
+      test(`com ${hpCurrent} PV, o Tab passa uma vez por cada grupo, na ordem da tela`, async ({
+        page,
+        user: _,
+      }) => {
+        const [sheet] = SHEETS;
+        await openAsPlayer(page, { ...sheet, updates: { ...sheet.updates, hpCurrent } });
+        await expect(page.locator('#sheet-resources')).toBeVisible();
+        await (await hydrated(page.getByRole('button', { name: 'Long rest' }))).focus();
+
+        const seen: string[] = [];
+        for (let i = 0; i < 120; i++) {
+          await page.keyboard.press('Tab');
+          const group = await page.evaluate(() => {
+            const at = document.activeElement!;
+            const of: Record<string, string> = {
+              resources: '#sheet-resources',
+              magic: '#sheet-spell-slots',
+              hp: '#sheet-hp',
+              numbers: '[data-testid="combat-stats"]',
+              side: '[data-group="side"]',
+              rest: '[data-group="rest"]',
+            };
+            const found = Object.keys(of).find((key) => at.closest(of[key]));
+            // Above everything at 0 HP, on one column: in no group
+            const mark = /^Death save/.test(at.getAttribute('aria-label') ?? '');
+            return found ?? (mark ? 'deathSaves' : null);
+          });
+          if (group && seen.at(-1) !== group) seen.push(group);
+          if (group === 'rest') break;
+        }
+
+        const raised = hpCurrent === 0 && name !== 'desktop' ? ['deathSaves'] : [];
+        expect(seen).toEqual([...raised, ...TAB_ORDER[name]]);
+      });
+    }
+  });
+}
+
 for (const name of ['phone', 'tablet'] as const) {
-  test.describe(`teclado e ajuda no ${name}`, () => {
+  test.describe(`ajuda no ${name}`, () => {
     test.use({ viewport: SCREENS[name], hasTouch: true });
-
-    test('o Tab desce a ficha de card em card, sem voltar', async ({ page, user: _ }) => {
-      await openAsPlayer(page, SHEETS[0]);
-      await expect(page.locator('#sheet-resources')).toBeVisible();
-      await (await hydrated(page.getByRole('button', { name: 'Edit', exact: true }))).focus();
-
-      const seen: string[] = [];
-      for (let i = 0; i < 90; i++) {
-        await page.keyboard.press('Tab');
-        const card = await page.evaluate(() => {
-          const at = document.activeElement!;
-          const of: Record<string, string> = {
-            resources: '#sheet-resources',
-            magic: '#sheet-spell-slots',
-            hp: '#sheet-hp',
-            numbers: '[data-testid="combat-stats"]',
-            side: '[data-group="side"]',
-            rest: '[data-group="rest"]',
-          };
-          return Object.keys(of).find((key) => at.closest(of[key])) ?? null;
-        });
-        if (card && seen.at(-1) !== card) seen.push(card);
-        if (card === 'rest') break;
-      }
-
-      expect(seen).toEqual(['resources', 'magic', 'hp', 'numbers', 'side', 'rest']);
-    });
 
     test('toda ajuda do Status abre com um toque e com o teclado', async ({ page, user: _ }) => {
       test.setTimeout(90_000); // some thirty helps, twice each

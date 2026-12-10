@@ -32,6 +32,19 @@ function Harness(props: Partial<React.ComponentProps<typeof NumberInput>> & { in
 const field = () => screen.getByRole('textbox', { name: 'Speed' });
 
 describe('NumberInput', () => {
+  it.each(['+5', '+-5'])('sem signed, "%s" não é um número: nunca troca o valor', async (typed) => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    renderWithProviders(<Harness initial={15} onValueChange={onValueChange} />);
+
+    await user.clear(field());
+    await user.type(field(), typed);
+    await user.tab();
+
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(field()).toBeInvalid();
+  });
+
   it('signed: "+2" em repouso e o número puro ao digitar', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();

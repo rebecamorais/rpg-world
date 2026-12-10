@@ -125,7 +125,12 @@ for (const [screen, viewport] of Object.entries({
         expect(Math.abs((await top()) - before.top)).toBeLessThan(1);
         expect(await scroll()).toBe(before.scroll);
       }
-      await expect(page.getByRole('button', { name: /^(Show|Hide) death saves$/ })).toBeVisible();
+      // Desktop: folded at once, beside the hit points. One column: open where it was, until hidden
+      const mark = page.getByRole('button', { name: 'Death save success 1' });
+      const toggle = page.getByRole('button', { name: /^(Show|Hide) death saves$/ });
+      await expect(mark).toBeVisible({ visible: screen !== 'desktop' });
+      await toggle.click();
+      await expect(mark).toBeVisible({ visible: screen === 'desktop' });
     });
   });
 }

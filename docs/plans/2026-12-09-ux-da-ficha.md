@@ -164,8 +164,31 @@ Um PR, com um commit por tarefa, testes antes do código, imagens de referência
 - **Magia:** sem sistema escolhido, vale o que estiver salvo (pontos ou espaços); sem nada salvo, o jogador vê "Configurar magia" e quem só lê não vê nada. O descanso usa a mesma regra (`magicSystemOf`).
 - **Perícias e salvaguardas:** a edição fica num diálogo aberto pela engrenagem do card, com o estado escrito em cada linha. Vai para o rascunho, como antes.
 - **Da revisão de código:** fechar a edição da identidade desmonta os campos, para um XP inválido não travar o salvar sem aparecer; a iniciativa aceita "+3"; em bloco estreito o ícone fica acima do número; o foco volta à engrenagem depois de configurar a magia pela primeira vez; ficha sem classe diz "Nível 3" no resumo; quem só lê não vê um sistema de magia escolhido e vazio.
-- **Fica para a dona:** ao curar de 0 PV com o "+" no desktop, o card dos testes contra a morte sai do topo e o resto da página sobe, com os botões junto. É o efeito do destaque pedido; "Ajustar PV" cura de uma vez e não sofre isso.
-- **Ordem de leitura no celular e no tablet:** recursos e combate já seguem a ordem da tela, mas a coluna lateral (testes contra a morte, salvaguardas e atributos) ainda vem antes deles no teclado e no leitor de tela.
+- **Ordem de navegação (pedido da dona, 09/12):** no celular e no tablet, a ordem na página é a ordem na tela, para o teclado e o leitor de tela: recursos, magia, PV, números, testes contra a morte, salvaguardas, atributos, perícias. Quem muda de lugar é o elemento na página, pela largura da tela, sem `tabindex` positivo nem `order` do CSS. Enquanto o servidor não sabe a largura, o CSS desenha o desktop, para nada pular ao carregar.
+- **Curar de 0 PV (pedido da dona, 09/12):** o "+" não sai do lugar. No desktop, os testes contra a morte com 0 PV abrem no topo da coluna lateral, e não mais acima da página inteira. Numa coluna só, eles sobem para o topo com 0 PV e, depois da cura, ficam ali abertos até a pessoa recolher ou reabrir a ficha.
+- **Da revisão incremental (09/12):** o "+" digitado só vale no campo de bônus (iniciativa); nos PV, "+5" continua sendo erro, para não trocar o valor. Aceito como está: com 0 PV, girar o tablet e passar da largura de desktop tira o foco dos testes contra a morte, porque o card muda de lugar.
 - **Nomes visíveis também na mesa:** o bloco de número é o mesmo no combate da mesa e na prévia da página inicial, então os nomes aparecem lá também.
 - **Medidas** (1280×800 e 390×844): o card de PV cabe inteiro na primeira tela do desktop (começava em 816 px), e os espaços de magia ficam a menos de 1000 px no celular (eram 1478). O teste `status-first-screen.e2e.test.ts` guarda as duas.
-- **Não verificado:** leitor de tela de verdade e uma pessoa fazendo o roteiro de 9 tarefas.
+
+## Aceite da #396, com a evidência
+
+Os testes ficam em `e2e/`. A matriz (`status-matrix`) roda 24 combinações: 2014 e 2024, conjurador e não conjurador, jogador e mestre, desktop (1280×800), tablet (820×1180) e celular (390×844). Em cada uma, o axe roda no tema escuro e no claro. O painel da ficha dentro da mesa tem um teste por tela.
+
+| Critério da issue                  | Evidência                                                                                                                             | Limite da prova                                                                                                    |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| PV na primeira tela                | `status-first-screen` (desktop e celular) e as 24 combinações                                                                         | No celular e no tablet, quem mostra os PV é a barra do topo                                                        |
+| Testes contra a morte              | `status-first-screen`: com 0 PV, na primeira tela no desktop e no celular; `StatusView.unit`: recolhidos e acessíveis com PV positivo | Numa coluna só, depois de uma cura na mesma visita, ficam abertos até a pessoa recolher                            |
+| Disponibilidade escrita            | As 24 combinações: "3 of 4" e "0 of 3" nos espaços, "N of N" nos recursos                                                             | —                                                                                                                  |
+| Recurso que não se aplica          | As 12 combinações sem magia: nenhum ponto ou espaço de magia; o mestre não vê "Configurar magia"                                      | —                                                                                                                  |
+| Consultar não altera               | As 24 combinações: tocar em perícia e salvaguarda não muda nada nem deixa rascunho; `status-first-screen`: só a engrenagem edita      | —                                                                                                                  |
+| Nomes sempre visíveis              | As 24 combinações: os cinco nomes à vista                                                                                             | Percepção Passiva aparece como "Perc. passiva"; o nome inteiro vai para o leitor de tela                           |
+| Nada depende do mouse; ajuda curta | `status-matrix`: toda ajuda do Status abre com um toque e com Enter, e tem até 400 caracteres, no celular e no tablet                 | A origem de uma proficiência (classe, antecedente) só aparece ao passar o mouse ou no leitor de tela; já era assim |
+| Matriz de conferência              | As 24 combinações e os 3 testes do painel, com axe nos dois temas                                                                     | Navegador Chromium, em inglês; o axe acha parte dos problemas de acessibilidade, não substitui uma pessoa          |
+
+## Validação humana que falta
+
+Nenhuma destas foi feita. Os testes automáticos não as substituem.
+
+- [ ] Leitor de tela real na ficha: VoiceOver no iPhone ou TalkBack no Android, e NVDA ou VoiceOver no computador. Conferir a ordem dos cards, o nome dos números e o estado de perícias e salvaguardas.
+- [ ] O [roteiro de nove tarefas](#como-saber-se-deu-certo), com uma pessoa que nunca usou a ficha, no desktop e no celular.
+- [ ] A ficha num iPhone com Safari: os testes só usam Chromium.

@@ -26,8 +26,9 @@ const ignore = () => {};
 /**
  * Death saves. At 0 HP (`down`) it is the whole card. With hit points it is one line that opens on a
  * tap, or already open while there are marks: nothing is marked or cleared by itself. `raised`: it
- * is above the rest of the page, so a heal leaves it open, at the same height, until it is hidden. Each mark is play, saved at once (closing the app mid-fight keeps it);
- * clearing them has an Undo.
+ * is above the rest of the page, so a heal leaves it open, at the same height, until it is hidden.
+ * Each mark is play, saved at once (closing the app mid-fight keeps it); clearing them has an
+ * Undo.
  */
 export function DeathSavesCard({
   down = false,

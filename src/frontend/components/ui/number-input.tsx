@@ -38,16 +38,17 @@ interface NumberInputProps extends Omit<
   containerClassName?: string;
 }
 
-/** "+3" counts too: it is how a bonus is written, and how `signed` shows it. */
-const NUMBER = /^[+-]?\d+([.,]\d+)?$/;
+const NUMBER = /^-?\d+([.,]\d+)?$/;
+/** A bonus is written "+3". Anywhere else "+5" may mean "add 5", and must not become the value. */
+const SIGNED_NUMBER = /^[+-]?\d+([.,]\d+)?$/;
 
 /** The number in `text`, or why it isn't one this field accepts. */
 function parse(
   text: string,
-  { min, max, decimal }: Pick<NumberInputProps, 'min' | 'max' | 'decimal'>,
+  { min, max, decimal, signed }: Pick<NumberInputProps, 'min' | 'max' | 'decimal' | 'signed'>,
 ): { value: number; error?: undefined } | { value?: undefined; error: NumberError } {
   const trimmed = text.trim();
-  if (!NUMBER.test(trimmed)) return { error: 'notANumber' };
+  if (!(signed ? SIGNED_NUMBER : NUMBER).test(trimmed)) return { error: 'notANumber' };
 
   const value = Number(trimmed.replace(',', '.'));
   if (!decimal && !Number.isInteger(value)) return { error: 'integer' };
@@ -103,7 +104,7 @@ function NumberInput({
           signDisplay: signed ? 'always' : 'auto',
         })
       : text;
-  const result = parse(text, { min, max, decimal });
+  const result = parse(text, { min, max, decimal, signed });
   const error = editing && showError ? result.error : undefined;
   // The form's save waits while the text isn't valid, even before the error shows
   useReportFieldValidity(editing && result.error !== undefined);
@@ -124,7 +125,7 @@ function NumberInput({
           onFocus?.(e);
         }}
         onChange={(e) => {
-          const next = parse(e.target.value, { min, max, decimal });
+          const next = parse(e.target.value, { min, max, decimal, signed });
           setEdit({ text: e.target.value, base: next.value ?? value });
           onValidityChange?.(next.value !== undefined);
           if (next.value !== undefined && next.value !== value) onValueChange(next.value);

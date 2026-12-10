@@ -117,7 +117,7 @@ describe('StatusView', () => {
       expect(isBefore(mark, document.getElementById('sheet-hp')!)).toBe(true);
     });
 
-    it('com PV ficam recolhidos, depois dos pontos de vida no celular, e continuam acessíveis', () => {
+    it('com PV ficam recolhidos e continuam acessíveis', () => {
       params.value = { id: 'c1' };
       renderStatus({ ...character, hpCurrent: 5 });
 
