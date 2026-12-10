@@ -1,380 +1,206 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useState } from 'react';
 
+import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 
-import { useNavParty } from '@frontend/components/character/sheet/useSheetTabs';
-import { useCharacterMeta, useLoadedCharacter } from '@frontend/context/CharacterContext';
-import { useCurrentUser } from '@frontend/context/UserContext';
+import { RollModePicker } from '@frontend/components/rolls/RollModePicker';
+import { RollPanel } from '@frontend/components/rolls/RollPanel';
+import { RollPresentationPicker } from '@frontend/components/rolls/RollPresentationPicker';
+import { useRollSession } from '@frontend/components/rolls/RollSession';
+import { RollTargetNotices, RollTargetPicker } from '@frontend/components/rolls/RollTargetPicker';
+import type { RollPress, RollRequest, Roller } from '@frontend/components/rolls/roll-request';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@frontend/components/ui/tabs';
+import { useCharacterMeta } from '@frontend/context/CharacterContext';
 import { useDemo } from '@frontend/demo/DemoContext';
-import { useParty } from '@frontend/hooks/useParty';
-import { useRoll } from '@frontend/hooks/useRoll';
-import { useRollHistory } from '@frontend/hooks/useRollHistory';
-import { useRollTargets, useTargetChannel } from '@frontend/hooks/useRollTargets';
+import { rollTargetsQueryKey } from '@frontend/lib/query-keys';
+import { askRoll } from '@frontend/lib/rolls/ask-roll';
+import type { RollAnswer } from '@frontend/lib/rolls/roll-controller';
 import type { HistoryEntry } from '@frontend/lib/rolls/roll-history';
-import { browserStorage } from '@frontend/lib/rolls/roll-history';
-import {
-  type RollTargetChoice,
-  pickTarget,
-  readTargetPreference,
-  suggestedTarget,
-  writeTargetPreference,
-} from '@frontend/lib/rolls/roll-target';
 
-import type { PublicRoll } from '@backend/contexts/rolls/domain/roll-views';
-
-import { undisclosedWhat } from '@shared/dice/undisclosed-action';
 import { SheetRollError } from '@shared/systems/dnd5e/dice/sheet-roll';
 
 import { ApplyInitiative } from '../ApplyInitiative';
 import { BattleVitals } from '../BattleVitals';
-import { RollAnnouncer } from '../RollAnnouncer';
-import { RollHistoryList } from '../RollHistoryList';
-import { type D20Mode, RollModePicker } from '../RollModePicker';
-import { type PanelOutcome, RollResultPanel } from '../RollResultPanel';
-import { RollResultSurface } from '../RollResultSurface';
-import { RollTargetPicker } from '../RollTargetPicker';
-import type { RollRequest, Roller } from '../roll-request';
-import { useCriticalMarks } from '../useCriticalMarks';
-import { AttacksList } from './AttacksList';
-import { ChecksList } from './ChecksList';
+import { useBattleTarget } from '../useBattleTarget';
+import { usePartyRolls } from '../usePartyRolls';
+import { ActionCards, DamageNext, useActionName } from './ActionCards';
+import { CheckTiles, SaveTiles } from './CheckTiles';
 import { FreeRoller } from './FreeRoller';
 import { useRollLabel } from './useRollLabel';
 import { useSheetRolls } from './useSheetRolls';
 
-/** The roll on screen: what was asked, and what came of it. */
-interface Shown {
-  request: RollRequest & { mode: NonNullable<RollRequest['mode']> };
-  outcome: PanelOutcome;
-  /** When the outcome is `unknown`: since when the party's event may still arrive. */
-  waitingSince?: number;
-  /** The party it was sent to, when this character is in that party's combat. */
-  combatParty?: string;
-}
-
-// How long after a timeout one's own `roll` event still counts as that roll's answer
-const LATE_EVENT_MS = 30_000;
+const GROUPS = ['attacks', 'saves', 'checks', 'dice'] as const;
+type Group = (typeof GROUPS)[number];
 
 /**
- * Whether an event is the one this request asked for: an NPC's comes back with no character and
- * without its action's name.
- */
-const answers = (heard: { what: string; characterId?: string | null }, asked: string) =>
-  heard.what === asked || (!heard.characterId && heard.what === undisclosedWhat(asked));
-
-/**
- * The Battle tab (#366): the sheet's numbers read only, a die beside each one, where the roll
- * goes, and what came of it. The server rolls on the saved sheet; this tab only asks. In the demo,
- * and when the route failed and the person asks, the roll is made here, marked as local.
+ * The Battle tab: what the moment asks for, one group at a time, each number rolled by pressing
+ * it, and one panel for what came of it. The server rolls on the saved sheet; this tab only asks.
+ * In the demo, and when there was no answer and the person asks, the roll is made here, marked as
+ * local. The sheet's numbers are read only.
  */
 export function BattleView() {
   const t = useTranslations('rolls');
   const { id } = useCharacterMeta();
-  const character = useLoadedCharacter();
   const { isDemo } = useDemo();
-  const { currentUser } = useCurrentUser();
+  const queryClient = useQueryClient();
+  const session = useRollSession();
   const sheet = useSheetRolls(id);
   const labelOf = useRollLabel();
-  const history = useRollHistory();
-  const marks = useCriticalMarks();
+  const nameOf = useActionName();
+  const target = useBattleTarget(id);
+  const { live } = usePartyRolls({
+    partyId: target.party?.id ?? null,
+    listed: target.listed,
+    characterId: id,
+    session,
+  });
+  const { state, mode, marks } = session;
 
-  // Where the roll goes (decision 7): never in the demo
-  const targetsQuery = useRollTargets(id, { enabled: !isDemo });
-  const targets = useMemo(
-    () => (isDemo ? [] : (targetsQuery.data ?? [])),
-    [isDemo, targetsQuery.data],
-  );
-  const navParty = useNavParty();
-  const [chosenNow, setChosenNow] = useState<RollTargetChoice | null>(null);
-  const target = isDemo ? 'self' : pickTarget({ chosenNow, navPartyId: navParty, targets });
-  const partyName =
-    target === 'self' ? null : (targets.find((p) => p.partyId === target)?.name ?? null);
-  const userId = currentUser?.id ?? null;
-  const preference = useMemo(
-    () => (userId && !isDemo ? readTargetPreference(browserStorage, userId, id) : null),
-    [userId, isDemo, id],
-  );
+  // A sheet with nothing to attack with opens on its checks
+  const [picked, setPicked] = useState<Group | null>(null);
+  const group = picked ?? (sheet.ready && sheet.actions.length === 0 ? 'checks' : 'attacks');
 
-  // A party that leaves the list while marked: say so, and the roll goes only to me (decision 9)
-  const [removedFrom, setRemovedFrom] = useState<string | null>(null);
-  const lastParty = useRef<{ id: string; name: string } | null>(null);
-  useEffect(() => {
-    if (!targetsQuery.isSuccess) return;
-    const last = lastParty.current;
-    if (last && !targets.some((p) => p.partyId === last.id)) {
-      setRemovedFrom(last.name);
-      // Only me from now on, never another party by itself, nor this one if it comes back
-      setChosenNow('self');
-      lastParty.current = null;
+  /** Rolls in this browser, with the same rules. */
+  const here = async (request: RollRequest): Promise<RollAnswer<HistoryEntry>> => {
+    try {
+      const local = sheet.rollLocal(request.what, request.mode);
+      return {
+        status: 'done',
+        roll: { ...local, at: Date.now(), origin: 'own', who: session.who, characterId: id },
+      };
+    } catch (error) {
+      if (!(error instanceof SheetRollError)) throw error;
+      return { status: 'refused', code: `roll_error_${error.code.replaceAll('-', '_')}` };
     }
-    if (target !== 'self' && partyName) lastParty.current = { id: target, name: partyName };
-    if (target === 'self' && chosenNow === 'self') lastParty.current = null;
-  }, [targets, targetsQuery.isSuccess, target, partyName, chosenNow]);
-
-  const choose = (choice: RollTargetChoice) => {
-    setChosenNow(choice);
-    setRemovedFrom(null);
-    if (choice !== 'self' && userId) writeTargetPreference(browserStorage, userId, id, choice);
   };
 
-  // The marked party's rolls, named by its roster (decision 10)
-  const listening = target === 'self' ? null : target;
-  const { party } = useParty(listening ?? '');
-  const [shown, setShown] = useState<Shown | null>(null);
-  const [open, setOpen] = useState(false);
-  const [announcement, setAnnouncement] = useState('');
-  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-  // My own rolls heard on the party's channel: the server publishes before it answers, so on a
-  // timeout the event may already be here (decision 14)
-  const ownEvents = useRef<{ entry: HistoryEntry; heardAt: number }[]>([]);
-
-  const show = useCallback(
-    (next: Shown, title: string) => {
-      setShown(next);
-      setOpen(true);
-      const outcome = next.outcome;
-      if (outcome.kind === 'roll') {
-        setAnnouncement(t('result.announce', { what: title, total: outcome.roll.displayTotal }));
-      }
-    },
-    [t],
-  );
-
-  const onPartyRoll = useCallback(
-    (roll: PublicRoll) => {
-      const person = party?.people.find((p) => p.userId === roll.actorId);
-      const gm = person?.status === 'gm';
-      const characterName = roll.characterId
-        ? (party?.roster.find((c) => c.characterId === roll.characterId)?.name ?? null)
-        : null;
-      const entry: HistoryEntry = {
-        id: roll.rollId,
-        at: Date.now(),
-        origin: 'party',
-        local: false,
-        partyId: listening ?? undefined,
-        ...(roll.characterId && { characterId: roll.characterId }),
-        who: { actor: person?.username ?? undefined, character: characterName ?? undefined, gm },
-        what: roll.what,
-        type: roll.type,
-        mode: roll.mode,
-        parts: roll.parts,
-        ...(roll.markers && { markers: roll.markers }),
-        total: roll.total,
-        displayTotal: roll.displayTotal,
-        ...(roll.label && { label: roll.label }),
-        ...(roll.itemRef && { itemRef: roll.itemRef }),
-      };
-      history.add(entry);
-      if (roll.actorId === userId) {
-        ownEvents.current = [...ownEvents.current.slice(-19), { entry, heardAt: Date.now() }];
-      }
-      // A timed-out roll of mine that did reach the party: it is the official answer (decision 14)
-      setShown((current) => {
-        if (
-          current?.outcome.kind !== 'unknown' ||
-          roll.actorId !== userId ||
-          !answers(roll, current.request.what) ||
-          Date.now() - (current.waitingSince ?? 0) > LATE_EVENT_MS
-        ) {
-          return current;
-        }
-        return {
-          request: current.request,
-          outcome: { kind: 'roll', roll: { ...entry, published: true } },
-          combatParty: current.combatParty,
-        };
-      });
-    },
-    [party, listening, history, userId],
-  );
-  const { live } = useTargetChannel(listening, targetsQuery.data, onPartyRoll);
-
-  const who = useMemo(() => ({ character: character.name }), [character.name]);
-  const api = useRoll({ characterId: id, history, who });
-  const [mode, setMode] = useState<D20Mode>('normal');
-  const [pending, setPending] = useState<string | null>(null);
-
-  const rollHere = useCallback(
-    (request: Shown['request']) => {
-      try {
-        const local = sheet.rollLocal(request.what, request.mode);
-        const entry: HistoryEntry = {
-          ...local,
-          at: Date.now(),
-          origin: 'own',
-          who,
-          characterId: id,
-        };
-        history.add(entry);
-        show({ request, outcome: { kind: 'roll', roll: entry } }, request.title);
-        marks.afterRoll(request, !!local.markers?.critical);
-      } catch (error) {
-        if (!(error instanceof SheetRollError)) throw error;
-        show(
-          {
-            request,
-            outcome: { kind: 'refused', code: `roll_error_${error.code.replaceAll('-', '_')}` },
-          },
-          request.title,
-        );
-      }
-    },
-    [sheet, who, id, history, show, marks],
-  );
-
-  const roll = useCallback(
-    async (asked: RollRequest) => {
-      // One roll at a time: a second touch neither asks again nor spends the picked mode
-      if (pending !== null) return;
-      const request = { ...asked, mode: asked.mode ?? mode };
-      setAnchor(asked.anchor);
-      // The picker's mode is for the next roll only
-      if (asked.mode === undefined) setMode('normal');
-      if (isDemo) return rollHere(request);
-
-      setPending(request.what);
-      const combatParty =
-        target !== 'self' && targets.some((p) => p.partyId === target && p.inCombat)
-          ? target
-          : undefined;
-      const startedAt = Date.now();
-      const outcome = await api.roll({
-        target: target === 'self' ? 'self' : `party:${target}`,
+  const official = async (request: RollRequest, requestId: string) => {
+    const answer = await askRoll(
+      {
+        characterId: id,
+        target: request.party ? `party:${request.party.id}` : 'self',
         what: request.what,
         mode: request.mode,
-      });
-      // Another roll is on its way: its "rolling" stays until it answers
-      if (outcome.status === 'busy') return;
-      setPending(null);
-      switch (outcome.status) {
-        case 'done': {
-          show(
-            {
-              request,
-              outcome: { kind: 'roll', roll: { ...outcome.roll, local: false } },
-              combatParty,
-            },
-            request.title,
-          );
-          marks.afterRoll(request, !!outcome.roll.markers?.critical);
-          return;
-        }
-        case 'refused':
-          return show(
-            {
-              request,
-              outcome: { kind: 'refused', code: outcome.code, retryAfter: outcome.retryAfter },
-            },
-            request.title,
-          );
-        case 'failed':
-          return show({ request, outcome: { kind: 'failed' } }, request.title);
-        case 'unknown': {
-          // The event of this roll may have arrived while the request waited
-          const heard = ownEvents.current.findLast(
-            (e) => e.heardAt >= startedAt && answers(e.entry, request.what),
-          );
-          if (heard) {
-            show(
-              {
-                request,
-                outcome: { kind: 'roll', roll: { ...heard.entry, published: true } },
-                combatParty,
-              },
-              request.title,
-            );
-            marks.afterRoll(request, !!heard.entry.markers?.critical);
-            return;
-          }
-          return show(
-            { request, outcome: { kind: 'unknown' }, waitingSince: Date.now(), combatParty },
-            request.title,
-          );
-        }
-      }
-    },
-    [pending, mode, isDemo, rollHere, api, target, targets, show, marks],
-  );
-
-  const roller: Roller = {
-    roll: (request) => void roll(request),
-    pending,
-    mode,
-    party: partyName,
+      },
+      requestId,
+      session.who,
+    );
+    // The person may have left the party
+    if (answer.status === 'refused' && answer.code === 'roll_error_forbidden') {
+      void queryClient.invalidateQueries({ queryKey: rollTargetsQueryKey(id) });
+    }
+    return answer;
   };
 
-  const shownTitle = shown?.request.title ?? '';
-  const canRollLocally =
-    shown && (shown.outcome.kind === 'failed' || shown.outcome.kind === 'unknown');
+  const roll = (press: RollPress) => {
+    const request: RollRequest = {
+      ...press,
+      mode: press.mode ?? mode,
+      ...(press.mode === undefined && mode !== 'normal' && { spentMode: mode }),
+      foundMark: press.actionId !== undefined && marks.marked.has(press.actionId),
+      party: target.party,
+      combatParty: target.combatParty,
+    };
+    session.roll(request, (requestId) => (isDemo ? here(request) : official(request, requestId)));
+  };
+
+  const roller: Roller = {
+    roll,
+    pending: state.phase === 'rolling' ? state.request.what : null,
+    mode,
+    party: target.party?.name ?? null,
+  };
+
+  const next = (request: RollRequest, rolled: HistoryEntry) => {
+    if (request.what === 'initiative' && request.combatParty && !rolled.local) {
+      return (
+        <ApplyInitiative partyId={request.combatParty} characterId={id} total={rolled.total} />
+      );
+    }
+    const action = sheet.actions.find(({ id: actionId }) => actionId === request.actionId);
+    if (rolled.type !== 'attack' || !action) return null;
+    return (
+      <DamageNext
+        lines={sheet.damageOf(action)}
+        title={t('what.damageOf', { name: nameOf(action, sheet.itemOf(action.itemRef)) })}
+        actionId={action.id}
+        critical={marks.marked.has(action.id)}
+        roller={roller}
+      />
+    );
+  };
 
   return (
-    <div className="flex flex-col gap-6" data-testid="battle">
-      <BattleVitals roller={roller} />
+    <div
+      className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]"
+      data-testid="battle"
+    >
+      <div className="flex min-w-0 flex-col gap-4">
+        <BattleVitals roller={roller} />
+        <Tabs
+          value={group}
+          onValueChange={(value) => setPicked(value as Group)}
+          className="flex flex-col gap-3"
+        >
+          <TabsList className="grid h-12 w-full grid-cols-4" aria-label={t('battle.groups')}>
+            {GROUPS.map((value) => (
+              <TabsTrigger key={value} value={value} className="h-10 min-w-0 px-1">
+                <span className="truncate">{t(`battle.groupNames.${value}`)}</span>
+              </TabsTrigger>
+            ))}
+          </TabsList>
+          <RollModePicker value={mode} onChange={session.setMode} />
+          <TabsContent value="attacks" className="mt-0">
+            <ActionCards
+              actions={sheet.actions}
+              itemOf={sheet.itemOf}
+              attackBonusOf={sheet.attackBonusOf}
+              damageOf={sheet.damageOf}
+              roller={roller}
+              critical={marks.marked}
+              onCriticalChange={marks.set}
+            />
+          </TabsContent>
+          <TabsContent value="saves" className="mt-0">
+            <SaveTiles display={sheet.display} roller={roller} />
+          </TabsContent>
+          <TabsContent value="checks" className="mt-0">
+            <CheckTiles display={sheet.display} roller={roller} />
+          </TabsContent>
+          <TabsContent value="dice" className="mt-0 flex flex-col gap-6">
+            <FreeRoller roller={roller} />
+            <RollPresentationPicker look={session.look} />
+          </TabsContent>
+        </Tabs>
+      </div>
 
-      <div className="border-border bg-card flex flex-col gap-4 rounded-xl border p-3">
-        {isDemo ? (
-          <p className="text-caption text-muted-foreground">{t('battle.demoLocal')}</p>
-        ) : (
-          <RollTargetPicker
-            targets={targets}
-            value={target}
-            onChange={choose}
-            suggestion={suggestedTarget(preference, targets)}
+      <RollPanel
+        session={session}
+        header={
+          isDemo ? (
+            <p className="text-muted-foreground text-sm">{t('battle.demoLocal')}</p>
+          ) : (
+            <RollTargetPicker
+              targets={target.targets}
+              value={target.value}
+              onChange={target.choose}
+              suggestion={target.suggestion}
+            />
+          )
+        }
+        notices={
+          <RollTargetNotices
+            toParty={target.party !== null}
             live={live}
-            removedFrom={removedFrom}
+            removedFrom={target.removedFrom}
           />
-        )}
-        <RollModePicker value={mode} onChange={setMode} />
-      </div>
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="flex flex-col gap-6">
-          <AttacksList
-            actions={sheet.actions}
-            itemOf={sheet.itemOf}
-            attackBonusOf={sheet.attackBonusOf}
-            roller={roller}
-            critical={marks.marked}
-            onCriticalChange={marks.set}
-          />
-          <FreeRoller roller={roller} />
-          <RollHistoryList
-            entries={history.entries}
-            available={history.available}
-            labelOf={(entry) => labelOf(entry, sheet.itemOf)}
-          />
-        </div>
-        <div className="flex flex-col gap-6">
-          <ChecksList display={sheet.display} roller={roller} />
-        </div>
-      </div>
-
-      <RollAnnouncer text={announcement} />
-      {shown && (
-        <RollResultSurface open={open} onOpenChange={setOpen} anchor={anchor}>
-          {(renderTitle) => (
-            <RollResultPanel
-              title={shownTitle}
-              outcome={shown.outcome}
-              renderTitle={renderTitle}
-              onRollLocally={canRollLocally ? () => rollHere(shown.request) : undefined}
-            >
-              {shown.outcome.kind === 'roll' &&
-                !shown.outcome.roll.local &&
-                shown.request.what === 'initiative' &&
-                shown.combatParty && (
-                  <ApplyInitiative
-                    partyId={shown.combatParty}
-                    characterId={id}
-                    total={shown.outcome.roll.total}
-                  />
-                )}
-            </RollResultPanel>
-          )}
-        </RollResultSurface>
-      )}
+        }
+        labelOf={(entry) => labelOf(entry, sheet.itemOf)}
+        next={next}
+        onRollHere={(request) => session.roll(request, () => here(request), { deliberate: true })}
+      />
     </div>
   );
 }

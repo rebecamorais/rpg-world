@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 
 import { useTranslations } from 'next-intl';
 
+import { RollSessionProvider } from '@frontend/components/rolls/RollSession';
 import { LoadingState } from '@frontend/components/shared/LoadingState';
 import { OfflineNotice } from '@frontend/components/shared/OfflineNotice';
 import { Badge } from '@frontend/components/ui/badge';
@@ -110,7 +111,10 @@ export function CharacterSheetShell({ children }: { children: ReactNode }) {
           />
           {readOnly && partyId && <ReadOnlyBar partyId={partyId} />}
           <OfflineNotice />
-          {children}
+          {/* Above the tabs, so changing tab in the middle of a roll doesn't lose it */}
+          <RollSessionProvider key={id} rollerName={character.name}>
+            {children}
+          </RollSessionProvider>
         </div>
         <SheetTabBar characterId={id} system={character.system} />
       </div>

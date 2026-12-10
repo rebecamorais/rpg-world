@@ -1,15 +1,17 @@
 import { characterUrl, createCharacter, expect, hydrated, test } from './support/fixtures';
 
-// The Battle tab on a phone (#366): five tabs in the bar, the result from the bottom, big targets.
+// The Battle tab on a phone: five tabs in the bar, the panel above them, big targets.
 test.describe('aba Batalha no celular', () => {
-  test('cinco abas cabem a 320 px, o resultado abre de baixo e os botões têm 44 px', async ({
+  test('cinco abas cabem a 320 px, o painel fica acima delas sem cobrir o botão, e os botões têm 44 px', async ({
     page,
     user: _,
   }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     const id = await createCharacter(page, 'Pocket');
     await page.goto(characterUrl(id, '/battle'));
-    const stealth = await hydrated(page.getByRole('button', { name: 'Roll Stealth' }));
+    const initiative = await hydrated(page.getByRole('button', { name: /^Initiative / }));
+    await page.getByRole('tab', { name: 'Checks' }).click();
+    const stealth = page.getByRole('button', { name: /^Stealth / });
 
     const bar = page.getByRole('navigation', { name: 'Sheet tabs' });
     await expect(bar.getByRole('link')).toHaveCount(5);
@@ -22,18 +24,24 @@ test.describe('aba Batalha no celular', () => {
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     ).toBe(true);
 
-    for (const button of [stealth, page.getByRole('button', { name: 'Roll Initiative' })]) {
+    for (const button of [stealth, initiative]) {
       const box = (await button.boundingBox())!;
       expect(box.width).toBeGreaterThanOrEqual(44);
       expect(box.height).toBeGreaterThanOrEqual(44);
     }
 
     await stealth.click();
-    const sheet = page.getByRole('dialog', { name: 'Stealth' });
-    await expect(sheet.getByTestId('roll-total')).toBeVisible();
-    const box = (await sheet.boundingBox())!;
-    const viewport = page.viewportSize()!;
-    // From the bottom: its lower edge is the screen's
-    expect(Math.round(box.y + box.height)).toBe(viewport.height);
+    await expect(page.getByTestId('roll-total')).toBeVisible();
+    const panel = (await page.getByTestId('roll-panel').boundingBox())!;
+    const tabs = (await bar.boundingBox())!;
+    expect(Math.round(panel.y + panel.height)).toBeLessThanOrEqual(Math.round(tabs.y) + 1);
+    expect(panel.height).toBeLessThanOrEqual(640 * 0.55 + 1);
+
+    // The last button of the list can still be brought out from under the panel
+    const last = page.getByRole('button', { name: /Roll Charisma check/ });
+    await last.focus();
+    const box = (await last.boundingBox())!;
+    const now = (await page.getByTestId('roll-panel').boundingBox())!;
+    expect(box.y + box.height).toBeLessThanOrEqual(now.y + 1);
   });
 });

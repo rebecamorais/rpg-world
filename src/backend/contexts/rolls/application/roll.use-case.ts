@@ -6,6 +6,7 @@ import { evaluate } from '@shared/dice/roll';
 import { RollError, RollErrorCodes } from '../domain/RollError';
 import type { PartyConditionsRepo } from '../domain/party-conditions.repo';
 import type { SlidingWindowLimiter } from '../domain/rate-limit';
+import type { RecentRolls } from '../domain/recent-rolls';
 import { authorizeRoll } from '../domain/roll-authorization';
 import type { RollFactsRepo } from '../domain/roll-facts.repo';
 import type { RollPublisher } from '../domain/roll-publisher.service';
@@ -20,6 +21,7 @@ import type { SystemRoll, SystemRoller } from '../domain/system-roller';
 
 interface RollDeps {
   limiter: SlidingWindowLimiter;
+  recent: RecentRolls;
   facts: RollFactsRepo;
   conditions: PartyConditionsRepo;
   publisher: RollPublisher;
@@ -40,11 +42,25 @@ const SHEET_ROLL = /^(save|skill|check|action):|^initiative$/;
  * and the roll is not hidden. In order: the rate limit, `hidden` with `self`, the facts (as the
  * actor, RLS), the joint authorization, the conditions of the target party's combat, the roll,
  * then the publication. A failed publication answers `published: false`; nothing is rolled again.
+ * A request that comes twice with the same `requestId` gets the first answer (this instance only).
  */
 export class RollUseCase {
   constructor(private readonly deps: RollDeps) {}
 
   async execute(request: RollRequest): Promise<PrivateRoll> {
+    const { actorId, requestId } = request;
+    if (!requestId) return this.roll(request);
+    return this.deps.recent.once(actorId, requestId, () => this.roll(request));
+  }
+
+  /** The answer a person lost on the way, if this instance still holds it. Never rolls. */
+  async recall(actorId: string, requestId: string): Promise<PrivateRoll> {
+    const answer = this.deps.recent.find(actorId, requestId);
+    if (!answer) throw new RollError(RollErrorCodes.NOT_HELD);
+    return answer;
+  }
+
+  private async roll(request: RollRequest): Promise<PrivateRoll> {
     const { actorId, characterId, target, hidden } = request;
     const limit = this.deps.limiter.take(actorId);
     if (!limit.ok) {
@@ -98,6 +114,7 @@ export class RollUseCase {
 
     const roll: CompletedRoll = {
       rollId: this.deps.newId(),
+      ...(request.requestId && { requestId: request.requestId }),
       actorId,
       characterId: character?.id ?? null,
       characterIsNpc: character?.kind === 'npc',

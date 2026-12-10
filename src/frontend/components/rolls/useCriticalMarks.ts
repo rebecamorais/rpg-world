@@ -19,10 +19,15 @@ export function useCriticalMarks() {
     });
   }, []);
 
-  /** After a roll: an attack marks its action when critical and clears it when not. */
+  /**
+   * After a roll: a critical attack marks its action, any other clears the mark it found. One made
+   * by hand while the dice were landing is newer than the attack, and stays.
+   */
   const afterRoll = useCallback(
-    (request: Pick<RollRequest, 'what' | 'actionId'>, critical: boolean) => {
-      if (request.actionId && request.what.endsWith(':attack')) set(request.actionId, critical);
+    (request: Pick<RollRequest, 'what' | 'actionId' | 'foundMark'>, critical: boolean) => {
+      const { actionId, what, foundMark } = request;
+      if (!actionId || !what.endsWith(':attack')) return;
+      if (critical || foundMark) set(actionId, critical);
     },
     [set],
   );

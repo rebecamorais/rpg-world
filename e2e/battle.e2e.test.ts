@@ -14,14 +14,23 @@ import {
 } from './support/fixtures';
 import { equip, packBackpack } from './support/inventory';
 
-// The Battle tab (#366), with the real roll route: the server rolls, the tab shows and lists.
+// The Battle tab, with the real roll route: the server rolls, the tab shows and lists.
 
 const result = (page: Page) => page.getByTestId('roll-result');
+const target = (page: Page) => page.getByRole('combobox', { name: 'Rolls go to' });
+const group = (page: Page, name: 'Attacks' | 'Saves' | 'Checks' | 'Dice') =>
+  page.getByRole('tab', { name, exact: true }).click();
+const stealth = (page: Page) => page.getByRole('button', { name: /^Stealth / });
+/** The roll itself, not the search for a lost answer, which is a GET on the same route. */
+const rolling = (page: Page) =>
+  page.waitForResponse(
+    (r) => r.url().endsWith('/api/rolls') && r.request().method() === 'POST' && r.ok(),
+  );
 
 /** Opens the Battle tab once it can roll (React hydrated). */
 async function openBattle(page: Page, id: string, query = '') {
   await page.goto(characterUrl(id, `/battle${query}`));
-  await hydrated(page.getByRole('button', { name: /^Roll Stealth/ }));
+  await hydrated(page.getByRole('button', { name: /^Initiative / }));
 }
 
 /** A party with a running combat in which the player's character takes part. */
@@ -49,21 +58,24 @@ test.describe('aba Batalha (#366)', () => {
     await openBattle(page, id);
     await expect(page.getByTestId('roll-target')).toHaveText('Only for you');
 
+    await group(page, 'Checks');
     await page.getByRole('radio', { name: 'Advantage', exact: true }).check();
-    const rolled = page.waitForResponse((r) => r.url().endsWith('/api/rolls') && r.ok());
-    await page.getByRole('button', { name: 'Roll Stealth with advantage' }).click();
+    const rolled = rolling(page);
+    await page.getByRole('button', { name: 'Stealth +0, roll with advantage' }).click();
     const body = await (await rolled).json();
     expect(body).toMatchObject({ target: 'self', what: 'skill:stealth', mode: 'advantage' });
 
     await expect(result(page).getByTestId('roll-total')).toHaveText(String(body.displayTotal));
-    await result(page).getByText('Show the sum').click();
     const [first, second] = body.parts[0].rolls as number[];
     const sum = result(page).getByTestId('roll-sum');
     await expect(sum).toContainText(String(first));
     await expect(sum).toContainText(String(second));
-    await page.keyboard.press('Escape');
     await expect(page.getByRole('radio', { name: 'Normal' })).toBeChecked();
-    await expect(page.getByTestId('roll-history').getByRole('listitem')).toHaveCount(1);
+    // The roll on screen isn't repeated in the history; the next one sends it there
+    const history = page.getByTestId('roll-history').getByRole('listitem');
+    await expect(history).toHaveCount(0);
+    await page.getByRole('button', { name: /^Arcana / }).click();
+    await expect(history).toHaveCount(1);
   });
 
   test('adaga equipada: acerto e dano crítico com os dados dobrados', async ({ page, user: _ }) => {
@@ -72,26 +84,30 @@ test.describe('aba Batalha (#366)', () => {
     await equip(page, id, 'dagger');
     await openBattle(page, id);
 
-    const attack = page.waitForResponse((r) => r.url().endsWith('/api/rolls') && r.ok());
-    await page.getByRole('button', { name: 'Roll Attack: Dagger (melee)' }).click();
+    const attack = rolling(page);
+    await page.getByRole('button', { name: /^To hit .*Roll Attack: Dagger \(melee\)$/ }).click();
     expect(await (await attack).json()).toMatchObject({
       type: 'attack',
       what: expect.stringMatching(/^action:gen:dnd5e:srd-5\.2:item:dagger:melee:attack$/),
     });
-    await page.keyboard.press('Escape');
 
     const dagger = page.getByTestId('battle-attacks').getByRole('listitem').first();
-    await dagger.getByRole('checkbox', { name: /Critical/ }).check();
-    const damage = page.waitForResponse((r) => r.url().endsWith('/api/rolls') && r.ok());
-    await dagger.getByRole('button', { name: 'Roll Damage: Dagger (melee) as a critical' }).click();
+    await dagger.getByRole('checkbox', { name: 'Next damage is a critical hit' }).check();
+    const damage = rolling(page);
+    await dagger
+      .getByRole('button', { name: /^Damage 2d4.*Roll Damage: Dagger \(melee\) as a critical$/ })
+      .click();
     const rolled = await (await damage).json();
     expect(rolled).toMatchObject({ type: 'damage', mode: 'critical' });
     expect(rolled.parts[0]).toMatchObject({ kind: 'dice', count: 2, faces: 4 });
-    await page.keyboard.press('Escape');
     // Kept for the hit's other damage lines; the next attack (or the person) clears it
-    await expect(dagger.getByRole('checkbox', { name: /Critical/ })).toBeChecked();
-    await dagger.getByRole('checkbox', { name: /Critical/ }).uncheck();
-    await expect(dagger.getByRole('checkbox', { name: /Critical/ })).not.toBeChecked();
+    await expect(
+      dagger.getByRole('checkbox', { name: 'Next damage is a critical hit' }),
+    ).toBeChecked();
+    await dagger.getByRole('checkbox', { name: 'Next damage is a critical hit' }).uncheck();
+    await expect(
+      dagger.getByRole('checkbox', { name: 'Next damage is a critical hit' }),
+    ).not.toBeChecked();
   });
 
   test('em combate: a mesa vem marcada, a iniciativa chega uma vez ao mestre e vai para a linha', async ({
@@ -104,14 +120,15 @@ test.describe('aba Batalha (#366)', () => {
 
     // The GM's Battle of the goblin, listening to the party
     await openBattle(page, goblinId);
-    await page.getByRole('radio', { name: /Mesa battle-combat/ }).check();
-    await expect(page.getByTestId('roll-target')).toHaveText('To: Mesa battle-combat');
+    await target(page).click();
+    await page.getByRole('option', { name: /Mesa battle-combat/ }).click();
+    await expect(target(page)).toContainText('Mesa battle-combat');
 
     await openBattle(player.page, heroId);
-    await expect(player.page.getByRole('radio', { name: /Mesa battle-combat/ })).toBeChecked();
-    const rolled = player.page.waitForResponse((r) => r.url().endsWith('/api/rolls') && r.ok());
+    await expect(target(player.page)).toContainText('Mesa battle-combat');
+    const rolled = rolling(player.page);
     await player.page
-      .getByRole('button', { name: 'Roll Initiative for Mesa battle-combat' })
+      .getByRole('button', { name: /^Initiative .* for Mesa battle-combat$/ })
       .click();
     const roll = await (await rolled).json();
     expect(roll).toMatchObject({ target: `party:${partyId}`, published: true });
@@ -131,15 +148,15 @@ test.describe('aba Batalha (#366)', () => {
     expect(mine.initiative).toBe(roll.total);
 
     // The GM applies the goblin's
-    await page.keyboard.press('Escape');
-    const gmRolled = page.waitForResponse((r) => r.url().endsWith('/api/rolls') && r.ok());
-    await page.getByRole('button', { name: 'Roll Initiative for Mesa battle-combat' }).click();
+    const gmRolled = rolling(page);
+    await page.getByRole('button', { name: /^Initiative .* for Mesa battle-combat$/ }).click();
     const gmRoll = await (await gmRolled).json();
     await result(page).getByRole('button', { name: 'Apply to the combat' }).click();
     await expect(
       result(page).getByRole('button', { name: `Applied: ${gmRoll.total}` }),
     ).toBeVisible();
-    await expect(gmHistory).toHaveCount(2);
+    // Its own is the one on screen
+    await expect(gmHistory).toHaveCount(1);
 
     await player.context.close();
   });
@@ -164,8 +181,11 @@ test.describe('aba Batalha (#366)', () => {
       [`rpgworld:roll-target:${first.player.user.id}:${first.heroId}`, first.partyId],
     );
     await openBattle(player, first.heroId);
-    await expect(player.getByRole('radio', { name: 'Only me' })).toBeChecked();
-    await expect(player.getByText('Last time: Mesa battle-pref-a')).toBeVisible();
+    await expect(target(player)).toHaveText('Only me');
+    await target(player).click();
+    await expect(
+      player.getByRole('option', { name: 'Mesa battle-pref-a (in combat, last time)' }),
+    ).toBeVisible();
     await first.player.context.close();
   });
 
@@ -177,7 +197,7 @@ test.describe('aba Batalha (#366)', () => {
     test.setTimeout(120_000);
     const { partyId, heroId, player } = await combatTable(page, browser, 'battle-removed');
     await openBattle(player.page, heroId);
-    await expect(player.page.getByRole('radio', { name: /Mesa battle-removed/ })).toBeChecked();
+    await expect(target(player.page)).toContainText('Mesa battle-removed');
 
     const removed = await page.request.delete(`/api/parties/${partyId}/members/${player.user.id}`);
     expect(removed.ok()).toBe(true);
@@ -186,43 +206,97 @@ test.describe('aba Batalha (#366)', () => {
       player.page.getByText('You’re no longer at Mesa battle-removed.', { exact: false }),
     ).toBeVisible({ timeout: 20_000 });
     await expect(player.page.getByTestId('roll-target')).toHaveText('Only for you');
-    const rolled = player.page.waitForResponse((r) => r.url().endsWith('/api/rolls') && r.ok());
-    await player.page.getByRole('button', { name: 'Roll Stealth' }).click();
+    const rolled = rolling(player.page);
+    await group(player.page, 'Checks');
+    await stealth(player.page).click();
     expect(await (await rolled).json()).toMatchObject({ target: 'self', published: false });
     await player.context.close();
   });
 
-  test('tempo esgotado: o painel diz que pode ter chegado à mesa', async ({ page, user: _ }) => {
+  test('resposta perdida: acha a rolagem que o servidor fez, sem rolar outra', async ({
+    page,
+    user: _,
+  }) => {
+    const id = await createCharacter(page, 'Lost answer');
+    await openBattle(page, id);
+    let rolls = 0;
+    let made: { displayTotal: number } | undefined;
+    // The server rolls, and its answer never arrives
+    await page.route('**/api/rolls', async (route) => {
+      rolls += 1;
+      made = await (await route.fetch()).json();
+      await route.abort();
+    });
+    await group(page, 'Checks');
+    await stealth(page).click();
+    await expect(page.getByTestId('roll-total')).toHaveText(/\d/);
+    await expect(page.getByTestId('roll-total')).toHaveText(String(made?.displayTotal));
+    expect(rolls).toBe(1);
+  });
+
+  test('tempo esgotado: não afirma o que não sabe, e não rola de novo', async ({
+    page,
+    user: _,
+  }) => {
     test.setTimeout(60_000);
     const id = await createCharacter(page, 'Slow');
     await openBattle(page, id);
-    // Held past the 10 s the tab waits
+    let rolls = 0;
+    // Held past the 10 s the tab waits, and never made
     await page.route('**/api/rolls', async (route) => {
+      rolls += 1;
       await new Promise((resolve) => setTimeout(resolve, 12_000));
       await route.abort().catch(() => {});
     });
-    await page.getByRole('button', { name: 'Roll Stealth' }).click();
+    await group(page, 'Checks');
+    await stealth(page).click();
+    await expect(page.getByText('Still waiting for the server…')).toBeVisible();
     await expect(result(page).getByRole('alert')).toHaveText(
-      'No answer in time: it may have reached the table.',
+      'No answer from the server, so there is no result to show.',
       { timeout: 20_000 },
     );
+    await result(page).getByRole('button', { name: 'Look for the answer' }).click();
+    await expect(result(page).getByRole('alert')).toBeVisible();
+    expect(rolls).toBe(1);
   });
 
-  test('sem rede: a falha oferece rolar localmente, e só no toque', async ({
+  test('sem rede: rolar neste aparelho é uma escolha, e fica marcado', async ({
     page,
     context,
     user: _,
   }) => {
     const id = await createCharacter(page, 'Offline');
     await openBattle(page, id);
+    await group(page, 'Checks');
     await context.setOffline(true);
-    await page.getByRole('button', { name: 'Roll Stealth' }).click();
-    await expect(result(page).getByRole('alert')).toHaveText('The roll didn’t reach the server.');
-    await expect(result(page).getByText('Local, not verified')).toHaveCount(0);
-    await result(page).getByRole('button', { name: 'Roll locally' }).click();
+    await stealth(page).click();
+    await expect(result(page).getByRole('alert')).toBeVisible();
+    await expect(page.getByTestId('roll-total')).toHaveCount(0);
+    await result(page).getByRole('button', { name: 'Roll on this device' }).click();
     await expect(result(page).getByText('Local, not verified')).toBeVisible();
-    await expect(page.getByTestId('roll-history').getByRole('listitem')).toContainText('local');
     await context.setOffline(false);
+  });
+
+  test('mudar de aba com a rolagem a caminho: o resultado espera na volta, uma vez', async ({
+    page,
+    user: _,
+  }) => {
+    const id = await createCharacter(page, 'Wanderer');
+    await openBattle(page, id);
+    let rolls = 0;
+    await page.route('**/api/rolls', async (route) => {
+      rolls += 1;
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      await route.continue();
+    });
+    await group(page, 'Checks');
+    await stealth(page).click();
+    await page.getByRole('link', { name: 'Status', exact: true }).click();
+    await expect(page.getByTestId('battle')).toHaveCount(0);
+    await page.getByRole('link', { name: 'Battle', exact: true }).click();
+    await expect(page.getByTestId('roll-total')).toHaveText(/\d/);
+    await expect(page.getByTestId('roll-history')).toHaveCount(0);
+    expect(rolls).toBe(1);
   });
 
   test('sem localStorage: rola e diz que o histórico está indisponível', async ({
@@ -241,8 +315,9 @@ test.describe('aba Batalha (#366)', () => {
     await expect(
       page.getByText('History unavailable in this browser. Rolls still work.'),
     ).toBeVisible();
-    const rolled = page.waitForResponse((r) => r.url().endsWith('/api/rolls') && r.ok());
-    await page.getByRole('button', { name: 'Roll Stealth' }).click();
+    const rolled = rolling(page);
+    await group(page, 'Checks');
+    await stealth(page).click();
     await rolled;
     await expect(result(page).getByTestId('roll-total')).toBeVisible();
   });
@@ -250,12 +325,12 @@ test.describe('aba Batalha (#366)', () => {
   test('sair apaga o histórico da conta neste navegador', async ({ page, user }) => {
     const id = await createCharacter(page, 'Leaving');
     await openBattle(page, id);
-    const rolled = page.waitForResponse((r) => r.url().endsWith('/api/rolls') && r.ok());
-    await page.getByRole('button', { name: 'Roll Stealth' }).click();
+    const rolled = rolling(page);
+    await group(page, 'Checks');
+    await stealth(page).click();
     await rolled;
     const key = `rpgworld:rolls:${user.id}`;
     await expect.poll(() => page.evaluate((k) => localStorage.getItem(k), key)).not.toBeNull();
-    await page.keyboard.press('Escape');
 
     await page.getByRole('banner').getByRole('button', { name: 'Log out' }).click();
     await expect(page).toHaveURL(/\/login$/);
@@ -267,15 +342,16 @@ test.describe('aba Batalha (#366)', () => {
     user: _,
   }) => {
     await page.goto('/demo/characters/mirela/battle');
-    await hydrated(page.getByRole('button', { name: /^Roll Stealth/ }));
-    await expect(page.getByRole('radio', { name: 'Only me' })).toHaveCount(0);
+    await hydrated(page.getByRole('button', { name: /^Initiative / }));
+    await expect(target(page)).toHaveCount(0);
     await expect(page.getByText('Scimitar (melee)')).toBeVisible();
 
     let posted = false;
     page.on('request', (r) => {
       if (r.url().endsWith('/api/rolls')) posted = true;
     });
-    await page.getByRole('button', { name: 'Roll Stealth' }).click();
+    await group(page, 'Checks');
+    await stealth(page).click();
     await expect(result(page).getByText('Local, not verified')).toBeVisible();
     expect(posted).toBe(false);
     await expect
@@ -289,24 +365,34 @@ test.describe('aba Batalha (#366)', () => {
       .toBeNull();
   });
 
-  test('movimento reduzido: nada do painel anima', async ({ page, user: _ }) => {
+  test('movimento reduzido: instantâneo, e nada do painel anima', async ({ page, user: _ }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const id = await createCharacter(page, 'Still');
     await openBattle(page, id);
-    await page.getByRole('button', { name: 'Roll Stealth' }).click();
-    await expect(result(page)).toBeVisible();
-    // The ui/ popover's own animate-in only gets shortened to 0.01 ms by the global rule
-    const longest = await page.evaluate(() =>
-      Math.max(
-        0,
-        ...document
-          .getAnimations()
-          .map((a) => Number((a.effect?.getTiming().duration as number | undefined) ?? 0)),
-      ),
-    );
-    expect(longest).toBeLessThanOrEqual(0.01);
-    // The Battle's own animation only under motion-safe:
-    const total = result(page).getByTestId('roll-total');
-    expect(await total.getAttribute('class')).not.toMatch(/(^|\s)animate-/);
+    await group(page, 'Dice');
+    await expect(page.getByRole('radio', { name: /^Instant/ })).toBeChecked();
+    await expect(page.getByRole('radio', { name: /^Instant/ })).toBeDisabled();
+    await page.getByRole('button', { name: 'Roll d20' }).click();
+    await expect(page.getByTestId('roll-total')).toBeVisible();
+    const animated = await page
+      .getByTestId('roll-panel')
+      .evaluate(
+        (panel) =>
+          panel
+            .getAnimations({ subtree: true })
+            .filter((a) => Number(a.effect?.getTiming().duration ?? 0) > 0.01).length,
+      );
+    expect(animated).toBe(0);
+  });
+
+  test('a escolha de como as rolagens aparecem fica guardada', async ({ page, user: _ }) => {
+    const id = await createCharacter(page, 'Chooser');
+    await openBattle(page, id);
+    await group(page, 'Dice');
+    await expect(page.getByRole('radio', { name: /^Quick/ })).toBeChecked();
+    await page.getByRole('radio', { name: /^Instant/ }).check();
+    await openBattle(page, id);
+    await group(page, 'Dice');
+    await expect(page.getByRole('radio', { name: /^Instant/ })).toBeChecked();
   });
 });

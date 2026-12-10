@@ -39,6 +39,7 @@ const part = z.discriminatedUnion('kind', [
  */
 const publicRollSchema = z.object({
   rollId: z.string().min(1),
+  requestId: z.string().optional(),
   actorId: z.string().min(1),
   characterId: z.string().nullable(),
   what: z.string().min(1).max(140),

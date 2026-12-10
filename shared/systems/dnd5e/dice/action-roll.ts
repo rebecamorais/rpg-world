@@ -120,16 +120,40 @@ export function attackBonus(
   sources: ActionSources,
 ): number | null {
   if (!action.attack) return null;
-  const { formula, resolve } = prepareActionRoll(
-    sheet,
-    `action:${action.id}:attack`,
-    context,
-    sources,
-  );
+  return fixedPart(prepareActionRoll(sheet, `action:${action.id}:attack`, context, sources));
+}
+
+/** What a roll adds to its dice: the tags and plain numbers of its formula. */
+function fixedPart({ formula, resolve }: PreparedRoll): number {
   return formula.terms.reduce((sum, term) => {
     if (term.kind === 'dice') return sum;
     return sum + term.sign * (term.kind === 'tag' ? resolve(term.tag).value : term.value);
   }, 0);
+}
+
+/**
+ * A damage line as the Battle shows it before rolling ("1d4+2"): its dice, doubled in a critical,
+ * and the sheet's numbers added up, from the same formula the engine rolls.
+ */
+export function damageText(
+  sheet: RollSheet,
+  what: string,
+  context: SheetRules,
+  sources: ActionSources,
+  { critical = false } = {},
+): string {
+  const prepared = prepareActionRoll(sheet, what, context, sources);
+  const dice = prepared.formula.terms
+    .flatMap((term) =>
+      term.kind === 'dice'
+        ? [`${term.sign < 0 ? '−' : '+'}${term.count * (critical ? 2 : 1)}d${term.faces}`]
+        : [],
+    )
+    .join('')
+    .replace(/^\+/, '');
+  const fixed = fixedPart(prepared);
+  if (!dice) return String(fixed).replace('-', '−');
+  return fixed === 0 ? dice : `${dice}${fixed > 0 ? '+' : '−'}${Math.abs(fixed)}`;
 }
 
 /** Reads `action:<id>:attack` or `action:<id>:damage:<line>` and builds what the engine rolls. */

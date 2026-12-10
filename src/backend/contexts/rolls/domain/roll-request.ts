@@ -12,6 +12,8 @@ export interface RollRequest {
   what: string;
   mode: RollMode;
   hidden: boolean;
+  /** Made by the asker for this one press: ties the answer and the party's event to it. */
+  requestId?: string;
 }
 
 export const targetText = (target: RollTarget) =>

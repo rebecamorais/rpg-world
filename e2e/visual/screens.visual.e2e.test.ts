@@ -83,8 +83,9 @@ async function battleShots(page: Page, id: string, suffix = '') {
   await page.goto(characterUrl(id, '/battle'));
   await expect(page.getByText('Dagger (melee)')).toBeVisible();
   await snap(page, `sheet-battle${suffix}`);
+  await page.getByRole('tab', { name: 'Checks' }).click();
   await page.getByRole('radio', { name: 'Advantage', exact: true }).check();
-  await page.getByRole('button', { name: 'Roll Stealth with advantage' }).click();
+  await page.getByRole('button', { name: /^Stealth .* with advantage$/ }).click();
   await expect(page.getByTestId('roll-total')).toHaveText('17');
   await snap(page, `sheet-battle-result${suffix}`, [page.getByTestId('roll-time')]);
 }

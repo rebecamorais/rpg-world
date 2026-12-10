@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { RollError, RollErrorCodes } from '@backend/contexts/rolls/domain/RollError';
 
-import { POST } from './route';
+import { GET, POST } from './route';
 
 vi.mock('@api', () => import('@tests/helpers/mock-api'));
 
@@ -58,5 +58,26 @@ describe('POST /api/rolls', () => {
     const res = await post({ target: 'self', what: 'free:1d20', mode: 'normal' });
     expect(res.status).toBe(status);
     expect(await res.json()).toEqual({ error: code, retryAfter: 3 });
+  });
+});
+
+describe('GET /api/rolls?requestId=', () => {
+  const ID = '0b54c3a1-5d2e-4f60-8a7b-9c0d1e2f3a4b';
+  const get = (id = ID) => GET(jsonRequest(`/api/rolls?requestId=${id}`), routeContext());
+  beforeEach(() => resetApi());
+
+  it('devolve a resposta guardada de quem está na sessão, sem rolar', async () => {
+    api.rollsApi.recall.mockResolvedValue({ rollId: 'r1', total: 17 });
+    expect(await (await get()).json()).toEqual({ rollId: 'r1', total: 17 });
+    expect(api.rollsApi.recall).toHaveBeenCalledWith(ID, SESSION_USER.id);
+    expect(api.rollsApi.roll).not.toHaveBeenCalled();
+  });
+
+  it('não guardada: 404; id que não é uuid: 400; sem sessão: 401', async () => {
+    api.rollsApi.recall.mockRejectedValue(new RollError(RollErrorCodes.NOT_HELD));
+    expect((await get()).status).toBe(404);
+    expect((await get('x')).status).toBe(400);
+    resetApi(null);
+    expect((await get()).status).toBe(401);
   });
 });

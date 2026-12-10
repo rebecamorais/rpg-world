@@ -15,7 +15,7 @@ describe('useCriticalMarks', () => {
     expect(result.current.marked.has('a1')).toBe(true);
     act(() => result.current.afterRoll(damage(1), false));
     expect(result.current.marked.has('a1')).toBe(true);
-    act(() => result.current.afterRoll(attack, false));
+    act(() => result.current.afterRoll({ ...attack, foundMark: true }, false));
     expect(result.current.marked.has('a1')).toBe(false);
   });
 
@@ -26,6 +26,13 @@ describe('useCriticalMarks', () => {
     expect(result.current.marked.has('a1')).toBe(true);
     act(() => result.current.set('a1', false));
     expect(result.current.marked.has('a1')).toBe(false);
+  });
+
+  it('marcada à mão com o ataque ainda no ar: o resultado comum não apaga', () => {
+    const { result } = renderHook(() => useCriticalMarks());
+    act(() => result.current.set('a1', true));
+    act(() => result.current.afterRoll(attack, false));
+    expect(result.current.marked.has('a1')).toBe(true);
   });
 
   it('rolagem sem ação não muda nada', () => {
