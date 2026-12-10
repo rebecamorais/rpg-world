@@ -12,6 +12,7 @@ const VERSION = 1;
 
 const HISTORY_PREFIX = 'rpgworld:rolls:';
 export const TARGET_PREFIX = 'rpgworld:roll-target:';
+export const HIDDEN_PREFIX = 'rpgworld:roll-hidden:';
 
 /** The account's key, or the demo's (no account). */
 export const historyKey = (userId: string | null) => `${HISTORY_PREFIX}${userId ?? 'demo'}`;
@@ -20,6 +21,9 @@ interface HistoryWarning {
   code: string;
   [detail: string]: unknown;
 }
+
+/** The `what` of a hidden roll the GM showed: the party hears the total, never what it was. */
+export const REVEALED = 'revealed';
 
 export interface HistoryEntry {
   /** The `rollId`, or `local:<uuid>` for a local roll. */
@@ -49,6 +53,12 @@ export interface HistoryEntry {
   label?: string;
   itemRef?: string;
   critRange?: { from: number; rule: string };
+  /** A GM's roll the party was not shown. */
+  hidden?: boolean;
+  /** What reveals its total, and until when (ms); only on one's own hidden roll. */
+  receipt?: { token: string; until: number };
+  /** Its total was shown to the party, from this browser. */
+  revealed?: boolean;
 }
 
 type StorageSource = () => Storage | null;
@@ -83,7 +93,13 @@ export function rollHistory(source: StorageSource, key: string, now: () => numbe
     entries
       .filter((entry) => now() - entry.at <= MAX_AGE_MS)
       .sort((a, b) => b.at - a.at)
-      .slice(0, HISTORY_LIMIT);
+      .slice(0, HISTORY_LIMIT)
+      .map((entry) => {
+        // Past its time a receipt reveals nothing: the roll stays, without the offer
+        if (!entry.receipt || now() < entry.receipt.until) return entry;
+        const { receipt: _, ...rest } = entry;
+        return rest;
+      });
 
   /** The entries as stored, or null when the storage can't be read. */
   const load = (): HistoryEntry[] | null => {
@@ -133,12 +149,12 @@ export function rollHistory(source: StorageSource, key: string, now: () => numbe
 }
 
 /**
- * Deletes every roll history and saved roll target in this browser (`prefixes` narrows it): on
+ * Deletes every roll history, saved roll target and hidden choice in this browser (`prefixes` narrows it): on
  * sign out, also those of another account that used the same browser without signing out.
  */
 export function clearRollStorage(
   source: StorageSource = browserStorage,
-  prefixes: readonly string[] = [HISTORY_PREFIX, TARGET_PREFIX],
+  prefixes: readonly string[] = [HISTORY_PREFIX, TARGET_PREFIX, HIDDEN_PREFIX],
 ) {
   const storage = storageOf(source);
   if (!storage) return;

@@ -11,6 +11,7 @@ import type { HistoryEntry } from '@frontend/lib/rolls/roll-history';
 import { cn } from '@frontend/lib/utils';
 
 import { FlatDie } from './FlatDie';
+import { RevealRoll } from './RevealRoll';
 import { RollHistoryList } from './RollHistoryList';
 import { RollResult } from './RollResult';
 import type { RollSession } from './RollSession';
@@ -89,7 +90,11 @@ function UnknownView({
     <div className="flex flex-col gap-2" data-testid="roll-result">
       <h2 className="text-heading font-sans wrap-anywhere">{request.title}</h2>
       <p role="alert" className="text-warning-flare text-sm">
-        {request.party ? t('unknownParty', { name: request.party.name }) : t('unknownSelf')}
+        {request.hidden
+          ? t('unknownHidden')
+          : request.party
+            ? t('unknownParty', { name: request.party.name })
+            : t('unknownSelf')}
       </p>
       <div className="flex flex-wrap gap-2">
         <Button
@@ -154,6 +159,14 @@ export function RollPanel({
     (entry) => entry.id !== shown?.id && (!rollingId || entry.requestId !== rollingId),
   );
 
+  // Without a receipt (the history drops it past its time), the GM can only say the total out loud
+  const revealOf = (entry: HistoryEntry, name: string) => {
+    if (!entry.hidden || entry.local) return null;
+    const known = history.entries.find(({ id }) => id === entry.id) ?? entry;
+    if (!known.revealed && !known.receipt) return null;
+    return <RevealRoll key={entry.id} entry={known} name={name} onRevealed={history.add} />;
+  };
+
   // A button here may go away with the result it belonged to ("Roll damage"): the keyboard then
   // stays in the panel instead of going back to the top of the page. A removed element gives no
   // blur, so `inside` is still true
@@ -215,6 +228,7 @@ export function RollPanel({
         {state.phase === 'rolling' && <RollingView rolling={state} onSkip={controller.reveal} />}
         {state.phase === 'result' && (
           <RollResult key={state.roll.id} title={state.request.title} roll={state.roll}>
+            {revealOf(state.roll, state.request.title)}
             {next?.(state.request, state.roll)}
           </RollResult>
         )}
@@ -247,6 +261,7 @@ export function RollPanel({
           entries={earlier}
           available={history.available}
           labelOf={labelOf}
+          actionOf={(entry) => revealOf(entry, labelOf(entry))}
         />
       </div>
 

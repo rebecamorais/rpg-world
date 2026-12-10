@@ -15,7 +15,7 @@ import {
 } from '@frontend/lib/query-keys';
 import { readPublicRoll } from '@frontend/lib/rolls/public-roll.schema';
 
-import type { PublicRoll } from '@backend/contexts/rolls/domain/roll-views';
+import type { PublicRoll, RevealedRoll } from '@backend/contexts/rolls/domain/roll-views';
 
 import { getSupabaseBrowserClient } from '@lib/supabase-browser';
 
@@ -67,7 +67,7 @@ async function refresh(queryClient: QueryClient, { queries, pendingWrite }: Noti
  */
 export function usePartyChannel(
   partyId: string | null,
-  { onRoll }: { onRoll?: (roll: PublicRoll) => void } = {},
+  { onRoll }: { onRoll?: (roll: PublicRoll | RevealedRoll) => void } = {},
 ) {
   const queryClient = useQueryClient();
   const { isDemo } = useDemo();

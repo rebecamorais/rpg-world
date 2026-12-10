@@ -118,7 +118,10 @@
       "common_error_offline": "No connection. Check your internet and try again.",
       "profile_error_username_invalid": "Use 3 to 30 lowercase letters, numbers or _.",
       "roll_error_item_not_equipped": "This action’s item isn’t equipped. Equip it in the Inventory to roll it.",
-      "roll_error_not_held": "No answer is held for this roll."
+      "roll_error_not_held": "No answer is held for this roll.",
+      "roll_error_reveal_forbidden": "Only the GM who made this roll can reveal it, and only at their table.",
+      "roll_error_receipt_invalid": "This roll can’t be revealed any more. Tell the table the total.",
+      "roll_error_receipt_expired": "This roll is more than 12 hours old and can’t be revealed any more."
     },
     "save": "Save",
     "saving": "Saving…",
@@ -1884,11 +1887,18 @@
       "combat": "Combat",
       "journal": "Journal",
       "chest": "Chest",
-      "combatRound": "Combat, round {round}"
+      "combatRound": "Combat, round {round}",
+      "rolls": "Rolls"
     },
     "joinedParty": "You joined {name}",
     "inviteDeclined": "Invite to {name} declined",
-    "requestWithdrawn": "Request to join {name} withdrawn"
+    "requestWithdrawn": "Request to join {name} withdrawn",
+    "rolls": {
+      "dice": "GM’s dice",
+      "rollAs": "Roll as a character",
+      "players": "Characters at the table",
+      "npcs": "Your NPCs"
+    }
   },
   "enemies": {
     "subtitle": "Sheets for everyone who isn't a player: enemies in your parties' combats, and anyone else in the story.",
@@ -2209,7 +2219,8 @@
       "rollDamage": "Roll damage",
       "rollCriticalDamage": "Roll critical damage",
       "toHit": "To hit",
-      "nextCritical": "Next damage is a critical hit"
+      "nextCritical": "Next damage is a critical hit",
+      "hiddenRoll": "hidden"
     },
     "what": {
       "save": "{ability} save",
@@ -2219,7 +2230,8 @@
       "damageOf": "Damage: {name}",
       "attack": "Attack",
       "damage": "Damage",
-      "free": "{formula}"
+      "free": "{formula}",
+      "revealed": "Hidden roll revealed"
     },
     "result": {
       "total": "Total",
@@ -2251,7 +2263,9 @@
       "unknownSelf": "No answer from the server, so there is no result to show.",
       "check": "Look for the answer",
       "checking": "Looking…",
-      "notFound": "Not found. That doesn’t mean it wasn’t rolled."
+      "notFound": "Not found. That doesn’t mean it wasn’t rolled.",
+      "hidden": "Hidden: only you saw it.",
+      "unknownHidden": "The server didn’t answer, so there is no result to show. The table saw nothing."
     },
     "history": {
       "title": "History",
@@ -2262,13 +2276,15 @@
       "you": "You",
       "by": "{actor} for {character}",
       "local": "local",
-      "noEarlier": "No earlier rolls."
+      "noEarlier": "No earlier rolls.",
+      "hidden": "hidden"
     },
     "free": {
       "formula": "Several dice",
       "placeholder": "1d20 + DEX",
       "dice": "Dice",
-      "roll": "Roll"
+      "roll": "Roll",
+      "placeholderNoTags": "2d6 + 1d4 + 3"
     },
     "effects": {
       "disadvantage": "disadvantage",
@@ -2309,6 +2325,13 @@
         "description": "Dice roll across the screen, for about a second."
       },
       "unavailable": "3D dice don’t work on this device, so rolls appear as Quick."
+    },
+    "hidden": {
+      "toggle": "Hidden",
+      "hint": "only you see the result",
+      "reveal": "Reveal the total",
+      "revealed": "Total revealed to the table",
+      "unconfirmed": "No confirmation that it reached the table. You can reveal it again: the total is the same."
     }
   }
 }

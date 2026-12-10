@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 
+import { HiddenToggle } from '@frontend/components/rolls/HiddenToggle';
 import { RollModePicker } from '@frontend/components/rolls/RollModePicker';
 import { RollPanel } from '@frontend/components/rolls/RollPanel';
 import { RollPresentationPicker } from '@frontend/components/rolls/RollPresentationPicker';
@@ -83,6 +84,7 @@ export function BattleView() {
         target: request.party ? `party:${request.party.id}` : 'self',
         what: request.what,
         mode: request.mode,
+        ...(request.hidden && { hidden: true }),
       },
       requestId,
       session.who,
@@ -101,6 +103,7 @@ export function BattleView() {
       ...(press.mode === undefined && mode !== 'normal' && { spentMode: mode }),
       foundMark: press.actionId !== undefined && marks.marked.has(press.actionId),
       party: target.party,
+      ...(target.hidden && { hidden: true }),
       combatParty: target.combatParty,
     };
     session.roll(request, (requestId) => (isDemo ? here(request) : official(request, requestId)), {
@@ -113,6 +116,7 @@ export function BattleView() {
     pending: state.phase === 'rolling' ? state.request.what : null,
     mode,
     party: target.party?.name ?? null,
+    hidden: target.hidden,
   };
 
   const next = (request: RollRequest, rolled: HistoryEntry) => {
@@ -193,11 +197,14 @@ export function BattleView() {
           )
         }
         notices={
-          <RollTargetNotices
-            toParty={target.party !== null}
-            live={live}
-            removedFrom={target.removedFrom}
-          />
+          <>
+            {target.canHide && <HiddenToggle hidden={target.hidden} onChange={target.setHidden} />}
+            <RollTargetNotices
+              toParty={target.party !== null}
+              live={live}
+              removedFrom={target.removedFrom}
+            />
+          </>
         }
         labelOf={(entry) => labelOf(entry, sheet.itemOf)}
         next={next}

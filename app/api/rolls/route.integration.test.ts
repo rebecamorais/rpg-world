@@ -23,10 +23,12 @@ type Session = Awaited<ReturnType<typeof createSignedInClient>>;
 let cookies: (typeof import('next/headers'))['cookies'];
 let POST: (typeof import('./route'))['POST'];
 let GET: (typeof import('./route'))['GET'];
+let REVEAL: (typeof import('../parties/[partyId]/rolls/reveal/route'))['POST'];
 beforeAll(async () => {
   vi.resetModules();
   ({ cookies } = await import('next/headers'));
   ({ POST, GET } = await import('./route'));
+  ({ POST: REVEAL } = await import('../parties/[partyId]/rolls/reveal/route'));
 });
 type Message = { event: string; payload: Record<string, unknown> };
 type Body = {
@@ -46,6 +48,16 @@ async function rollAs(session: Session, body: Body) {
   const res = await POST(
     jsonRequest('/api/rolls', 'POST', { mode: 'normal', ...body }),
     routeContext(),
+  );
+  return { status: res.status, body: (await res.json()) as Record<string, unknown> };
+}
+
+/** Asks to show a party the total of a hidden roll. */
+async function revealAs(session: Session, partyId: string, receipt: string) {
+  vi.mocked(cookies).mockResolvedValue(session.cookies as never);
+  const res = await REVEAL(
+    jsonRequest(`/api/parties/${partyId}/rolls/reveal`, 'POST', { receipt }),
+    routeContext({ partyId }),
   );
   return { status: res.status, body: (await res.json()) as Record<string, unknown> };
 }
@@ -350,6 +362,57 @@ describe('POST /api/rolls (Integration)', () => {
       expect(status).toBe(200);
       expect(body).toMatchObject({ hidden: true, published: false });
       expect(await waitFor(asPlayer.rolls, 1, 2000)).toBe(0);
+    });
+
+    it('revelar: a mesa recebe só o total; repetir manda o mesmo', async () => {
+      const asPlayer = await listenToRolls(player.client, partyId);
+      expect(asPlayer.status).toBe('SUBSCRIBED');
+      const goblin = await createNpc(gm.userId);
+      const asked = { characterId: goblin, target: party(), what: 'skill:stealth', hidden: true };
+      const { body } = await rollAs(gm, asked);
+      const { token } = body.receipt as { token: string };
+
+      await untilNotified(asPlayer.rolls, async () => {
+        const revealed = await revealAs(gm, partyId, token);
+        expect(revealed).toEqual({ status: 200, body: { published: true } });
+      });
+      // Realtime adds an `id` of its own to the message
+      for (const { payload } of asPlayer.rolls) {
+        const { id: _, ...sent } = payload;
+        expect(sent).toEqual({
+          rollId: body.rollId,
+          revealed: true,
+          displayTotal: body.displayTotal,
+        });
+      }
+    });
+
+    it('recibo na mão de um jogador, em outra mesa, ou de quem deixou de ser mestre: 403', async () => {
+      const asked = { target: party(), what: 'free:1d20', hidden: true };
+      const { token } = (await rollAs(gm, asked)).body.receipt as { token: string };
+      const refused = { status: 403, body: { error: 'roll_error_reveal_forbidden' } };
+      expect(await revealAs(player, partyId, token)).toMatchObject(refused);
+      expect(await revealAs(gm, await createParty(gm), token)).toMatchObject(refused);
+
+      const { error } = await admin()
+        .from('parties')
+        .update({ gm_id: null } as never)
+        .eq('id', partyId);
+      expect(error).toBeNull();
+      expect(await revealAs(gm, partyId, token)).toMatchObject(refused);
+    });
+
+    it('total trocado no recibo: recusado', async () => {
+      const asked = { target: party(), what: 'free:1d20', hidden: true };
+      const { token } = (await rollAs(gm, asked)).body.receipt as { token: string };
+      const [payload, signature] = token.split('.');
+      const forged = Buffer.from(
+        JSON.stringify({ ...JSON.parse(Buffer.from(payload, 'base64url').toString()), total: 99 }),
+      ).toString('base64url');
+      expect(await revealAs(gm, partyId, `${forged}.${signature}`)).toMatchObject({
+        status: 400,
+        body: { error: 'roll_error_receipt_invalid' },
+      });
     });
   });
 

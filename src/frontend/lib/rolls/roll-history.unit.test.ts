@@ -136,12 +136,26 @@ describe('roll-history', () => {
   });
 });
 
+describe('recibo da escondida', () => {
+  it('some quando vence; a rolagem fica', () => {
+    const receipt = { token: 'x', until: T + DAY };
+    const storage = memoryStorage();
+    const before = setup(storage, T).history;
+    before.add(entry('a', T, { hidden: true, receipt }));
+    expect(before.read().entries[0].receipt).toEqual(receipt);
+    const [late] = setup(storage, T + DAY).history.read().entries;
+    expect(late).toMatchObject({ id: 'a', hidden: true });
+    expect(late).not.toHaveProperty('receipt');
+  });
+});
+
 describe('clearRollStorage', () => {
   it('apaga as chaves de histórico e de destino de todas as contas, e só elas', () => {
     const storage = memoryStorage();
     storage.setItem('rpgworld:rolls:user-1', '{}');
     storage.setItem('rpgworld:rolls:demo', '{}');
     storage.setItem('rpgworld:roll-target:user-2:c1', 'p');
+    storage.setItem('rpgworld:roll-hidden:user-2:p1', '1');
     storage.setItem('rpgworld:theme', 'dark');
     clearRollStorage(() => storage);
     expect(storage.length).toBe(1);

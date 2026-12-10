@@ -23,7 +23,13 @@ vi.mock('@client', async (original) => ({
   rpgWorldApi: { get: vi.fn() },
 }));
 
-const TABLE: RollTargetView = { partyId: 'p1', name: 'Mesa', combat: true, inCombat: true };
+const TABLE: RollTargetView = {
+  partyId: 'p1',
+  name: 'Mesa',
+  gm: false,
+  combat: true,
+  inCombat: true,
+};
 
 describe('useRollTargets', () => {
   beforeEach(() => vi.clearAllMocks());

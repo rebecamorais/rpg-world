@@ -118,7 +118,10 @@
       "common_error_offline": "Sem conexão. Confira a internet e tente de novo.",
       "profile_error_username_invalid": "Use de 3 a 30 letras minúsculas, números ou _.",
       "roll_error_item_not_equipped": "O item desta ação não está equipado. Equipe no Inventário para rolar.",
-      "roll_error_not_held": "Nenhuma resposta guardada para esta rolagem."
+      "roll_error_not_held": "Nenhuma resposta guardada para esta rolagem.",
+      "roll_error_reveal_forbidden": "Só o mestre que fez esta rolagem pode revelá-la, e só na mesa dele.",
+      "roll_error_receipt_invalid": "Esta rolagem não pode mais ser revelada. Diga o total à mesa.",
+      "roll_error_receipt_expired": "Esta rolagem tem mais de 12 horas e não pode mais ser revelada."
     },
     "save": "Salvar",
     "saving": "Salvando…",
@@ -1884,11 +1887,18 @@
       "combat": "Combate",
       "journal": "Diário",
       "chest": "Baú",
-      "combatRound": "Combate, rodada {round}"
+      "combatRound": "Combate, rodada {round}",
+      "rolls": "Rolagens"
     },
     "joinedParty": "Você entrou em {name}",
     "inviteDeclined": "Convite para {name} recusado",
-    "requestWithdrawn": "Pedido para entrar em {name} cancelado"
+    "requestWithdrawn": "Pedido para entrar em {name} cancelado",
+    "rolls": {
+      "dice": "Dados do mestre",
+      "rollAs": "Rolar por um personagem",
+      "players": "Personagens da mesa",
+      "npcs": "Seus NPCs"
+    }
   },
   "enemies": {
     "subtitle": "Fichas de quem não é jogador: inimigos nos combates das suas mesas, e quem mais aparecer na história.",
@@ -2209,7 +2219,8 @@
       "rollDamage": "Rolar dano",
       "rollCriticalDamage": "Rolar dano crítico",
       "toHit": "Acerto",
-      "nextCritical": "O próximo dano é crítico"
+      "nextCritical": "O próximo dano é crítico",
+      "hiddenRoll": "escondida"
     },
     "what": {
       "save": "Salvaguarda de {ability}",
@@ -2219,7 +2230,8 @@
       "damageOf": "Dano: {name}",
       "attack": "Ataque",
       "damage": "Dano",
-      "free": "{formula}"
+      "free": "{formula}",
+      "revealed": "Rolagem escondida revelada"
     },
     "result": {
       "total": "Total",
@@ -2251,7 +2263,9 @@
       "unknownSelf": "O servidor não respondeu, então não há resultado para mostrar.",
       "check": "Procurar a resposta",
       "checking": "Procurando…",
-      "notFound": "Não encontrada. Isso não quer dizer que não foi rolada."
+      "notFound": "Não encontrada. Isso não quer dizer que não foi rolada.",
+      "hidden": "Escondida: só você viu.",
+      "unknownHidden": "O servidor não respondeu, então não há resultado para mostrar. A mesa não viu nada."
     },
     "history": {
       "title": "Histórico",
@@ -2262,13 +2276,15 @@
       "you": "Você",
       "by": "{actor} por {character}",
       "local": "local",
-      "noEarlier": "Nenhuma rolagem anterior."
+      "noEarlier": "Nenhuma rolagem anterior.",
+      "hidden": "escondida"
     },
     "free": {
       "formula": "Vários dados",
       "placeholder": "1d20 + DES",
       "dice": "Dados",
-      "roll": "Rolar"
+      "roll": "Rolar",
+      "placeholderNoTags": "2d6 + 1d4 + 3"
     },
     "effects": {
       "disadvantage": "desvantagem",
@@ -2309,6 +2325,13 @@
         "description": "Os dados rolam pela tela por cerca de um segundo."
       },
       "unavailable": "Os dados 3D não funcionam neste aparelho, então as rolagens aparecem no modo Rápido."
+    },
+    "hidden": {
+      "toggle": "Escondida",
+      "hint": "só você vê o resultado",
+      "reveal": "Revelar o total",
+      "revealed": "Total revelado à mesa",
+      "unconfirmed": "Sem confirmação de que chegou à mesa. Pode revelar de novo: o total é o mesmo."
     }
   }
 }

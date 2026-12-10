@@ -13,10 +13,13 @@ const RECALL_TIMEOUT_MS = 5_000;
 
 /** What a screen asks the route: what to roll, where and how. Never a number. */
 export interface RollAsk {
-  characterId: string;
+  /** None for a free roll of the person themselves. */
+  characterId?: string;
   target: 'self' | `party:${string}`;
   what: string;
   mode: RollMode;
+  /** Only a GM, to a party they run: nobody else sees it. */
+  hidden?: boolean;
 }
 
 /** A history entry for this person's own answer from the route. */
@@ -42,6 +45,8 @@ function ownEntry(roll: PrivateRoll, who: HistoryEntry['who']): HistoryEntry {
     ...(roll.label && { label: roll.label }),
     ...(roll.itemRef && { itemRef: roll.itemRef }),
     ...(roll.critRange && { critRange: roll.critRange }),
+    ...(roll.hidden && { hidden: true }),
+    ...(roll.receipt && { receipt: roll.receipt }),
   };
 }
 
@@ -106,5 +111,28 @@ export async function recallRoll(
     return refused?.code.startsWith('roll_error_') && refused.code !== 'roll_error_not_held'
       ? refused
       : null;
+  }
+}
+
+/**
+ * Shows the party the total of one's own hidden roll. `unconfirmed` when nobody can say it arrived:
+ * the channel refused it, or the answer was lost. Asking again is harmless.
+ */
+export async function revealRoll(
+  partyId: string,
+  receipt: string,
+): Promise<{ status: 'published' | 'unconfirmed' } | { status: 'refused'; code: string }> {
+  try {
+    const { published } = await within(ROLL_TIMEOUT_MS, (signal) =>
+      rpgWorldApi.post<{ published: boolean }>(
+        `/api/parties/${partyId}/rolls/reveal`,
+        { receipt },
+        { signal },
+      ),
+    );
+    return { status: published ? 'published' : 'unconfirmed' };
+  } catch (error) {
+    const refused = refusal(error);
+    return refused ? { status: 'refused', code: refused.code } : { status: 'unconfirmed' };
   }
 }

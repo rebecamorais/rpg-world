@@ -10,19 +10,23 @@ import { useEncounter } from '@frontend/hooks/useEncounter';
 import { cn } from '@frontend/lib/utils';
 
 interface PartyTab {
-  id: 'overview' | 'combat' | 'journal' | 'chest';
+  id: 'overview' | 'combat' | 'rolls' | 'journal' | 'chest';
   icon: IconName;
   href: string;
   isActive: boolean;
 }
 
-/** The party's four places. The overview (the table) is the party's root: every other tab's path starts with it. */
-function usePartyTabs(partyId: string): PartyTab[] {
+/**
+ * The party's places; the rolls are only the GM's, players roll from their sheets. The overview (the table) is the party's root: every other tab's path
+ * starts with it.
+ */
+function usePartyTabs(partyId: string, isGm: boolean): PartyTab[] {
   const pathname = usePathname();
   const root = `/parties/${partyId}`;
   const tabs: Omit<PartyTab, 'isActive'>[] = [
     { id: 'overview', icon: 'Users', href: root },
     { id: 'combat', icon: 'Swords', href: `${root}/combat` },
+    ...(isGm ? [{ id: 'rolls' as const, icon: 'Dices' as const, href: `${root}/rolls` }] : []),
     { id: 'journal', icon: 'BookOpen', href: `${root}/journal` },
     { id: 'chest', icon: 'Backpack', href: `${root}/inventory` },
   ];
@@ -72,12 +76,12 @@ function CombatBadge({ round, compact = false }: { round: CombatRound; compact?:
 }
 
 /**
- * The party's tabs: Table, Combat, Journal and Chest. Under the title on larger screens; at the
+ * The party's tabs: Table, Combat, the GM's Rolls, Journal and Chest. Under the title on larger screens; at the
  * bottom of a phone, in reach of the thumb, like the sheet's.
  */
-export function PartyTabs({ partyId }: { partyId: string }) {
+export function PartyTabs({ partyId, isGm = false }: { partyId: string; isGm?: boolean }) {
   const t = useTranslations('parties.tabs');
-  const tabs = usePartyTabs(partyId);
+  const tabs = usePartyTabs(partyId, isGm);
   const round = useCombatRound(partyId);
   // "Combat, round 2" while a combat runs; the other tabs keep their visible text as their name
   const nameOf = (tab: PartyTab) =>
@@ -115,7 +119,7 @@ export function PartyTabs({ partyId }: { partyId: string }) {
         aria-label={t('label')}
         className="border-border bg-card/95 fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur-md transition-[left] duration-200 ease-out sm:left-(--sidebar-offset) md:hidden"
       >
-        <ul className="grid grid-cols-4">
+        <ul className={cn('grid', isGm ? 'grid-cols-5' : 'grid-cols-4')}>
           {tabs.map((tab) => (
             <li key={tab.id}>
               <AppLink

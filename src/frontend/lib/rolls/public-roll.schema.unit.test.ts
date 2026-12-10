@@ -41,6 +41,13 @@ describe('readPublicRoll', () => {
     expect(read).not.toHaveProperty('target');
   });
 
+  it('total revelado: só o que é dele, mesmo se vier mais', () => {
+    const revealed = { rollId: 'r1', revealed: true, displayTotal: 18 };
+    expect(readPublicRoll({ ...event, ...revealed })).toEqual(revealed);
+    expect(readPublicRoll({ ...revealed, displayTotal: '18' })).toBeNull();
+    expect(readPublicRoll({ ...revealed, revealed: 'yes' })).toBeNull();
+  });
+
   it.each([
     ['sem rollId', { ...event, rollId: undefined }],
     ['total que não é número', { ...event, total: '18' }],

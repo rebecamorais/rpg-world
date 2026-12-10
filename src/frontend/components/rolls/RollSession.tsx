@@ -27,7 +27,7 @@ import { useDiceStage } from './useDiceStage';
 
 type Ask = (requestId: string) => Promise<RollAnswer<HistoryEntry>>;
 
-function useRollSessionState(rollerId: string, rollerName: string) {
+function useRollSessionState(rollerId: string, rollerName: string | undefined) {
   const { currentUser } = useCurrentUser();
   const { isDemo } = useDemo();
   const userId = isDemo ? null : (currentUser?.id ?? null);
@@ -37,14 +37,14 @@ function useRollSessionState(rollerId: string, rollerName: string) {
   const stage = useDiceStage();
   const online = useOnline();
   const [mode, setMode] = useState<D20Mode>('normal');
-  const who = useMemo(() => ({ character: rollerName }), [rollerName]);
+  const who = useMemo(() => (rollerName ? { character: rollerName } : {}), [rollerName]);
   const pending = useMemo(
     () => (userId ? pendingRoll<RollRequest>(pendingKey(userId, rollerId)) : null),
     [userId, rollerId],
   );
   const [controller] = useState(() =>
     createRollController<RollRequest, HistoryEntry>({
-      recall: (requestId) => recallRoll(requestId, { character: rollerName }),
+      recall: (requestId) => recallRoll(requestId, who),
       onSettled: (requestId) => pending?.clear(requestId),
     }),
   );
@@ -128,8 +128,8 @@ export function RollSessionProvider({
 }: {
   /** Whose rolls these are: one that a reload interrupted is found again by it. */
   rollerId: string;
-  /** Who the history says rolled. */
-  rollerName: string;
+  /** The character the history says rolled; none when the person rolls as themselves. */
+  rollerName?: string;
   children: ReactNode;
 }) {
   const session = useRollSessionState(rollerId, rollerName);
