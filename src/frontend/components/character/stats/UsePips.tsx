@@ -96,33 +96,41 @@ export function UsePips({
       role="group"
       aria-label={summary}
       data-rest-focus={restFocus || undefined}
-      className={cn('flex flex-wrap', className)}
+      className={cn('flex flex-wrap items-center gap-x-2', className)}
     >
-      {Array.from({ length: max }).map((_, i) => {
-        const isAvailable = i < availableCount;
-        return (
-          <button
-            key={i}
-            type="button"
-            // State lives in the name, like SpellSlots: an available square spends one,
-            // a spent one returns one
-            aria-label={t(isAvailable ? 'available' : 'spent', { label, slot: i + 1 })}
-            disabled={locked}
-            onClick={() => change(isAvailable ? spentCount + 1 : spentCount - 1)}
-            className="focus-ring flex size-6 items-center justify-center rounded-sm pointer-coarse:size-11"
-          >
-            <span
-              aria-hidden="true"
-              className={cn(
-                'size-2.5 rounded-[1px] transition-[background-color,border-color,box-shadow] duration-300 pointer-coarse:size-3.5',
-                isAvailable
-                  ? 'bg-character-flare shadow-[0_0_8px_var(--character-muted)]'
-                  : 'border-character-muted border bg-transparent',
-              )}
-            />
-          </button>
-        );
-      })}
+      {/* In words: the squares alone didn't say how many are left. The group's name already has it */}
+      <span aria-hidden="true" className="text-sm whitespace-nowrap tabular-nums">
+        {t('count', { available: availableCount, max })}
+      </span>
+      <div className="flex flex-wrap">
+        {Array.from({ length: max }).map((_, i) => {
+          const isAvailable = i < availableCount;
+          return (
+            <button
+              key={i}
+              type="button"
+              // State lives in the name, like SpellSlots: an available square spends one,
+              // a spent one returns one
+              aria-label={t(isAvailable ? 'available' : 'spent', { label, slot: i + 1 })}
+              disabled={locked}
+              onClick={() => change(isAvailable ? spentCount + 1 : spentCount - 1)}
+              className="focus-ring flex size-6 items-center justify-center rounded-sm pointer-coarse:size-11"
+            >
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'relative size-2.5 rounded-[1px] transition-[background-color,border-color,box-shadow] duration-300 pointer-coarse:size-3.5',
+                  isAvailable
+                    ? 'bg-character-flare shadow-[0_0_8px_var(--character-muted)]'
+                    : // Spent: an outline and a stroke across it, like a spell slot's, so it never
+                      // depends on the color alone
+                      'border-character-flare after:bg-character-flare border bg-transparent after:absolute after:top-1/2 after:left-1/2 after:h-px after:w-[141%] after:-translate-1/2 after:-rotate-45',
+                )}
+              />
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }

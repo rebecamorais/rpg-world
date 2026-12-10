@@ -190,6 +190,7 @@ test.describe('o jogo salva na hora', () => {
     await page.goto(characterUrl(id));
 
     await (await hydrated(page.getByRole('button', { name: 'Lose 1 HP' }))).click();
+    await page.getByRole('button', { name: 'Show death saves' }).click();
     await page.getByRole('button', { name: 'Death save failure 1' }).click();
     await expect(page.getByRole('button', { name: 'Save changes' })).toBeDisabled();
 

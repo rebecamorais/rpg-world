@@ -51,7 +51,7 @@ export function useSheetTabs(characterId: string, system?: string): SheetTabLink
     {
       id: CharacterTab.INVENTORY,
       label: t('inventory'),
-      icon: 'Sword',
+      icon: 'Backpack',
       href: `${pagesPath}/inventory`,
     },
   ];

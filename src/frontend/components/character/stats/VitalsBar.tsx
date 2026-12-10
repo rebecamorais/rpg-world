@@ -1,6 +1,6 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
 
 import { Button } from '@frontend/components/ui/button';
 import { HealthBar } from '@frontend/components/ui/health-bar';
@@ -24,6 +24,7 @@ export function VitalsBar() {
   const character = useLoadedCharacter();
   const { id } = useCharacterMeta();
   const { readOnly } = useSheetSource(id);
+  const format = useFormatter();
   const temp = character.hpTemp ?? 0;
 
   const stats = [
@@ -32,10 +33,10 @@ export function VitalsBar() {
     {
       label: t('speedShort'),
       title: t('speed'),
-      value: `${character.speed ?? 30}${t('speedUnit')}`,
+      value: `${format.number(character.speed ?? 9)} ${t('speedUnit')}`,
     },
     {
-      label: t('passivePerceptionShort'),
+      label: t('passivePerceptionAbbr'),
       title: tCharacters('passivePerception'),
       value: String(
         calculatePassivePerception(
@@ -81,7 +82,7 @@ export function VitalsBar() {
             key={label}
             className="bg-muted/40 flex min-w-0 flex-col items-center rounded-md py-1"
           >
-            <dt className="text-muted-foreground w-full truncate text-center text-xs">
+            <dt className="text-muted-foreground w-full text-center text-xs">
               {/* The short label on screen, the full name for screen readers */}
               <span aria-hidden="true">{label}</span>
               <span className="sr-only">{title}</span>

@@ -12,7 +12,7 @@ import { ResourceCardHeader } from '../ResourceCardHeader';
 interface Props extends React.ComponentProps<'div'> {
   slots: Record<string, { max: number; used: number }>;
   onSlotsChange: (level: string, max: number, used: number) => void;
-  systemLabel: React.ReactNode;
+  systemLabel: string;
   action?: React.ReactNode;
 }
 
@@ -57,6 +57,7 @@ export function SpellSlots({
         iconVariant="game"
         iconClassName="text-info-flare"
         title={systemLabel}
+        hint={t('slotsHint')}
         badge={
           <span className="bg-info-surface text-info-flare rounded-full px-2 py-0.5 font-mono text-xs font-bold whitespace-nowrap tabular-nums">
             {totalAvailable} / {totalMax}
@@ -69,65 +70,55 @@ export function SpellSlots({
       {/* Each level as wide as its slots, wrapping as a whole: a fixed grid of five columns split
           a level's four slots into 2 + 2 */}
       <div data-rest-focus className="my-auto flex flex-wrap gap-x-3 gap-y-3 pt-4">
-        {allLevels.map((lvl) => {
+        {activeLevels.length === 0 && (
+          <p className="text-caption text-muted-foreground">{t('noSlots')}</p>
+        )}
+        {activeLevels.map((lvl) => {
           const slotData = slots[lvl.toString()];
-          const isActive = (slotData?.max || 0) > 0;
-          const available = Math.max(0, (slotData?.max || 0) - (slotData?.used || 0));
+          const available = Math.max(0, slotData.max - (slotData.used || 0));
 
           return (
             <div key={lvl} className="flex max-w-full min-w-9 flex-col gap-0.5">
-              {/* A level with no slots reads as empty in its own color: opacity made the text
-                  unreadable in the light theme */}
-              <span
-                className={cn(
-                  'text-label whitespace-nowrap',
-                  isActive ? 'text-muted-foreground' : 'text-placeholder',
-                )}
-              >
-                {t('level', { level: lvl })}
+              <span className="text-muted-foreground text-xs whitespace-nowrap tabular-nums">
+                <span className="text-label">{t('level', { level: lvl })}</span> ·{' '}
+                {t('slotCount', { available, max: slotData.max })}
               </span>
               {/* Each slot is a button around a small mark, side by side with no gap, so the hit
                   areas (24px, 44px to a finger) never overlap a neighbor's */}
               <div className="flex flex-wrap">
-                {isActive ? (
-                  Array.from({ length: slotData.max }).map((_, i) => {
-                    const isAvailable = i < available;
-                    return (
-                      <button
-                        key={i}
-                        type="button"
-                        // The state is in the name, not in aria-pressed ("pressed" meaning
-                        // "available" read backwards): an available slot spends one, a spent
-                        // one recovers one
-                        aria-label={t(isAvailable ? 'slotAvailable' : 'slotSpent', {
-                          level: lvl,
-                          slot: i + 1,
-                        })}
-                        onClick={() =>
-                          handleSlotToggle(lvl.toString(), slotData.used, slotData.max, isAvailable)
-                        }
-                        className="focus-ring flex size-6 items-center justify-center rounded-sm pointer-coarse:size-11"
-                      >
-                        <span
-                          aria-hidden="true"
-                          data-slot-mark={isAvailable ? 'available' : 'spent'}
-                          className={cn(
-                            'relative size-2.5 rounded-[1px] transition-[background-color,border-color,box-shadow] duration-300 pointer-coarse:size-3.5',
-                            isAvailable
-                              ? 'bg-info-flare shadow-[0_0_8px_var(--info-muted)]'
-                              : // Spent: an outline strong enough to see (3:1) and a stroke across
-                                // it, so it never depends on the color alone
-                                'border-info-flare after:bg-info-flare border bg-transparent after:absolute after:top-1/2 after:left-1/2 after:h-px after:w-[141%] after:-translate-1/2 after:-rotate-45',
-                          )}
-                        />
-                      </button>
-                    );
-                  })
-                ) : (
-                  <span className="flex size-6 items-center justify-center">
-                    <span className="border-placeholder size-2.5 rounded-[1px] border border-dashed" />
-                  </span>
-                )}
+                {Array.from({ length: slotData.max }).map((_, i) => {
+                  const isAvailable = i < available;
+                  return (
+                    <button
+                      key={i}
+                      type="button"
+                      // The state is in the name, not in aria-pressed ("pressed" meaning
+                      // "available" read backwards): an available slot spends one, a spent
+                      // one recovers one
+                      aria-label={t(isAvailable ? 'slotAvailable' : 'slotSpent', {
+                        level: lvl,
+                        slot: i + 1,
+                      })}
+                      onClick={() =>
+                        handleSlotToggle(lvl.toString(), slotData.used, slotData.max, isAvailable)
+                      }
+                      className="focus-ring flex size-6 items-center justify-center rounded-sm pointer-coarse:size-11"
+                    >
+                      <span
+                        aria-hidden="true"
+                        data-slot-mark={isAvailable ? 'available' : 'spent'}
+                        className={cn(
+                          'relative size-2.5 rounded-[1px] transition-[background-color,border-color,box-shadow] duration-300 pointer-coarse:size-3.5',
+                          isAvailable
+                            ? 'bg-info-flare shadow-[0_0_8px_var(--info-muted)]'
+                            : // Spent: an outline strong enough to see (3:1) and a stroke across
+                              // it, so it never depends on the color alone
+                              'border-info-flare after:bg-info-flare border bg-transparent after:absolute after:top-1/2 after:left-1/2 after:h-px after:w-[141%] after:-translate-1/2 after:-rotate-45',
+                        )}
+                      />
+                    </button>
+                  );
+                })}
               </div>
             </div>
           );

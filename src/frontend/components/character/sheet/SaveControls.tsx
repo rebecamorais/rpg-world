@@ -234,7 +234,9 @@ export function SaveControls({
           disabled={!isDirty || hasErrors || conflict}
           loading={isSaving}
           // No text-label: buttons keep the case of their text
-          className="h-8 px-4"
+          // On a phone the bar at the bottom brings Save while there are edits; with none, a button
+          // that does nothing only takes the header's room
+          className={cn('h-8 px-4', !isDirty && !isSaving && 'max-sm:hidden')}
         >
           {isSaving ? t('saving') : (saveLabel ?? t('saveChanges'))}
         </Button>

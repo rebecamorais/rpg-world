@@ -612,7 +612,7 @@
   },
   "characterHeader": {
     "namePlaceholder": "Character Name",
-    "proficiencyBonus": "Bonus",
+    "proficiencyBonus": "Proficiency bonus",
     "class": "Class",
     "classPlaceholder": "Set class…",
     "level": "Level",
@@ -631,7 +631,11 @@
     "backgroundOtherPlaceholder": "Background name",
     "alignmentOtherPlaceholder": "Alignment",
     "hideIdentity": "Hide details",
-    "showIdentity": "Show details"
+    "showIdentity": "Show details",
+    "proficiencyBonusHint": "Added to the rolls you are proficient in. It grows with your level.",
+    "editIdentity": "Edit",
+    "closeIdentity": "Close editing",
+    "xpSummary": "{xp, number} / {next, number} XP"
   },
   "sheetSettings": {
     "classResourcesTitle": "Class resources",
@@ -664,10 +668,14 @@
   "classResources": {
     "newTitle": "New: class resources",
     "newText": "Pick the edition to see your class resources and what comes back on a rest.",
-    "short": "short",
-    "long": "long",
     "editLabel": "Edit class resources",
-    "title": "Class resources"
+    "title": "Class resources",
+    "shortRest": "short rest",
+    "longRest": "long rest",
+    "hint": "What your class can use a limited number of times. Tap a square to spend or recover one; a rest brings them back.",
+    "readHint": "What the class can use a limited number of times. A rest brings them back.",
+    "short": "short",
+    "long": "long"
   },
   "resourceEditor": {
     "title": "Boxes",
@@ -770,10 +778,10 @@
     "undo": "Undo",
     "summary": "Combat at a glance",
     "speedShort": "Speed",
-    "passivePerceptionShort": "Perception",
     "initiativeShort": "Init.",
     "passivePerceptionAbbr": "Pass. Perc.",
-    "adjustHpEnter": "Enter applies: {action}"
+    "adjustHpEnter": "Enter applies: {action}",
+    "hitPointsHint": "At 0 you fall. Temporary HP is lost first, and healing does not restore it."
   },
   "hitDiceRemaining": {
     "label": "Hit dice remaining"
@@ -864,7 +872,12 @@
     "systemPlaceholder": "Magic",
     "configure": "Configure magic system",
     "slotAvailable": "Level {level} slot {slot}, available",
-    "slotSpent": "Level {level} slot {slot}, spent"
+    "slotSpent": "Level {level} slot {slot}, spent",
+    "slotCount": "{available} of {max}",
+    "slotsHint": "Casting a spell of 1st level or higher spends a slot of its level or above. Cantrips spend none.",
+    "pointsHint": "Casting a spell spends points: the higher the level, the more points.",
+    "noSlots": "No slots yet. Set them in the settings (the gear).",
+    "setUp": "Set up magic"
   },
   "usePips": {
     "summary": "{label}, {available} of {max} available",
@@ -872,7 +885,8 @@
     "spent": "{label} {slot}, spent",
     "unlimited": "unlimited",
     "spendOne": "Spend one use of {label}",
-    "returnOne": "Return one use of {label}"
+    "returnOne": "Return one use of {label}",
+    "count": "{available} of {max}"
   },
   "dashboard": {
     "menu": "Menu",
@@ -995,7 +1009,6 @@
     "expertiseIn": "Expertise in {label}",
     "noProficiencyIn": "No proficiency in {label}",
     "legend": "Legend",
-    "legendHint": "Tap a skill to cycle through them.",
     "usesAttribute": "Uses {attribute}.",
     "descriptions": {
       "ACROBATICS": "Keep your balance, perform stunts and slip out of tight spots.",
@@ -1016,7 +1029,10 @@
       "SLEIGHT_OF_HAND": "Sleight of hand, pickpocketing and hiding objects.",
       "STEALTH": "Hide and move without being noticed.",
       "SURVIVAL": "Track, hunt, find your way and avoid natural hazards."
-    }
+    },
+    "configure": "Edit skill proficiencies",
+    "configureHint": "Tap a skill to go from none to proficient to expertise.",
+    "legendEdit": "To change them, use this card's settings (the gear)."
   },
   "attributes": {
     "title": "Attributes",
@@ -1039,7 +1055,8 @@
     "bulkEditTitle": "Base attribute values",
     "bulkEditDescription": "Adjust the base values of all attributes at once (1 to 30).",
     "save": "Save",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "hint": "The big number is the modifier, added to your rolls. The small one is the score it comes from."
   },
   "savingThrows": {
     "title": "Saving Throws",
@@ -1053,7 +1070,13 @@
     "hint": "Roll to resist spells, poisons and other dangers: d20 + ability modifier + proficiency, if marked.",
     "deathSavesHint": "At 0 HP, roll a d20 each turn: 10 or higher is a success. 3 successes stabilize you; 3 failures, you die. A 1 counts as two failures; a 20 brings you back with 1 HP.",
     "deathSavesReset": "Death saves cleared",
-    "undo": "Undo"
+    "undo": "Undo",
+    "showDeathSaves": "Show death saves",
+    "hideDeathSaves": "Hide death saves",
+    "show": "Show",
+    "hide": "Hide",
+    "configure": "Edit saving throw proficiencies",
+    "configureHint": "Tap a saving throw to mark or unmark it."
   },
   "proficiencies": {
     "title": "Proficiencies & Languages",
@@ -2166,7 +2189,7 @@
       "skills": "Skills",
       "abilities": "Ability checks",
       "attacks": "Attacks",
-      "attacksEmpty": "No attacks yet. Equip a weapon in the Inventory, or write an action there.",
+      "attacksEmpty": "No attacks yet. Equip a weapon in the Inventory tab, or write an action there.",
       "attack": "Attack",
       "damage": "Damage",
       "critical": "Critical",

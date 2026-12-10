@@ -44,34 +44,48 @@ function renderSaves(extra: Partial<DnD5eCharacter> = {}) {
   return renderWithCharacter(<SavingThrowsSection />, character);
 }
 
-const row = (label: string) => screen.getByText(label).closest('div')!;
+const row = (key: string) => screen.getByTestId(`save-${key}`);
+const openEditor = () =>
+  userEvent.click(screen.getByRole('button', { name: 'Edit saving throw proficiencies' }));
 const reset = (label: string) =>
   screen.queryByRole('button', { name: `Set ${label} back to what the class says` });
 
 describe('SavingThrowsSection', () => {
+  it('consultar não altera a ficha: a linha é só texto', async () => {
+    const { isDirty } = renderSaves();
+
+    expect(screen.queryByRole('button', { name: /Proficient in/ })).not.toBeInTheDocument();
+    expect(row('STR')).toHaveTextContent('Proficient in Strength');
+    await userEvent.click(screen.getByText('Strength'));
+
+    expect(isDirty()).toBe(false);
+  });
+
   beforeEach(() => {
     loaded.content = FIGHTER;
   });
 
-  it('ficha nova de Guerreiro em 2014 mostra FOR e CON proficientes sem nada salvo', () => {
+  it('ficha nova de Guerreiro em 2014 mostra FOR e CON proficientes sem nada salvo', async () => {
     const { draft } = renderSaves();
+    await openEditor();
 
     expect(screen.getByRole('button', { name: 'Proficient in Strength' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Proficient in Constitution' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'No proficiency in Dexterity' })).toBeInTheDocument();
     // FOR 14 (+2) com proficiência no nível 5 (+3)
-    expect(row('Strength')).toHaveTextContent('+5');
+    expect(row('STR')).toHaveTextContent('+5');
     expect(draft().savingThrowProficiencies).toEqual({});
     expect(reset('Strength')).toBeNull();
   });
 
   it('tocar grava só aquela salvaguarda, e o botão devolve só ela à classe', async () => {
     const { draft } = renderSaves();
+    await openEditor();
 
     await userEvent.click(screen.getByRole('button', { name: 'Proficient in Strength' }));
 
     expect(draft().savingThrowProficiencies).toEqual({ STR: false });
-    expect(row('Strength')).toHaveTextContent('+2');
+    expect(row('STR')).toHaveTextContent('+2');
     // CON continua herdada
     expect(screen.getByRole('button', { name: 'Proficient in Constitution' })).toBeInTheDocument();
     expect(reset('Constitution')).toBeNull();
@@ -82,7 +96,7 @@ describe('SavingThrowsSection', () => {
     expect(screen.getByRole('button', { name: 'Proficient in Strength' })).toBeInTheDocument();
   });
 
-  it('ficha antiga com as seis salvas mostra o que está salvo, não a classe', () => {
+  it('ficha antiga com as seis salvas mostra o que está salvo, não a classe', async () => {
     renderSaves({
       savingThrowProficiencies: {
         STR: false,
@@ -93,6 +107,7 @@ describe('SavingThrowsSection', () => {
         CHA: false,
       },
     });
+    await openEditor();
 
     expect(screen.getByRole('button', { name: 'No proficiency in Strength' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Proficient in Dexterity' })).toBeInTheDocument();
@@ -102,9 +117,10 @@ describe('SavingThrowsSection', () => {
     expect(reset('Wisdom')).toBeNull();
   });
 
-  it('ficha de 2024 herda as salvaguardas do SRD 5.2', () => {
+  it('ficha de 2024 herda as salvaguardas do SRD 5.2', async () => {
     loaded.content = { ...FIGHTER, edition: '2024' };
     const { draft } = renderSaves({ edition: '2024' });
+    await openEditor();
 
     expect(screen.getByRole('button', { name: 'Proficient in Strength' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Proficient in Constitution' })).toBeInTheDocument();
@@ -115,9 +131,10 @@ describe('SavingThrowsSection', () => {
     ['sem edição', { edition: undefined }],
     ['em 2024 com conteúdo de 2014', { edition: '2024' as const }],
     ['com classe escrita à mão', { class: 'Cavaleiro Rúnico' }],
-  ])('%s: nada é herdado e não há botão de voltar à classe', (_, extra) => {
+  ])('%s: nada é herdado e não há botão de voltar à classe', async (_, extra) => {
     if ('class' in extra) loaded.content = null;
     renderSaves({ ...extra, savingThrowProficiencies: { DEX: true } });
+    await openEditor();
 
     expect(screen.getByRole('button', { name: 'No proficiency in Strength' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Proficient in Dexterity' })).toBeInTheDocument();

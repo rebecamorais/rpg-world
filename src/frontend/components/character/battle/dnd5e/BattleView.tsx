@@ -334,6 +334,7 @@ export function BattleView() {
           <AttacksList
             actions={sheet.actions}
             itemOf={sheet.itemOf}
+            attackBonusOf={sheet.attackBonusOf}
             roller={roller}
             critical={marks.marked}
             onCriticalChange={marks.set}

@@ -60,7 +60,7 @@ test.describe('pendências da classe na ficha', () => {
     await dialog.getByRole('checkbox', { name: 'Stealth', exact: true }).check();
     await dialog.getByRole('button', { name: 'Done' }).click();
     await expect(page.getByRole('button', { name: 'Resolve: Skills' })).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Proficient in Stealth' })).toBeVisible();
+    await expect(page.getByText('Proficient in Stealth')).toBeVisible();
 
     // Dismiss the tools: the notice goes
     await page.getByRole('button', { name: 'Dismiss: Tools' }).click();
@@ -68,7 +68,8 @@ test.describe('pendências da classe na ficha', () => {
     await saveSheet(page);
 
     await page.reload();
-    await hydrated(page.getByRole('button', { name: 'Proficient in Stealth' }));
+    await hydrated(page.getByRole('button', { name: 'Edit skill proficiencies' }));
+    await expect(page.getByText('Proficient in Stealth')).toBeVisible();
     await expect(notice(page)).toHaveCount(0);
 
     const sheet = await stored(page, id);
@@ -94,8 +95,8 @@ test.describe('pendências da classe na ficha', () => {
 
     await expect(choiceRow(page, 'Skills')).toContainText('0 of 4 picked');
     // The Bard's picks are still marked, and still not the Rogue's
-    await expect(page.getByRole('button', { name: 'Proficient in Arcana' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Proficient in History' })).toBeVisible();
+    await expect(page.getByText('Proficient in Arcana')).toBeVisible();
+    await expect(page.getByText('Proficient in History')).toBeVisible();
 
     const toBard = await page.request.put(`/api/characters/${id}`, {
       data: { updates: { class: 'bard' } },
@@ -103,7 +104,8 @@ test.describe('pendências da classe na ficha', () => {
     expect(toBard.ok()).toBe(true);
     await page.reload();
 
-    await hydrated(page.getByRole('button', { name: 'Proficient in Arcana' }));
+    await hydrated(page.getByRole('button', { name: 'Edit skill proficiencies' }));
+    await expect(page.getByText('Proficient in Arcana')).toBeVisible();
     await expect(notice(page)).toHaveCount(0);
     expect((await stored(page, id)).classChoices).toEqual({
       '2014/bard/skills': ['ARCANA', 'HISTORY'],

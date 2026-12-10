@@ -33,12 +33,12 @@ describe('SpellSlots', () => {
     expect(onSlotsChange).toHaveBeenLastCalledWith('1', 2, 0);
   });
 
-  it('nível sem espaços fica legível: cor de texto vazio, sem opacidade', () => {
-    renderSlots({ '1': { max: 2, used: 0 } });
+  it('cada nível diz quantos espaços restam, e nível sem espaços não aparece', () => {
+    renderSlots({ '1': { max: 4, used: 1 }, '2': { max: 0, used: 0 } });
 
-    const empty = screen.getByText('Lv 4');
-    expect(empty).toHaveClass('text-placeholder');
-    expect(empty.closest('[class*="opacity-"]')).toBeNull();
+    expect(screen.getByText('Lv 1').parentElement).toHaveTextContent('Lv 1 · 3 of 4');
+    expect(screen.queryByText('Lv 2')).not.toBeInTheDocument();
+    expect(screen.queryByText('Lv 4')).not.toBeInTheDocument();
   });
 
   it('o espaço gasto tem contorno forte e um traço, não só a cor', () => {

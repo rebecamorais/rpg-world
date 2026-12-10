@@ -57,6 +57,19 @@ describe('restRecovery', () => {
     expect(items).toEqual([`box:${KI.key}`, `box:${RAGE.key}`]);
   });
 
+  it.each([
+    ['espaços salvos voltam', { spellSlots: { '1': { max: 2, used: 2 } } }, ['spell-slots']],
+    [
+      'com pontos e espaços, valem os pontos',
+      { spellPoints: { current: 1, max: 6 }, spellSlots: { '1': { max: 2, used: 2 } } },
+      ['spell-points'],
+    ],
+    ['nada salvo, nada de magia', {}, []],
+  ])('descanso longo sem sistema de magia escolhido: %s', (_, magic, expected) => {
+    const { items } = restRecovery('long', hero({ spellcastingSystem: undefined, ...magic }), []);
+    expect(items.filter((item) => item.startsWith('spell-'))).toEqual(expected);
+  });
+
   it('descanso longo: PV cheio, metade dos dados de vida, espaços e caixas', () => {
     const { fields, items } = restRecovery(
       'long',

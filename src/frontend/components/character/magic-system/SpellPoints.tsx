@@ -14,7 +14,7 @@ interface Props extends React.ComponentProps<'div'> {
   current: number;
   max: number;
   onPointsChange: (field: 'current' | 'max', value: number) => void;
-  systemLabel: React.ReactNode;
+  systemLabel: string;
   action?: React.ReactNode;
 }
 
@@ -28,7 +28,7 @@ export function SpellPoints({
   ...props
 }: Props) {
   const t = useTranslations('magicSystem');
-  const percentage = Math.min(100, Math.max(0, (current / max) * 100));
+  const percentage = max > 0 ? Math.min(100, Math.max(0, (current / max) * 100)) : 0;
 
   return (
     <Card
@@ -42,6 +42,7 @@ export function SpellPoints({
         icon="Droplet"
         iconClassName="text-info-flare"
         title={systemLabel}
+        hint={t('pointsHint')}
         action={action}
       />
 

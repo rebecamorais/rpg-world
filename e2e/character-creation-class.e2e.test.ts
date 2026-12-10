@@ -99,10 +99,10 @@ test.describe('criação com classe', () => {
 
       await expect(page.getByLabel('Hit points', { exact: true })).toHaveValue(String(cls.hp));
       for (const save of cls.saves) {
-        await expect(page.getByRole('button', { name: `Proficient in ${save}` })).toBeVisible();
+        await expect(page.getByText(`Proficient in ${save}`)).toBeVisible();
       }
       for (const skill of cls.skills) {
-        await expect(page.getByRole('button', { name: `Proficient in ${skill}` })).toBeVisible();
+        await expect(page.getByText(`Proficient in ${skill}`)).toBeVisible();
       }
 
       const sheet = await stored(page, id);
@@ -128,7 +128,7 @@ test.describe('criação com classe', () => {
     const id = await create(page);
 
     await expect(page.getByLabel('Hit points', { exact: true })).toHaveValue('8');
-    await expect(page.getByRole('button', { name: 'Proficient in Stealth' })).toBeVisible();
+    await expect(page.getByText('Proficient in Stealth')).toBeVisible();
     await expect(page.getByText('Martial weapons with Finesse or Light')).toBeVisible();
 
     const sheet = await stored(page, id);
@@ -148,9 +148,9 @@ test.describe('criação com classe', () => {
     await pick(page, 'Tools', ['Lute']);
     const id = await create(page);
 
-    await expect(page.getByRole('button', { name: 'Proficient in Arcana' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Proficient in History' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'No proficiency in Performance' })).toBeVisible();
+    await expect(page.getByText('Proficient in Arcana')).toBeVisible();
+    await expect(page.getByText('Proficient in History')).toBeVisible();
+    await expect(page.getByText('No proficiency in Performance')).toBeVisible();
 
     const sheet = await stored(page, id);
     expect(sheet.classChoices).toEqual({

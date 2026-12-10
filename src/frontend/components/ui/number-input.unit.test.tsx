@@ -2,7 +2,8 @@ import { useState } from 'react';
 
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { renderWithProviders } from '@tests/helpers/render';
+import { messages, renderWithProviders } from '@tests/helpers/render';
+import { NextIntlClientProvider } from 'next-intl';
 import { describe, expect, it, vi } from 'vitest';
 
 import { NumberInput } from './number-input';
@@ -31,6 +32,51 @@ function Harness(props: Partial<React.ComponentProps<typeof NumberInput>> & { in
 const field = () => screen.getByRole('textbox', { name: 'Speed' });
 
 describe('NumberInput', () => {
+  it.each(['+5', '+-5'])('sem signed, "%s" não é um número: nunca troca o valor', async (typed) => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    renderWithProviders(<Harness initial={15} onValueChange={onValueChange} />);
+
+    await user.clear(field());
+    await user.type(field(), typed);
+    await user.tab();
+
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(field()).toBeInvalid();
+  });
+
+  it('signed: "+2" em repouso e o número puro ao digitar', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    renderWithProviders(<Harness signed initial={2} onValueChange={onValueChange} />);
+    expect(field()).toHaveValue('+2');
+
+    await user.click(field());
+    expect(field()).toHaveValue('2');
+    await user.clear(field());
+    await user.type(field(), '-1');
+    await user.tab();
+
+    expect(onValueChange).toHaveBeenLastCalledWith(-1);
+    expect(field()).toHaveValue('-1');
+
+    await user.clear(field());
+    await user.type(field(), '+3');
+    await user.tab();
+    expect(onValueChange).toHaveBeenLastCalledWith(3);
+    expect(field()).toHaveValue('+3');
+    expect(field()).not.toBeInvalid();
+  });
+
+  it('decimal em repouso usa a vírgula ou o ponto do idioma', () => {
+    renderWithProviders(
+      <NextIntlClientProvider locale="pt" messages={messages}>
+        <Harness decimal initial={10.5} />
+      </NextIntlClientProvider>,
+    );
+    expect(field()).toHaveValue('10,5');
+  });
+
   it('apagar deixa o campo vazio, sem voltar ao valor anterior nem a 0', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();

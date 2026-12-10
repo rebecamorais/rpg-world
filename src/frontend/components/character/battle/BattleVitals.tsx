@@ -1,6 +1,6 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
 
 import { HealthBar } from '@frontend/components/ui/health-bar';
 import { useLoadedCharacter } from '@frontend/context/CharacterContext';
@@ -18,6 +18,7 @@ export function BattleVitals({ roller }: { roller: Roller }) {
   const t = useTranslations('combatStats');
   const tRolls = useTranslations('rolls');
   const character = useLoadedCharacter();
+  const format = useFormatter();
   const temp = character.hpTemp ?? 0;
   const initiative = tRolls('what.initiative');
 
@@ -60,8 +61,7 @@ export function BattleVitals({ roller }: { roller: Roller }) {
         <div className="bg-muted/40 flex flex-col items-center justify-center rounded-md py-1">
           <dt className="text-muted-foreground text-xs">{t('speed')}</dt>
           <dd className="font-mono text-base font-bold tabular-nums">
-            {character.speed ?? 9}
-            {t('speedUnit')}
+            {format.number(character.speed ?? 9)} {t('speedUnit')}
           </dd>
         </div>
       </dl>

@@ -6,16 +6,26 @@ import { describe, expect, it } from 'vitest';
 import { StatBlock } from './stat-block';
 
 describe('StatBlock', () => {
-  it('mostra só o ícone e o valor; o nome fica para o leitor de tela', () => {
+  it('o nome do número fica sempre à vista, e o ícone abre a explicação', () => {
     renderWithProviders(
       <StatBlock icon="stopwatch" label="Initiative">
         2
       </StatBlock>,
     );
 
-    // No visible label: it opens from the icon
-    expect(screen.getByText('Initiative:')).toHaveClass('sr-only');
+    expect(screen.getByText('Initiative')).not.toHaveClass('sr-only');
     expect(screen.getByRole('button', { name: 'What is Initiative?' })).toBeInTheDocument();
+  });
+
+  it('com nome curto, a tela mostra o curto e o leitor de tela ouve o inteiro', () => {
+    renderWithProviders(
+      <StatBlock icon="boot-prints" label="Deslocamento" shortLabel="Desloc.">
+        9
+      </StatBlock>,
+    );
+
+    expect(screen.getByText('Desloc.')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByText('Deslocamento')).toHaveClass('sr-only');
   });
 
   it('o ícone abre o nome e a explicação ao tocar', async () => {

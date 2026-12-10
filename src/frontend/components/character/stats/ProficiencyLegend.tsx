@@ -67,7 +67,7 @@ export function ProficiencyLegend({ withExpertise = false }: { withExpertise?: b
               </li>
             ))}
           </ul>
-          {!readOnly && <p>{t('legendHint')}</p>}
+          {!readOnly && <p>{t('legendEdit')}</p>}
         </div>
       }
       className="text-muted-foreground hover:text-foreground flex h-7 w-7 items-center justify-center"

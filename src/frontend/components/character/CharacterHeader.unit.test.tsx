@@ -1,4 +1,5 @@
 import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { renderWithCharacter } from '@tests/helpers/character';
 import { messages } from '@tests/helpers/render';
 import { describe, expect, it, vi } from 'vitest';
@@ -32,6 +33,9 @@ function renderHeader(overrides: Partial<DnD5eCharacter>, readOnly: boolean) {
   );
 }
 
+/** The read-only identity starts closed, summed up in one line. */
+const openDetails = () => userEvent.click(screen.getByRole('button', { name: t.showIdentity }));
+
 /** The value under a label of the read-only identity. */
 const valueOf = (label: string) => screen.getByText(label, { selector: 'dt' }).nextElementSibling;
 
@@ -51,11 +55,12 @@ describe('CharacterHeader', () => {
     expect(screen.getByText('/ 14,000')).toBeInTheDocument();
   });
 
-  it('só leitura: a identidade é texto, sem select, campo nem −/+', () => {
+  it('só leitura: a identidade é texto, sem select, campo nem −/+', async () => {
     renderHeader(
       { race: 'elf', class: 'wizard', background: 'sage', alignment: 'lawful-good' },
       true,
     );
+    await openDetails();
 
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
@@ -72,8 +77,9 @@ describe('CharacterHeader', () => {
     expect(screen.getByText('6,500')).toBeInTheDocument();
   });
 
-  it('só leitura: o que ninguém escolheu vira "—", não "Definir…"', () => {
+  it('só leitura: o que ninguém escolheu vira "—", não "Definir…"', async () => {
     renderHeader({ race: '', background: '', alignment: '' }, true);
+    await openDetails();
 
     expect(valueOf(t.race)).toHaveTextContent('—');
     expect(valueOf(t.background)).toHaveTextContent('—');
@@ -82,9 +88,16 @@ describe('CharacterHeader', () => {
     expect(screen.queryByText(t.alignmentPlaceholder)).not.toBeInTheDocument();
   });
 
-  it('só leitura: o texto próprio do jogador aparece como foi escrito', () => {
+  it('só leitura: o texto próprio do jogador aparece como foi escrito', async () => {
     renderHeader({ race: 'Meio-dragão' }, true);
+    await openDetails();
 
     expect(valueOf(t.race)).toHaveTextContent('Meio-dragão');
+  });
+
+  it('ficha sem classe: o resumo diz que o número é o nível', () => {
+    renderHeader({ race: '', class: '' }, true);
+
+    expect(screen.getByText(`${t.level} 5`)).toBeInTheDocument();
   });
 });

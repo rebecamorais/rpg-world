@@ -4,7 +4,12 @@ import { useTranslations } from 'next-intl';
 
 import { Hint } from '@frontend/components/ui/hint';
 import { SectionCard } from '@frontend/components/ui/section-card';
-import { useCharacterActions, useLoadedCharacter } from '@frontend/context/CharacterContext';
+import {
+  useCharacterActions,
+  useCharacterMeta,
+  useLoadedCharacter,
+} from '@frontend/context/CharacterContext';
+import { useSheetSource } from '@frontend/hooks/useSheetSource';
 import { setSkill } from '@frontend/lib/character-sheet-updates';
 import { cn } from '@frontend/lib/utils';
 
@@ -12,10 +17,13 @@ import { calculateSkillValue } from '@shared/systems/dnd5e/calculations';
 import { SKILLS_CATALOG, SKILL_KEYS, type SkillKey } from '@shared/systems/dnd5e/constants';
 import type { CharacterSkill } from '@shared/systems/dnd5e/types';
 
+import { ProficiencyDialog, ProficiencyToggle } from './ProficiencyDialog';
 import { ProficiencyDot, ProficiencyLegend, proficiencyValueClass } from './ProficiencyLegend';
 
 export default function SkillsSection() {
-  const { attributes, level, skills = {} } = useLoadedCharacter();
+  const { attributes, level, skills = {}, system } = useLoadedCharacter();
+  const { id } = useCharacterMeta();
+  const { readOnly } = useSheetSource(id, system);
   const { update } = useCharacterActions();
   const onSkillChange = (key: SkillKey, skill: CharacterSkill) => update(setSkill(key, skill));
   const t = useTranslations('skills');
@@ -33,64 +41,46 @@ export default function SkillsSection() {
   const firstCol = sortedSkills.slice(0, half);
   const secondCol = sortedSkills.slice(half);
 
+  const skillOf = (key: SkillKey) => skills[key] ?? { isProficient: false, expertise: false };
+
+  const stateName = (key: SkillKey, label: string) => {
+    const { isProficient, expertise } = skillOf(key);
+    if (expertise) return t('expertiseIn', { label });
+    return isProficient ? t('proficientIn', { label }) : t('noProficiencyIn', { label });
+  };
+
+  // None, then proficient, then expertise, then none again
+  const cycle = (key: SkillKey) => {
+    const { isProficient, expertise } = skillOf(key);
+    onSkillChange(key, {
+      isProficient: !isProficient || !expertise,
+      expertise: !!isProficient && !expertise,
+    });
+  };
+
+  // Only to read: changing a proficiency is in the card's settings
   const renderSkill = ({ key, label }: { key: SkillKey; label: string }) => {
     const cat = SKILLS_CATALOG[key];
-    const attrVal = attributes[cat.attribute] ?? 10;
-    const skillData = skills[key] ?? {
-      isProficient: false,
-      expertise: false,
-    };
-
+    const { isProficient, expertise } = skillOf(key);
     const finalValue = calculateSkillValue(
-      attrVal,
+      attributes[cat.attribute] ?? 10,
       level,
-      skillData.isProficient,
-      skillData.expertise,
+      isProficient,
+      expertise,
     );
 
-    const sign = finalValue >= 0 ? '+' : '';
-
-    const toggleProficiency = () => {
-      if (!skillData.isProficient) {
-        // None -> Proficient
-        onSkillChange(key, { isProficient: true, expertise: false });
-      } else if (!skillData.expertise) {
-        // Proficient -> Expertise
-        onSkillChange(key, { isProficient: true, expertise: true });
-      } else {
-        // Expertise -> None
-        onSkillChange(key, { isProficient: false, expertise: false });
-      }
-    };
-
     return (
-      <div
-        key={key}
-        className="group hover:bg-muted flex items-center rounded p-1 transition-colors"
-      >
-        {/* The whole name toggles, not just the 14px dot, so it is easy to hit on a phone */}
-        <button
-          type="button"
-          aria-label={
-            skillData.expertise
-              ? t('expertiseIn', { label })
-              : skillData.isProficient
-                ? t('proficientIn', { label })
-                : t('noProficiencyIn', { label })
-          }
-          onClick={toggleProficiency}
-          className="focus-ring flex min-w-0 flex-1 items-center gap-3 rounded-sm text-left text-sm"
+      <div key={key} data-testid={`skill-${key}`} className="flex items-center gap-3 p-1 text-sm">
+        <ProficiencyDot proficient={isProficient} expertise={expertise} />
+        <span
+          className={cn(
+            'min-w-0 flex-1 truncate font-medium',
+            isProficient ? 'text-foreground' : 'text-muted-foreground',
+          )}
         >
-          <ProficiencyDot proficient={skillData.isProficient} expertise={skillData.expertise} />
-          <span
-            className={cn(
-              'flex-1 truncate font-medium transition-colors',
-              skillData.isProficient ? 'text-foreground' : 'text-muted-foreground',
-            )}
-          >
-            {label}
-          </span>
-        </button>
+          <span aria-hidden="true">{label}</span>
+          <span className="sr-only">{stateName(key, label)}</span>
+        </span>
         <Hint
           label={label}
           hint={`${t(`descriptions.${key}`)} ${t('usesAttribute', { attribute: tAttr(cat.attribute) })}`}
@@ -98,17 +88,15 @@ export default function SkillsSection() {
         >
           ({tAttr(`abbreviations.${cat.attribute}`)})
         </Hint>
-        <div className="flex text-sm">
-          <span
-            className={cn(
-              'mx-2 w-6 shrink-0 text-right font-mono font-bold',
-              proficiencyValueClass(finalValue, skillData.isProficient),
-            )}
-          >
-            {sign}
-            {finalValue}
-          </span>
-        </div>
+        <span
+          className={cn(
+            'mr-2 w-6 shrink-0 text-right font-mono font-bold',
+            proficiencyValueClass(finalValue, isProficient),
+          )}
+        >
+          {finalValue >= 0 ? '+' : ''}
+          {finalValue}
+        </span>
       </div>
     );
   };
@@ -119,9 +107,23 @@ export default function SkillsSection() {
         <SectionCard.Title icon="Scroll">{t('title')}</SectionCard.Title>
         <SectionCard.Actions>
           <ProficiencyLegend withExpertise />
+          {!readOnly && (
+            <ProficiencyDialog title={t('configure')} description={t('configureHint')}>
+              {sortedSkills.map(({ key, label }) => (
+                <ProficiencyToggle
+                  key={key}
+                  label={label}
+                  name={stateName(key, label)}
+                  proficient={skillOf(key).isProficient}
+                  expertise={skillOf(key).expertise}
+                  onToggle={() => cycle(key)}
+                />
+              ))}
+            </ProficiencyDialog>
+          )}
         </SectionCard.Actions>
       </SectionCard.Header>
-      <SectionCard.Body className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
+      <SectionCard.Body className="grid grid-cols-1 gap-x-8 gap-y-2 sm:grid-cols-2">
         <div className="flex flex-col gap-y-2">{firstCol.map(renderSkill)}</div>
         <div className="flex flex-col gap-y-2">{secondCol.map(renderSkill)}</div>
       </SectionCard.Body>

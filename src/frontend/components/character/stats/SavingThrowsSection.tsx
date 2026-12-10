@@ -20,6 +20,7 @@ import { effectiveSavingThrows } from '@shared/systems/dnd5e/class-defaults';
 import { ATTRIBUTE_KEYS } from '@shared/systems/dnd5e/constants';
 import type { AttributeKey } from '@shared/systems/dnd5e/types';
 
+import { ProficiencyDialog, ProficiencyToggle } from './ProficiencyDialog';
 import { ProficiencyDot, ProficiencyLegend, proficiencyValueClass } from './ProficiencyLegend';
 
 export default function SavingThrowsSection() {
@@ -35,6 +36,29 @@ export default function SavingThrowsSection() {
   const t = useTranslations('attributes');
   const tSection = useTranslations('savingThrows');
 
+  const stateName = (key: AttributeKey) =>
+    t(savingThrows[key].proficient ? 'proficientIn' : 'noProficiencyIn', { label: t(key) });
+
+  /** Back to the class, only where the value set by hand changes something on screen. */
+  const followClass = (key: AttributeKey) => {
+    const { proficient, source, classDefault } = savingThrows[key];
+    if (!defaults?.savingThrows || source !== 'manual' || proficient === classDefault) return null;
+    const name = tSection('followClass', { label: t(key) });
+    return (
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        className="touch-target"
+        aria-label={name}
+        title={name}
+        onClick={() => update(inheritSavingThrow(key))}
+      >
+        <AppIcon name="RotateCcw" aria-hidden="true" />
+      </Button>
+    );
+  };
+
   return (
     <SectionCard>
       <SectionCard.Header>
@@ -43,68 +67,53 @@ export default function SavingThrowsSection() {
         </SectionCard.Title>
         <SectionCard.Actions>
           <ProficiencyLegend />
+          {!readOnly && (
+            <ProficiencyDialog
+              title={tSection('configure')}
+              description={tSection('configureHint')}
+            >
+              {ATTRIBUTE_KEYS.map((key) => (
+                <ProficiencyToggle
+                  key={key}
+                  label={t(key)}
+                  name={stateName(key)}
+                  proficient={savingThrows[key].proficient}
+                  onToggle={() => onSavingThrowChange(key, !savingThrows[key].proficient)}
+                  action={followClass(key)}
+                />
+              ))}
+            </ProficiencyDialog>
+          )}
         </SectionCard.Actions>
       </SectionCard.Header>
+      {/* Only to read: changing a proficiency is in the card's settings */}
       <SectionCard.Body className="grid grid-cols-1 gap-2">
         {ATTRIBUTE_KEYS.map((key) => {
-          const attrVal = attributes[key] ?? 10;
-          const { proficient: isProficient, source, classDefault } = savingThrows[key];
-          // Only where it shows: a value set by hand that is what the class gives anyway changes
-          // nothing on screen, so it gets no button
-          const differsFromClass =
-            !!defaults?.savingThrows && source === 'manual' && isProficient !== classDefault;
-          const label = t(key);
-
-          const finalValue = calculateSavingThrow(attrVal, level, isProficient);
-          const sign = finalValue >= 0 ? '+' : '';
-          const stateLabel = isProficient
-            ? t('proficientIn', { label })
-            : t('noProficiencyIn', { label });
-
+          const { proficient } = savingThrows[key];
+          const finalValue = calculateSavingThrow(attributes[key] ?? 10, level, proficient);
           return (
             <div
               key={key}
-              className="group hover:bg-muted flex items-center gap-3 rounded p-1 transition-colors"
+              data-testid={`save-${key}`}
+              className="flex items-center gap-3 p-1 text-sm"
             >
-              {/* The whole name toggles, not just the 12px dot, so it is easy to hit on a phone */}
-              <button
-                type="button"
-                aria-label={stateLabel}
-                onClick={() => onSavingThrowChange(key, !isProficient)}
-                className="focus-ring flex flex-1 items-center gap-3 rounded-sm text-left text-sm"
-              >
-                <ProficiencyDot proficient={isProficient} className="h-3 w-3" />
-                <span
-                  className={cn(
-                    'font-medium transition-colors',
-                    isProficient ? 'text-foreground' : 'text-muted-foreground',
-                  )}
-                >
-                  {label}
-                </span>
-              </button>
-              {differsFromClass && !readOnly && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="h-7 w-7"
-                  aria-label={tSection('followClass', { label })}
-                  title={tSection('followClass', { label })}
-                  onClick={() => update(inheritSavingThrow(key))}
-                >
-                  <AppIcon name="RotateCcw" aria-hidden="true" />
-                </Button>
-              )}
-              {/* No per-row tooltip (it only opened on hover): the title's hint explains the roll,
-                  and the toggle's name says whether the row is proficient */}
+              <ProficiencyDot proficient={proficient} />
               <span
                 className={cn(
-                  'mx-2 font-mono text-sm font-bold',
-                  proficiencyValueClass(finalValue, isProficient),
+                  'flex-1 font-medium',
+                  proficient ? 'text-foreground' : 'text-muted-foreground',
                 )}
               >
-                {sign}
+                <span aria-hidden="true">{t(key)}</span>
+                <span className="sr-only">{stateName(key)}</span>
+              </span>
+              <span
+                className={cn(
+                  'mr-2 font-mono font-bold',
+                  proficiencyValueClass(finalValue, proficient),
+                )}
+              >
+                {finalValue >= 0 ? '+' : ''}
                 {finalValue}
               </span>
             </div>

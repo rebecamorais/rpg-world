@@ -133,7 +133,7 @@ describe('CombatStatsSection', () => {
     renderCombat();
 
     expect(screen.getByLabelText('AC')).toHaveValue('14');
-    expect(screen.getByLabelText('Initiative')).toHaveValue('2');
+    expect(screen.getByLabelText('Initiative')).toHaveValue('+2');
     expect(screen.getByLabelText('Speed')).toHaveValue('9');
     expect(screen.getByLabelText('Hit points')).toHaveValue('9');
   });
@@ -202,7 +202,9 @@ describe('CombatStatsSection', () => {
     // 10 + WIS modifier (10 → +0), no proficiency
     // Icon only: the name opens from the icon, and screen readers hear it before the number
     expect(screen.getByRole('button', { name: 'What is Passive Perception?' })).toBeInTheDocument();
-    expect(screen.getByText('Passive Perception:').parentElement).toHaveTextContent('10');
+    expect(
+      screen.getByRole('button', { name: 'What is Passive Perception?' }).parentElement,
+    ).toHaveTextContent('10');
   });
 
   it('troca o dado de vida', async () => {

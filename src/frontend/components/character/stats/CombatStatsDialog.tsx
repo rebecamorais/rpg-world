@@ -2,7 +2,6 @@
 
 import { useTranslations } from 'next-intl';
 
-import { MagicSystem } from '@frontend/components/character/MagicSystemCard';
 import { Button } from '@frontend/components/ui/button';
 import {
   DialogClose,
@@ -21,6 +20,7 @@ import { characterTheme } from '@frontend/lib/color-utils';
 
 import { DraftDialogFooter } from './DraftDialogFooter';
 
+type MagicSystem = 'slots' | 'points';
 export type CombatConfigSection = 'hp' | 'magic';
 
 /**
@@ -29,9 +29,14 @@ export type CombatConfigSection = 'hp' | 'magic';
  */
 export const CombatStatsDialog = ({
   section,
+  system,
+  onCloseAutoFocus,
 }: {
   /** Hit points or the magic system: each card opens its own part. */
   section: CombatConfigSection;
+  /** The magic the sheet tracks, null when none. */
+  system: MagicSystem | null;
+  onCloseAutoFocus?: (event: Event) => void;
 }) => {
   const character = useLoadedCharacter();
   const { update } = useCharacterActions();
@@ -41,11 +46,9 @@ export const CombatStatsDialog = ({
   // Same look as the steppers' labels (text-label), and the tabs keep the case of their text
   const tab = 'data-[state=active]:bg-muted data-[state=active]:text-foreground h-7 text-sm';
 
-  // Same default as the card on the sheet (MagicSystemCard)
-  const system = character.spellcastingSystem || 'points';
-
   return (
     <DialogContent
+      onCloseAutoFocus={onCloseAutoFocus}
       className="character-context border-border bg-background p-0 shadow-2xl sm:max-w-[420px]"
       style={characterTheme(character.accentColor).style}
     >
@@ -97,7 +100,8 @@ export const CombatStatsDialog = ({
           </div>
 
           <Tabs
-            value={system}
+            // Nothing tracked yet: it opens on the slots, the rule most classes use
+            value={system ?? 'slots'}
             onValueChange={(val) => update({ spellcastingSystem: val as MagicSystem })}
             className="w-full"
           >

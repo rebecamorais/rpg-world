@@ -29,6 +29,8 @@ function InlineField({ id, label, className, containerClassName, ...props }: Inl
       <GhostInput
         id={id}
         className={cn(FIELD_SURFACE, 'h-10 px-3 font-medium', className)}
+        // The pencil inside the box, not on its border
+        containerClassName="[&>svg]:right-1.5"
         {...props}
       />
     </div>
