@@ -2331,7 +2331,9 @@
       "hint": "only you see the result",
       "reveal": "Reveal the total",
       "revealed": "Total revealed to the table",
-      "unconfirmed": "No confirmation that it reached the table. You can reveal it again: the total is the same."
+      "unconfirmed": "No confirmation that it reached the table. You can reveal it again: the total is the same.",
+      "revealShort": "Reveal",
+      "revealedShort": "Revealed"
     }
   }
 }

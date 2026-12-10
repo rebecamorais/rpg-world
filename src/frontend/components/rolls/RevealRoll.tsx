@@ -18,11 +18,14 @@ import type { HistoryEntry } from '@frontend/lib/rolls/roll-history';
 export function RevealRoll({
   entry,
   name,
+  compact = false,
   onRevealed,
 }: {
   entry: HistoryEntry;
   /** What was rolled, to tell apart the buttons of a list. */
   name: string;
+  /** Short words, for a line of the history. */
+  compact?: boolean;
   onRevealed: (entry: HistoryEntry) => void;
 }) {
   const t = useTranslations('rolls.hidden');
@@ -45,7 +48,7 @@ export function RevealRoll({
         role={done ? 'status' : undefined}
         className="text-caption text-muted-foreground outline-none"
       >
-        {t('revealed')}
+        {t(compact ? 'revealedShort' : 'revealed')}
       </p>
     );
   }
@@ -76,7 +79,7 @@ export function RevealRoll({
         onClick={() => void reveal()}
       >
         <AppIcon name="Eye" aria-hidden="true" />
-        {t('reveal')}
+        {t(compact ? 'revealShort' : 'reveal')}
       </Button>
       {problem && (
         <p role="alert" className="text-caption text-warning-flare">

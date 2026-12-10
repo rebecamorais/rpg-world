@@ -2331,7 +2331,9 @@
       "hint": "só você vê o resultado",
       "reveal": "Revelar o total",
       "revealed": "Total revelado à mesa",
-      "unconfirmed": "Sem confirmação de que chegou à mesa. Pode revelar de novo: o total é o mesmo."
+      "unconfirmed": "Sem confirmação de que chegou à mesa. Pode revelar de novo: o total é o mesmo.",
+      "revealShort": "Revelar",
+      "revealedShort": "Revelado"
     }
   }
 }

@@ -90,6 +90,36 @@ async function battleShots(page: Page, id: string, suffix = '') {
   await snap(page, `sheet-battle-result${suffix}`, [page.getByTestId('roll-time')]);
 }
 
+/** The GM's Rolls tab with a hidden roll on screen, the server's answer fixed. */
+async function gmRollsShot(page: Page, suffix = '') {
+  const { id } = await createParty(page, 'Mesa dos Dados');
+  await page.route('**/api/rolls', (route) =>
+    route.fulfill({
+      json: {
+        rollId: 'visual-gm',
+        actorId: 'gm',
+        characterId: null,
+        target: `party:${id}`,
+        hidden: true,
+        published: false,
+        receipt: { token: 'visual', until: Date.now() + 3_600_000 },
+        what: 'free:1d20',
+        type: 'free',
+        mode: 'normal',
+        parts: [{ kind: 'dice', sign: 1, count: 1, faces: 20, rolls: [14], subtotal: 14 }],
+        total: 14,
+        displayTotal: 14,
+        warnings: [],
+      },
+    }),
+  );
+  await page.goto(partyUrl(id, '/rolls'));
+  await page.getByRole('checkbox', { name: /^Hidden/ }).check();
+  await page.getByRole('button', { name: /^d20, roll/ }).click();
+  await expect(page.getByRole('button', { name: /^Reveal the total/ })).toBeVisible();
+  await snap(page, `party-rolls${suffix}`);
+}
+
 async function heroCharacter(page: Page): Promise<string> {
   const id = await createCharacter(page, 'Arani the Bold');
   const res = await page.request.put(`/api/characters/${id}`, {
@@ -235,6 +265,7 @@ test.describe('telas logadas', () => {
   // Lower case: the title is the username, and a username takes no capitals
   test('aba batalha', async ({ page, user: _ }) => {
     await battleShots(page, await heroCharacter(page));
+    await gmRollsShot(page);
   });
 });
 
@@ -323,5 +354,6 @@ test.describe('tema claro', () => {
     });
     expect(res.ok(), `PATCH profile failed with ${res.status()}`).toBe(true);
     await battleShots(page, await heroCharacter(page), '-light');
+    await gmRollsShot(page, '-light');
   });
 });

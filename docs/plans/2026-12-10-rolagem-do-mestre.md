@@ -36,9 +36,9 @@
 
 ## Tarefas (commits de um PR só)
 
-- [ ] Recibo, chaves e rota de revelar.
-- [ ] Cliente: botão escondida, revelar, histórico e o evento revelado.
-- [ ] Batalha na ficha aberta pelo mestre e aba Rolagens na mesa.
-- [ ] e2e, axe, fotos de referência e docs.
+- [x] Recibo, chaves e rota de revelar.
+- [x] Cliente: botão escondida, revelar, histórico e o evento revelado.
+- [x] Batalha na ficha aberta pelo mestre e aba Rolagens na mesa.
+- [x] e2e, axe, fotos de referência e docs.
 
 **Ação da dona antes de usar em produção:** criar `ROLL_RECEIPT_KEYS` na Vercel. Sem ela, só o revelar fica indisponível.

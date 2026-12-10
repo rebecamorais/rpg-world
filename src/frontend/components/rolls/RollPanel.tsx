@@ -160,11 +160,19 @@ export function RollPanel({
   );
 
   // Without a receipt (the history drops it past its time), the GM can only say the total out loud
-  const revealOf = (entry: HistoryEntry, name: string) => {
+  const revealOf = (entry: HistoryEntry, name: string, compact = false) => {
     if (!entry.hidden || entry.local) return null;
     const known = history.entries.find(({ id }) => id === entry.id) ?? entry;
     if (!known.revealed && !known.receipt) return null;
-    return <RevealRoll key={entry.id} entry={known} name={name} onRevealed={history.add} />;
+    return (
+      <RevealRoll
+        key={entry.id}
+        entry={known}
+        name={name}
+        compact={compact}
+        onRevealed={history.add}
+      />
+    );
   };
 
   // A button here may go away with the result it belonged to ("Roll damage"): the keyboard then
@@ -261,7 +269,7 @@ export function RollPanel({
           entries={earlier}
           available={history.available}
           labelOf={labelOf}
-          actionOf={(entry) => revealOf(entry, labelOf(entry))}
+          actionOf={(entry) => revealOf(entry, labelOf(entry), true)}
         />
       </div>
 

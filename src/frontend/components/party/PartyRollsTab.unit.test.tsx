@@ -205,7 +205,7 @@ describe('PartyRollsTab', () => {
     expect(row).toHaveTextContent(`${t.history.you} · ${t.history.hidden}`);
     const button = within(row).getByRole('button', { name: 'Reveal the total: 1d20, 12' });
     await userEvent.click(button);
-    expect(await within(row).findByText(t.hidden.revealed)).toBeInTheDocument();
+    expect(await within(row).findByText(t.hidden.revealedShort)).toBeInTheDocument();
   });
 
   it('resposta perdida de uma escondida: diz que a mesa não viu nada', async () => {
