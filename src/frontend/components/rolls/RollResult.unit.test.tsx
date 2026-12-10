@@ -51,6 +51,17 @@ describe('RollResult', () => {
     expect(sum).toHaveTextContent(`4 (${t.dropped}) 15 (${t.kept}) + 3 Dexterity − 1`);
   });
 
+  it('dos dois d20, só o que vale é preenchido; sozinho, o d20 não tem de quem se destacar', () => {
+    const filled = (container: HTMLElement) =>
+      [...container.querySelectorAll('svg[viewBox="0 0 24 24"].fill-current\\/20')].map(
+        (svg) => svg.parentElement!.textContent,
+      );
+    expect(filled(show({}).container)).toEqual(['15']);
+    const [d20, ...rest] = stealth.parts;
+    const alone = { ...d20, rolls: [15], principal: { kept: 0, natural: 15 } } as typeof d20;
+    expect(filled(show({ mode: 'normal', parts: [alone, ...rest] }).container)).toEqual([]);
+  });
+
   it('d20 elevado pelo Talento Confiável: 7→10 com o nome da regra', () => {
     show({
       mode: 'normal',
