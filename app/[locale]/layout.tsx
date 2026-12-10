@@ -94,7 +94,8 @@ export default async function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body
-        className={`${fontVariables} bg-background text-foreground flex min-h-screen flex-col antialiased`}
+        // `isolate`: without it the body itself would take the clicks meant for the footer's `-z-1`
+        className={`${fontVariables} bg-background text-foreground isolate flex min-h-screen flex-col antialiased`}
       >
         <a
           href="#main-content"
