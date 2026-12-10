@@ -37,4 +37,49 @@ describe('RecentRolls', () => {
     finish({ rollId: 'r1' } as PrivateRoll);
     expect((await asked)?.rollId).toBe('r1');
   });
+
+  it('a cada pedido, as vencidas saem, mesmo com lugar sobrando', async () => {
+    let now = 0;
+    const rolls = new RecentRolls({ ttlMs: 100, max: 10, now: () => now });
+    await rolls.once('a', '1', answer('r1'));
+    now = 100;
+    await rolls.once('a', '2', answer('r2'));
+    expect(rolls.size).toBe(2);
+    now = 101;
+    await rolls.once('a', '3', answer('r3'));
+    expect(rolls.size).toBe(2);
+  });
+
+  it('um pedido refeito depois do prazo é novo: não sai antes dos mais antigos', async () => {
+    let now = 0;
+    const rolls = new RecentRolls({ ttlMs: 100, max: 2, now: () => now });
+    await rolls.once('a', '1', answer('r1'));
+    now = 50;
+    await rolls.once('a', '2', answer('r2'));
+    now = 101;
+    await rolls.once('a', '1', answer('again'));
+    now = 102;
+    await rolls.once('a', '3', answer('r3'));
+    expect((await rolls.find('a', '1'))?.rollId).toBe('again');
+    expect(rolls.find('a', '2')).toBeNull();
+  });
+
+  it('uma falha atrasada não apaga a resposta nova, nem quebra se já saiu', async () => {
+    let now = 0;
+    const rolls = new RecentRolls({ ttlMs: 100, max: 1, now: () => now });
+    let fail!: (error: Error) => void;
+    const late = () => new Promise<PrivateRoll>((_, reject) => (fail = reject));
+    const first = rolls.once('a', '1', late);
+    now = 101;
+    await rolls.once('a', '1', answer('new'));
+    fail(new Error('late'));
+    await expect(first).rejects.toThrow('late');
+    expect((await rolls.find('a', '1'))?.rollId).toBe('new');
+
+    const second = rolls.once('a', '2', late);
+    await rolls.once('a', '3', answer('r3'));
+    fail(new Error('gone'));
+    await expect(second).rejects.toThrow('gone');
+    expect(rolls.size).toBe(1);
+  });
 });

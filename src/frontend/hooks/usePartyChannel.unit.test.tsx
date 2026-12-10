@@ -135,6 +135,23 @@ describe('usePartyChannel', () => {
     expect(invalidate).toHaveBeenCalledWith({ queryKey: partyChestQueryKey('party-1') });
   });
 
+  // Removed from the table before the channel opened: no "party" broadcast will ever come
+  it('canal recusado ou sem resposta: busca de novo os destinos; fechado por nós, não', async () => {
+    const { result, queryClient } = renderHookWithProviders(() => usePartyChannel('party-1'));
+    const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
+    await subscribed();
+
+    await act(async () => fake.state.status!('CLOSED'));
+    expect(invalidate).not.toHaveBeenCalled();
+
+    for (const status of ['CHANNEL_ERROR', 'TIMED_OUT']) {
+      invalidate.mockClear();
+      await act(async () => fake.state.status!(status));
+      expect(invalidate).toHaveBeenCalledExactlyOnceWith({ queryKey: ROLL_TARGETS_QUERY_KEY });
+      expect(result.current.live).toBe(false);
+    }
+  });
+
   // The real chest hook, so a change to its keys can't silently stop the channel from reaching it
   describe('baú', () => {
     const chest = { containers: [], items: [] };

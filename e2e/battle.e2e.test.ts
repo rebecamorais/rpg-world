@@ -199,6 +199,8 @@ test.describe('aba Batalha (#366)', () => {
     await openBattle(player.page, heroId);
     await expect(target(player.page)).toContainText('Mesa battle-removed');
 
+    // Listening, so the table's own notice is what brings the change
+    await expect(player.page.getByText('The connection to the table dropped')).toHaveCount(0);
     const removed = await page.request.delete(`/api/parties/${partyId}/members/${player.user.id}`);
     expect(removed.ok()).toBe(true);
 

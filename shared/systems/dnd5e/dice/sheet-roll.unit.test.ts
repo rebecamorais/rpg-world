@@ -144,6 +144,23 @@ describe('sheetRoll: ações', () => {
     expect(textOf(8)).toBe('1d4−1');
   });
 
+  it('damageText de uma fórmula salva: vários dados, subtração e sem dado nenhum', () => {
+    const textOf = (formula: string) => {
+      const saved: SavedAction = {
+        id: 'text',
+        name: 'Text',
+        damage: [{ v: 1, formula, type: 'fire' }],
+      };
+      const s = sheet({ ...fighter, actions: [saved] });
+      const sources = { stacks: [], items };
+      return damageText(s, 'action:text:damage:0', sheetRules(s, classes), sources);
+    };
+    expect(textOf('2d6 + 1d8 + 1')).toBe('2d6+1d8+1');
+    expect(textOf('2d6 - 1d4 - 3')).toBe('2d6−1d4−3');
+    expect(textOf('1 + DEX')).toBe('4');
+    expect(textOf('1 - 3')).toBe('−2');
+  });
+
   it('acuidade escolhe na hora: com FOR maior, FOR', () => {
     const strong = sheet({ ...fighter, attributes: { ...sheet().attributes, STR: 18 } });
     expect(tags(roll(strong, `${dagger}:attack`).result)).toEqual(['PROF 2', 'STR 4']);
