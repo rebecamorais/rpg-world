@@ -45,6 +45,46 @@ test.describe('aba Batalha no celular', () => {
     expect(box.y + box.height).toBeLessThanOrEqual(now.y + 1);
   });
 
+  // The bars are fixed inside the sheet's own stacking context: "Copy Pix key" was painted over the
+  // roll's result, and a tap on the result copied the key
+  test('o rodapé passa por baixo do painel e das abas, e continua clicável', async ({
+    page,
+    user: _,
+  }) => {
+    const id = await createCharacter(page, 'Footer');
+    await page.goto(characterUrl(id, '/battle'));
+    const initiative = await hydrated(page.getByRole('button', { name: /^Initiative / }));
+    await initiative.click();
+    await expect(page.getByTestId('roll-total')).toBeVisible();
+    const pix = page.getByRole('button', { name: 'Copy Pix key' });
+
+    for (const bar of [
+      page.getByTestId('roll-panel'),
+      page.getByRole('navigation', { name: 'Sheet tabs' }),
+    ]) {
+      const { y, height } = (await bar.boundingBox())!;
+      // Brings the button to the same place as the middle of the bar
+      const top = await pix.evaluate(
+        (button, middle) => {
+          const box = button.getBoundingClientRect();
+          window.scrollBy({ top: box.y + box.height / 2 - middle, behavior: 'instant' });
+          const now = button.getBoundingClientRect();
+          const there = document.elementFromPoint(now.x + now.width / 2, now.y + now.height / 2);
+          return {
+            offBy: Math.abs(now.y + now.height / 2 - middle),
+            overBar: button.contains(there),
+          };
+        },
+        y + height / 2,
+      );
+      expect(top.offBy).toBeLessThan(2);
+      expect(top.overBar).toBe(false);
+    }
+
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await pix.click({ trial: true });
+  });
+
   for (const [name, size] of [
     ['deitado', { width: 740, height: 360 }],
     ['com zoom de 400%', { width: 320, height: 256 }],
