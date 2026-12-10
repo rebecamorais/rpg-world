@@ -101,7 +101,7 @@ describe('DiceTray', () => {
     to(landing);
     expect(dice.start).toHaveBeenCalledOnce();
     expect(dice.land).toHaveBeenCalledExactlyOnceWith(
-      [{ kind: 'D20', value: 17, kept: true }],
+      [{ kind: 'D20', value: 17, kept: true, principal: true }],
       700,
       { critical: undefined, metal: null },
     );

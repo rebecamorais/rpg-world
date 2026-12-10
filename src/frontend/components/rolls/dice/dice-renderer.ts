@@ -294,7 +294,7 @@ export class DiceRenderer {
   }
 
   private putCoat() {
-    const which = this.dice.findIndex((die) => die.kind === 'D20' && die.kept);
+    const which = this.dice.findIndex((die) => die.principal);
     if (!this.metal || which < 0) return;
     const { mesh } = this.flying[which];
     const material = this.meshes.metal(this.metal, this.room.texture).clone();
@@ -305,9 +305,10 @@ export class DiceRenderer {
   }
 
   /**
-   * Of two d20, the dropped one goes pale and small, and the one that counts grows inside a ring. A
-   * natural 20 turns to gold and a natural 1 to red metal, with one pass of light; a critical on
-   * another number warms up. Then everything stops.
+   * Of two d20, the dropped one goes pale and small, and the principal one grows inside a ring; the
+   * other dice of the formula stay as they fell. The principal die turns to gold on a natural 20 and
+   * to red metal on a natural 1, with one pass of light, or warms up on a critical with another
+   * number. Then everything stops.
    */
   private poseRest(elapsed: number): boolean {
     const t = Math.min(1, elapsed / SETTLE_MS);
@@ -319,6 +320,7 @@ export class DiceRenderer {
         mesh.scale.setScalar(1 - 0.25 * t);
         return;
       }
+      if (!this.dice[i]?.principal) return;
       if (choice) {
         mesh.scale.setScalar(1 + 0.3 * t);
         // Over the other die, when they stopped side by side

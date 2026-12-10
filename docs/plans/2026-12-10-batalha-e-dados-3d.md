@@ -78,6 +78,7 @@ As mesmas telas do mesmo personagem (Arani, mago de nível 5 com uma adaga), nas
 - **Os dados sumiam cedo.** Passaram de 1,5 s para 4 s parados (`REST_MS`, em `dice-renderer.ts`). A próxima rolagem os tira antes, e eles não seguram nenhum toque.
 
 - **O 1 natural não tinha sinal no dado 3D.** Por decisão dela, o d20 que vale vira ouro no 20 natural e metal vermelho no 1 natural, só depois de parar, com uma passada de luz. O ouro tem números escuros, porque branco sobre ouro não se lê. Vale em qualquer rolagem de d20, não só em ataque, como os textos do painel. Um crítico em 19 ou 18 continua com o brilho de antes, e o d20 descartado nunca muda. O reflexo vem de uma sala gerada em código (`RoomEnvironment`, do three.js), sem imagem para baixar.
+- **O destaque ia para o dado errado em fórmulas compostas** (revisão do #405). Em `1d20 + 1d4` com vantagem o d4 também crescia, e em `2d20 + 1d20` o metal caía no primeiro D20. O `TableDie` agora leva `principal`, copiado do resultado do motor, e anel, tamanho, metal e brilho de crítico só olham para ele. `plannedKinds` também passou a achar o `1d20` ao lado de um `2d20`, como o motor: antes, com vantagem, lançava um dado a menos e os dados sumiam.
 
 ## Depois, em issues próprias
 

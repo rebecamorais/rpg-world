@@ -67,7 +67,7 @@ describe('landing on a decided value', () => {
     for (let seed = 1; seed <= 6; seed += 1) {
       const thrown = makeThrow([kind], AREA, seed);
       for (const { value } of dieOf(kind).readings) {
-        const [landing] = planLanding(thrown, [{ kind, value, kept: true }]);
+        const [landing] = planLanding(thrown, [{ kind, value, kept: true, principal: false }]);
         const { turn, position } = poseOf(thrown, 0, 1, landing);
         const { reading, flatness } = readUp(dieOf(kind), turn);
         expect(reading.value).toBe(value);
@@ -132,6 +132,17 @@ describe('tableDice', () => {
     );
   });
 
+  // A 1d20 beside 2d20 is the principal die wherever it is written, whatever anyone rolled
+  it.each([
+    ['1d20 + 1d4', 'normal', [true, false]],
+    ['2d20 + 1d20', 'normal', [false, false, true]],
+    ['1d20 + 2d20', 'normal', [true, false, false]],
+    ['1d100 + 1d20', 'normal', [false, false, true]],
+    ['2d20', 'normal', [false, false]],
+  ] as const)('%s %s: tells which die is the principal one', (formula, mode, principal) => {
+    expect(tableDice(roll(formula, mode))!.map((die) => die.principal)).toEqual(principal);
+  });
+
   it('leaves too many dice, and dice with no solid, to the flat dice', () => {
     expect(tableDice(roll(`${MAX_TABLE_DICE + 1}d6`))).toBeNull();
     expect(tableDice(roll('1d3'))).toBeNull();
@@ -146,6 +157,9 @@ describe('plannedKinds', () => {
     ['1d20', 'advantage'],
     ['1d20 + 2d6', 'advantage'],
     ['2d20 + 1d4', 'normal'],
+    ['2d20 + 1d20', 'normal'],
+    ['2d20 + 1d20', 'advantage'],
+    ['1d20 + 1d20', 'normal'],
     ['2d6 + 1d8', 'normal'],
     ['1d100 + 1d12', 'normal'],
   ] as const)('%s %s: the dice the engine rolls', (formula, mode) => {
