@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { RECEIPT_TTL_MS, RollReceipts, parseReceiptKeys } from './roll-receipt';
 
@@ -81,6 +81,14 @@ describe('RollReceipts', () => {
     'texto que não é recibo (%j): recusado, sem estourar',
     (token) => expect(readAs(token)).toBe('roll_error_receipt_invalid'),
   );
+
+  it('avisa quando uma escondida sai sem recibo, e só então', () => {
+    const onKeyless = vi.fn();
+    const none = new RollReceipts([], Date.now, onKeyless);
+    expect(onKeyless).not.toHaveBeenCalled();
+    none.issue(rolled);
+    expect(onKeyless).toHaveBeenCalledOnce();
+  });
 
   it('sem chave: não há recibo, e nenhum é aceito', () => {
     const { token } = receipts(`a:${SECRET_A}`).issue(rolled)!;

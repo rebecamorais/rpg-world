@@ -150,6 +150,7 @@ describe('PartyRollsTab', () => {
     await userEvent.click(await reveal());
     const done = await screen.findByText(t.hidden.revealed);
     expect(posts('/api/parties/p1/rolls/reveal')).toEqual([{ receipt: 'signed' }]);
+    expect(screen.queryByText(t.result.hidden)).not.toBeInTheDocument();
     // The button took the focus away with it
     expect(done).toHaveFocus();
     expect(screen.queryByRole('button', { name: /^Reveal/ })).not.toBeInTheDocument();
@@ -206,6 +207,18 @@ describe('PartyRollsTab', () => {
     const button = within(row).getByRole('button', { name: 'Reveal the total: 1d20, 12' });
     await userEvent.click(button);
     expect(await within(row).findByText(t.hidden.revealedShort)).toBeInTheDocument();
+  });
+
+  it('a escondida de outra mesa não se revela daqui', async () => {
+    const other = { id: 'o1', at: Date.now(), origin: 'own', local: false, hidden: true, who: {} };
+    const roll = { what: 'free:1d20', type: 'free', mode: 'normal', parts: [], total: 9 };
+    const receipt = { token: 'signed', until: Date.now() + 60_000 };
+    const entry = { ...other, ...roll, displayTotal: 9, partyId: 'OTHER', receipt };
+    localStorage.setItem(historyKey('gm'), JSON.stringify({ v: 1, entries: [entry] }));
+    await open();
+    const row = within(await screen.findByTestId('roll-history')).getByRole('listitem');
+    expect(row).toHaveTextContent(t.history.hidden);
+    expect(within(row).queryByRole('button')).not.toBeInTheDocument();
   });
 
   it('resposta perdida de uma escondida: diz que a mesa não viu nada', async () => {

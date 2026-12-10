@@ -154,6 +154,7 @@ export function PartyRollsTab({ partyId }: { partyId: string }) {
 
       <RollPanel
         session={session}
+        partyId={party.id}
         header={
           <p className="flex min-h-8 min-w-0 items-center text-sm" data-testid="roll-target">
             <span className="truncate">

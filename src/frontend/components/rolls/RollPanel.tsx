@@ -129,6 +129,7 @@ function UnknownView({
  */
 export function RollPanel({
   session,
+  partyId,
   header,
   notices,
   labelOf,
@@ -136,6 +137,8 @@ export function RollPanel({
   onRollHere,
 }: {
   session: RollSession;
+  /** The party rolls go to now: only its hidden rolls can be revealed from here. */
+  partyId: string | null;
   /** Where rolls go. */
   header: ReactNode;
   notices?: ReactNode;
@@ -159,11 +162,16 @@ export function RollPanel({
     (entry) => entry.id !== shown?.id && (!rollingId || entry.requestId !== rollingId),
   );
 
+  // What the history learned since the answer: that the total was revealed
+  const latest = (entry: HistoryEntry) =>
+    history.entries.find(({ id }) => id === entry.id) ?? entry;
+
   // Without a receipt (the history drops it past its time), the GM can only say the total out loud
   const revealOf = (entry: HistoryEntry, name: string, compact = false) => {
     if (!entry.hidden || entry.local) return null;
-    const known = history.entries.find(({ id }) => id === entry.id) ?? entry;
-    if (!known.revealed && !known.receipt) return null;
+    const known = latest(entry);
+    // The history is the account's: a reveal at another party would be a surprise to both
+    if (!known.revealed && (!known.receipt || known.partyId !== partyId)) return null;
     return (
       <RevealRoll
         key={entry.id}
@@ -235,7 +243,7 @@ export function RollPanel({
         )}
         {state.phase === 'rolling' && <RollingView rolling={state} onSkip={controller.reveal} />}
         {state.phase === 'result' && (
-          <RollResult key={state.roll.id} title={state.request.title} roll={state.roll}>
+          <RollResult key={state.roll.id} title={state.request.title} roll={latest(state.roll)}>
             {revealOf(state.roll, state.request.title)}
             {next?.(state.request, state.roll)}
           </RollResult>

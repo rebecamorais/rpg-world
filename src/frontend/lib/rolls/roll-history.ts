@@ -89,17 +89,23 @@ function parse(text: string | null): HistoryEntry[] {
 
 /** One account's history in one storage. */
 export function rollHistory(source: StorageSource, key: string, now: () => number = Date.now) {
-  const fresh = (entries: HistoryEntry[]) =>
-    entries
+  const fresh = (entries: HistoryEntry[]) => {
+    let revealable = 0;
+    return entries
       .filter((entry) => now() - entry.at <= MAX_AGE_MS)
       .sort((a, b) => b.at - a.at)
-      .slice(0, HISTORY_LIMIT)
-      .map((entry) => {
+      .map((entry): HistoryEntry => {
         // Past its time a receipt reveals nothing: the roll stays, without the offer
         if (!entry.receipt || now() < entry.receipt.until) return entry;
         const { receipt: _, ...rest } = entry;
         return rest;
-      });
+      })
+      .filter(
+        // A busy table doesn't push out a hidden roll the GM may still reveal
+        (entry, i) =>
+          i < HISTORY_LIMIT || (entry.receipt && !entry.revealed && ++revealable <= HISTORY_LIMIT),
+      );
+  };
 
   /** The entries as stored, or null when the storage can't be read. */
   const load = (): HistoryEntry[] | null => {
@@ -149,8 +155,8 @@ export function rollHistory(source: StorageSource, key: string, now: () => numbe
 }
 
 /**
- * Deletes every roll history, saved roll target and hidden choice in this browser (`prefixes` narrows it): on
- * sign out, also those of another account that used the same browser without signing out.
+ * Deletes every roll history, saved roll target and hidden choice in this browser (`prefixes` narrows it):
+ * on sign out, also those of another account that used the same browser without signing out.
  */
 export function clearRollStorage(
   source: StorageSource = browserStorage,

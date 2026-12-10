@@ -149,6 +149,20 @@ describe('recibo da escondida', () => {
   });
 });
 
+describe('mesa movimentada', () => {
+  it('não empurra para fora a escondida que ainda se revela; a revelada sai como as outras', () => {
+    const receipt = { token: 'x', until: T + DAY };
+    const { history } = setup(memoryStorage(), T);
+    history.add(entry('waiting', T - 2000, { hidden: true, receipt }));
+    history.add(entry('shown', T - 1000, { hidden: true, receipt, revealed: true }));
+    for (let i = 0; i < HISTORY_LIMIT; i++) history.add(entry(`p${i}`, T, { origin: 'party' }));
+    const ids = history.read().entries.map(({ id }) => id);
+    expect(ids).toHaveLength(HISTORY_LIMIT + 1);
+    expect(ids).toContain('waiting');
+    expect(ids).not.toContain('shown');
+  });
+});
+
 describe('clearRollStorage', () => {
   it('apaga as chaves de histórico e de destino de todas as contas, e só elas', () => {
     const storage = memoryStorage();

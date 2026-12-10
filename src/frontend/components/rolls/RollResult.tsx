@@ -26,6 +26,7 @@ export type ShownRoll = Pick<
   | 'partyId'
   | 'critRange'
   | 'hidden'
+  | 'revealed'
 >;
 
 /** The text to paste where the roll didn't arrive: "Stealth: 17 = 1d20 (15) + 2". */
@@ -149,7 +150,7 @@ export function RollResult({
           {t('local')}
         </p>
       )}
-      {roll.hidden && (
+      {roll.hidden && !roll.revealed && (
         <p className="text-caption text-muted-foreground flex items-center gap-1.5">
           <AppIcon name="EyeOff" size={14} aria-hidden="true" />
           {t('hidden')}

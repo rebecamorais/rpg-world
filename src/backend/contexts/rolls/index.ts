@@ -25,14 +25,26 @@ const recent = new RecentRolls({ ttlMs: 120_000, max: 1_000 });
 /** The Battle's list of parties, its own count: read on every notice and every 30 s (#366). */
 const targetsLimiter = new SlidingWindowLimiter({ limit: 120, windowMs: 60_000 });
 
-/** A wrong configuration only takes away the reveal, never the rolls; the log doesn't say the value. */
+/** Once per instance: the context is built on every request. */
+let warnedKeyless = false;
+
+/**
+ * A missing or wrong configuration only takes away the reveal, never the rolls. The log says it
+ * when a hidden roll would need it, and never says the value.
+ */
 function receiptsFromEnv() {
+  let keys: ReturnType<typeof parseReceiptKeys> = [];
+  let reason = 'ROLL_RECEIPT_KEYS is not set';
   try {
-    return new RollReceipts(parseReceiptKeys(process.env.ROLL_RECEIPT_KEYS));
+    keys = parseReceiptKeys(process.env.ROLL_RECEIPT_KEYS);
   } catch (error) {
-    console.error('Hidden rolls can not be revealed:', (error as Error).message);
-    return new RollReceipts([]);
+    reason = (error as Error).message;
   }
+  return new RollReceipts(keys, Date.now, () => {
+    if (warnedKeyless) return;
+    warnedKeyless = true;
+    console.error('Hidden rolls can not be revealed:', reason);
+  });
 }
 
 export const createRollsContext = ({

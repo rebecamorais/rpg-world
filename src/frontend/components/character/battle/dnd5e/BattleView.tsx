@@ -184,6 +184,7 @@ export function BattleView() {
 
       <RollPanel
         session={session}
+        partyId={target.party?.id ?? null}
         header={
           isDemo ? (
             <p className="text-muted-foreground text-sm">{t('battle.demoLocal')}</p>

@@ -77,12 +77,17 @@ export class RollReceipts {
   constructor(
     private readonly keys: readonly ReceiptKey[],
     private readonly now: () => number = Date.now,
+    /** Told each time a hidden roll leaves without a receipt. */
+    private readonly onKeyless: () => void = () => {},
   ) {}
 
   /** Null with no key configured: the roll stands, it just can't be revealed. */
   issue(rolled: RolledHidden): { token: string; until: number } | null {
     const [key] = this.keys;
-    if (!key) return null;
+    if (!key) {
+      this.onKeyless();
+      return null;
+    }
     const iat = this.now();
     const exp = iat + RECEIPT_TTL_MS;
     const payload: ReceiptPayload = {
