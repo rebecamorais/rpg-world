@@ -3,6 +3,7 @@
   "entry": [
     "scripts/*.ts",
     "scripts/content/tag-conditions-51.ts",
+    "docs/research/**/*.mjs",
     "test/setup-*.ts",
     "test/global-setup-*.ts",
     "test/vitest.config.mutation.ts"
