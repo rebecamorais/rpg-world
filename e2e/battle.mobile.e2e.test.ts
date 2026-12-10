@@ -44,4 +44,22 @@ test.describe('aba Batalha no celular', () => {
     const now = (await page.getByTestId('roll-panel').boundingBox())!;
     expect(box.y + box.height).toBeLessThanOrEqual(now.y + 1);
   });
+
+  for (const [name, size] of [
+    ['deitado', { width: 740, height: 360 }],
+    ['com zoom de 400%', { width: 320, height: 256 }],
+  ] as const) {
+    test(`${name}: o resultado aparece sem a pessoa rolar a página`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await page.goto('/demo/characters/mirela/battle');
+      const hit = await hydrated(page.getByRole('button', { name: /^To hit/ }));
+      await hit.click();
+      await expect(page.getByTestId('roll-total')).toBeInViewport();
+      // Whole, not behind the tab bar
+      const bar = (await page.getByRole('navigation', { name: 'Sheet tabs' }).boundingBox())!;
+      const total = (await page.getByTestId('roll-total').boundingBox())!;
+      expect(total.y).toBeGreaterThanOrEqual(0);
+      expect(total.y + total.height).toBeLessThanOrEqual(bar.y);
+    });
+  }
 });

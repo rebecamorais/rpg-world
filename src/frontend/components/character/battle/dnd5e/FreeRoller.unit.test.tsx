@@ -24,12 +24,12 @@ describe('FreeRoller', () => {
     const r = roller({ mode: 'advantage' });
     renderWithProviders(<FreeRoller roller={r} />);
     for (const faces of [4, 6, 8, 10, 12, 100]) {
-      expect(screen.getByRole('button', { name: `Roll d${faces}` })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: `d${faces}, roll` })).toBeInTheDocument();
     }
-    await userEvent.click(screen.getByRole('button', { name: 'Roll d20 with advantage' }));
+    await userEvent.click(screen.getByRole('button', { name: 'd20, roll with advantage' }));
     expect(r.roll).toHaveBeenCalledWith(expect.objectContaining({ what: 'free:1d20' }));
     expect(vi.mocked(r.roll).mock.calls[0][0]).not.toHaveProperty('mode');
-    await userEvent.click(screen.getByRole('button', { name: 'Roll d6' }));
+    await userEvent.click(screen.getByRole('button', { name: 'd6, roll' }));
     expect(r.roll).toHaveBeenLastCalledWith(
       expect.objectContaining({ what: 'free:1d6', mode: 'normal' }),
     );

@@ -43,6 +43,9 @@ function historyStore(key: string) {
     add(entry: HistoryEntry) {
       history.add(entry);
       changed();
+      // The browser tells only the other tabs; here another sheet may be open by now, when the
+      // answer to a roll of the one that was left arrives
+      window.dispatchEvent(new StorageEvent('storage', { key }));
     },
   };
 }

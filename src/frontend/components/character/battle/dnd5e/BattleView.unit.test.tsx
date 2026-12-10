@@ -246,6 +246,41 @@ describe('BattleView', () => {
     expect(JSON.parse(localStorage.getItem('rpgworld:rolls:u1')!).entries).toHaveLength(1);
   });
 
+  it('outra aba da conta anota a rolagem que ainda está no ar aqui: o número não aparece antes', async () => {
+    localStorage.setItem('rpgworld:roll-look:u1', 'quick');
+    state.targets = [TABLE_A];
+    vi.mocked(rpgWorldApi.post).mockReturnValue(new Promise(() => {}));
+    renderBattle();
+    await rollStealth();
+    const entries = [
+      {
+        ...event({ displayTotal: 19 }),
+        id: 'r9',
+        at: Date.now(),
+        origin: 'party',
+        who: {},
+        local: false,
+      },
+    ];
+    act(() => {
+      localStorage.setItem('rpgworld:rolls:u1', JSON.stringify({ v: 1, entries }));
+      window.dispatchEvent(new StorageEvent('storage', { key: 'rpgworld:rolls:u1' }));
+    });
+    expect(history()).not.toHaveTextContent('19');
+  });
+
+  it('a resposta que chega depois de trocar de ficha aparece no histórico da outra', async () => {
+    let answer!: (roll: PrivateRoll) => void;
+    vi.mocked(rpgWorldApi.post).mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    const { unmount } = renderBattle();
+    await rollStealth();
+    unmount();
+    renderBattle();
+    expect(history()).toHaveTextContent(t.history.empty);
+    await act(async () => answer(official()));
+    expect(history()).toHaveTextContent('14');
+  });
+
   it('a rolagem de outra pessoa entra no histórico na hora, sem esperar a minha', async () => {
     localStorage.setItem('rpgworld:roll-look:u1', 'quick');
     state.targets = [TABLE_A];
@@ -292,7 +327,7 @@ describe('BattleView', () => {
       await userEvent.click(advantage());
       expect(screen.getByText('Next d20: Advantage')).toBeInTheDocument();
       await openGroup('dice');
-      await userEvent.click(screen.getByRole('button', { name: 'Roll d6' }));
+      await userEvent.click(screen.getByRole('button', { name: 'd6, roll' }));
       await total();
       expect(posts()[0].mode).toBe('normal');
       expect(advantage()).toBeChecked();
@@ -389,6 +424,48 @@ describe('BattleView', () => {
       await userEvent.click(screen.getByRole('button', { name: t.result.rollLocally }));
       expect(await screen.findByText(t.result.local)).toBeInTheDocument();
       expect(rpgWorldApi.post).toHaveBeenCalledTimes(1);
+    });
+
+    it('procurar sem achar diz o que isso quer dizer', async () => {
+      lostAnswer();
+      renderBattle();
+      await rollStealth();
+      const check = await screen.findByRole('button', { name: t.result.check });
+      expect(screen.queryByText(t.result.notFound)).not.toBeInTheDocument();
+      await userEvent.click(check);
+      expect(await screen.findByText(t.result.notFound)).toBeInTheDocument();
+    });
+
+    it('rolar neste aparelho não desfaz a vantagem escolhida depois', async () => {
+      lostAnswer();
+      renderBattle();
+      await userEvent.click(screen.getByRole('radio', { name: t.battle.modes.advantage }));
+      await rollStealth();
+      await screen.findByRole('button', { name: t.result.check });
+      const other = screen.getByRole('radio', { name: t.battle.modes.disadvantage });
+      await userEvent.click(other);
+      await userEvent.click(screen.getByRole('button', { name: t.result.rollLocally }));
+      await total();
+      expect(other).toBeChecked();
+    });
+
+    it('um crítico recuperado depois de outro ataque não marca o dano', async () => {
+      lostAnswer();
+      renderBattle();
+      await userEvent.click(screen.getByRole('button', { name: /^To hit/ }));
+      await screen.findByRole('button', { name: t.result.check });
+      let found!: (roll: PrivateRoll) => void;
+      vi.mocked(rpgWorldApi.get).mockReturnValue(new Promise((resolve) => (found = resolve)));
+      await userEvent.click(screen.getByRole('button', { name: t.result.check }));
+      const attack = { type: 'attack', what: posts()[0].what } as const;
+      const markers = { natural20: false, natural1: false, critical: false };
+      vi.mocked(rpgWorldApi.post).mockResolvedValue(official({ ...attack, rollId: 'r2', markers }));
+      await userEvent.click(screen.getByRole('button', { name: /^Initiative/ }));
+      await total();
+      await act(async () =>
+        found(official({ ...attack, markers: { ...markers, natural20: true, critical: true } })),
+      );
+      expect(screen.getByRole('checkbox', { name: t.battle.nextCritical })).not.toBeChecked();
     });
 
     it('de volta à rede, procura a resposta sozinha', async () => {

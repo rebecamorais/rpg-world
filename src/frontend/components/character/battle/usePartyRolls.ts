@@ -59,6 +59,7 @@ export function usePartyRolls({
         ...(roll.itemRef && { itemRef: roll.itemRef }),
       };
       const mine = roll.actorId === userId;
+      if (mine) entry.requestId = roll.requestId;
       const own: HistoryEntry = { ...entry, origin: 'own', who, characterId, published: true };
       if (mine && controller.heard(roll.requestId, own)) return;
       add(entry);

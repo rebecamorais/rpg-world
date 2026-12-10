@@ -16,15 +16,29 @@ export type RollAnswer<Roll> =
 export type RollState<Request, Roll> =
   | { phase: 'idle' }
   /** `answered`: the result is here and only the landing is left, so it can be skipped. */
-  | { phase: 'rolling'; request: Request; look: Presentation; answered: boolean; slow: boolean }
+  | {
+      phase: 'rolling';
+      id: string;
+      request: Request;
+      look: Presentation;
+      answered: boolean;
+      slow: boolean;
+    }
   | { phase: 'result'; request: Request; roll: Roll }
   /** `checking`: asking for the lost answer again, which never rolls. */
   | { phase: 'unknown'; request: Request; checking: boolean }
   | { phase: 'refused'; request: Request; code: string; retryAfter?: number };
 
+interface RollInfo {
+  /** The answer had been lost, and `onNoResult` already said so. */
+  recovered: boolean;
+  /** Another roll was made in the meantime: this one is only for the record. */
+  outdated: boolean;
+}
+
 export interface RollHandlers<Request, Roll> {
   /** Once per roll, when its number appears (or the screen is gone): the history, the marks. */
-  onResult: (request: Request, roll: Roll, info: { recovered: boolean }) => void;
+  onResult: (request: Request, roll: Roll, info: RollInfo) => void;
   /** The roll gave no result, or none yet. */
   onNoResult?: (request: Request) => void;
 }
@@ -78,7 +92,7 @@ export function createRollController<Request extends { what: string }, Roll>({
     job.delivered = true;
     // A roll recovered after another one took the screen still goes to the history
     if (job === current) set({ phase: 'result', request: job.request, roll });
-    handlers?.onResult(job.request, roll, { recovered });
+    handlers?.onResult(job.request, roll, { recovered, outdated: job !== current });
   };
 
   /** Shows the held result now, whoever asks first: the timer, a press to skip, or leaving. */
@@ -106,20 +120,27 @@ export function createRollController<Request extends { what: string }, Roll>({
     const answer = await recall(job.id).catch(() => null);
     if (job.delivered) return;
     if (answer?.status === 'done') return deliver(job, answer.roll, true);
+    // The party's copy has no warnings, so it is only the second choice
+    if (job.heard) return deliver(job, job.heard, true);
     if (job !== current) return;
     if (answer?.status === 'refused') return refuse(job, answer);
     set({ phase: 'unknown', request: job.request, checking: false });
   };
 
-  const settle = (job: J, given: RollAnswer<Roll>) => {
+  const settle = (job: J, answer: RollAnswer<Roll>) => {
     stopTimers();
-    const answer: RollAnswer<Roll> =
-      given.status === 'unknown' && job.heard ? { status: 'done', roll: job.heard } : given;
     if (answer.status === 'done') {
       held = { job, roll: answer.roll };
       const ms = landingMs(job.look, now() - job.startedAt);
       if (ms === 0 || !attached) return reveal();
-      set({ phase: 'rolling', request: job.request, look: job.look, answered: true, slow: false });
+      set({
+        phase: 'rolling',
+        id: job.id,
+        request: job.request,
+        look: job.look,
+        answered: true,
+        slow: false,
+      });
       // A timer, never the end of an animation: those don't run in a hidden tab
       timers.push(setTimeout(reveal, ms));
       return;
@@ -177,7 +198,7 @@ export function createRollController<Request extends { what: string }, Roll>({
         delivered: false,
       };
       current = job;
-      set({ phase: 'rolling', request, look, answered: false, slow: false });
+      set({ phase: 'rolling', id: job.id, request, look, answered: false, slow: false });
       timers.push(
         setTimeout(() => {
           if (state.phase === 'rolling' && !state.answered) set({ ...state, slow: true });
@@ -200,7 +221,7 @@ export function createRollController<Request extends { what: string }, Roll>({
     heard(requestId: string | undefined, roll: Roll): boolean {
       if (!current || !requestId || requestId !== current.id) return false;
       if (current.delivered || held) return true;
-      if (state.phase === 'unknown') deliver(current, roll, true);
+      if (state.phase === 'unknown' && !state.checking) deliver(current, roll, true);
       else current.heard = roll;
       return true;
     },

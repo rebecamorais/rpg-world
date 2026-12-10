@@ -53,6 +53,51 @@ function RollingView({ rolling, onSkip }: { rolling: Rolling; onSkip: () => void
   );
 }
 
+/** No answer came: what is known, and the two ways on. Neither asks the server to roll again. */
+function UnknownView({
+  request,
+  checking,
+  onCheck,
+  onRollHere,
+}: {
+  request: RollRequest;
+  checking: boolean;
+  onCheck: () => void;
+  onRollHere: () => void;
+}) {
+  const t = useTranslations('rolls.result');
+  const [looked, setLooked] = useState(false);
+  return (
+    <div className="flex flex-col gap-2" data-testid="roll-result">
+      <h2 className="text-heading font-sans wrap-anywhere">{request.title}</h2>
+      <p role="alert" className="text-warning-flare text-sm">
+        {request.party ? t('unknownParty', { name: request.party.name }) : t('unknownSelf')}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          className="h-11"
+          aria-disabled={checking || undefined}
+          onClick={() => {
+            if (checking) return;
+            setLooked(true);
+            onCheck();
+          }}
+        >
+          {checking ? t('checking') : t('check')}
+        </Button>
+        <Button type="button" variant="ghost" className="h-11" onClick={onRollHere}>
+          {t('rollLocally')}
+        </Button>
+      </div>
+      <p role="status" className="text-muted-foreground text-sm empty:hidden">
+        {looked && !checking && t('notFound')}
+      </p>
+    </div>
+  );
+}
+
 /**
  * The one place where a person's rolls happen on screen: what is rolling, what it came to, what
  * can follow and what came before. At the bottom on a phone, beside the page on a wide screen; it
@@ -85,9 +130,11 @@ export function RollPanel({
   const [open, setOpen] = useState(false);
   const { state, history, mode, controller } = session;
   const shown = state.phase === 'result' ? state.roll : null;
-  const earlier = shown
-    ? history.entries.filter((entry) => entry.id !== shown.id)
-    : history.entries;
+  // Another tab of this account hears the roll that is still in the air here, and writes it down
+  const rollingId = state.phase === 'rolling' ? state.id : null;
+  const earlier = history.entries.filter(
+    (entry) => entry.id !== shown?.id && (!rollingId || entry.requestId !== rollingId),
+  );
 
   // A button here may go away with the result it belonged to ("Roll damage"): the keyboard then
   // stays in the panel instead of going back to the top of the page. A removed element gives no
@@ -99,6 +146,16 @@ export function RollPanel({
       panel.current?.focus({ preventScroll: true });
     }
   }, [state]);
+
+  // In a small window the panel is in the page, maybe out of sight: what came of the roll is not
+  const { phase } = state;
+  useEffect(() => {
+    if (phase === 'idle' || phase === 'rolling' || !panel.current) return;
+    const { position } = getComputedStyle(panel.current);
+    if (position !== 'fixed' && position !== 'sticky') {
+      panel.current.scrollIntoView({ block: 'nearest' });
+    }
+  }, [phase]);
 
   return (
     <section
@@ -144,35 +201,12 @@ export function RollPanel({
           </RollResult>
         )}
         {state.phase === 'unknown' && (
-          <div className="flex flex-col gap-2" data-testid="roll-result">
-            <h2 className="text-heading font-sans wrap-anywhere">{state.request.title}</h2>
-            <p role="alert" className="text-warning-flare text-sm">
-              {state.request.party
-                ? tResult('unknownParty', { name: state.request.party.name })
-                : tResult('unknownSelf')}
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                className="h-11"
-                aria-disabled={state.checking || undefined}
-                onClick={() => {
-                  if (!state.checking) void controller.check();
-                }}
-              >
-                {state.checking ? tResult('checking') : tResult('check')}
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                className="h-11"
-                onClick={() => onRollHere(state.request)}
-              >
-                {tResult('rollLocally')}
-              </Button>
-            </div>
-          </div>
+          <UnknownView
+            request={state.request}
+            checking={state.checking}
+            onCheck={() => void controller.check()}
+            onRollHere={() => onRollHere(state.request)}
+          />
         )}
         {state.phase === 'refused' && (
           <div className="flex flex-col gap-1" data-testid="roll-result">

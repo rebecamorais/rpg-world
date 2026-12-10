@@ -2239,7 +2239,7 @@
         "critical": "critical"
       },
       "warnings": "Not applied",
-      "notPublished": "Rolled, but it didn’t reach the table.",
+      "notPublished": "Rolled, but there is no confirmation that it reached the table.",
       "copy": "Copy the text",
       "copied": "Copied",
       "local": "Local, not verified",
@@ -2250,7 +2250,8 @@
       "unknownParty": "No answer from the server. The roll may have reached {name}: check with the table before rolling again.",
       "unknownSelf": "No answer from the server, so there is no result to show.",
       "check": "Look for the answer",
-      "checking": "Looking…"
+      "checking": "Looking…",
+      "notFound": "Not found. That doesn’t mean it wasn’t rolled."
     },
     "history": {
       "title": "History",

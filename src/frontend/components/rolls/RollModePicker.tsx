@@ -28,7 +28,7 @@ export function RollModePicker({
         {MODES.map((mode) => (
           <label
             key={mode}
-            className="text-muted-foreground has-checked:bg-character-surface has-checked:text-foreground has-checked:ring-character-flare has-focus-visible:outline-ring relative flex min-h-11 cursor-pointer items-center justify-center rounded-md px-1 text-sm has-checked:font-semibold has-checked:ring-1 has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
+            className="text-muted-foreground has-checked:bg-character-surface has-checked:text-foreground has-checked:ring-character-flare has-focus-visible:outline-ring relative flex min-h-11 cursor-pointer items-center justify-center rounded-md px-1 text-sm has-checked:font-semibold has-checked:ring-1 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 max-[22rem]:text-xs"
           >
             <input
               type="radio"

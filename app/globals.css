@@ -539,15 +539,31 @@
      result, so this is the room a usual one takes */
   @media (width < 64rem) and (height >= 30rem) {
     html:has([data-scroll-pad='roll-panel']) {
-      scroll-padding-bottom: calc(18rem + env(safe-area-inset-bottom));
-      --bottom-bar-height: calc(18rem + env(safe-area-inset-bottom));
+      scroll-padding-bottom: calc(22rem + env(safe-area-inset-bottom));
+      --bottom-bar-height: calc(22rem + env(safe-area-inset-bottom));
     }
   }
-  /* A short window can't spare it: there the panel stays in the page, after the buttons */
+  /* A short window can't spare it: the panel stays in the page, beside the buttons where there is
+     width for both (a landscape phone), else after them (400% zoom; RollPanel scrolls to it) */
   @media (width < 64rem) and (height < 30rem) {
     [data-scroll-pad='roll-panel'] {
       position: static !important;
       max-height: none !important;
+    }
+  }
+  @media (40rem <= width < 64rem) and (height < 30rem) {
+    :has(> [data-scroll-pad='roll-panel']) {
+      grid-template-columns: minmax(0, 1fr) 17rem !important;
+    }
+    [data-scroll-pad='roll-panel'] {
+      position: fixed !important;
+      inset: auto calc(1rem + env(safe-area-inset-right)) calc(4rem + env(safe-area-inset-bottom))
+        auto !important;
+      width: 17rem;
+      /* Leaves the page's header free */
+      max-height: calc(100dvh - 9rem) !important;
+      border-width: 1px;
+      border-radius: var(--radius-lg);
     }
   }
 

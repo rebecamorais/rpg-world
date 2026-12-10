@@ -24,6 +24,8 @@ interface HistoryWarning {
 export interface HistoryEntry {
   /** The `rollId`, or `local:<uuid>` for a local roll. */
   id: string;
+  /** On this account's rolls heard from the party: which press it was, in whatever tab. */
+  requestId?: string;
   /** When it was rolled (ms). */
   at: number;
   /** Rolled here, or heard from the party's channel. */

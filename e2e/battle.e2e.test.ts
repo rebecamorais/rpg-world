@@ -372,7 +372,7 @@ test.describe('aba Batalha (#366)', () => {
     await group(page, 'Dice');
     await expect(page.getByRole('radio', { name: /^Instant/ })).toBeChecked();
     await expect(page.getByRole('radio', { name: /^Instant/ })).toBeDisabled();
-    await page.getByRole('button', { name: 'Roll d20' }).click();
+    await page.getByRole('button', { name: 'd20, roll' }).click();
     await expect(page.getByTestId('roll-total')).toBeVisible();
     const animated = await page
       .getByTestId('roll-panel')

@@ -73,7 +73,7 @@ export function FreeRoller({ roller }: { roller: Roller }) {
           const what = `free:1d${faces}`;
           const withMode = faces === 20 && roller.mode !== 'normal';
           const name = [
-            t('battle.roll', { what: `d${faces}` }),
+            `d${faces}, ${t('battle.rollThis')}`,
             withMode && t(`battle.withMode.${roller.mode as 'advantage'}`),
             roller.party && t('battle.forParty', { name: roller.party }),
           ];

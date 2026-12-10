@@ -54,7 +54,10 @@ describe('createRollController', () => {
     expect(onResult).not.toHaveBeenCalled();
     await wait(1);
     expect(state()).toMatchObject({ phase: 'result', roll: 17 });
-    expect(onResult).toHaveBeenCalledExactlyOnceWith({ what: 'a' }, 17, { recovered: false });
+    expect(onResult).toHaveBeenCalledExactlyOnceWith({ what: 'a' }, 17, {
+      recovered: false,
+      outdated: false,
+    });
   });
 
   it('servidor lento: avisa, não soma a espera, só o pouso mínimo', async () => {
@@ -97,7 +100,7 @@ describe('createRollController', () => {
     press('a');
     await asked[0].answer(done(1));
     expect(press('b')).toBe(true);
-    expect(onResult).toHaveBeenCalledWith({ what: 'a' }, 1, { recovered: false });
+    expect(onResult).toHaveBeenCalledWith({ what: 'a' }, 1, { recovered: false, outdated: false });
     expect(state()).toMatchObject({ phase: 'rolling', request: { what: 'b' } });
     await wait(5000);
     expect(onResult).toHaveBeenCalledTimes(1);
@@ -127,7 +130,10 @@ describe('createRollController', () => {
       expect(recall).toHaveBeenCalledExactlyOnceWith(asked[0].id);
       expect(asked).toHaveLength(1);
       expect(state()).toMatchObject({ phase: 'result', roll: 9 });
-      expect(onResult).toHaveBeenCalledExactlyOnceWith({ what: 'a' }, 9, { recovered: true });
+      expect(onResult).toHaveBeenCalledExactlyOnceWith({ what: 'a' }, 9, {
+        recovered: true,
+        outdated: false,
+      });
     });
 
     it('não achou: continua sem saber, e dá para procurar de novo', async () => {
@@ -149,7 +155,10 @@ describe('createRollController', () => {
       press('b');
       found(done(9));
       await wait(0);
-      expect(onResult).toHaveBeenCalledExactlyOnceWith({ what: 'a' }, 9, { recovered: true });
+      expect(onResult).toHaveBeenCalledExactlyOnceWith({ what: 'a' }, 9, {
+        recovered: true,
+        outdated: true,
+      });
       expect(state()).toMatchObject({ phase: 'rolling', request: { what: 'b' } });
     });
   });
@@ -174,7 +183,8 @@ describe('createRollController', () => {
         press('a');
         if (early) controller.heard(asked[0].id, 5);
         await asked[0].answer({ status: 'unknown' });
-        expect(recall).toHaveBeenCalledTimes(early ? 0 : 1);
+        // The whole answer is looked for first: the event has no warnings
+        expect(recall).toHaveBeenCalledTimes(1);
         if (!early) controller.heard(asked[0].id, 5);
         await wait(550);
         expect(onResult).toHaveBeenCalledExactlyOnceWith({ what: 'a' }, 5, expect.anything());
@@ -196,7 +206,10 @@ describe('createRollController', () => {
       press('a');
       await asked[0].answer(done(7));
       leave();
-      expect(onResult).toHaveBeenCalledExactlyOnceWith({ what: 'a' }, 7, { recovered: false });
+      expect(onResult).toHaveBeenCalledExactlyOnceWith({ what: 'a' }, 7, {
+        recovered: false,
+        outdated: false,
+      });
       await wait(5000);
       expect(onResult).toHaveBeenCalledTimes(1);
     });
@@ -215,7 +228,10 @@ describe('createRollController', () => {
       back();
       recall.mockResolvedValue(done(8));
       await asked[1].answer({ status: 'unknown' });
-      expect(onResult).toHaveBeenLastCalledWith({ what: 'b' }, 8, { recovered: true });
+      expect(onResult).toHaveBeenLastCalledWith({ what: 'b' }, 8, {
+        recovered: true,
+        outdated: false,
+      });
     });
   });
 });

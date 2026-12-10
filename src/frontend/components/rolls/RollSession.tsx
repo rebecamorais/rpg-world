@@ -45,10 +45,10 @@ function useRollSessionState(rollerName: string) {
   const { afterRoll } = marks;
   useEffect(() => {
     controller.setHandlers({
-      onResult(request, roll, { recovered }) {
+      onResult(request, roll, { recovered, outdated }) {
         // The time it appeared, so the newest is always on top
         add({ ...roll, at: Date.now() });
-        afterRoll(request, !!roll.markers?.critical);
+        if (!outdated) afterRoll(request, !!roll.markers?.critical);
         // Given back when the answer was lost; now it was used after all
         const spent = request.spentMode;
         if (recovered && spent) setMode((now) => (now === spent ? 'normal' : now));
@@ -72,7 +72,9 @@ function useRollSessionState(rollerName: string) {
   const roll = useCallback(
     (request: RollRequest, ask: Ask, { deliberate = false } = {}): boolean => {
       const taken = controller.roll(request, { look: chosen, ask, deliberate });
-      if (taken && request.spentMode) setMode('normal');
+      // Another one may have been picked since, when this repeats a lost roll on this device
+      const spent = request.spentMode;
+      if (taken && spent) setMode((now) => (now === spent ? 'normal' : now));
       return taken;
     },
     [controller, chosen],
