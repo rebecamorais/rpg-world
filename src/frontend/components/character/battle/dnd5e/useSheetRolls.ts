@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 
+import { diceIn } from '@frontend/components/rolls/roll-request';
 import { useLoadedCharacter } from '@frontend/context/CharacterContext';
 import { useClassResources } from '@frontend/hooks/useClassResources';
 import { useInventory } from '@frontend/hooks/useInventory';
@@ -57,7 +58,7 @@ export function useSheetRolls(characterId: string) {
             text: textOf(false),
             criticalText: textOf(true),
             type: line.type,
-            faces: Number(/d(\d+)/.exec(line.formula)?.[1] ?? 20),
+            dice: diceIn(line.formula),
             versatile: !!line.versatile,
           };
         }),

@@ -173,7 +173,7 @@ export function BattleView() {
           </TabsContent>
           <TabsContent value="dice" className="mt-0 flex flex-col gap-6">
             <FreeRoller roller={roller} />
-            <RollPresentationPicker look={session.look} />
+            <RollPresentationPicker look={session.look} stage={session.stage} />
           </TabsContent>
         </Tabs>
       </div>

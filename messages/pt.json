@@ -2303,7 +2303,12 @@
         "name": "Instantâneo",
         "description": "O resultado aparece assim que fica pronto."
       },
-      "reduced": "Este aparelho pede menos movimento, então o resultado aparece na hora."
+      "reduced": "Este aparelho pede menos movimento, então o resultado aparece na hora.",
+      "immersive": {
+        "name": "Dados 3D",
+        "description": "Os dados rolam pela tela por cerca de um segundo."
+      },
+      "unavailable": "Os dados 3D não funcionam neste aparelho, então as rolagens aparecem no modo Rápido."
     }
   }
 }

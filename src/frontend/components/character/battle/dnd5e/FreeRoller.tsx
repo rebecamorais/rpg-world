@@ -5,7 +5,7 @@ import { useId, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 
 import { FlatDie } from '@frontend/components/rolls/FlatDie';
-import type { Roller } from '@frontend/components/rolls/roll-request';
+import { type Roller, diceIn } from '@frontend/components/rolls/roll-request';
 import { Button } from '@frontend/components/ui/button';
 import { Input } from '@frontend/components/ui/input';
 import { cn } from '@frontend/lib/utils';
@@ -18,18 +18,14 @@ import { ROLL_TAGS } from '@shared/systems/dnd5e/dice/tags';
 const DICE = [4, 6, 8, 10, 12, 20, 100] as const;
 
 /** The canonical formula of what was typed, whether it has one d20 to roll twice, or the code. */
-type Read =
-  | { canonical: string; hasD20: boolean; faces?: number; code?: undefined }
-  | { code: DiceErrorCode };
+type Read = { canonical: string; hasD20: boolean; code?: undefined } | { code: DiceErrorCode };
 
 function read(text: string, locale: string): Read {
   try {
     const formula = parse(toCanonical(text, locale), { tags: ROLL_TAGS });
-    const first = formula.terms.find((term) => term.kind === 'dice');
     return {
       canonical: format(formula),
       hasD20: principalDie(formula) !== null,
-      ...(first && { faces: first.faces }),
     };
   } catch (error) {
     if (error instanceof DiceError) return { code: error.code as DiceErrorCode };
@@ -61,7 +57,7 @@ export function FreeRoller({ roller }: { roller: Roller }) {
     roller.roll({
       what: `free:${typed.canonical}`,
       title: toLocalized(typed.canonical, locale),
-      faces: typed.faces,
+      dice: diceIn(typed.canonical),
       ...(!typed.hasD20 && { mode: 'normal' }),
     });
   };
@@ -87,7 +83,7 @@ export function FreeRoller({ roller }: { roller: Roller }) {
                   roller.roll({
                     what,
                     title: `1d${faces}`,
-                    faces,
+                    dice: [{ faces, count: 1 }],
                     ...(faces !== 20 && { mode: 'normal' }),
                   })
                 }

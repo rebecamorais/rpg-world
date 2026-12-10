@@ -1,6 +1,6 @@
 'use client';
 
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { Component, type ReactNode, Suspense, lazy, useEffect, useRef, useState } from 'react';
 
 import { useTranslations } from 'next-intl';
 
@@ -16,6 +16,24 @@ import { RollResult } from './RollResult';
 import type { RollSession } from './RollSession';
 import type { RollRequest } from './roll-request';
 
+// Its own download, with three.js behind it, only for who turned the 3D dice on
+const DiceTray = lazy(() => import('./dice/DiceTray'));
+
+/** A download that fails takes away the 3D dice, never the panel. */
+class TrayBoundary extends Component<
+  { children: ReactNode; onFail: () => void },
+  { failed: boolean }
+> {
+  state = { failed: false };
+  static getDerivedStateFromError = () => ({ failed: true });
+  componentDidCatch() {
+    this.props.onFail();
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
 type Rolling = Extract<RollSession['state'], { phase: 'rolling' }>;
 
 function RollingView({ rolling, onSkip }: { rolling: Rolling; onSkip: () => void }) {
@@ -26,7 +44,7 @@ function RollingView({ rolling, onSkip }: { rolling: Rolling; onSkip: () => void
     <>
       {look !== 'instant' && (
         <span className="flex gap-1" aria-hidden="true">
-          <FlatDie faces={request.faces ?? 20} rolling />
+          <FlatDie faces={request.dice?.[0]?.faces ?? 20} rolling />
           {twice && <FlatDie faces={20} rolling />}
         </span>
       )}
@@ -128,7 +146,7 @@ export function RollPanel({
   const tModes = useTranslations('rolls.battle.modes');
   const { getMessage } = useErrorMessage();
   const [open, setOpen] = useState(false);
-  const { state, history, mode, controller } = session;
+  const { state, history, mode, controller, look } = session;
   const shown = state.phase === 'result' ? state.roll : null;
   // Another tab of this account hears the roll that is still in the air here, and writes it down
   const rollingId = state.phase === 'rolling' ? state.id : null;
@@ -231,6 +249,14 @@ export function RollPanel({
           labelOf={labelOf}
         />
       </div>
+
+      {look.presentation === 'immersive' && (
+        <TrayBoundary onFail={() => session.stage.close('unavailable')}>
+          <Suspense>
+            <DiceTray session={session} />
+          </Suspense>
+        </TrayBoundary>
+      )}
 
       {/* One message per roll, with its name, once the number is on screen */}
       <p aria-live="polite" aria-atomic="true" className="sr-only" data-testid="roll-announcer">

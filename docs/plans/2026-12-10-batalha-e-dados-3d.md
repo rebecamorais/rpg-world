@@ -44,6 +44,19 @@ As mesmas telas do mesmo personagem (Arani, mago de nível 5 com uma adaga), nas
 - `cannon-es`: versão, licença, manutenção, tamanho e o que acontece se ela parar. A alternativa é gravar os arremessos e não levar a física para o aparelho.
 - **Aceite:** a decisão escrita aqui, com a evidência.
 
+**Decisão (Claude, 10/12): usar a `cannon-es`, isolada em um arquivo só.** A dona condicionou a aprovação (D3) a esta revisão e ao teste em aparelho real; o teste é a Task 7 e ainda falta.
+
+| O quê     | Evidência em 10/12                                                                                            |
+| --------- | ------------------------------------------------------------------------------------------------------------- |
+| Versão    | 0.20.0, de agosto de 2022; último commit em janeiro de 2024; repositório não arquivado, 63 issues abertas     |
+| Uso       | cerca de 264 mil downloads por semana no npm                                                                  |
+| Licença   | MIT, no `NOTICE.md`                                                                                           |
+| Segurança | sem dependências, `npm audit` limpo, sem `eval`, sem rede; só recebe tamanhos de dado, nunca texto de ninguém |
+| Tamanho   | cerca de 24 KB comprimidos, dentro dos 160 KB do 3D inteiro, baixados só por quem liga o modo                 |
+| Custo     | 8d6 com o processador 4× mais lento: tarefas de 80 a 130 ms, depois de o pedido já ter saído                  |
+
+**Se ela parar de vez:** está quase parada, e isso é aceitável porque só `throw.ts` a conhece. Ele devolve uma lista de posições; gravar os arremessos, ou trocar de biblioteca, muda só esse arquivo. Gravar agora levaria arquivos para cada combinação de dados e tamanho de tela, sem ganho.
+
 ### Task 5: sólidos, arremesso e pouso
 
 - Um terceiro desenho na mesma apresentação, em `src/frontend/components/rolls/`, com `three` e as licenças onde o app lista as de terceiros.
@@ -61,7 +74,8 @@ As mesmas telas do mesmo personagem (Arani, mago de nível 5 com uma adaga), nas
 ## Depois, em issues próprias
 
 - **Magias na Batalha:** [#400](https://github.com/rebecamorais/rpg-world/issues/400).
-- **Temas de dado** e arremesso com o dedo.
+- **Cor e temas de dado** escolhidos pelo jogador (pedido da dona em 10/12, para depois). O desenhador já recebe a cor (`color` do `DiceTray`, qualquer cor CSS; hoje a do personagem) e a escurece até o número branco ficar legível. Falta decidir onde a escolha fica guardada e fazer a tela.
+- **Arremesso com o dedo.**
 
 ## Riscos
 
