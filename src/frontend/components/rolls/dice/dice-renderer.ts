@@ -7,15 +7,18 @@ import {
   MeshBasicMaterial,
   type MeshStandardMaterial,
   PCFShadowMap,
+  PMREMGenerator,
   PerspectiveCamera,
   PlaneGeometry,
   RingGeometry,
   Scene,
   ShadowMaterial,
+  type WebGLRenderTarget,
   WebGLRenderer,
 } from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-import { DiceMeshes, type DiceTheme } from './dice-mesh';
+import { DiceMeshes, type DiceTheme, type Metal } from './dice-mesh';
 import { type Landing, planLanding, poseOf } from './landing';
 import { type Quat, type V3, aroundAxis, multiply, partial, unit } from './math';
 import { type DieKind, dieOf, readUp } from './polyhedra';
@@ -29,6 +32,9 @@ const ZOOM = { few: 34, many: 25 };
 const REST_MS = 4000;
 const FADE_MS = 240;
 const SPIN = 13;
+const SETTLE_MS = 260;
+/** One pass of light over the metal of a natural 20 or 1. */
+const SHINE_MS = 1100;
 
 interface Flying {
   mesh: Mesh<Mesh['geometry'], MeshStandardMaterial>;
@@ -58,6 +64,11 @@ export class DiceRenderer {
   private spinAtRelease = 0;
   private landMs = 0;
   private critical = false;
+  private metal: Metal | null = null;
+  /** The metal, over the die that counts. */
+  private coat: Mesh<Mesh['geometry'], MeshStandardMaterial> | null = null;
+  /** A room with lamps, never drawn: only what the metal reflects. */
+  private readonly room: WebGLRenderTarget;
   private frame = 0;
   private restTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -71,6 +82,11 @@ export class DiceRenderer {
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = PCFShadowMap;
     this.meshes = new DiceMeshes(theme);
+    const mirror = new PMREMGenerator(this.renderer);
+    const room = new RoomEnvironment();
+    this.room = mirror.fromScene(room, 0.04);
+    room.dispose();
+    mirror.dispose();
     this.scene.add(new AmbientLight(0xffffff, 0.75), new HemisphereLight(0xffffff, 0x555566, 1.1));
     this.sun.position.set(-7, 20, -5);
     this.sun.castShadow = true;
@@ -90,13 +106,17 @@ export class DiceRenderer {
     canvas.addEventListener('webglcontextlost', this.handleLost);
   }
 
-  /** Compiles the shaders and draws the usual die once, off screen, so the first roll is smooth. */
+  /** Compiles the shaders and draws the d20 once, in each material, so the first roll is smooth. */
   warm() {
     this.resize(1);
     const { geometry, material } = this.meshes.of('D20');
     const mesh = new Mesh(geometry, material);
     mesh.position.set(0, -50, 0);
     mesh.castShadow = true;
+    const coats = (['gold', 'red'] as const).map(
+      (metal) => new Mesh(geometry, this.meshes.metal(metal, this.room.texture)),
+    );
+    mesh.add(...coats);
     this.scene.add(mesh);
     this.renderer.render(this.scene, this.camera);
     this.scene.remove(mesh);
@@ -126,8 +146,15 @@ export class DiceRenderer {
     this.enter('air');
   }
 
-  /** Brings the dice in the air down on these values, in `ms`. */
-  land(dice: readonly TableDie[], ms: number, { critical = false } = {}) {
+  /**
+   * Brings the dice in the air down on these values, in `ms`. With a `metal`, the d20 that counts
+   * turns into it, but only once it stops: before that it would tell the number.
+   */
+  land(
+    dice: readonly TableDie[],
+    ms: number,
+    { critical = false, metal = null }: { critical?: boolean; metal?: Metal | null } = {},
+  ) {
     if (!this.thrown || this.phase !== 'air') return;
     // Not the dice that were thrown: better none than a wrong one
     if (dice.map((die) => die.kind).join() !== this.thrown.kinds.join()) return this.clear();
@@ -135,6 +162,7 @@ export class DiceRenderer {
     this.landings = planLanding(this.thrown, dice, this.thrown.steps);
     this.landMs = ms;
     this.critical = critical;
+    this.metal = metal;
     this.spinAtRelease = ((performance.now() - this.since) / 1000) * SPIN;
     this.enter('landing');
   }
@@ -155,6 +183,9 @@ export class DiceRenderer {
       mesh.material.dispose();
     }
     this.halo.visible = false;
+    this.coat?.removeFromParent();
+    this.coat?.material.dispose();
+    this.coat = null;
     const wasDrawn = this.flying.length > 0;
     this.flying = [];
     this.thrown = null;
@@ -169,6 +200,7 @@ export class DiceRenderer {
     this.canvas.removeEventListener('webglcontextlost', this.handleLost);
     this.clear();
     this.meshes.dispose();
+    this.room.dispose();
     this.floor.geometry.dispose();
     this.floor.material.dispose();
     this.halo.geometry.dispose();
@@ -249,22 +281,36 @@ export class DiceRenderer {
       this.enterRest();
       return true;
     }
-    if (this.phase === 'rest') return this.poseRest(Math.min(1, elapsed / 260));
+    if (this.phase === 'rest') return this.poseRest(elapsed);
     return true;
   }
 
   private enterRest() {
     this.phase = 'rest';
     this.since = performance.now();
+    this.putCoat();
     this.restTimer = setTimeout(() => this.enter('fade'), REST_MS);
     this.canvas.dataset.reads = this.readings().join(' ');
   }
 
+  private putCoat() {
+    const which = this.dice.findIndex((die) => die.kind === 'D20' && die.kept);
+    if (!this.metal || which < 0) return;
+    const { mesh } = this.flying[which];
+    const material = this.meshes.metal(this.metal, this.room.texture).clone();
+    material.opacity = 0;
+    this.coat = new Mesh(mesh.geometry, material);
+    this.coat.renderOrder = 1;
+    mesh.add(this.coat);
+  }
+
   /**
-   * Of two d20, the dropped one goes pale and small, and the one that counts grows inside a ring; a
-   * critical's dice warm up. Then everything stops.
+   * Of two d20, the dropped one goes pale and small, and the one that counts grows inside a ring. A
+   * natural 20 turns to gold and a natural 1 to red metal, with one pass of light; a critical on
+   * another number warms up. Then everything stops.
    */
-  private poseRest(t: number): boolean {
+  private poseRest(elapsed: number): boolean {
+    const t = Math.min(1, elapsed / SETTLE_MS);
     const choice = this.dice.some((die) => !die.kept);
     this.flying.forEach(({ mesh }, i) => {
       if (this.dice[i]?.kept === false) {
@@ -281,11 +327,15 @@ export class DiceRenderer {
         this.halo.position.copy(mesh.position);
         this.halo.material.opacity = t;
       }
-      if (this.critical) {
+      if (this.critical && !this.coat) {
         mesh.material.emissive = new Color(this.theme.glow);
         mesh.material.emissiveIntensity = 0.3 * Math.sin(Math.PI * Math.min(1, t) * 0.75);
       }
     });
-    return t < 1;
+    if (!this.coat) return t < 1;
+    const shine = Math.min(1, elapsed / SHINE_MS);
+    this.coat.material.opacity = t;
+    this.coat.material.envMapRotation.y = 2 * Math.PI * (1 - (1 - shine) ** 3);
+    return shine < 1;
   }
 }

@@ -77,6 +77,8 @@ As mesmas telas do mesmo personagem (Arani, mago de nível 5 com uma adaga), nas
 - **Na vantagem e na desvantagem, o dado que vale não se destacava.** O descartado deveria ficar pálido, mas a transparência nunca pegava: o material era compilado como opaco. Corrigido, e o que vale agora cresce dentro de um anel dourado. No painel, o dado plano que vale fica preenchido na cor do personagem.
 - **Os dados sumiam cedo.** Passaram de 1,5 s para 4 s parados (`REST_MS`, em `dice-renderer.ts`). A próxima rolagem os tira antes, e eles não seguram nenhum toque.
 
+- **O 1 natural não tinha sinal no dado 3D.** Por decisão dela, o d20 que vale vira ouro no 20 natural e metal vermelho no 1 natural, só depois de parar, com uma passada de luz. O ouro tem números escuros, porque branco sobre ouro não se lê. Vale em qualquer rolagem de d20, não só em ataque, como os textos do painel. Um crítico em 19 ou 18 continua com o brilho de antes, e o d20 descartado nunca muda. O reflexo vem de uma sala gerada em código (`RoomEnvironment`, do three.js), sem imagem para baixar.
+
 ## Depois, em issues próprias
 
 - **Magias na Batalha:** [#400](https://github.com/rebecamorais/rpg-world/issues/400).

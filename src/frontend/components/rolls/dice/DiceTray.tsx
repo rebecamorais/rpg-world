@@ -85,7 +85,11 @@ export default function DiceTray({
         if (state.landing) {
           const { roll, ms } = state.landing;
           const down = tableDice(roll);
-          if (down) dice.land(down, ms, { critical: roll.markers?.critical });
+          if (down)
+            dice.land(down, ms, {
+              critical: roll.markers?.critical,
+              metal: roll.markers?.natural20 ? 'gold' : roll.markers?.natural1 ? 'red' : null,
+            });
           else dice.clear();
         }
       } else if (state.phase === 'result') dice.finish();
