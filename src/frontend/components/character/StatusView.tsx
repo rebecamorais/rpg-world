@@ -1,5 +1,7 @@
 'use client';
 
+import { useState } from 'react';
+
 import { useTranslations } from 'next-intl';
 
 import CharacterHeader from '@frontend/components/character/CharacterHeader';
@@ -18,7 +20,9 @@ import SkillsSection from '@frontend/components/character/stats/SkillsSection';
 import { VitalsBar } from '@frontend/components/character/stats/VitalsBar';
 import { ErrorState } from '@frontend/components/ui/empty-state';
 import { useCharacterMeta, useLoadedCharacter } from '@frontend/context/CharacterContext';
+import { useMediaQuery } from '@frontend/hooks/useMediaQuery';
 import { useSheetSource } from '@frontend/hooks/useSheetSource';
+import { cn } from '@frontend/lib/utils';
 
 /**
  * The Status tab of the character sheet. Each section reads the character from
@@ -26,13 +30,68 @@ import { useSheetSource } from '@frontend/hooks/useSheetSource';
  */
 export default function StatusView() {
   const { id, error } = useCharacterMeta();
-  const { embedded } = useSheetSource(id);
+  const { embedded, readOnly } = useSheetSource(id);
   const t = useTranslations('characters');
   const rowVisible = useResourcesRowVisible();
   const { hpCurrent } = useLoadedCharacter();
-  // Down, the death saves are the turn: they come before everything. Only the hit points move the
-  // card, never its own marks, so a mark never takes it from under the finger
   const down = (hpCurrent ?? 0) <= 0;
+  // null on the server and while hydrating: the page then has the one-column order and CSS (`unknown`
+  // below) draws the desktop, so nothing jumps when the screen is known
+  const desktop = useMediaQuery('(min-width: 1024px)');
+  const unknown = desktop === null;
+
+  // Down, the death saves are the turn. On a desktop they open at the top of the side column, where
+  // nothing beside them moves. On one column they come before everything, and stay there once the
+  // character is healed: leaving would pull the whole page up, with the −/+ under the finger. The
+  // next time the sheet opens, they are back in their place
+  const [raised, setRaised] = useState(false);
+  const raise = !desktop && (down || (raised && !readOnly));
+  if (raise !== raised) setRaised(raise);
+
+  // The order in the page is the order on screen, for the keyboard and the screen reader: the
+  // groups move by their place in these lists (keys keep them mounted), not by CSS `order`.
+  // The VitalsBar already has the hit points on phones and tablets: there the resources go first.
+  // On a desktop, and in the party's panel, there is no bar
+  const combat = <CombatStatsSection key="combat" />;
+  const resources = rowVisible && (
+    <div key="resources" className={cn(unknown && !embedded && 'lg:order-last')}>
+      <ResourcesRow />
+    </div>
+  );
+  const play = (
+    <div
+      key="play"
+      className="flex min-w-0 flex-col gap-6 lg:col-start-2 lg:row-start-1"
+      data-group="play"
+    >
+      {desktop || embedded ? [combat, resources] : [resources, combat]}
+    </div>
+  );
+  const side = (
+    <div
+      key="side"
+      className="flex min-w-0 flex-col gap-6 lg:col-start-1 lg:row-span-2 lg:row-start-1"
+      data-group="side"
+    >
+      {(!raise || unknown) && (
+        <div className={cn('empty:hidden', raise && 'max-lg:hidden')}>
+          <DeathSavesCard down={down} />
+        </div>
+      )}
+      <SavingThrowsSection />
+      <AttributesSection />
+    </div>
+  );
+  const rest = (
+    <div
+      key="rest"
+      className="flex min-w-0 flex-col gap-6 lg:col-start-2 lg:row-start-2"
+      data-group="rest"
+    >
+      <SkillsSection />
+      <ProficienciesSection />
+    </div>
+  );
 
   return (
     <div className="flex flex-col gap-6">
@@ -42,10 +101,12 @@ export default function StatusView() {
           party's viewer: there the sheet is a panel, and the combat already shows the HP */}
       {!embedded && <VitalsBar />}
 
-      {down && (
-        <SheetFieldset>
-          <DeathSavesCard down />
-        </SheetFieldset>
+      {raise && (
+        <div className={cn(unknown && 'lg:hidden')}>
+          <SheetFieldset>
+            <DeathSavesCard down={down} raised />
+          </SheetFieldset>
+        </div>
       )}
 
       <CharacterHeader />
@@ -54,41 +115,10 @@ export default function StatusView() {
       <PendingChoicesNotice />
 
       <SheetFieldset>
-        {/* Desktop: two columns that stack on their own, so a tall card on one side never opens a
-            gap on the other; the hit points open the main one. Below that the columns dissolve and
-            `order` interleaves the cards: what changes during play comes first. */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
-          <div className="contents lg:flex lg:flex-col lg:gap-6" data-column="side">
-            {!down && (
-              <div className="order-3 empty:hidden">
-                <DeathSavesCard />
-              </div>
-            )}
-            <div className="order-4">
-              <SavingThrowsSection />
-            </div>
-            <div className="order-5">
-              <AttributesSection />
-            </div>
-          </div>
-          <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-6" data-column="main">
-            {/* The VitalsBar already has the hit points on phones and tablets: there the resources
-                go first. On a desktop, and in the party's panel, there is no bar */}
-            {rowVisible && (
-              <div className={embedded ? 'order-2' : 'order-1 lg:order-2'}>
-                <ResourcesRow />
-              </div>
-            )}
-            <div className={embedded ? 'order-1' : 'order-2 lg:order-1'}>
-              <CombatStatsSection />
-            </div>
-            <div className="order-6">
-              <SkillsSection />
-            </div>
-            <div className="order-7">
-              <ProficienciesSection />
-            </div>
-          </div>
+        {/* Desktop: two columns. The side one spans both rows, and the second row takes what is
+            left, so a tall card on one side never opens a gap on the other */}
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[280px_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
+          {desktop ? [side, play, rest] : [play, side, rest]}
         </div>
       </SheetFieldset>
     </div>

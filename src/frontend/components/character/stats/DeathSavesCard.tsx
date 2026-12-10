@@ -24,12 +24,18 @@ const MARKS = [0, 1, 2];
 const ignore = () => {};
 
 /**
- * Death saves. At 0 HP (`down`, the Status puts it first) it is the whole card. With hit points it
- * is one line that opens on a tap, or already open while there are marks: nothing is marked or
- * cleared by itself. Each mark is play, saved at once (closing the app mid-fight keeps it);
+ * Death saves. At 0 HP (`down`) it is the whole card. With hit points it is one line that opens on a
+ * tap, or already open while there are marks: nothing is marked or cleared by itself. `raised`: it
+ * is above the rest of the page, so a heal leaves it open, at the same height, until it is hidden. Each mark is play, saved at once (closing the app mid-fight keeps it);
  * clearing them has an Undo.
  */
-export function DeathSavesCard({ down = false }: { down?: boolean }) {
+export function DeathSavesCard({
+  down = false,
+  raised = false,
+}: {
+  down?: boolean;
+  raised?: boolean;
+}) {
   const t = useTranslations('savingThrows');
   const { deathSaves } = useLoadedCharacter();
   const { saveNow } = useCharacterActions();
@@ -42,7 +48,9 @@ export function DeathSavesCard({ down = false }: { down?: boolean }) {
   // What the person chose, else open while there is a mark. Marking or clearing keeps it open: the
   // card never closes under the finger
   const [chosen, setChosen] = useState<boolean | null>(null);
-  const open = down || (chosen ?? marked);
+  // A new fall starts over: what was hidden before it doesn't close the card at the next heal
+  if (down && chosen !== null) setChosen(null);
+  const open = down || (chosen ?? (marked || raised));
 
   // Clicking the last marked circle unmarks it; any other sets the count up to it
   const next = (current: number, i: number) => (current === i + 1 ? i : i + 1);
@@ -99,6 +107,8 @@ export function DeathSavesCard({ down = false }: { down?: boolean }) {
               aria-controls={bodyId}
               aria-label={t(open ? 'hideDeathSaves' : 'showDeathSaves')}
               onClick={() => setChosen(!open)}
+              // No taller than the header without it: a heal shows it, and nothing may move
+              className="-my-1"
             >
               {t(open ? 'hide' : 'show')}
             </Button>

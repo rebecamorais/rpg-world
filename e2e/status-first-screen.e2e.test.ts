@@ -95,3 +95,37 @@ test.describe('no celular', () => {
     );
   });
 });
+
+// Healing from 0 HP with the "+" of the hit points card: people tap it again and again, so it can't
+// move under the finger
+for (const [screen, viewport] of Object.entries({
+  desktop: { width: 1280, height: 800 },
+  tablet: { width: 820, height: 1180 },
+  celular: { width: 390, height: 844 },
+})) {
+  test.describe(`curar de 0 PV no ${screen}`, () => {
+    test.use({ viewport, hasTouch: screen !== 'desktop' });
+
+    test('o "+" não sai do lugar, e os testes contra a morte continuam acessíveis', async ({
+      page,
+      user: _,
+    }) => {
+      await openSheet(page, 'Getting Up', { ...FIGHTER, hpCurrent: 0 });
+      const heal = await hydrated(page.getByRole('button', { name: 'Heal 1 HP' }));
+      await expect(page.getByRole('button', { name: 'Death save success 1' })).toBeVisible();
+      await expect(page.locator('#sheet-resources')).toBeVisible();
+      await heal.scrollIntoViewIfNeeded();
+      const top = async () => (await heal.boundingBox())!.y;
+      const scroll = () => page.evaluate(() => window.scrollY);
+      const before = { top: await top(), scroll: await scroll() };
+
+      for (const hp of ['1', '2', '3']) {
+        await heal.click();
+        await expect(page.getByLabel('Hit points', { exact: true })).toHaveValue(hp);
+        expect(Math.abs((await top()) - before.top)).toBeLessThan(1);
+        expect(await scroll()).toBe(before.scroll);
+      }
+      await expect(page.getByRole('button', { name: /^(Show|Hide) death saves$/ })).toBeVisible();
+    });
+  });
+}

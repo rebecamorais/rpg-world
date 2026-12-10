@@ -25,6 +25,7 @@ import {
   useLoadedCharacter,
 } from '@frontend/context/CharacterContext';
 import { useClassBasics } from '@frontend/hooks/useClassBasics';
+import { useMediaQuery } from '@frontend/hooks/useMediaQuery';
 import { useSheetSource } from '@frontend/hooks/useSheetSource';
 import {
   hitDiceAvailable,
@@ -51,7 +52,7 @@ const STAT_INPUT =
 /** The select's value for "back to the class's die": not a die, so it never gets stored. */
 const FOLLOW_CLASS = 'class';
 
-const CombatHeader = () => {
+const CombatHeader = ({ className }: { className?: string }) => {
   const t = useTranslations('combatStats');
   const character = useLoadedCharacter();
   const tCharacters = useTranslations('characters');
@@ -82,7 +83,12 @@ const CombatHeader = () => {
     // sheet panel, the card is much narrower than the viewport. Five fit from 34rem. The hit dice
     // block holds three things ("5/5 d8"): two columns while there are three, a wider one once all
     // five sit side by side
-    <CardHeader className="border-border bg-muted/30 @container border-b px-4 py-4 group-data-vitals-bar/combat:max-lg:order-last group-data-vitals-bar/combat:max-lg:border-t group-data-vitals-bar/combat:max-lg:border-b-0 md:px-6 md:py-3">
+    <CardHeader
+      className={cn(
+        'border-border bg-muted/30 @container border-b px-4 py-4 md:px-6 md:py-3',
+        className,
+      )}
+    >
       <div
         data-testid="combat-stats"
         className="grid grid-cols-3 gap-3 @min-[34rem]:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,1.5fr)_minmax(0,1fr)]"
@@ -232,7 +238,13 @@ const CardConfigButton = ({ label, onClick }: { label: string; onClick: () => vo
   </Button>
 );
 
-const ResourceGrid = () => {
+const ResourceGrid = ({
+  magicFirst,
+  magicClassName,
+}: {
+  magicFirst: boolean;
+  magicClassName?: string;
+}) => {
   const t = useTranslations('combatStats');
   const tm = useTranslations('magicSystem');
   const character = useLoadedCharacter();
@@ -247,50 +259,54 @@ const ResourceGrid = () => {
   // Chosen but still empty: only who can fill it needs to see it
   const magicSystem = readOnly && nothingSaved ? null : chosenSystem;
 
+  const hitPoints = (
+    <HealthPointsCard
+      key="hp"
+      id="sheet-hp"
+      currentHp={character.hpCurrent ?? 0}
+      maxHp={character.hpMax || 1}
+      tempHp={character.hpTemp ?? 0}
+      // Play, not editing: saved at once like the Adjust HP, never left in the draft
+      onHpChange={(field, value) => saveNow({ [field]: value }).catch(ignore)}
+      action={<CardConfigButton label={t('configureHp')} onClick={() => setConfig('hp')} />}
+      footer={
+        !readOnly && (
+          <AdjustHitPoints>
+            <Button variant="outline" size="sm">
+              {t('adjustHp')}
+            </Button>
+          </AdjustHitPoints>
+        )
+      }
+    />
+  );
+  const magic = magicSystem ? (
+    <MagicSystemCard
+      key="magic"
+      className={magicClassName}
+      id="sheet-spell-slots"
+      character={character}
+      onPointsChange={(field, value) => saveNow(setSpellPoints(field, value)).catch(ignore)}
+      onSlotsChange={(level, max, used) => saveNow(setSlotUsed(level, max, used)).catch(ignore)}
+      action={<CardConfigButton label={tm('configure')} onClick={() => setConfig('magic')} />}
+    />
+  ) : (
+    !readOnly && (
+      <div key="magic" id="sheet-spell-slots" className="flex items-center justify-center">
+        <Button variant="ghost" size="sm" onClick={() => setConfig('magic')}>
+          <AppIcon name="Sparkles" size="sm" aria-hidden="true" />
+          {tm('setUp')}
+        </Button>
+      </div>
+    )
+  );
+
   return (
     // Side by side only when each card has room for its row of − value +: the card's width decides,
     // not the screen's (sidebar open at 768px, the party's sheet panel)
     <CardContent className="@container p-4 sm:p-6">
       <div className={cn('grid grid-cols-1 gap-6', magicSystem && '@xl:grid-cols-2')}>
-        <HealthPointsCard
-          id="sheet-hp"
-          currentHp={character.hpCurrent ?? 0}
-          maxHp={character.hpMax || 1}
-          tempHp={character.hpTemp ?? 0}
-          // Play, not editing: saved at once like the Adjust HP, never left in the draft
-          onHpChange={(field, value) => saveNow({ [field]: value }).catch(ignore)}
-          action={<CardConfigButton label={t('configureHp')} onClick={() => setConfig('hp')} />}
-          footer={
-            !readOnly && (
-              <AdjustHitPoints>
-                <Button variant="outline" size="sm">
-                  {t('adjustHp')}
-                </Button>
-              </AdjustHitPoints>
-            )
-          }
-        />
-
-        {!magicSystem && !readOnly && (
-          <div id="sheet-spell-slots" className="flex items-center justify-center">
-            <Button variant="ghost" size="sm" onClick={() => setConfig('magic')}>
-              <AppIcon name="Sparkles" size="sm" aria-hidden="true" />
-              {tm('setUp')}
-            </Button>
-          </div>
-        )}
-        {magicSystem && (
-          <MagicSystemCard
-            className="group-data-vitals-bar/combat:max-lg:order-first"
-            id="sheet-spell-slots"
-            character={character}
-            onPointsChange={(field, value) => saveNow(setSpellPoints(field, value)).catch(ignore)}
-            onSlotsChange={(level, max, used) =>
-              saveNow(setSlotUsed(level, max, used)).catch(ignore)
-            }
-            action={<CardConfigButton label={tm('configure')} onClick={() => setConfig('magic')} />}
-          />
-        )}
+        {magicFirst && magicSystem ? [magic, hitPoints] : [hitPoints, magic]}
       </div>
 
       <Dialog open={config !== null} onOpenChange={(open) => !open && setConfig(null)}>
@@ -317,18 +333,34 @@ const ResourceGrid = () => {
 /**
  * The combat numbers, then the hit points and the magic. On a phone or a tablet the VitalsBar
  * already has the numbers and the hit points on top, so there the magic comes first and the numbers
- * last; `data-vitals-bar` says the bar is on the page (the party's panel has none).
+ * last, in the page as on screen; the party's panel has no bar.
  */
 export default function CombatStatsSection() {
   const { id } = useCharacterMeta();
   const { embedded } = useSheetSource(id);
+  // null on the server and while hydrating: the one-column order, drawn as the desktop by CSS
+  const desktop = useMediaQuery('(min-width: 1024px)');
+  const unknown = desktop === null;
+  const vitalsBar = !embedded && !desktop;
+  const numbers = (
+    <CombatHeader
+      key="numbers"
+      className={cn(
+        vitalsBar && 'border-t border-b-0',
+        vitalsBar && unknown && 'lg:order-first lg:border-t-0 lg:border-b',
+      )}
+    />
+  );
+  const cards = (
+    <ResourceGrid
+      key="cards"
+      magicFirst={vitalsBar}
+      magicClassName={cn(vitalsBar && unknown && 'lg:order-last')}
+    />
+  );
   return (
-    <Card
-      data-vitals-bar={!embedded || undefined}
-      className="group/combat flex flex-col overflow-hidden shadow-sm"
-    >
-      <CombatHeader />
-      <ResourceGrid />
+    <Card className="flex flex-col overflow-hidden shadow-sm">
+      {vitalsBar ? [cards, numbers] : [numbers, cards]}
     </Card>
   );
 }

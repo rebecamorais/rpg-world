@@ -5,6 +5,7 @@ import { messages } from '@tests/helpers/render';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SaveCharacterButton } from '@frontend/components/character/sheet/SaveControls';
+import { useCharacterActions } from '@frontend/context/CharacterContext';
 
 import { createDnD5eCharacter } from '@shared/systems/dnd5e/factory';
 
@@ -45,6 +46,9 @@ function renderStatus(sheet = character) {
     sheet,
   );
 }
+
+const isBefore = (a: Element, b: Element) =>
+  !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
 
 describe('StatusView', () => {
   it('sem imagem, o avatar não abre o ver ampliado', () => {
@@ -104,9 +108,6 @@ describe('StatusView', () => {
   });
 
   describe('testes contra a morte', () => {
-    const isBefore = (a: Element, b: Element) =>
-      !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
-
     it('com 0 PV vêm antes de tudo, já abertos', () => {
       params.value = { id: 'c1' };
       renderStatus({ ...character, hpCurrent: 0 });
@@ -124,6 +125,113 @@ describe('StatusView', () => {
         screen.queryByRole('button', { name: 'Death save success 1' }),
       ).not.toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Show death saves' })).toBeInTheDocument();
+    });
+  });
+
+  describe('a ordem na página é a ordem na tela, para o teclado e o leitor de tela', () => {
+    const CASTER = {
+      ...character,
+      hpCurrent: 5,
+      class: 'Monk',
+      spellcastingSystem: 'slots' as const,
+      spellSlots: { '1': { max: 4, used: 1 } },
+    };
+    const MARKS: Record<string, () => Element> = {
+      numbers: () => screen.getByTestId('combat-stats'),
+      hp: () => document.getElementById('sheet-hp')!,
+      magic: () => document.getElementById('sheet-spell-slots')!,
+      resources: () => screen.getByText(messages.classResources.newTitle),
+      deathSaves: () => screen.getByText(messages.savingThrows.deathSaves),
+      saves: () => screen.getByTestId('save-STR'),
+      skills: () => screen.getByTestId('skill-STEALTH'),
+    };
+    const pageOrder = () =>
+      Object.entries(MARKS)
+        .map(([name, find]) => ({ name, element: find() }))
+        .sort((a, b) =>
+          a.element.compareDocumentPosition(b.element) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
+        )
+        .map(({ name }) => name);
+    const screenWidth = (desktop: boolean) =>
+      vi.spyOn(window, 'matchMedia').mockImplementation(
+        (media) =>
+          ({
+            matches: desktop,
+            media,
+            addEventListener: () => {},
+            removeEventListener: () => {},
+          }) as unknown as MediaQueryList,
+      );
+    afterEach(() => vi.restoreAllMocks());
+
+    it('no celular e no tablet: recursos, magia, PV e números, depois o resto', () => {
+      params.value = { id: 'c1' };
+      screenWidth(false);
+      renderStatus(CASTER);
+
+      expect(pageOrder()).toEqual([
+        'resources',
+        'magic',
+        'hp',
+        'numbers',
+        'deathSaves',
+        'saves',
+        'skills',
+      ]);
+    });
+
+    it('no desktop: a coluna lateral, depois números, PV, magia e recursos', () => {
+      params.value = { id: 'c1' };
+      screenWidth(true);
+      renderStatus(CASTER);
+
+      expect(pageOrder()).toEqual([
+        'deathSaves',
+        'saves',
+        'numbers',
+        'hp',
+        'magic',
+        'resources',
+        'skills',
+      ]);
+    });
+
+    it('curar de 0 PV numa coluna só: o card fica aberto no lugar até a pessoa recolher', async () => {
+      params.value = { id: 'c1' };
+      screenWidth(false);
+      // The harness saves nothing by itself: the heal goes to its draft
+      function Heal() {
+        const { update } = useCharacterActions();
+        return <button onClick={() => update({ hpCurrent: 1 })}>heal</button>;
+      }
+      renderWithCharacter(
+        <>
+          <Heal />
+          <StatusView />
+        </>,
+        { ...character, hpCurrent: 0, hpMax: 10 },
+      );
+      const mark = screen.getByRole('button', { name: 'Death save success 1' });
+
+      await userEvent.click(screen.getByRole('button', { name: 'heal' }));
+
+      const hide = await screen.findByRole('button', { name: 'Hide death saves' });
+      expect(mark).toBeVisible();
+      expect(isBefore(mark, document.getElementById('char-identity')!)).toBe(true);
+
+      await userEvent.click(hide);
+      expect(mark).not.toBeVisible();
+      expect(screen.getByRole('button', { name: 'Show death saves' })).toHaveFocus();
+    });
+
+    it('no desktop os testes contra a morte com 0 PV abrem a coluna lateral', () => {
+      params.value = { id: 'c1' };
+      screenWidth(true);
+      renderStatus({ ...character, hpCurrent: 0 });
+
+      expect(
+        screen.getByRole('button', { name: 'Death save success 1' }).closest('[data-group]'),
+      ).toHaveAttribute('data-group', 'side');
     });
   });
 
@@ -254,14 +362,14 @@ describe('StatusView no celular', () => {
 });
 
 describe('StatusView e os recursos de classe', () => {
-  const column = (text: string) => screen.getByText(text).closest('[data-column]');
+  const group = (text: string) => screen.getByText(text).closest('[data-group]');
 
-  it('as mortes ficam na coluna lateral e o cartão da edição na principal', () => {
+  it('as mortes ficam na coluna lateral e o cartão da edição com o que muda em jogo', () => {
     params.value = { id: 'c1' };
     renderStatus({ ...character, class: 'Monk' });
 
-    expect(column(messages.classResources.newTitle)).toHaveAttribute('data-column', 'main');
-    expect(column(messages.savingThrows.deathSaves)).toHaveAttribute('data-column', 'side');
+    expect(group(messages.classResources.newTitle)).toHaveAttribute('data-group', 'play');
+    expect(group(messages.savingThrows.deathSaves)).toHaveAttribute('data-group', 'side');
   });
 
   it('com edição e sem caixas, as mortes continuam na coluna lateral', () => {
@@ -269,6 +377,6 @@ describe('StatusView e os recursos de classe', () => {
     renderStatus({ ...character, edition: '2014', class: 'Artífice' });
 
     expect(screen.queryByText(messages.classResources.newTitle)).not.toBeInTheDocument();
-    expect(column(messages.savingThrows.deathSaves)).toHaveAttribute('data-column', 'side');
+    expect(group(messages.savingThrows.deathSaves)).toHaveAttribute('data-group', 'side');
   });
 });
