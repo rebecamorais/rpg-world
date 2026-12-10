@@ -23,6 +23,8 @@ interface SpellHeaderProps {
   action?: React.ReactNode;
   /** Grimoire: an emblem (the school's) in place of the game icon. */
   icon?: React.ReactNode;
+  /** Grimoire: the class that keeps an effect from getting in the way of the name and details. */
+  textVeil?: string;
 }
 
 /** One item of the details line; the line puts a separator between items. */
@@ -59,6 +61,7 @@ export const SpellHeader = React.memo(
     showLevel,
     action,
     icon,
+    textVeil,
   }: SpellHeaderProps) => (
     <header className="flex items-center gap-3 sm:gap-4">
       <div
@@ -76,7 +79,7 @@ export const SpellHeader = React.memo(
 
       <div className="flex min-w-0 flex-1 flex-col justify-center">
         <div className="flex items-center justify-between gap-4">
-          <div className="flex min-w-0 items-center gap-2">
+          <div className={cn('flex min-w-0 items-center gap-2', textVeil)}>
             {/* Two lines before cutting, between words: truncated on a phone, "Bola de Fogo" and
                 "Bola de Fogo Adiável" both read "Bola ..." */}
             <h3
@@ -115,6 +118,7 @@ export const SpellHeader = React.memo(
               SEPARATOR,
               // On phones "Learned" is only its check: no "•" after it ("✓ • Level 3")
               isLearned && LEARNED_ICON_ONLY,
+              textVeil,
             )}
           >
             {isLearned && (

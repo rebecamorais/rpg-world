@@ -4,6 +4,7 @@ import {
   Float32BufferAttribute,
   MeshStandardMaterial,
   SRGBColorSpace,
+  type Texture,
 } from 'three';
 
 import { type V3, cross, dot, length, sub } from './math';
@@ -18,6 +19,25 @@ export interface DiceTheme {
   glow: string;
   font: string;
 }
+
+/** What a natural 20 and a natural 1 turn the die into. */
+export type Metal = 'gold' | 'red';
+
+/** Dark numbers on the gold, where white can't be read; white ones on the red. */
+const METALS: Record<Metal, Pick<DiceTheme, 'body' | 'shade' | 'edge' | 'ink'>> = {
+  gold: {
+    body: 'rgb(255, 196, 64)',
+    shade: 'rgb(214, 144, 28)',
+    edge: 'rgb(255, 222, 130)',
+    ink: 'rgb(38, 20, 0)',
+  },
+  red: {
+    body: 'rgb(190, 16, 28)',
+    shade: 'rgb(120, 4, 14)',
+    edge: 'rgb(255, 96, 96)',
+    ink: 'rgb(255, 255, 255)',
+  },
+};
 
 const COLUMNS = 5;
 const ROWS = 4;
@@ -179,6 +199,13 @@ function buildGeometry(kind: DieKind): BufferGeometry {
   return geometry;
 }
 
+function texture(drawing: HTMLCanvasElement) {
+  const map = new CanvasTexture(drawing);
+  map.colorSpace = SRGBColorSpace;
+  map.anisotropy = 4;
+  return map;
+}
+
 /** Geometry and drawing of each kind, made on first use and freed together. */
 export class DiceMeshes {
   private readonly made = new Map<
@@ -186,18 +213,34 @@ export class DiceMeshes {
     { geometry: BufferGeometry; map: CanvasTexture; material: MeshStandardMaterial }
   >();
 
+  private readonly metals = new Map<Metal, MeshStandardMaterial>();
+
   constructor(private readonly theme: DiceTheme) {}
+
+  /** The d20 in metal. A metal shows what is around it: without `around` it would be almost black. */
+  metal(metal: Metal, around: Texture) {
+    const known = this.metals.get(metal);
+    if (known) return known;
+    const made = new MeshStandardMaterial({
+      map: texture(drawFaces('D20', { ...this.theme, ...METALS[metal] })),
+      envMap: around,
+      metalness: 0.9,
+      roughness: 0.24,
+      transparent: true,
+    });
+    this.metals.set(metal, made);
+    return made;
+  }
 
   of(kind: DieKind) {
     const known = this.made.get(kind);
     if (known) return known;
-    const map = new CanvasTexture(drawFaces(kind, this.theme));
-    map.colorSpace = SRGBColorSpace;
-    map.anisotropy = 4;
+    const map = texture(drawFaces(kind, this.theme));
     const made = {
       geometry: buildGeometry(kind),
       map,
-      material: new MeshStandardMaterial({ map, roughness: 0.48, metalness: 0 }),
+      // Transparent from the start: turned on later, without a new shader, it does nothing
+      material: new MeshStandardMaterial({ map, roughness: 0.48, metalness: 0, transparent: true }),
     };
     this.made.set(kind, made);
     return made;
@@ -209,6 +252,11 @@ export class DiceMeshes {
       map.dispose();
       material.dispose();
     }
+    for (const material of this.metals.values()) {
+      material.map?.dispose();
+      material.dispose();
+    }
     this.made.clear();
+    this.metals.clear();
   }
 }

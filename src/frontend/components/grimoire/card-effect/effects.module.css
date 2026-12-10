@@ -671,42 +671,86 @@
 }
 
 /* ---------- The text's backdrop ----------
-   Under an effect, the host puts its reading text (a spell's rules) on this: a see-through veil of
-   the card's own colour with a fine dot grain in the tint, its edges fading out (no hard box). It
-   all sits on ::before, behind the text, so the mask never touches the letters. No blur. */
+   Under an effect, the host puts its reading text (a spell's rules) on .textBackdrop: an almost
+   opaque veil with a row of fine dots around it, in the tint; and its short texts (the name, the
+   details) on .textVeil, the same veil with no dots. Nothing with a texture goes behind letters
+   (decision 27, revised on 10/12 after a reader's feedback). The veils sit on ::before, behind the
+   text, so the mask never touches the letters. No blur. */
+.textVeil,
 .textBackdrop {
+  /* So opaque that text passes 4.5:1 whatever an effect paints behind it, pure white or black
+     included (text-veil.unit.test.ts proves it for this number) */
+  --veil: color-mix(in srgb, var(--card), transparent 12%);
   position: relative;
   isolation: isolate;
 }
+:global(:root[data-theme='light']) .textBackdrop {
+  /* Grey, so on a light page the box still shows as one */
+  --veil: color-mix(in srgb, #e4e4e7, transparent 12%);
+}
+.textVeil::before,
 .textBackdrop::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  background: var(--veil);
+  /* Soft edges on every side, all of them outside the text */
+  mask-image:
+    linear-gradient(
+      to right,
+      transparent,
+      #000 var(--soft),
+      #000 calc(100% - var(--soft)),
+      transparent
+    ),
+    linear-gradient(to bottom, transparent, #000 6px, #000 calc(100% - 6px), transparent);
+  mask-composite: intersect;
+}
+.textVeil::before {
+  --soft: 10px;
+  /* 2px more than the fade: a line at a half pixel still has the full veil behind its edge */
+  inset: -8px -12px;
+}
+.textBackdrop::before {
+  --soft: 8px;
+  inset: 0;
+}
+/* The dot grain frames the text and never goes behind it: one row of dots on each side */
+.textBackdrop::after {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
-  border-radius: 0.75rem;
-  background:
-    radial-gradient(
-        color-mix(in oklab, var(--grimoire-tint, currentColor), transparent 55%) 0.75px,
-        transparent 1.25px
-      )
-      0 0 / 9px 9px,
-    color-mix(in srgb, var(--card), transparent 45%);
-  /* Soft edges on every side, but full strength across the text */
-  mask-image:
-    linear-gradient(to right, transparent, #000 4%, #000 96%, transparent),
-    linear-gradient(to bottom, transparent, #000 14px, #000 calc(100% - 14px), transparent);
-  mask-composite: intersect;
+  padding: 9px;
+  background: radial-gradient(
+      color-mix(in oklab, var(--grimoire-tint, currentColor), transparent 45%) 0.75px,
+      transparent 1.25px
+    )
+    0 0 / 9px 9px round;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
 }
-:global(:root[data-theme='light']) .textBackdrop::before {
-  /* Grey, not tinted: on a light page the tinted veil left the text short of contrast */
-  background:
-    radial-gradient(rgb(24 24 27 / 0.16) 0.75px, transparent 1.25px) 0 0 / 9px 9px,
-    color-mix(in srgb, #e4e4e7, transparent 18%);
+:global(:root[data-theme='light']) .textBackdrop::after {
+  background-image: radial-gradient(rgb(24 24 27 / 0.3) 0.75px, transparent 1.25px);
+}
+
+/* Who asks for contrast or for less transparency gets a plain surface under the text */
+@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+  .textVeil,
+  .textBackdrop {
+    --veil: var(--card) !important;
+  }
+  .textBackdrop::after {
+    display: none;
+  }
 }
 
 @media (forced-colors: active) {
   .layer,
-  .textBackdrop::before {
+  .textVeil::before,
+  .textBackdrop::before,
+  .textBackdrop::after {
     display: none;
   }
 }

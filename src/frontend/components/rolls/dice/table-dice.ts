@@ -9,6 +9,11 @@ export interface TableDie {
   value: number;
   /** False for the d20 that advantage or disadvantage drops. */
   kept: boolean;
+  /**
+   * The engine's principal d20, the one that counts: what stands out and turns to metal. Only the
+   * engine says which it is; another d20 of the formula can be kept and show the same number.
+   */
+  principal: boolean;
 }
 
 /** More than this many solids is noise on a phone, and slow: the flat dice take over. */
@@ -24,15 +29,19 @@ const SINGLE: Partial<Record<number, DieKind>> = {
 };
 
 /** The solids of one die of the engine. A d100's 100 is "00" and "0". Null without a solid (d2, d3). */
-function solids(faces: number, value: number, kept: boolean): TableDie[] | null {
+function solids(
+  faces: number,
+  value: number,
+  { kept, principal }: Pick<TableDie, 'kept' | 'principal'>,
+): TableDie[] | null {
   if (faces === 100) {
     return [
-      { kind: 'tens', value: (Math.floor(value / 10) % 10) * 10, kept },
-      { kind: 'units', value: value % 10, kept },
+      { kind: 'tens', value: (Math.floor(value / 10) % 10) * 10, kept, principal },
+      { kind: 'units', value: value % 10, kept, principal },
     ];
   }
   const kind = SINGLE[faces];
-  return kind ? [{ kind, value, kept }] : null;
+  return kind ? [{ kind, value, kept, principal }] : null;
 }
 
 /**
@@ -44,7 +53,8 @@ export function tableDice(result: Pick<RollResult, 'parts'>): TableDie[] | null 
   for (const part of result.parts) {
     if (part.kind !== 'dice') continue;
     for (const [index, value] of part.rolls.entries()) {
-      const own = solids(part.faces, value, !part.principal || part.principal.kept === index);
+      const principal = part.principal?.kept === index;
+      const own = solids(part.faces, value, { kept: !part.principal || principal, principal });
       if (!own) return null;
       dice.push(...own);
       if (dice.length > MAX_TABLE_DICE) return null;
@@ -55,13 +65,14 @@ export function tableDice(result: Pick<RollResult, 'parts'>): TableDie[] | null 
 
 /** The solids a press will need, known before its answer: they can be in the air while it waits. */
 export function plannedKinds(dice: readonly PressedDice[], mode: RollMode): DieKind[] | null {
-  const principal = dice.filter(({ faces }) => faces === 20);
-  const oneD20 = principal.length === 1 && principal[0].count === 1 ? principal[0] : null;
+  // As the engine finds it: the only 1d20, with or without a 2d20 beside it
+  const d20s = dice.filter(({ faces, count }) => faces === 20 && count === 1);
+  const oneD20 = d20s.length === 1 ? d20s[0] : null;
   const kinds: DieKind[] = [];
   for (const term of dice) {
     const twice = mode === 'critical' || (term === oneD20 && mode !== 'normal');
     const count = term.count * (twice ? 2 : 1);
-    const own = solids(term.faces, 1, true);
+    const own = solids(term.faces, 1, { kept: true, principal: false });
     if (!own || kinds.length + own.length * count > MAX_TABLE_DICE) return null;
     for (let i = 0; i < count; i += 1) kinds.push(...own.map((die) => die.kind));
   }

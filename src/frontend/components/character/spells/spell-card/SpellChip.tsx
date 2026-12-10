@@ -26,11 +26,15 @@ export function SpellChip({
   const baseStyles =
     'inline-flex items-center gap-1.5 rounded px-2 py-1 text-xs font-medium uppercase transition-colors';
 
+  // The tinted ones over the card's own colour: a drawing behind the card never crosses the text
   const variants = {
     default: 'border-border bg-muted text-muted-foreground group-hover:text-foreground border',
-    accent: 'border-spell-muted bg-spell-surface text-spell-flare border',
-    concentration: 'border-warning-muted bg-warning-surface text-warning-flare border',
-    ritual: 'border-info-muted bg-info-surface text-info-flare border',
+    accent:
+      'border-spell-muted bg-card from-spell-surface to-spell-surface bg-linear-to-r text-spell-flare border',
+    concentration:
+      'border-warning-muted bg-card from-warning-surface to-warning-surface bg-linear-to-r text-warning-flare border',
+    ritual:
+      'border-info-muted bg-card from-info-surface to-info-surface bg-linear-to-r text-info-flare border',
   };
 
   const content = (

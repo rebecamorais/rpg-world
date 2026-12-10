@@ -87,7 +87,12 @@ Sucesso é ter uma coleção de peças pequenas e combináveis que funcionem em 
     - **Faixa no topo:** fogo (`flame-ribbons`), força (`arcane-paths`) e psíquico (`resonance`).
     - **Card inteiro, esticado:** trovão (`thunder-soundwaves`), elétrico (`lightning-branches`), veneno (`toxic-mist-filaments`), cortante (`slashing-slash-marks`), contundente (`impact-fractures`) e perfurante (`piercing-needle-thrusts`).
     - **Na altura do card, sem deformar:** frio (`frost-crystals`), ácido (`acid-bloom`) e necrótico (`necrotic-stag-skull`).
-    - **Leitura:** com efeito, o texto das regras fica numa caixa translúcida com grão de pontinhos (`effectTextBackdrop`); no tema claro ela é cinza.
+    - **Leitura (revista pela dona em 10/12):** nada com textura passa atrás das letras. O texto das regras fica num véu quase opaco (88%), com os pontinhos só na borda (`effectTextBackdrop`); no tema claro o véu é cinza. O nome e os detalhes do cabeçalho ficam no mesmo véu, sem pontinhos (`effectTextVeil`), e os selos e botões do card são opacos.
+      - **Por quê:** uma pessoa contou que os pontinhos atrás do texto atrapalhavam a leitura. Medido contra o pior ponto do fundo, o texto das regras chegava a 2,7:1 no tema escuro, e a linha da escola e da edição a 1,0:1, onde um traço claro passava atrás dela. O WCAG pede 4,5:1.
+      - **Depois:** com os 21 efeitos do mapa, o pior ponto é 11:1 no texto das regras e 4,9:1 no cabeçalho.
+      - **Garantia:** `text-veil.unit.test.ts` prova o véu contra branco e preto puros, e `e2e/spell-contrast.e2e.test.ts` mede o card de verdade com uma chapa dessas no lugar do desenho. Um desenho novo não tem como ser pior.
+      - **Quem pede mais contraste ou menos transparência** no sistema (`prefers-contrast`, `prefers-reduced-transparency`) recebe o véu opaco e sem pontinhos.
+      - **O que o WCAG não cobre:** a razão de contraste não mede o cansaço de ler sobre uma textura. Por isso a textura saiu de trás do texto, em vez de só ficar mais fraca.
     - **Ainda não validados:** o radiante (`sunburst`, em CSS) e os 8 efeitos de escola em CSS. Ficam no código para as magias sem dano, mas a decisão sobre eles está aberta.
     - **Limpeza:** os 13 efeitos antigos em CSS que os desenhos substituíram saíram da biblioteca. As medições deles ficam na doc dos efeitos, como registro.
 

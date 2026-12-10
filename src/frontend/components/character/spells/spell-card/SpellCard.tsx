@@ -3,7 +3,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
 
 import type { CardBorder } from '@frontend/components/grimoire/card-border/types';
-import { effectTextBackdrop } from '@frontend/components/grimoire/card-effect/CardEffect';
+import {
+  effectTextBackdrop,
+  effectTextVeil,
+} from '@frontend/components/grimoire/card-effect/CardEffect';
 import type { CardEffect } from '@frontend/components/grimoire/card-effect/types';
 import { AppIcon } from '@frontend/components/ui/icon';
 import { useIsSpellPending } from '@frontend/hooks/useCharacterSpells';
@@ -148,6 +151,7 @@ export const SpellCard = React.memo(function SpellCard({
           isLearned={isLearned}
           showLevel={showLevel}
           action={quickAction}
+          textVeil={effect && isExpanded ? effectTextVeil : undefined}
         />
 
         {/* Expandable Content with Grid Transition */}

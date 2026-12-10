@@ -101,12 +101,27 @@ describe('DiceTray', () => {
     to(landing);
     expect(dice.start).toHaveBeenCalledOnce();
     expect(dice.land).toHaveBeenCalledExactlyOnceWith(
-      [{ kind: 'D20', value: 17, kept: true }],
+      [{ kind: 'D20', value: 17, kept: true, principal: true }],
       700,
-      { critical: undefined },
+      { critical: undefined, metal: null },
     );
     to({ phase: 'result', request, roll } as State);
     expect(dice.finish).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    ['20 natural', { natural20: true, natural1: false, critical: true }, 'gold'],
+    ['20 natural fora de ataque', { natural20: true, natural1: false, critical: false }, 'gold'],
+    ['1 natural', { natural20: false, natural1: true, critical: false }, 'red'],
+    ['crítico no 19', { natural20: false, natural1: false, critical: true }, null],
+  ])('%s: o metal do dado', async (_, markers, metal) => {
+    const { to } = await show();
+    to(rolling());
+    to(rolling({ answered: true, landing: { roll: { ...roll, markers }, ms: 700 } }));
+    expect(fake.made[0].land).toHaveBeenCalledExactlyOnceWith(expect.any(Array), 700, {
+      critical: markers.critical,
+      metal,
+    });
   });
 
   it('sem resposta ou recusa: tira os dados da tela', async () => {
