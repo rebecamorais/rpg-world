@@ -68,7 +68,7 @@ function ActionCard({
   return (
     <li className="border-border bg-card flex flex-col gap-2 rounded-xl border p-3">
       <div>
-        <h3 className="text-heading font-sans wrap-anywhere">{name}</h3>
+        <h2 className="text-heading font-sans wrap-anywhere">{name}</h2>
         {(types || properties) && (
           <p className="text-caption text-muted-foreground">
             {[types, properties].filter(Boolean).join(' · ')}

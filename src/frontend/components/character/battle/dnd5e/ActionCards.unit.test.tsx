@@ -144,7 +144,7 @@ function Harness({ r }: { r: Roller }) {
 const names = () =>
   within(screen.getByTestId('battle-attacks'))
     .getAllByRole('listitem')
-    .map((li) => li.querySelector('h3')!.textContent);
+    .map((li) => li.querySelector('h2')!.textContent);
 
 describe('ActionCards', () => {
   it('as ações da Batalha: geradas, salvas, sem a oculta e sem a substituída, sem item no fim', () => {
