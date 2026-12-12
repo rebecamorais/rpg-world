@@ -293,8 +293,8 @@ export default function CharacterHeader() {
                     className="text-heading"
                   />
 
-                  {/* Level & PB Row */}
-                  <div className="flex items-center gap-6">
+                  {/* Level & PB Row: wraps on a narrow card, so the bonus is never cut off */}
+                  <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
                     <div className="flex shrink-0 items-center gap-2">
                       <FieldLabel htmlFor="char-level">{t('level')}</FieldLabel>
                       <NumberStepper
