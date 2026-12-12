@@ -143,7 +143,8 @@ function AddNpc({
           max={MAX_ENEMIES_PER_ADD}
           value={count}
           onValueChange={setCount}
-          className="w-20"
+          // As tall as the NPC select beside it, so both labels sit on one line
+          className="h-10 w-20"
         />
       </label>
       <div className="flex flex-col gap-1">

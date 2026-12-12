@@ -5,6 +5,8 @@ import { useTranslations } from 'next-intl';
 import { RollTile } from '@frontend/components/rolls/RollTile';
 import type { PressedDice, Roller } from '@frontend/components/rolls/roll-request';
 import { Button } from '@frontend/components/ui/button';
+import { AppIcon } from '@frontend/components/ui/icon';
+import AppLink from '@frontend/demo/AppLink';
 
 import type { SheetAction } from '@shared/systems/dnd5e/actions/action-lifecycle';
 import type { WeaponItem } from '@shared/systems/dnd5e/actions/generated-actions';
@@ -68,7 +70,7 @@ function ActionCard({
   return (
     <li className="border-border bg-card flex flex-col gap-2 rounded-xl border p-3">
       <div>
-        <h3 className="text-heading font-sans wrap-anywhere">{name}</h3>
+        <h2 className="text-heading font-sans wrap-anywhere">{name}</h2>
         {(types || properties) && (
           <p className="text-caption text-muted-foreground">
             {[types, properties].filter(Boolean).join(' · ')}
@@ -137,6 +139,7 @@ export function ActionCards({
   roller,
   critical,
   onCriticalChange,
+  inventoryHref,
 }: {
   actions: readonly SheetAction[];
   itemOf: (ref: string | undefined) => NamedItem | null;
@@ -146,10 +149,24 @@ export function ActionCards({
   /** The actions whose next damage is critical. */
   critical: ReadonlySet<string>;
   onCriticalChange: (actionId: string, critical: boolean) => void;
+  /** Where weapons are equipped, for whoever can edit the sheet: the empty list points there. */
+  inventoryHref?: string;
 }) {
   const t = useTranslations('rolls.battle');
   if (actions.length === 0) {
-    return <p className="text-muted-foreground text-sm">{t('attacksEmpty')}</p>;
+    return (
+      <div className="flex flex-col items-start gap-3">
+        <p className="text-muted-foreground text-sm">{t('attacksEmpty')}</p>
+        {inventoryHref && (
+          <Button asChild variant="outline" className="pointer-coarse:h-11">
+            <AppLink href={inventoryHref}>
+              <AppIcon name="Backpack" size={16} aria-hidden="true" />
+              {t('attacksEmptyLink')}
+            </AppLink>
+          </Button>
+        )}
+      </div>
+    );
   }
   return (
     <ul className="grid gap-3 xl:grid-cols-2" data-testid="battle-attacks">
