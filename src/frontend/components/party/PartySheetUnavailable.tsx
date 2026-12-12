@@ -27,7 +27,10 @@ export function PartySheetUnavailable({
       description={missing ? t('missingDescription') : t('privateDescription')}
       className="w-full max-w-lg"
       action={
-        <AppLink href={`/parties/${partyId}`} className="text-primary-flare text-sm underline">
+        <AppLink
+          href={`/parties/${partyId}`}
+          className="text-primary-flare touch-target text-sm underline"
+        >
           {t('back')}
         </AppLink>
       }
