@@ -225,6 +225,27 @@ describe('ActionCards', () => {
       />,
     );
     expect(screen.getByText(t.attacksEmpty)).toBeInTheDocument();
+    // Without a place to equip (a sheet only read), no way to the Inventory
+    expect(screen.queryByRole('link', { name: t.attacksEmptyLink })).not.toBeInTheDocument();
+  });
+
+  it('sem ações, para quem edita: um toque leva ao Inventário', () => {
+    renderWithProviders(
+      <ActionCards
+        actions={[]}
+        attackBonusOf={() => null}
+        damageOf={() => []}
+        itemOf={() => null}
+        roller={roller()}
+        critical={new Set()}
+        onCriticalChange={vi.fn()}
+        inventoryHref="/system/dnd5e/character/c1/inventory?party=p1"
+      />,
+    );
+    expect(screen.getByRole('link', { name: t.attacksEmptyLink })).toHaveAttribute(
+      'href',
+      '/system/dnd5e/character/c1/inventory?party=p1',
+    );
   });
 
   it('useCriticalMarks: um acerto sem crítico não marca', () => {

@@ -2198,6 +2198,7 @@
       "skills": "Perícias",
       "abilities": "Testes de atributo",
       "attacksEmpty": "Nenhum ataque ainda. Equipe uma arma na aba Inventário, ou escreva uma ação lá.",
+      "attacksEmptyLink": "Ir para o Inventário",
       "damage": "Dano",
       "halfHint": "{rule}: metade do bônus de proficiência, arredondada para baixo.",
       "roll": "Rolar {what}",
