@@ -2303,6 +2303,7 @@
     "panel": {
       "label": "Rolls",
       "idle": "Tap a number to roll it.",
+      "idleDice": "Tap a die to roll it.",
       "rolling": "Rolling…",
       "slow": "Still waiting for the server…",
       "skip": "Rolling… tap to see it now",

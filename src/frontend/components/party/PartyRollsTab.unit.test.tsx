@@ -119,6 +119,13 @@ describe('PartyRollsTab', () => {
     sessionStorage.clear();
   });
 
+  it('antes da primeira rolagem, o painel pede um dado, não um número', async () => {
+    await open();
+    const panel = screen.getByTestId('roll-panel');
+    expect(within(panel).getByText(t.panel.idleDice)).toBeInTheDocument();
+    expect(within(panel).queryByText(t.panel.idle)).not.toBeInTheDocument();
+  });
+
   it('começa aberta: a rolagem vai à mesa, e o botão diz isso', async () => {
     answers(rolled());
     await open();

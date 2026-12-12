@@ -2303,6 +2303,7 @@
     "panel": {
       "label": "Rolagens",
       "idle": "Toque em um número para rolar.",
+      "idleDice": "Toque em um dado para rolar.",
       "rolling": "Rolando…",
       "slow": "Ainda esperando o servidor…",
       "skip": "Rolando… toque para ver agora",
