@@ -52,11 +52,21 @@ function spells(count: number, offset = 0): Spell[] {
   }));
 }
 
+/** A class's content as the API gives it: only casters have `spellcasting`. */
+function classContent(url: string) {
+  const id = new URLSearchParams(url.split('?')[1]).get('class');
+  const casters = ['bard', 'cleric', 'druid', 'paladin', 'ranger', 'sorcerer', 'warlock', 'wizard'];
+  return {
+    classId: id,
+    ...(casters.includes(id ?? '') && { spellcasting: { ability: 'INT' } }),
+  };
+}
+
 /** Query params of every spell search so far, prefetches of the next page included. */
 function queries() {
-  return api.get.mock.calls.map(([url]) =>
-    Object.fromEntries(new URLSearchParams((url as string).split('?')[1])),
-  );
+  return api.get.mock.calls
+    .filter(([url]) => !(url as string).startsWith('/api/content/classes'))
+    .map(([url]) => Object.fromEntries(new URLSearchParams((url as string).split('?')[1])));
 }
 
 /** Query params of the last search the user asked for (not a prefetch of the next page). */
@@ -86,9 +96,22 @@ describe('SpellSearchDialog', () => {
     api.get.mockReset();
     catalog.list = [frightened('2014', 'Frightened'), frightened('2024', 'Frightened')];
     api.get.mockImplementation(async (url: string) => {
+      if (url.startsWith('/api/content/classes')) return classContent(url);
       const page = Number(new URLSearchParams(url.split('?')[1]).get('page'));
       return { data: spells(12, page * 12), total: 30 };
     });
+  });
+
+  it('classe que não conjura (Guerreiro) não vira filtro: a lista abre com magias', async () => {
+    renderDialog('Fighter');
+
+    await waitFor(() => expect(lastQuery().class).toBeUndefined());
+    // Nothing the person set: no filter counted, and the class select says all classes
+    expect(screen.getByRole('button', { name: 'Filters' })).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: t.filterLabels.class })).toHaveTextContent(
+      t.allClasses,
+    );
+    expect(await screen.findByText('Spell 0')).toBeInTheDocument();
   });
 
   it('manda a condição escolhida para a busca', async () => {

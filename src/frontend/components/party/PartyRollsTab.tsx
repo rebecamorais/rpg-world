@@ -72,6 +72,7 @@ function Sheets({ id, title, sheets }: { id: string; title: string; sheets: Shee
 export function PartyRollsTab({ partyId }: { partyId: string }) {
   const t = useTranslations('parties.rolls');
   const tTarget = useTranslations('rolls.target');
+  const tPanel = useTranslations('rolls.panel');
   const { party } = useParty(partyId);
   const { characters: npcs } = useCharacters('npc');
   const { hidden, setHidden } = useHiddenRolls(partyId);
@@ -170,6 +171,7 @@ export function PartyRollsTab({ partyId }: { partyId: string }) {
           </>
         }
         labelOf={labelOf}
+        idleHint={tPanel('idleDice')}
         onRollHere={(request) =>
           session.roll(request, async () => rollFreeHere(request.what, request.mode, who), {
             deliberate: true,

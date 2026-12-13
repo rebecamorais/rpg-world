@@ -22,6 +22,7 @@ import { Input } from '@frontend/components/ui/input';
 import { SelectField } from '@frontend/components/ui/select-field';
 import { DAMAGE_THEMES } from '@frontend/constants/damage-themes';
 import { useCharacterState } from '@frontend/context/CharacterContext';
+import { useClassResources } from '@frontend/hooks/useClassResources';
 import { useConditions } from '@frontend/hooks/useConditions';
 import { useDebouncedValue } from '@frontend/hooks/useDebouncedValue';
 import { useSpells } from '@frontend/hooks/useSpells';
@@ -87,12 +88,23 @@ export default function SpellSearchDialog({
   // Starts on the character's class when it names one of the system's, and on the edition most
   // of their spells are from. Those came from the sheet, not from the person: they don't count as
   // filters, and clearing goes back to them
-  const [sheetFilters] = useState<Filters>(() => ({
+  const [sheetFilters, setSheetFilters] = useState<Filters>(() => ({
     ...NO_FILTERS,
     edition: inferEdition(learnedSpells),
     class: matchCharacterClass(character?.class),
   }));
   const [filters, setFilters] = useState<Filters>(sheetFilters);
+  // A class that casts no spells (a Fighter, a Rogue) has no list: starting on it would show
+  // "no spells" for a filter the person never set, and clearing would land on it again
+  const { content: sheetClassContent } = useClassResources(
+    sheetFilters.edition ?? undefined,
+    sheetFilters.class,
+  );
+  if (sheetClassContent && !sheetClassContent.spellcasting && sheetFilters.class) {
+    const sheetClass = sheetFilters.class;
+    setSheetFilters({ ...sheetFilters, class: null });
+    setFilters((prev) => (prev.class === sheetClass ? { ...prev, class: null } : prev));
+  }
   const setFilter = <K extends keyof Filters>(key: K, value: Filters[K]) =>
     setFilters((prev) => ({ ...prev, [key]: value }));
   const activeFilterCount = (Object.keys(filters) as (keyof Filters)[]).filter(

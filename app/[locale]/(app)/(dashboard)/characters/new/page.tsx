@@ -36,7 +36,7 @@ export default async function NewCharacterPage({ searchParams }: { searchParams:
       eyebrow={
         <Link
           href={kind === 'npc' ? '/characters/npcs' : '/characters'}
-          className="hover:text-foreground focus-ring rounded-sm"
+          className="hover:text-foreground focus-ring touch-target rounded-sm"
         >
           {tCommon('back')}
         </Link>

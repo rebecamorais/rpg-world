@@ -135,6 +135,7 @@ export function RollPanel({
   labelOf,
   next,
   onRollHere,
+  idleHint,
 }: {
   session: RollSession;
   /** The party rolls go to now: only its hidden rolls can be revealed from here. */
@@ -148,6 +149,8 @@ export function RollPanel({
   next?: (request: RollRequest, roll: HistoryEntry) => ReactNode;
   /** Rolls in this browser; only after the person asks, only when there was no answer. */
   onRollHere: (request: RollRequest) => void;
+  /** What to tap before the first roll, when the screen's buttons are not numbers (dice). */
+  idleHint?: string;
 }) {
   const t = useTranslations('rolls.panel');
   const tResult = useTranslations('rolls.result');
@@ -239,7 +242,9 @@ export function RollPanel({
 
       <div data-testid="roll-state" data-phase={state.phase}>
         {state.phase === 'idle' && (
-          <p className="text-muted-foreground flex min-h-10 items-center text-sm">{t('idle')}</p>
+          <p className="text-muted-foreground flex min-h-10 items-center text-sm">
+            {idleHint ?? t('idle')}
+          </p>
         )}
         {state.phase === 'rolling' && <RollingView rolling={state} onSkip={controller.reveal} />}
         {state.phase === 'result' && (

@@ -104,9 +104,9 @@ export function CheckTiles(props: { display: Display; roller: Roller }) {
     <div className="flex flex-col gap-5">
       {groups.map(({ id, checks }) => (
         <section key={id} aria-labelledby={`battle-${id}`}>
-          <h3 id={`battle-${id}`} className="mb-2 font-sans text-sm font-semibold">
+          <h2 id={`battle-${id}`} className="mb-2 font-sans text-sm font-semibold">
             {t(`battle.${id}`)}
-          </h3>
+          </h2>
           <Tiles id={id} checks={checks} {...props} />
         </section>
       ))}

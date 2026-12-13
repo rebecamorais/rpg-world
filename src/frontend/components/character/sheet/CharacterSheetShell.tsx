@@ -81,7 +81,7 @@ export function CharacterSheetShell({ children }: { children: ReactNode }) {
         action={
           <AppLink
             href={partyId ? `/parties/${partyId}` : '/characters'}
-            className="text-primary-flare text-sm underline"
+            className="text-primary-flare touch-target text-sm underline"
           >
             {tCommon('back')}
           </AppLink>

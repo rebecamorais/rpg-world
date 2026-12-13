@@ -2198,6 +2198,7 @@
       "skills": "Skills",
       "abilities": "Ability checks",
       "attacksEmpty": "No attacks yet. Equip a weapon in the Inventory tab, or write an action there.",
+      "attacksEmptyLink": "Go to Inventory",
       "damage": "Damage",
       "halfHint": "{rule}: half your proficiency bonus, rounded down.",
       "roll": "Roll {what}",
@@ -2303,6 +2304,7 @@
     "panel": {
       "label": "Rolls",
       "idle": "Tap a number to roll it.",
+      "idleDice": "Tap a die to roll it.",
       "rolling": "Rolling…",
       "slow": "Still waiting for the server…",
       "skip": "Rolling… tap to see it now",

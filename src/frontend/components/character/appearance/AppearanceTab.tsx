@@ -126,7 +126,10 @@ export function AppearanceTab() {
       description={t('description')}
       titleClassName="text-character-flare"
       eyebrow={
-        <AppLink href={pagesPath} className="focus-ring hover:text-foreground underline">
+        <AppLink
+          href={pagesPath}
+          className="focus-ring touch-target hover:text-foreground underline"
+        >
           {t('back')}
         </AppLink>
       }

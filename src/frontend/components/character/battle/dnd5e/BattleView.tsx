@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 
+import { useSheetTabs } from '@frontend/components/character/sheet/useSheetTabs';
 import { HiddenToggle } from '@frontend/components/rolls/HiddenToggle';
 import { RollModePicker } from '@frontend/components/rolls/RollModePicker';
 import { RollPanel } from '@frontend/components/rolls/RollPanel';
@@ -15,10 +16,12 @@ import type { RollPress, RollRequest, Roller } from '@frontend/components/rolls/
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@frontend/components/ui/tabs';
 import { useCharacterMeta } from '@frontend/context/CharacterContext';
 import { useDemo } from '@frontend/demo/DemoContext';
+import { useSheetSource } from '@frontend/hooks/useSheetSource';
 import { rollTargetsQueryKey } from '@frontend/lib/query-keys';
 import { askRoll } from '@frontend/lib/rolls/ask-roll';
 import type { RollAnswer } from '@frontend/lib/rolls/roll-controller';
 import type { HistoryEntry } from '@frontend/lib/rolls/roll-history';
+import { CharacterTab } from '@frontend/types/character-sheet';
 
 import { SheetRollError } from '@shared/systems/dnd5e/dice/sheet-roll';
 
@@ -45,6 +48,8 @@ export function BattleView() {
   const t = useTranslations('rolls');
   const { id } = useCharacterMeta();
   const { isDemo } = useDemo();
+  const { readOnly } = useSheetSource(id);
+  const inventoryHref = useSheetTabs(id).find((tab) => tab.id === CharacterTab.INVENTORY)?.href;
   const queryClient = useQueryClient();
   const session = useRollSession();
   const sheet = useSheetRolls(id);
@@ -167,6 +172,7 @@ export function BattleView() {
               roller={roller}
               critical={marks.marked}
               onCriticalChange={marks.set}
+              inventoryHref={readOnly ? undefined : inventoryHref}
             />
           </TabsContent>
           <TabsContent value="saves" className="mt-0">
