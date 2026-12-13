@@ -43,4 +43,11 @@ describe('design tokens', () => {
   it('nenhum componente usa cor fixa em classe arbitrária', () => {
     expect(violations(ARBITRARY_COLOR)).toEqual([]);
   });
+
+  // Tailwind v4 reads `max-h-[--x]` as the literal `--x`, an invalid value the browser drops: the
+  // select's height cap vanished this way and the list of weapons grew past the screen. Write
+  // `max-h-(--x)` or `max-h-[var(--x)]`. Arbitrary properties (`md:[--x:1rem]`) don't match.
+  it('nenhuma classe usa variável CSS sem var() (sintaxe do Tailwind v3)', () => {
+    expect(violations(/\b[a-z][a-z-]*-\[--[\w-]+\]/g)).toEqual([]);
+  });
 });
