@@ -145,6 +145,7 @@ export function ItemRow({ entry, onQuantity, onRemove }: Props) {
                   {name}
                 </span>
               </span>
+              {item.homebrew && <HomebrewTag />}
               {entry.equipped && <EquippedTag />}
             </div>
           ) : (
@@ -181,6 +182,17 @@ export function ItemRow({ entry, onQuantity, onRemove }: Props) {
 }
 
 /** "Equipped", next to the name: this stack is at hand. */
+/** Made by the person, not from a book: the SRD and homebrew never look the same. */
+function HomebrewTag() {
+  const t = useTranslations('homebrew');
+  return (
+    <span className="border-border text-muted-foreground text-caption mt-0.5 inline-flex shrink-0 items-center gap-1 rounded-full border px-2 font-medium">
+      <AppIcon name="Wand2" size={12} aria-hidden="true" />
+      {t('badge')}
+    </span>
+  );
+}
+
 export function EquippedTag() {
   const t = useTranslations('characters.inventory');
   return (

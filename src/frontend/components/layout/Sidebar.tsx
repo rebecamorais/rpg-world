@@ -122,6 +122,12 @@ function SidebarContent({ withLogout = false }: { withLogout?: boolean }) {
               icon="Scroll"
               isActive={pathname?.startsWith('/characters')}
             />
+            <NavItem
+              href="/homebrew"
+              label={tDash('homebrew')}
+              icon="Wand2"
+              isActive={pathname?.startsWith('/homebrew')}
+            />
             {/* An open party lights its own link below instead; collapsed, they're out of view */}
             <NavItem
               href="/parties"

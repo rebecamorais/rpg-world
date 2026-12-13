@@ -1,0 +1,156 @@
+import type { Page } from '@playwright/test';
+
+import { characterUrl, createCharacter, expect, hydrated, person, test } from './support/fixtures';
+
+/*
+ * Homebrew, the first slice (docs/plans/homebrew-gap-analysis.md): Create → Save → Find → Use →
+ * Edit, with a weapon that goes from the Homebrew page to a backpack, the Battle and a roll the
+ * server makes, and survives a reload and its own deletion.
+ */
+
+async function createWeapon(page: Page, name: string) {
+  await page.goto('/homebrew');
+  await (await hydrated(page.getByRole('button', { name: 'New item' }).first())).click();
+  const dialog = page.getByRole('dialog', { name: 'New homebrew item' });
+
+  // A mistake first: the form says what's wrong and saves nothing
+  await dialog.getByLabel('Damage', { exact: true }).fill('1d7');
+  await dialog.getByRole('button', { name: 'Create item' }).click();
+  await expect(dialog.getByText('Write a name of up to 80 characters.')).toBeVisible();
+  await expect(dialog.getByText(/Use dice like 1d8 or 2d6/)).toBeVisible();
+
+  await dialog.getByLabel('Name').fill(name);
+  await dialog.getByLabel('Damage', { exact: true }).fill('1d8');
+  await dialog.getByRole('combobox', { name: 'Damage type' }).click();
+  await page.getByRole('option', { name: 'Radiant' }).click();
+  await dialog.getByLabel('Versatile').check();
+  await dialog.getByLabel('Two-handed damage').fill('1d10');
+  const created = page.waitForResponse(
+    (r) => r.url().endsWith('/api/homebrew/items') && r.request().method() === 'POST',
+  );
+  await dialog.getByRole('button', { name: 'Create item' }).click();
+  expect((await created).status()).toBe(201);
+  await expect(dialog).toBeHidden();
+}
+
+test.describe('homebrew: armas e itens próprios (#91)', () => {
+  test('cria, usa na mochila e na Batalha, edita, e a ficha guarda depois de excluir', async ({
+    page,
+    user: _,
+  }) => {
+    // The whole journey in one test: five screens and three saves
+    test.slow();
+    await page.goto('/homebrew');
+    await expect(page.getByText('No homebrew items yet')).toBeVisible();
+    await createWeapon(page, 'Moonblade');
+    const list = page.getByRole('list', { name: 'Weapons and items' });
+    await expect(list).toContainText('Moonblade');
+    await expect(list).toContainText('1d8 Radiant');
+
+    // Use: the backpack's Add item has it apart, with the Homebrew tag
+    const id = await createCharacter(page, 'Brewer');
+    await page.goto(characterUrl(id, '/inventory'));
+    await (await hydrated(page.getByRole('button', { name: 'Add item' }).first())).click();
+    const add = page.getByRole('dialog', { name: 'Add item' });
+    const own = add.getByRole('region', { name: 'My homebrew' });
+    await expect(own.getByRole('button', { name: 'Add Moonblade' })).toContainText('Homebrew');
+    // The row is there at once, but can be equipped only once the server saved it
+    const saved = page.waitForResponse(
+      (r) => r.url().includes('/inventory/items') && r.request().method() === 'POST' && r.ok(),
+    );
+    await own.getByRole('button', { name: 'Add Moonblade' }).click();
+    await expect(add).toBeHidden();
+    await saved;
+
+    await (await hydrated(page.getByRole('button', { name: 'Details for Moonblade' }))).click();
+    const equipped = page.waitForResponse(
+      (r) => r.url().includes('/inventory/items/') && r.request().method() === 'PATCH' && r.ok(),
+    );
+    await page.getByRole('button', { name: 'Equip Moonblade' }).click();
+    await equipped;
+    await expect(page.getByText('Made by you, not from the SRD.', { exact: false })).toBeVisible();
+
+    // The Battle builds the actions as for an SRD weapon, and the server rolls it
+    await page.goto(characterUrl(id, '/battle'));
+    const attack = page.getByRole('button', {
+      name: /^To hit .*Roll Attack: Moonblade \(melee\)$/,
+    });
+    await expect(attack).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: /^Damage \(two hands\) 1d10.*Moonblade \(melee\)$/ }),
+    ).toBeVisible();
+    // Damage, not the attack: a natural 20 would switch the next damage to a critical (4d6)
+    const rolled = page.waitForResponse(
+      (r) => r.url().endsWith('/api/rolls') && r.request().method() === 'POST',
+    );
+    await page
+      .getByRole('button', { name: /^Damage 1d8.*Roll Damage: Moonblade \(melee\)$/ })
+      .click();
+    expect((await rolled).status()).toBe(200);
+
+    // Edit: the change reaches the sheet that uses it
+    await page.goto('/homebrew');
+    await (await hydrated(page.getByRole('button', { name: 'Edit Moonblade' }))).click();
+    const edit = page.getByRole('dialog', { name: 'Edit homebrew item' });
+    await edit.getByLabel('Damage', { exact: true }).fill('2d6');
+    await edit.getByRole('button', { name: 'Save changes' }).click();
+    await expect(edit).toBeHidden();
+    await page.goto(characterUrl(id, '/battle'));
+    await expect(
+      page.getByRole('button', { name: /^Damage 2d6.*Roll Damage: Moonblade \(melee\)$/ }),
+    ).toBeVisible();
+
+    // Delete: out of the list, but the character keeps it, also after a reload
+    await page.goto('/homebrew');
+    await (await hydrated(page.getByRole('button', { name: 'Delete Moonblade' }))).click();
+    await page.getByRole('button', { name: 'Delete', exact: true }).click();
+    await expect(page.getByText('No homebrew items yet')).toBeVisible();
+    await page.goto(characterUrl(id, '/inventory'));
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Details for Moonblade' })).toBeVisible();
+  });
+
+  test('nome repetido é recusado com uma mensagem clara', async ({ page, user: _ }) => {
+    await createWeapon(page, 'Twin blade');
+    await page.getByRole('button', { name: 'New item' }).first().click();
+    const dialog = page.getByRole('dialog', { name: 'New homebrew item' });
+    await dialog.getByLabel('Name').fill('twin blade');
+    await dialog.getByRole('button', { name: 'Create item' }).click();
+    await expect(
+      dialog.getByText('You already have a homebrew item with this name.'),
+    ).toBeVisible();
+  });
+
+  test('outra pessoa não lista, não edita e não usa o item de alguém', async ({
+    page,
+    browser,
+    user: _,
+  }) => {
+    await createWeapon(page, 'Secret blade');
+    const items = (await (await page.request.get('/api/homebrew/items')).json()) as {
+      id: string;
+      key: string;
+    }[];
+    const [{ id, key }] = items;
+
+    const stranger = await person(browser, 'homebrew-stranger');
+    expect(await (await stranger.page.request.get('/api/homebrew/items')).json()).toEqual([]);
+    const put = await stranger.page.request.put(`/api/homebrew/items/${id}`, {
+      data: { name: 'Stolen', edition: '2024', category: 'gear' },
+    });
+    expect(put.status()).toBe(404);
+    expect((await stranger.page.request.delete(`/api/homebrew/items/${id}`)).status()).toBe(404);
+
+    // Their backpack refuses the key: they can't read the item
+    const theirs = await createCharacter(stranger.page, 'Thief');
+    const inventory = await (
+      await stranger.page.request.get(`/api/characters/${theirs}/inventory`)
+    ).json();
+    const backpack = inventory.containers.find((c: { kind: string }) => c.kind === 'backpack');
+    const added = await stranger.page.request.post(`/api/characters/${theirs}/inventory/items`, {
+      data: { ref: key, containerId: backpack.id, quantity: 1 },
+    });
+    expect(added.status()).toBe(404);
+    await stranger.context.close();
+  });
+});

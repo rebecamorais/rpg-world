@@ -24,3 +24,5 @@ export const partyChestMutationKey = (partyId: string) =>
 export const rollTargetsQueryKey = (characterId: string) => ['roll-targets', characterId] as const;
 /** Every character's roll targets: a party notice may change any of them. */
 export const ROLL_TARGETS_QUERY_KEY = ['roll-targets'] as const;
+/** The person's own homebrew items (the Homebrew page and the backpack's Add item). */
+export const HOMEBREW_ITEMS_QUERY_KEY = ['homebrew-items'] as const;

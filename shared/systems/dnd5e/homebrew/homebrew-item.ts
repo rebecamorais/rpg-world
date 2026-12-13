@@ -10,7 +10,7 @@ import { EDITIONS } from '../content/editions';
  */
 
 /** The `source` part of a homebrew content key: `dnd5e:homebrew:item:<uuid>`. */
-export const HOMEBREW_SOURCE = 'homebrew';
+const HOMEBREW_SOURCE = 'homebrew';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const HOMEBREW_ITEM_KEY = /^dnd5e:homebrew:item:([0-9a-f-]{36})$/;
@@ -88,4 +88,3 @@ export const homebrewItemInputSchema = z
   });
 
 export type HomebrewItemInput = z.infer<typeof homebrewItemInputSchema>;
-export type HomebrewWeapon = z.infer<typeof weaponSchema>;

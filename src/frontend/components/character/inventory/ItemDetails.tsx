@@ -1,6 +1,6 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
 
 import { RulesText } from '@frontend/components/content/RulesText';
 import { UntranslatedNotice } from '@frontend/components/content/UntranslatedNotice';
@@ -17,6 +17,8 @@ export function ItemDetails({ item, nested = false }: { item: ItemDto; nested?: 
   const tCategory = useTranslations('characters.inventory.category');
   const tProps = useTranslations('characters.inventory.properties');
   const tDamage = useTranslations('spellsData.damageTypes');
+  const tHomebrew = useTranslations('homebrew');
+  const format = useFormatter();
   const fmt = useItemFormat();
   const source = parseContentKey(item.key)?.source ?? '';
 
@@ -53,6 +55,13 @@ export function ItemDetails({ item, nested = false }: { item: ItemDto; nested?: 
   return (
     <div className="flex flex-col gap-3 text-sm">
       {item.untranslated && <UntranslatedNotice compact={nested} />}
+      {item.homebrew && (
+        <p className="text-muted-foreground text-caption">
+          {tHomebrew('badgeHint', {
+            date: format.dateTime(new Date(item.homebrew.updatedAt), { dateStyle: 'medium' }),
+          })}
+        </p>
+      )}
       {stats.length > 0 && (
         <dl className="grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-3">
           {stats.map(({ label, value }) => (

@@ -5,8 +5,6 @@ import type { ItemCatalog } from '@backend/contexts/items/domain/item.repo';
 import { HomebrewItems, ItemsWithHomebrew } from './dnd5e/dnd5e-homebrew-items';
 import { SupabaseHomebrewEntryRepository } from './infrastructure/supabase-homebrew-entry.repository';
 
-export { HomebrewItems, ItemsWithHomebrew };
-
 /**
  * What people make (plan 2026-10-15-conteudo-e-homebrew). Read and written as the signed-in person:
  * RLS keeps every entry private to its author for now.

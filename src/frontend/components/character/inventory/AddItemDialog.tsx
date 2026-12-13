@@ -2,6 +2,8 @@
 
 import { useId, useMemo, useRef, useState } from 'react';
 
+import Link from 'next/link';
+
 import { useTranslations } from 'next-intl';
 
 import { Button } from '@frontend/components/ui/button';
@@ -17,6 +19,7 @@ import { AppIcon } from '@frontend/components/ui/icon';
 import { Input } from '@frontend/components/ui/input';
 import { SelectField } from '@frontend/components/ui/select-field';
 import { Skeleton } from '@frontend/components/ui/skeleton';
+import { useHomebrewItems } from '@frontend/hooks/useHomebrewItems';
 import { useItems } from '@frontend/hooks/useItems';
 
 import type { ItemDto } from '@backend/contexts/items/domain/item.repo';
@@ -26,6 +29,8 @@ import { EDITIONS, type Edition } from '@shared/systems/dnd5e/content/editions';
 import { ITEM_CATEGORIES, type ItemCategory } from '@shared/systems/dnd5e/content/item.schema';
 
 import { useItemFormat } from './useItemFormat';
+
+const NO_HOMEBREW: ItemDto[] = [];
 
 /** More rows than this is more than anyone scrolls: the search narrows it down. */
 const MAX_ROWS = 100;
@@ -40,16 +45,26 @@ interface Props {
   onPick: (item: ItemDto) => void;
   /** The sheet's accent colors (a character's dialog); the app's own without it. */
   style?: React.CSSProperties;
+  /** Also the person's own homebrew items (a character's backpack, never the party chest). */
+  withHomebrew?: boolean;
 }
 
 /** Search the SRD's common items and add one to the backpack. */
-export function AddItemDialog({ open, onOpenChange, initialEdition, onPick, style }: Props) {
+export function AddItemDialog({
+  open,
+  onOpenChange,
+  initialEdition,
+  onPick,
+  style,
+  withHomebrew = false,
+}: Props) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {open && (
         <AddItemContent
           initialEdition={initialEdition}
           style={style}
+          withHomebrew={withHomebrew}
           onPick={(item) => {
             onPick(item);
             onOpenChange(false);
@@ -64,18 +79,25 @@ function AddItemContent({
   initialEdition,
   onPick,
   style,
-}: Pick<Props, 'initialEdition' | 'onPick' | 'style'>) {
+  withHomebrew,
+}: Pick<Props, 'initialEdition' | 'onPick' | 'style' | 'withHomebrew'>) {
   const tAdd = useTranslations('characters.inventory.add');
   const tCategories = useTranslations('characters.inventory.categories');
   const tCategory = useTranslations('characters.inventory.category');
   const tEditions = useTranslations('spellsDrawer.editions');
+  const tHomebrew = useTranslations('homebrew');
   const { list, isLoading } = useItems();
+  // The person's own items, private to them; a failed read just leaves the section out
+  const own = useHomebrewItems({ enabled: !!withHomebrew });
+  // Disabled, a query still hands back what another screen cached: never offer it here then
+  const homebrew = withHomebrew ? own.list : NO_HOMEBREW;
   const fmt = useItemFormat();
 
   const [search, setSearch] = useState('');
   const [edition, setEdition] = useState<Edition | null>(initialEdition);
   const [category, setCategory] = useState<ItemCategory | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
+  const homebrewId = useId();
 
   const matches = useMemo(() => {
     const needle = normalizeSearch(search.trim());
@@ -90,6 +112,15 @@ function AddItemContent({
       );
     });
   }, [list, search, edition, category]);
+  // Homebrew goes on a sheet of either edition: the edition filter doesn't hide it
+  const ownMatches = useMemo(() => {
+    const needle = normalizeSearch(search.trim());
+    return homebrew.filter(
+      (item) =>
+        (!category || item.category === category) &&
+        (!needle || normalizeSearch(item.name).includes(needle)),
+    );
+  }, [homebrew, search, category]);
 
   const tooMany = matches.length > MAX_ROWS;
   const filtered = search.trim() !== '' || edition !== null || category !== null;
@@ -159,7 +190,7 @@ function AddItemContent({
       </DialogHeader>
 
       <p role="status" className="sr-only">
-        {isLoading ? tAdd('loading') : tAdd('count', { count: matches.length })}
+        {isLoading ? tAdd('loading') : tAdd('count', { count: matches.length + ownMatches.length })}
       </p>
 
       <div className="custom-scrollbar flex-1 overflow-y-auto p-2 sm:p-4" aria-busy={isLoading}>
@@ -175,7 +206,7 @@ function AddItemContent({
               </li>
             ))}
           </ul>
-        ) : matches.length === 0 ? (
+        ) : matches.length === 0 && ownMatches.length === 0 ? (
           <EmptyState
             icon="Search"
             title={tAdd('noResults')}
@@ -189,24 +220,61 @@ function AddItemContent({
             }
           />
         ) : (
-          <ul>
-            {matches.slice(0, MAX_ROWS).map((item) => (
-              <PickRow
-                key={item.key}
-                item={item}
-                label={tAdd('pick', { name: item.name })}
-                category={tCategory(item.category)}
-                edition={edition ? null : tEditions(item.edition)}
-                price={item.value !== null ? fmt.price(item.value) : null}
-                weight={item.weight !== null ? fmt.weight(item.weight) : null}
-                onPick={() => onPick(item)}
-              />
-            ))}
-          </ul>
+          <>
+            {ownMatches.length > 0 && (
+              <section aria-labelledby={`${homebrewId}-title`} className="mb-2">
+                <h3
+                  id={`${homebrewId}-title`}
+                  className="text-label text-muted-foreground flex items-center gap-1.5 px-3 py-1"
+                >
+                  <AppIcon name="Wand2" size={14} aria-hidden="true" />
+                  {tHomebrew('addSection')}
+                </h3>
+                <ul>
+                  {ownMatches.map((item) => (
+                    <PickRow
+                      key={item.key}
+                      item={item}
+                      label={tAdd('pick', { name: item.name })}
+                      category={`${tCategory(item.category)} · ${tHomebrew('badge')}`}
+                      edition={tEditions(item.edition)}
+                      price={null}
+                      weight={item.weight !== null ? fmt.weight(item.weight) : null}
+                      onPick={() => onPick(item)}
+                    />
+                  ))}
+                </ul>
+              </section>
+            )}
+            <ul>
+              {matches.slice(0, MAX_ROWS).map((item) => (
+                <PickRow
+                  key={item.key}
+                  item={item}
+                  label={tAdd('pick', { name: item.name })}
+                  category={tCategory(item.category)}
+                  edition={edition ? null : tEditions(item.edition)}
+                  price={item.value !== null ? fmt.price(item.value) : null}
+                  weight={item.weight !== null ? fmt.weight(item.weight) : null}
+                  onPick={() => onPick(item)}
+                />
+              ))}
+            </ul>
+          </>
         )}
         {tooMany && (
           <p className="text-muted-foreground text-caption px-3 py-2">
             {tAdd('tooMany', { max: MAX_ROWS })}
+          </p>
+        )}
+        {withHomebrew && !isLoading && (
+          <p className="px-3 py-2">
+            <Link
+              href="/homebrew"
+              className="text-character-flare text-sm underline-offset-4 hover:underline"
+            >
+              {tHomebrew('create')}
+            </Link>
           </p>
         )}
       </div>
