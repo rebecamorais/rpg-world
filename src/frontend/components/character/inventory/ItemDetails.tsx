@@ -20,7 +20,8 @@ export function ItemDetails({ item, nested = false }: { item: ItemDto; nested?: 
   const tHomebrew = useTranslations('homebrew');
   const format = useFormatter();
   const fmt = useItemFormat();
-  const source = parseContentKey(item.key)?.source ?? '';
+  // A homebrew key's source is `homebrew`: its tags link to the SRD book of its edition
+  const source = item.homebrew?.rulesSource ?? parseContentKey(item.key)?.source ?? '';
 
   const stats: { label: string; value: string }[] = [];
   stats.push({ label: t('category'), value: tCategory(item.category) });

@@ -1,5 +1,6 @@
 import type { ItemCatalog, ItemDto } from '@backend/contexts/items/domain/item.repo';
 
+import { editionSource } from '@shared/systems/dnd5e/content/editions';
 import {
   type HomebrewItemInput,
   homebrewItemInputSchema,
@@ -35,10 +36,11 @@ export function toHomebrewItemDto(entry: HomebrewEntry): ItemDto {
     ? parsed.data
     : { edition: (entry.data as { edition?: '2014' | '2024' })?.edition, category: 'gear' };
   const weapon = item.weapon;
+  const edition = item.edition === '2014' ? '2014' : '2024';
   return {
     key: homebrewItemKey(entry.id),
     id: entry.id,
-    edition: item.edition === '2014' ? '2014' : '2024',
+    edition,
     category: item.category ?? 'gear',
     name: entry.name,
     description: item.description || null,
@@ -53,7 +55,11 @@ export function toHomebrewItemDto(entry: HomebrewEntry): ItemDto {
     range: weapon?.range ?? null,
     magic: false,
     untranslated: false,
-    homebrew: { updatedAt: entry.updatedAt, archived: entry.archivedAt !== null },
+    homebrew: {
+      updatedAt: entry.updatedAt,
+      archived: entry.archivedAt !== null,
+      rulesSource: editionSource(edition),
+    },
     ...(weapon && { weaponCategory: weapon.weaponCategory }),
   };
 }

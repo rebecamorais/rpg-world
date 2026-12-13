@@ -1,3 +1,5 @@
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { ITEM_KEY } from '@shared/content/content-key';
@@ -140,5 +142,16 @@ describe('item homebrew', () => {
         weapon: { ...longsword.weapon, onHit: 'alert(1)' },
       }).success,
     ).toBe(false);
+  });
+});
+
+describe('a fonte `homebrew` da chave', () => {
+  it('nunca é o nome de uma fonte de conteúdo em arquivo', () => {
+    // `dnd5e:homebrew:item:<uuid>` só é inequívoca se nenhum livro se chamar `homebrew`
+    const sources = readdirSync(join(process.cwd(), 'content/dnd5e'), { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name);
+    expect(sources.length).toBeGreaterThan(0);
+    expect(sources).not.toContain('homebrew');
   });
 });

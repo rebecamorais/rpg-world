@@ -111,7 +111,8 @@ describe('itens homebrew de D&D 5e', () => {
       properties: ['F', 'V'],
       weaponCategory: 'martial',
       magic: false,
-      homebrew: { archived: false },
+      // Its description's tags link to the SRD book of its edition, not to a `homebrew` source
+      homebrew: { archived: false, rulesSource: 'srd-5.2' },
     });
     // The name has its own column; the data never repeats it
     expect(repo.entries[0]).toMatchObject({ system: 'dnd_5e', type: 'item', name: 'Moonblade' });
