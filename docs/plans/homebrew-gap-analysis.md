@@ -89,7 +89,7 @@ O pedido preferia armas ou equipamento, e o código confirmou que era o mais per
 
 1. **Chave `dnd5e:homebrew:item:<uuid>`, não `homebrew:<uuid>`** (o plano e o desenho de rolagens escreviam a segunda). A primeira passa sem mudança pelos formatos que já valem (`ITEM_KEY`, `GENERATED_ACTION_ID`, o limite de 140 do `what` da rolagem) e diz o sistema, o que ajuda quando houver outro. Rever antes de haver dados em produção, porque mudar depois pede migração de `item_ref`.
 2. **Só `private` neste recorte.** O `CHECK` de `visibility` só aceita `private`; abrir é uma migração que só alarga o `CHECK` e adiciona as políticas.
-3. **"Excluir" arquiva, e a API não apaga** (sem `GRANT DELETE`). A exclusão de conta apaga tudo pela cascata do `profile` (testado).
+3. **"Excluir" arquiva, e a API não apaga** (sem `GRANT DELETE`). A exclusão de conta apaga tudo pela cascata do `profile`, arquivados inclusive (teste em `account-deletion.integration.test.ts`).
 4. **Sem armadura no recorte:** a CA da armadura na ficha é a FICHA-12, ainda aberta; uma armadura homebrew que não muda nada confundiria.
 5. **A edição do item é um rótulo:** escolhida no formulário (padrão 2024), o item aparece para fichas das duas edições, e nada nele muda com a edição.
 6. **Nome único entre os ativos do mesmo dono** (sem diferenciar maiúsculas): na mochila, dois "Lâmina Lunar" seriam iguais. Pode repetir o nome de um item do SRD, porque o selo distingue.

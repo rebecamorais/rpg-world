@@ -86,6 +86,14 @@ describe('Homebrew na ficha de outra pessoa (Integration)', () => {
     expect(data).toEqual([]);
   });
 
+  it('o mestre de outra mesa do jogador não lê a ficha que não foi trazida para ela', async () => {
+    // The player is at a second table, but this character was only brought to the first one
+    const otherGm = await createSignedInClient('hb-other-gm');
+    const otherParty = await createParty(otherGm, 'Outra mesa');
+    await addMember(otherParty, player.userId, 'active');
+    expect(await itemsOf(otherGm).findOnCharacter(characterId, [carried.key])).toEqual([]);
+  });
+
   it('quem não é o mestre não lê, mesmo na mesa', async () => {
     expect(await itemsOf(colleague).findOnCharacter(characterId, [carried.key])).toEqual([]);
     expect(await itemsOf(stranger).findOnCharacter(characterId, [carried.key])).toEqual([]);

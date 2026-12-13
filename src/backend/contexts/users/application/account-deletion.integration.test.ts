@@ -125,6 +125,30 @@ describe('Exclusão de conta (Integration)', () => {
       );
     });
 
+    it('o homebrew sai junto com a conta, arquivado inclusive', async () => {
+      const session = await createSignedInClient('delete-homebrew');
+      const rows = ['Moonblade', 'Old blade'].map((name, i) => ({
+        owner_id: session.userId,
+        system: 'dnd_5e',
+        type: 'item',
+        name,
+        data: { edition: '2024', category: 'gear' },
+        archived_at: i === 1 ? new Date().toISOString() : null,
+      }));
+      const { error } = await session.client.from('homebrew_entries').insert(rows[0]);
+      expect(error).toBeNull();
+      await admin.from('homebrew_entries').insert(rows[1]);
+
+      const flow = setup();
+      await flow.remove.execute(await requestToken(session, flow));
+
+      const { data } = await admin
+        .from('homebrew_entries')
+        .select('id')
+        .eq('owner_id', session.userId);
+      expect(data).toEqual([]);
+    });
+
     it('o pedido sai junto com a conta', async () => {
       const session = await createSignedInClient('cascade');
       const flow = setup();
