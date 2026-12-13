@@ -10,9 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@frontend/components/u
 
 import { HomebrewItemsSection } from './dnd5e/HomebrewItemsSection';
 import { HomebrewSpellsSection } from './dnd5e/HomebrewSpellsSection';
-
-export const HOMEBREW_CATEGORIES = ['items', 'spells'] as const;
-export type HomebrewCategory = (typeof HOMEBREW_CATEGORIES)[number];
+import { HOMEBREW_CATEGORIES, type HomebrewCategory } from './homebrew-categories';
 
 /**
  * The person's own content, one library: a tab per kind that works today, one search for all, and

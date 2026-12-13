@@ -4,11 +4,11 @@ import { getTranslations } from 'next-intl/server';
 
 import { getApi } from '@api';
 
+import { HomebrewLibrary } from '@frontend/components/homebrew/HomebrewLibrary';
 import {
   HOMEBREW_CATEGORIES,
   type HomebrewCategory,
-  HomebrewLibrary,
-} from '@frontend/components/homebrew/HomebrewLibrary';
+} from '@frontend/components/homebrew/homebrew-categories';
 import { SeededQuery } from '@frontend/components/providers/SeededQuery';
 import { PageContainer } from '@frontend/components/shared/PageContainer';
 import { HOMEBREW_ITEMS_QUERY_KEY, HOMEBREW_SPELLS_QUERY_KEY } from '@frontend/lib/query-keys';
