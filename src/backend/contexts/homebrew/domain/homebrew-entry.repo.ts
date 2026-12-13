@@ -7,7 +7,7 @@ export interface HomebrewEntry {
   ownerId: string;
   /** The registry's database value, `dnd_5e`. */
   system: string;
-  type: 'item';
+  type: 'item' | 'spell';
   name: string;
   data: unknown;
   schemaVersion: number;
@@ -23,6 +23,12 @@ export interface NewHomebrewEntry {
   name: string;
   data: unknown;
 }
+
+/**
+ * The system and type an edit is meant for: an entry of another kind is left alone (an item's form
+ * never overwrites a spell, even with the spell's id in the address).
+ */
+export type EntryKind = Pick<HomebrewEntry, 'system' | 'type'>;
 
 /** Reads and writes as the signed-in person: RLS decides what they see (only their own, for now). */
 export interface HomebrewEntryRepo {
@@ -47,10 +53,11 @@ export interface HomebrewEntryRepo {
    */
   update(
     ownerId: string,
+    kind: EntryKind,
     id: string,
     changes: { name: string; data: unknown },
     expectedUpdatedAt?: string,
   ): Promise<HomebrewEntry | null>;
-  /** Sets `archived_at`; null when there is no such entry of the person's. */
-  archive(ownerId: string, id: string): Promise<HomebrewEntry | null>;
+  /** Sets `archived_at`; null when there is no such active entry of the person's, of this kind. */
+  archive(ownerId: string, kind: EntryKind, id: string): Promise<HomebrewEntry | null>;
 }

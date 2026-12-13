@@ -3,6 +3,7 @@ import {
   CharacterSpellRelation,
   CharacterSpellRepo,
   SpellLookup,
+  spellsOf,
 } from '../../domain/repository/character-spell.repo';
 import { assertOwnsCharacter } from '../find-owned-character';
 import { warnUnknownContentKeys } from '../warn-unknown-content-keys';
@@ -33,7 +34,7 @@ export async function listCharacterSpells(
   locale?: string,
 ): Promise<CharacterSpellRelation[]> {
   const links = await spellRepository.findByCharacterId(characterId);
-  const found = await spells.findByKeys(
+  const found = await spellsOf(spells, characterId).findByKeys(
     links.map((link) => link.ref),
     locale,
   );

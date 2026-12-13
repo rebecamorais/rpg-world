@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { DAMAGE_TYPES } from '../content/creature.schema';
 import { EDITIONS } from '../content/editions';
+import { homebrewKey, parseHomebrewKey } from './homebrew-key';
 
 /*
  * A homebrew item of D&D 5e: what the person fills in, validated the same way on the server and in
@@ -9,19 +10,10 @@ import { EDITIONS } from '../content/editions';
  * properties are the SRD's own codes, so the Battle builds the actions as for an SRD weapon.
  */
 
-/** The `source` part of a homebrew content key: `dnd5e:homebrew:item:<uuid>`. */
-const HOMEBREW_SOURCE = 'homebrew';
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-const HOMEBREW_ITEM_KEY = /^dnd5e:homebrew:item:([0-9a-f-]{36})$/;
-
-export const homebrewItemKey = (id: string) => `dnd5e:${HOMEBREW_SOURCE}:item:${id}`;
+export const homebrewItemKey = (id: string) => homebrewKey('item', id);
 
 /** The entry id of a homebrew item key, or null for any other key. */
-export function parseHomebrewItemKey(key: string): string | null {
-  const id = HOMEBREW_ITEM_KEY.exec(key)?.[1];
-  return id && UUID.test(id) ? id : null;
-}
+export const parseHomebrewItemKey = (key: string): string | null => parseHomebrewKey('item', key);
 
 export const HOMEBREW_ITEM_NAME_MAX = 80;
 export const HOMEBREW_ITEM_DESCRIPTION_MAX = 2000;

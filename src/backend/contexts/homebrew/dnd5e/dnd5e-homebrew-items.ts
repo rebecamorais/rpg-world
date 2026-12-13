@@ -11,7 +11,7 @@ import {
 } from '@shared/systems/dnd5e/homebrew/homebrew-item';
 import { toDbSystem } from '@shared/systems/registry';
 
-import { HomebrewError, HomebrewErrorCodes } from '../domain/HomebrewError';
+import { type HomebrewKind, HomebrewLibrary } from '../application/homebrew-library';
 import type { HomebrewEntry, HomebrewEntryRepo } from '../domain/homebrew-entry.repo';
 
 /*
@@ -21,9 +21,6 @@ import type { HomebrewEntry, HomebrewEntryRepo } from '../domain/homebrew-entry.
  */
 
 const SYSTEM = toDbSystem('dnd5e');
-
-/** What `data` holds: the input without the name, which has its own column. */
-type StoredItem = Omit<HomebrewItemInput, 'name'>;
 
 /**
  * The entry as an item. Stored data that no longer passes the schema (a rule tightened later) is
@@ -67,72 +64,19 @@ export function toHomebrewItemDto(entry: HomebrewEntry): ItemDto {
   };
 }
 
-function toStored(input: HomebrewItemInput): { name: string; data: StoredItem } {
-  const { name, ...data } = input;
-  return { name, data };
-}
+/** D&D 5e items, for the shared homebrew library. */
+const ITEM_KIND: HomebrewKind<HomebrewItemInput, ItemDto> = {
+  system: SYSTEM,
+  type: 'item',
+  input: homebrewItemInputSchema,
+  parseKey: parseHomebrewItemKey,
+  toDto: toHomebrewItemDto,
+};
 
-export class HomebrewItems {
-  constructor(private readonly repo: HomebrewEntryRepo) {}
-
-  /** The person's items, newest change first; the archived ones only when asked. */
-  async list(ownerId: string, includeArchived = false): Promise<ItemDto[]> {
-    const entries = await this.repo.listOwn(ownerId, SYSTEM, 'item', { includeArchived });
-    return entries.map(toHomebrewItemDto);
-  }
-
-  async create(ownerId: string, input: unknown): Promise<ItemDto> {
-    const valid = homebrewItemInputSchema.parse(input);
-    const entry = await this.repo.create(ownerId, {
-      system: SYSTEM,
-      type: 'item',
-      ...toStored(valid),
-    });
-    return toHomebrewItemDto(entry);
-  }
-
-  /**
-   * The author's edit reaches every sheet that uses the item (one version only, plan). With
-   * `updatedAt` (the version the form loaded), an entry changed since is not overwritten.
-   */
-  async update(ownerId: string, id: string, input: unknown): Promise<ItemDto> {
-    const { updatedAt, ...item } = homebrewItemUpdateSchema.parse(input);
-    const entry = await this.repo.update(ownerId, id, toStored(item), updatedAt);
-    if (entry && entry.system === SYSTEM && entry.type === 'item') return toHomebrewItemDto(entry);
-    const [current] = updatedAt ? await this.repo.findByIds([id]) : [];
-    const stale = current && current.ownerId === ownerId && current.archivedAt === null;
-    throw new HomebrewError(stale ? HomebrewErrorCodes.STALE : HomebrewErrorCodes.NOT_FOUND);
-  }
-
-  /** "Delete": the sheets that already use it keep it, it leaves the lists. */
-  async archive(ownerId: string, id: string): Promise<void> {
-    const entry = await this.repo.archive(ownerId, id);
-    if (!entry) throw new HomebrewError(HomebrewErrorCodes.NOT_FOUND);
-  }
-
-  /** The homebrew items among `keys` in the signed-in person's library; other keys are skipped. */
-  async findByKeys(keys: string[]): Promise<ItemDto[]> {
-    return this.resolve(keys, (ids) => this.repo.findByIds(ids));
-  }
-
-  /** The homebrew items among `keys` that a sheet the person may read carries. */
-  async findOnCharacter(characterId: string, keys: string[]): Promise<ItemDto[]> {
-    return this.resolve(keys, (ids) => this.repo.findOnCharacter(characterId, ids));
-  }
-
-  private async resolve(
-    keys: string[],
-    read: (ids: string[]) => Promise<HomebrewEntry[]>,
-  ): Promise<ItemDto[]> {
-    const ids = keys.map(parseHomebrewItemKey).filter((id): id is string => id !== null);
-    if (ids.length === 0) return [];
-    const entries = await read(ids);
-    const byId = new Map(
-      entries
-        .filter((entry) => entry.system === SYSTEM && entry.type === 'item')
-        .map((entry) => [entry.id, toHomebrewItemDto(entry)]),
-    );
-    return ids.flatMap((id) => byId.get(id) ?? []);
+/** The person's homebrew items: create, edit (with the version it loaded), archive, read by key. */
+export class HomebrewItems extends HomebrewLibrary<HomebrewItemInput, ItemDto> {
+  constructor(repo: HomebrewEntryRepo) {
+    super(repo, ITEM_KIND);
   }
 }
 

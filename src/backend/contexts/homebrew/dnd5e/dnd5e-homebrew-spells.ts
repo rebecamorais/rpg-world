@@ -1,0 +1,141 @@
+import { z } from 'zod';
+
+import type { CharacterSpellRelation } from '@backend/contexts/characters/domain/repository/character-spell.repo';
+import type { SpellDto } from '@backend/contexts/spells/domain/repository/spells.repo';
+
+import { conditionKey } from '@shared/content/content-key';
+import { conditionIdsOf } from '@shared/content/tags';
+import { editionSource } from '@shared/systems/dnd5e/content/editions';
+import {
+  type HomebrewSpellInput,
+  homebrewSpellInputSchema,
+  homebrewSpellKey,
+  parseHomebrewSpellKey,
+} from '@shared/systems/dnd5e/homebrew/homebrew-spell';
+import { toDbSystem } from '@shared/systems/registry';
+
+import { type HomebrewKind, HomebrewLibrary } from '../application/homebrew-library';
+import type { HomebrewEntry, HomebrewEntryRepo } from '../domain/homebrew-entry.repo';
+
+/*
+ * Homebrew spells of D&D 5e (docs/plans/2026-12-13-homebrew-magias.md): the person's own spells,
+ * kept in `homebrew_entries` and served in the same shape as an SRD spell, so the spellbook, the
+ * search and the Grimoire treat them alike. No casting engine: rolling a spell waits for #400 (M1).
+ */
+
+const SYSTEM = toDbSystem('dnd5e');
+
+/** The Grimoire's backgrounds an SRD spell may have; a homebrew one gets one by its id. */
+const BG_STYLES = ['classic-aura', 'dots-space', 'ethereal-glow', 'grid-mesh', 'void-dots'];
+
+/**
+ * The entry as a spell. Stored data that no longer passes the schema (a rule tightened later) is
+ * still shown, with what can be read, rather than dropping the spell from the sheet.
+ */
+export function toHomebrewSpellDto(entry: HomebrewEntry): SpellDto {
+  const raw = { ...(entry.data as object), name: entry.name } as Partial<HomebrewSpellInput>;
+  const parsed = homebrewSpellInputSchema.safeParse(raw);
+  const spell: Partial<HomebrewSpellInput> = parsed.success ? parsed.data : raw;
+  const edition = spell.edition === '2014' ? '2014' : '2024';
+  const source = editionSource(edition);
+  const bg = BG_STYLES[parseInt(entry.id.slice(0, 2), 16) % BG_STYLES.length];
+  return {
+    id: homebrewSpellKey(entry.id),
+    edition,
+    untranslated: false,
+    name: entry.name,
+    level: typeof spell.level === 'number' ? spell.level : 0,
+    school: spell.school ?? '',
+    classes: Array.isArray(spell.classes) ? [...spell.classes] : [],
+    components: Array.isArray(spell.components) ? [...spell.components] : [],
+    castingTime: spell.castingTime ?? null,
+    castingValue: spell.castingValue ?? null,
+    extraCastingTimes: [],
+    trigger: spell.trigger ?? null,
+    rangeUnit: spell.rangeUnit ?? null,
+    rangeValue: spell.rangeValue ?? null,
+    durationUnit: spell.durationUnit ?? null,
+    durationValue: spell.durationValue ?? null,
+    concentration: spell.concentration ?? false,
+    ritual: spell.ritual ?? false,
+    materialCost: 0,
+    isScaling: Boolean(spell.higherLevel),
+    description: spell.description ?? '',
+    higherLevel: spell.higherLevel ?? null,
+    material: spell.material ?? null,
+    damageType: spell.damageType ?? undefined,
+    bgStyleId: bg,
+    conditions: conditionIdsOf(spell.description, spell.higherLevel).map((id) =>
+      conditionKey(source, id),
+    ),
+    homebrew: {
+      updatedAt: entry.updatedAt,
+      archived: entry.archivedAt !== null,
+      rulesSource: source,
+    },
+  };
+}
+
+/** D&D 5e spells, for the shared homebrew library. */
+const SPELL_KIND: HomebrewKind<HomebrewSpellInput, SpellDto> = {
+  system: SYSTEM,
+  type: 'spell',
+  input: homebrewSpellInputSchema,
+  parseKey: parseHomebrewSpellKey,
+  toDto: toHomebrewSpellDto,
+};
+
+/** The person's homebrew spells: create, edit (with the version it loaded), archive, read by key. */
+export class HomebrewSpells extends HomebrewLibrary<HomebrewSpellInput, SpellDto> {
+  constructor(repo: HomebrewEntryRepo) {
+    super(repo, SPELL_KIND);
+  }
+}
+
+type SpellRow = Omit<CharacterSpellRelation, 'isPrepared' | 'createdAt'>;
+
+/**
+ * The SRD spells and the person's homebrew as one lookup, for the spellbook: a homebrew key is read
+ * through RLS (the signed-in person's library) or, on a sheet, through that sheet (whoever may read
+ * it: its owner, the GM of a table it is at); any other key from the files.
+ */
+export class SpellsWithHomebrew {
+  constructor(
+    private readonly srd: { findByKeys(keys: string[], locale?: string): Promise<SpellRow[]> },
+    private readonly homebrew: Pick<HomebrewSpells, 'findByKeys' | 'findOnCharacter'>,
+    /** Set: the homebrew is the one this character's spellbook has, not the person's library. */
+    private readonly characterId?: string,
+  ) {}
+
+  onCharacter(characterId: string): SpellsWithHomebrew {
+    return new SpellsWithHomebrew(this.srd, this.homebrew, characterId);
+  }
+
+  /** The known spells, in the order of `keys`; unknown keys are skipped. */
+  async findByKeys(keys: string[], locale?: string): Promise<SpellRow[]> {
+    const own = keys.filter((key) => parseHomebrewSpellKey(key));
+    const [srd, homebrew] = await Promise.all([
+      this.srd.findByKeys(
+        keys.filter((key) => !parseHomebrewSpellKey(key)),
+        locale,
+      ),
+      own.length === 0
+        ? []
+        : this.characterId
+          ? this.homebrew.findOnCharacter(this.characterId, own)
+          : this.homebrew.findByKeys(own),
+    ]);
+    const byKey = new Map<string, SpellRow>(
+      [...srd, ...homebrew].map((spell) => [spell.id, spell]),
+    );
+    return keys.flatMap((key) => byKey.get(key) ?? []);
+  }
+}
+
+/** The body of the spell routes: the system's own schema (routes don't import the system). */
+export { homebrewSpellInputSchema };
+
+/** An edit's body: the spell, and the `updatedAt` of the version the form loaded. */
+export const homebrewSpellUpdateSchema = homebrewSpellInputSchema.extend({
+  updatedAt: z.string().min(1).max(40).optional(),
+});

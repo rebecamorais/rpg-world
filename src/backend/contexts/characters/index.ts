@@ -47,6 +47,7 @@ import { GetCharacterSpellsUseCase } from './application/spells/get-character-sp
 import { ToggleCharacterSpellUseCase } from './application/spells/toggle-character-spell.use-case';
 import { UpdateCharacterUseCase } from './application/update-character/update-character.use-case';
 import { UploadCharacterAvatarUseCase } from './application/upload-avatar/upload-character-avatar.use-case';
+import type { SpellLookup } from './domain/repository/character-spell.repo';
 import { SupabaseCharacterSpellRepository } from './infrastructure/repositories/supabase-character-spell.repository';
 import { SupabaseCharacterRepository } from './infrastructure/repositories/supabase-character.repository';
 import { SupabaseInventoryRepository } from './infrastructure/repositories/supabase-inventory.repository';
@@ -59,11 +60,14 @@ export const createCharacterContext = (
     partyGmAccess,
     classes,
     items,
+    spells,
   }: {
     partyGmAccess: PartyGmAccess;
     classes: ClassLookup;
     /** The backpack's items: the SRD files by default, or those plus the person's homebrew. */
     items?: ItemLookup;
+    /** The spellbook's spells: the SRD files by default, or those plus the person's homebrew. */
+    spells?: SpellLookup;
   },
 ): CharacterContext => {
   const repository = new SupabaseCharacterRepository(dbClient);
@@ -84,7 +88,7 @@ export const createCharacterContext = (
   const deleteCharacterUseCase = new DeleteCharacterUseCase(repository, storageRepository);
   const duplicateCharacterUseCase = new DuplicateCharacterUseCase(repository);
 
-  const spellCatalog = getSpellCatalog();
+  const spellCatalog: SpellLookup = spells ?? getSpellCatalog();
   const getCharacterSpellsUseCase = new GetCharacterSpellsUseCase(
     repository,
     spellRepository,

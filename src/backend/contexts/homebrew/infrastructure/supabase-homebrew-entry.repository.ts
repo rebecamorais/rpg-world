@@ -4,6 +4,7 @@ import { Database, Json } from '@database-types';
 
 import { HomebrewError, HomebrewErrorCodes } from '../domain/HomebrewError';
 import type {
+  EntryKind,
   HomebrewEntry,
   HomebrewEntryRepo,
   NewHomebrewEntry,
@@ -105,6 +106,7 @@ export class SupabaseHomebrewEntryRepository implements HomebrewEntryRepo {
 
   async update(
     ownerId: string,
+    kind: EntryKind,
     id: string,
     changes: { name: string; data: unknown },
     expectedUpdatedAt?: string,
@@ -114,6 +116,8 @@ export class SupabaseHomebrewEntryRepository implements HomebrewEntryRepo {
       .update({ name: changes.name, data: changes.data as NonNullable<Json> })
       .eq('id', id)
       .eq('owner_id', ownerId)
+      .eq('system', kind.system)
+      .eq('type', kind.type)
       .is('archived_at', null);
     if (expectedUpdatedAt) query = query.eq('updated_at', expectedUpdatedAt);
     const { data, error } = await query.select(COLUMNS).maybeSingle();
@@ -121,12 +125,14 @@ export class SupabaseHomebrewEntryRepository implements HomebrewEntryRepo {
     return data ? toEntry(data) : null;
   }
 
-  async archive(ownerId: string, id: string): Promise<HomebrewEntry | null> {
+  async archive(ownerId: string, kind: EntryKind, id: string): Promise<HomebrewEntry | null> {
     const { data, error } = await this.client
       .from('homebrew_entries')
       .update({ archived_at: new Date().toISOString() })
       .eq('id', id)
       .eq('owner_id', ownerId)
+      .eq('system', kind.system)
+      .eq('type', kind.type)
       .is('archived_at', null)
       .select(COLUMNS)
       .maybeSingle();
