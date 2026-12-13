@@ -2,7 +2,7 @@
 
 **Issue:** [#91](https://github.com/rebecamorais/rpg-world/issues/91)
 **Data:** 2026-12-13
-**Estado:** plano, nada implementado. Depende do recorte de itens (PR #412) estar aprovado; a ordem (magias depois de itens) é a D4, aprovada pela dona em 13/12.
+**Estado:** plano; M1 e M2 aprovadas pela dona em 13/12. Implementação numa branch própria, empilhada sobre o #412. Depende do recorte de itens (PR #412) estar aprovado; a ordem (magias depois de itens) é a D4, aprovada pela dona em 13/12.
 **Liga:** [homebrew-gap-analysis.md](homebrew-gap-analysis.md) (o recorte de itens, a chave, o ciclo de vida), [conteudo-e-homebrew.md](2026-10-15-conteudo-e-homebrew.md) (o plano de origem), [desenho de rolagens](../superpowers/specs/2026-12-05-rolagens-design.md), [magias-por-edicao.md](2026-10-21-magias-por-edicao.md).
 
 Escrito a partir do código de 13/12 (`feat/dropdown-e-homebrew-armas`). Cada afirmação sobre o código traz o arquivo; as decisões técnicas são **(Claude)** e as da dona estão no fim.
@@ -77,7 +77,7 @@ Em PRs empilhados sobre o #412: 1 a 4 num, 5 e 6 noutro.
 
 ## Decisões para a dona
 
-| ID  | Pergunta                                                                | Recomendação                                                                                   |
-| --- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| M1  | Começar as magias homebrew antes da #400 (sem rolar) ou esperar a #400? | Começar: aprender, preparar e ler a magia já servem à mesa; a rolagem chega junto com a do SRD |
-| M2  | Magia homebrew aparece no filtro por classe?                            | Sim, quando a pessoa marcar as classes; sem classe, aparece em todas                           |
+| ID  | Pergunta                                              | Recomendação                                                                                                                                                                                                                                                                             |
+| --- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M1  | Começar as magias homebrew antes da #400 (sem rolar)? | **Aprovada pela dona (13/12):** sim. A magia homebrew faz tudo o que a do SRD já faz na ficha; nada de motor de conjuração próprio nem rolagem de mentira; quando a #400 chegar, as duas usam a mesma execução                                                                           |
+| M2  | Magia homebrew no filtro por classe?                  | **Aprovada pela dona (13/12):** sim, quando associada a classes compatíveis, pelos ids de classe que já existem (não texto livre), com a edição considerada; a associação é opcional; sem classe, a magia **não** aparece em todas as classes: acha-se na biblioteca e na seleção manual |

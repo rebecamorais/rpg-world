@@ -114,6 +114,8 @@ estável.
 
 ## Uma versão só (decidido)
 
+> **Atualização de 13/12 (D5, dona):** vale para o homebrew privado. Para o compartilhado, quem usa fica com a versão que adotou até aceitar a nova; requisitos em [homebrew-gap-analysis.md](homebrew-gap-analysis.md#ciclo-de-vida).
+
 Para simplificar, **todo homebrew tem uma única versão, a do autor**:
 
 - Quem usa um homebrew aponta sempre para o original. **Não existe cópia independente** nem
