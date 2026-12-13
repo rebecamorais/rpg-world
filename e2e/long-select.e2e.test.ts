@@ -87,63 +87,71 @@ for (const viewport of [
       await expect(trigger).toBeFocused();
     });
 
-    test('teclado: setas, Home, End, Enter e Esc, com a opção focada sempre à vista', async ({
-      page,
-      user: _,
-    }) => {
-      const { trigger, listbox } = await openWeaponPicker(page, 'top');
-      const options = page.getByRole('option');
-      const focused = async (option: ReturnType<Page['getByRole']>) => {
-        await expect(option).toBeFocused();
-        await expect(option).toBeInViewport({ ratio: 1 });
-      };
+    for (const at of ['top', 'bottom'] as const) {
+      test(`teclado (${at === 'top' ? 'com espaço embaixo' : 'perto do fim da tela'}): setas, Home, End, Enter e Esc, com a opção focada à vista`, async ({
+        page,
+        user: _,
+      }) => {
+        const { trigger, listbox } = await openWeaponPicker(page, at);
+        const options = page.getByRole('option');
+        const focused = async (option: ReturnType<Page['getByRole']>) => {
+          await expect(option).toBeFocused();
+          await expect(option).toBeInViewport({ ratio: 1 });
+        };
 
-      // Radix 2.4 keeps the list off screen (`translate(0, -200%)`) until it is placed, and every
-      // time it is placed again it focuses the selected item (`isPositioned` →
-      // `focusSelectedItem`): a key pressed before that is undone. Opened low on a phone, the page
-      // jumps and the list is placed twice (docs/plans/homebrew-gap-analysis.md, "Riscos"), which
-      // the near-bottom test covers. Here the field opens with room below, the test waits for the
-      // list to be placed and focused, then checks every key once: a lost key fails
-      const settle = async (expected: ReturnType<Page['getByRole']>) => {
-        await expect
-          .poll(() =>
-            page
-              .locator('[data-radix-popper-content-wrapper]')
-              .evaluate((el) => (el as HTMLElement).style.transform),
-          )
-          .not.toContain('-200%');
-        await expect(expected).toBeFocused();
-      };
-      await settle(options.first());
-      await page.keyboard.press('End');
-      await focused(options.last());
-      await expectInsideViewport(page, listbox);
-      await page.keyboard.press('Home');
-      await focused(options.first());
-      await page.keyboard.press('ArrowDown');
-      await focused(options.nth(1));
-      await page.keyboard.press('ArrowDown');
-      await focused(options.nth(2));
-      await page.keyboard.press('ArrowUp');
-      await focused(options.nth(1));
+        // Radix 2.4 keeps the list off screen (`translate(0, -200%)`) until it is placed, and every
+        // time it is placed again it focuses the selected item (`isPositioned` →
+        // `focusSelectedItem`): a key pressed before that is undone. Opened low on a phone, the
+        // first opening also scrolls the page and the list is placed again
+        // (docs/plans/homebrew-gap-analysis.md, "Riscos"). The test presses keys at a person's
+        // pace: once the list is placed, the page has stopped moving and an option has focus.
+        // Then every key is checked once: a lost key fails
+        const settle = async (expected: ReturnType<Page['getByRole']>) => {
+          await expect
+            .poll(() =>
+              page
+                .locator('[data-radix-popper-content-wrapper]')
+                .evaluate((el) => (el as HTMLElement).style.transform),
+            )
+            .not.toContain('-200%');
+          await expect(async () => {
+            const before = await page.evaluate(() => window.scrollY);
+            await page.waitForTimeout(150);
+            expect(await page.evaluate(() => window.scrollY)).toBe(before);
+          }).toPass();
+          await expect(expected).toBeFocused();
+        };
+        await settle(options.first());
+        await page.keyboard.press('End');
+        await focused(options.last());
+        await expectInsideViewport(page, listbox);
+        await page.keyboard.press('Home');
+        await focused(options.first());
+        await page.keyboard.press('ArrowDown');
+        await focused(options.nth(1));
+        await page.keyboard.press('ArrowDown');
+        await focused(options.nth(2));
+        await page.keyboard.press('ArrowUp');
+        await focused(options.nth(1));
 
-      const name = (await options.nth(1).textContent())!.trim();
-      await page.keyboard.press('Enter');
-      await expect(listbox).toBeHidden();
-      await expect(trigger).toHaveText(name);
-      await expect(trigger).toBeFocused();
+        const name = (await options.nth(1).textContent())!.trim();
+        await page.keyboard.press('Enter');
+        await expect(listbox).toBeHidden();
+        await expect(trigger).toHaveText(name);
+        await expect(trigger).toBeFocused();
 
-      // Escape closes without changing the choice
-      await page.keyboard.press('Enter');
-      await settle(page.getByRole('option', { name, exact: true }));
-      await expect(page.getByRole('option', { name, exact: true })).toBeInViewport({ ratio: 1 });
-      await page.keyboard.press('End');
-      await focused(options.last());
-      await page.keyboard.press('Escape');
-      await expect(listbox).toBeHidden();
-      await expect(trigger).toHaveText(name);
-      await expect(trigger).toBeFocused();
-    });
+        // Escape closes without changing the choice
+        await page.keyboard.press('Enter');
+        await settle(page.getByRole('option', { name, exact: true }));
+        await expect(page.getByRole('option', { name, exact: true })).toBeInViewport({ ratio: 1 });
+        await page.keyboard.press('End');
+        await focused(options.last());
+        await page.keyboard.press('Escape');
+        await expect(listbox).toBeHidden();
+        await expect(trigger).toHaveText(name);
+        await expect(trigger).toBeFocused();
+      });
+    }
 
     test('perto do fim da tela, a lista continua inteira à vista', async ({ page, user: _ }) => {
       const { listbox } = await openWeaponPicker(page, 'bottom');
