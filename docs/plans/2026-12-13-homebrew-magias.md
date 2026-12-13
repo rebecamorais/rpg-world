@@ -2,7 +2,7 @@
 
 **Issue:** [#91](https://github.com/rebecamorais/rpg-world/issues/91)
 **Data:** 2026-12-13
-**Estado:** plano; M1 e M2 aprovadas pela dona em 13/12. Implementação numa branch própria, empilhada sobre o #412. Depende do recorte de itens (PR #412) estar aprovado; a ordem (magias depois de itens) é a D4, aprovada pela dona em 13/12.
+**Estado:** tarefas 1 a 6 feitas em 13/12 na `feat/homebrew-magias`, PR em rascunho empilhado sobre o #412; M1 e M2 aprovadas pela dona em 13/12. O que mudou do plano está em [Como ficou](#como-ficou). Depende do recorte de itens (PR #412) estar aprovado; a ordem (magias depois de itens) é a D4, aprovada pela dona em 13/12.
 **Liga:** [homebrew-gap-analysis.md](homebrew-gap-analysis.md) (o recorte de itens, a chave, o ciclo de vida), [conteudo-e-homebrew.md](2026-10-15-conteudo-e-homebrew.md) (o plano de origem), [desenho de rolagens](../superpowers/specs/2026-12-05-rolagens-design.md), [magias-por-edicao.md](2026-10-21-magias-por-edicao.md).
 
 Escrito a partir do código de 13/12 (`feat/dropdown-e-homebrew-armas`). Cada afirmação sobre o código traz o arquivo; as decisões técnicas são **(Claude)** e as da dona estão no fim.
@@ -68,6 +68,30 @@ Escrito a partir do código de 13/12 (`feat/dropdown-e-homebrew-armas`). Cada af
 | 6   | Busca de magias com "Meu homebrew", carta da magia                      | M       | Unidade da busca e da carta; e2e: criar, aprender, preparar, ver na carta, editar, arquivar, a ficha continua com a magia; 390 e 1280 |
 
 Em PRs empilhados sobre o #412: 1 a 4 num, 5 e 6 noutro.
+
+## Como ficou
+
+O que a implementação mudou do plano, e o porquê:
+
+- **Schema** (`homebrew-spell.ts`): alcance e duração não são texto curto, são a unidade e o número do SRD (`rangeUnit`/`rangeValue`, `durationUnit`/`durationValue`), com as mesmas palavras dos arquivos; o número só existe quando a unidade pede (pés, milhas, rodadas, minutos, horas, dias). O gatilho (`trigger`) da reação e da ação bônus entrou, porque a carta já o mostra. A categoria (`buff`, `control`, `utility`) **não** entrou: no SRD ela vem do importador, não do livro, e o formulário ficaria com um campo que a pessoa não sabe preencher. Um teste passa todas as magias do SRD 5.1 e 5.2 pelo schema homebrew: o formulário nunca recusa o que os livros escrevem.
+- **Classes (M2):** os ids das oito classes com lista de magias, iguais nos `classes.json` das duas edições (um teste confere). Sem classe, a magia não entra no filtro de classe nenhuma; a busca diz quantas magias suas ficaram de fora dos filtros e que as sem classe aparecem em "Todas as classes".
+- **Biblioteca comum** (`application/homebrew-library.ts`): listar, criar, editar com a trava de versão, arquivar e ler pela chave ou pela ficha são o mesmo código para itens e magias; cada tipo só diz o schema, a chave e o DTO (`HomebrewKind`). Não é um motor genérico de conteúdo: são os dois tipos que existem.
+- **Achado no caminho:** com dois tipos na mesma tabela, `PUT /api/homebrew/items/<id de uma magia>` sobrescrevia a magia com dados de item, porque editar e arquivar filtravam só pelo dono. Agora o repositório filtra também sistema e tipo (`EntryKind`); teste de integração.
+- **Página Homebrew:** uma biblioteca com abas (Armas e itens, Magias), uma busca para as duas, a mesma linha, o mesmo formulário em diálogo e a mesma exclusão; a aba fica no endereço (`?category=spells`). Categorias que ainda não funcionam não aparecem.
+- **Carta:** selo "Homebrew" no cabeçalho; o fundo do Grimório sai do id (um dos cinco do SRD), sempre o mesmo para a mesma magia.
+
+### Onde a magia homebrew difere da do SRD na ficha
+
+| Fluxo                                          | SRD                          | Homebrew                                                                                                                                                 | Por quê                                                        |
+| ---------------------------------------------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Busca                                          | Paginada no servidor         | Seção "Meu homebrew" na primeira página, filtrada no navegador pelos mesmos filtros (nome, nível, escola, classe, dano, edição, condição); fora do total | Não misturar na paginação nem no total do servidor (decisão 3) |
+| Filtro de classe                               | Lista da classe no livro     | Só com a classe marcada pela autora (M2)                                                                                                                 | Decisão da dona                                                |
+| Idioma                                         | Traduzida quando há tradução | Como foi escrita                                                                                                                                         | Decisão 1                                                      |
+| Aprender                                       | Qualquer magia do catálogo   | Só da própria biblioteca, ativa                                                                                                                          | Privada por padrão; arquivada não entra em ficha nova          |
+| Preparar, esquecer, ler, mestre ler            | Igual                        | Igual                                                                                                                                                    | Mesmo caminho (`SpellLookup` com `onCharacter`)                |
+| Arquivada                                      | —                            | Continua na ficha que a tem, para o dono e o mestre; sai da biblioteca e da busca                                                                        | Ciclo de vida do levantamento                                  |
+| Custo do material, outros tempos de conjuração | Do livro                     | Não há (0 e nenhum)                                                                                                                                      | Campos que o app não usa para nada além de mostrar             |
+| Rolar                                          | Não existe (#400)            | Não existe (#400)                                                                                                                                        | M1: a mesma execução quando a #400 chegar                      |
 
 ## Decisões do Claude
 
