@@ -4,29 +4,51 @@ import { getTranslations } from 'next-intl/server';
 
 import { getApi } from '@api';
 
-import { HomebrewItemsPage } from '@frontend/components/homebrew/dnd5e/HomebrewItemsPage';
+import {
+  HOMEBREW_CATEGORIES,
+  type HomebrewCategory,
+  HomebrewLibrary,
+} from '@frontend/components/homebrew/HomebrewLibrary';
 import { SeededQuery } from '@frontend/components/providers/SeededQuery';
 import { PageContainer } from '@frontend/components/shared/PageContainer';
-import { HOMEBREW_ITEMS_QUERY_KEY } from '@frontend/lib/query-keys';
+import { HOMEBREW_ITEMS_QUERY_KEY, HOMEBREW_SPELLS_QUERY_KEY } from '@frontend/lib/query-keys';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('homebrew');
   return { title: t('title') };
 }
 
-async function loadItems() {
+async function loadLibrary() {
   const { authApi, homebrewApi } = await getApi();
   const user = await authApi.getSessionUser();
-  return user ? homebrewApi.listItems(user.id).catch(() => null) : null;
+  if (!user) return { items: null, spells: null };
+  const [items, spells] = await Promise.all([
+    homebrewApi.listItems(user.id).catch(() => null),
+    homebrewApi.listSpells(user.id).catch(() => null),
+  ]);
+  return { items, spells };
 }
 
-/** What the person made: for now, weapons and items, private to them (plan homebrew-gap-analysis). */
-export default async function HomebrewPage() {
-  const [t, items] = await Promise.all([getTranslations('homebrew'), loadItems()]);
+/** What the person made, private to them: weapons and items, spells (plan homebrew-gap-analysis). */
+export default async function HomebrewPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ category?: string }>;
+}) {
+  const [t, library, { category }] = await Promise.all([
+    getTranslations('homebrew'),
+    loadLibrary(),
+    searchParams,
+  ]);
+  const initial: HomebrewCategory = HOMEBREW_CATEGORIES.includes(category as HomebrewCategory)
+    ? (category as HomebrewCategory)
+    : 'items';
   return (
     <PageContainer title={t('title')} description={t('subtitle')}>
-      <SeededQuery queryKey={HOMEBREW_ITEMS_QUERY_KEY} data={items}>
-        <HomebrewItemsPage />
+      <SeededQuery queryKey={HOMEBREW_ITEMS_QUERY_KEY} data={library.items}>
+        <SeededQuery queryKey={HOMEBREW_SPELLS_QUERY_KEY} data={library.spells}>
+          <HomebrewLibrary initial={initial} />
+        </SeededQuery>
       </SeededQuery>
     </PageContainer>
   );

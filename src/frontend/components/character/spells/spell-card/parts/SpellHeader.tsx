@@ -2,6 +2,8 @@
 
 import React from 'react';
 
+import { useTranslations } from 'next-intl';
+
 import { AppIcon } from '@frontend/components/ui/icon';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@frontend/components/ui/tooltip';
 import { MECHANIC_ICONS } from '@frontend/constants/damage-themes';
@@ -163,6 +165,8 @@ export const SpellHeader = React.memo(
               </Detail>
             )}
 
+            {spell.homebrew && <HomebrewDetail />}
+
             {displayValues.damage && (
               <Detail
                 className="text-spell-flare"
@@ -235,3 +239,9 @@ export const SpellHeader = React.memo(
 );
 
 SpellHeader.displayName = 'SpellHeader';
+
+/** Made by the person, not from a book: the same word the backpack uses. */
+function HomebrewDetail() {
+  const t = useTranslations('homebrew');
+  return <Detail className="text-character-flare">{t('badge')}</Detail>;
+}

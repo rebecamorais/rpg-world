@@ -126,11 +126,6 @@ export class ItemsWithHomebrew {
 /** The body of the item routes: the system's own schema (routes don't import the system). */
 export { homebrewItemInputSchema };
 
-/** An edit's body: the item, and the `updatedAt` of the version the form loaded. */
-const homebrewItemUpdateSchema = homebrewItemInputSchema.extend({
-  updatedAt: z.string().min(1).max(40).optional(),
-});
-
 /**
  * The edit route's body: there the version is required, so no request (an old tab, a script)
  * overwrites a newer edit without the check (review of 13/12, B9).

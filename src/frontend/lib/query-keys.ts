@@ -26,3 +26,5 @@ export const rollTargetsQueryKey = (characterId: string) => ['roll-targets', cha
 export const ROLL_TARGETS_QUERY_KEY = ['roll-targets'] as const;
 /** The person's own homebrew items (the Homebrew page and the backpack's Add item). */
 export const HOMEBREW_ITEMS_QUERY_KEY = ['homebrew-items'] as const;
+/** The person's own homebrew spells (the Homebrew page and the spell search). */
+export const HOMEBREW_SPELLS_QUERY_KEY = ['homebrew-spells'] as const;

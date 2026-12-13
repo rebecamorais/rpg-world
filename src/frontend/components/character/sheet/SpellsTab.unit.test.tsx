@@ -12,6 +12,10 @@ import type { DnD5eCharacter } from '@shared/systems/dnd5e/types';
 import { SpellsTab } from './SpellsTab';
 
 vi.mock('@client', () => ({ rpgWorldApi: { get: vi.fn(), post: vi.fn() } }));
+// The person's homebrew spells: none here (the search's own test covers them)
+vi.mock('@frontend/hooks/useHomebrew', () => ({
+  useHomebrewList: () => ({ list: [], isLoading: false, isError: false }),
+}));
 // The condition catalog is its own request; these tests only look at the spell ones
 vi.mock('@frontend/hooks/useItems', () => ({
   useItems: () => ({ list: [], byKey: new Map(), isLoading: false }),
