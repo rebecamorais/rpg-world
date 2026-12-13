@@ -130,13 +130,15 @@ test.describe('homebrew: armas e itens próprios (#91)', () => {
     const items = (await (await page.request.get('/api/homebrew/items')).json()) as {
       id: string;
       key: string;
+      homebrew: { updatedAt: string };
     }[];
-    const [{ id, key }] = items;
+    const [{ id, key, homebrew }] = items;
 
     const stranger = await person(browser, 'homebrew-stranger');
     expect(await (await stranger.page.request.get('/api/homebrew/items')).json()).toEqual([]);
     const put = await stranger.page.request.put(`/api/homebrew/items/${id}`, {
-      data: { name: 'Stolen', edition: '2024', category: 'gear' },
+      // A valid edit, with the version: the item is still someone else's
+      data: { name: 'Stolen', edition: '2024', category: 'gear', updatedAt: homebrew.updatedAt },
     });
     expect(put.status()).toBe(404);
     expect((await stranger.page.request.delete(`/api/homebrew/items/${id}`)).status()).toBe(404);

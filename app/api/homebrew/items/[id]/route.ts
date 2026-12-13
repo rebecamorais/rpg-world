@@ -1,6 +1,6 @@
 import { getApi } from '@api';
 
-import { homebrewItemUpdateSchema } from '@backend/contexts/homebrew/dnd5e/dnd5e-homebrew-items';
+import { homebrewItemUpdateRouteSchema } from '@backend/contexts/homebrew/dnd5e/dnd5e-homebrew-items';
 
 import { withAuth } from '@shared/http/route-handler';
 import { uuidParamsSchema } from '@shared/http/validation';
@@ -10,7 +10,7 @@ export const PUT = withAuth(
     const { homebrewApi } = await getApi();
     return homebrewApi.updateItem(user.id, params.id, body);
   },
-  { params: uuidParamsSchema, body: homebrewItemUpdateSchema },
+  { params: uuidParamsSchema, body: homebrewItemUpdateRouteSchema },
 );
 
 /** Archives: the sheets that use the item keep it; it leaves the lists. */

@@ -185,3 +185,11 @@ export { homebrewItemInputSchema };
 export const homebrewItemUpdateSchema = homebrewItemInputSchema.extend({
   updatedAt: z.string().min(1).max(40).optional(),
 });
+
+/**
+ * The edit route's body: there the version is required, so no request (an old tab, a script)
+ * overwrites a newer edit without the check (review of 13/12, B9).
+ */
+export const homebrewItemUpdateRouteSchema = homebrewItemInputSchema.extend({
+  updatedAt: z.string().min(1).max(40),
+});

@@ -133,6 +133,27 @@ describe('Homebrew na ficha de outra pessoa (Integration)', () => {
     expect(item).toMatchObject({ name: 'Moonblade', homebrew: { archived: true } });
   });
 
+  it('a ficha apagada e o baú da mesa não abrem nada', async () => {
+    // The party chest has no character: a homebrew key written there resolves on no sheet
+    const { data: chest } = await gm.client
+      .from('containers')
+      .select('id')
+      .eq('party_id', partyId)
+      .single();
+    const { error: chestError } = await gm.client
+      .from('inventory_items')
+      .insert({ container_id: chest!.id, item_ref: kept.key, quantity: 1 });
+    expect(chestError).toBeNull();
+    expect(await itemsOf(gm).findOnCharacter(characterId, [kept.key])).toEqual([]);
+
+    const { error } = await admin()
+      .from('characters')
+      .update({ deleted_at: new Date().toISOString() })
+      .eq('id', characterId);
+    expect(error).toBeNull();
+    expect(await itemsOf(gm).findOnCharacter(characterId, [carried.key])).toEqual([]);
+  });
+
   it('a chave de outra pessoa gravada na própria mochila não abre a entrada dela', async () => {
     // The Data API lets an owner write any ref in their own backpack: it must not unlock anything
     const own = await createCharacter(stranger.userId, { name: 'Ladra' });

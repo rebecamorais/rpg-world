@@ -165,7 +165,7 @@ function HomebrewItemRow({
           <Badge variant="outline">
             {t(`form.categories.${item.category === 'weapon' ? 'weapon' : 'gear'}`)}
           </Badge>
-          <Badge variant="outline">{item.edition}</Badge>
+          <Badge variant="outline">{t(`form.editions.${item.edition}`)}</Badge>
         </div>
         {summary.length > 0 && (
           <p className="text-muted-foreground text-caption">{summary.join(' · ')}</p>

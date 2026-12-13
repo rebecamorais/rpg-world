@@ -137,7 +137,7 @@ describe('Exclusão de conta (Integration)', () => {
       }));
       const { error } = await session.client.from('homebrew_entries').insert(rows[0]);
       expect(error).toBeNull();
-      await admin.from('homebrew_entries').insert(rows[1]);
+      expect((await admin.from('homebrew_entries').insert(rows[1])).error).toBeNull();
 
       const flow = setup();
       await flow.remove.execute(await requestToken(session, flow));

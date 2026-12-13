@@ -17,6 +17,7 @@ const BLADE = {
   },
 } as const;
 
+const CHECK_VIOLATION = '23514';
 const PERMISSION_DENIED = '42501';
 
 describe('homebrew_entries (Integration)', () => {
@@ -116,7 +117,7 @@ describe('homebrew_entries (Integration)', () => {
       name: 'Forged',
       data: { edition: '2014', category: 'gear' },
     });
-    expect(error).not.toBeNull();
+    expect(error?.code).toBe(PERMISSION_DENIED);
 
     const mine = await authorItems.create(author.userId, { ...BLADE, name: 'Kept owner' });
     const { error: ownerError } = await author.client
@@ -146,7 +147,7 @@ describe('homebrew_entries (Integration)', () => {
       name: 'Array',
       data: [1, 2],
     });
-    expect(notObject).not.toBeNull();
+    expect(notObject?.code).toBe(CHECK_VIOLATION);
     const { error: blank } = await author.client.from('homebrew_entries').insert({
       owner_id: author.userId,
       system: 'dnd_5e',
@@ -154,7 +155,7 @@ describe('homebrew_entries (Integration)', () => {
       name: '   ',
       data: {},
     });
-    expect(blank).not.toBeNull();
+    expect(blank?.code).toBe(CHECK_VIOLATION);
   });
 
   it('a conta apagada leva o homebrew junto', async () => {
