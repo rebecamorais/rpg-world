@@ -5,9 +5,19 @@ import type { SpellDto } from '@backend/contexts/spells/domain/repository/spells
 
 import { conditionKey } from '@shared/content/content-key';
 import { conditionIdsOf } from '@shared/content/tags';
-import { editionSource } from '@shared/systems/dnd5e/content/editions';
+import { DAMAGE_TYPES } from '@shared/systems/dnd5e/content/creature.schema';
+import { EDITIONS, editionSource } from '@shared/systems/dnd5e/content/editions';
 import {
+  HOMEBREW_SPELL_DESCRIPTION_MAX,
+  HOMEBREW_SPELL_HIGHER_LEVEL_MAX,
+  HOMEBREW_SPELL_SHORT_TEXT_MAX,
   type HomebrewSpellInput,
+  SPELL_CASTING_TIMES,
+  SPELL_COMPONENTS,
+  SPELL_DURATION_UNITS,
+  SPELL_LIST_CLASSES,
+  SPELL_RANGE_UNITS,
+  SPELL_SCHOOLS,
   homebrewSpellInputSchema,
   homebrewSpellKey,
   parseHomebrewSpellKey,
@@ -33,9 +43,9 @@ const BG_STYLES = ['classic-aura', 'dots-space', 'ethereal-glow', 'grid-mesh', '
  * still shown, with what can be read, rather than dropping the spell from the sheet.
  */
 export function toHomebrewSpellDto(entry: HomebrewEntry): SpellDto {
-  const raw = { ...(entry.data as object), name: entry.name } as Partial<HomebrewSpellInput>;
+  const raw = { ...(entry.data as object), name: entry.name };
   const parsed = homebrewSpellInputSchema.safeParse(raw);
-  const spell: Partial<HomebrewSpellInput> = parsed.success ? parsed.data : raw;
+  const spell: Partial<HomebrewSpellInput> = parsed.success ? parsed.data : salvage(raw);
   const edition = spell.edition === '2014' ? '2014' : '2024';
   const source = editionSource(edition);
   const bg = BG_STYLES[parseInt(entry.id.slice(0, 2), 16) % BG_STYLES.length];
@@ -45,7 +55,7 @@ export function toHomebrewSpellDto(entry: HomebrewEntry): SpellDto {
     untranslated: false,
     name: entry.name,
     level: typeof spell.level === 'number' ? spell.level : 0,
-    school: spell.school ?? '',
+    school: spell.school ?? 'evocation',
     classes: Array.isArray(spell.classes) ? [...spell.classes] : [],
     components: Array.isArray(spell.components) ? [...spell.components] : [],
     castingTime: spell.castingTime ?? null,
@@ -73,6 +83,45 @@ export function toHomebrewSpellDto(entry: HomebrewEntry): SpellDto {
       archived: entry.archivedAt !== null,
       rulesSource: source,
     },
+  };
+}
+
+const oneOf = <T extends string>(values: readonly T[], value: unknown): T | undefined =>
+  values.includes(value as T) ? (value as T) : undefined;
+const textOf = (value: unknown, max: number) =>
+  typeof value === 'string' && value.trim() ? value.slice(0, max) : undefined;
+const countOf = (value: unknown, min: number, max: number) =>
+  Number.isInteger(value) && (value as number) >= min && (value as number) <= max
+    ? (value as number)
+    : undefined;
+
+/**
+ * What can be read of stored data that fails the schema (a rule tightened later, or a write that
+ * skipped the app): each field only when it has the right type and words, the rest left out, so a
+ * bad entry shows as a plain spell and never breaks the spellbook it is on (review of 13/12).
+ */
+function salvage(raw: Record<string, unknown>): Partial<HomebrewSpellInput> {
+  const list = <T extends string>(values: readonly T[], value: unknown) =>
+    Array.isArray(value) ? [...new Set(value.filter((v): v is T => values.includes(v as T)))] : [];
+  return {
+    edition: oneOf(EDITIONS, raw.edition),
+    level: countOf(raw.level, 0, 9),
+    school: oneOf(SPELL_SCHOOLS, raw.school),
+    classes: list(SPELL_LIST_CLASSES, raw.classes),
+    components: list(SPELL_COMPONENTS, raw.components),
+    material: textOf(raw.material, HOMEBREW_SPELL_SHORT_TEXT_MAX),
+    castingTime: oneOf(SPELL_CASTING_TIMES, raw.castingTime),
+    castingValue: countOf(raw.castingValue, 1, 1000),
+    trigger: textOf(raw.trigger, HOMEBREW_SPELL_SHORT_TEXT_MAX),
+    rangeUnit: oneOf(SPELL_RANGE_UNITS, raw.rangeUnit),
+    rangeValue: countOf(raw.rangeValue, 1, 100_000),
+    durationUnit: oneOf(SPELL_DURATION_UNITS, raw.durationUnit),
+    durationValue: countOf(raw.durationValue, 1, 1000),
+    concentration: raw.concentration === true,
+    ritual: raw.ritual === true,
+    damageType: oneOf(DAMAGE_TYPES, raw.damageType),
+    description: textOf(raw.description, HOMEBREW_SPELL_DESCRIPTION_MAX),
+    higherLevel: textOf(raw.higherLevel, HOMEBREW_SPELL_HIGHER_LEVEL_MAX),
   };
 }
 

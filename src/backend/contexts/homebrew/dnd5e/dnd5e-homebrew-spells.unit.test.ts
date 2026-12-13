@@ -60,6 +60,34 @@ describe('magia homebrew como magia do SRD', () => {
     expect(dto).toMatchObject({ id: KEY, name: 'Moonlit Bolt', level: 0, classes: [] });
     expect(dto.homebrew?.archived).toBe(true);
   });
+
+  it('dado gravado por fora do app com tipos errados não quebra a ficha nem chega ao navegador', () => {
+    const dto = toHomebrewSpellDto(
+      entry({
+        description: { x: 1 },
+        higherLevel: ['no'],
+        level: 99,
+        school: 42,
+        castingTime: '<script>',
+        classes: [{}, 'wizard', 'wizard', 'fighter'],
+        components: ['V', 'X'],
+        damageType: 'love',
+        concentration: 'yes',
+      }),
+    );
+    expect(dto).toMatchObject({
+      level: 0,
+      school: 'evocation',
+      castingTime: null,
+      classes: ['wizard'],
+      components: ['V'],
+      description: '',
+      higherLevel: null,
+      concentration: false,
+      conditions: [],
+    });
+    expect(dto.damageType).toBeUndefined();
+  });
 });
 
 describe('SpellsWithHomebrew', () => {

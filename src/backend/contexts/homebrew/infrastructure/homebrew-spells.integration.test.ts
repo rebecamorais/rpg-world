@@ -206,6 +206,19 @@ describe('Magia homebrew na ficha de outra pessoa (Integration)', () => {
     expect(await lookupOf(gm).onCharacter(characterId).findByKeys([known])).toEqual([]);
   });
 
+  it('dado estragado pela Data API não derruba o grimório do dono nem o do mestre', async () => {
+    // RLS lets the owner write `data` directly, skipping the app's schema
+    const { error } = await player.client
+      .from('homebrew_entries')
+      .update({ data: { description: { x: 1 }, level: 99, school: 42 } })
+      .eq('id', known.split(':')[3]);
+    expect(error).toBeNull();
+    for (const reader of [player, gm]) {
+      const [spell] = await spellbook(reader, characterId);
+      expect(spell).toMatchObject({ id: known, level: 0, description: '' });
+    }
+  });
+
   it('o mestre continua lendo a magia arquivada que a ficha conhece', async () => {
     await spellsOf(player).archive(player.userId, known.split(':')[3]);
     const [spell] = await spellbook(gm, characterId);

@@ -145,7 +145,9 @@ function inputOf(draft: Draft): unknown {
     ...(draft.components.includes('M') && draft.material.trim() && { material: draft.material }),
     castingTime: draft.castingTime,
     castingValue,
-    ...(draft.trigger.trim() && { trigger: draft.trigger }),
+    // The trigger field shows only for a reaction or a bonus action: hidden, it isn't saved
+    ...((draft.castingTime === 'reaction' || draft.castingTime === 'bonus_action') &&
+      draft.trigger.trim() && { trigger: draft.trigger }),
     rangeUnit: draft.rangeUnit,
     ...(RANGE_WITH_VALUE.includes(draft.rangeUnit) && { rangeValue: whole(draft.rangeValue) }),
     durationUnit: draft.durationUnit,
