@@ -32,6 +32,12 @@ class FakeRepo implements HomebrewEntryRepo {
   async findByIds(ids: string[]) {
     return this.entries.filter((e) => ids.includes(e.id) && e.ownerId === this.reader);
   }
+  /** What a sheet carries, for a reader of that sheet (the database function decides who). */
+  carried = new Map<string, string[]>();
+  async findOnCharacter(characterId: string, ids: string[]) {
+    const onSheet = this.carried.get(characterId) ?? [];
+    return this.entries.filter((e) => ids.includes(e.id) && onSheet.includes(e.id));
+  }
   private clash(ownerId: string, name: string, except?: string) {
     if (
       this.entries.some(
@@ -60,11 +66,18 @@ class FakeRepo implements HomebrewEntryRepo {
     this.entries.push(row);
     return row;
   }
-  async update(ownerId: string, id: string, changes: { name: string; data: unknown }) {
-    const row = this.entries.find((e) => e.id === id && e.ownerId === ownerId);
-    if (!row) return null;
+  private clock = 0;
+  async update(
+    ownerId: string,
+    id: string,
+    changes: { name: string; data: unknown },
+    expectedUpdatedAt?: string,
+  ) {
+    const row = this.entries.find((e) => e.id === id && e.ownerId === ownerId && !e.archivedAt);
+    if (!row || (expectedUpdatedAt && row.updatedAt !== expectedUpdatedAt)) return null;
     this.clash(ownerId, changes.name, id);
-    Object.assign(row, changes, { updatedAt: '2026-12-14T00:00:00Z' });
+    this.clock += 1;
+    Object.assign(row, changes, { updatedAt: `2026-12-14T00:00:0${this.clock}Z` });
     return row;
   }
   async archive(ownerId: string, id: string) {
@@ -131,6 +144,24 @@ describe('itens homebrew de D&D 5e', () => {
     const edited = await items.update(OWNER, id, { ...BLADE, name: 'Sunblade' });
     expect(edited.name).toBe('Sunblade');
     expect((await items.list(OWNER)).map((i) => i.name)).toEqual(['Sunblade']);
+  });
+
+  it('edição de uma versão velha não sobrescreve a mais nova', async () => {
+    const created = await items.create(OWNER, BLADE);
+    const loaded = created.homebrew!.updatedAt;
+    // Another tab saves first
+    await items.update(OWNER, created.id, { ...BLADE, name: 'Sunblade', updatedAt: loaded });
+    await expect(
+      items.update(OWNER, created.id, { ...BLADE, name: 'Starblade', updatedAt: loaded }),
+    ).rejects.toMatchObject({ code: 'homebrew_error_stale' });
+    expect((await items.list(OWNER)).map((i) => i.name)).toEqual(['Sunblade']);
+  });
+
+  it('versão de um item que não é seu responde not found, não stale', async () => {
+    const { id, homebrew } = await items.create(OTHER, BLADE);
+    await expect(
+      items.update(OWNER, id, { ...BLADE, updatedAt: homebrew!.updatedAt }),
+    ).rejects.toMatchObject({ code: 'homebrew_error_not_found' });
   });
 
   it('não edita nem arquiva o item de outra pessoa', async () => {
@@ -213,13 +244,42 @@ describe('SRD e homebrew numa busca só', () => {
 
   it('não consulta o banco quando não há chave homebrew', async () => {
     let calls = 0;
-    const lookup = new ItemsWithHomebrew(srd, {
-      findByKeys: async () => {
-        calls += 1;
-        return [];
-      },
-    });
+    const count = async () => {
+      calls += 1;
+      return [];
+    };
+    const lookup = new ItemsWithHomebrew(srd, { findByKeys: count, findOnCharacter: count });
     await lookup.findByKeys([dagger.key]);
+    await lookup.onCharacter('char-1').findByKeys([dagger.key]);
     expect(calls).toBe(0);
+  });
+
+  it('numa ficha, lê o homebrew que ela carrega, não a biblioteca de quem lê', async () => {
+    // The GM reads a player's sheet: the player's library is not theirs, the sheet is
+    const repo = new FakeRepo('gm-1');
+    const homebrew = new HomebrewItems(repo);
+    const blade = await new HomebrewItems(new FakeRepo()).create(OWNER, BLADE);
+    repo.entries.push({
+      id: blade.id,
+      ownerId: OWNER,
+      system: 'dnd_5e',
+      type: 'item',
+      name: 'Moonblade',
+      data: { edition: '2024', category: 'gear' },
+      schemaVersion: 1,
+      createdAt: '',
+      updatedAt: '',
+      archivedAt: null,
+    });
+    repo.carried.set('char-1', [blade.id]);
+    const library = new ItemsWithHomebrew(srd, homebrew);
+    expect(await library.findByKeys([blade.key])).toEqual([]);
+    const sheet = library.onCharacter('char-1');
+    expect((await sheet.findByKeys([blade.key, dagger.key])).map((i) => i.name)).toEqual([
+      'Moonblade',
+      'Dagger',
+    ]);
+    expect((await sheet.find(blade.key))?.name).toBe('Moonblade');
+    expect(await library.onCharacter('char-2').findByKeys([blade.key])).toEqual([]);
   });
 });

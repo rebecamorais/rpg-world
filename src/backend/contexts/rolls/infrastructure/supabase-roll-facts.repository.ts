@@ -19,10 +19,13 @@ export class SupabaseRollFactsRepository implements RollFactsRepo {
   constructor(
     private readonly client: SupabaseClient,
     private readonly characters: Pick<CharacterRepo, 'findById'>,
-    /** The homebrew items the actor may read (RLS); the SRD's are found by the roller. */
-    private readonly homebrew: { findByKeys(keys: string[]): Promise<ItemDto[]> } = {
-      findByKeys: async () => [],
-    },
+    /**
+     * The homebrew items the character's sheet carries, if the actor may read that sheet (its owner,
+     * the GM of its table); the SRD's are found by the roller.
+     */
+    private readonly homebrew: {
+      findOnCharacter(characterId: string, keys: string[]): Promise<ItemDto[]>;
+    } = { findOnCharacter: async () => [] },
   ) {}
 
   async load({
@@ -61,7 +64,8 @@ export class SupabaseRollFactsRepository implements RollFactsRepo {
       })),
     );
     // Only the equipped ones roll; the homebrew lookup skips the SRD keys on its own
-    const own = await this.homebrew.findByKeys(
+    const own = await this.homebrew.findOnCharacter(
+      characterId,
       stacks.filter((stack) => stack.equipped).map((stack) => stack.ref),
     );
     const byKey = new Map(own.map((item) => [item.key, item]));

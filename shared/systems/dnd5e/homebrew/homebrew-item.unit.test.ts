@@ -124,6 +124,23 @@ describe('item homebrew', () => {
     ).toBe(true);
   });
 
+  it('recusa alcance sem Munição nem Arremesso, em vez de guardar algo que nada usa', () => {
+    const sword = {
+      name: 'Long reach',
+      edition: '2024',
+      category: 'weapon',
+      weapon: {
+        weaponCategory: 'martial',
+        damage: { dice: '1d8', type: 'slashing' },
+        properties: ['F'],
+        range: '20/60',
+      },
+    };
+    const result = homebrewItemInputSchema.safeParse(sword);
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]).toMatchObject({ path: ['weapon', 'range'] });
+  });
+
   it('arma precisa dos dados de arma, e item comum não os tem', () => {
     const { weapon: _, ...withoutWeapon } = longsword;
     expect(homebrewItemInputSchema.safeParse(withoutWeapon).success).toBe(false);

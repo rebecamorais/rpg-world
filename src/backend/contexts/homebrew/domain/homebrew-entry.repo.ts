@@ -35,12 +35,21 @@ export interface HomebrewEntryRepo {
   ): Promise<HomebrewEntry[]>;
   /** The entries among `ids` the person may read (archived too); the rest are skipped. */
   findByIds(ids: string[]): Promise<HomebrewEntry[]>;
+  /**
+   * The entries among `ids` that a character's sheet carries, when the person may read that sheet
+   * (its owner, or the GM of a table it is at); archived too. Never the rest of a library.
+   */
+  findOnCharacter(characterId: string, ids: string[]): Promise<HomebrewEntry[]>;
   create(ownerId: string, entry: NewHomebrewEntry): Promise<HomebrewEntry>;
-  /** Null when there is no such entry of the person's. */
+  /**
+   * Null when there is no such active entry of the person's, or when `expectedUpdatedAt` is given
+   * and the entry changed since (the caller tells the two apart).
+   */
   update(
     ownerId: string,
     id: string,
     changes: { name: string; data: unknown },
+    expectedUpdatedAt?: string,
   ): Promise<HomebrewEntry | null>;
   /** Sets `archived_at`; null when there is no such entry of the person's. */
   archive(ownerId: string, id: string): Promise<HomebrewEntry | null>;

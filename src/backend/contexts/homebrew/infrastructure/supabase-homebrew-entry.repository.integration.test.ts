@@ -59,6 +59,24 @@ describe('homebrew_entries (Integration)', () => {
     ).rejects.toMatchObject({ code: 'homebrew_error_not_found' });
   });
 
+  it('edição de uma versão velha é recusada; a nova fica', async () => {
+    const created = await authorItems.create(author.userId, BLADE);
+    const loaded = created.homebrew!.updatedAt;
+    await authorItems.update(author.userId, created.id, {
+      ...BLADE,
+      name: 'Sunblade',
+      updatedAt: loaded,
+    });
+    await expect(
+      authorItems.update(author.userId, created.id, {
+        ...BLADE,
+        name: 'Starblade',
+        updatedAt: loaded,
+      }),
+    ).rejects.toMatchObject({ code: 'homebrew_error_stale' });
+    expect((await authorItems.list(author.userId)).map((i) => i.name)).toEqual(['Sunblade']);
+  });
+
   it('nome repetido entre os ativos é conflito; arquivado libera o nome', async () => {
     const first = await authorItems.create(author.userId, { ...BLADE, name: 'Twin' });
     await expect(

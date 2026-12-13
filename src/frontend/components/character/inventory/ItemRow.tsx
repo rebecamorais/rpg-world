@@ -181,7 +181,6 @@ export function ItemRow({ entry, onQuantity, onRemove }: Props) {
   );
 }
 
-/** "Equipped", next to the name: this stack is at hand. */
 /** Made by the person, not from a book: the SRD and homebrew never look the same. */
 function HomebrewTag() {
   const t = useTranslations('homebrew');
@@ -193,6 +192,7 @@ function HomebrewTag() {
   );
 }
 
+/** "Equipped", next to the name: this stack is at hand. */
 export function EquippedTag() {
   const t = useTranslations('characters.inventory');
   return (

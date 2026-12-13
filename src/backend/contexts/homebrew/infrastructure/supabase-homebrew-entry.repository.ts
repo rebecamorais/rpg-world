@@ -75,6 +75,18 @@ export class SupabaseHomebrewEntryRepository implements HomebrewEntryRepo {
     return (data ?? []).map(toEntry);
   }
 
+  async findOnCharacter(characterId: string, ids: string[]): Promise<HomebrewEntry[]> {
+    const wanted = [...new Set(ids)].filter((id) => UUID.test(id));
+    if (wanted.length === 0 || !UUID.test(characterId)) return [];
+    const { data, error } = await this.client.rpc('character_homebrew_entries', {
+      p_character_id: characterId,
+      p_ids: wanted,
+    });
+    if (error) throw failed('read', error);
+    // The generated type of a function's columns drops their nullability: they are the table's
+    return ((data ?? []) as Row[]).map(toEntry);
+  }
+
   async create(ownerId: string, entry: NewHomebrewEntry): Promise<HomebrewEntry> {
     const { data, error } = await this.client
       .from('homebrew_entries')
@@ -95,15 +107,16 @@ export class SupabaseHomebrewEntryRepository implements HomebrewEntryRepo {
     ownerId: string,
     id: string,
     changes: { name: string; data: unknown },
+    expectedUpdatedAt?: string,
   ): Promise<HomebrewEntry | null> {
-    const { data, error } = await this.client
+    let query = this.client
       .from('homebrew_entries')
       .update({ name: changes.name, data: changes.data as NonNullable<Json> })
       .eq('id', id)
       .eq('owner_id', ownerId)
-      .is('archived_at', null)
-      .select(COLUMNS)
-      .maybeSingle();
+      .is('archived_at', null);
+    if (expectedUpdatedAt) query = query.eq('updated_at', expectedUpdatedAt);
+    const { data, error } = await query.select(COLUMNS).maybeSingle();
     if (error) throw failed('update', error);
     return data ? toEntry(data) : null;
   }

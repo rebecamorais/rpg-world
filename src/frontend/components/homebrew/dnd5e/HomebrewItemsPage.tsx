@@ -51,7 +51,13 @@ export function HomebrewItemsPage() {
       onError: (error: Error) => setServerError(getErrorMessage(error)),
     };
     if (editing === 'new') create.mutate(input, done);
-    else if (editing) update.mutate({ id: editing.id, input }, done);
+    // The version the form loaded: an edit made elsewhere since then is not overwritten
+    else if (editing) {
+      update.mutate(
+        { id: editing.id, input: { ...input, updatedAt: editing.homebrew?.updatedAt } },
+        done,
+      );
+    }
   };
 
   const remove = async (item: ItemDto) => {

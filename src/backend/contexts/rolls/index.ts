@@ -59,8 +59,8 @@ export const createRollsContext = ({
   adminClient: SupabaseClient;
   classes: ClassLookup;
   items: ItemLookup;
-  /** The actor's homebrew items, read as the actor (RLS). */
-  homebrewItems?: { findByKeys(keys: string[]): Promise<ItemDto[]> };
+  /** The homebrew a sheet carries, for an actor who may read that sheet. */
+  homebrewItems?: { findOnCharacter(characterId: string, keys: string[]): Promise<ItemDto[]> };
 }) => {
   const facts = new SupabaseRollFactsRepository(
     userClient,

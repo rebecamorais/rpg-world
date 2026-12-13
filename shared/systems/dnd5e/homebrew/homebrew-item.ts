@@ -64,6 +64,10 @@ const weaponSchema = z
     if (needsRange && !weapon.range) {
       ctx.addIssue({ code: 'custom', path: ['range'], message: 'range-required' });
     }
+    // A range only means something with Ammunition or Thrown: kept, it would be silently unused
+    if (!needsRange && weapon.range) {
+      ctx.addIssue({ code: 'custom', path: ['range'], message: 'range-unused' });
+    }
     const range = weapon.range ? RANGE.exec(weapon.range) : null;
     if (range && Number(range[1]) > Number(range[2])) {
       ctx.addIssue({ code: 'custom', path: ['range'], message: 'range-order' });

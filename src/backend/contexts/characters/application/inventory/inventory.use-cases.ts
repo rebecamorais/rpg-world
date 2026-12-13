@@ -21,7 +21,17 @@ export interface ItemLookup {
   find(key: string): ItemDto | null | Promise<ItemDto | null>;
   /** The known items, in the order of `keys`; unknown keys are skipped. */
   findByKeys(keys: string[], locale?: string): ItemDto[] | Promise<ItemDto[]>;
+  /**
+   * The items as one character's sheet sees them: its homebrew is read through the sheet, so
+   * whoever may read the sheet (its owner, the GM of its table) sees what it carries, and nothing
+   * else of the owner's library. Without it, the lookup is the same for every sheet (the SRD).
+   */
+  onCharacter?(characterId: string): ItemLookup;
 }
+
+/** The lookup for one character's sheet. */
+export const itemsOf = (items: ItemLookup, characterId: string): ItemLookup =>
+  items.onCharacter?.(characterId) ?? items;
 
 export interface AddInventoryItemInput {
   ref: string;
@@ -65,7 +75,7 @@ export class GetInventoryUseCase {
 
   async execute(characterId: string, requesterId: string, locale?: string): Promise<InventoryDto> {
     await assertOwnsCharacter(this.characters, characterId, requesterId, 'read');
-    return loadInventory(this.inventory, this.items, characterId, locale);
+    return loadInventory(this.inventory, itemsOf(this.items, characterId), characterId, locale);
   }
 }
 
@@ -149,7 +159,8 @@ export class SetInventoryItemEquippedUseCase {
     const { items: entries } = await this.inventory.find(characterId);
     const entry = entries.find((e) => e.id === itemId);
     if (!entry) throw new CharacterError(CharacterErrorCodes.ITEM_NOT_FOUND);
-    if (equipped && !EQUIPPABLE.includes((await this.items.find(entry.ref))?.category ?? '')) {
+    const item = await itemsOf(this.items, characterId).find(entry.ref);
+    if (equipped && !EQUIPPABLE.includes(item?.category ?? '')) {
       throw new CharacterError(CharacterErrorCodes.ITEM_NOT_EQUIPPABLE);
     }
     if (!(await this.inventory.setEquipped(characterId, itemId, equipped))) {

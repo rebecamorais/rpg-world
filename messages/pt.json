@@ -124,7 +124,8 @@
       "roll_error_receipt_expired": "Esta rolagem tem mais de 12 horas e não pode mais ser revelada.",
       "homebrew_error_not_found": "Este item homebrew não existe mais.",
       "homebrew_error_duplicate_name": "Você já tem um item homebrew com esse nome.",
-      "homebrew_error_limit_reached": "Você chegou ao limite de 200 criações homebrew."
+      "homebrew_error_limit_reached": "Você chegou ao limite de 200 criações homebrew ativas.",
+      "homebrew_error_stale": "Este item mudou depois que você o abriu. Feche e abra de novo para ver a versão mais nova."
     },
     "save": "Salvar",
     "saving": "Salvando…",

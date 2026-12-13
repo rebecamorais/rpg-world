@@ -124,7 +124,8 @@
       "roll_error_receipt_expired": "This roll is more than 12 hours old and can’t be revealed any more.",
       "homebrew_error_not_found": "This homebrew item no longer exists.",
       "homebrew_error_duplicate_name": "You already have a homebrew item with this name.",
-      "homebrew_error_limit_reached": "You reached the limit of 200 homebrew entries."
+      "homebrew_error_limit_reached": "You reached the limit of 200 active homebrew entries.",
+      "homebrew_error_stale": "This item changed after you opened it. Close it and open it again to see the latest version."
     },
     "save": "Save",
     "saving": "Saving…",

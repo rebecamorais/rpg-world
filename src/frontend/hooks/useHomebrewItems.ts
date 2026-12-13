@@ -35,7 +35,8 @@ export function useHomebrewItemMutations() {
   const update = useMutation({
     mutationFn: ({ id, input }: { id: string; input: unknown }) =>
       rpgWorldApi.put<ItemDto>(`/api/homebrew/items/${id}`, input),
-    onSuccess: refresh,
+    // A refused edit (changed elsewhere, archived) also reloads the list: reopening shows the latest
+    onSettled: refresh,
   });
   const archive = useMutation({
     mutationFn: (id: string) => rpgWorldApi.delete(`/api/homebrew/items/${id}`),

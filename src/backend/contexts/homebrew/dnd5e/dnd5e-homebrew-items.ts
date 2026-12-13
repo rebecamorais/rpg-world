@@ -1,3 +1,5 @@
+import { z } from 'zod';
+
 import type { ItemCatalog, ItemDto } from '@backend/contexts/items/domain/item.repo';
 
 import { editionSource } from '@shared/systems/dnd5e/content/editions';
@@ -88,14 +90,17 @@ export class HomebrewItems {
     return toHomebrewItemDto(entry);
   }
 
-  /** The author's edit reaches every sheet that uses the item (one version only, plan). */
+  /**
+   * The author's edit reaches every sheet that uses the item (one version only, plan). With
+   * `updatedAt` (the version the form loaded), an entry changed since is not overwritten.
+   */
   async update(ownerId: string, id: string, input: unknown): Promise<ItemDto> {
-    const valid = homebrewItemInputSchema.parse(input);
-    const entry = await this.repo.update(ownerId, id, toStored(valid));
-    if (!entry || entry.system !== SYSTEM || entry.type !== 'item') {
-      throw new HomebrewError(HomebrewErrorCodes.NOT_FOUND);
-    }
-    return toHomebrewItemDto(entry);
+    const { updatedAt, ...item } = homebrewItemUpdateSchema.parse(input);
+    const entry = await this.repo.update(ownerId, id, toStored(item), updatedAt);
+    if (entry && entry.system === SYSTEM && entry.type === 'item') return toHomebrewItemDto(entry);
+    const [current] = updatedAt ? await this.repo.findByIds([id]) : [];
+    const stale = current && current.ownerId === ownerId && current.archivedAt === null;
+    throw new HomebrewError(stale ? HomebrewErrorCodes.STALE : HomebrewErrorCodes.NOT_FOUND);
   }
 
   /** "Delete": the sheets that already use it keep it, it leaves the lists. */
@@ -104,11 +109,23 @@ export class HomebrewItems {
     if (!entry) throw new HomebrewError(HomebrewErrorCodes.NOT_FOUND);
   }
 
-  /** The homebrew items among `keys` the signed-in person can read; other keys are skipped. */
+  /** The homebrew items among `keys` in the signed-in person's library; other keys are skipped. */
   async findByKeys(keys: string[]): Promise<ItemDto[]> {
+    return this.resolve(keys, (ids) => this.repo.findByIds(ids));
+  }
+
+  /** The homebrew items among `keys` that a sheet the person may read carries. */
+  async findOnCharacter(characterId: string, keys: string[]): Promise<ItemDto[]> {
+    return this.resolve(keys, (ids) => this.repo.findOnCharacter(characterId, ids));
+  }
+
+  private async resolve(
+    keys: string[],
+    read: (ids: string[]) => Promise<HomebrewEntry[]>,
+  ): Promise<ItemDto[]> {
     const ids = keys.map(parseHomebrewItemKey).filter((id): id is string => id !== null);
     if (ids.length === 0) return [];
-    const entries = await this.repo.findByIds(ids);
+    const entries = await read(ids);
     const byId = new Map(
       entries
         .filter((entry) => entry.system === SYSTEM && entry.type === 'item')
@@ -125,12 +142,24 @@ export class HomebrewItems {
 export class ItemsWithHomebrew {
   constructor(
     private readonly srd: Pick<ItemCatalog, 'find' | 'findByKeys'>,
-    private readonly homebrew: Pick<HomebrewItems, 'findByKeys'>,
+    private readonly homebrew: Pick<HomebrewItems, 'findByKeys' | 'findOnCharacter'>,
+    /** Set: the homebrew is the one this character's sheet carries, not the person's library. */
+    private readonly characterId?: string,
   ) {}
+
+  onCharacter(characterId: string): ItemsWithHomebrew {
+    return new ItemsWithHomebrew(this.srd, this.homebrew, characterId);
+  }
+
+  private own(keys: string[]): Promise<ItemDto[]> {
+    return this.characterId
+      ? this.homebrew.findOnCharacter(this.characterId, keys)
+      : this.homebrew.findByKeys(keys);
+  }
 
   async find(key: string): Promise<ItemDto | null> {
     if (!parseHomebrewItemKey(key)) return this.srd.find(key);
-    const [item] = await this.homebrew.findByKeys([key]);
+    const [item] = await this.own([key]);
     return item ?? null;
   }
 
@@ -142,7 +171,7 @@ export class ItemsWithHomebrew {
         keys.filter((key) => !parseHomebrewItemKey(key)),
         locale,
       ),
-      own.length > 0 ? this.homebrew.findByKeys(own) : [],
+      own.length > 0 ? this.own(own) : [],
     ]);
     const byKey = new Map([...srd, ...homebrew].map((item) => [item.key, item]));
     return keys.flatMap((key) => byKey.get(key) ?? []);
@@ -151,3 +180,8 @@ export class ItemsWithHomebrew {
 
 /** The body of the item routes: the system's own schema (routes don't import the system). */
 export { homebrewItemInputSchema };
+
+/** An edit's body: the item, and the `updatedAt` of the version the form loaded. */
+export const homebrewItemUpdateSchema = homebrewItemInputSchema.extend({
+  updatedAt: z.string().min(1).max(40).optional(),
+});

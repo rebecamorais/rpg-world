@@ -879,6 +879,21 @@ export type Database = {
         };
         Returns: boolean;
       };
+      character_homebrew_entries: {
+        Args: { p_character_id: string; p_ids: string[] };
+        Returns: {
+          archived_at: string;
+          created_at: string;
+          data: Json;
+          id: string;
+          name: string;
+          owner_id: string;
+          schema_version: number;
+          system: string;
+          type: string;
+          updated_at: string;
+        }[];
+      };
       claim_account_deletion_email: { Args: { p_user_id: string }; Returns: boolean };
       claim_account_deletion_password_attempt: { Args: { p_user_id: string }; Returns: boolean };
       claim_auth_email: { Args: { p_email: string; p_kind: string }; Returns: boolean };
