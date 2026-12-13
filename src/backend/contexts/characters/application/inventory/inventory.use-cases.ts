@@ -85,7 +85,10 @@ export class AddInventoryItemUseCase {
   ): Promise<InventoryItem> {
     await assertOwnsCharacter(this.characters, characterId, requesterId, 'write');
     const found = await this.items.find(ref);
-    if (!found) throw new CharacterError(CharacterErrorCodes.ITEM_NOT_FOUND);
+    // An archived ("deleted") homebrew item stays on the sheets that carry it, but no new one
+    if (!found || found.homebrew?.archived) {
+      throw new CharacterError(CharacterErrorCodes.ITEM_NOT_FOUND);
+    }
     if (equipped && !EQUIPPABLE.includes(found.category)) {
       throw new CharacterError(CharacterErrorCodes.ITEM_NOT_EQUIPPABLE);
     }

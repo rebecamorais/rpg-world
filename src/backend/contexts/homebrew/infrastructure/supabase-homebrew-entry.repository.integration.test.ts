@@ -53,6 +53,10 @@ describe('homebrew_entries (Integration)', () => {
     // A sheet that uses it still reads it
     const [still] = await authorItems.findByKeys([created.key]);
     expect(still).toMatchObject({ name: 'Saved blade', homebrew: { archived: true } });
+    // Archived means done: it can no longer be edited
+    await expect(
+      authorItems.update(author.userId, created.id, { ...BLADE, name: 'Changed' }),
+    ).rejects.toMatchObject({ code: 'homebrew_error_not_found' });
   });
 
   it('nome repetido entre os ativos é conflito; arquivado libera o nome', async () => {

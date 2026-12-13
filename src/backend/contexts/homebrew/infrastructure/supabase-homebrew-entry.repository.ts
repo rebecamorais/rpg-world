@@ -101,6 +101,7 @@ export class SupabaseHomebrewEntryRepository implements HomebrewEntryRepo {
       .update({ name: changes.name, data: changes.data as NonNullable<Json> })
       .eq('id', id)
       .eq('owner_id', ownerId)
+      .is('archived_at', null)
       .select(COLUMNS)
       .maybeSingle();
     if (error) throw failed('update', error);
