@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { SupabaseCharacterRepository } from '@backend/contexts/characters/infrastructure/repositories/supabase-character.repository';
+import type { ItemDto } from '@backend/contexts/items/domain/item.repo';
 
 import { RevealRollUseCase } from './application/reveal-roll.use-case';
 import { RollTargetsUseCase } from './application/roll-targets.use-case';
@@ -52,15 +53,19 @@ export const createRollsContext = ({
   adminClient,
   classes,
   items,
+  homebrewItems,
 }: {
   userClient: SupabaseClient;
   adminClient: SupabaseClient;
   classes: ClassLookup;
   items: ItemLookup;
+  /** The actor's homebrew items, read as the actor (RLS). */
+  homebrewItems?: { findByKeys(keys: string[]): Promise<ItemDto[]> };
 }) => {
   const facts = new SupabaseRollFactsRepository(
     userClient,
     new SupabaseCharacterRepository(userClient),
+    homebrewItems,
   );
   const publisher = new SupabaseRollPublisher(adminClient);
   const receipts = receiptsFromEnv();

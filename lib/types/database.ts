@@ -450,6 +450,57 @@ export type Database = {
           },
         ];
       };
+      homebrew_entries: {
+        Row: {
+          archived_at: string | null;
+          created_at: string;
+          data: NonNullable<Json>;
+          id: string;
+          name: string;
+          owner_id: string;
+          schema_version: number;
+          system: string;
+          type: string;
+          updated_at: string;
+          visibility: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          archived_at?: string | null;
+          created_at?: string;
+          data: NonNullable<Json>;
+          id?: string;
+          name: string;
+          owner_id: string;
+          schema_version?: number;
+          system: string;
+          type: string;
+          updated_at?: string;
+          visibility?: string;
+        };
+        Update: {
+          archived_at?: string | null;
+          created_at?: string;
+          data?: NonNullable<Json>;
+          id?: string;
+          name?: string;
+          owner_id?: string;
+          schema_version?: number;
+          system?: string;
+          type?: string;
+          updated_at?: string;
+          visibility?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'homebrew_entries_owner_id_fkey';
+            columns: ['owner_id'];
+            isOneToOne: false;
+            referencedRelation: 'profile';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       inventory_items: {
         Row: {
           container_id: string;

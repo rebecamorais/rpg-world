@@ -188,4 +188,34 @@ describe('proficiência na arma', () => {
   ])('%j com %s: %s', (profs, id, properties, expected) => {
     expect(isProficientWith(id, properties, profs)).toBe(expected);
   });
+
+  // A homebrew weapon isn't in the SRD table: its own category says which proficiency covers it
+  it.each([
+    [['simple'], 'simple', [], true],
+    [['simple'], 'martial', [], false],
+    [['martial'], 'martial', [], true],
+    [['martial-light'], 'martial', ['L'], true],
+    [['martial-light'], 'martial', ['F'], false],
+    [[], 'simple', [], false],
+  ] as const)('%j com uma arma homebrew %s %j: %s', (profs, category, properties, expected) => {
+    const id = '3f1c2b9a-4d5e-4f60-8a7b-1c2d3e4f5a6b';
+    expect(isProficientWith(id, [...properties], [...profs], category)).toBe(expected);
+  });
+
+  it('a categoria própria não muda uma arma do SRD', () => {
+    expect(isProficientWith('rapier', ['F'], ['simple'], 'simple')).toBe(false);
+  });
+
+  it('a ação gerada de uma arma homebrew soma a proficiência pela categoria dela', () => {
+    const blade = weapon('3f1c2b9a-4d5e-4f60-8a7b-1c2d3e4f5a6b', {
+      key: 'dnd5e:homebrew:item:3f1c2b9a-4d5e-4f60-8a7b-1c2d3e4f5a6b',
+      weaponCategory: 'martial',
+      properties: ['F'],
+    });
+    const [melee] = forms(blade, NIMBLE, ['martial']);
+    expect(melee.id).toBe('gen:dnd5e:homebrew:item:3f1c2b9a-4d5e-4f60-8a7b-1c2d3e4f5a6b:melee');
+    expect(melee.proficient).toBe(true);
+    expect(melee.attack.formula).toBe('1d20 + PROF + DEX');
+    expect(forms(blade, NIMBLE, ['simple'])[0].attack.formula).toBe('1d20 + DEX');
+  });
 });

@@ -1,4 +1,4 @@
-import type { ItemCatalog } from '@backend/contexts/items/domain/item.repo';
+import type { ItemDto } from '@backend/contexts/items/domain/item.repo';
 
 import type { Coins } from '@shared/systems/dnd5e/coins';
 
@@ -13,8 +13,15 @@ import {
 import { assertOwnsCharacter } from '../find-owned-character';
 import { warnUnknownContentKeys } from '../warn-unknown-content-keys';
 
-/** Where the items themselves come from (the content catalog). */
-export type ItemLookup = Pick<ItemCatalog, 'find' | 'findByKeys'>;
+/**
+ * Where the items themselves come from: the SRD files, which answer at once, or those plus the
+ * person's homebrew, read from the database.
+ */
+export interface ItemLookup {
+  find(key: string): ItemDto | null | Promise<ItemDto | null>;
+  /** The known items, in the order of `keys`; unknown keys are skipped. */
+  findByKeys(keys: string[], locale?: string): ItemDto[] | Promise<ItemDto[]>;
+}
 
 export interface AddInventoryItemInput {
   ref: string;
@@ -41,7 +48,7 @@ export async function loadInventory(
 ): Promise<InventoryDto> {
   const { containers, items: entries } = await inventory.find(characterId);
   const refs = entries.map((entry) => entry.ref);
-  const byKey = new Map(items.findByKeys(refs, locale).map((item) => [item.key, item]));
+  const byKey = new Map((await items.findByKeys(refs, locale)).map((item) => [item.key, item]));
   warnUnknownContentKeys('item', refs, byKey.keys());
   return {
     containers,
@@ -77,7 +84,7 @@ export class AddInventoryItemUseCase {
     locale?: string,
   ): Promise<InventoryItem> {
     await assertOwnsCharacter(this.characters, characterId, requesterId, 'write');
-    const found = this.items.find(ref);
+    const found = await this.items.find(ref);
     if (!found) throw new CharacterError(CharacterErrorCodes.ITEM_NOT_FOUND);
     if (equipped && !EQUIPPABLE.includes(found.category)) {
       throw new CharacterError(CharacterErrorCodes.ITEM_NOT_EQUIPPABLE);
@@ -93,7 +100,7 @@ export class AddInventoryItemUseCase {
     );
     if (!entry) throw new CharacterError(CharacterErrorCodes.CONTAINER_NOT_FOUND);
 
-    const [item] = this.items.findByKeys([ref], locale);
+    const [item] = await this.items.findByKeys([ref], locale);
     return { ...entry, item: item ?? null };
   }
 }
@@ -139,7 +146,7 @@ export class SetInventoryItemEquippedUseCase {
     const { items: entries } = await this.inventory.find(characterId);
     const entry = entries.find((e) => e.id === itemId);
     if (!entry) throw new CharacterError(CharacterErrorCodes.ITEM_NOT_FOUND);
-    if (equipped && !EQUIPPABLE.includes(this.items.find(entry.ref)?.category ?? '')) {
+    if (equipped && !EQUIPPABLE.includes((await this.items.find(entry.ref))?.category ?? '')) {
       throw new CharacterError(CharacterErrorCodes.ITEM_NOT_EQUIPPABLE);
     }
     if (!(await this.inventory.setEquipped(characterId, itemId, equipped))) {

@@ -44,12 +44,12 @@ export class AddPartyChestItemUseCase {
     { ref, containerId, quantity, key }: AddInventoryItemInput,
     locale?: string,
   ): Promise<InventoryItem> {
-    if (!this.items.find(ref)) throw new CharacterError(CharacterErrorCodes.ITEM_NOT_FOUND);
+    if (!(await this.items.find(ref))) throw new CharacterError(CharacterErrorCodes.ITEM_NOT_FOUND);
 
     const entry = await this.chest.addItem(partyId, containerId, ref, quantity, key);
     if (!entry) throw new CharacterError(CharacterErrorCodes.CONTAINER_NOT_FOUND);
 
-    const [item] = this.items.findByKeys([ref], locale);
+    const [item] = await this.items.findByKeys([ref], locale);
     return { ...entry, item: item ?? null };
   }
 }

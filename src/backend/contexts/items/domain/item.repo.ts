@@ -25,6 +25,13 @@ export interface ItemDto {
   magic: boolean;
   /** The name or description isn't in the requested language yet and shows in English. */
   untranslated: boolean;
+  /**
+   * Made by someone (the key is `dnd5e:homebrew:item:<uuid>`), not from a book: when it last
+   * changed (the author's edits reach every sheet that uses it) and whether the author archived it.
+   */
+  homebrew?: { updatedAt: string; archived: boolean };
+  /** A homebrew weapon's simple or martial category, for proficiency (SRD weapons use a table). */
+  weaponCategory?: 'simple' | 'martial';
 }
 
 export interface ItemCatalog {

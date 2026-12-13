@@ -1,4 +1,5 @@
 import type { Character } from '@backend/contexts/characters/domain/entity/Character';
+import type { ItemDto } from '@backend/contexts/items/domain/item.repo';
 
 import type { RandomSource } from '@shared/dice/random';
 import type { RollMode, RollResult } from '@shared/dice/roll';
@@ -9,6 +10,11 @@ import type { RollWarning } from './roll-views';
 export interface CarriedStack {
   ref: string;
   equipped: boolean;
+  /**
+   * A homebrew item, read with the stack (RLS: only what the actor may see). SRD items come from
+   * the files instead; a homebrew stack whose item can't be read has none, and rolls nothing.
+   */
+  item?: ItemDto;
 }
 
 /** A condition of a combat participant, as `encounter_participants.conditions` keeps it. */

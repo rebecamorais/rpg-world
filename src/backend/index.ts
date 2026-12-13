@@ -6,6 +6,7 @@ import { makeClassesApi } from './contexts/classes/interfaces/classes.api';
 import { makeCombatApi } from './contexts/combat/interfaces/combat.api';
 import { makeConditionsApi } from './contexts/conditions/interfaces/conditions.api';
 import { makeFeedbackApi } from './contexts/feedback/interfaces/feedback.api';
+import { makeHomebrewApi } from './contexts/homebrew/interfaces/homebrew.api';
 import { makeItemsApi } from './contexts/items/interfaces/items.api';
 import { makeLoreApi } from './contexts/lore/interfaces/lore.api';
 import { makePartiesApi } from './contexts/parties/interfaces/parties.api';
@@ -29,5 +30,6 @@ export const getApi = async () => {
     itemsApi: makeItemsApi(container.contexts.items),
     spellsApi: makeSpellsApi(container.contexts.spells),
     feedbackApi: makeFeedbackApi(container.contexts.feedback),
+    homebrewApi: makeHomebrewApi(container.contexts.homebrew),
   };
 };
