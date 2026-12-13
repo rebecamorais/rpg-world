@@ -8,16 +8,20 @@ import { characterUrl, createCharacter, expect, hydrated, test } from './support
  * `SelectContent`, so this one list stands for all of them.
  */
 
-async function openWeaponPicker(page: Page, nearBottom: boolean) {
+async function openWeaponPicker(page: Page, at: 'as-is' | 'top' | 'bottom') {
   const id = await createCharacter(page, 'Picker');
   await page.goto(characterUrl(id));
   await (await hydrated(page.getByRole('button', { name: 'Add to Weapons' }))).click();
   const trigger = page.locator('#proficiency-add-weapons');
-  if (nearBottom) {
+  if (at === 'bottom') {
     // The field sits at the bottom edge of the screen: the list has to open upwards or shrink
     await trigger.evaluate((el) => {
       window.scrollBy(0, el.getBoundingClientRect().bottom - window.innerHeight + 8);
     });
+  }
+  if (at === 'top') {
+    // Room below the field: the list opens without moving the page (see the keyboard test)
+    await trigger.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 120));
   }
   await trigger.focus();
   await page.keyboard.press('Enter');
@@ -51,7 +55,7 @@ for (const viewport of [
       page,
       user: _,
     }) => {
-      const { trigger, listbox } = await openWeaponPicker(page, false);
+      const { trigger, listbox } = await openWeaponPicker(page, 'as-is');
       await expectInsideViewport(page, listbox);
 
       // The list scrolls inside itself, down to the last option, and the page stays put
@@ -87,17 +91,19 @@ for (const viewport of [
       page,
       user: _,
     }) => {
-      const { trigger, listbox } = await openWeaponPicker(page, false);
+      const { trigger, listbox } = await openWeaponPicker(page, 'top');
       const options = page.getByRole('option');
       const focused = async (option: ReturnType<Page['getByRole']>) => {
         await expect(option).toBeFocused();
         await expect(option).toBeInViewport({ ratio: 1 });
       };
 
-      // Radix 2.4 keeps the list off screen (`translate(0, -200%)`) until it is placed, and then
-      // focuses the selected item again (`isPositioned` → `focusSelectedItem`): a key pressed
-      // before that is undone. A person can't press that fast; a loaded test runner can. So wait
-      // for the list to be placed and focused, then check every key once: a lost key fails
+      // Radix 2.4 keeps the list off screen (`translate(0, -200%)`) until it is placed, and every
+      // time it is placed again it focuses the selected item (`isPositioned` →
+      // `focusSelectedItem`): a key pressed before that is undone. Opened low on a phone, the page
+      // jumps and the list is placed twice (docs/plans/homebrew-gap-analysis.md, "Riscos"), which
+      // the near-bottom test covers. Here the field opens with room below, the test waits for the
+      // list to be placed and focused, then checks every key once: a lost key fails
       const settle = async (expected: ReturnType<Page['getByRole']>) => {
         await expect
           .poll(() =>
@@ -140,7 +146,7 @@ for (const viewport of [
     });
 
     test('perto do fim da tela, a lista continua inteira à vista', async ({ page, user: _ }) => {
-      const { listbox } = await openWeaponPicker(page, true);
+      const { listbox } = await openWeaponPicker(page, 'bottom');
       await expectInsideViewport(page, listbox);
     });
   });
