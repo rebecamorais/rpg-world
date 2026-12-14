@@ -845,6 +845,7 @@
     },
     "forgetConfirm": {
       "description": "{name} leaves the spellbook and the prepared spells.",
+      "descriptionArchived": "{name} is archived homebrew: once forgotten, it can't be learned again on any sheet.",
       "descriptionUnnamed": "The spell leaves the spellbook and the prepared spells.",
       "confirm": "Forget",
       "title": "Forget {name}?",

@@ -169,10 +169,13 @@ export function useCharacterSpells(
     async (id: string) => {
       if (inFlight.current.has(id)) return;
       const spell = spells.find((s) => s.id === id);
+      // An archived homebrew spell isn't learned anew (homebrew plan, D5): forgetting it is for
+      // good, so the question says so and the toast offers no Undo that would fail
+      const archived = spell?.homebrew?.archived === true;
       const ok = await confirm({
         title: spell ? tConfirm('title', { name: spell.name }) : tConfirm('titleUnnamed'),
         description: spell
-          ? tConfirm('description', { name: spell.name })
+          ? tConfirm(archived ? 'descriptionArchived' : 'description', { name: spell.name })
           : tConfirm('descriptionUnnamed'),
         confirmLabel: tConfirm('confirm'),
         destructive: true,
@@ -182,6 +185,10 @@ export function useCharacterSpells(
       const wasPrepared = spell?.isPrepared ?? false;
       if (!(await write({ id, action: 'forget' }))) return;
 
+      if (archived) {
+        toast.success(t('forgotten'), { id: `spell-forgotten-${id}` });
+        return;
+      }
       toast.success(t('forgotten'), {
         // One per spell: forgetting it again replaces the toast instead of stacking another
         id: `spell-forgotten-${id}`,

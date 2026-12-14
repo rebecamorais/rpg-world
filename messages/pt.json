@@ -845,6 +845,7 @@
     },
     "forgetConfirm": {
       "description": "{name} sai do grimório e das magias preparadas.",
+      "descriptionArchived": "{name} é um homebrew arquivado: esquecida, não dá para aprender de novo em nenhuma ficha.",
       "descriptionUnnamed": "A magia sai do grimório e das magias preparadas.",
       "confirm": "Esquecer",
       "title": "Esquecer {name}?",
