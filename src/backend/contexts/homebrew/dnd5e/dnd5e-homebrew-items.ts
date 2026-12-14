@@ -183,7 +183,7 @@ export class ItemsWithHomebrew {
 export { homebrewItemInputSchema };
 
 /** An edit's body: the item, and the `updatedAt` of the version the form loaded. */
-export const homebrewItemUpdateSchema = homebrewItemInputSchema.extend({
+const homebrewItemUpdateSchema = homebrewItemInputSchema.extend({
   updatedAt: z.string().min(1).max(40).optional(),
 });
 
