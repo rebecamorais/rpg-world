@@ -29,11 +29,11 @@ Dá para fazer com segurança no banco; o desenho fica aqui para o PR próprio.
 ## O desenho (uma migração que só adiciona)
 
 1. **Índices parciais** em `inventory_items(item_ref)` e `character_spells(spell_ref)` onde a chave começa com `dnd5e:homebrew:`. As buscas da função repetem esse predicado (`AND item_ref LIKE 'dnd5e:homebrew:%'`); sem isso o planejador não usa um índice parcial, e os índices de hoje têm a chave na segunda coluna.
-2. **Gatilho** `private.guard_homebrew_ref()`, SECURITY DEFINER, `BEFORE INSERT OR UPDATE OF item_ref` / `spell_ref`: se a chave é `dnd5e:homebrew:(item|spell):<uuid>`, faz `PERFORM 1 FROM homebrew_entries WHERE id = … AND type = … FOR KEY SHARE` e recusa (`homebrew_entry_not_found`) se não existe. Confere só a existência: a arquivada continua podendo ser copiada e movida (D5, requisito 3).
+2. **Gatilho** `private.guard_homebrew_ref()`, SECURITY DEFINER, `BEFORE INSERT OR UPDATE OF item_ref, container_id` / `spell_ref, character_id` (a chave não muda, `keep_inventory_item_ref`, mas a linha pode ser movida de recipiente, por exemplo do baú da mesa, que não conta, para a mochila do dono, que conta: mover também tem de travar): se a chave é `dnd5e:homebrew:(item|spell):<uuid>`, faz `PERFORM 1 FROM homebrew_entries WHERE id = … AND type = … FOR KEY SHARE` e recusa (`homebrew_entry_not_found`) se não existe. Confere só a existência: a arquivada continua podendo ser copiada e movida (D5, requisito 3).
 3. **Função** `public.delete_archived_homebrew_entry(p_id uuid)`, SECURITY DEFINER, `search_path = ''`: trava a linha (`… WHERE id = p_id AND owner_id = auth.uid() AND archived_at IS NOT NULL FOR UPDATE`, o que também barra desarquivar ao mesmo tempo), confere `NOT EXISTS` nas duas colunas **nas linhas em que a chave resolve**: as fichas e os baús do próprio dono, inclusive as fichas apagadas (que podem voltar); recusa com `homebrew_entry_in_use` e apaga. **Não conta** a chave escrita na ficha, no baú ou no baú da mesa de outra pessoa: ela nunca resolve (`character_homebrew_entries` só devolve entradas do dono da ficha), e contá-la deixaria qualquer um que saiba o id (um mestre o vê, um membro da mesa escreve no baú da mesa) impedir para sempre a exclusão. Essas linhas continuam como estão, sem dados, como já ficam hoje (decisão do Claude, revisão de 14/12). Quando houver compartilhamento, as versões adotadas entram nesta conta (HB-X).
 4. **Permissões:** como hoje, quem usa o app não tem `DELETE` na tabela; ganha só `EXECUTE` na função.
 
-**Por que é seguro com READ COMMITTED:** se quem insere a chave trava primeiro, a exclusão espera e o `EXISTS` dela (com uma visão nova) vê a referência e recusa; se a exclusão trava primeiro, quem insere espera, não acha mais a linha e o gatilho recusa. Uma FK numa coluna gerada foi descartada: `RESTRICT` travaria a exclusão de conta quando a linha de outra pessoa tem a chave, e `CASCADE` apagaria a linha de outra pessoa calado.
+**Por que é seguro com READ COMMITTED:** toda gravação que pode criar uma referência que resolve (inserir, ou mover uma linha para uma ficha ou baú do dono) passa pelo gatilho e trava a mesma linha da entrada; a função conta só as linhas que resolvem. se quem insere a chave trava primeiro, a exclusão espera e o `EXISTS` dela (com uma visão nova) vê a referência e recusa; se a exclusão trava primeiro, quem insere espera, não acha mais a linha e o gatilho recusa. Uma FK numa coluna gerada foi descartada: `RESTRICT` travaria a exclusão de conta quando a linha de outra pessoa tem a chave, e `CASCADE` apagaria a linha de outra pessoa calado.
 
 **Efeitos:** a Data API passa a recusar chave homebrew que não existe (aperta a B2); um "desfazer" de remoção depois da exclusão falha, e o app precisa traduzir o erro.
 
@@ -44,6 +44,7 @@ As duas operações passam pela mesma linha de `homebrew_entries`, com travas qu
 1. **A gravação trava primeiro** (alguém põe a magia no grimório). A exclusão espera. Quando a gravação termina, a exclusão segue; no READ COMMITTED cada comando da função vê o que já foi gravado, então o `NOT EXISTS` vê a chave nova e a exclusão é recusada (`homebrew_entry_in_use`).
 2. **A exclusão trava primeiro.** O gatilho da gravação espera. Quando a exclusão termina, a linha não existe mais: o `PERFORM … FOR KEY SHARE` não acha nada e a gravação é recusada (`homebrew_entry_not_found`). Se a exclusão foi recusada (havia referência), a linha continua e a gravação segue.
 3. **Duplicar ficha** (`duplicate_character`) insere linhas novas: o gatilho vale para elas, então é o caso 1 ou 2.
+   3b. **Mover uma linha** (`UPDATE container_id`, permitido a quem escreve nos dois recipientes) do baú da mesa para a mochila do dono: o gatilho de `UPDATE OF container_id` trava, então também é o caso 1 ou 2. Sem ele, a exclusão apagaria a entrada e a mudança gravaria depois uma chave que resolve sem dados (achado da revisão de 14/12).
 4. **Desarquivar ao mesmo tempo:** o `FOR UPDATE` da exclusão também barra a edição da linha; quem desarquivar depois acha a linha apagada.
 
 Uma conferência sem trava (ler "ninguém usa", depois apagar) deixaria passar a gravação feita entre as duas: é por isso que só a conferência não basta.
@@ -66,6 +67,7 @@ Não depende da entrada: o histórico fica no navegador, com o nome e a chave de
 
 - Arquivada sem referência: apaga. Ativa: recusa.
 - Recusa com a chave na mochila, no grimório, num baú e numa ficha apagada do dono.
+- Mover, durante uma exclusão, a linha com a chave do baú da mesa para a mochila do dono: uma das duas é recusada, nas duas ordens.
 - **Apaga** com a chave só na ficha, no baú ou no baú da mesa de outra pessoa (escrita pela Data API), e essas linhas continuam sem dados, como antes.
 - Outra pessoa não apaga; o `DELETE` direto continua dando `42501`.
 - Depois de apagar, inserir a chave e `duplicate_character` falham.
