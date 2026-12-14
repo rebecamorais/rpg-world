@@ -21,7 +21,7 @@ Armadura homebrew correta ainda não dá: nada no código calcula a CA a partir 
 
 Um cálculo puro e uma tabela, que **não escrevem nem mostram nada** (o mesmo padrão de `weapon-bases.ts`):
 
-1. `shared/systems/dnd5e/armor-bases.ts`: a tabela `ARMORS` (`id → { type, base? }`) de toda armadura do SRD e das variantes mágicas, e o limite de Destreza por tipo (leve sem limite, média 2, pesada 0; igual em 2014 e 2024). Um teste falha se uma armadura com `ac` (ou variante) de qualquer edição ficar fora.
+1. `shared/systems/dnd5e/armor-bases.ts`: a tabela `ARMORS` (`id → { type, base? }`) de toda armadura do SRD e das variantes mágicas, e o limite de Destreza por tipo (leve sem limite, média 2, pesada 0; igual em 2014 e 2024, a conferir no PDF de cada SRD no marco A1). Um teste falha se uma armadura com `ac` (ou variante) de qualquer edição ficar fora.
 2. `ItemDto.armorType`, preenchido pela tabela no catálogo (o par do `weaponCategory`).
 3. `shared/systems/dnd5e/armor-class.ts`: `suggestArmorClass({ equipped, attributes, edition })` → valor e partes (base, Destreza limitada, escudo), resolvendo variantes pela base; `null` quando não dá para decidir (duas armaduras equipadas, item desconhecido). Testes de unidade e de propriedade.
 
