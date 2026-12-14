@@ -451,6 +451,7 @@
       "remove": "Remove {name}",
       "removed": "{name} removed",
       "removedMany": "{count} items removed",
+      "removedArchived": "{name} removed. It's archived homebrew, so it can't be added back.",
       "removedTag": "removed",
       "undoRemove": "Undo removing {name}",
       "undo": "Undo",

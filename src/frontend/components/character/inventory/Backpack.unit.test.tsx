@@ -208,6 +208,28 @@ describe('Backpack', () => {
     expect(screen.getByLabelText('Quantity of Corda de Cânhamo')).toHaveTextContent('2');
   });
 
+  it('homebrew arquivado: remove e avisa que não volta, sem Undo (não entra de novo numa ficha)', async () => {
+    const user = userEvent.setup();
+    const archived = {
+      ...ROPE,
+      key: 'dnd5e:homebrew:item:3f1c2b9a-4d5e-4f60-8a7b-1c2d3e4f5a6b',
+      name: 'Moonblade',
+      homebrew: { updatedAt: '', archived: true },
+    } as ItemDto;
+    renderBackpack([entry('e1', archived, 1)]);
+
+    await user.click(await screen.findByRole('button', { name: 'Remove Moonblade' }));
+
+    expect(api.delete).toHaveBeenCalledWith('/api/characters/c1/inventory/items/e1');
+    await waitFor(() => expect(toast).toHaveBeenCalled());
+    const [message, options] = vi.mocked(toast).mock.calls[0] as unknown as [string, object];
+    expect(message).toBe("Moonblade removed. It's archived homebrew, so it can't be added back.");
+    expect(options).not.toHaveProperty('action');
+    expect(
+      screen.queryByRole('button', { name: 'Undo removing Moonblade' }),
+    ).not.toBeInTheDocument();
+  });
+
   it('a lixeira remove, avisa e Undo devolve', async () => {
     const user = userEvent.setup();
     renderBackpack([entry('e1', ROPE, 1)]);
