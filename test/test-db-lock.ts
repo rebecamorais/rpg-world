@@ -63,6 +63,9 @@ function parseOwner(text: string | null): TestDbLockOwner | null {
  * Removes a stale lock (its process is gone). Moved aside first, since a rename has one winner:
  * two runs starting together can't both remove it. If what was moved is not the lock just read
  * (another run took it meanwhile), it is put back, and the next attempt sees that run.
+ * Known limit (review of 14/12): three runs starting at the same instant on a stale lock can leave
+ * two holders, if the third links its lock in the moment the second has the first's lock aside.
+ * Two at once, the case people hit, always end with one holder.
  */
 function takeOverStale(file: string, raw: string, pid: number) {
   const aside = `${file}.stale.${pid}.${Date.now()}`;
