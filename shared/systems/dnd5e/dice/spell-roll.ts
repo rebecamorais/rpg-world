@@ -27,7 +27,7 @@ export interface RollSpell {
 export type SpellSource = (key: string) => RollSpell | null;
 
 /** One part of the spell attack or the DC: the ability, the proficiency, or the sheet's number. */
-export interface SpellcastingPart {
+interface SpellcastingPart {
   tag: string;
   label: string;
   value: number;
@@ -91,7 +91,7 @@ export function spellcastingOf(sheet: RollSheet, context: SheetRules): Spellcast
 const SPELL = /^spell:(dnd5e:[a-z0-9.-]+:spell:[a-z0-9-]+):attack$/;
 
 /** The spell key of a `spell:<key>:attack`, or null. */
-export function spellKeyOf(what: string): string | null {
+function spellKeyOf(what: string): string | null {
   return SPELL.exec(what)?.[1] ?? null;
 }
 
