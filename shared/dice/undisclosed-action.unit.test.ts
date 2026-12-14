@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { undisclosedWhat } from './undisclosed-action';
+import { undisclosedParts, undisclosedWhat } from './undisclosed-action';
 
 describe('undisclosedWhat', () => {
   it.each([
@@ -30,5 +30,47 @@ describe('undisclosedWhat', () => {
     'free:spell:x:attack',
   ])('%s não nomeia ação nenhuma: fica igual', (what) => {
     expect(undisclosedWhat(what)).toBe(what);
+  });
+});
+
+describe('undisclosedParts', () => {
+  const d20 = { kind: 'dice', sign: 1, count: 1, faces: 20, rolls: [12], subtotal: 12 } as const;
+  const SPELL = 'spell:dnd5e:srd-5.1:spell:fire-bolt:attack';
+
+  it('ataque de magia: as partes com nome viram um número só, com o mesmo total', () => {
+    const parts = [
+      d20,
+      { kind: 'tag', sign: 1, tag: 'INT', label: 'rolls.parts.INT', value: 3 },
+      { kind: 'tag', sign: 1, tag: 'PROF', label: 'rolls.parts.PROF', value: 3 },
+    ] as const;
+    const shown = undisclosedParts(SPELL, [...parts]);
+    expect(shown).toEqual([d20, { kind: 'number', sign: 1, value: 6 }]);
+    expect(JSON.stringify(shown)).not.toMatch(/spell|INT|PROF/i);
+  });
+
+  it('o valor fixo salvo (SPELL_ATTACK) também some', () => {
+    const fixed = {
+      kind: 'tag',
+      sign: 1,
+      tag: 'SPELL_ATTACK',
+      label: 'rolls.parts.sheetSpellAttack',
+      value: 7,
+    } as const;
+    expect(JSON.stringify(undisclosedParts(SPELL, [d20, fixed]))).not.toMatch(/spell/i);
+  });
+
+  it('modificador negativo e zero', () => {
+    const minus = { kind: 'tag', sign: 1, tag: 'INT', label: 'x', value: -1 } as const;
+    expect(undisclosedParts(SPELL, [d20, minus])).toEqual([
+      d20,
+      { kind: 'number', sign: -1, value: 1 },
+    ]);
+    const zero = { kind: 'tag', sign: 1, tag: 'INT', label: 'x', value: 0 } as const;
+    expect(undisclosedParts(SPELL, [d20, zero])).toEqual([d20]);
+  });
+
+  it('as outras rolagens ficam como estão', () => {
+    const parts = [d20, { kind: 'tag', sign: 1, tag: 'STR', label: 'x', value: 2 } as const];
+    expect(undisclosedParts('action:x:attack', parts)).toBe(parts);
   });
 });

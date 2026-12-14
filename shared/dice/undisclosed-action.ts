@@ -13,3 +13,25 @@ export function undisclosedWhat(what: string): string {
   if (!kind) return what;
   return kind === 'attack' ? 'action:undisclosed:attack' : 'action:undisclosed:damage:0';
 }
+
+type ModifierPart =
+  | { kind: 'tag'; sign: 1 | -1; tag: string; label: string; value: number }
+  | { kind: 'number'; sign: 1 | -1; value: number };
+type AnyPart = ModifierPart | { kind: 'dice'; sign: 1 | -1 };
+
+/**
+ * The parts a roll may show when its action is undisclosed. A spell attack's named parts give the
+ * spell away (a saved spell attack, or Intelligence on an attack), so they become one plain number
+ * with the same total; the dice stay. Every other roll keeps its parts.
+ */
+export function undisclosedParts<P extends AnyPart>(what: string, parts: P[]): P[] {
+  if (!SPELL.test(what)) return parts;
+  const dice = parts.filter((part) => part.kind === 'dice');
+  const modifier = parts.reduce(
+    (sum, part) => (part.kind === 'dice' ? sum : sum + part.sign * (part as ModifierPart).value),
+    0,
+  );
+  if (modifier === 0) return dice;
+  const plain = { kind: 'number', sign: modifier < 0 ? -1 : 1, value: Math.abs(modifier) } as P;
+  return [...dice, plain];
+}

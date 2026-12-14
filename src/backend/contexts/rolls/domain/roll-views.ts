@@ -1,5 +1,5 @@
 import type { RollMode, RollResult, RollType } from '@shared/dice/roll';
-import { undisclosedWhat } from '@shared/dice/undisclosed-action';
+import { undisclosedParts, undisclosedWhat } from '@shared/dice/undisclosed-action';
 
 import type { ReceiptPayload } from './roll-receipt';
 import { type RollTarget, targetText } from './roll-request';
@@ -152,7 +152,7 @@ export function toPublicRoll(roll: CompletedRoll): PublicRoll {
     what: roll.characterIsNpc ? undisclosedWhat(roll.what) : roll.what,
     type: result.type,
     mode: result.mode,
-    parts: copy(result.parts),
+    parts: copy(roll.characterIsNpc ? undisclosedParts(roll.what, result.parts) : result.parts),
     ...(result.markers && { markers: { ...result.markers } }),
     total: result.total,
     displayTotal: roll.displayTotal,
