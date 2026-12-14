@@ -1,4 +1,4 @@
-import { describe, expect, it, matchClassIds } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { matchClassId, matchClassIds, normalizeName } from './class-match';
 

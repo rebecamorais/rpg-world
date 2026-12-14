@@ -17,7 +17,6 @@ import {
   rollSheetOf,
   sheetRules,
 } from '@shared/systems/dnd5e/dice/sheet-roll';
-
 import { type RollSpell, spellcastingOf } from '@shared/systems/dnd5e/dice/spell-roll';
 
 import type { DamageLine } from './ActionCards';
@@ -37,7 +36,11 @@ export function useSheetRolls(
   const sheet = useMemo(() => rollSheetOf(character), [character]);
   const { content } = useClassResources(character.edition ?? '2014', sheet.classId);
   const { inventory } = useInventory(characterId);
-  const { spells: sheetSpells, isSuccess: spellsLoaded } = useCharacterSpells(characterId, {
+  const {
+    spells: sheetSpells,
+    isSuccess: spellsLoaded,
+    error: spellsError,
+  } = useCharacterSpells(characterId, {
     enabled: withSpells,
   });
 
@@ -87,11 +90,13 @@ export function useSheetRolls(
       /** The same spells as the spellbook shows them (name, level, concentration, ritual). */
       sheetSpells,
       spellsReady: spellsLoaded,
+      /** The list could not be read. */
+      spellsFailed: spellsError != null,
       spellName: (key: string) => spellByKey.get(key)?.name ?? null,
       /** The spell attack and save DC; null when the sheet has nothing to cast with. */
       casting: spellcastingOf(sheet, rules),
       rollLocal: (what: string, mode: RollMode) =>
         rollLocally(sheet, what, mode, { classes, stacks, items, spells: spellOf }),
     };
-  }, [sheet, content, inventory, sheetSpells, spellsLoaded]);
+  }, [sheet, content, inventory, sheetSpells, spellsLoaded, spellsError]);
 }

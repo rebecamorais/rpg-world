@@ -2244,6 +2244,7 @@
       "spellsHint": "Aperte o ataque de magia quando a magia pedir um. Role o dano em Dados e marque o espaço na ficha: nenhum dos dois é feito aqui ainda.",
       "spellsEmpty": "Nenhuma magia ainda. Aprenda na aba Magias.",
       "spellsEmptyLink": "Ir para Magias",
+      "spellsLoadError": "Não foi possível carregar suas magias. Tente de novo em instantes.",
       "cantrips": "Truques",
       "spellLevel": "Nível {level}",
       "slotsLeft": "{left} de {max} espaços sobrando",

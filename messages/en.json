@@ -2244,6 +2244,7 @@
       "spellsHint": "Press the spell attack when the spell asks for one. Roll its damage in Dice and mark the slot on the sheet: neither is done here yet.",
       "spellsEmpty": "No spells yet. Learn them in the Spells tab.",
       "spellsEmptyLink": "Go to Spells",
+      "spellsLoadError": "Your spells couldn't be loaded. Try again in a moment.",
       "cantrips": "Cantrips",
       "spellLevel": "Level {level}",
       "slotsLeft": "{left} of {max} slots left",

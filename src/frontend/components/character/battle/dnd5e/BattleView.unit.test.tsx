@@ -260,6 +260,14 @@ describe('BattleView', () => {
       expect(within(broken).getByText(messages.homebrew.invalidData)).toBeInTheDocument();
     });
 
+    it('lista que não veio: diz que falhou, nunca "nenhuma magia"', async () => {
+      vi.mocked(rpgWorldApi.get).mockRejectedValue(new APIError('x', 500, { error: 'boom' }));
+      renderBattle();
+      await openGroup('spells');
+      expect(await screen.findByRole('alert')).toHaveTextContent(t.battle.spellsLoadError);
+      expect(screen.queryByText(t.battle.spellsEmpty)).not.toBeInTheDocument();
+    });
+
     it('o ataque de magia vai pela rota com a chave da magia e volta com o nome dela', async () => {
       vi.mocked(rpgWorldApi.post).mockResolvedValue(
         official({ what: `spell:${THUNDERWAVE}:attack`, type: 'attack', label: 'Thunderwave' }),

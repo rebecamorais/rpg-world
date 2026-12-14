@@ -1048,7 +1048,11 @@
       "conduct": {
         "title": "",
         "content": "",
-        "items": ["", "", ""]
+        "items": [
+          "",
+          "",
+          ""
+        ]
       },
       "content": {
         "title": "",
@@ -1077,7 +1081,16 @@
       "gameContent": {
         "title": "",
         "content": "",
-        "items": ["", "", "", "", "", "", "", ""]
+        "items": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
       }
     }
   },
@@ -1089,25 +1102,54 @@
       "data": {
         "title": "",
         "content": "",
-        "items": ["", "", "", "", "", ""]
+        "items": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
       },
       "usage": {
         "title": "",
         "content": "",
-        "items": ["", "", ""]
+        "items": [
+          "",
+          "",
+          ""
+        ]
       },
       "sharing": {
         "title": "",
         "intro": "",
-        "services": ["", "", "", "", "", ""],
+        "services": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
         "visibilityIntro": "",
-        "visibility": ["", "", "", "", ""]
+        "visibility": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
       },
       "rights": {
         "title": "",
         "content": "",
         "deletionIntro": "",
-        "deletionItems": ["", "", "", ""]
+        "deletionItems": [
+          "",
+          "",
+          "",
+          ""
+        ]
       },
       "cookies": {
         "title": "",

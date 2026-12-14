@@ -26,6 +26,7 @@ export function SpellCards({
   casting,
   spells,
   ready,
+  failed = false,
   system,
   slots,
   roller,
@@ -35,6 +36,8 @@ export function SpellCards({
   spells: readonly Spell[];
   /** The spells have loaded. */
   ready: boolean;
+  /** The spells could not be read. */
+  failed?: boolean;
   system: MagicSystem | null;
   slots: Slots;
   roller: Roller;
@@ -44,6 +47,13 @@ export function SpellCards({
   const t = useTranslations('rolls.battle');
   const tAttributes = useTranslations('attributes');
 
+  if (failed && spells.length === 0) {
+    return (
+      <p role="alert" className="text-destructive text-sm">
+        {t('spellsLoadError')}
+      </p>
+    );
+  }
   if (ready && spells.length === 0) {
     return (
       <div className="flex flex-col items-start gap-3">
