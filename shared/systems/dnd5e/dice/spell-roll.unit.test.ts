@@ -134,6 +134,8 @@ describe('conjuração da ficha (FICHA-11: calculada, o valor salvo vale como fi
     expect(casting(sheet({ edition: undefined }))).toBeNull();
     expect(casting(sheet({ edition: undefined, spellcastingAbility: 'INT' }))).toMatchObject({
       attack: { total: 6 },
+      // Nor does it say anything about preparing: the class isn't followed
+      prepares: false,
     });
   });
 

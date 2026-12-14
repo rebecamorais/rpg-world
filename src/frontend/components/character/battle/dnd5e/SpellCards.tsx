@@ -27,6 +27,7 @@ export function SpellCards({
   spells,
   ready,
   failed = false,
+  castingLoading = false,
   system,
   slots,
   roller,
@@ -38,6 +39,8 @@ export function SpellCards({
   ready: boolean;
   /** The spells could not be read. */
   failed?: boolean;
+  /** The class data is still on its way: "no spellcasting" can't be told yet. */
+  castingLoading?: boolean;
   system: MagicSystem | null;
   slots: Slots;
   roller: Roller;
@@ -87,10 +90,19 @@ export function SpellCards({
           </Stat>
           <Stat label={t('spellAbility')} value={tAttributes(casting.ability)} />
         </dl>
+      ) : castingLoading ? (
+        <p aria-busy="true" className="text-muted-foreground text-sm">
+          {t('castingLoading')}
+        </p>
       ) : (
         <p className="text-muted-foreground text-sm">{t('noCasting')}</p>
       )}
       <p className="text-caption text-muted-foreground">{t('spellsHint')}</p>
+      {!ready && spells.length === 0 && (
+        <p aria-busy="true" className="text-muted-foreground text-sm">
+          {t('spellsLoading')}
+        </p>
+      )}
       {levels.map((level) => {
         const all = byLevel.get(level) ?? [];
         // A class that prepares keeps its levelled spells not marked prepared behind a fold; cantrips

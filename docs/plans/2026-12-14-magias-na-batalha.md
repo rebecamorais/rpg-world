@@ -54,6 +54,14 @@ Lido no código e nos arquivos de `content/` em 14/12:
 1. **Dados de magia estruturados** (plano próprio, aprovação da dona): importar do 5etools fixado `spellAttack`, `savingThrow`, o dano e a escala, conferidos nos PDFs como os outros dados; um bloco opcional igual na magia homebrew (M1). Com eles, o botão de ataque aparece só nas magias de ataque, a CD só nas de salvaguarda, e o dano rola com o nível do espaço.
 2. **Gastar o espaço** pelo servidor, com "gastar um" atômico (uma função no banco que decrementa e falha sem espaço), depois da FICHA-4 e da FICHA-5 e de a dona decidir se a Batalha pode escrever.
 
+## Revisão independente de 14/12 (cabeça 01f6707f) e o que mudou
+
+- **NPC do mestre:** a mesa já não via a magia, mas as partes da rolagem diziam (o ataque de magia salvo, ou a Inteligência num ataque). Agora as partes com nome viram um número só, com o mesmo total (`undisclosedParts`); os dados ficam.
+- **Carregando:** enquanto a classe não chega, o grupo diz "Lendo a classe…" em vez de "sem atributo de conjuração"; enquanto a lista não chega, "Carregando suas magias…".
+- **Ficha sem edição:** não segue a classe (decisão 9 do mapa), então também não dobra nem avisa de preparar, mesmo com o atributo salvo. As fichas da demonstração são assim.
+- **"1 de 1 espaço":** plural certo nas duas línguas.
+- **Aceitos, para depois:** o paladino e o patrulheiro de 2014 no nível 1 mostram ataque e CD (a classe só conjura a partir do 2; os espaços salvos continuam 0); o bruxo vê "nenhum espaço de nível N" porque o Pacto não tem estado próprio (FICHA-5).
+
 ## Decisões para a dona
 
 | ID   | Pergunta                                       | Recomendação                                                                                                                                                                                                        |

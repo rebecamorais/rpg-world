@@ -2,6 +2,7 @@ import type { Formula, Term } from '@shared/dice/parse';
 import type { TagResolver } from '@shared/dice/roll';
 
 import { getModifier, getProficiencyBonus } from '../calculations';
+import { followsClassDefaults } from '../sheet-values';
 import type { AttributeKey } from '../types';
 import type { PreparedRoll, RollSheet, RuleWarning, SheetRules } from './sheet-roll';
 import { SheetRollError } from './sheet-roll-error';
@@ -88,7 +89,11 @@ export function spellcastingOf(sheet: RollSheet, context: SheetRules): Spellcast
     abilityFromClass: sheet.spellcastingAbility === undefined,
     attack,
     dc,
-    prepares: !sheet.multiclass && Boolean(context.content?.spellcasting?.prepared),
+    // A sheet with no edition doesn't follow its class (map decision 9): nothing said about preparing
+    prepares:
+      !sheet.multiclass &&
+      followsClassDefaults(sheet.edition) &&
+      Boolean(context.content?.spellcasting?.prepared),
   };
 }
 

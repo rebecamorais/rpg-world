@@ -244,15 +244,13 @@ describe('BattleView', () => {
       const slot = mirela.spellSlots!['1'];
       expect(
         within(list).getByText(
-          t.battle.slotsLeft
-            .replace('{left}', String(slot.max - slot.used))
-            .replace('{max}', String(slot.max)),
+          `${slot.max - slot.used} of ${slot.max} ${slot.max === 1 ? 'slot' : 'slots'} left`,
         ),
       ).toBeInTheDocument();
-      // A levelled spell not marked prepared waits behind a fold; a cantrip never does
-      expect(
-        within(list).getByText(t.battle.unpreparedGroup.replace('{count}', '1')),
-      ).toBeInTheDocument();
+      // The demo sheet has no edition, so it doesn't follow its class (map decision 9): nothing is
+      // said about preparing, and the spell not marked prepared is at hand, not behind a fold
+      expect(within(list).queryByText(/^Not prepared/)).not.toBeInTheDocument();
+      expect(within(list).getByText('Entangle')).toBeVisible();
       expect(within(list).getByText('Produce Flame')).toBeInTheDocument();
       // Damaged homebrew data: said, and nothing to roll
       const broken = within(list).getByText('Broken Bolt').closest('li')!;

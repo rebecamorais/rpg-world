@@ -301,9 +301,7 @@ describe('RollUseCase', () => {
 
     it('magia que a ficha não tem (ou que quem rola não lê): roll_error_spell_not_known', async () => {
       const { useCase } = setup({ character: wizard, spell: null });
-      expect(await codeOf(useCase.execute(request({ what })))).toBe(
-        RollErrorCodes.SPELL_NOT_KNOWN,
-      );
+      expect(await codeOf(useCase.execute(request({ what })))).toBe(RollErrorCodes.SPELL_NOT_KNOWN);
     });
 
     it('homebrew estragada e ficha sem conjuração não rolam, cada uma com o seu erro', async () => {
@@ -326,30 +324,41 @@ describe('RollUseCase', () => {
       expect(deps.facts.load).toHaveBeenLastCalledWith({ actorId: OWNER });
     });
 
-    it('NPC do mestre: a mesa vê só "ataque", sem a magia nem o nome', async () => {
-      const npc = new DnD5eCharacter({
-        id: CHARACTER,
-        name: 'Arquimago',
-        ownerUsername: GM,
-        kind: 'npc',
-        classStr: 'Wizard',
-        edition: '2024',
-        attributes: new Attributes({ INT: 16 }),
-        hp: new HealthPoints(10, 10),
-        level: 5,
-      });
-      const { useCase, deps } = setup({
-        character: npc,
-        party: { gmId: GM, actorIsActiveMember: false, characterBrought: false },
-        spell,
-      });
+    it.each([
+      ['pelo atributo', {}],
+      ['com o ataque de magia salvo na ficha', { spellAttackBonus: 9 }],
+    ])(
+      'NPC do mestre (%s): a mesa vê só "ataque" e um número, sem a magia, o nome nem as partes',
+      async (_, saved) => {
+        const npc = new DnD5eCharacter({
+          ...saved,
+          id: CHARACTER,
+          name: 'Arquimago',
+          ownerUsername: GM,
+          kind: 'npc',
+          classStr: 'Wizard',
+          edition: '2024',
+          attributes: new Attributes({ INT: 16 }),
+          hp: new HealthPoints(10, 10),
+          level: 5,
+        });
+        const { useCase, deps } = setup({
+          character: npc,
+          party: { gmId: GM, actorIsActiveMember: false, characterBrought: false },
+          spell,
+        });
 
-      await useCase.execute({ ...toParty, actorId: GM, what });
+        await useCase.execute({ ...toParty, actorId: GM, what });
 
-      const [, event] = deps.publisher.publish.mock.calls[0] as unknown as [string, object];
-      expect(event).toMatchObject({ what: 'action:undisclosed:attack', type: 'attack' });
-      expect(JSON.stringify(event)).not.toMatch(/fire-bolt|Fire Bolt|spell|Arquimago/);
-    });
+        const [, event] = deps.publisher.publish.mock.calls[0] as unknown as [string, object];
+        expect(event).toMatchObject({ what: 'action:undisclosed:attack', type: 'attack' });
+        expect(JSON.stringify(event)).not.toMatch(
+          /fire-bolt|fire bolt|spell|arquimago|"INT"|attributes\./i,
+        );
+        const parts = (event as { parts: { kind: string }[] }).parts;
+        expect(parts.filter((part) => part.kind === 'tag')).toEqual([]);
+      },
+    );
   });
 
   it('sem personagem: fórmula livre genérica, sem tags; testes da ficha pedem personagem', async () => {

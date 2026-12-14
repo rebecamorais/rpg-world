@@ -34,7 +34,10 @@ export function useSheetRolls(
 ) {
   const character = useLoadedCharacter();
   const sheet = useMemo(() => rollSheetOf(character), [character]);
-  const { content } = useClassResources(character.edition ?? '2014', sheet.classId);
+  const { content, loading: classLoading } = useClassResources(
+    character.edition ?? '2014',
+    sheet.classId,
+  );
   const { inventory } = useInventory(characterId);
   const {
     spells: sheetSpells,
@@ -95,8 +98,10 @@ export function useSheetRolls(
       spellName: (key: string) => spellByKey.get(key)?.name ?? null,
       /** The spell attack and save DC; null when the sheet has nothing to cast with. */
       casting: spellcastingOf(sheet, rules),
+      /** The class data is still on its way: no spellcasting can be told apart from not yet known. */
+      castingLoading: classLoading,
       rollLocal: (what: string, mode: RollMode) =>
         rollLocally(sheet, what, mode, { classes, stacks, items, spells: spellOf }),
     };
-  }, [sheet, content, inventory, sheetSpells, spellsLoaded, spellsError]);
+  }, [sheet, content, classLoading, inventory, sheetSpells, spellsLoaded, spellsError]);
 }

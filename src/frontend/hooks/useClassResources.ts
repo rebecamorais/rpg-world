@@ -31,5 +31,9 @@ export function useClassResources(edition: Edition | undefined, classId: string 
     enabled: Boolean(edition && classId),
   });
 
-  return { content: query.data ?? null };
+  return {
+    content: query.data ?? null,
+    /** Asked for and not answered yet (a sheet with no class asks nothing). */
+    loading: query.isPending && query.fetchStatus !== 'idle',
+  };
 }
