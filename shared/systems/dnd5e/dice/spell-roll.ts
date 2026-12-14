@@ -40,6 +40,12 @@ export interface Spellcasting {
   abilityFromClass: boolean;
   attack: { total: number; parts: SpellcastingPart[]; fixed: boolean };
   dc: { total: number; fixed: boolean };
+  /**
+   * The class prepares its spells from a list (every class in 2024; cleric, druid, paladin and
+   * wizard in 2014). False for 2014's bard, ranger, sorcerer and warlock, who cast any spell they
+   * know, and when the class isn't known: then nothing is said about preparing.
+   */
+  prepares: boolean;
 }
 
 /**
@@ -73,7 +79,13 @@ export function spellcastingOf(sheet: RollSheet, context: SheetRules): Spellcast
     sheet.spellSaveDc === undefined
       ? { total: 8 + modifier + proficiency, fixed: false }
       : { total: sheet.spellSaveDc, fixed: true };
-  return { ability, abilityFromClass: sheet.spellcastingAbility === undefined, attack, dc };
+  return {
+    ability,
+    abilityFromClass: sheet.spellcastingAbility === undefined,
+    attack,
+    dc,
+    prepares: Boolean(context.content?.spellcasting?.prepared),
+  };
 }
 
 const SPELL = /^spell:(dnd5e:[a-z0-9.-]+:spell:[a-z0-9-]+):attack$/;
@@ -85,9 +97,9 @@ export function spellKeyOf(what: string): string | null {
 
 /**
  * Reads `spell:<key>:attack`: `1d20` + the sheet's spell attack, for a spell the sheet has. A
- * critical is a 20 only: the class's wider range (Champion) is for weapon attacks. A spell the sheet
- * has but didn't mark prepared still rolls (who may cast what depends on the class, which the sheet
- * doesn't model), with a warning that says so.
+ * critical is a 20 only: the class's wider range (Champion) is for weapon attacks. For a class that
+ * prepares, a levelled spell the sheet didn't mark prepared still rolls, with a warning that says
+ * so: the sheet may simply not have been kept up to date.
  */
 export function prepareSpellRoll(
   sheet: RollSheet,
@@ -116,7 +128,7 @@ export function prepareSpellRoll(
     return { value: part.value, label: part.label };
   };
   const warnings: RuleWarning[] =
-    spell.level > 0 && !spell.prepared ? [{ code: 'spell-not-prepared' }] : [];
+    casting.prepares && spell.level > 0 && !spell.prepared ? [{ code: 'spell-not-prepared' }] : [];
   return {
     what,
     type: 'attack',

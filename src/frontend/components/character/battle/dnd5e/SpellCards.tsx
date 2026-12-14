@@ -83,9 +83,11 @@ export function SpellCards({
       <p className="text-caption text-muted-foreground">{t('spellsHint')}</p>
       {levels.map((level) => {
         const all = byLevel.get(level) ?? [];
-        // A cantrip needs no preparing; a levelled spell not marked prepared waits behind a fold
-        const ready = level === 0 ? all : all.filter((spell) => spell.isPrepared);
-        const resting = level === 0 ? [] : all.filter((spell) => !spell.isPrepared);
+        // A class that prepares keeps its levelled spells not marked prepared behind a fold; cantrips
+        // and a known caster's spells (2014 bard, ranger, sorcerer, warlock) are all at hand
+        const folds = level !== 0 && casting?.prepares === true;
+        const ready = folds ? all.filter((spell) => spell.isPrepared) : all;
+        const resting = folds ? all.filter((spell) => !spell.isPrepared) : [];
         const headingId = `battle-spells-level-${level}`;
         const withSlots = system === 'slots' && level !== 0;
         return (

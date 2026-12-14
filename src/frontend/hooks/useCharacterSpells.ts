@@ -88,6 +88,7 @@ export function useCharacterSpells(
   const {
     data: spells = [],
     isLoading,
+    isSuccess,
     error,
   } = useQuery<CharacterSpell[]>({
     queryKey: [...queryToKey, locale],
@@ -207,6 +208,8 @@ export function useCharacterSpells(
   return {
     spells,
     isLoading,
+    /** The list has arrived (a disabled query never has). */
+    isSuccess,
     error,
     learnSpell,
     forgetSpell,

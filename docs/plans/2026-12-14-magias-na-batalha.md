@@ -37,7 +37,7 @@ Lido no código e nos arquivos de `content/` em 14/12:
 | Bônus de subclasse (Evocação Potente, Afinidade Elemental) | FICHA-13                                                                                    | —                                      |
 | Aplicar dano ou condição nos alvos                         | Fora da #400                                                                                | —                                      |
 
-**Preparada × conhecida:** a ficha não diz quem prepara e quem só conhece (depende da classe e da edição). O servidor rola qualquer magia da ficha; a de nível que não está marcada preparada rola com o aviso "não está marcada como preparada", e o grupo a mostra atrás da dobra.
+**Preparada × conhecida:** a classe diz (`spellcasting.prepared` no `classes.json`): em 2024 toda classe prepara; em 2014 clérigo, druida, paladino e mago preparam, e bardo, patrulheiro, feiticeiro e bruxo conjuram qualquer magia que conhecem. O servidor rola qualquer magia da ficha; numa classe que prepara, a de nível que não está marcada preparada rola com o aviso "não está marcada como preparada" e fica atrás de uma dobra no grupo; nas outras (e sem classe conhecida) todas ficam à vista, sem aviso.
 
 ## Decisões do Claude (a conferir)
 

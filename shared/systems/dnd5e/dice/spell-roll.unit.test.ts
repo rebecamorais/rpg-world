@@ -92,6 +92,7 @@ describe('conjuração da ficha (FICHA-11: calculada, o valor salvo vale como fi
         fixed: false,
       },
       dc: { total: 14, fixed: false },
+      prepares: true,
     });
   });
 
@@ -184,6 +185,19 @@ describe('ataque de magia: spell:<chave>:attack', () => {
     ]);
     expect(roll(sheet(), RAY).prepared.warnings).toEqual([]);
     expect(roll(sheet(), FIRE_BOLT).prepared.warnings).toEqual([]);
+  });
+
+  it('quem só conhece magias (feiticeiro 2014) não recebe aviso de preparada; em 2024 recebe', () => {
+    const unprepared = { ...RAY, prepared: false };
+    const spells = new Map([[RAY.key, unprepared]]);
+    const sorcerer = sheet({ class: 'Sorcerer', attributes: { ...sheet().attributes, CHA: 16 } });
+    expect(casting(sorcerer)?.prepares).toBe(false);
+    expect(roll(sorcerer, unprepared, { spells }).prepared.warnings).toEqual([]);
+    const sorcerer2024 = sheet({ class: 'Sorcerer', edition: '2024' });
+    expect(casting(sorcerer2024)?.prepares).toBe(true);
+    expect(roll(sorcerer2024, unprepared, { spells }).prepared.warnings).toEqual([
+      { code: 'spell-not-prepared' },
+    ]);
   });
 
   it('magia que a ficha não tem: spell-not-known', () => {
