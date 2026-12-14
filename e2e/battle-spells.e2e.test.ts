@@ -9,8 +9,12 @@ import { adminClient } from './support/supabase';
 const FIRE_BOLT = 'dnd5e:srd-5.1:spell:fire-bolt';
 const MAGIC_MISSILE = 'dnd5e:srd-5.1:spell:magic-missile';
 const SHIELD = 'dnd5e:srd-5.1:spell:shield';
+const SCORCHING_RAY = 'dnd5e:srd-5.1:spell:scorching-ray';
 
-/** A level 5 wizard (2014, INT 16) with a cantrip, a prepared spell and one not prepared. */
+/**
+ * A level 5 wizard (2014, INT 16) with a cantrip, a prepared spell and one not prepared at level 1,
+ * and a prepared level 2 spell with every level 2 slot used.
+ */
 async function wizard(page: Page): Promise<string> {
   const id = await createCharacter(page, 'Lyra');
   const admin = adminClient();
@@ -39,6 +43,7 @@ async function wizard(page: Page): Promise<string> {
     { character_id: id, spell_ref: FIRE_BOLT, is_prepared: false },
     { character_id: id, spell_ref: MAGIC_MISSILE, is_prepared: true },
     { character_id: id, spell_ref: SHIELD, is_prepared: false },
+    { character_id: id, spell_ref: SCORCHING_RAY, is_prepared: true },
   ]);
   if (learned.error) throw learned.error;
   return id;
