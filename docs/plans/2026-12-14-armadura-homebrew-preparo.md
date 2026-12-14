@@ -27,6 +27,26 @@ Um cálculo puro e uma tabela, que **não escrevem nem mostram nada** (o mesmo p
 
 Ele não decide a FICHA-12: não muda valor salvo, tela nem schema.
 
+## Marcos, do menor ao maior
+
+| Marco | O quê                                                                              | Depende de    | Muda a tela? |
+| ----- | ---------------------------------------------------------------------------------- | ------------- | ------------ |
+| A1    | Tabela `ARMORS` e `armorType` no item do SRD                                       | nada          | não          |
+| A2    | `suggestArmorClass` puro (base, Destreza limitada, escudo, variantes)              | A1            | não          |
+| A3    | Proficiência em armadura conferida pelo tipo (aviso, como a arma sem proficiência) | A1            | aviso só     |
+| A4    | A CA sugerida na ficha (dica ou valor, como a dona decidir)                        | A2, FICHA-12  | sim          |
+| A5    | Armadura e escudo homebrew (categoria, bloco `armor`, formulário)                  | A2, A4        | sim          |
+| A6    | Fórmulas de classe, +N mágico, Armadura Arcana                                     | A4 e decisões | sim          |
+
+## Testes que cada marco pede
+
+- **A1:** toda armadura com `ac` (ou variante pela `appliesTo`) das duas edições está na tabela; tipo e limite conferidos no PDF (Couro 11 leve, Peitoral 14 média, Placas 18 pesada; o escudo +2).
+- **A2:** unidade e propriedade: leve soma toda a Destreza; média no máximo +2; pesada nada; escudo +2 por cima; Destreza negativa reduz também na leve; duas armaduras ou item desconhecido dão `null`; 2014 e 2024 dão o mesmo para as mesmas peças; variante mágica do 5.2 sem `ac` usa a base.
+- **A3:** armadura sem proficiência avisa nas duas edições; escudo sem proficiência também.
+- **A4:** a ficha sem armadura continua com o número digitado; o que muda depende da FICHA-12 (o teste segue a decisão).
+- **A5:** o schema recusa CA fora de faixa e tipo inventado; o item homebrew equipado entra no `suggestArmorClass` como o do SRD; a armadura homebrew estragada (`homebrew.invalid`) fica de fora do cálculo e diz por quê, como a arma e a magia.
+- **Regressão:** a CA digitada de toda ficha existente não muda sozinha em nenhum marco antes da A4.
+
 ## O que precisa da dona (FICHA-12 e vizinhas)
 
 - O valor calculado preenche o campo da CA ou só aparece como dica, e onde; o que significa divergir do número digitado.
