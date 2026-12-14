@@ -43,7 +43,8 @@ export interface Spellcasting {
   /**
    * The class prepares its spells from a list (every class in 2024; cleric, druid, paladin and
    * wizard in 2014). False for 2014's bard, ranger, sorcerer and warlock, who cast any spell they
-   * know, and when the class isn't known: then nothing is said about preparing.
+   * know, when the class isn't known, and on a multiclass sheet (preparing is per class, and the
+   * sheet doesn't say which class each spell is from): then nothing is said about preparing.
    */
   prepares: boolean;
 }
@@ -53,10 +54,13 @@ export interface Spellcasting {
  * or, without one, the class's (2014 and 2024 alike); attack = modifier + proficiency, DC = 8 +
  * modifier + proficiency. A number the sheet saved for the attack or the DC wins as a fixed value,
  * instead of being ignored. Null when the sheet has no ability to cast with (no class that casts,
- * none saved): the app then rolls nothing rather than a number without basis.
+ * or a class field naming several classes, and none saved): the app then rolls nothing rather than
+ * a number without basis.
  */
 export function spellcastingOf(sheet: RollSheet, context: SheetRules): Spellcasting | null {
-  const ability = sheet.spellcastingAbility ?? context.defaults?.spellcastingAbility;
+  // A multiclass sheet doesn't say which class each spell is from: only the saved ability counts
+  const fromClass = sheet.multiclass ? undefined : context.defaults?.spellcastingAbility;
+  const ability = sheet.spellcastingAbility ?? fromClass;
   if (!ability) return null;
   const modifier = getModifier(context.attributes[ability]);
   const proficiency = getProficiencyBonus(sheet.level);
@@ -84,7 +88,7 @@ export function spellcastingOf(sheet: RollSheet, context: SheetRules): Spellcast
     abilityFromClass: sheet.spellcastingAbility === undefined,
     attack,
     dc,
-    prepares: Boolean(context.content?.spellcasting?.prepared),
+    prepares: !sheet.multiclass && Boolean(context.content?.spellcasting?.prepared),
   };
 }
 

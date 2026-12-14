@@ -24,18 +24,19 @@ Lido no código e nos arquivos de `content/` em 14/12:
 
 ## O que não é automático, e por quê
 
-| Mecânica                                                   | Por que não                                                                                 | O que a pessoa faz                     |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------- | -------------------------------------- |
-| Dano e cura das magias                                     | Só existem no texto; ler o texto para rolar é o que o pedido proíbe                         | Rola em Dados (fórmula livre)          |
-| Saber se a magia pede ataque ou salvaguarda                | Idem: não há campo                                                                          | Aperta o ataque quando a magia pede um |
-| Gastar o espaço                                            | Sem caso de uso atômico no servidor; Batalha só leitura (dona); FICHA-4 e FICHA-5 em aberto | Marca o espaço na ficha                |
-| Escolher o nível do espaço (conjurar em nível maior)       | Só muda o dano, que não é rolado                                                            | —                                      |
-| Escala dos truques (5, 11, 17)                             | Idem                                                                                        | —                                      |
-| Magia de Pacto, pontos de magia, multiclasse               | Pacto sem estado próprio (FICHA-5); pontos sem regra de custo; a ficha não tem multiclasse  | Os espaços salvos aparecem como estão  |
-| Ritual, concentração                                       | Não mudam a rolagem; aparecem como rótulo                                                   | —                                      |
-| Crítico de magia na faixa do Campeão                       | A faixa é só para armas (2014 e 2024): o ataque de magia é crítico só no 20                 | —                                      |
-| Bônus de subclasse (Evocação Potente, Afinidade Elemental) | FICHA-13                                                                                    | —                                      |
-| Aplicar dano ou condição nos alvos                         | Fora da #400                                                                                | —                                      |
+| Mecânica                                                   | Por que não                                                                                               | O que a pessoa faz                                                                                     |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Dano e cura das magias                                     | Só existem no texto; ler o texto para rolar é o que o pedido proíbe                                       | Rola em Dados (fórmula livre)                                                                          |
+| Saber se a magia pede ataque ou salvaguarda                | Idem: não há campo                                                                                        | Aperta o ataque quando a magia pede um                                                                 |
+| Gastar o espaço                                            | Sem caso de uso atômico no servidor; Batalha só leitura (dona); FICHA-4 e FICHA-5 em aberto               | Marca o espaço na ficha                                                                                |
+| Escolher o nível do espaço (conjurar em nível maior)       | Só muda o dano, que não é rolado                                                                          | —                                                                                                      |
+| Escala dos truques (5, 11, 17)                             | Idem                                                                                                      | —                                                                                                      |
+| Magia de Pacto, pontos de magia                            | Pacto sem estado próprio (FICHA-5); pontos sem regra de custo                                             | Os espaços salvos aparecem como estão                                                                  |
+| Multiclasse                                                | A ficha tem um campo de classe só; "Mago/Clérigo" é texto, e a ficha não diz de que classe vem cada magia | Com o atributo salvo na ficha, rola, sem aviso de preparar; sem ele, não rola (a mensagem diz por quê) |
+| Ritual, concentração                                       | Não mudam a rolagem; aparecem como rótulo                                                                 | —                                                                                                      |
+| Crítico de magia na faixa do Campeão                       | A faixa é só para armas (2014 e 2024): o ataque de magia é crítico só no 20                               | —                                                                                                      |
+| Bônus de subclasse (Evocação Potente, Afinidade Elemental) | FICHA-13                                                                                                  | —                                                                                                      |
+| Aplicar dano ou condição nos alvos                         | Fora da #400                                                                                              | —                                                                                                      |
 
 **Preparada × conhecida:** a classe diz (`spellcasting.prepared` no `classes.json`): em 2024 toda classe prepara; em 2014 clérigo, druida, paladino e mago preparam, e bardo, patrulheiro, feiticeiro e bruxo conjuram qualquer magia que conhecem. O servidor rola qualquer magia da ficha; numa classe que prepara, a de nível que não está marcada preparada rola com o aviso "não está marcada como preparada" e fica atrás de uma dobra no grupo; nas outras (e sem classe conhecida) todas ficam à vista, sem aviso.
 
@@ -46,6 +47,7 @@ Lido no código e nos arquivos de `content/` em 14/12:
 3. **Nenhum gasto de espaço.** Com a Batalha só leitura e sem um "gastar um" atômico no servidor, gastar daqui abriria a perda de espaço em dois toques ao mesmo tempo.
 4. **Rótulo da rolagem:** o servidor manda o nome da magia como está salvo (o SRD em inglês, o homebrew como a autora escreveu); a ficha de quem rola mostra o nome no idioma da tela.
 5. **Ficha sem edição não conjura** pela classe (decisão 9 do mapa); com o atributo salvo, conjura.
+6. **Multiclasse no texto** (`matchClassIds` acha mais de uma classe): o atributo não vem da classe (pegar a primeira daria INT às magias de clérigo de um Mago/Clérigo) e nada se diz sobre preparar (preparar é por classe). Quem prepara vem do `classes.json` (`spellcasting.prepared`), nunca de uma lista de nomes; um teste confere as duas edições.
 
 ## Próximos passos
 

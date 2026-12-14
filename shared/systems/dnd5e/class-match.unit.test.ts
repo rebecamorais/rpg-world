@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, matchClassIds } from 'vitest';
 
-import { matchClassId, normalizeName } from './class-match';
+import { matchClassId, matchClassIds, normalizeName } from './class-match';
 
 describe('matchClassId', () => {
   it.each([
@@ -24,5 +24,18 @@ describe('matchClassId', () => {
 describe('normalizeName', () => {
   it('sem acento, minúsculo, palavras com um espaço', () => {
     expect(normalizeName('  Meio-Élfo  5 ')).toBe('meio elfo');
+  });
+});
+
+describe('matchClassIds', () => {
+  it.each([
+    ['Paladino/Bruxo', ['paladin', 'warlock']],
+    ['Wizard 3 / Cleric 2', ['wizard', 'cleric']],
+    ['Mago 5', ['wizard']],
+    ['Mago Mago', ['wizard']],
+    ['Hexblade', []],
+    ['', []],
+  ])('%s → %j', (text, ids) => {
+    expect(matchClassIds(text)).toEqual(ids);
   });
 });

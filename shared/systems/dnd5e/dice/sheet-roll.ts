@@ -4,7 +4,7 @@ import type { MinPrincipal, RollType, TagResolver } from '@shared/dice/roll';
 import type { SavedAction } from '../actions/saved-actions';
 import { type ClassChoiceSelections } from '../class-choices';
 import { classDefaults, effectiveSavingThrows } from '../class-defaults';
-import { type ClassId, matchClassId } from '../class-match';
+import { type ClassId, matchClassId, matchClassIds } from '../class-match';
 import { type ClassContent, matchSubclass } from '../class-resources';
 import { ATTRIBUTE_KEYS } from '../constants';
 import { SKILLS_CATALOG, type SkillKey } from '../constants/skill';
@@ -36,6 +36,8 @@ export interface RollSheet {
   level: number;
   /** The SRD class the class field names (`matchClassId`), or null. */
   classId: ClassId | null;
+  /** The class field names more than one SRD class ("Mago/Clérigo"): a multiclass in free text. */
+  multiclass?: boolean;
   subclass?: string;
   race?: string;
   attributes: Record<AttributeKey, number>;
@@ -79,6 +81,7 @@ export function rollSheetOf(source: RollSheetSource): RollSheet {
     ...(source.edition && { edition: source.edition }),
     level: source.level,
     classId: matchClassId(source.class),
+    ...(matchClassIds(source.class).length > 1 && { multiclass: true }),
     ...(source.subclass && { subclass: source.subclass }),
     ...(source.race && { race: source.race }),
     // A sheet's DTO only has the scores someone set; the entity reads a missing one as 10

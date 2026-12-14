@@ -143,6 +143,59 @@ describe('conjuração da ficha (FICHA-11: calculada, o valor salvo vale como fi
   });
 });
 
+describe('quem prepara, pelos dados da classe (não por nome fixo)', () => {
+  const CASTERS = ['bard', 'cleric', 'druid', 'paladin', 'ranger', 'sorcerer', 'warlock', 'wizard'];
+
+  it.each(['2014', '2024'] as const)(
+    '%s: prepara quem o classes.json diz que prepara',
+    (edition) => {
+      for (const id of CASTERS) {
+        const content = classes.resources(edition, id);
+        expect(content?.spellcasting, `${edition} ${id}`).toBeDefined();
+        const caster = sheet({ edition, class: id, level: 5 });
+        expect(casting(caster)?.prepares, `${edition} ${id}`).toBe(
+          Boolean(content?.spellcasting?.prepared),
+        );
+      }
+    },
+  );
+
+  it('o que os dados dizem hoje: em 2014 bardo, patrulheiro, feiticeiro e bruxo só conhecem; em 2024 todos preparam', () => {
+    const preparing = (edition: '2014' | '2024') =>
+      CASTERS.filter((id) => casting(sheet({ edition, class: id, level: 5 }))?.prepares);
+    expect(preparing('2014')).toEqual(['cleric', 'druid', 'paladin', 'wizard']);
+    expect(preparing('2024')).toEqual(CASTERS);
+  });
+
+  it('nome escrito à mão ("Clériga 5") vale como a classe', () => {
+    expect(
+      casting(sheet({ class: 'Clériga 5', attributes: { ...sheet().attributes, WIS: 16 } })),
+    ).toMatchObject({ ability: 'WIS', prepares: true });
+  });
+
+  it('classe que o app não conhece: só com o atributo salvo, e sem dizer nada de preparar', () => {
+    expect(casting(sheet({ class: 'Hexblade' }))).toBeNull();
+    const own = sheet({ class: 'Hexblade', spellcastingAbility: 'CHA' });
+    expect(casting(own)).toMatchObject({ ability: 'CHA', prepares: false });
+    const unprepared = { ...RAY, prepared: false };
+    expect(
+      roll(own, unprepared, { spells: new Map([[RAY.key, unprepared]]) }).prepared.warnings,
+    ).toEqual([]);
+  });
+
+  it('multiclasse no texto ("Mago/Clérigo"): o atributo não sai de uma classe só, nem o aviso de preparar', () => {
+    const multi = sheet({ class: 'Mago/Clérigo' });
+    expect(casting(multi)).toBeNull();
+    expect(refused(() => roll(multi, FIRE_BOLT))).toBe('no-spellcasting-ability');
+    const saved = sheet({ class: 'Wizard / Cleric', spellcastingAbility: 'WIS' });
+    expect(casting(saved)).toMatchObject({ ability: 'WIS', prepares: false });
+    const unprepared = { ...RAY, prepared: false };
+    expect(
+      roll(saved, unprepared, { spells: new Map([[RAY.key, unprepared]]) }).prepared.warnings,
+    ).toEqual([]);
+  });
+});
+
 describe('ataque de magia: spell:<chave>:attack', () => {
   it('1d20 + INT + PROF, com o nome da magia como rótulo', () => {
     const { prepared, result } = roll(sheet(), FIRE_BOLT, { faces: [11] });

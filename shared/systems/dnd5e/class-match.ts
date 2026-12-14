@@ -66,3 +66,18 @@ export function matchClassId(text: string | null | undefined): ClassId | null {
     whole.split(' ').reduce<ClassId | null>((found, word) => found ?? NAMES.get(word) ?? null, null)
   );
 }
+
+/**
+ * Every SRD class the class field names, in order and once each: "Paladino/Bruxo" → paladin and
+ * warlock. The sheet has one class field, so a multiclass character is only this text; whoever
+ * reads per-class rules from it (the spell attack's ability) must not take the first for all.
+ */
+export function matchClassIds(text: string | null | undefined): ClassId[] {
+  if (!text) return [];
+  const whole = NAMES.get(normalizeName(text));
+  if (whole) return [whole];
+  const found = normalizeName(text)
+    .split(' ')
+    .flatMap((word) => NAMES.get(word) ?? []);
+  return [...new Set(found)];
+}
