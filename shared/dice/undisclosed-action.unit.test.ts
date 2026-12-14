@@ -72,5 +72,7 @@ describe('undisclosedParts', () => {
   it('as outras rolagens ficam como estão', () => {
     const parts = [d20, { kind: 'tag', sign: 1, tag: 'STR', label: 'x', value: 2 } as const];
     expect(undisclosedParts('action:x:attack', parts)).toBe(parts);
+    // Only the whole id: a longer one that starts the same is not a spell attack
+    expect(undisclosedParts('spell:x:attack:damage', parts)).toBe(parts);
   });
 });
