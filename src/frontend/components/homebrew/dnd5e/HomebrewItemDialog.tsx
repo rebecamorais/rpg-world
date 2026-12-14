@@ -147,6 +147,7 @@ export function HomebrewItemDialog({
   const t = useTranslations('homebrew.form');
   const tProperties = useTranslations('characters.inventory.properties');
   const tDamage = useTranslations('spellsData.damageTypes');
+  const tHomebrew = useTranslations('homebrew');
   const tWeapons = useTranslations('proficiencies.weapons');
   const id = useId();
   const [draft, setDraft] = useState<Draft>(() => draftOf(item, defaultEdition));
@@ -188,6 +189,11 @@ export function HomebrewItemDialog({
       <DialogHeader>
         <DialogTitle>{item ? t('editTitle') : t('createTitle')}</DialogTitle>
         <DialogDescription>{t('description')}</DialogDescription>
+        {item?.homebrew?.invalid && (
+          <p role="alert" className="text-destructive text-sm">
+            {tHomebrew('invalidEdit')}
+          </p>
+        )}
       </DialogHeader>
       <form
         className="flex flex-col gap-4"

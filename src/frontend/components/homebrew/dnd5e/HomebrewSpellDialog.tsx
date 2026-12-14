@@ -213,6 +213,7 @@ export function HomebrewSpellDialog({ spell, saving, serverError, onSave, onCanc
   const t = useTranslations('homebrew.spellForm');
   const tForm = useTranslations('homebrew.form');
   const tSpells = useTranslations('homebrew.spells');
+  const tHomebrew = useTranslations('homebrew');
   const tData = useTranslations('spellsData');
   const id = useId();
   const [draft, setDraft] = useState<Draft>(() => draftOf(spell, '2024'));
@@ -286,6 +287,11 @@ export function HomebrewSpellDialog({ spell, saving, serverError, onSave, onCanc
       <DialogHeader>
         <DialogTitle>{spell ? t('editTitle') : t('createTitle')}</DialogTitle>
         <DialogDescription>{t('description')}</DialogDescription>
+        {spell?.homebrew?.invalid && (
+          <p role="alert" className="text-destructive text-sm">
+            {tHomebrew('invalidEdit')}
+          </p>
+        )}
       </DialogHeader>
       <form
         className="flex flex-col gap-4"

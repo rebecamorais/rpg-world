@@ -43,13 +43,18 @@ const api = vi.mocked(rpgWorldApi);
 /** The person's homebrew spells, as `/api/homebrew/spells` answers. */
 let homebrew: Spell[] = [];
 
-const homebrewSpell = (name: string, classes: string[]): Spell => ({
-  id: `dnd5e:homebrew:spell:0b6f8a2e-4c1d-4e5f-9a7b-${String(classes.length).padStart(12, '0')}`,
+const homebrewSpell = (
+  name: string,
+  classes: string[],
+  edition: '2014' | '2024' = '2024',
+  n = classes.length,
+): Spell => ({
+  id: `dnd5e:homebrew:spell:0b6f8a2e-4c1d-4e5f-9a7b-${String(n).padStart(12, '0')}`,
   name,
   level: 1,
   school: 'evocation',
   classes,
-  edition: '2024',
+  edition,
   castingTime: 'action',
   homebrew: { updatedAt: '2026-12-14T00:00:00Z', archived: false },
 });
@@ -91,9 +96,14 @@ function lastQuery() {
   return queries().findLast((q) => q.page === '0')!;
 }
 
-function renderDialog(characterClass = '', learnedSpells: string[] = []) {
+function renderDialog(
+  characterClass = '',
+  learnedSpells: string[] = [],
+  edition?: '2014' | '2024',
+) {
   const character = {
     ...createDnD5eCharacter('owner', 'Elminster', { class: characterClass }),
+    ...(edition && { edition }),
     id: 'c1',
   } as DnD5eCharacter;
   return renderWithCharacter(
@@ -353,6 +363,21 @@ describe('SpellSearchDialog', () => {
 
       const section = await screen.findByRole('region', { name: messages.homebrew.addSection });
       await waitFor(() => expect(within(section).getAllByRole('article')).toHaveLength(2));
+    });
+
+    it('M3: começa na edição da ficha, mostra o homebrew dela e conta o da outra como escondido', async () => {
+      const old = homebrewSpell('Old Bolt', [], '2014', 1);
+      const fresh = homebrewSpell('New Bolt', [], '2024', 2);
+      homebrew = [old, fresh];
+      // Only homebrew learned: the keys name no edition, the sheet does
+      renderDialog('', [old.id], '2014');
+
+      await waitFor(() => expect(lastQuery().edition).toBe('2014'));
+      const section = await screen.findByRole('region', { name: messages.homebrew.addSection });
+      await waitFor(() => expect(within(section).getAllByRole('article')).toHaveLength(1));
+      expect(within(section).getByText('Old Bolt')).toBeInTheDocument();
+      expect(within(section).queryByText('New Bolt')).not.toBeInTheDocument();
+      expect(within(section).getByText(/1 of your spells doesn't match/)).toBeInTheDocument();
     });
 
     it('sem magia homebrew, a seção não aparece', async () => {

@@ -60,6 +60,31 @@ describe('SpellsTab', () => {
   });
 });
 
+describe('SpellsTab: homebrew com dado estragado', () => {
+  // Its level can't be trusted (it reads as a cantrip): the closed card says so, not only the details
+  it('o card fechado mostra "dados estragados"; a magia boa não', async () => {
+    const homebrew = (n: number, invalid: boolean) => ({
+      ...learned(`bolt-${n}`),
+      id: `dnd5e:homebrew:spell:00000000-0000-4000-8000-00000000000${n}`,
+      name: invalid ? 'Broken Bolt' : 'Good Bolt',
+      level: invalid ? 0 : 1,
+      homebrew: { updatedAt: '', archived: false, ...(invalid && { invalid: true }) },
+    });
+    api.get.mockImplementation(async (url: string) =>
+      url.startsWith('/api/characters/')
+        ? [homebrew(1, true), homebrew(2, false)]
+        : { data: [], total: 0 },
+    );
+    const character = { ...createDnD5eCharacter('owner', 'Elminster'), id: 'c1' } as DnD5eCharacter;
+    renderWithCharacter(<SpellsTab />, character);
+
+    const broken = (await screen.findByText('Broken Bolt')).closest('article')!;
+    expect(within(broken).getByText(messages.homebrew.invalidBadge)).toBeInTheDocument();
+    const good = screen.getByText('Good Bolt').closest('article')!;
+    expect(within(good).queryByText(messages.homebrew.invalidBadge)).not.toBeInTheDocument();
+  });
+});
+
 describe('SpellsTab: foco depois de esquecer', () => {
   const tc = messages.characters;
   const tConfirm = messages.spellsDrawer.forgetConfirm;

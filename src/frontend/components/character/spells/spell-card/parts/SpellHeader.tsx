@@ -165,7 +165,7 @@ export const SpellHeader = React.memo(
               </Detail>
             )}
 
-            {spell.homebrew && <HomebrewDetail />}
+            {spell.homebrew && <HomebrewDetail invalid={spell.homebrew.invalid === true} />}
 
             {displayValues.damage && (
               <Detail
@@ -240,8 +240,16 @@ export const SpellHeader = React.memo(
 
 SpellHeader.displayName = 'SpellHeader';
 
-/** Made by the person, not from a book: the same word the backpack uses. */
-function HomebrewDetail() {
+/**
+ * Made by the person, not from a book: the same word the backpack uses. Damaged saved data says so
+ * here, on the closed card too, since its level and fields can't be trusted.
+ */
+function HomebrewDetail({ invalid }: { invalid: boolean }) {
   const t = useTranslations('homebrew');
-  return <Detail className="text-character-flare">{t('badge')}</Detail>;
+  return (
+    <>
+      <Detail className="text-character-flare">{t('badge')}</Detail>
+      {invalid && <Detail className="text-destructive">{t('invalidBadge')}</Detail>}
+    </>
+  );
 }

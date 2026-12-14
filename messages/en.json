@@ -2362,7 +2362,9 @@
     "editNamed": "Edit {name}",
     "updatedAt": "Updated {date}",
     "badge": "Homebrew",
-    "invalidData": "Part of this entry's saved data is damaged and was left out. Edit it in Homebrew to fix it.",
+    "invalidData": "Part of this entry's saved data is damaged and was left out. Its author can fix it in Homebrew.",
+    "invalidBadge": "Damaged data",
+    "invalidEdit": "Part of this entry's saved data is damaged. The form shows only what could be read, with defaults for the rest: saving replaces the saved data with what is here, so check every field first.",
     "badgeHint": "Made by you, not from the SRD. Updated {date}.",
     "archive": {
       "action": "Delete",

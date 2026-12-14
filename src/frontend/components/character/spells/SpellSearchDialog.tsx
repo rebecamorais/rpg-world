@@ -88,12 +88,14 @@ export default function SpellSearchDialog({
 
   const [searchInput, setSearchInput] = useState('');
   const search = useDebouncedValue(searchInput.trim(), SEARCH_DEBOUNCE_MS);
-  // Starts on the character's class when it names one of the system's, and on the edition most
-  // of their spells are from. Those came from the sheet, not from the person: they don't count as
+  // Starts on the character's class when it names one of the system's, and on the sheet's edition
+  // (else the one most of their spells are from). Those came from the sheet, not from the person: they don't count as
   // filters, and clearing goes back to them
   const [sheetFilters, setSheetFilters] = useState<Filters>(() => ({
     ...NO_FILTERS,
-    edition: inferEdition(learnedSpells),
+    // The sheet's own edition first (M3): homebrew keys don't name one, so counting keys alone
+    // could open a book of homebrew spells on the other edition and hide all of them
+    edition: character?.edition ?? inferEdition(learnedSpells),
     class: matchCharacterClass(character?.class),
   }));
   const [filters, setFilters] = useState<Filters>(sheetFilters);

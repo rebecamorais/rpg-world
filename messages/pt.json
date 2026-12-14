@@ -2362,7 +2362,9 @@
     "editNamed": "Editar {name}",
     "updatedAt": "Atualizado em {date}",
     "badge": "Homebrew",
-    "invalidData": "Parte dos dados salvos desta entrada está estragada e ficou de fora. Edite no Homebrew para corrigir.",
+    "invalidData": "Parte dos dados salvos desta entrada está estragada e ficou de fora. Quem a criou pode corrigir no Homebrew.",
+    "invalidBadge": "Dados estragados",
+    "invalidEdit": "Parte dos dados salvos desta entrada está estragada. O formulário mostra só o que deu para ler, com valores padrão no resto: salvar troca os dados salvos pelo que está aqui, então confira cada campo antes.",
     "badgeHint": "Criado por você, não é do SRD. Atualizado em {date}.",
     "archive": {
       "action": "Excluir",

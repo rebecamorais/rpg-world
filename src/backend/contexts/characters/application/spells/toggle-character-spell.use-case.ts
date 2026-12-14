@@ -33,8 +33,10 @@ export class ToggleCharacterSpellUseCase {
       case 'learn': {
         // The database no longer checks the spell exists (it is a content key, not a foreign key)
         const [spell] = await this.spells.findByKeys([spellId], locale);
-        // An archived homebrew spell stays on the sheets that have it, but isn't learned anew
-        if (!spell || spell.homebrew?.archived) {
+        // An archived homebrew spell stays on the sheets that have it. The search no longer offers
+        // it, but the server takes it back: undoing a forget learns it again, and refusing that
+        // would lose it for good (review of 14/12). Only the person's own entries resolve here.
+        if (!spell) {
           throw new CharacterError(CharacterErrorCodes.SPELL_NOT_FOUND);
         }
         await this.spellRepository.learn(characterId, spellId);
