@@ -199,15 +199,13 @@ describe('inventory use cases', () => {
       expect(repo.addItem).not.toHaveBeenCalled();
     });
 
-    it('item homebrew arquivado volta (desfazer uma remoção é um novo add): não se perde', async () => {
+    it('item homebrew arquivado responde ITEM_NOT_FOUND sem gravar', async () => {
       const archived = { ...dagger, homebrew: { updatedAt: '', archived: true } } as ItemDto;
       const lookup = { find: async () => archived, findByKeys: async () => [archived] };
-      repo.addItem.mockResolvedValue({ id: 'entry-1', ref: dagger.id, quantity: 1 });
-      await new AddInventoryItemUseCase(characters, repo, lookup).execute('char-1', 'owner-1', {
-        ...input,
-        equipped: true,
-      });
-      expect(repo.addItem).toHaveBeenCalled();
+      await expect(
+        new AddInventoryItemUseCase(characters, repo, lookup).execute('char-1', 'owner-1', input),
+      ).rejects.toMatchObject({ message: CharacterErrorCodes.ITEM_NOT_FOUND });
+      expect(repo.addItem).not.toHaveBeenCalled();
     });
 
     it('lugar de outro personagem responde CONTAINER_NOT_FOUND', async () => {

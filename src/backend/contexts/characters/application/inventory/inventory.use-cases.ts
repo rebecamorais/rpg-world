@@ -95,10 +95,8 @@ export class AddInventoryItemUseCase {
   ): Promise<InventoryItem> {
     await assertOwnsCharacter(this.characters, characterId, requesterId, 'write');
     const found = await this.items.find(ref);
-    // An archived ("deleted") homebrew item stays on the sheets that carry it. The picker no longer
-    // offers it, but the server takes it back: an undo of a removal is a new add, and refusing it
-    // would lose the item for good (review of 14/12). Only the owner's own entries resolve here.
-    if (!found) {
+    // An archived ("deleted") homebrew item stays on the sheets that carry it, but no new one
+    if (!found || found.homebrew?.archived) {
       throw new CharacterError(CharacterErrorCodes.ITEM_NOT_FOUND);
     }
     if (equipped && !EQUIPPABLE.includes(found.category)) {
