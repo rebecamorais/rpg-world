@@ -175,7 +175,6 @@ Os números das decisões são locais de cada doc e se repetem entre docs. Aqui 
 | FOUNDRY-C   | [traducoes-do-foundry-classes](superpowers/specs/2026-11-14-traducoes-do-foundry-classes-design.md) | "Decisões tomadas por mim (Claude) — conferir", só as que ainda valem depois do Weblate (#218): pasta de saída fora do `content/`, reuso do pt 5.1 no 5.2 só com nome idêntico, na dúvida não traduz |
 | CLASSE-3.x  | [criacao-com-classe.md](plans/2026-11-15-criacao-com-classe.md)                                     | A conferir, o plano não foi atualizado depois da 3.4: idiomas de nível (fase 4) e aviso de perícia que deixa de valer                                                                                |
 | HOMEBREW-D1 | [homebrew-gap-analysis.md](plans/homebrew-gap-analysis.md#decisões-para-a-dona)                     | O desenho do compartilhamento `party` (D2, D3, D4 e D5 aprovadas em 13/12; requisitos de versão adotada no plano)                                                                                    |
-| HOMEBREW-M3 | [homebrew-magias.md](plans/2026-12-13-homebrew-magias.md#decisões-para-a-dona)                      | Busca de magias: o filtro de edição vale também para o homebrew (feito assim) ou o homebrew aparece em qualquer edição?                                                                              |
 
 Aprovadas no mapa de classes: 1, 2, 3, 7, 8, 9 e 10 (2026-11-15).
 
