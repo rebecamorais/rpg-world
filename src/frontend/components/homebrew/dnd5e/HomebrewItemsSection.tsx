@@ -50,6 +50,7 @@ export function HomebrewItemsSection({ query }: { query: string }) {
               ...item.properties.map((code) => tProperties(code as never)),
             ].filter((part): part is string => Boolean(part))}
             updatedAt={item.homebrew?.updatedAt}
+            invalid={item.homebrew?.invalid}
             onEdit={() => editor.open(item)}
             onArchive={() => editor.remove(item)}
           />

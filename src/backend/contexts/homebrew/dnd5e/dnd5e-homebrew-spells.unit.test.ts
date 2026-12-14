@@ -53,12 +53,15 @@ describe('magia homebrew como magia do SRD', () => {
       conditions: ['dnd5e:srd-5.1:condition:blinded'],
       homebrew: { archived: false, rulesSource: 'srd-5.1', updatedAt: '2026-12-14T01:00:00Z' },
     });
+    expect(toHomebrewSpellDto(entry(BOLT)).homebrew).not.toHaveProperty('invalid');
   });
 
   it('dado salvo que não passa mais no schema ainda mostra a magia, sem quebrar a ficha', () => {
     const dto = toHomebrewSpellDto(entry({ level: 'x', description: 'Old text' }, '2026-12-15'));
     expect(dto).toMatchObject({ id: KEY, name: 'Moonlit Bolt', level: 0, classes: [] });
     expect(dto.homebrew?.archived).toBe(true);
+    // Level 0 here is a placeholder, not a cantrip: the flag keeps it from ever being rolled
+    expect(dto.homebrew?.invalid).toBe(true);
   });
 
   it('dado gravado por fora do app com tipos errados não quebra a ficha nem chega ao navegador', () => {
@@ -87,6 +90,7 @@ describe('magia homebrew como magia do SRD', () => {
       conditions: [],
     });
     expect(dto.damageType).toBeUndefined();
+    expect(dto.homebrew?.invalid).toBe(true);
   });
 });
 

@@ -42,6 +42,11 @@ export interface SpellDto {
     archived: boolean;
     /** The SRD book its description's tags (`{@condition prone}`) link to: the spell's edition. */
     rulesSource?: string;
+    /**
+     * The saved data no longer passes the schema (written straight through the Data API, or an
+     * older shape): the spell shows with only the fields that still check, and nothing rolls from it.
+     */
+    invalid?: true;
   };
 }
 

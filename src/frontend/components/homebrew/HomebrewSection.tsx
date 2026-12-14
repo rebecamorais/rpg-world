@@ -100,6 +100,8 @@ interface RowProps {
   summary: string[];
   /** When the author last changed it (ISO). */
   updatedAt?: string;
+  /** The saved data no longer passes the schema: editing it is how it gets fixed. */
+  invalid?: boolean;
   onEdit: () => void;
   onArchive: () => void;
 }
@@ -110,6 +112,7 @@ export function HomebrewRow({
   badges,
   summary,
   updatedAt,
+  invalid,
   onEdit,
   onArchive,
 }: RowProps) {
@@ -135,6 +138,7 @@ export function HomebrewRow({
         {summary.length > 0 && (
           <p className="text-muted-foreground text-caption">{summary.join(' · ')}</p>
         )}
+        {invalid && <p className="text-destructive text-caption">{t('invalidData')}</p>}
         {updatedAt && (
           <p className="text-muted-foreground text-caption">
             {t('updatedAt', {

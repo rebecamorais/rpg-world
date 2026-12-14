@@ -58,6 +58,7 @@ export function HomebrewSpellsSection({ query }: { query: string }) {
                 : [t('spells.noClasses')]
             }
             updatedAt={spell.homebrew?.updatedAt}
+            invalid={spell.homebrew?.invalid}
             onEdit={() => editor.open(spell)}
             onArchive={() => editor.remove(spell)}
           />
