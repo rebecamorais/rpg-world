@@ -1,4 +1,4 @@
-import { linkSync, readFileSync, rmSync, writeFileSync } from 'fs';
+import { linkSync, readFileSync, renameSync, rmSync, writeFileSync } from 'fs';
 import os from 'os';
 import path from 'path';
 
@@ -9,7 +9,7 @@ import path from 'path';
  * failures that a run alone didn't have). This lock lets one destructive run use a test database at
  * a time and tells the second one who holds it, instead of letting both run and lie.
  */
-export interface TestDbLockOwner {
+interface TestDbLockOwner {
   pid: number;
   suite: string;
   cwd: string;
@@ -57,6 +57,29 @@ function parseOwner(text: string | null): TestDbLockOwner | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * Removes a stale lock (its process is gone). Moved aside first, since a rename has one winner:
+ * two runs starting together can't both remove it. If what was moved is not the lock just read
+ * (another run took it meanwhile), it is put back, and the next attempt sees that run.
+ */
+function takeOverStale(file: string, raw: string, pid: number) {
+  const aside = `${file}.stale.${pid}.${Date.now()}`;
+  try {
+    renameSync(file, aside);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return;
+    throw error;
+  }
+  if (readText(aside) !== raw) {
+    try {
+      linkSync(aside, file);
+    } catch {
+      // A third run linked its own meanwhile: that one holds it now
+    }
+  }
+  rmSync(aside, { force: true });
 }
 
 /**
@@ -110,8 +133,7 @@ export function acquireTestDbLock(
           );
         }
         if (attempt > 0) throw error;
-        // Stale (its process is gone): removed only if it is still the lock just read
-        if (raw !== null && readText(file) === raw) rmSync(file, { force: true });
+        if (raw !== null) takeOverStale(file, raw, pid);
       }
     }
   } finally {

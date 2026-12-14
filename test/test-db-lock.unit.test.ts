@@ -45,6 +45,24 @@ describe('trava do banco de teste', () => {
     });
   });
 
+  it('outra execução toma a trava velha no meio: esta não a apaga, e para dizendo quem tem', () => {
+    acquireTestDbLock(DB, 'integration', options(100)); // 100 is gone
+    const file = testDbLockPath(DB, dir);
+    const fresh = JSON.stringify({ pid: 300, suite: 'e2e', cwd: '/x', startedAt: 'now' });
+    alive.add(300);
+    // Right after this run reads the old lock, another one replaces it
+    const isAlive = (p: number) => {
+      if (p === 100) writeFileSync(file, fresh);
+      return alive.has(p);
+    };
+
+    expect(() => acquireTestDbLock(DB, 'integration', { dir, pid: 200, isAlive })).toThrow(
+      /process 300/,
+    );
+    expect(readFileSync(file, 'utf-8')).toBe(fresh);
+    expect(readdirSync(dir)).toEqual([path.basename(file)]);
+  });
+
   it('trava ilegível (arquivo estragado) é tomada', () => {
     writeFileSync(testDbLockPath(DB, dir), '{not json');
 
