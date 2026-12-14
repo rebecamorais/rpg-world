@@ -42,7 +42,7 @@ Lido no código e nos arquivos de `content/` em 14/12:
 
 ## Decisões do Claude (a conferir)
 
-1. **FICHA-11 aplicada como o mapa recomenda** (calcular; o valor salvo vale como fixo), porque a #400 precisa de um número e a recomendação é reversível. A tela diz "Salvo na ficha" quando o número é o fixo.
+1. **FICHA-11, aprovada pela dona em 14/12:** calcular; o valor salvo vence. Esta fatia cumpre só a parte da rolagem; a edição na ficha que separa automático de manual e deixa voltar ao automático ainda não existe, então a FICHA-11 não está completa. Antes: **aplicada como o mapa recomenda** (calcular; o valor salvo vale como fixo), porque a #400 precisa de um número e a recomendação é reversível. A tela diz "Salvo na ficha" quando o número é o fixo.
 2. **Um botão de ataque para toda magia da ficha**, porque os dados não dizem quais pedem ataque. O número é o ataque de magia da ficha, que é o mesmo para qualquer magia que peça um.
 3. **Nenhum gasto de espaço.** Com a Batalha só leitura e sem um "gastar um" atômico no servidor, gastar daqui abriria a perda de espaço em dois toques ao mesmo tempo.
 4. **Rótulo da rolagem:** o servidor manda o nome da magia como está salvo (o SRD em inglês, o homebrew como a autora escreveu); a ficha de quem rola mostra o nome no idioma da tela.
@@ -56,7 +56,7 @@ Lido no código e nos arquivos de `content/` em 14/12:
 
 ## Decisões para a dona
 
-| ID   | Pergunta                                                                                               | Recomendação                                                                                         |
-| ---- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
-| R400 | Rolar uma magia gasta o espaço, ou a pessoa gasta à parte? (a segunda pergunta da #400)                | À parte por enquanto (feito); gastar daqui só com o "gastar um" atômico e a Batalha podendo escrever |
-| R401 | Abrir o plano dos dados de magia estruturados (a terceira pergunta da #400: o dano não está nos dados) | Sim: é o que falta para o dano, a CD por magia e o nível do espaço                                   |
+| ID   | Pergunta                                       | Recomendação                                                                                                                                                                                                        |
+| ---- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R400 | Rolar uma magia gasta o espaço?                | **Aprovada pela dona (14/12):** não. Rolar e conjurar são operações diferentes; uma conjuração explícita no futuro pode gastar recursos, de forma atômica no servidor. A Batalha continua só leitura para recursos. |
+| R401 | Abrir o plano dos dados de magia estruturados? | **Aprovada pela dona (14/12):** sim, só o plano (ataque, dano, cura, salvaguarda, escala, diferenças de edição; SRD e homebrew na mesma representação). Fica no PR de docs do homebrew; nada implementado aqui.     |
