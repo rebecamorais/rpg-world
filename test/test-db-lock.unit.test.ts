@@ -3,7 +3,7 @@ import os from 'os';
 import path from 'path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { acquireTestDbLock, testDbLockPath, testStackPort } from './test-db-lock';
+import { acquireTestDbLock, sharedLockDir, testDbLockPath, testStackPort } from './test-db-lock';
 
 const PORT = 54421;
 const DB = `http://127.0.0.1:${PORT}`;
@@ -30,7 +30,7 @@ describe('trava do banco de teste', () => {
     acquireTestDbLock(DB, 'integration', options(100));
 
     expect(() => acquireTestDbLock(DB, 'e2e', options(200))).toThrow(
-      /in use by the integration tests: process 100.*\n.*Wait for that run to finish, or stop it \(kill 100\)/s,
+      /in use by the integration tests: process 100.*\n.*Wait for that run to finish.*If process 100 is not a test run.*delete /s,
     );
   });
 
@@ -103,7 +103,9 @@ describe('trava do banco de teste', () => {
     expect(() => acquireTestDbLock(DB, 'integration', options(300))).toThrow(/process 200/);
   });
 
-  it('muitas execuções ao mesmo tempo: uma só fica com a trava', () => {
+  // One process, one after another: proves the refusal path; real concurrency is checked with
+  // separate processes (PR evidence), since link() is the atomic step
+  it('vinte tentativas seguidas: só a primeira fica com a trava', () => {
     for (let pid = 1; pid <= 20; pid++) alive.add(pid);
     const results = Array.from({ length: 20 }, (_, i) => {
       try {
@@ -120,5 +122,19 @@ describe('trava do banco de teste', () => {
 
   it('a porta vem da config do stack de teste', () => {
     expect(testStackPort()).toBe(PORT);
+  });
+
+  it('config que não dá para ler: para dizendo de onde rodar', () => {
+    expect(() => testStackPort(path.join(dir, 'missing.toml'))).toThrow(/repository root/);
+  });
+
+  it('a pasta padrão é a pasta git que as worktrees dividem, não a temporária do sistema', () => {
+    expect(path.basename(sharedLockDir())).toBe('.git');
+  });
+
+  it('a recusa não repete credenciais do endereço', () => {
+    expect(() =>
+      acquireTestDbLock('http://user:secret@127.0.0.1:54321', 'e2e', options(1)),
+    ).toThrow(expect.objectContaining({ message: expect.not.stringContaining('secret') }));
   });
 });

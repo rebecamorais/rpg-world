@@ -1,5 +1,5 @@
+import { execFileSync } from 'child_process';
 import { linkSync, readFileSync, rmSync, writeFileSync } from 'fs';
-import os from 'os';
 import path from 'path';
 
 /**
@@ -21,7 +21,7 @@ interface TestDbLockOwner {
 }
 
 interface Options {
-  /** Where the lock files live: one machine shares one folder, so every worktree sees the lock. */
+  /** Where the lock files live (default: the repository's shared git folder); tests replace it. */
   dir?: string;
   /** Whether a process still runs; tests replace it. */
   isAlive?: (pid: number) => boolean;
@@ -36,9 +36,27 @@ const LOOPBACK = new Set(['localhost', '127.0.0.1', '[::1]', '::1', '0.0.0.0']);
 
 const TEST_STACK_CONFIG = path.join('database', 'db-test', 'supabase', 'config.toml');
 
+/**
+ * The folder every worktree of this repository shares (`git rev-parse --git-common-dir`). Not the
+ * OS temp folder: that one follows TMPDIR, which differs between shells and sandboxes, and two runs
+ * that see different folders would both truncate. Fails closed outside a git checkout.
+ */
+export function sharedLockDir(): string {
+  return path.resolve(
+    execFileSync('git', ['rev-parse', '--git-common-dir'], { encoding: 'utf-8' }).trim(),
+  );
+}
+
 /** The API port the test stack's config gives (`[api] port`): the only database the suites may truncate. */
 export function testStackPort(configFile = path.resolve(TEST_STACK_CONFIG)): number {
-  const config = readFileSync(configFile, 'utf-8');
+  let config: string;
+  try {
+    config = readFileSync(configFile, 'utf-8');
+  } catch {
+    throw new Error(
+      `Cannot read ${configFile}: run the test suites from the repository root (npm run …).`,
+    );
+  }
   const api = /^\[api\]\s*$([\s\S]*?)^\[/m.exec(config)?.[1] ?? '';
   const port = /^port\s*=\s*(\d+)\s*$/m.exec(api)?.[1];
   if (!port) throw new Error(`No [api] port in ${configFile}`);
@@ -54,12 +72,12 @@ function assertTestDatabase(databaseUrl: string, suite: string, testPort: number
   try {
     url = new URL(databaseUrl);
   } catch {
-    throw new Error(`The ${suite} tests got no valid test database URL (${String(databaseUrl)}).`);
+    throw new Error(`The ${suite} tests got no valid test database URL.`);
   }
   const port = Number(url.port || (url.protocol === 'https:' ? 443 : 80));
   if (!LOOPBACK.has(url.hostname) || port !== testPort) {
     throw new Error(
-      `The ${suite} tests truncate every table, and ${databaseUrl} is not the local test stack ` +
+      `The ${suite} tests truncate every table, and ${url.host} is not the local test stack ` +
         `(this machine, port ${testPort}, database/db-test). They never run against another database.`,
     );
   }
@@ -67,7 +85,7 @@ function assertTestDatabase(databaseUrl: string, suite: string, testPort: number
 }
 
 /** One lock per test database, named by its port: localhost, 127.0.0.1 and ::1 share it. */
-export function testDbLockPath(port: number, dir = os.tmpdir()): string {
+export function testDbLockPath(port: number, dir = sharedLockDir()): string {
   return path.join(dir, `rpg-world-test-db-${port}.lock`);
 }
 
@@ -104,7 +122,8 @@ function refusal(file: string, holder: TestDbLockOwner | null, alive: boolean, h
       `The local test database (${host}) is in use by the ${holder.suite} tests: process ` +
       `${holder.pid}, started ${holder.startedAt}, in ${holder.cwd}.\n` +
       "Two runs at once truncate each other's data, so this one did not start. Wait for that run " +
-      `to finish, or stop it (kill ${holder.pid}), and run again.`
+      `to finish and run again. If process ${holder.pid} is not a test run (its number was reused ` +
+      `after the run died), no run holds the database: delete ${file} and run again.`
     );
   }
   const who = holder
@@ -127,7 +146,7 @@ export function acquireTestDbLock(
   databaseUrl: string,
   suite: string,
   {
-    dir = os.tmpdir(),
+    dir,
     isAlive = processIsAlive,
     pid = process.pid,
     now = () => new Date(),
@@ -135,7 +154,7 @@ export function acquireTestDbLock(
   }: Options = {},
 ): () => void {
   const port = assertTestDatabase(databaseUrl, suite, testPort ?? testStackPort());
-  const file = testDbLockPath(port, dir);
+  const file = testDbLockPath(port, dir ?? sharedLockDir());
   const owner: TestDbLockOwner = { pid, suite, cwd: process.cwd(), startedAt: now().toISOString() };
   const ownerText = JSON.stringify(owner);
 
