@@ -207,6 +207,97 @@ describe('BattleView', () => {
     expect(screen.getByRole('button', { name: /^Nature/ })).toHaveTextContent('+4');
   });
 
+  describe('Magias (#400)', () => {
+    const THUNDERWAVE = 'dnd5e:srd-5.1:spell:thunderwave';
+    const SPELLS = [
+      { id: 'dnd5e:srd-5.1:spell:produce-flame', name: 'Produce Flame', level: 0 },
+      { id: THUNDERWAVE, name: 'Thunderwave', level: 1, isPrepared: true },
+      { id: 'dnd5e:srd-5.1:spell:entangle', name: 'Entangle', level: 1, concentration: true },
+      {
+        id: 'dnd5e:homebrew:spell:00000000-0000-4000-8000-000000000001',
+        name: 'Broken Bolt',
+        level: 0,
+        homebrew: { updatedAt: '2026-12-14', archived: false, invalid: true },
+      },
+    ];
+    const spellReads = () =>
+      vi.mocked(rpgWorldApi.get).mock.calls.filter(([url]) => String(url).includes('/spells'));
+
+    beforeEach(() => {
+      vi.mocked(rpgWorldApi.get).mockImplementation(async (url: string) => {
+        if (url.includes('/spells')) return SPELLS;
+        throw new APIError('x', 404, { error: 'roll_error_not_held' });
+      });
+    });
+
+    it('só lê as magias ao abrir o grupo; mostra ataque, CD e espaços da ficha', async () => {
+      renderBattle();
+      expect(spellReads()).toHaveLength(0);
+      await openGroup('spells');
+      const list = await screen.findByTestId('battle-spells');
+      expect(spellReads()).toHaveLength(1);
+
+      // The demo saves Mirela's attack and DC: they show as the sheet's fixed numbers
+      expect(within(list).getAllByText(`+${mirela.spellAttackBonus}`).length).toBeGreaterThan(0);
+      expect(within(list).getByText(String(mirela.spellSaveDc))).toBeInTheDocument();
+      expect(within(list).getAllByText(t.battle.fixedHint)).toHaveLength(2);
+      const slot = mirela.spellSlots!['1'];
+      expect(
+        within(list).getByText(
+          t.battle.slotsLeft
+            .replace('{left}', String(slot.max - slot.used))
+            .replace('{max}', String(slot.max)),
+        ),
+      ).toBeInTheDocument();
+      // A levelled spell not marked prepared waits behind a fold; a cantrip never does
+      expect(
+        within(list).getByText(t.battle.unpreparedGroup.replace('{count}', '1')),
+      ).toBeInTheDocument();
+      expect(within(list).getByText('Produce Flame')).toBeInTheDocument();
+      // Damaged homebrew data: said, and nothing to roll
+      const broken = within(list).getByText('Broken Bolt').closest('li')!;
+      expect(within(broken).queryByRole('button')).not.toBeInTheDocument();
+      expect(within(broken).getByText(messages.homebrew.invalidData)).toBeInTheDocument();
+    });
+
+    it('o ataque de magia vai pela rota com a chave da magia e volta com o nome dela', async () => {
+      vi.mocked(rpgWorldApi.post).mockResolvedValue(
+        official({ what: `spell:${THUNDERWAVE}:attack`, type: 'attack', label: 'Thunderwave' }),
+      );
+      renderBattle();
+      await openGroup('spells');
+      const row = (await screen.findByText('Thunderwave')).closest('li')!;
+      await userEvent.click(within(row).getByRole('button'));
+
+      expect(posts()).toEqual([
+        {
+          characterId: 'mirela',
+          target: 'self',
+          what: `spell:${THUNDERWAVE}:attack`,
+          mode: 'normal',
+          requestId: expect.any(String),
+        },
+      ]);
+      await total();
+      expect(screen.getByTestId('roll-announcer')).toHaveTextContent(
+        /^Spell attack: Thunderwave: 14$/,
+      );
+    });
+
+    it('no demo, o ataque de magia rola aqui com os números da ficha', async () => {
+      state.isDemo = true;
+      renderBattle();
+      await openGroup('spells');
+      const row = (await screen.findByText('Thunderwave')).closest('li')!;
+      await userEvent.click(within(row).getByRole('button'));
+      await total();
+      expect(rpgWorldApi.post).not.toHaveBeenCalled();
+      expect(screen.getByTestId('roll-announcer')).toHaveTextContent(
+        /^Spell attack: Thunderwave: \d+$/,
+      );
+    });
+  });
+
   it('no demo: sem destino, e a rolagem é local desde o primeiro toque', async () => {
     state.isDemo = true;
     renderBattle();

@@ -17,6 +17,7 @@ const KNOWN = new Set([
   'remarkable-athlete-advantage',
   'jack-of-all-trades-initiative',
   'remarkable-athlete-initiative',
+  'spell-not-prepared',
 ]);
 
 /** The "not applied" warnings of a roll, each by its code (rolls design, section 8). */

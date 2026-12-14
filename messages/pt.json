@@ -118,6 +118,9 @@
       "common_error_offline": "Sem conexão. Confira a internet e tente de novo.",
       "profile_error_username_invalid": "Use de 3 a 30 letras minúsculas, números ou _.",
       "roll_error_item_not_equipped": "O item desta ação não está equipado. Equipe no Inventário para rolar.",
+      "roll_error_spell_not_known": "Esta magia não está na ficha.",
+      "roll_error_spell_data_invalid": "Os dados salvos desta magia homebrew estão estragados. Corrija no Homebrew para rolar.",
+      "roll_error_no_spellcasting_ability": "Esta ficha não tem atributo de conjuração: a classe não conjura magias, ou a ficha ainda não tem edição.",
       "roll_error_not_held": "Nenhuma resposta guardada para esta rolagem.",
       "roll_error_reveal_forbidden": "Só o mestre que fez esta rolagem pode revelá-la, e só na mesa dele.",
       "roll_error_receipt_invalid": "Esta rolagem não pode mais ser revelada. Diga o total à mesa.",
@@ -2173,7 +2176,8 @@
     "parts": {
       "sheetInitiative": "Iniciativa da ficha",
       "jackOfAllTrades": "Pau para Toda Obra",
-      "remarkableAthlete": "Atleta Extraordinário"
+      "remarkableAthlete": "Atleta Extraordinário",
+      "sheetSpellAttack": "Ataque de magia da ficha"
     },
     "warnings": {
       "weapon-not-proficient": "Sem proficiência nesta arma: o bônus de proficiência não entra.",
@@ -2183,7 +2187,8 @@
       "remarkable-athlete-advantage": "Atleta Extraordinário dá vantagem nesta rolagem. Escolha vantagem antes de rolar.",
       "jack-of-all-trades-initiative": "Pau para Toda Obra somaria metade do bônus de proficiência à iniciativa. Não somado.",
       "remarkable-athlete-initiative": "Atleta Extraordinário somaria metade do bônus de proficiência à iniciativa. Não somado.",
-      "other": "Uma regra pode afetar esta rolagem e não foi aplicada."
+      "other": "Uma regra pode afetar esta rolagem e não foi aplicada.",
+      "spell-not-prepared": "Esta magia não está marcada como preparada na ficha."
     },
     "target": {
       "legend": "Rolagens vão para",
@@ -2220,6 +2225,7 @@
       "groups": "O que rolar",
       "groupNames": {
         "attacks": "Ataques",
+        "spells": "Magias",
         "saves": "Salvag.",
         "checks": "Testes",
         "dice": "Dados"
@@ -2229,7 +2235,20 @@
       "rollCriticalDamage": "Rolar dano crítico",
       "toHit": "Acerto",
       "nextCritical": "O próximo dano é crítico",
-      "hiddenRoll": "escondida"
+      "hiddenRoll": "escondida",
+      "spellAttack": "Ataque de magia",
+      "saveDc": "CD de resistência",
+      "spellAbility": "Atributo",
+      "fixedHint": "Salvo na ficha",
+      "noCasting": "Esta ficha não tem atributo de conjuração: a classe não conjura magias, ou a ficha ainda não tem edição.",
+      "spellsHint": "Aperte o ataque de magia quando a magia pedir um. Role o dano em Dados e marque o espaço na ficha: nenhum dos dois é feito aqui ainda.",
+      "spellsEmpty": "Nenhuma magia ainda. Aprenda na aba Magias.",
+      "spellsEmptyLink": "Ir para Magias",
+      "cantrips": "Truques",
+      "spellLevel": "Nível {level}",
+      "slotsLeft": "{left} de {max} espaços sobrando",
+      "noSlots": "Nenhum espaço de nível {level} na ficha",
+      "unpreparedGroup": "Não preparadas ({count})"
     },
     "what": {
       "save": "Salvaguarda de {ability}",
@@ -2240,7 +2259,9 @@
       "attack": "Ataque",
       "damage": "Dano",
       "free": "{formula}",
-      "revealed": "Rolagem escondida revelada"
+      "revealed": "Rolagem escondida revelada",
+      "spellAttackOf": "Ataque de magia: {name}",
+      "spellAttack": "Ataque de magia"
     },
     "result": {
       "total": "Total",

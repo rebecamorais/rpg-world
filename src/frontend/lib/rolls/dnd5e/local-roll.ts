@@ -4,6 +4,7 @@ import type { CarriedStack } from '@shared/systems/dnd5e/actions/action-lifecycl
 import type { WeaponItem } from '@shared/systems/dnd5e/actions/generated-actions';
 import { displayTotal } from '@shared/systems/dnd5e/dice/display-total';
 import { type ClassLookup, type RollSheet, sheetRoll } from '@shared/systems/dnd5e/dice/sheet-roll';
+import type { SpellSource } from '@shared/systems/dnd5e/dice/spell-roll';
 
 import type { HistoryEntry } from '../roll-history';
 
@@ -23,17 +24,20 @@ export function rollLocally(
     classes,
     stacks,
     items,
+    spells,
     random,
     newId = () => crypto.randomUUID(),
   }: {
     classes: ClassLookup;
     stacks: readonly CarriedStack[];
     items: (ref: string) => WeaponItem | null;
+    /** The sheet's spells, for a spell attack. */
+    spells?: SpellSource;
     random?: RandomSource;
     newId?: () => string;
   },
 ): LocalRoll {
-  const prepared = sheetRoll(sheet, what, { classes, stacks, items });
+  const prepared = sheetRoll(sheet, what, { classes, stacks, items, spells });
   const result = evaluate(prepared.formula, {
     type: prepared.type,
     mode,

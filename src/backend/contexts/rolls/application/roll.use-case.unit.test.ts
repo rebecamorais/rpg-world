@@ -270,6 +270,88 @@ describe('RollUseCase', () => {
     expect(notBrought.deps.conditions.conditionsOf).not.toHaveBeenCalled();
   });
 
+  describe('ataque de magia', () => {
+    const FIRE_BOLT = 'dnd5e:srd-5.1:spell:fire-bolt';
+    const what = `spell:${FIRE_BOLT}:attack`;
+    const wizard = new DnD5eCharacter({
+      id: CHARACTER,
+      name: 'Ana',
+      ownerUsername: OWNER,
+      classStr: 'Wizard',
+      edition: '2014',
+      attributes: new Attributes({ INT: 16 }),
+      hp: new HealthPoints(10, 10),
+      level: 5,
+    });
+    const spell = { key: FIRE_BOLT, name: 'Fire Bolt', level: 0, prepared: false };
+
+    it('pede à leitura dos fatos só a magia que a rolagem nomeia, e rola pela ficha salva', async () => {
+      const { useCase, deps } = setup({ character: wizard, spell });
+
+      const result = await useCase.execute(request({ what }));
+
+      expect(deps.facts.load).toHaveBeenCalledWith({
+        actorId: OWNER,
+        characterId: CHARACTER,
+        spellKey: FIRE_BOLT,
+      });
+      // 12 + INT 3 + PROF 3
+      expect(result).toMatchObject({ what, type: 'attack', total: 18, label: 'Fire Bolt' });
+    });
+
+    it('magia que a ficha não tem (ou que quem rola não lê): roll_error_spell_not_known', async () => {
+      const { useCase } = setup({ character: wizard, spell: null });
+      expect(await codeOf(useCase.execute(request({ what })))).toBe(
+        RollErrorCodes.SPELL_NOT_KNOWN,
+      );
+    });
+
+    it('homebrew estragada e ficha sem conjuração não rolam, cada uma com o seu erro', async () => {
+      const broken = setup({ character: wizard, spell: { ...spell, invalid: true } });
+      expect(await codeOf(broken.useCase.execute(request({ what })))).toBe(
+        RollErrorCodes.SPELL_DATA_INVALID,
+      );
+      const fighter = setup({ character: hero, spell });
+      expect(await codeOf(fighter.useCase.execute(request({ what })))).toBe(
+        RollErrorCodes.NO_SPELLCASTING_ABILITY,
+      );
+    });
+
+    it('sem personagem, pede personagem; outra rolagem não lê magia nenhuma', async () => {
+      const { useCase, deps } = setup({ character: null });
+      expect(await codeOf(useCase.execute(request({ characterId: undefined, what })))).toBe(
+        RollErrorCodes.CHARACTER_REQUIRED,
+      );
+      await useCase.execute(request({ characterId: undefined, what: 'free:1d6' }));
+      expect(deps.facts.load).toHaveBeenLastCalledWith({ actorId: OWNER });
+    });
+
+    it('NPC do mestre: a mesa vê só "ataque", sem a magia nem o nome', async () => {
+      const npc = new DnD5eCharacter({
+        id: CHARACTER,
+        name: 'Arquimago',
+        ownerUsername: GM,
+        kind: 'npc',
+        classStr: 'Wizard',
+        edition: '2024',
+        attributes: new Attributes({ INT: 16 }),
+        hp: new HealthPoints(10, 10),
+        level: 5,
+      });
+      const { useCase, deps } = setup({
+        character: npc,
+        party: { gmId: GM, actorIsActiveMember: false, characterBrought: false },
+        spell,
+      });
+
+      await useCase.execute({ ...toParty, actorId: GM, what });
+
+      const [, event] = deps.publisher.publish.mock.calls[0] as unknown as [string, object];
+      expect(event).toMatchObject({ what: 'action:undisclosed:attack', type: 'attack' });
+      expect(JSON.stringify(event)).not.toMatch(/fire-bolt|Fire Bolt|spell|Arquimago/);
+    });
+  });
+
   it('sem personagem: fórmula livre genérica, sem tags; testes da ficha pedem personagem', async () => {
     const { useCase, deps } = setup({ character: null });
     const free = await useCase.execute(

@@ -14,6 +14,7 @@ import type { AttributeKey, CharacterSkill } from '../types';
 import { type ActionSources, prepareActionRoll } from './action-roll';
 import { type CheckRequest, checkBonus } from './check-rules';
 import { SheetRollError } from './sheet-roll-error';
+import { type SpellSource, prepareSpellRoll } from './spell-roll';
 import { ROLL_TAGS, resolveTag } from './tags';
 
 /*
@@ -45,6 +46,11 @@ export interface RollSheet {
   classChoices?: ClassChoiceSelections;
   actions: SavedAction[];
   hiddenActions: string[];
+  /** Saved on the sheet; without it the class's (`classDefaults`). */
+  spellcastingAbility?: AttributeKey;
+  /** Saved fixed values: they win over the computed ones (FICHA-11). */
+  spellAttackBonus?: number;
+  spellSaveDc?: number;
 }
 
 /** The fields of a sheet `rollSheetOf` reads: the entity and the client's copy both have them. */
@@ -62,6 +68,9 @@ export interface RollSheetSource {
   classChoices?: ClassChoiceSelections;
   actions?: SavedAction[];
   hiddenActions?: string[];
+  spellcastingAbility?: AttributeKey;
+  spellAttackBonus?: number;
+  spellSaveDc?: number;
 }
 
 /** The roll sheet of a sheet's fields, with the class resolved once, by the system's matcher. */
@@ -83,6 +92,11 @@ export function rollSheetOf(source: RollSheetSource): RollSheet {
     ...(source.classChoices && { classChoices: source.classChoices }),
     actions: source.actions ?? [],
     hiddenActions: source.hiddenActions ?? [],
+    ...(source.spellcastingAbility && { spellcastingAbility: source.spellcastingAbility }),
+    ...(typeof source.spellAttackBonus === 'number' && {
+      spellAttackBonus: source.spellAttackBonus,
+    }),
+    ...(typeof source.spellSaveDc === 'number' && { spellSaveDc: source.spellSaveDc }),
   };
 }
 
@@ -253,7 +267,12 @@ function prepareCheck(check: SheetCheck, what: string, sheet: RollSheet, context
 export function sheetRoll(
   sheet: RollSheet,
   what: string,
-  { classes, stacks = [], items = () => null }: { classes: ClassLookup } & Partial<ActionSources>,
+  {
+    classes,
+    stacks = [],
+    items = () => null,
+    spells = () => null,
+  }: { classes: ClassLookup; spells?: SpellSource } & Partial<ActionSources>,
 ): PreparedRoll {
   const context = sheetRules(sheet, classes);
   if (what.startsWith(FREE)) {
@@ -270,6 +289,7 @@ export function sheetRoll(
   const check = readCheck(what);
   if (check) return prepareCheck(check, what, sheet, context).prepared;
   if (what.startsWith('action:')) return prepareActionRoll(sheet, what, context, { stacks, items });
+  if (what.startsWith('spell:')) return prepareSpellRoll(sheet, what, context, spells);
   throw new SheetRollError('unknown-roll');
 }
 

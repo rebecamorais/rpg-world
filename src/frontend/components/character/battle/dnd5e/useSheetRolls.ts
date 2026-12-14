@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 
 import { diceIn } from '@frontend/components/rolls/roll-request';
 import { useLoadedCharacter } from '@frontend/context/CharacterContext';
+import { useCharacterSpells } from '@frontend/hooks/useCharacterSpells';
 import { useClassResources } from '@frontend/hooks/useClassResources';
 import { useInventory } from '@frontend/hooks/useInventory';
 import { rollLocally } from '@frontend/lib/rolls/dnd5e/local-roll';
@@ -17,6 +18,8 @@ import {
   sheetRules,
 } from '@shared/systems/dnd5e/dice/sheet-roll';
 
+import { type RollSpell, spellcastingOf } from '@shared/systems/dnd5e/dice/spell-roll';
+
 import type { DamageLine } from './ActionCards';
 
 /**
@@ -25,11 +28,18 @@ import type { DamageLine } from './ActionCards';
  * loads and the character's own containers. The numbers shown are the ones the route adds, and a
  * local roll sums the same.
  */
-export function useSheetRolls(characterId: string) {
+export function useSheetRolls(
+  characterId: string,
+  /** Read the sheet's spells: only once the Spells group is opened (the spellbook may have them). */
+  { spells: withSpells = false }: { spells?: boolean } = {},
+) {
   const character = useLoadedCharacter();
   const sheet = useMemo(() => rollSheetOf(character), [character]);
   const { content } = useClassResources(character.edition ?? '2014', sheet.classId);
   const { inventory } = useInventory(characterId);
+  const { spells: sheetSpells, isLoading: spellsLoading } = useCharacterSpells(characterId, {
+    enabled: withSpells,
+  });
 
   return useMemo(() => {
     // The rules only ever ask for the sheet's own class, in its rule edition: the one loaded here
@@ -40,6 +50,15 @@ export function useSheetRolls(characterId: string) {
     const items = (ref: string): WeaponItem | null => byRef.get(ref) ?? null;
     const rules = sheetRules(sheet, classes);
     const actions: SheetAction[] = battleActions(sheet, rules, { stacks, items });
+    const spells: RollSpell[] = sheetSpells.map((spell) => ({
+      key: spell.id,
+      name: spell.name,
+      level: spell.level,
+      prepared: spell.isPrepared === true,
+      ...(spell.homebrew?.invalid && { invalid: true }),
+    }));
+    const spellByKey = new Map(spells.map((spell) => [spell.key, spell]));
+    const spellOf = (key: string) => spellByKey.get(key) ?? null;
 
     return {
       /** The backpack has loaded, so `actions` is the whole list. */
@@ -63,8 +82,16 @@ export function useSheetRolls(characterId: string) {
           };
         }),
       display: (what: string) => checkDisplay(sheet, what, { classes }),
+      /** The spells on the sheet, as the roll reads them, once they have loaded. */
+      spells,
+      /** The same spells as the spellbook shows them (name, level, concentration, ritual). */
+      sheetSpells,
+      spellsReady: !spellsLoading,
+      spellName: (key: string) => spellByKey.get(key)?.name ?? null,
+      /** The spell attack and save DC; null when the sheet has nothing to cast with. */
+      casting: spellcastingOf(sheet, rules),
       rollLocal: (what: string, mode: RollMode) =>
-        rollLocally(sheet, what, mode, { classes, stacks, items }),
+        rollLocally(sheet, what, mode, { classes, stacks, items, spells: spellOf }),
     };
-  }, [sheet, content, inventory]);
+  }, [sheet, content, inventory, sheetSpells, spellsLoading]);
 }

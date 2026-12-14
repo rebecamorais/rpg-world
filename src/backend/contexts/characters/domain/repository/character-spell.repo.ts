@@ -40,6 +40,8 @@ export interface CharacterSpellRelation {
     archived: boolean;
     /** The SRD book its description's tags (`{@condition prone}`) link to: the spell's edition. */
     rulesSource?: string;
+    /** The saved data no longer passes the schema: shown with what still checks, never rolled. */
+    invalid?: true;
   };
 }
 
