@@ -634,6 +634,167 @@ describe('POST /api/rolls (Integration)', () => {
     });
   });
 
+  describe('ataque de magia (#400)', () => {
+    const FIRE_BOLT = 'dnd5e:srd-5.1:spell:fire-bolt';
+    const attackOf = (key: string) => `spell:${key}:attack`;
+    const WIZARD = {
+      level: 5,
+      attributes: { INT: 16 },
+      system_data: { class: 'Wizard', edition: '2014' },
+    };
+
+    /** Puts the spell in the character's spellbook, as learning it does. */
+    async function learn(characterId: string, ref: string, prepared = false) {
+      const { error } = await admin()
+        .from('character_spells')
+        .insert({ character_id: characterId, spell_ref: ref, is_prepared: prepared });
+      if (error) throw error;
+    }
+
+    /** A homebrew spell of `session`'s library, created as the Homebrew page does. */
+    async function homebrewSpell(session: Session) {
+      const { HomebrewSpells } =
+        await import('@backend/contexts/homebrew/dnd5e/dnd5e-homebrew-spells');
+      const { SupabaseHomebrewEntryRepository } =
+        await import('@backend/contexts/homebrew/infrastructure/supabase-homebrew-entry.repository');
+      const spells = new HomebrewSpells(new SupabaseHomebrewEntryRepository(session.client));
+      const spell = await spells.create(session.userId, {
+        name: 'Moonlit Bolt',
+        edition: '2014',
+        level: 1,
+        school: 'evocation',
+        classes: ['wizard'],
+        components: ['V', 'S'],
+        castingTime: 'action',
+        castingValue: 1,
+        rangeUnit: 'feet',
+        rangeValue: 120,
+        durationUnit: 'instantaneous',
+        concentration: false,
+        ritual: false,
+        description: 'A bolt of moonlight.',
+      });
+      return { key: spell.id, uuid: spell.id.split(':').pop()!, spells };
+    }
+
+    let wizardId: string;
+    beforeEach(async () => {
+      wizardId = await createCharacter(player.userId, { name: 'Lyra', ...WIZARD });
+    });
+
+    it('dono, para si: 1d20 + INT + PROF pela ficha salva, com o nome da magia', async () => {
+      await learn(wizardId, FIRE_BOLT);
+      const { status, body } = await rollAs(player, {
+        characterId: wizardId,
+        target: 'self',
+        what: attackOf(FIRE_BOLT),
+      });
+      expect(status).toBe(200);
+      expect(body).toMatchObject({ type: 'attack', what: attackOf(FIRE_BOLT), label: 'Fire Bolt' });
+      const parts = (body.parts as { kind: string; tag?: string; value?: number }[])
+        .filter((part) => part.kind === 'tag')
+        .map((part) => `${part.tag} ${part.value}`);
+      expect(parts).toEqual(['INT 3', 'PROF 3']);
+    });
+
+    it('magia que a ficha não tem: 400 roll_error_spell_not_known', async () => {
+      const { status, body } = await rollAs(player, {
+        characterId: wizardId,
+        target: 'self',
+        what: attackOf(FIRE_BOLT),
+      });
+      expect(status).toBe(400);
+      expect(body.error).toBe('roll_error_spell_not_known');
+    });
+
+    it('mestre rola pela ficha trazida; colega de mesa não lê a ficha (404)', async () => {
+      await learn(wizardId, FIRE_BOLT);
+      await bring(player, partyId, wizardId);
+      const asGm = await rollAs(gm, {
+        characterId: wizardId,
+        target: party(),
+        what: attackOf(FIRE_BOLT),
+      });
+      expect(asGm.status).toBe(200);
+
+      const colleague = await createSignedInClient('colleague');
+      sessions.push(colleague);
+      await addMember(partyId, colleague.userId, 'active');
+      const asColleague = await rollAs(colleague, {
+        characterId: wizardId,
+        target: party(),
+        what: attackOf(FIRE_BOLT),
+      });
+      expect(asColleague.status).toBe(404);
+    });
+
+    it('homebrew: rola pelo mesmo caminho, também arquivada e pelo mestre; estragada não rola', async () => {
+      const { key, uuid, spells } = await homebrewSpell(player);
+      await learn(wizardId, key, true);
+      await bring(player, partyId, wizardId);
+      const what = attackOf(key);
+
+      const own = await rollAs(player, { characterId: wizardId, target: 'self', what });
+      expect(own.status).toBe(200);
+      expect(own.body).toMatchObject({ label: 'Moonlit Bolt', warnings: [] });
+
+      // Archived, the sheet that has it keeps casting it, and the GM reads it through the sheet
+      await spells.archive(player.userId, uuid);
+      expect((await rollAs(player, { characterId: wizardId, target: 'self', what })).status).toBe(
+        200,
+      );
+      expect((await rollAs(gm, { characterId: wizardId, target: party(), what })).status).toBe(200);
+
+      // Written straight through the Data API, it no longer passes the schema: nothing rolls
+      const broken = await player.client
+        .from('homebrew_entries')
+        .update({ data: { edition: '2014', level: 'x' } })
+        .eq('id', uuid);
+      expect(broken.error).toBeNull();
+      const refused = await rollAs(player, { characterId: wizardId, target: 'self', what });
+      expect(refused).toMatchObject({
+        status: 400,
+        body: { error: 'roll_error_spell_data_invalid' },
+      });
+    });
+
+    it('a mesa vê o nome da magia; a do NPC do mestre só "ataque"', async () => {
+      await learn(wizardId, FIRE_BOLT);
+      await bring(player, partyId, wizardId);
+      const archmage = await createNpc(gm.userId);
+      await admin()
+        .from('characters')
+        .update({ ...WIZARD, name: 'Archmage' })
+        .eq('id', archmage);
+      await learn(archmage, FIRE_BOLT);
+
+      const asPlayer = await listenToRolls(player.client, partyId);
+      expect(asPlayer.status).toBe('SUBSCRIBED');
+      let mine: Awaited<ReturnType<typeof rollAs>> | undefined;
+      let npc: Awaited<ReturnType<typeof rollAs>> | undefined;
+      await untilNotified(asPlayer.rolls, async () => {
+        mine = await rollAs(player, {
+          characterId: wizardId,
+          target: party(),
+          what: attackOf(FIRE_BOLT),
+        });
+      });
+      await untilNotified(asPlayer.rolls, async () => {
+        npc = await rollAs(gm, {
+          characterId: archmage,
+          target: party(),
+          what: attackOf(FIRE_BOLT),
+        });
+      });
+
+      const eventOf = (roll: typeof mine) =>
+        asPlayer.rolls.find((m) => m.payload.rollId === roll!.body.rollId)!.payload;
+      expect(eventOf(mine)).toMatchObject({ what: attackOf(FIRE_BOLT), label: 'Fire Bolt' });
+      expect(eventOf(npc)).toMatchObject({ what: 'action:undisclosed:attack', type: 'attack' });
+      expect(JSON.stringify(eventOf(npc))).not.toMatch(/fire-bolt|Fire Bolt|Archmage/);
+    });
+  });
+
   it('cliente não publica no canal da mesa (sem política de INSERT): só o servidor', async () => {
     const asGm = await listenToRolls(gm.client, partyId);
     expect(asGm.status).toBe('SUBSCRIBED');
