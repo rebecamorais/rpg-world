@@ -2360,6 +2360,7 @@
     "editNamed": "Edit {name}",
     "updatedAt": "Updated {date}",
     "badge": "Homebrew",
+    "invalidData": "Part of this entry's saved data is damaged and was left out. Edit it in Homebrew to fix it.",
     "badgeHint": "Made by you, not from the SRD. Updated {date}.",
     "archive": {
       "action": "Delete",

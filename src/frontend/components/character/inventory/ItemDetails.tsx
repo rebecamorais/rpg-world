@@ -63,6 +63,9 @@ export function ItemDetails({ item, nested = false }: { item: ItemDto; nested?: 
           })}
         </p>
       )}
+      {item.homebrew?.invalid && (
+        <p className="text-destructive text-caption">{tHomebrew('invalidData')}</p>
+      )}
       {stats.length > 0 && (
         <dl className="grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-3">
           {stats.map(({ label, value }) => (

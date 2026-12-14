@@ -49,6 +49,18 @@ describe('ItemDetails', () => {
     expect(screen.getByText('65 lb')).toBeInTheDocument();
   });
 
+  it('homebrew com dados estragados avisa que parte ficou de fora; o íntegro não avisa', () => {
+    const homebrew = { updatedAt: '2026-12-13T00:00:00Z', archived: false };
+    const { unmount } = renderWithProviders(
+      <ItemDetails item={{ ...plate, homebrew: { ...homebrew, invalid: true } }} />,
+    );
+    expect(screen.getByText(/saved data is damaged/)).toBeInTheDocument();
+    unmount();
+
+    renderWithProviders(<ItemDetails item={{ ...plate, homebrew }} />);
+    expect(screen.queryByText(/saved data is damaged/)).not.toBeInTheDocument();
+  });
+
   it('mostra a descrição pelo RulesText, sem o marcador da tag', () => {
     renderWithProviders(<ItemDetails item={plate} />);
 

@@ -2360,6 +2360,7 @@
     "editNamed": "Editar {name}",
     "updatedAt": "Atualizado em {date}",
     "badge": "Homebrew",
+    "invalidData": "Parte dos dados salvos desta entrada está estragada e ficou de fora. Edite no Homebrew para corrigir.",
     "badgeHint": "Criado por você, não é do SRD. Atualizado em {date}.",
     "archive": {
       "action": "Excluir",

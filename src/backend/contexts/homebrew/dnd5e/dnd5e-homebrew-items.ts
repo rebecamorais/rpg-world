@@ -61,6 +61,7 @@ export function toHomebrewItemDto(entry: HomebrewEntry): ItemDto {
       updatedAt: entry.updatedAt,
       archived: entry.archivedAt !== null,
       rulesSource: editionSource(edition),
+      ...(!parsed.success && { invalid: true as const }),
     },
     ...(weapon && { weaponCategory: weapon.weaponCategory }),
   };

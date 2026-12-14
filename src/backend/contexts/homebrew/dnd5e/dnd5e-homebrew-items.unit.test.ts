@@ -130,6 +130,7 @@ describe('itens homebrew de D&D 5e', () => {
     // The name has its own column; the data never repeats it
     expect(repo.entries[0]).toMatchObject({ system: 'dnd_5e', type: 'item', name: 'Moonblade' });
     expect(repo.entries[0].data).not.toHaveProperty('name');
+    expect(item.homebrew).not.toHaveProperty('invalid');
   });
 
   it('recusa dados inválidos antes de chegar ao banco', async () => {
@@ -220,6 +221,7 @@ describe('itens homebrew de D&D 5e', () => {
       edition: '2014',
       category: 'gear',
       damage: null,
+      homebrew: { invalid: true },
     });
   });
 });
