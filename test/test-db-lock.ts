@@ -42,9 +42,19 @@ const TEST_STACK_CONFIG = path.join('database', 'db-test', 'supabase', 'config.t
  * that see different folders would both truncate. Fails closed outside a git checkout.
  */
 export function sharedLockDir(): string {
-  return path.resolve(
-    execFileSync('git', ['rev-parse', '--git-common-dir'], { encoding: 'utf-8' }).trim(),
-  );
+  try {
+    return path.resolve(
+      execFileSync('git', ['rev-parse', '--git-common-dir'], {
+        encoding: 'utf-8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+      }).trim(),
+    );
+  } catch {
+    throw new Error(
+      'The test suites keep their database lock in the git folder, and none was found: run them ' +
+        'from a git checkout of the repository.',
+    );
+  }
 }
 
 /** The API port the test stack's config gives (`[api] port`): the only database the suites may truncate. */

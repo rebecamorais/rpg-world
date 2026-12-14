@@ -1,3 +1,4 @@
+import { execFileSync } from 'child_process';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'fs';
 import os from 'os';
 import path from 'path';
@@ -129,7 +130,8 @@ describe('trava do banco de teste', () => {
   });
 
   it('a pasta padrão é a pasta git que as worktrees dividem, não a temporária do sistema', () => {
-    expect(path.basename(sharedLockDir())).toBe('.git');
+    const common = execFileSync('git', ['rev-parse', '--git-common-dir'], { encoding: 'utf-8' });
+    expect(sharedLockDir()).toBe(path.resolve(common.trim()));
   });
 
   it('a recusa não repete credenciais do endereço', () => {
