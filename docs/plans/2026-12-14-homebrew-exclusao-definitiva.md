@@ -74,8 +74,37 @@ Não depende da entrada: o histórico fica no navegador, com o nome e a chave de
 
 `auth.users` → `profile` → `homebrew_entries` em cascata, e as fichas da pessoa vão junto. As mesas em que ela era mestre ficam (`gm_id` vira nulo), com o baú. Uma chave dela na ficha ou no baú de outra pessoa fica sem entrada; nunca resolvia (`character_homebrew_entries` só lê entradas do dono da ficha), então aparece como item sem dados e um aviso no log.
 
+## HB-X: o que vale quando houver compartilhamento (dona, 14/12)
+
+Requisito para o desenho do compartilhamento (D1) e da exclusão de conta; nada disso é implementado agora, nem compartilhamento nem versões.
+
+1. **A versão adotada continua usável** depois que quem criou apaga a conta, dentro dos direitos sobre o conteúdo e das regras de retenção que valerem.
+2. **Sai o que é pessoal:** o nome e os dados de quem criou, e a biblioteca privada original (o que ninguém adotou), como manda a política de exclusão de conta ([exclusao-de-conta.md](2026-11-03-exclusao-de-conta.md)).
+3. **A ficha de outra pessoa não quebra** só porque quem criou saiu do RPGWorld.
+
+O que isso muda no desenho daqui:
+
+- Hoje a conta apagada leva as entradas em cascata (`owner_id … ON DELETE CASCADE`), e as fichas de outras pessoas ficariam com a chave sem dados. Com o compartilhamento isso deixa de servir: adotar tem de guardar uma versão (cópia congelada ou entrada sem dono), e a exclusão de conta apaga só o que ninguém adotou.
+- A exclusão definitiva acima já confere as fichas de todos os donos antes de apagar; ela não muda. A exclusão de conta não passa por ela (a cascata não chama a função), e é por isso que o requisito 3 fica para o desenho do compartilhamento.
+- O gatilho das chaves passa a valer também para a chave de uma versão adotada, quando ela existir.
+
+## Suposições do desenho, conferidas antes de implementar (14/12)
+
+Revisadas uma a uma; cada uma vira um teste de integração ou uma linha do PR que implementar.
+
+| Suposição                                                | Confere?                                                                                                                                                                                                                          | O que o PR de implementação faz                                                                                                          |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `FOR UPDATE` espera por `FOR KEY SHARE` e vice-versa     | Sim: `FOR UPDATE` conflita com todos os modos de trava de linha                                                                                                                                                                   | Teste com duas conexões (`test_helpers.run_and_hold`), nos dois ordens                                                                   |
+| Arquivar e desarquivar não esperam pelo gatilho          | Sim: `UPDATE` de coluna que não é chave pede `FOR NO KEY UPDATE`, que convive com `FOR KEY SHARE`                                                                                                                                 | Teste: arquivar enquanto uma ficha grava a chave                                                                                         |
+| Depois de esperar, a função vê a referência nova         | Só se cada comando da função tiver um retrato novo: vale em `plpgsql` `VOLATILE` (o padrão) com READ COMMITTED. Quebra se a função for marcada `STABLE` ou a sessão usar `REPEATABLE READ`                                        | Função `VOLATILE` explícita; teste do caso 1                                                                                             |
+| Quem grava depois da exclusão é recusado                 | Sim: o `FOR KEY SHARE` que esperou não acha a linha apagada e volta vazio                                                                                                                                                         | Teste do caso 2                                                                                                                          |
+| Nenhum caminho de escrita pula o gatilho                 | **Não por inteiro.** `INSERT … SELECT` (duplicar ficha), `ON CONFLICT` e a Data API disparam; `session_replication_role = replica` e `pg_restore --disable-triggers` não. Uma restauração de backup pode trazer chave sem entrada | A restauração já é só da dona ([backup](../suporte/backup-e-restauracao.md)); o PR documenta e conta as chaves órfãs depois de restaurar |
+| A exclusão de conta respeita as referências              | **Não:** a cascata apaga sem passar pela função                                                                                                                                                                                   | Fica para o HB-X e o compartilhamento (acima); hoje só o próprio dono usa as próprias entradas                                           |
+| As chaves no JSON da ficha (ações) não precisam de trava | Sim: são referências fracas, e o app já mostra "ação sem item"                                                                                                                                                                    | Teste de tela: ação de item apagado continua legível e removível                                                                         |
+| Sem impasse (deadlock)                                   | Uma exclusão trava uma linha só; uma gravação pode travar várias, mas nenhuma exclusão espera por duas                                                                                                                            | Se um dia apagar em lote, travar por `id` em ordem                                                                                       |
+
 ## Decisões para a dona
 
-| ID   | Pergunta                                                                                                                                                                       | Recomendação                                                                                                                         |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
-| HB-X | Quando o compartilhamento existir, a conta apagada leva junto o homebrew que outras fichas usam? Hoje leva (cascata), o que contradiz o requisito 3 da D5 para o compartilhado | Decidir antes de compartilhar: transferir, congelar uma cópia, ou dono nulo; a exclusão definitiva acima já conta as fichas de todos |
+| ID   | Pergunta                                                                                         | Recomendação                                                                                                    |
+| ---- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| HB-X | Quando o compartilhamento existir, a conta apagada leva junto o homebrew que outras fichas usam? | **Aprovada em princípio pela dona (14/12):** não. Veja "HB-X: o que vale quando houver compartilhamento" acima. |
