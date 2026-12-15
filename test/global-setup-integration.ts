@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 
 import { setupTestEnvironment } from './setup-env';
+import { acquireTestDbLock } from './test-db-lock';
 
 // orphan_avatar_objects answers through PostgREST, which stops at max_rows (1000 in db-test)
 const PAGE = 1000;
@@ -35,7 +36,10 @@ async function removeLeftoverAvatars() {
 
 // Runs once before the workers start, so the keys it puts in process.env reach every test.
 // Kept out of the config file so that loading the config (e.g. by knip) has no side effects.
+// The returned function is the teardown: it frees the test database for the next run.
 export default async function setup() {
   setupTestEnvironment();
+  const release = acquireTestDbLock(process.env.NEXT_PUBLIC_SUPABASE_URL!, 'integration');
   await removeLeftoverAvatars();
+  return release;
 }
