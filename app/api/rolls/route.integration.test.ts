@@ -771,7 +771,6 @@ describe('POST /api/rolls (Integration)', () => {
       const asPlayer = await listenToRolls(player.client, partyId);
       expect(asPlayer.status).toBe('SUBSCRIBED');
       let mine: Awaited<ReturnType<typeof rollAs>> | undefined;
-      let npc: Awaited<ReturnType<typeof rollAs>> | undefined;
       await untilNotified(asPlayer.rolls, async () => {
         mine = await rollAs(player, {
           characterId: wizardId,
@@ -779,16 +778,16 @@ describe('POST /api/rolls (Integration)', () => {
           what: attackOf(FIRE_BOLT),
         });
       });
-      await untilNotified(asPlayer.rolls, async () => {
-        npc = await rollAs(gm, {
-          characterId: archmage,
-          target: party(),
-          what: attackOf(FIRE_BOLT),
-        });
+      const npc = await rollAs(gm, {
+        characterId: archmage,
+        target: party(),
+        what: attackOf(FIRE_BOLT),
       });
 
       const eventOf = (roll: typeof mine) =>
-        asPlayer.rolls.find((m) => m.payload.rollId === roll!.body.rollId)!.payload;
+        asPlayer.rolls.find((m) => m.payload.rollId === roll!.body.rollId)?.payload;
+      // The channel delivers by now, but the list already has the player's roll: wait for this one
+      await vi.waitFor(() => expect(eventOf(npc)).toBeDefined(), { timeout: 5000 });
       expect(eventOf(mine)).toMatchObject({ what: attackOf(FIRE_BOLT), label: 'Fire Bolt' });
       expect(eventOf(npc)).toMatchObject({ what: 'action:undisclosed:attack', type: 'attack' });
       expect(JSON.stringify(eventOf(npc))).not.toMatch(/fire-bolt|Fire Bolt|Archmage/);
