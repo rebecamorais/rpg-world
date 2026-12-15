@@ -173,7 +173,7 @@ O que o desenho atual já garante para não impedir isso: a chave não carrega v
 
 ## Entrega de 15/12
 
-| PR   | O que entrou em produção                                                          |
+| PR   | O que entrou                                                                      |
 | ---- | --------------------------------------------------------------------------------- |
 | #416 | Trava do banco de teste                                                           |
 | #412 | Armas e itens comuns homebrew, e selects que cabem na tela                        |
@@ -181,7 +181,7 @@ O que o desenho atual já garante para não impedir isso: a chave não carrega v
 | #417 | Ataque de magia na Batalha, e a ficha que podia ser desenhada duas vezes ao abrir |
 | #423 | O e2e do ataque de magia aceita o acerto crítico                                  |
 
-Três migrações, só de adição: `20261213120000`, `20261213130000` e `20261214120000`. O backup foi restaurado e conferido antes do #412 e de novo para o do #415. Ficaram para depois: #419, #420, #421, #422 (procedimento de backup) e #424 (e2e da rolagem escondida).
+Três migrações, que só adicionam ou alargam: `20261213120000`, `20261213130000` e `20261214120000`. O backup de antes do #412 foi restaurado e conferido antes do merge. O de antes do #415 também passou pelo mesmo script antes do merge, mas a saída da conferência se perdeu; ela foi repetida depois do merge, com o mesmo arquivo, e passou. As restaurações foram locais. Ficaram para depois: #419, #420, #421, #422 (procedimento de backup) e #424 (e2e da rolagem escondida).
 
 ## O que falta, em ordem
 
