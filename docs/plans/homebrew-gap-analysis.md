@@ -171,6 +171,18 @@ O que o desenho atual já garante para não impedir isso: a chave não carrega v
 | D4  | Próximas categorias                                      | **Aprovada pela dona (13/12):** magias a seguir, depois de acesso multiplayer e ciclo de vida resolvidos. Plano: [homebrew-magias.md](2026-12-13-homebrew-magias.md)                                                                                                                                                                                                                                         |
 | D5  | Conteúdo compartilhado: uma versão só ou versão adotada? | **Aprovada pela dona (13/12):** privado usa referência viva (a edição do autor chega às fichas dele); no compartilhado futuro, quem usa fica com a versão que adotou, a edição do autor nunca muda a ficha de outra pessoa sem ela aceitar, e arquivar ou deixar de compartilhar não quebra a referência legítima de uma ficha. Nada disso implementado agora; requisitos em [Ciclo de vida](#ciclo-de-vida) |
 
+## Entrega de 15/12
+
+| PR   | O que entrou em produção                                                          |
+| ---- | --------------------------------------------------------------------------------- |
+| #416 | Trava do banco de teste                                                           |
+| #412 | Armas e itens comuns homebrew, e selects que cabem na tela                        |
+| #415 | Magias homebrew, achadas nas duas edições (M3)                                    |
+| #417 | Ataque de magia na Batalha, e a ficha que podia ser desenhada duas vezes ao abrir |
+| #423 | O e2e do ataque de magia aceita o acerto crítico                                  |
+
+Três migrações, só de adição: `20261213120000`, `20261213130000` e `20261214120000`. O backup foi restaurado e conferido antes do #412 e de novo para o do #415. Ficaram para depois: #419, #420, #421, #422 (procedimento de backup) e #424 (e2e da rolagem escondida).
+
 ## O que falta, em ordem
 
 1. **Magias homebrew** (M): entregues no #415 ([homebrew-magias.md](2026-12-13-homebrew-magias.md)), e o ataque de magia no #417. Rolar dano, salvaguarda e nível maior continua na #400.
