@@ -7,12 +7,18 @@ export const RollErrorCodes = {
   FORBIDDEN: 'roll_error_forbidden',
   /** `hidden` from anyone but the party's GM rolling to that party. */
   HIDDEN_FORBIDDEN: 'roll_error_hidden_forbidden',
-  /** A sheet roll (save, skill, check, initiative, action) sent without a character. */
+  /** A sheet roll (save, skill, check, initiative, action, spell) sent without a character. */
   CHARACTER_REQUIRED: 'roll_error_character_required',
   /** A `what` this route does not know. */
   UNKNOWN_ROLL: 'roll_error_unknown_roll',
   /** An action of the sheet that is not in its Battle: its item is not equipped, or gone. */
   ITEM_NOT_EQUIPPED: 'roll_error_item_not_equipped',
+  /** A spell the sheet doesn't have, or one the actor can't read. */
+  SPELL_NOT_KNOWN: 'roll_error_spell_not_known',
+  /** A homebrew spell whose saved data is damaged: nothing rolls from it until it is fixed. */
+  SPELL_DATA_INVALID: 'roll_error_spell_data_invalid',
+  /** The sheet has no spellcasting ability (none saved, and its class doesn't cast). */
+  NO_SPELLCASTING_ABILITY: 'roll_error_no_spellcasting_ability',
   /** The dice engine refused the formula or the mode; `reason` is its code. */
   INVALID_ROLL: 'roll_error_invalid_roll',
   /** No answer held for this request here; it may still have been rolled. */

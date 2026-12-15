@@ -54,6 +54,15 @@ Do Claude (conferir):
 - [x] **Passo 5:** rodar `npm run test:visual` para o card de combate (ou a suíte visual inteira, se não der para filtrar). Esperado: nenhuma baseline muda. Feito em 08/12 na `main` com o #355: a suíte inteira, 22 de 22, nenhuma baseline mudou.
 - [x] **Passo 6:** commit `test(e2e): card de combate por um gancho estável, não pela profundidade do DOM / combat card through a stable hook, not DOM depth (#306)`.
 
+## O card de combate duas vezes (15/12)
+
+O teste do card de combate falhou no CI do #417, nas duas tentativas, com dois `combat-stats` na página. O localizador da Task 1 estava certo: era o caso da decisão 2, **um defeito do app**, e já existia na `main`.
+
+- **O que o trace mostrou:** o HTML da aba, mandado pelo servidor, ainda numa `div` escondida (`#S:…`), e outra cópia da aba já desenhada pelo navegador dentro do `main`.
+- **Causa:** o `RollSessionProvider` (#401) fica acima do `Suspense` das abas e criava um valor de contexto novo a cada renderização. Logo depois de a página carregar, ele sempre renderiza de novo (o histórico salvo e as preferências da tela só existem no navegador), e o React jogava fora o HTML do servidor (`RULES_REFERENCE.md` §11).
+- **Medido com um observador do DOM, na aba Status:** a aba saiu desenhada duas vezes em 3 de 15 aberturas na `main`, 1 de 15 no #417 e 0 de 60 com a correção.
+- **Correção:** o contexto leva uma store fixa, lida com `useSyncExternalStore`, como o `SaveBarSlotProvider`. `RollSession.unit.test.tsx` reproduz o defeito sem depender de tempo. O teste e2e não mudou.
+
 ## Dívida: e2e instáveis em paralelo, na máquina local (09/12)
 
 Registrada a pedido da dona, fora do escopo da #396. **A causa não está provada.**

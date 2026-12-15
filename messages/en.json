@@ -118,6 +118,9 @@
       "common_error_offline": "No connection. Check your internet and try again.",
       "profile_error_username_invalid": "Use 3 to 30 lowercase letters, numbers or _.",
       "roll_error_item_not_equipped": "This action’s item isn’t equipped. Equip it in the Inventory to roll it.",
+      "roll_error_spell_not_known": "This spell isn't on the sheet.",
+      "roll_error_spell_data_invalid": "This homebrew spell's saved data is damaged. Fix it in Homebrew to roll it.",
+      "roll_error_no_spellcasting_ability": "This sheet has no spellcasting ability: its class doesn't cast spells, the sheet has no edition yet, or its class field names more than one class.",
       "roll_error_not_held": "No answer is held for this roll.",
       "roll_error_reveal_forbidden": "Only the GM who made this roll can reveal it, and only at their table.",
       "roll_error_receipt_invalid": "This roll can’t be revealed any more. Tell the table the total.",
@@ -2173,7 +2176,8 @@
     "parts": {
       "sheetInitiative": "Initiative from the sheet",
       "jackOfAllTrades": "Jack of All Trades",
-      "remarkableAthlete": "Remarkable Athlete"
+      "remarkableAthlete": "Remarkable Athlete",
+      "sheetSpellAttack": "Spell attack from the sheet"
     },
     "warnings": {
       "weapon-not-proficient": "Not proficient with this weapon: the proficiency bonus isn’t added.",
@@ -2183,7 +2187,8 @@
       "remarkable-athlete-advantage": "Remarkable Athlete gives advantage on this roll. Pick advantage before rolling.",
       "jack-of-all-trades-initiative": "Jack of All Trades would add half your proficiency bonus to initiative. Not added.",
       "remarkable-athlete-initiative": "Remarkable Athlete would add half your proficiency bonus to initiative. Not added.",
-      "other": "A rule may affect this roll and wasn’t applied."
+      "other": "A rule may affect this roll and wasn’t applied.",
+      "spell-not-prepared": "This spell isn't marked prepared on the sheet."
     },
     "target": {
       "legend": "Rolls go to",
@@ -2220,6 +2225,7 @@
       "groups": "What to roll",
       "groupNames": {
         "attacks": "Attacks",
+        "spells": "Spells",
         "saves": "Saves",
         "checks": "Checks",
         "dice": "Dice"
@@ -2229,7 +2235,23 @@
       "rollCriticalDamage": "Roll critical damage",
       "toHit": "To hit",
       "nextCritical": "Next damage is a critical hit",
-      "hiddenRoll": "hidden"
+      "hiddenRoll": "hidden",
+      "spellAttack": "Spell attack",
+      "saveDc": "Save DC",
+      "spellAbility": "Ability",
+      "fixedHint": "Saved on the sheet",
+      "noCasting": "This sheet has no spellcasting ability: its class doesn't cast spells, the sheet has no edition yet, or its class field names more than one class.",
+      "castingLoading": "Reading the class…",
+      "spellsHint": "Press the spell attack when the spell asks for one. Roll its damage in Dice and mark the slot on the sheet: neither is done here yet.",
+      "spellsEmpty": "No spells yet. Learn them in the Spells tab.",
+      "spellsEmptyLink": "Go to Spells",
+      "spellsLoadError": "Your spells couldn't be loaded. Try again in a moment.",
+      "spellsLoading": "Loading your spells…",
+      "cantrips": "Cantrips",
+      "spellLevel": "Level {level}",
+      "slotsLeft": "{left} of {max, plural, one {# slot} other {# slots}} left",
+      "noSlots": "No level {level} slots on the sheet",
+      "unpreparedGroup": "Not prepared ({count})"
     },
     "what": {
       "save": "{ability} save",
@@ -2240,7 +2262,9 @@
       "attack": "Attack",
       "damage": "Damage",
       "free": "{formula}",
-      "revealed": "Hidden roll revealed"
+      "revealed": "Hidden roll revealed",
+      "spellAttackOf": "Spell attack: {name}",
+      "spellAttack": "Spell attack"
     },
     "result": {
       "total": "Total",

@@ -126,6 +126,7 @@ export class Contexts {
       classes: this.classes.catalog,
       items: this.items.catalog,
       homebrewItems: this.homebrew.items,
+      spells: this.homebrew.spellLookup,
     });
     return this._rolls;
   }

@@ -2,7 +2,7 @@
 
 **Issue:** [#91](https://github.com/rebecamorais/rpg-world/issues/91)
 **Data:** 2026-12-13
-**Estado:** tarefas 1 a 6 feitas em 13/12 na `feat/homebrew-magias`, PR em rascunho empilhado sobre o #412; M1 e M2 aprovadas pela dona em 13/12, M3 decidida em 15/12 (o homebrew aparece nas duas edições). O que mudou do plano está em [Como ficou](#como-ficou). Depende do recorte de itens (PR #412) estar aprovado; a ordem (magias depois de itens) é a D4, aprovada pela dona em 13/12.
+**Estado:** tarefas 1 a 6 feitas em 13/12 e entregues no #415; M1 e M2 aprovadas pela dona em 13/12, M3 decidida em 15/12 (o homebrew aparece nas duas edições). O que mudou do plano está em [Como ficou](#como-ficou). Depende do recorte de itens (PR #412) estar aprovado; a ordem (magias depois de itens) é a D4, aprovada pela dona em 13/12.
 **Liga:** [homebrew-gap-analysis.md](homebrew-gap-analysis.md) (o recorte de itens, a chave, o ciclo de vida), [conteudo-e-homebrew.md](2026-10-15-conteudo-e-homebrew.md) (o plano de origem), [desenho de rolagens](../superpowers/specs/2026-12-05-rolagens-design.md), [magias-por-edicao.md](2026-10-21-magias-por-edicao.md).
 
 Escrito a partir do código de 13/12 (`feat/dropdown-e-homebrew-armas`). Cada afirmação sobre o código traz o arquivo; as decisões técnicas são **(Claude)** e as da dona estão no fim.

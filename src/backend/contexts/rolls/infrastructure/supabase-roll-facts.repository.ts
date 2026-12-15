@@ -4,7 +4,16 @@ import type { CharacterRepo } from '@backend/contexts/characters/domain/reposito
 import type { ItemDto } from '@backend/contexts/items/domain/item.repo';
 
 import type { LoadedRollFacts, RollFactsRepo } from '../domain/roll-facts.repo';
-import type { CarriedStack } from '../domain/system-roller';
+import type { CarriedStack, SheetSpell } from '../domain/system-roller';
+
+/** The SRD files and the homebrew a sheet has, read as whoever may read that sheet. */
+export interface SheetSpellLookup {
+  onCharacter(characterId: string): {
+    findByKeys(
+      keys: string[],
+    ): Promise<{ id: string; name: string; level: number; homebrew?: { invalid?: true } }[]>;
+  };
+}
 
 const failed = (what: string, error: { message: string }) =>
   new Error(`Failed to read ${what} for a roll: ${error.message}`);
@@ -26,25 +35,55 @@ export class SupabaseRollFactsRepository implements RollFactsRepo {
     private readonly homebrew: {
       findOnCharacter(characterId: string, keys: string[]): Promise<ItemDto[]>;
     } = { findOnCharacter: async () => [] },
+    private readonly spells: SheetSpellLookup = {
+      onCharacter: () => ({ findByKeys: async () => [] }),
+    },
   ) {}
 
   async load({
     actorId,
     characterId,
     partyId,
+    spellKey,
   }: {
     actorId: string;
     characterId?: string;
     partyId?: string;
+    spellKey?: string;
   }): Promise<LoadedRollFacts> {
-    const [character, party, actorGmsACharacterParty, stacks] = await Promise.all([
+    const [character, party, actorGmsACharacterParty, stacks, spell] = await Promise.all([
       characterId ? this.characters.findById(characterId) : null,
       partyId ? this.party(partyId, actorId, characterId) : null,
       // Only `self` asks it: a party target is checked against that party
       characterId && !partyId ? this.gmsAPartyWith(characterId, actorId) : false,
       characterId ? this.stacks(characterId) : [],
+      characterId && spellKey ? this.spell(characterId, spellKey) : null,
     ]);
-    return { character, party, actorGmsACharacterParty, stacks };
+    return { character, party, actorGmsACharacterParty, stacks, spell };
+  }
+
+  /**
+   * The spell, if the sheet has it (its own `character_spells`, as the actor reads them: owner or
+   * the GM of its table) and the spell can be read: SRD from the files, homebrew through the sheet.
+   */
+  private async spell(characterId: string, key: string): Promise<SheetSpell | null> {
+    const { data, error } = await this.client
+      .from('character_spells')
+      .select('is_prepared')
+      .eq('character_id', characterId)
+      .eq('spell_ref', key)
+      .maybeSingle();
+    if (error) throw failed('the spell', error);
+    if (!data) return null;
+    const [found] = await this.spells.onCharacter(characterId).findByKeys([key]);
+    if (!found) return null;
+    return {
+      key,
+      name: found.name,
+      level: found.level,
+      prepared: data.is_prepared === true,
+      ...(found.homebrew?.invalid && { invalid: true }),
+    };
   }
 
   /**

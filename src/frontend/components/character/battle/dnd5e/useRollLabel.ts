@@ -35,6 +35,8 @@ export function useRollLabel() {
       { what, label, itemRef }: LabelSource,
       /** The character's own items, named by the backpack (the demo has no catalog). */
       own?: (ref: string) => { name: string } | null,
+      /** The character's own spells, named in the screen's language. */
+      spellName?: (key: string) => string | null,
     ): string => {
       if (what === 'initiative') return t('initiative');
       if (what === REVEALED) return t('revealed');
@@ -44,6 +46,11 @@ export function useRollLabel() {
       }
       if (kind === 'skill') return tSkills(rest.toUpperCase().replaceAll('-', '_') as 'STEALTH');
       if (kind === 'free') return t('free', { formula: toLocalized(rest, locale) });
+      if (kind === 'spell') {
+        // The sheet's own list names it in this language; others get the name the server sent
+        const name = spellName?.(rest.replace(/:attack$/, '')) ?? label;
+        return name ? t('spellAttackOf', { name }) : t('spellAttack');
+      }
 
       const action = ACTION.exec(what);
       if (!action) return what;

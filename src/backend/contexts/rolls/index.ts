@@ -11,7 +11,10 @@ import { SlidingWindowLimiter } from './domain/rate-limit';
 import { RecentRolls } from './domain/recent-rolls';
 import { RollReceipts, parseReceiptKeys } from './domain/roll-receipt';
 import { SupabasePartyConditionsRepository } from './infrastructure/supabase-party-conditions.repository';
-import { SupabaseRollFactsRepository } from './infrastructure/supabase-roll-facts.repository';
+import {
+  type SheetSpellLookup,
+  SupabaseRollFactsRepository,
+} from './infrastructure/supabase-roll-facts.repository';
 import { SupabaseRollPublisher } from './infrastructure/supabase-roll-publisher';
 import { SupabaseRollTargetsRepository } from './infrastructure/supabase-roll-targets.repository';
 
@@ -54,6 +57,7 @@ export const createRollsContext = ({
   classes,
   items,
   homebrewItems,
+  spells,
 }: {
   userClient: SupabaseClient;
   adminClient: SupabaseClient;
@@ -61,11 +65,14 @@ export const createRollsContext = ({
   items: ItemLookup;
   /** The homebrew a sheet carries, for an actor who may read that sheet. */
   homebrewItems?: { findOnCharacter(characterId: string, keys: string[]): Promise<ItemDto[]> };
+  /** The spells a sheet has, SRD and homebrew, for an actor who may read that sheet. */
+  spells?: SheetSpellLookup;
 }) => {
   const facts = new SupabaseRollFactsRepository(
     userClient,
     new SupabaseCharacterRepository(userClient),
     homebrewItems,
+    spells,
   );
   const publisher = new SupabaseRollPublisher(adminClient);
   const receipts = receiptsFromEnv();

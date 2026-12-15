@@ -22,5 +22,8 @@ export function rollSheetOfCharacter(character: DnD5eCharacter): RollSheet {
     classChoices: character.classChoices,
     actions: character.actions,
     hiddenActions: character.hiddenActions,
+    spellcastingAbility: character.spellcastingAbility,
+    spellAttackBonus: character.spellAttackBonus,
+    spellSaveDc: character.spellSaveDc,
   });
 }

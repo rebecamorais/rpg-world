@@ -37,7 +37,9 @@ interface RollDeps {
 
 const FREE = 'free:';
 /** The sheet rolls of the route's contract (design, section 7): they need a character. */
-const SHEET_ROLL = /^(save|skill|check|action):|^initiative$/;
+const SHEET_ROLL = /^(save|skill|check|action|spell):|^initiative$/;
+/** A spell roll names its spell's key: `spell:<key>:attack`. */
+const SPELL_KEY = /^spell:(.+):attack$/;
 
 /**
  * `POST /api/rolls` (rolls design, sections 7 and 8): the server reads the saved sheet, rolls,
@@ -74,10 +76,12 @@ export class RollUseCase {
     if (hidden && target.kind === 'self') throw new RollError(RollErrorCodes.HIDDEN_FORBIDDEN);
 
     const partyId = target.kind === 'party' ? target.partyId : undefined;
+    const spellKey = SPELL_KEY.exec(request.what)?.[1];
     const facts = await this.deps.facts.load({
       actorId,
       ...(characterId && { characterId }),
       ...(partyId && { partyId }),
+      ...(spellKey && { spellKey }),
     });
     const { character } = facts;
     if (characterId && !character) throw new RollError(RollErrorCodes.CHARACTER_NOT_FOUND);
@@ -103,6 +107,7 @@ export class RollUseCase {
           mode: request.mode,
           conditions,
           stacks: facts.stacks,
+          spell: facts.spell,
           random: this.deps.random,
         });
       } else {

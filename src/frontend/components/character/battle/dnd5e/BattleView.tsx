@@ -14,7 +14,7 @@ import { useRollSession } from '@frontend/components/rolls/RollSession';
 import { RollTargetNotices, RollTargetPicker } from '@frontend/components/rolls/RollTargetPicker';
 import type { RollPress, RollRequest, Roller } from '@frontend/components/rolls/roll-request';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@frontend/components/ui/tabs';
-import { useCharacterMeta } from '@frontend/context/CharacterContext';
+import { useCharacterMeta, useLoadedCharacter } from '@frontend/context/CharacterContext';
 import { useDemo } from '@frontend/demo/DemoContext';
 import { useSheetSource } from '@frontend/hooks/useSheetSource';
 import { rollTargetsQueryKey } from '@frontend/lib/query-keys';
@@ -24,6 +24,7 @@ import type { HistoryEntry } from '@frontend/lib/rolls/roll-history';
 import { CharacterTab } from '@frontend/types/character-sheet';
 
 import { SheetRollError } from '@shared/systems/dnd5e/dice/sheet-roll';
+import { magicSystemOf } from '@shared/systems/dnd5e/magic-system';
 
 import { ApplyInitiative } from '../ApplyInitiative';
 import { BattleVitals } from '../BattleVitals';
@@ -32,10 +33,11 @@ import { usePartyRolls } from '../usePartyRolls';
 import { ActionCards, DamageNext, useActionName } from './ActionCards';
 import { CheckTiles, SaveTiles } from './CheckTiles';
 import { FreeRoller } from './FreeRoller';
+import { SpellCards } from './SpellCards';
 import { useRollLabel } from './useRollLabel';
 import { useSheetRolls } from './useSheetRolls';
 
-const GROUPS = ['attacks', 'saves', 'checks', 'dice'] as const;
+const GROUPS = ['attacks', 'spells', 'saves', 'checks', 'dice'] as const;
 type Group = (typeof GROUPS)[number];
 
 /**
@@ -49,10 +51,15 @@ export function BattleView() {
   const { id } = useCharacterMeta();
   const { isDemo } = useDemo();
   const { readOnly } = useSheetSource(id);
-  const inventoryHref = useSheetTabs(id).find((tab) => tab.id === CharacterTab.INVENTORY)?.href;
+  const tabs = useSheetTabs(id);
+  const inventoryHref = tabs.find((tab) => tab.id === CharacterTab.INVENTORY)?.href;
+  const spellsHref = tabs.find((tab) => tab.id === CharacterTab.SPELLS)?.href;
+  const character = useLoadedCharacter();
   const queryClient = useQueryClient();
   const session = useRollSession();
-  const sheet = useSheetRolls(id);
+  // The group the person opened; the spells are read only once theirs is
+  const [picked, setPicked] = useState<Group | null>(null);
+  const sheet = useSheetRolls(id, { spells: picked === 'spells' });
   const labelOf = useRollLabel();
   const nameOf = useActionName();
   const target = useBattleTarget(id);
@@ -65,7 +72,6 @@ export function BattleView() {
   const { state, mode, marks } = session;
 
   // A sheet with nothing to attack with opens on its checks
-  const [picked, setPicked] = useState<Group | null>(null);
   const group = picked ?? (sheet.ready && sheet.actions.length === 0 ? 'checks' : 'attacks');
 
   /** Rolls in this browser, with the same rules. */
@@ -155,7 +161,7 @@ export function BattleView() {
           onValueChange={(value) => setPicked(value as Group)}
           className="flex flex-col gap-3"
         >
-          <TabsList className="grid h-12 w-full grid-cols-4" aria-label={t('battle.groups')}>
+          <TabsList className="grid h-12 w-full grid-cols-5" aria-label={t('battle.groups')}>
             {GROUPS.map((value) => (
               <TabsTrigger key={value} value={value} className="h-10 min-w-0 px-1">
                 <span className="truncate">{t(`battle.groupNames.${value}`)}</span>
@@ -173,6 +179,19 @@ export function BattleView() {
               critical={marks.marked}
               onCriticalChange={marks.set}
               inventoryHref={readOnly ? undefined : inventoryHref}
+            />
+          </TabsContent>
+          <TabsContent value="spells" className="mt-0">
+            <SpellCards
+              casting={sheet.casting}
+              spells={sheet.sheetSpells}
+              ready={sheet.spellsReady}
+              failed={sheet.spellsFailed}
+              castingLoading={sheet.castingLoading}
+              system={magicSystemOf(character)}
+              slots={character.spellSlots ?? {}}
+              roller={roller}
+              spellsHref={readOnly ? undefined : spellsHref}
             />
           </TabsContent>
           <TabsContent value="saves" className="mt-0">
@@ -213,7 +232,7 @@ export function BattleView() {
             />
           </>
         }
-        labelOf={(entry) => labelOf(entry, sheet.itemOf)}
+        labelOf={(entry) => labelOf(entry, sheet.itemOf, sheet.spellName)}
         next={next}
         onRollHere={(request) =>
           session.roll(request, () => here(request), {

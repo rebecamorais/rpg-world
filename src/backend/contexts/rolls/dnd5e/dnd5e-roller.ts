@@ -47,6 +47,9 @@ function conditionRollOf(subject: RollSubject): ConditionRoll | null {
 const ROUTE_ERRORS = {
   'unknown-roll': RollErrorCodes.UNKNOWN_ROLL,
   'item-not-equipped': RollErrorCodes.ITEM_NOT_EQUIPPED,
+  'spell-not-known': RollErrorCodes.SPELL_NOT_KNOWN,
+  'spell-data-invalid': RollErrorCodes.SPELL_DATA_INVALID,
+  'no-spellcasting-ability': RollErrorCodes.NO_SPELLCASTING_ABILITY,
 } as const;
 
 /**
@@ -60,7 +63,7 @@ export class Dnd5eRoller implements SystemRoller {
     private readonly items: ItemLookup = NO_ITEMS,
   ) {}
 
-  roll({ character, what, mode, conditions, stacks, random }: SystemRollInput): SystemRoll {
+  roll({ character, what, mode, conditions, stacks, spell, random }: SystemRollInput): SystemRoll {
     let prepared;
     try {
       prepared = sheetRoll(rollSheetOfCharacter(asDnd5e(character)), what, {
@@ -68,6 +71,8 @@ export class Dnd5eRoller implements SystemRoller {
         stacks,
         // A homebrew weapon came with its stack; an SRD one is in the files
         items: (ref) => stacks.find((stack) => stack.ref === ref)?.item ?? this.items.find(ref),
+        // The one spell the request names, read from the sheet's own list with the facts
+        spells: (key) => (spell?.key === key ? spell : null),
       });
     } catch (error) {
       if (error instanceof SheetRollError) throw new RollError(ROUTE_ERRORS[error.code]);

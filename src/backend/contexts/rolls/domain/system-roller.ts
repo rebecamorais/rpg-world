@@ -17,6 +17,16 @@ export interface CarriedStack {
   item?: ItemDto;
 }
 
+/** A spell on the sheet, read with the facts (RLS): the one a spell roll names. */
+export interface SheetSpell {
+  key: string;
+  name: string;
+  level: number;
+  prepared: boolean;
+  /** A homebrew spell whose saved data no longer passes the schema. */
+  invalid?: boolean;
+}
+
 /** A condition of a combat participant, as `encounter_participants.conditions` keeps it. */
 export interface ParticipantCondition {
   /** A content key: `dnd5e:srd-5.2:condition:prone`. */
@@ -35,6 +45,8 @@ export interface SystemRollInput {
   conditions: ParticipantCondition[];
   /** The stacks in the character's own containers (never the party chest), for its actions. */
   stacks: CarriedStack[];
+  /** The spell a `spell:` roll names, if the sheet has it and the actor may read it. */
+  spell?: SheetSpell | null;
   random?: RandomSource;
 }
 
