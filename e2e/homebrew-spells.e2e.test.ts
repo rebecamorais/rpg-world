@@ -82,16 +82,18 @@ test.describe('homebrew: magias próprias (#91)', () => {
     await page.reload();
     await expect(page.getByRole('tab', { name: 'Spells' })).toHaveAttribute('data-state', 'active');
 
-    // Use: a Wizard's search shows the Wizard's homebrew spell, and says where the other one is
+    // Use: a Wizard's search shows the Wizard's homebrew spell, and says where the other one is.
+    // The sheet is 2014 and the spell was written for 2024: homebrew is found from both (M3)
     const id = await createCharacter(page, 'Brewer');
     const update = await page.request.put(`/api/characters/${id}`, {
-      data: { updates: { class: 'Wizard' } },
+      data: { updates: { class: 'Wizard', edition: '2014' } },
     });
     expect(update.ok()).toBe(true);
     let search = await openSpellSearch(page, id);
     const own = search.getByRole('region', { name: 'My homebrew' });
     await expect(own.getByRole('article')).toHaveCount(1);
     await expect(own.getByRole('article', { name: /Moonlit Ribbon/ })).toBeVisible();
+    await expect(search.getByRole('combobox', { name: 'Edition' })).toContainText('2014');
     await expect(own).toContainText("1 of your spells doesn't match these filters.");
     await search.getByRole('combobox', { name: 'Class' }).click();
     await page.getByRole('option', { name: 'All classes' }).click();

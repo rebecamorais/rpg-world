@@ -93,8 +93,8 @@ export default function SpellSearchDialog({
   // filters, and clearing goes back to them
   const [sheetFilters, setSheetFilters] = useState<Filters>(() => ({
     ...NO_FILTERS,
-    // The sheet's own edition first (M3): homebrew keys don't name one, so counting keys alone
-    // could open a book of homebrew spells on the other edition and hide all of them
+    // The sheet's own edition first: homebrew keys don't name one, so counting keys alone could
+    // open a 2014 sheet whose spells are all homebrew on the 2024 SRD
     edition: character?.edition ?? inferEdition(learnedSpells),
     class: matchCharacterClass(character?.class),
   }));
@@ -554,14 +554,17 @@ export default function SpellSearchDialog({
   );
 }
 
-/** The search's filters, applied to a homebrew spell the way the server applies them to the SRD's. */
+/**
+ * The search's filters, applied to a homebrew spell the way the server applies them to the SRD's,
+ * except the edition (M3): it picks which SRD to list, and a homebrew spell is found from either
+ * one. Its edition stays on the card.
+ */
 function matchesFilters(spell: Spell, search: string, filters: Filters): boolean {
   if (search && !normalizeSearch(spell.name).includes(normalizeSearch(search))) return false;
   if (filters.level !== null && spell.level !== filters.level) return false;
   if (filters.school && spell.school !== filters.school) return false;
   if (filters.class && !(spell.classes ?? []).includes(filters.class)) return false;
   if (filters.damage && spell.damageType !== filters.damage) return false;
-  if (filters.edition && spell.edition !== filters.edition) return false;
   if (
     filters.condition &&
     !(spell.conditions ?? []).some((key) => key.endsWith(`:${filters.condition}`))

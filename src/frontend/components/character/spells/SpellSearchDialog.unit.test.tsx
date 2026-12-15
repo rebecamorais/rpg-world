@@ -365,18 +365,39 @@ describe('SpellSearchDialog', () => {
       await waitFor(() => expect(within(section).getAllByRole('article')).toHaveLength(2));
     });
 
-    it('M3: começa na edição da ficha, mostra o homebrew dela e conta o da outra como escondido', async () => {
-      const old = homebrewSpell('Old Bolt', [], '2014', 1);
-      const fresh = homebrewSpell('New Bolt', [], '2024', 2);
-      homebrew = [old, fresh];
-      // Only homebrew learned: the keys name no edition, the sheet does
-      renderDialog('', [old.id], '2014');
+    it.each(['2014', '2024'] as const)(
+      'M3: numa ficha de %s, o SRD fica na edição dela e o homebrew das duas aparece',
+      async (edition) => {
+        const old = homebrewSpell('Old Bolt', [], '2014', 1);
+        const fresh = homebrewSpell('New Bolt', [], '2024', 2);
+        homebrew = [old, fresh];
+        // Only homebrew learned: the keys name no edition, the sheet does
+        renderDialog('', [old.id], edition);
 
-      await waitFor(() => expect(lastQuery().edition).toBe('2014'));
+        await waitFor(() => expect(lastQuery().edition).toBe(edition));
+        const section = await screen.findByRole('region', { name: messages.homebrew.addSection });
+        await waitFor(() => expect(within(section).getAllByRole('article')).toHaveLength(2));
+        // Each card still says which rules it was written for
+        expect(within(section).getByRole('article', { name: /Old Bolt/ })).toHaveTextContent(
+          '2014',
+        );
+        expect(within(section).getByRole('article', { name: /New Bolt/ })).toHaveTextContent(
+          '2024',
+        );
+        expect(within(section).queryByText(/match these filters/)).not.toBeInTheDocument();
+      },
+    );
+
+    it('M3: a classe continua filtrando o homebrew da outra edição', async () => {
+      homebrew = [
+        homebrewSpell('Old Wizard Bolt', ['wizard'], '2014', 1),
+        homebrewSpell('Old Cleric Bolt', ['cleric'], '2014', 2),
+      ];
+      renderDialog('Wizard', [], '2024');
+
       const section = await screen.findByRole('region', { name: messages.homebrew.addSection });
       await waitFor(() => expect(within(section).getAllByRole('article')).toHaveLength(1));
-      expect(within(section).getByText('Old Bolt')).toBeInTheDocument();
-      expect(within(section).queryByText('New Bolt')).not.toBeInTheDocument();
+      expect(within(section).getByText('Old Wizard Bolt')).toBeInTheDocument();
       expect(within(section).getByText(/1 of your spells doesn't match/)).toBeInTheDocument();
     });
 
