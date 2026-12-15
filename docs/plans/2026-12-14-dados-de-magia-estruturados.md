@@ -2,7 +2,7 @@
 
 **Issue:** [#400](https://github.com/rebecamorais/rpg-world/issues/400) (o que falta depois da primeira fatia)
 **Data:** 2026-12-14
-**Estado:** só plano, pedido pela dona na R401 (aprovada em 14/12). Nada implementado; não entra nos PRs abertos (#412, #415, #417, #418). Decisões do Claude a conferir.
+**Estado:** só plano, pedido pela dona na R401 (aprovada em 14/12). Nada implementado; não entra no #412, no #415, no #417 nem no #418. Decisões do Claude a conferir.
 **Liga:** [magias-na-batalha.md](2026-12-14-magias-na-batalha.md) (a primeira fatia: só o ataque de magia), [homebrew-magias.md](2026-12-13-homebrew-magias.md) (M1: SRD e homebrew pelo mesmo caminho), [desenho de rolagens](../superpowers/specs/2026-12-05-rolagens-design.md).
 
 ## Por que
