@@ -7,6 +7,10 @@
 antes, por pedido de quem joga. O homebrew não é um ganho rápido; a ordem está no
 [Project Roadmap](https://github.com/users/rebecamorais/projects/1).
 
+**Status (2026-12-15):** o passo 4 começou e está em produção para conteúdo privado: armas e itens
+comuns (#412) e magias (#415). O que falta, em ordem, está em
+[homebrew-gap-analysis.md](homebrew-gap-analysis.md#o-que-falta-em-ordem).
+
 **Status (2026-10-22):** passos 1 a 3 da ordem feitos para magias: arquivos em
 `content/dnd5e/srd-5.1` e `srd-5.2`, `FileSpellCatalog`, `character_spells.spell_ref` ([#81](https://github.com/rebecamorais/rpg-world/issues/81)) e as
 tabelas `spells` / `spell_translations` apagadas (`2026-10-21-magias-por-edicao.md`). Próximo:
