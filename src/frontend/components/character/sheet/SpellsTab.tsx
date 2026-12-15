@@ -171,7 +171,8 @@ export function SpellsTab() {
         </div>
       )}
 
-      {/* Mounted once the spellbook is in: the list starts on the edition of its spells */}
+      {/* Mounted once the spellbook is in: on a sheet with no edition, the list starts on the one
+          most of its spells are from */}
       {!isLoading && !readOnly && (
         <SpellSearchDialog
           isOpen={isSearchOpen}
