@@ -95,7 +95,8 @@ test.describe('magias na Batalha (#400)', () => {
       String(body.displayTotal),
     );
     await expect(page.getByTestId('roll-announcer')).toHaveText(
-      `Spell attack: Fire Bolt: ${body.displayTotal}`,
+      // The die is real: one roll in 20 is a critical hit, and the message says so
+      `Spell attack: Fire Bolt: ${body.displayTotal}${body.markers?.critical ? '. Critical hit' : ''}`,
     );
 
     // Nothing was spent: the slots after a reload are the ones saved
@@ -124,7 +125,9 @@ test.describe('magias na Batalha (#400)', () => {
       const box = await button.boundingBox();
       expect(box!.height).toBeGreaterThanOrEqual(44);
       await button.click();
-      await expect(page.getByTestId('roll-announcer')).toHaveText(/^Spell attack: Fire Bolt: \d+$/);
+      await expect(page.getByTestId('roll-announcer')).toHaveText(
+        /^Spell attack: Fire Bolt: \d+(\. Critical hit)?$/,
+      );
 
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
