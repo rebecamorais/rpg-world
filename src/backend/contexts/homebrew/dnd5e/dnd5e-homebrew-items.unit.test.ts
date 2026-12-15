@@ -4,6 +4,7 @@ import type { ItemDto } from '@backend/contexts/items/domain/item.repo';
 
 import { HomebrewError } from '../domain/HomebrewError';
 import type {
+  EntryKind,
   HomebrewEntry,
   HomebrewEntryRepo,
   NewHomebrewEntry,
@@ -67,21 +68,32 @@ class FakeRepo implements HomebrewEntryRepo {
     return row;
   }
   private clock = 0;
+  private active(ownerId: string, kind: EntryKind, id: string) {
+    return this.entries.find(
+      (e) =>
+        e.id === id &&
+        e.ownerId === ownerId &&
+        e.system === kind.system &&
+        e.type === kind.type &&
+        !e.archivedAt,
+    );
+  }
   async update(
     ownerId: string,
+    kind: EntryKind,
     id: string,
     changes: { name: string; data: unknown },
     expectedUpdatedAt?: string,
   ) {
-    const row = this.entries.find((e) => e.id === id && e.ownerId === ownerId && !e.archivedAt);
+    const row = this.active(ownerId, kind, id);
     if (!row || (expectedUpdatedAt && row.updatedAt !== expectedUpdatedAt)) return null;
     this.clash(ownerId, changes.name, id);
     this.clock += 1;
     Object.assign(row, changes, { updatedAt: `2026-12-14T00:00:0${this.clock}Z` });
     return row;
   }
-  async archive(ownerId: string, id: string) {
-    const row = this.entries.find((e) => e.id === id && e.ownerId === ownerId && !e.archivedAt);
+  async archive(ownerId: string, kind: EntryKind, id: string) {
+    const row = this.active(ownerId, kind, id);
     if (!row) return null;
     row.archivedAt = '2026-12-15T00:00:00Z';
     return row;

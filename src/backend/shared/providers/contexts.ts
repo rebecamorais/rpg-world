@@ -8,6 +8,7 @@ import { createItemsContext } from '@backend/contexts/items';
 import { createLoreContext } from '@backend/contexts/lore';
 import { createPartyContext } from '@backend/contexts/parties';
 import { createRollsContext } from '@backend/contexts/rolls';
+import { getSpellCatalog } from '@backend/contexts/spells';
 import { createSpellsContext } from '@backend/contexts/spells';
 import { createAuthContext, createUserProfileContext } from '@backend/contexts/users';
 
@@ -42,6 +43,8 @@ export class Contexts {
         classes: this.classes.catalog,
         // The backpack reads the person's homebrew items next to the SRD's
         items: this.homebrew.itemLookup,
+        // ...and the spellbook the person's homebrew spells next to the SRD's
+        spells: this.homebrew.spellLookup,
       });
     }
     return this._character;
@@ -129,7 +132,11 @@ export class Contexts {
 
   get homebrew() {
     // As the user: RLS keeps each entry to its author
-    this._homebrew ??= createHomebrewContext(this.container.get('userClient'), this.items.catalog);
+    this._homebrew ??= createHomebrewContext(
+      this.container.get('userClient'),
+      this.items.catalog,
+      getSpellCatalog(),
+    );
     return this._homebrew;
   }
 

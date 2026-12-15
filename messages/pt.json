@@ -845,6 +845,7 @@
     },
     "forgetConfirm": {
       "description": "{name} sai do grimório e das magias preparadas.",
+      "descriptionArchived": "{name} é um homebrew arquivado: esquecida, não dá para aprender de novo em nenhuma ficha.",
       "descriptionUnnamed": "A magia sai do grimório e das magias preparadas.",
       "confirm": "Esquecer",
       "title": "Esquecer {name}?",
@@ -866,7 +867,8 @@
     "editions": {
       "2014": "2014",
       "2024": "2024"
-    }
+    },
+    "homebrewHidden": "{count, plural, one {# das suas magias não aparece} other {# das suas magias não aparecem}} com estes filtros. Magias sem lista de classe aparecem em Todas as classes."
   },
   "magicSystem": {
     "titleConfig": "Configurar magia",
@@ -2346,7 +2348,7 @@
   },
   "homebrew": {
     "title": "Homebrew",
-    "subtitle": "Suas próprias armas e itens. Só você vê, e pode colocá-los na mochila dos seus personagens.",
+    "subtitle": "Suas próprias armas, itens e magias. Só você vê, e pode colocá-los nos seus personagens.",
     "itemsTitle": "Armas e itens",
     "new": "Novo item",
     "loading": "Carregando seus itens",
@@ -2361,7 +2363,9 @@
     "editNamed": "Editar {name}",
     "updatedAt": "Atualizado em {date}",
     "badge": "Homebrew",
-    "invalidData": "Parte dos dados salvos desta entrada está estragada e ficou de fora. Edite no Homebrew para corrigir.",
+    "invalidData": "Parte dos dados salvos desta entrada está estragada e ficou de fora. Quem a criou pode corrigir no Homebrew.",
+    "invalidBadge": "Dados estragados",
+    "invalidEdit": "Parte dos dados salvos desta entrada está estragada. O formulário mostra só o que deu para ler, com valores padrão no resto: salvar troca os dados salvos pelo que está aqui, então confira cada campo antes.",
     "badgeHint": "Criado por você, não é do SRD. Atualizado em {date}.",
     "archive": {
       "action": "Excluir",
@@ -2412,6 +2416,86 @@
       }
     },
     "addSection": "Meu homebrew",
-    "create": "Criar item homebrew"
+    "create": "Criar item homebrew",
+    "categories": {
+      "items": "Armas e itens",
+      "spells": "Magias"
+    },
+    "search": "Buscar no seu homebrew",
+    "noMatches": "Nada com “{query}”.",
+    "spells": {
+      "new": "Nova magia",
+      "loading": "Carregando suas magias",
+      "loadError": "Não deu para carregar suas magias. Tente de novo daqui a pouco.",
+      "empty": {
+        "title": "Nenhuma magia homebrew ainda",
+        "description": "Crie uma magia sua e depois adicione pelo grimório de um personagem."
+      },
+      "archiveDescription": "Ela sai da sua lista e da busca de magias. Os personagens que já a conhecem continuam com ela como está agora.",
+      "noClasses": "Sem lista de classe",
+      "levelCantrip": "Truque",
+      "level": "Nível {level}"
+    },
+    "spellForm": {
+      "createTitle": "Nova magia homebrew",
+      "editTitle": "Editar magia homebrew",
+      "description": "As mudanças chegam a todos os seus personagens que conhecem esta magia.",
+      "level": "Nível",
+      "school": "Escola",
+      "classes": "Listas de classe",
+      "classesHint": "Opcional. A magia aparece no filtro dessas classes na busca; sem nenhuma, ache em Meu homebrew.",
+      "components": "Componentes",
+      "material": "Material",
+      "materialHint": "O que o componente M pede, como uma pitada de pó de prata.",
+      "castingTime": "Tempo de conjuração",
+      "castingValue": "Quantos",
+      "castingUnits": {
+        "action": "Ação",
+        "bonus_action": "Ação bônus",
+        "reaction": "Reação",
+        "minute": "Minutos",
+        "hour": "Horas"
+      },
+      "trigger": "Gatilho",
+      "triggerHint": "Para reação ou ação bônus: que você faz quando…",
+      "range": "Alcance",
+      "rangeValue": "Distância",
+      "rangeUnits": {
+        "self": "Pessoal",
+        "touch": "Toque",
+        "feet": "Pés",
+        "mile": "Milhas",
+        "sight": "Visão",
+        "unlimited": "Ilimitado"
+      },
+      "duration": "Duração",
+      "durationValue": "Quanto tempo",
+      "durationUnits": {
+        "instantaneous": "Instantânea",
+        "round": "Rodadas",
+        "minute": "Minutos",
+        "hour": "Horas",
+        "day": "Dias",
+        "special": "Especial"
+      },
+      "concentration": "Concentração",
+      "ritual": "Ritual",
+      "damageType": "Tipo de dano",
+      "damageNone": "Nenhum",
+      "damageHint": "Só muda a cor do cartão e o filtro de dano. Rolar magia vem depois, para todas as magias.",
+      "text": "Descrição",
+      "higherLevel": "Em níveis superiores",
+      "higherLevelHint": "Opcional: o que muda com um espaço ou nível maior.",
+      "create": "Criar magia",
+      "errors": {
+        "material": "Marque o componente M, ou deixe o material vazio.",
+        "castingValue": "Escreva um número inteiro de 1 a 1000.",
+        "rangeValue": "Escreva a distância como número inteiro.",
+        "durationValue": "Escreva quanto tempo como número inteiro.",
+        "text": "Escreva uma descrição de até {max} caracteres.",
+        "higherLevel": "Use menos de {max} caracteres.",
+        "short": "Use menos de {max} caracteres."
+      }
+    }
   }
 }

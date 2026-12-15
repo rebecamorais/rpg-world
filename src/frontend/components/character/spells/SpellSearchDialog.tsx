@@ -25,13 +25,15 @@ import { useCharacterState } from '@frontend/context/CharacterContext';
 import { useClassResources } from '@frontend/hooks/useClassResources';
 import { useConditions } from '@frontend/hooks/useConditions';
 import { useDebouncedValue } from '@frontend/hooks/useDebouncedValue';
+import { useHomebrewList } from '@frontend/hooks/useHomebrew';
 import { useSpells } from '@frontend/hooks/useSpells';
 import { matchCharacterClass } from '@frontend/lib/character-choices';
 import { characterTheme } from '@frontend/lib/color-utils';
 import { inferEdition } from '@frontend/lib/spell-edition';
 import { cn } from '@frontend/lib/utils';
-import { CharacterClass, SpellSchool } from '@frontend/types/spells';
+import { CharacterClass, type Spell, SpellSchool } from '@frontend/types/spells';
 
+import { normalizeSearch } from '@shared/content/normalize-search';
 import { EDITIONS, type Edition } from '@shared/systems/dnd5e/content/editions';
 
 interface Props {
@@ -78,6 +80,7 @@ export default function SpellSearchDialog({
   const tCharacters = useTranslations('characters');
   const tSpellsData = useTranslations('spellsData');
   const tConditions = useTranslations('conditions');
+  const tHomebrew = useTranslations('homebrew');
   const { list: conditions } = useConditions();
 
   const { character } = useCharacterState();
@@ -85,12 +88,14 @@ export default function SpellSearchDialog({
 
   const [searchInput, setSearchInput] = useState('');
   const search = useDebouncedValue(searchInput.trim(), SEARCH_DEBOUNCE_MS);
-  // Starts on the character's class when it names one of the system's, and on the edition most
-  // of their spells are from. Those came from the sheet, not from the person: they don't count as
+  // Starts on the character's class when it names one of the system's, and on the sheet's edition
+  // (else the one most of their spells are from). Those came from the sheet, not from the person: they don't count as
   // filters, and clearing goes back to them
   const [sheetFilters, setSheetFilters] = useState<Filters>(() => ({
     ...NO_FILTERS,
-    edition: inferEdition(learnedSpells),
+    // The sheet's own edition first: homebrew keys don't name one, so counting keys alone could
+    // open a 2014 sheet whose spells are all homebrew on the 2024 SRD
+    edition: character?.edition ?? inferEdition(learnedSpells),
     class: matchCharacterClass(character?.class),
   }));
   const [filters, setFilters] = useState<Filters>(sheetFilters);
@@ -148,6 +153,16 @@ export default function SpellSearchDialog({
     edition: filters.edition,
     condition: filters.condition,
   });
+
+  // The person's own spells, filtered here by the same filters (a few hundred at most). M2: a class
+  // filter shows only the spells their author put on that class's list; one without classes shows
+  // when no class is chosen, never on every class
+  const { list: homebrewSpells } = useHomebrewList('spells', { enabled: isOpen });
+  const homebrewMatches = useMemo(
+    () => homebrewSpells.filter((spell) => matchesFilters(spell, search, filters)),
+    [homebrewSpells, search, filters],
+  );
+  const homebrewHidden = homebrewSpells.length - homebrewMatches.length;
 
   const spells = paginatedSpells?.data || [];
   const totalItems = paginatedSpells?.total || 0;
@@ -395,6 +410,36 @@ export default function SpellSearchDialog({
             isPlaceholderData && 'opacity-60',
           )}
         >
+          {page === 0 && homebrewSpells.length > 0 && (
+            <section aria-labelledby="spell-search-homebrew" className="mb-6 flex flex-col gap-3">
+              <h3 id="spell-search-homebrew" className="text-label text-muted-foreground">
+                {tHomebrew('addSection')}
+              </h3>
+              {homebrewMatches.length > 0 && (
+                <div className="grid grid-cols-1 gap-6">
+                  {homebrewMatches.map((spell) => (
+                    <SpellCard
+                      key={spell.id}
+                      spell={spell}
+                      characterId={character?.id}
+                      isExpanded={expandedId === spell.id}
+                      onToggle={toggleExpand}
+                      onLearnSpell={onLearnSpell}
+                      onForgetSpell={onForgetSpell}
+                      isLearned={learnedSet.has(spell.id)}
+                      showLevel
+                      {...spellGrimoireOf(spell)}
+                    />
+                  ))}
+                </div>
+              )}
+              {homebrewHidden > 0 && (
+                <p className="text-muted-foreground text-caption">
+                  {t('homebrewHidden', { count: homebrewHidden })}
+                </p>
+              )}
+            </section>
+          )}
           {isLoading ? (
             <div className="grid grid-cols-1 gap-6 pb-20">
               {Array.from({ length: 6 }, (_, i) => (
@@ -507,4 +552,24 @@ export default function SpellSearchDialog({
       </DialogContent>
     </Dialog>
   );
+}
+
+/**
+ * The search's filters, applied to a homebrew spell the way the server applies them to the SRD's,
+ * except the edition (M3): it picks which SRD to list, and a homebrew spell is found from either
+ * one. Its edition stays on the card.
+ */
+function matchesFilters(spell: Spell, search: string, filters: Filters): boolean {
+  if (search && !normalizeSearch(spell.name).includes(normalizeSearch(search))) return false;
+  if (filters.level !== null && spell.level !== filters.level) return false;
+  if (filters.school && spell.school !== filters.school) return false;
+  if (filters.class && !(spell.classes ?? []).includes(filters.class)) return false;
+  if (filters.damage && spell.damageType !== filters.damage) return false;
+  if (
+    filters.condition &&
+    !(spell.conditions ?? []).some((key) => key.endsWith(`:${filters.condition}`))
+  ) {
+    return false;
+  }
+  return true;
 }

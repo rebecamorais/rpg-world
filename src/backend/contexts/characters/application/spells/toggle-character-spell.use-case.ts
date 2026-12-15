@@ -33,7 +33,8 @@ export class ToggleCharacterSpellUseCase {
       case 'learn': {
         // The database no longer checks the spell exists (it is a content key, not a foreign key)
         const [spell] = await this.spells.findByKeys([spellId], locale);
-        if (!spell) {
+        // An archived homebrew spell stays on the sheets that have it, but isn't learned anew
+        if (!spell || spell.homebrew?.archived) {
           throw new CharacterError(CharacterErrorCodes.SPELL_NOT_FOUND);
         }
         await this.spellRepository.learn(characterId, spellId);

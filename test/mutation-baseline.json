@@ -2,8 +2,8 @@
   "date": "2026-12-14",
   "versions": { "stryker": "10.1.1", "vitest": "5.1.2", "node": "v26.14.0" },
   "concurrency": 4,
-  "durationSeconds": 223,
-  "total": { "killed": 3713, "survived": 313, "timeout": 28, "noCoverage": 57, "score": 91 },
+  "durationSeconds": 218,
+  "total": { "killed": 3766, "survived": 323, "timeout": 28, "noCoverage": 58, "score": 90.87 },
   "modules": {
     "shared/dice/errors.ts": {
       "killed": 8,
@@ -153,11 +153,11 @@
       "score": 93.55
     },
     "src/backend/contexts/characters/application": {
-      "killed": 510,
+      "killed": 512,
       "survived": 52,
       "timeout": 8,
       "noCoverage": 3,
-      "score": 90.4
+      "score": 90.43
     },
     "src/backend/contexts/characters/domain": {
       "killed": 61,
@@ -193,6 +193,13 @@
       "timeout": 0,
       "noCoverage": 0,
       "score": 66.67
+    },
+    "src/backend/contexts/homebrew/application": {
+      "killed": 51,
+      "survived": 10,
+      "timeout": 0,
+      "noCoverage": 1,
+      "score": 82.26
     },
     "src/backend/contexts/homebrew/domain": {
       "killed": 7,

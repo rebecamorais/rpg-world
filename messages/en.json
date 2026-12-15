@@ -845,6 +845,7 @@
     },
     "forgetConfirm": {
       "description": "{name} leaves the spellbook and the prepared spells.",
+      "descriptionArchived": "{name} is archived homebrew: once forgotten, it can't be learned again on any sheet.",
       "descriptionUnnamed": "The spell leaves the spellbook and the prepared spells.",
       "confirm": "Forget",
       "title": "Forget {name}?",
@@ -866,7 +867,8 @@
     "editions": {
       "2014": "2014",
       "2024": "2024"
-    }
+    },
+    "homebrewHidden": "{count, plural, one {# of your spells doesn't} other {# of your spells don't}} match these filters. Spells without a class list show under All classes."
   },
   "magicSystem": {
     "titleConfig": "Configure magic",
@@ -2346,7 +2348,7 @@
   },
   "homebrew": {
     "title": "Homebrew",
-    "subtitle": "Your own weapons and items. Only you see them, and you can add them to your characters' backpacks.",
+    "subtitle": "Your own weapons, items and spells. Only you see them, and you can add them to your characters.",
     "itemsTitle": "Weapons and items",
     "new": "New item",
     "loading": "Loading your items",
@@ -2361,7 +2363,9 @@
     "editNamed": "Edit {name}",
     "updatedAt": "Updated {date}",
     "badge": "Homebrew",
-    "invalidData": "Part of this entry's saved data is damaged and was left out. Edit it in Homebrew to fix it.",
+    "invalidData": "Part of this entry's saved data is damaged and was left out. Its author can fix it in Homebrew.",
+    "invalidBadge": "Damaged data",
+    "invalidEdit": "Part of this entry's saved data is damaged. The form shows only what could be read, with defaults for the rest: saving replaces the saved data with what is here, so check every field first.",
     "badgeHint": "Made by you, not from the SRD. Updated {date}.",
     "archive": {
       "action": "Delete",
@@ -2412,6 +2416,86 @@
       }
     },
     "addSection": "My homebrew",
-    "create": "Create homebrew item"
+    "create": "Create homebrew item",
+    "categories": {
+      "items": "Weapons and items",
+      "spells": "Spells"
+    },
+    "search": "Search your homebrew",
+    "noMatches": "Nothing matches “{query}”.",
+    "spells": {
+      "new": "New spell",
+      "loading": "Loading your spells",
+      "loadError": "Your spells could not be loaded. Try again in a moment.",
+      "empty": {
+        "title": "No homebrew spells yet",
+        "description": "Create a spell of your own, then add it from a character's spellbook."
+      },
+      "archiveDescription": "It leaves your list and the spell search. Characters that already know it keep it as it is now.",
+      "noClasses": "No class list",
+      "levelCantrip": "Cantrip",
+      "level": "Level {level}"
+    },
+    "spellForm": {
+      "createTitle": "New homebrew spell",
+      "editTitle": "Edit homebrew spell",
+      "description": "Changes reach every character of yours that knows this spell.",
+      "level": "Level",
+      "school": "School",
+      "classes": "Class lists",
+      "classesHint": "Optional. The spell shows in these classes' search filter; with none, find it in My homebrew.",
+      "components": "Components",
+      "material": "Material",
+      "materialHint": "What the M component asks for, like a pinch of silver dust.",
+      "castingTime": "Casting time",
+      "castingValue": "How many",
+      "castingUnits": {
+        "action": "Action",
+        "bonus_action": "Bonus action",
+        "reaction": "Reaction",
+        "minute": "Minutes",
+        "hour": "Hours"
+      },
+      "trigger": "Trigger",
+      "triggerHint": "For a reaction or bonus action: which you take when…",
+      "range": "Range",
+      "rangeValue": "Distance",
+      "rangeUnits": {
+        "self": "Self",
+        "touch": "Touch",
+        "feet": "Feet",
+        "mile": "Miles",
+        "sight": "Sight",
+        "unlimited": "Unlimited"
+      },
+      "duration": "Duration",
+      "durationValue": "How long",
+      "durationUnits": {
+        "instantaneous": "Instantaneous",
+        "round": "Rounds",
+        "minute": "Minutes",
+        "hour": "Hours",
+        "day": "Days",
+        "special": "Special"
+      },
+      "concentration": "Concentration",
+      "ritual": "Ritual",
+      "damageType": "Damage type",
+      "damageNone": "None",
+      "damageHint": "Only colors the card and the damage filter. Rolling a spell comes later, for every spell.",
+      "text": "Description",
+      "higherLevel": "At higher levels",
+      "higherLevelHint": "Optional: what changes with a higher slot or level.",
+      "create": "Create spell",
+      "errors": {
+        "material": "Mark the M component, or leave the material empty.",
+        "castingValue": "Write a whole number from 1 to 1000.",
+        "rangeValue": "Write the distance as a whole number.",
+        "durationValue": "Write how long as a whole number.",
+        "text": "Write a description of up to {max} characters.",
+        "higherLevel": "Keep it under {max} characters.",
+        "short": "Keep it under {max} characters."
+      }
+    }
   }
 }

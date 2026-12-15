@@ -29,6 +29,18 @@ export interface CharacterSpellRelation {
   damageType?: string | null;
   spellCategory?: string;
   bgStyleId?: string | null;
+  /** Classes whose list the spell is on (the search uses it; homebrew: the ones its author chose). */
+  classes?: string[];
+  /**
+   * Made by someone (the key is `dnd5e:homebrew:spell:<uuid>`), not from a book: when it last
+   * changed (the author's edits reach every sheet of theirs) and whether the author archived it.
+   */
+  homebrew?: {
+    updatedAt: string;
+    archived: boolean;
+    /** The SRD book its description's tags (`{@condition prone}`) link to: the spell's edition. */
+    rulesSource?: string;
+  };
 }
 
 /** A spell in a character's spellbook: the content key it points to, e.g. `dnd5e:srd-5.1:spell:fireball`. */
@@ -51,4 +63,13 @@ export interface SpellLookup {
     keys: string[],
     locale?: string,
   ): Promise<Omit<CharacterSpellRelation, 'isPrepared' | 'createdAt'>[]>;
+  /**
+   * The lookup as one character's sheet sees it: homebrew read through that sheet (whoever may read
+   * it: its owner, the GM of a table it is at), not through the signed-in person's library.
+   */
+  onCharacter?(characterId: string): SpellLookup;
 }
+
+/** The spell lookup for one character's sheet: scoped to it when the lookup can be. */
+export const spellsOf = (spells: SpellLookup, characterId: string): SpellLookup =>
+  spells.onCharacter?.(characterId) ?? spells;

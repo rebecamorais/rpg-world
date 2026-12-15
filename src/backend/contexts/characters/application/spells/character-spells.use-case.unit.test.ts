@@ -137,6 +137,27 @@ describe('character spells use cases', () => {
       expect(spell).toMatchObject({ id: FIREBALL, name: 'Fireball', isPrepared: false });
     });
 
+    it('magia homebrew arquivada não é aprendida de novo (nem por um Desfazer)', async () => {
+      const key = 'dnd5e:homebrew:spell:00000000-0000-4000-8000-000000000001';
+      const archived = {
+        id: key,
+        name: 'Moonlit Bolt',
+        level: 1,
+        homebrew: { updatedAt: '', archived: true },
+      };
+      const lookup = { ...catalog, findByKeys: vi.fn(async () => [archived]) };
+      const useCase = new ToggleCharacterSpellUseCase(
+        characterRepo,
+        spellRepo,
+        lookup as unknown as typeof catalog,
+      );
+
+      await expect(useCase.execute('char-1', 'owner-1', key, 'learn')).rejects.toThrow(
+        CharacterErrorCodes.SPELL_NOT_FOUND,
+      );
+      expect(spellRepo.learn).not.toHaveBeenCalled();
+    });
+
     it('as outras ações não devolvem magia', async () => {
       const useCase = new ToggleCharacterSpellUseCase(characterRepo, spellRepo, catalog);
       await expect(useCase.execute('char-1', 'owner-1', FIREBALL, 'prepare')).resolves.toBeNull();

@@ -2,6 +2,8 @@
 
 import React from 'react';
 
+import { useTranslations } from 'next-intl';
+
 import { AppIcon } from '@frontend/components/ui/icon';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@frontend/components/ui/tooltip';
 import { MECHANIC_ICONS } from '@frontend/constants/damage-themes';
@@ -163,6 +165,8 @@ export const SpellHeader = React.memo(
               </Detail>
             )}
 
+            {spell.homebrew && <HomebrewDetail invalid={spell.homebrew.invalid === true} />}
+
             {displayValues.damage && (
               <Detail
                 className="text-spell-flare"
@@ -235,3 +239,17 @@ export const SpellHeader = React.memo(
 );
 
 SpellHeader.displayName = 'SpellHeader';
+
+/**
+ * Made by the person, not from a book: the same word the backpack uses. Damaged saved data says so
+ * here, on the closed card too, since its level and fields can't be trusted.
+ */
+function HomebrewDetail({ invalid }: { invalid: boolean }) {
+  const t = useTranslations('homebrew');
+  return (
+    <>
+      <Detail className="text-character-flare">{t('badge')}</Detail>
+      {invalid && <Detail className="text-destructive">{t('invalidBadge')}</Detail>}
+    </>
+  );
+}

@@ -88,6 +88,33 @@ describe('useCharacterSpells', () => {
     expect(api.get).toHaveBeenCalledTimes(1);
   });
 
+  it('homebrew arquivado: a pergunta diz que é para sempre e o aviso não oferece desfazer', async () => {
+    api.get.mockResolvedValue([
+      {
+        id: 'fly',
+        name: 'Fly',
+        level: 3,
+        school: 'evocation',
+        isPrepared: false,
+        homebrew: { updatedAt: '', archived: true },
+      },
+    ]);
+    const { result } = renderHookWithProviders(() => useCharacterSpells('c1'));
+    await waitFor(() => expect(result.current.spells).toHaveLength(1));
+
+    let done!: Promise<void>;
+    act(() => {
+      done = result.current.forgetSpell('fly');
+    });
+    const dialog = await screen.findByRole('alertdialog');
+    expect(dialog).toHaveTextContent(tConfirm.descriptionArchived.replace('{name}', 'Fly'));
+    await userEvent.click(screen.getByRole('button', { name: tConfirm.confirm }));
+    await act(() => done);
+
+    const options = vi.mocked(toast.success).mock.calls.at(-1)![1] as object;
+    expect(options).not.toHaveProperty('action');
+  });
+
   it('esquecer oferece desfazer, que aprende e prepara de novo', async () => {
     const { result } = await renderSpells(true);
 

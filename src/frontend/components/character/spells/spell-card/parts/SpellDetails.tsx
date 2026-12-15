@@ -21,8 +21,10 @@ interface SpellDetailsProps {
 export const SpellDetails = React.memo(({ spell, castingTime }: SpellDetailsProps) => {
   const tCharacters = useTranslations('characters');
   const tConditions = useTranslations('conditions');
-  // A tag in the text points to a condition of the spell's own book
-  const source = parseContentKey(spell.id)?.source ?? '';
+  const tHomebrew = useTranslations('homebrew');
+  // A tag in the text points to a condition of the spell's own book; a homebrew spell's, to the
+  // book of the edition it was written for
+  const source = spell.homebrew?.rulesSource ?? parseContentKey(spell.id)?.source ?? '';
 
   return (
     <section
@@ -38,6 +40,9 @@ export const SpellDetails = React.memo(({ spell, castingTime }: SpellDetailsProp
             <span className="text-foreground font-medium">{tCharacters('untranslatedBadge')}</span>
             <span>{tCharacters('untranslatedHint')}</span>
           </p>
+        )}
+        {spell.homebrew?.invalid && (
+          <p className="text-destructive text-caption">{tHomebrew('invalidData')}</p>
         )}
         {spell.trigger && (
           <p>

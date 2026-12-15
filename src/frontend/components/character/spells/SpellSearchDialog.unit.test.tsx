@@ -40,6 +40,24 @@ vi.mock('@frontend/hooks/useConditions', () => ({
 }));
 
 const api = vi.mocked(rpgWorldApi);
+/** The person's homebrew spells, as `/api/homebrew/spells` answers. */
+let homebrew: Spell[] = [];
+
+const homebrewSpell = (
+  name: string,
+  classes: string[],
+  edition: '2014' | '2024' = '2024',
+  n = classes.length,
+): Spell => ({
+  id: `dnd5e:homebrew:spell:0b6f8a2e-4c1d-4e5f-9a7b-${String(n).padStart(12, '0')}`,
+  name,
+  level: 1,
+  school: 'evocation',
+  classes,
+  edition,
+  castingTime: 'action',
+  homebrew: { updatedAt: '2026-12-14T00:00:00Z', archived: false },
+});
 const t = messages.spellsDrawer;
 
 function spells(count: number, offset = 0): Spell[] {
@@ -65,7 +83,11 @@ function classContent(url: string) {
 /** Query params of every spell search so far, prefetches of the next page included. */
 function queries() {
   return api.get.mock.calls
-    .filter(([url]) => !(url as string).startsWith('/api/content/classes'))
+    .filter(
+      ([url]) =>
+        !(url as string).startsWith('/api/content/classes') &&
+        !(url as string).startsWith('/api/homebrew/'),
+    )
     .map(([url]) => Object.fromEntries(new URLSearchParams((url as string).split('?')[1])));
 }
 
@@ -74,9 +96,14 @@ function lastQuery() {
   return queries().findLast((q) => q.page === '0')!;
 }
 
-function renderDialog(characterClass = '', learnedSpells: string[] = []) {
+function renderDialog(
+  characterClass = '',
+  learnedSpells: string[] = [],
+  edition?: '2014' | '2024',
+) {
   const character = {
     ...createDnD5eCharacter('owner', 'Elminster', { class: characterClass }),
+    ...(edition && { edition }),
     id: 'c1',
   } as DnD5eCharacter;
   return renderWithCharacter(
@@ -94,9 +121,11 @@ function renderDialog(characterClass = '', learnedSpells: string[] = []) {
 describe('SpellSearchDialog', () => {
   beforeEach(() => {
     api.get.mockReset();
+    homebrew = [];
     catalog.list = [frightened('2014', 'Frightened'), frightened('2024', 'Frightened')];
     api.get.mockImplementation(async (url: string) => {
       if (url.startsWith('/api/content/classes')) return classContent(url);
+      if (url.startsWith('/api/homebrew/spells')) return homebrew;
       const page = Number(new URLSearchParams(url.split('?')[1]).get('page'));
       return { data: spells(12, page * 12), total: 30 };
     });
@@ -207,27 +236,31 @@ describe('SpellSearchDialog', () => {
 
   // The same spell in two editions is two cards; learning one doesn't mark the other
   it('a magia aprendida numa edição não aparece aprendida na outra', async () => {
-    api.get.mockImplementation(async () => ({
-      data: [
-        {
-          id: 'dnd5e:srd-5.1:spell:fireball',
-          edition: '2014',
-          name: 'Fireball',
-          level: 3,
-          school: 'evocation',
-          castingTime: 'action',
-        },
-        {
-          id: 'dnd5e:srd-5.2:spell:fireball',
-          edition: '2024',
-          name: 'Fireball',
-          level: 3,
-          school: 'evocation',
-          castingTime: 'action',
-        },
-      ],
-      total: 2,
-    }));
+    api.get.mockImplementation(async (url: string) =>
+      url.startsWith('/api/homebrew/')
+        ? []
+        : {
+            data: [
+              {
+                id: 'dnd5e:srd-5.1:spell:fireball',
+                edition: '2014',
+                name: 'Fireball',
+                level: 3,
+                school: 'evocation',
+                castingTime: 'action',
+              },
+              {
+                id: 'dnd5e:srd-5.2:spell:fireball',
+                edition: '2024',
+                name: 'Fireball',
+                level: 3,
+                school: 'evocation',
+                castingTime: 'action',
+              },
+            ],
+            total: 2,
+          },
+    );
     renderDialog('', ['dnd5e:srd-5.1:spell:fireball']);
 
     const cards = await screen.findAllByRole('article', { name: /Fireball/ });
@@ -309,5 +342,71 @@ describe('SpellSearchDialog', () => {
       expect(button).toHaveClass('pointer-coarse:size-11');
     }
     expect(nav.closest('footer')).toHaveClass('flex-wrap');
+  });
+
+  describe('Meu homebrew (M2)', () => {
+    it('com a classe do personagem, só a magia homebrew associada a ela aparece', async () => {
+      homebrew = [homebrewSpell('Wizard Bolt', ['wizard']), homebrewSpell('Loose Bolt', [])];
+      renderDialog('Wizard');
+
+      const section = await screen.findByRole('region', { name: messages.homebrew.addSection });
+      await waitFor(() => expect(within(section).getAllByRole('article')).toHaveLength(1));
+      expect(within(section).getByText('Wizard Bolt')).toBeInTheDocument();
+      expect(within(section).queryByText('Loose Bolt')).not.toBeInTheDocument();
+      // The spell without a class isn't on every class's list, and the person is told where it is
+      expect(within(section).getByText(/1 of your spells doesn't match/)).toBeInTheDocument();
+    });
+
+    it('sem filtro de classe, a magia sem classe aparece também', async () => {
+      homebrew = [homebrewSpell('Wizard Bolt', ['wizard']), homebrewSpell('Loose Bolt', [])];
+      renderDialog();
+
+      const section = await screen.findByRole('region', { name: messages.homebrew.addSection });
+      await waitFor(() => expect(within(section).getAllByRole('article')).toHaveLength(2));
+    });
+
+    it.each(['2014', '2024'] as const)(
+      'M3: numa ficha de %s, o SRD fica na edição dela e o homebrew das duas aparece',
+      async (edition) => {
+        const old = homebrewSpell('Old Bolt', [], '2014', 1);
+        const fresh = homebrewSpell('New Bolt', [], '2024', 2);
+        homebrew = [old, fresh];
+        // Only homebrew learned: the keys name no edition, the sheet does
+        renderDialog('', [old.id], edition);
+
+        await waitFor(() => expect(lastQuery().edition).toBe(edition));
+        const section = await screen.findByRole('region', { name: messages.homebrew.addSection });
+        await waitFor(() => expect(within(section).getAllByRole('article')).toHaveLength(2));
+        // Each card still says which rules it was written for
+        expect(within(section).getByRole('article', { name: /Old Bolt/ })).toHaveTextContent(
+          '2014',
+        );
+        expect(within(section).getByRole('article', { name: /New Bolt/ })).toHaveTextContent(
+          '2024',
+        );
+        expect(within(section).queryByText(/match these filters/)).not.toBeInTheDocument();
+      },
+    );
+
+    it('M3: a classe continua filtrando o homebrew da outra edição', async () => {
+      homebrew = [
+        homebrewSpell('Old Wizard Bolt', ['wizard'], '2014', 1),
+        homebrewSpell('Old Cleric Bolt', ['cleric'], '2014', 2),
+      ];
+      renderDialog('Wizard', [], '2024');
+
+      const section = await screen.findByRole('region', { name: messages.homebrew.addSection });
+      await waitFor(() => expect(within(section).getAllByRole('article')).toHaveLength(1));
+      expect(within(section).getByText('Old Wizard Bolt')).toBeInTheDocument();
+      expect(within(section).getByText(/1 of your spells doesn't match/)).toBeInTheDocument();
+    });
+
+    it('sem magia homebrew, a seção não aparece', async () => {
+      renderDialog();
+      await screen.findAllByRole('article');
+      expect(
+        screen.queryByRole('region', { name: messages.homebrew.addSection }),
+      ).not.toBeInTheDocument();
+    });
   });
 });

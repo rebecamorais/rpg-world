@@ -59,4 +59,19 @@ export interface Spell {
   /** Condition keys the spell text mentions. */
   conditions?: string[];
   isPrepared?: boolean;
+  /**
+   * Made by someone (the key is `dnd5e:homebrew:spell:<uuid>`), not from a book: when it last
+   * changed (the author's edits reach every sheet of theirs) and whether the author archived it.
+   */
+  homebrew?: {
+    updatedAt: string;
+    archived: boolean;
+    /** The SRD book its description's tags (`{@condition prone}`) link to: the spell's edition. */
+    rulesSource?: string;
+    /**
+     * The saved data no longer passes the schema (written straight through the Data API, or an
+     * older shape): the spell shows with only the fields that still check, and nothing rolls from it.
+     */
+    invalid?: true;
+  };
 }
