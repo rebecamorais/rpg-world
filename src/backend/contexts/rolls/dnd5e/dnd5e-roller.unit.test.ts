@@ -286,6 +286,47 @@ describe('Dnd5eRoller: ações (#366)', () => {
     );
   });
 
+  describe('arma homebrew', () => {
+    const KEY = 'dnd5e:homebrew:item:3f1c2b9a-4d5e-4f60-8a7b-1c2d3e4f5a6b';
+    const blade = {
+      ...items.find(DAGGER)!,
+      key: KEY,
+      id: '3f1c2b9a-4d5e-4f60-8a7b-1c2d3e4f5a6b',
+      name: 'Moonblade',
+      damage: { dice: '2d6', type: 'radiant' },
+      properties: [],
+      weaponCategory: 'martial' as const,
+      homebrew: { updatedAt: '2026-12-13T00:00:00Z', archived: false },
+    };
+    const rollBlade = (rolled: string, stackItem: typeof blade | undefined, faces = [3, 4]) =>
+      armed.roll({
+        character: sheet({ edition: '2024' }),
+        what: rolled,
+        mode: 'normal',
+        conditions: [],
+        stacks: [{ ref: KEY, equipped: true, ...(stackItem && { item: stackItem }) }],
+        random: faceSource(...faces),
+      });
+
+    it('rola o dano do item que veio com a pilha, com o atributo da arma', () => {
+      const damage = rollBlade(`action:gen:${KEY}:melee:damage:0`, blade);
+      expect(damage.result.type).toBe('damage');
+      // 2d6 (3 + 4) + the STR modifier, read from a plain STR check on the same sheet
+      const str = roll(sheet({ edition: '2024' }), 'check:STR', { faces: [10] }).result.total - 10;
+      expect(damage.result.total).toBe(3 + 4 + str);
+    });
+
+    it('cabe no limite do what (140)', () => {
+      expect(`action:gen:${KEY}:thrown:damage:3`.length).toBeLessThanOrEqual(140);
+    });
+
+    it('sem o item (outra pessoa, ou arquivado e ilegível), a ação não existe', () => {
+      expect(codeOf(() => rollBlade(`action:gen:${KEY}:melee:attack`, undefined))).toBe(
+        RollErrorCodes.UNKNOWN_ROLL,
+      );
+    });
+  });
+
   it('o maior id gerado das duas fontes cabe no limite do what (140)', () => {
     const longest = items
       .list()

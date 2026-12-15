@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import type { CharacterRepo } from '@backend/contexts/characters/domain/repository';
+import type { ItemDto } from '@backend/contexts/items/domain/item.repo';
 
 import type { LoadedRollFacts, RollFactsRepo } from '../domain/roll-facts.repo';
 import type { CarriedStack } from '../domain/system-roller';
@@ -18,6 +19,13 @@ export class SupabaseRollFactsRepository implements RollFactsRepo {
   constructor(
     private readonly client: SupabaseClient,
     private readonly characters: Pick<CharacterRepo, 'findById'>,
+    /**
+     * The homebrew items the character's sheet carries, if the actor may read that sheet (its owner,
+     * the GM of its table); the SRD's are found by the roller.
+     */
+    private readonly homebrew: {
+      findOnCharacter(characterId: string, keys: string[]): Promise<ItemDto[]>;
+    } = { findOnCharacter: async () => [] },
   ) {}
 
   async load({
@@ -49,12 +57,22 @@ export class SupabaseRollFactsRepository implements RollFactsRepo {
       .select('inventory_items(item_ref, equipped)')
       .eq('character_id', characterId);
     if (error) throw failed('the containers', error);
-    return (data ?? []).flatMap((row) =>
+    const stacks: CarriedStack[] = (data ?? []).flatMap((row) =>
       ((row.inventory_items ?? []) as { item_ref: string; equipped: boolean }[]).map((item) => ({
         ref: item.item_ref,
         equipped: item.equipped,
       })),
     );
+    // Only the equipped ones roll; the homebrew lookup skips the SRD keys on its own
+    const own = await this.homebrew.findOnCharacter(
+      characterId,
+      stacks.filter((stack) => stack.equipped).map((stack) => stack.ref),
+    );
+    const byKey = new Map(own.map((item) => [item.key, item]));
+    return stacks.map((stack) => {
+      const item = byKey.get(stack.ref);
+      return item ? { ...stack, item } : stack;
+    });
   }
 
   private async party(

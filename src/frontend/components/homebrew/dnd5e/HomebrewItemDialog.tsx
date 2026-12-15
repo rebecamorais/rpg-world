@@ -1,0 +1,392 @@
+'use client';
+
+import { useId, useState } from 'react';
+
+import { useTranslations } from 'next-intl';
+
+import { Button } from '@frontend/components/ui/button';
+import {
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@frontend/components/ui/dialog';
+import { Input } from '@frontend/components/ui/input';
+import { Label } from '@frontend/components/ui/label';
+import { SelectField } from '@frontend/components/ui/select-field';
+import { Textarea } from '@frontend/components/ui/textarea';
+
+import type { ItemDto } from '@backend/contexts/items/domain/item.repo';
+
+import { DAMAGE_TYPES } from '@shared/systems/dnd5e/content/creature.schema';
+import { EDITIONS } from '@shared/systems/dnd5e/content/editions';
+import {
+  HOMEBREW_ITEM_CATEGORIES,
+  HOMEBREW_ITEM_DESCRIPTION_MAX,
+  HOMEBREW_ITEM_NAME_MAX,
+  type HomebrewItemInput,
+  WEAPON_CATEGORIES,
+  WEAPON_PROPERTIES,
+  homebrewItemInputSchema,
+} from '@shared/systems/dnd5e/homebrew/homebrew-item';
+
+type Category = (typeof HOMEBREW_ITEM_CATEGORIES)[number];
+type Property = (typeof WEAPON_PROPERTIES)[number];
+
+/** The form's fields, as typed: text until it is saved. */
+interface Draft {
+  name: string;
+  edition: (typeof EDITIONS)[number];
+  category: Category;
+  description: string;
+  weight: string;
+  weaponCategory: (typeof WEAPON_CATEGORIES)[number];
+  dice: string;
+  damageType: (typeof DAMAGE_TYPES)[number];
+  versatile: string;
+  properties: Property[];
+  range: string;
+}
+
+const EMPTY: Draft = {
+  name: '',
+  edition: '2024',
+  category: 'weapon',
+  description: '',
+  weight: '',
+  weaponCategory: 'simple',
+  dice: '1d6',
+  damageType: 'slashing',
+  versatile: '',
+  properties: [],
+  range: '',
+};
+
+function draftOf(item: ItemDto | null, edition: Draft['edition']): Draft {
+  if (!item) return { ...EMPTY, edition };
+  return {
+    name: item.name,
+    edition: item.edition,
+    category: item.category === 'weapon' ? 'weapon' : 'gear',
+    description: item.description ?? '',
+    weight: item.weight === null ? '' : String(item.weight),
+    weaponCategory: item.weaponCategory ?? 'simple',
+    dice: item.damage?.dice ?? EMPTY.dice,
+    damageType: (item.damage?.type as Draft['damageType']) ?? EMPTY.damageType,
+    versatile: item.versatile ?? '',
+    properties: item.properties.filter((code): code is Property =>
+      (WEAPON_PROPERTIES as readonly string[]).includes(code),
+    ),
+    range: item.range ?? '',
+  };
+}
+
+/** What the server gets: only the fields that apply, the empty ones left out. */
+function inputOf(draft: Draft): unknown {
+  const has = (code: Property) => draft.properties.includes(code);
+  const weight = draft.weight.trim() === '' ? undefined : Number(draft.weight.replace(',', '.'));
+  return {
+    name: draft.name,
+    edition: draft.edition,
+    category: draft.category,
+    ...(draft.description.trim() && { description: draft.description }),
+    ...(weight !== undefined && { weight }),
+    ...(draft.category === 'weapon' && {
+      weapon: {
+        weaponCategory: draft.weaponCategory,
+        damage: { dice: draft.dice.trim(), type: draft.damageType },
+        properties: draft.properties,
+        ...(has('V') && { versatile: draft.versatile.trim() }),
+        ...((has('A') || has('T')) && { range: draft.range.trim() }),
+      },
+    }),
+  };
+}
+
+type FieldError = 'name' | 'dice' | 'versatile' | 'range' | 'weight' | 'description';
+
+/** The first problem of each field, by the schema's path, in the form's words. */
+function errorsOf(input: unknown): Partial<Record<FieldError, true>> {
+  const result = homebrewItemInputSchema.safeParse(input);
+  if (result.success) return {};
+  const errors: Partial<Record<FieldError, true>> = {};
+  for (const issue of result.error.issues) {
+    const [first, second, third] = issue.path;
+    if (first === 'name') errors.name = true;
+    else if (first === 'weight') errors.weight = true;
+    else if (first === 'description') errors.description = true;
+    else if (first === 'weapon' && second === 'damage' && third === 'dice') errors.dice = true;
+    else if (first === 'weapon' && second === 'versatile') errors.versatile = true;
+    else if (first === 'weapon' && second === 'range') errors.range = true;
+  }
+  return errors;
+}
+
+interface Props {
+  /** The item being edited, or null to create one. */
+  item: ItemDto | null;
+  /** The edition a new item starts on. */
+  defaultEdition?: Draft['edition'];
+  saving: boolean;
+  /** A server error already in the person's words (the name is taken, the limit). */
+  serverError: string | null;
+  onSave: (input: HomebrewItemInput) => void;
+  onCancel: () => void;
+}
+
+/** Create or edit a homebrew weapon or item: a short form, the weapon part only for a weapon. */
+export function HomebrewItemDialog({
+  item,
+  defaultEdition = '2024',
+  saving,
+  serverError,
+  onSave,
+  onCancel,
+}: Props) {
+  const t = useTranslations('homebrew.form');
+  const tProperties = useTranslations('characters.inventory.properties');
+  const tDamage = useTranslations('spellsData.damageTypes');
+  const tWeapons = useTranslations('proficiencies.weapons');
+  const id = useId();
+  const [draft, setDraft] = useState<Draft>(() => draftOf(item, defaultEdition));
+  const [submitted, setSubmitted] = useState(false);
+
+  const set = <K extends keyof Draft>(key: K, value: Draft[K]) =>
+    setDraft((current) => ({ ...current, [key]: value }));
+  const toggle = (code: Property, on: boolean) =>
+    set(
+      'properties',
+      on ? [...draft.properties, code] : draft.properties.filter((p) => p !== code),
+    );
+
+  const input = inputOf(draft);
+  const errors = submitted ? errorsOf(input) : {};
+  const weapon = draft.category === 'weapon';
+  const needsRange = draft.properties.includes('A') || draft.properties.includes('T');
+
+  const submit = () => {
+    setSubmitted(true);
+    const result = homebrewItemInputSchema.safeParse(input);
+    if (result.success) onSave(result.data);
+  };
+
+  const errorText = (field: FieldError) =>
+    errors[field] ? (
+      <p id={`${id}-${field}-error`} className="text-danger-flare text-caption" role="alert">
+        {t(`errors.${field}`, {
+          max: field === 'name' ? HOMEBREW_ITEM_NAME_MAX : HOMEBREW_ITEM_DESCRIPTION_MAX,
+        })}
+      </p>
+    ) : null;
+  const described = (field: FieldError, hint?: string) =>
+    [hint, errors[field] ? `${id}-${field}-error` : undefined].filter(Boolean).join(' ') ||
+    undefined;
+
+  return (
+    <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
+      <DialogHeader>
+        <DialogTitle>{item ? t('editTitle') : t('createTitle')}</DialogTitle>
+        <DialogDescription>{t('description')}</DialogDescription>
+      </DialogHeader>
+      <form
+        className="flex flex-col gap-4"
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          submit();
+        }}
+      >
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor={`${id}-name`}>{t('name')}</Label>
+          <Input
+            id={`${id}-name`}
+            value={draft.name}
+            maxLength={HOMEBREW_ITEM_NAME_MAX}
+            onChange={(e) => set('name', e.target.value)}
+            aria-invalid={!!errors.name}
+            aria-describedby={described('name')}
+          />
+          {errorText('name')}
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor={`${id}-category`}>{t('category')}</Label>
+            <SelectField
+              id={`${id}-category`}
+              value={draft.category}
+              onValueChange={(value) => set('category', value as Category)}
+              options={HOMEBREW_ITEM_CATEGORIES.map((value) => ({
+                value,
+                label: t(`categories.${value}`),
+              }))}
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor={`${id}-edition`}>{t('edition')}</Label>
+            <SelectField
+              id={`${id}-edition`}
+              value={draft.edition}
+              onValueChange={(value) => set('edition', value as Draft['edition'])}
+              options={EDITIONS.map((value) => ({ value, label: t(`editions.${value}`) }))}
+              aria-describedby={`${id}-edition-hint`}
+            />
+            <p id={`${id}-edition-hint`} className="text-muted-foreground text-caption">
+              {t('editionHint')}
+            </p>
+          </div>
+        </div>
+
+        {weapon && (
+          <fieldset className="border-border flex flex-col gap-4 rounded-lg border p-3">
+            <legend className="text-label text-muted-foreground px-1">{t('weapon')}</legend>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor={`${id}-weapon-category`}>{t('weaponCategory')}</Label>
+              <SelectField
+                id={`${id}-weapon-category`}
+                value={draft.weaponCategory}
+                onValueChange={(value) => set('weaponCategory', value as Draft['weaponCategory'])}
+                options={WEAPON_CATEGORIES.map((value) => ({ value, label: tWeapons(value) }))}
+                aria-describedby={`${id}-weapon-category-hint`}
+              />
+              <p id={`${id}-weapon-category-hint`} className="text-muted-foreground text-caption">
+                {t('weaponCategoryHint')}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-3">
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor={`${id}-dice`}>{t('damage')}</Label>
+                <Input
+                  id={`${id}-dice`}
+                  value={draft.dice}
+                  maxLength={6}
+                  onChange={(e) => set('dice', e.target.value)}
+                  placeholder="1d8"
+                  className="font-mono"
+                  aria-invalid={!!errors.dice}
+                  aria-describedby={described('dice', `${id}-dice-hint`)}
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor={`${id}-damage-type`}>{t('damageType')}</Label>
+                <SelectField
+                  id={`${id}-damage-type`}
+                  value={draft.damageType}
+                  onValueChange={(value) => set('damageType', value as Draft['damageType'])}
+                  options={DAMAGE_TYPES.map((value) => ({ value, label: tDamage(value) }))}
+                />
+              </div>
+            </div>
+            <p id={`${id}-dice-hint`} className="text-muted-foreground text-caption -mt-2">
+              {t('diceHint')}
+            </p>
+            {errorText('dice')}
+
+            <fieldset className="flex flex-col gap-1">
+              <legend className="text-label text-muted-foreground mb-1">{t('properties')}</legend>
+              <div className="grid grid-cols-2 gap-x-3">
+                {WEAPON_PROPERTIES.map((code) => (
+                  <label
+                    key={code}
+                    className="flex min-h-11 cursor-pointer items-center gap-2 text-sm"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={draft.properties.includes(code)}
+                      onChange={(e) => toggle(code, e.target.checked)}
+                      className="focus-ring accent-primary size-4 shrink-0"
+                    />
+                    {tProperties(code)}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            {draft.properties.includes('V') && (
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor={`${id}-versatile`}>{t('versatile')}</Label>
+                <Input
+                  id={`${id}-versatile`}
+                  value={draft.versatile}
+                  maxLength={6}
+                  onChange={(e) => set('versatile', e.target.value)}
+                  placeholder="1d10"
+                  className="font-mono"
+                  aria-invalid={!!errors.versatile}
+                  aria-describedby={described('versatile')}
+                />
+                {errorText('versatile')}
+              </div>
+            )}
+            {needsRange && (
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor={`${id}-range`}>{t('range')}</Label>
+                <Input
+                  id={`${id}-range`}
+                  value={draft.range}
+                  maxLength={9}
+                  onChange={(e) => set('range', e.target.value)}
+                  placeholder="80/320"
+                  className="font-mono"
+                  inputMode="numeric"
+                  aria-invalid={!!errors.range}
+                  aria-describedby={described('range', `${id}-range-hint`)}
+                />
+                <p id={`${id}-range-hint`} className="text-muted-foreground text-caption">
+                  {t('rangeHint')}
+                </p>
+                {errorText('range')}
+              </div>
+            )}
+          </fieldset>
+        )}
+
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor={`${id}-weight`}>{t('weight')}</Label>
+          <Input
+            id={`${id}-weight`}
+            value={draft.weight}
+            inputMode="decimal"
+            maxLength={8}
+            onChange={(e) => set('weight', e.target.value)}
+            className="w-32"
+            aria-invalid={!!errors.weight}
+            aria-describedby={described('weight')}
+          />
+          {errorText('weight')}
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor={`${id}-description`}>{t('notes')}</Label>
+          <Textarea
+            id={`${id}-description`}
+            value={draft.description}
+            maxLength={HOMEBREW_ITEM_DESCRIPTION_MAX}
+            rows={3}
+            onChange={(e) => set('description', e.target.value)}
+            aria-invalid={!!errors.description}
+            aria-describedby={described('description')}
+          />
+          {errorText('description')}
+        </div>
+
+        {serverError && (
+          <p className="text-danger-flare text-caption" role="alert">
+            {serverError}
+          </p>
+        )}
+
+        <DialogFooter>
+          <Button type="button" variant="ghost" onClick={onCancel}>
+            {t('cancel')}
+          </Button>
+          <Button type="submit" disabled={saving}>
+            {item ? t('saveChanges') : t('create')}
+          </Button>
+        </DialogFooter>
+      </form>
+    </DialogContent>
+  );
+}

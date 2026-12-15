@@ -71,6 +71,7 @@ export function Backpack() {
           empty={t('empty')}
           emptyHint={t('emptyHint')}
           dialogStyle={characterTheme(character.accentColor).style}
+          withHomebrew
         />
       </ItemExtrasProvider>
       <ActionsWithoutItem
@@ -94,6 +95,7 @@ export function ItemList({
   empty,
   emptyHint,
   dialogStyle,
+  withHomebrew = false,
 }: {
   inventory: InventoryApi;
   /** Where the list / grid choice is remembered (see `INVENTORY_VIEW_KEYS`). */
@@ -104,6 +106,11 @@ export function ItemList({
   empty: string;
   emptyHint: string;
   dialogStyle?: React.CSSProperties;
+  /**
+   * Offers the person's homebrew items too: a character's backpack only. The party chest is the
+   * table's, and a homebrew item is private to its author.
+   */
+  withHomebrew?: boolean;
 }) {
   const t = useTranslations('characters.inventory');
   const tCharacters = useTranslations('characters');
@@ -274,6 +281,7 @@ export function ItemList({
         open={adding}
         onOpenChange={setAdding}
         initialEdition={commonEdition(entries)}
+        withHomebrew={withHomebrew}
         onPick={(item) => {
           justAdded.current = isEmpty;
           addItem(item.key, { item });

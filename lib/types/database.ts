@@ -450,6 +450,57 @@ export type Database = {
           },
         ];
       };
+      homebrew_entries: {
+        Row: {
+          archived_at: string | null;
+          created_at: string;
+          data: NonNullable<Json>;
+          id: string;
+          name: string;
+          owner_id: string;
+          schema_version: number;
+          system: string;
+          type: string;
+          updated_at: string;
+          visibility: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          archived_at?: string | null;
+          created_at?: string;
+          data: NonNullable<Json>;
+          id?: string;
+          name: string;
+          owner_id: string;
+          schema_version?: number;
+          system: string;
+          type: string;
+          updated_at?: string;
+          visibility?: string;
+        };
+        Update: {
+          archived_at?: string | null;
+          created_at?: string;
+          data?: NonNullable<Json>;
+          id?: string;
+          name?: string;
+          owner_id?: string;
+          schema_version?: number;
+          system?: string;
+          type?: string;
+          updated_at?: string;
+          visibility?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'homebrew_entries_owner_id_fkey';
+            columns: ['owner_id'];
+            isOneToOne: false;
+            referencedRelation: 'profile';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       inventory_items: {
         Row: {
           container_id: string;
@@ -827,6 +878,21 @@ export type Database = {
           p_party_id: string;
         };
         Returns: boolean;
+      };
+      character_homebrew_entries: {
+        Args: { p_character_id: string; p_ids: string[] };
+        Returns: {
+          archived_at: string;
+          created_at: string;
+          data: Json;
+          id: string;
+          name: string;
+          owner_id: string;
+          schema_version: number;
+          system: string;
+          type: string;
+          updated_at: string;
+        }[];
       };
       claim_account_deletion_email: { Args: { p_user_id: string }; Returns: boolean };
       claim_account_deletion_password_attempt: { Args: { p_user_id: string }; Returns: boolean };

@@ -91,12 +91,16 @@ const inventory = (items: ReturnType<typeof entry>[]) => ({
 });
 
 /** The API's answers: the item catalog, the conditions (item rules link them) and the inventory. */
-const serve = (items: ReturnType<typeof entry>[]) => async (url: string) =>
-  url.startsWith('/api/items')
-    ? CATALOG
-    : url.startsWith('/api/conditions')
-      ? []
-      : inventory(items);
+const serve =
+  (items: ReturnType<typeof entry>[], homebrew: unknown[] = []) =>
+  async (url: string) =>
+    url.startsWith('/api/items')
+      ? CATALOG
+      : url.startsWith('/api/homebrew/items')
+        ? homebrew
+        : url.startsWith('/api/conditions')
+          ? []
+          : inventory(items);
 
 function renderBackpack(items: ReturnType<typeof entry>[], readOnly = false) {
   api.get.mockImplementation(serve(items));
@@ -202,6 +206,28 @@ describe('Backpack', () => {
       key: expect.any(String),
     });
     expect(screen.getByLabelText('Quantity of Corda de Cânhamo')).toHaveTextContent('2');
+  });
+
+  it('homebrew arquivado: remove e avisa que não volta, sem Undo (não entra de novo numa ficha)', async () => {
+    const user = userEvent.setup();
+    const archived = {
+      ...ROPE,
+      key: 'dnd5e:homebrew:item:3f1c2b9a-4d5e-4f60-8a7b-1c2d3e4f5a6b',
+      name: 'Moonblade',
+      homebrew: { updatedAt: '', archived: true },
+    } as ItemDto;
+    renderBackpack([entry('e1', archived, 1)]);
+
+    await user.click(await screen.findByRole('button', { name: 'Remove Moonblade' }));
+
+    expect(api.delete).toHaveBeenCalledWith('/api/characters/c1/inventory/items/e1');
+    await waitFor(() => expect(toast).toHaveBeenCalled());
+    const [message, options] = vi.mocked(toast).mock.calls[0] as unknown as [string, object];
+    expect(message).toBe("Moonblade removed. It's archived homebrew, so it can't be added back.");
+    expect(options).not.toHaveProperty('action');
+    expect(
+      screen.queryByRole('button', { name: 'Undo removing Moonblade' }),
+    ).not.toBeInTheDocument();
   });
 
   it('a lixeira remove, avisa e Undo devolve', async () => {
@@ -708,6 +734,41 @@ describe('Backpack', () => {
 
       expect(within(dialog).getByRole('combobox', { name: 'Edition' })).toHaveTextContent('2014');
       expect(within(dialog).queryByRole('button', { name: 'Add Torch' })).not.toBeInTheDocument();
+    });
+
+    it('mostra o homebrew da pessoa à parte, com o selo, em qualquer edição, e adiciona pela chave', async () => {
+      const BLADE = item({
+        id: '3f1c2b9a-4d5e-4f60-8a7b-1c2d3e4f5a6b',
+        key: 'dnd5e:homebrew:item:3f1c2b9a-4d5e-4f60-8a7b-1c2d3e4f5a6b',
+        name: 'Moonblade',
+        category: 'weapon',
+        edition: '2014',
+        value: null,
+        homebrew: { updatedAt: '2026-12-13T00:00:00Z', archived: false },
+      });
+      const user = userEvent.setup();
+      renderBackpack([]);
+      api.get.mockImplementation(serve([], [BLADE]));
+      await waitFor(() => expect(screen.getByRole('button', { name: 'Add item' })).toBeEnabled());
+      await user.click(screen.getByRole('button', { name: 'Add item' }));
+      const dialog = await screen.findByRole('dialog');
+
+      // The sheet's edition filter (2024) doesn't hide a 2014 homebrew item
+      const section = await within(dialog).findByRole('region', { name: 'My homebrew' });
+      const blade = within(section).getByRole('button', { name: 'Add Moonblade' });
+      expect(blade).toHaveTextContent('Homebrew');
+      expect(within(dialog).getByRole('link', { name: 'Create homebrew item' })).toHaveAttribute(
+        'href',
+        '/homebrew',
+      );
+
+      await user.click(blade);
+      expect(api.post).toHaveBeenCalledWith('/api/characters/c1/inventory/items?locale=en', {
+        ref: BLADE.key,
+        containerId: 'bag1',
+        quantity: 1,
+        key: expect.any(String),
+      });
     });
 
     it('escolher chama addItem(key) e fecha', async () => {

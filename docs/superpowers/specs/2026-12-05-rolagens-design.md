@@ -200,7 +200,7 @@ Conferidas no texto do SRD em `content/dnd5e/srd-5.1/i18n/en/classes.json` e `sr
   Cada linha tem teste de integração.
 
 - **Limite conhecido (revisão do PR #371):** dentro de uma pilha, as cópias não se distinguem. Três adagas numa pilha equipada são "as adagas à mão"; não dá para dizer que uma está equipada e duas não, nem guardar algo por cópia (cargas, munição, encantamento). Se isso for preciso, vira uma migration própria (linha por cópia, ou uma coluna `equipped_count`), com plano e decisão da dona.
-- **Itens de hoje:** `item_ref` é sempre uma chave de conteúdo do SRD; não existe item próprio. O homebrew futuro (`homebrew:<uuid>`) segue o mesmo caminho.
+- **Itens de hoje:** `item_ref` é sempre uma chave de conteúdo do SRD; não existe item próprio. O homebrew futuro (`homebrew:<uuid>`) segue o mesmo caminho. (Atualização de 13/12: a chave implementada é `dnd5e:homebrew:item:<uuid>`, veja [homebrew-gap-analysis.md](../../plans/homebrew-gap-analysis.md#chave-decisão-final).)
 
 ## 6. Ações
 

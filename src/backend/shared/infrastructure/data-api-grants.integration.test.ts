@@ -25,6 +25,7 @@ describe('Grants da Data API (Integration)', () => {
       'encounter_participants',
       'containers',
       'inventory_items',
+      'homebrew_entries',
     ] as const) {
       const { error } = await anon.from(table).select('*').limit(1);
       expect(error?.code, table).toBe(PERMISSION_DENIED);

@@ -74,7 +74,7 @@ Com 10+ tipos de conteúdo, uma tabela por tipo (como `spells`) vira dezenas de 
 O mesmo formato de referência para oficial e homebrew, em qualquer lugar da ficha:
 
 - oficial: `dnd5e:srd-5.1:spell:fireball`;
-- homebrew: `homebrew:<uuid>`.
+- homebrew: `homebrew:<uuid>`. **Atualização de 13/12:** a chave implementada é `dnd5e:homebrew:<tipo>:<uuid>`, para passar nos formatos que já valem (o `CHECK` de `character_spells`, a mochila, as ações geradas); o porquê está em [homebrew-gap-analysis.md](homebrew-gap-analysis.md#chave-decisão-final).
 
 - `character_spells` troca `spell_id` (UUID com chave estrangeira) por `content_ref` (texto).
   Migração dos personagens existentes: UUID atual → chave estável pelo `external_index`.
@@ -113,6 +113,8 @@ Sistemas criados por usuários no banco só quando houver um formato de definiç
 estável.
 
 ## Uma versão só (decidido)
+
+> **Atualização de 13/12 (D5, dona):** vale para o homebrew privado. Para o compartilhado, quem usa fica com a versão que adotou até aceitar a nova; requisitos em [homebrew-gap-analysis.md](homebrew-gap-analysis.md#ciclo-de-vida).
 
 Para simplificar, **todo homebrew tem uma única versão, a do autor**:
 

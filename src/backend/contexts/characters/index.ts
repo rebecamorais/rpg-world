@@ -24,6 +24,7 @@ import {
   ChangeInventoryCoinsUseCase,
   ChangeInventoryItemQuantityUseCase,
   GetInventoryUseCase,
+  type ItemLookup,
   RemoveInventoryItemUseCase,
   SetInventoryCoinsUseCase,
   SetInventoryItemEquippedUseCase,
@@ -54,7 +55,16 @@ export type { CharacterContext, CharacterUpdates, CreateCharacterInput };
 
 export const createCharacterContext = (
   dbClient: SupabaseClient,
-  { partyGmAccess, classes }: { partyGmAccess: PartyGmAccess; classes: ClassLookup },
+  {
+    partyGmAccess,
+    classes,
+    items,
+  }: {
+    partyGmAccess: PartyGmAccess;
+    classes: ClassLookup;
+    /** The backpack's items: the SRD files by default, or those plus the person's homebrew. */
+    items?: ItemLookup;
+  },
 ): CharacterContext => {
   const repository = new SupabaseCharacterRepository(dbClient);
   const spellRepository = new SupabaseCharacterSpellRepository(dbClient);
@@ -86,12 +96,15 @@ export const createCharacterContext = (
     spellCatalog,
   );
 
+  // The party chest is shared by the table, so it only takes SRD items: a homebrew item is private
+  // to its author for now, and the others at the table couldn't read it
   const itemCatalog = getItemCatalog();
-  const getInventoryUseCase = new GetInventoryUseCase(repository, inventoryRepository, itemCatalog);
+  const ownItems = items ?? itemCatalog;
+  const getInventoryUseCase = new GetInventoryUseCase(repository, inventoryRepository, ownItems);
   const addInventoryItemUseCase = new AddInventoryItemUseCase(
     repository,
     inventoryRepository,
-    itemCatalog,
+    ownItems,
   );
   const setInventoryItemQuantityUseCase = new SetInventoryItemQuantityUseCase(
     repository,
@@ -117,7 +130,7 @@ export const createCharacterContext = (
   const setInventoryItemEquippedUseCase = new SetInventoryItemEquippedUseCase(
     repository,
     inventoryRepository,
-    itemCatalog,
+    ownItems,
   );
   const changeInventoryCoinsUseCase = new ChangeInventoryCoinsUseCase(
     repository,
@@ -137,7 +150,7 @@ export const createCharacterContext = (
 
   const getPartyCharacterInventoryUseCase = new GetPartyCharacterInventoryUseCase(
     inventoryRepository,
-    itemCatalog,
+    ownItems,
     partyGmAccess,
   );
 

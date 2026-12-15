@@ -3,6 +3,7 @@ import { createClassesContext } from '@backend/contexts/classes';
 import { createCombatContext } from '@backend/contexts/combat';
 import { createConditionsContext } from '@backend/contexts/conditions';
 import { createFeedbackContext } from '@backend/contexts/feedback';
+import { createHomebrewContext } from '@backend/contexts/homebrew';
 import { createItemsContext } from '@backend/contexts/items';
 import { createLoreContext } from '@backend/contexts/lore';
 import { createPartyContext } from '@backend/contexts/parties';
@@ -25,6 +26,7 @@ export class Contexts {
   private _party: ReturnType<typeof createPartyContext> | null = null;
   private _combat: ReturnType<typeof createCombatContext> | null = null;
   private _rolls: ReturnType<typeof createRollsContext> | null = null;
+  private _homebrew: ReturnType<typeof createHomebrewContext> | null = null;
 
   constructor(
     private container: {
@@ -38,6 +40,8 @@ export class Contexts {
         partyGmAccess: this.party,
         // The SRD classes a sheet's defaults come from: a new sheet's, and the picks a save checks
         classes: this.classes.catalog,
+        // The backpack reads the person's homebrew items next to the SRD's
+        items: this.homebrew.itemLookup,
       });
     }
     return this._character;
@@ -118,8 +122,15 @@ export class Contexts {
       adminClient: this.container.get('adminClient'),
       classes: this.classes.catalog,
       items: this.items.catalog,
+      homebrewItems: this.homebrew.items,
     });
     return this._rolls;
+  }
+
+  get homebrew() {
+    // As the user: RLS keeps each entry to its author
+    this._homebrew ??= createHomebrewContext(this.container.get('userClient'), this.items.catalog);
+    return this._homebrew;
   }
 
   get feedback() {

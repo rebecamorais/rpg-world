@@ -66,7 +66,8 @@ export class Dnd5eRoller implements SystemRoller {
       prepared = sheetRoll(rollSheetOfCharacter(asDnd5e(character)), what, {
         classes: this.classes,
         stacks,
-        items: (ref) => this.items.find(ref),
+        // A homebrew weapon came with its stack; an SRD one is in the files
+        items: (ref) => stacks.find((stack) => stack.ref === ref)?.item ?? this.items.find(ref),
       });
     } catch (error) {
       if (error instanceof SheetRollError) throw new RollError(ROUTE_ERRORS[error.code]);

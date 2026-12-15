@@ -121,7 +121,11 @@
       "roll_error_not_held": "No answer is held for this roll.",
       "roll_error_reveal_forbidden": "Only the GM who made this roll can reveal it, and only at their table.",
       "roll_error_receipt_invalid": "This roll can’t be revealed any more. Tell the table the total.",
-      "roll_error_receipt_expired": "This roll is more than 12 hours old and can’t be revealed any more."
+      "roll_error_receipt_expired": "This roll is more than 12 hours old and can’t be revealed any more.",
+      "homebrew_error_not_found": "This homebrew item no longer exists.",
+      "homebrew_error_duplicate_name": "You already have a homebrew item with this name.",
+      "homebrew_error_limit_reached": "You reached the homebrew limit: 200 active entries, or 1000 counting the archived ones.",
+      "homebrew_error_stale": "This item changed after you opened it. Close it and open it again to see the latest version."
     },
     "save": "Save",
     "saving": "Saving…",
@@ -447,6 +451,7 @@
       "remove": "Remove {name}",
       "removed": "{name} removed",
       "removedMany": "{count} items removed",
+      "removedArchived": "{name} removed. It's archived homebrew, so it can't be added back.",
       "removedTag": "removed",
       "undoRemove": "Undo removing {name}",
       "undo": "Undo",
@@ -904,7 +909,8 @@
     "menuDescription": "Main navigation and shortcuts.",
     "openMenu": "Open menu",
     "collapseMenu": "Collapse menu",
-    "keepMenuOpen": "Keep menu open"
+    "keepMenuOpen": "Keep menu open",
+    "homebrew": "Homebrew"
   },
   "changePassword": {
     "title": "Change password",
@@ -2337,5 +2343,75 @@
       "revealShort": "Reveal",
       "revealedShort": "Revealed"
     }
+  },
+  "homebrew": {
+    "title": "Homebrew",
+    "subtitle": "Your own weapons and items. Only you see them, and you can add them to your characters' backpacks.",
+    "itemsTitle": "Weapons and items",
+    "new": "New item",
+    "loading": "Loading your items",
+    "loadError": "Your items could not be loaded. Try again in a moment.",
+    "empty": {
+      "title": "No homebrew items yet",
+      "description": "Create a weapon or item of your own, then add it from a character's backpack."
+    },
+    "created": "{name} created.",
+    "saved": "{name} saved.",
+    "edit": "Edit",
+    "editNamed": "Edit {name}",
+    "updatedAt": "Updated {date}",
+    "badge": "Homebrew",
+    "invalidData": "Part of this entry's saved data is damaged and was left out. Edit it in Homebrew to fix it.",
+    "badgeHint": "Made by you, not from the SRD. Updated {date}.",
+    "archive": {
+      "action": "Delete",
+      "named": "Delete {name}",
+      "title": "Delete {name}?",
+      "description": "It leaves your list and the Add item search. Characters that already carry it keep it as it is now.",
+      "confirm": "Delete",
+      "done": "{name} deleted."
+    },
+    "form": {
+      "createTitle": "New homebrew item",
+      "editTitle": "Edit homebrew item",
+      "description": "Changes reach every character that carries this item.",
+      "name": "Name",
+      "category": "Type",
+      "categories": {
+        "weapon": "Weapon",
+        "gear": "Other item"
+      },
+      "edition": "Rules",
+      "editions": {
+        "2014": "D&D 2014",
+        "2024": "D&D 2024"
+      },
+      "editionHint": "The rules it was made for. It can be added to characters of either edition.",
+      "weapon": "Weapon",
+      "weaponCategory": "Weapon category",
+      "weaponCategoryHint": "Decides which proficiency adds to the attack.",
+      "damage": "Damage",
+      "damageType": "Damage type",
+      "diceHint": "Dice like 1d8 or 2d6, or a fixed number. The ability modifier is added by the sheet.",
+      "properties": "Properties",
+      "versatile": "Two-handed damage",
+      "range": "Range (feet)",
+      "rangeHint": "Normal and long range, like 80/320.",
+      "weight": "Weight (lb)",
+      "notes": "Description",
+      "cancel": "Cancel",
+      "create": "Create item",
+      "saveChanges": "Save changes",
+      "errors": {
+        "name": "Write a name of up to {max} characters.",
+        "dice": "Use dice like 1d8 or 2d6 (d4, d6, d8, d10, d12 or d20), or a number.",
+        "versatile": "Write the two-handed dice, like 1d10.",
+        "range": "Write the range as normal/long, like 80/320, with normal not above long.",
+        "weight": "Write the weight as a number, like 2 or 0.5.",
+        "description": "Keep the description under {max} characters."
+      }
+    },
+    "addSection": "My homebrew",
+    "create": "Create homebrew item"
   }
 }

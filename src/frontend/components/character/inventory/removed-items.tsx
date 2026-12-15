@@ -119,6 +119,13 @@ export function useRemovedItems({
   const remove = (entry: InventoryItem) => {
     // A second tap that lands before the row turns into its placeholder: already on its way out
     if (current.current.some((r) => r.entry.id === entry.id)) return;
+    // An archived homebrew entry doesn't go on a sheet again (homebrew plan, D5): an Undo would
+    // fail, so none is offered, and the toast says so instead of losing it quietly
+    if (entry.item?.homebrew?.archived) {
+      removeItem(entry.id);
+      toast(t('removedArchived', { name: nameOf(entry) }), { id: `${toastId}-archived` });
+      return;
+    }
     const index = entries.findIndex((e) => e.id === entry.id);
     removeItem(entry.id);
     const next = [...current.current, { entry, index }];

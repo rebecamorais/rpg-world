@@ -110,7 +110,8 @@ export function ItemRow({ entry, onQuantity, onRemove }: Props) {
           {item ? (
             // The "Equipped" tag stays outside the button: inside, the button's visible text
             // ("Dagger Equipped") was not part of its name ("Details for Dagger")
-            <div className="flex items-start gap-1.5">
+            // The tags go under the name when both don't fit: the name is never cut to make room
+            <div className="flex flex-wrap items-start gap-x-1.5 gap-y-1">
               {/* Not a <button>: a disabled fieldset (the GM's read-only view) disables buttons, and
                 the GM still needs to read the item's rules */}
               <span
@@ -127,7 +128,7 @@ export function ItemRow({ entry, onQuantity, onRemove }: Props) {
                     setOpen((o) => !o);
                   }
                 }}
-                className="text-foreground focus-visible:outline-ring flex min-w-0 flex-1 cursor-pointer items-start gap-1.5 text-left font-medium focus-visible:outline-2"
+                className="text-foreground focus-visible:outline-ring flex min-w-0 flex-1 basis-32 cursor-pointer items-start gap-1.5 text-left font-medium focus-visible:outline-2"
               >
                 <AppIcon
                   name="ChevronRight"
@@ -145,6 +146,7 @@ export function ItemRow({ entry, onQuantity, onRemove }: Props) {
                   {name}
                 </span>
               </span>
+              {item.homebrew && <HomebrewTag />}
               {entry.equipped && <EquippedTag />}
             </div>
           ) : (
@@ -177,6 +179,17 @@ export function ItemRow({ entry, onQuantity, onRemove }: Props) {
         </div>
       )}
     </li>
+  );
+}
+
+/** Made by the person, not from a book: the SRD and homebrew never look the same. */
+function HomebrewTag() {
+  const t = useTranslations('homebrew');
+  return (
+    <span className="border-border text-muted-foreground text-caption mt-0.5 inline-flex shrink-0 items-center gap-1 rounded-full border px-2 font-medium">
+      <AppIcon name="Wand2" size={12} aria-hidden="true" />
+      {t('badge')}
+    </span>
   );
 }
 

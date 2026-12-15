@@ -18,6 +18,11 @@ export interface WeaponItem {
   properties: string[];
   /** 2024 only. */
   mastery?: string | null;
+  /**
+   * A homebrew weapon's own category: it isn't in the SRD table (`WEAPONS`), so this says which
+   * proficiency covers it. Ignored for an SRD weapon, which the table already knows.
+   */
+  weaponCategory?: 'simple' | 'martial' | null;
 }
 
 type AttackAbility = 'auto' | 'STR' | 'DEX';
@@ -56,14 +61,17 @@ const isMartialWith = (properties: readonly string[], wanted: readonly string[])
 /**
  * Whether the active weapon proficiencies (`effectiveProficiencies`, by id) cover this weapon: its
  * category, its own id or its base's, or the martial weapons with a property (the 2024 Monk's
- * Light, the Rogue's Finesse or Light). A weapon outside the table is never proficient.
+ * Light, the Rogue's Finesse or Light). A weapon outside the table is proficient only by its own
+ * category (a homebrew weapon's `weaponCategory`); without one, never.
  */
 export function isProficientWith(
   itemId: string,
   properties: readonly string[],
   weaponProficiencies: readonly string[],
+  ownCategory?: 'simple' | 'martial' | null,
 ): boolean {
-  const entry = WEAPONS[itemId];
+  const entry: { category: string; base?: string } | undefined =
+    WEAPONS[itemId] ?? (ownCategory ? { category: ownCategory } : undefined);
   if (!entry) return false;
   const has = (id: string) => weaponProficiencies.includes(id);
   if (has(entry.category) || has(itemId) || (entry.base && has(entry.base))) return true;
@@ -95,7 +103,12 @@ export function generateActions(
 ): GeneratedAction[] {
   if (!item.damage) return [];
   const { damage } = item;
-  const proficient = isProficientWith(item.id, item.properties, weaponProficiencies);
+  const proficient = isProficientWith(
+    item.id,
+    item.properties,
+    weaponProficiencies,
+    item.weaponCategory,
+  );
   const finesse = item.properties.includes('F');
 
   return formsOf(item).map((form) => {
