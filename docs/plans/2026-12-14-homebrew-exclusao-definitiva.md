@@ -88,7 +88,7 @@ Requisito para o desenho do compartilhamento (D1) e da exclusão de conta; nada 
 O que isso muda no desenho daqui:
 
 - Hoje a conta apagada leva as entradas em cascata (`owner_id … ON DELETE CASCADE`), e as fichas de outras pessoas ficariam com a chave sem dados. Com o compartilhamento isso deixa de servir: adotar tem de guardar uma versão (cópia congelada ou entrada sem dono), e a exclusão de conta apaga só o que ninguém adotou.
-- A exclusão definitiva acima já confere as fichas de todos os donos antes de apagar; ela não muda. A exclusão de conta não passa por ela (a cascata não chama a função), e é por isso que o requisito 3 fica para o desenho do compartilhamento.
+- A exclusão definitiva acima confere só as fichas e os baús do próprio dono (item 3 do desenho): contar os de outras pessoas deixaria qualquer uma travar a exclusão. A exclusão de conta não passa por ela (a cascata não chama a função), e é por isso que o requisito 3 fica para o desenho do compartilhamento.
 - O gatilho das chaves passa a valer também para a chave de uma versão adotada, quando ela existir.
 
 ## Suposições do desenho, conferidas antes de implementar (14/12)
