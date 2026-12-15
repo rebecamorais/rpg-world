@@ -2,7 +2,7 @@
 
 **Issue:** [#400](https://github.com/rebecamorais/rpg-world/issues/400) (épico de rolagens, #362)
 **Data:** 2026-12-14
-**Estado:** primeira fatia feita na `feat/magias-na-batalha`, PR em rascunho empilhado sobre o das magias homebrew (#415). Decisões técnicas do Claude, a conferir; as da dona estão no fim.
+**Estado:** primeira fatia entregue no #417, depois das magias homebrew (#415). Decisões técnicas do Claude, a conferir; as da dona estão no fim.
 **Liga:** [desenho de rolagens](../superpowers/specs/2026-12-05-rolagens-design.md), [interação de rolagem](../superpowers/specs/2026-12-10-interacao-de-rolagem-design.md) (D4: nada simulado vai para o produto), [mapa de classes](../class-sheet-map.md#decisões) (FICHA-4, 5 e 11), [magias homebrew](2026-12-13-homebrew-magias.md) (M1: a mesma execução para SRD e homebrew).
 
 ## O que os dados permitem hoje

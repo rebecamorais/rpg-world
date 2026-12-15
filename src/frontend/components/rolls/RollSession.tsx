@@ -6,6 +6,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useState,
   useSyncExternalStore,
@@ -114,7 +115,35 @@ function useRollSessionState(rollerId: string, rollerName: string | undefined) {
 
 export type RollSession = ReturnType<typeof useRollSessionState>;
 
-const RollSessionContext = createContext<RollSession | null>(null);
+/**
+ * The session as a store, so the context value never changes. The session always changes right
+ * after the page loads (the saved history and the screen's preferences only exist in the browser),
+ * while the tab below may still be a streamed Suspense boundary waiting to be revealed. A new
+ * context value then would make React drop that boundary's server HTML and draw it again in the
+ * browser, and for a moment the page had the tab twice.
+ */
+function createSessionStore(first: RollSession) {
+  let current = first;
+  const listeners = new Set<() => void>();
+  return {
+    subscribe(listener: () => void) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    getSession: () => current,
+    /** What the server rendered with, for a tab that hydrates later. */
+    getFirst: () => first,
+    publish(next: RollSession) {
+      if (next === current) return;
+      current = next;
+      for (const listener of listeners) listener();
+    },
+  };
+}
+
+const RollSessionContext = createContext<ReturnType<typeof createSessionStore> | null>(null);
 
 /**
  * The rolls of one roller (a character, or a person at the table), above the pages that show them:
@@ -133,11 +162,14 @@ export function RollSessionProvider({
   children: ReactNode;
 }) {
   const session = useRollSessionState(rollerId, rollerName);
-  return <RollSessionContext value={session}>{children}</RollSessionContext>;
+  const [store] = useState(() => createSessionStore(session));
+  // Before the paint, so whoever reads it is never seen one step behind
+  useLayoutEffect(() => store.publish(session), [store, session]);
+  return <RollSessionContext value={store}>{children}</RollSessionContext>;
 }
 
 export function useRollSession(): RollSession {
-  const session = useContext(RollSessionContext);
-  if (!session) throw new Error('useRollSession outside RollSessionProvider');
-  return session;
+  const store = useContext(RollSessionContext);
+  if (!store) throw new Error('useRollSession outside RollSessionProvider');
+  return useSyncExternalStore(store.subscribe, store.getSession, store.getFirst);
 }
