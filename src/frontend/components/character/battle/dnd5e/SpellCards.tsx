@@ -82,13 +82,19 @@ export function SpellCards({
     <div className="flex flex-col gap-4" data-testid="battle-spells">
       {casting ? (
         <dl className="border-border bg-card grid grid-cols-3 gap-2 rounded-xl border p-3">
-          <Stat label={t('spellAttack')} value={signed(casting.attack.total)}>
-            {casting.attack.fixed && t('fixedHint')}
-          </Stat>
-          <Stat label={t('saveDc')} value={String(casting.dc.total)}>
-            {casting.dc.fixed && t('fixedHint')}
-          </Stat>
-          <Stat label={t('spellAbility')} value={tAttributes(casting.ability)} />
+          {casting.attack && (
+            <Stat label={t('spellAttack')} value={signed(casting.attack.total)}>
+              {casting.attack.fixed && t('fixedHint')}
+            </Stat>
+          )}
+          {casting.dc && (
+            <Stat label={t('saveDc')} value={String(casting.dc.total)}>
+              {casting.dc.fixed && t('fixedHint')}
+            </Stat>
+          )}
+          {casting.ability && (
+            <Stat label={t('spellAbility')} value={tAttributes(casting.ability)} />
+          )}
         </dl>
       ) : castingLoading ? (
         <p aria-busy="true" className="text-muted-foreground text-sm">
@@ -215,7 +221,7 @@ function SpellRow({
         )}
         {invalid && <p className="text-caption text-destructive">{tHomebrew('invalidData')}</p>}
       </div>
-      {casting && !invalid && (
+      {casting?.attack && !invalid && (
         <div className="w-full sm:w-auto sm:min-w-[9rem]">
           <RollTile
             label={t('battle.spellAttack')}

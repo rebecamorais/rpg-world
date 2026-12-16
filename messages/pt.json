@@ -120,7 +120,7 @@
       "roll_error_item_not_equipped": "O item desta ação não está equipado. Equipe no Inventário para rolar.",
       "roll_error_spell_not_known": "Esta magia não está na ficha.",
       "roll_error_spell_data_invalid": "Os dados salvos desta magia homebrew estão estragados. Corrija no Homebrew para rolar.",
-      "roll_error_no_spellcasting_ability": "Esta ficha não tem atributo de conjuração: a classe não conjura magias, a ficha ainda não tem edição, ou o campo da classe tem mais de uma classe.",
+      "roll_error_no_spellcasting_ability": "Esta ficha não tem atributo de conjuração: a classe não conjura magias (ou ainda não, neste nível), a ficha ainda não tem edição, ou o campo da classe tem mais de uma classe.",
       "roll_error_not_held": "Nenhuma resposta guardada para esta rolagem.",
       "roll_error_reveal_forbidden": "Só o mestre que fez esta rolagem pode revelá-la, e só na mesa dele.",
       "roll_error_receipt_invalid": "Esta rolagem não pode mais ser revelada. Diga o total à mesa.",
@@ -892,6 +892,18 @@
     "pointsHint": "Conjurar uma magia gasta pontos: quanto maior o nível, mais pontos.",
     "noSlots": "Nenhum espaço ainda. Defina nas configurações (a engrenagem).",
     "setUp": "Configurar magia"
+  },
+  "spellcasting": {
+    "title": "Conjuração",
+    "attack": "Ataque de magia",
+    "dc": "CD de resistência",
+    "attackHint": "Somado ao d20 quando a magia pede um ataque: o modificador do atributo de conjuração mais o bônus de proficiência.",
+    "dcHint": "O que o alvo precisa alcançar para resistir às suas magias: 8 mais o modificador do atributo de conjuração mais o bônus de proficiência.",
+    "automatic": "Automático",
+    "manual": "Manual",
+    "follow": "Usar o automático ({value})",
+    "followLabel": "Voltar ao automático: {name}",
+    "remove": "Remover"
   },
   "usePips": {
     "summary": "{label}, {available} de {max} disponíveis",
@@ -2239,7 +2251,7 @@
       "spellAttack": "Ataque de magia",
       "saveDc": "CD de resistência",
       "spellAbility": "Atributo",
-      "fixedHint": "Salvo na ficha",
+      "fixedHint": "Manual",
       "noCasting": "Esta ficha não tem atributo de conjuração: a classe não conjura magias, a ficha ainda não tem edição, ou o campo da classe tem mais de uma classe.",
       "castingLoading": "Lendo a classe…",
       "spellsHint": "Aperte o ataque de magia quando a magia pedir um. Role o dano em Dados e marque o espaço na ficha: nenhum dos dois é feito aqui ainda.",

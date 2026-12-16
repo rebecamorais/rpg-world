@@ -45,6 +45,18 @@ describe('NumberInput', () => {
     expect(field()).toBeInvalid();
   });
 
+  it('signed: chegar com Tab seleciona o número, e digitar troca em vez de emendar', async () => {
+    const onValueChange = vi.fn();
+    renderWithProviders(<Harness signed initial={6} onValueChange={onValueChange} />);
+
+    await userEvent.tab();
+    const field = screen.getByRole<HTMLInputElement>('textbox');
+    expect([field.value, field.selectionStart, field.selectionEnd]).toEqual(['6', 0, 1]);
+    await userEvent.keyboard('9');
+
+    expect(onValueChange).toHaveBeenLastCalledWith(9);
+  });
+
   it('signed: "+2" em repouso e o número puro ao digitar', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();

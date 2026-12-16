@@ -104,6 +104,57 @@ test.describe('magias na Batalha (#400)', () => {
     await expect(again.getByText('3 of 4 slots left')).toBeVisible();
   });
 
+  test('ficha: ataque manual vence no servidor, e voltar ao automático apaga só ele (FICHA-11)', async ({
+    page,
+    user: _,
+  }) => {
+    const id = await wizard(page);
+    const attack = page.getByRole('textbox', { name: 'Spell attack', exact: true });
+    const dc = page.getByRole('textbox', { name: 'Save DC', exact: true });
+    const follow = page.getByRole('button', { name: 'Go back to automatic: Spell attack' });
+    const save = async () => {
+      await page.keyboard.press('ControlOrMeta+s');
+      await expect(page.getByText('Unsaved changes')).toHaveCount(0);
+    };
+    const rolledParts = async (bonus: string) => {
+      const spells = await openSpells(page, id);
+      const rolled = page.waitForResponse(
+        (r) => r.url().endsWith('/api/rolls') && r.request().method() === 'POST',
+      );
+      await spells
+        .getByRole('listitem')
+        .filter({ hasText: 'Fire Bolt' })
+        .getByRole('button', { name: `Spell attack ${bonus}` })
+        .click();
+      const { parts } = (await (await rolled).json()) as {
+        parts: { tag?: string; value: number }[];
+      };
+      return parts.flatMap(({ tag, value }) => (tag ? [`${tag} ${value}`] : []));
+    };
+
+    await page.goto(characterUrl(id));
+    await hydrated(attack);
+    await expect(attack).toHaveValue('+6');
+    await attack.fill('9');
+    await dc.fill('17');
+    await save();
+    expect(await rolledParts('+9')).toEqual(['SPELL_ATTACK 9']);
+
+    await page.goto(characterUrl(id));
+    await hydrated(attack);
+    await expect(attack).toHaveValue('+9');
+    await follow.click();
+    // The focus stays on the field, and a focused field shows the plain number
+    await expect(attack).toBeFocused();
+    await expect(attack).toHaveValue('6');
+    await save();
+    await page.reload();
+    await hydrated(attack);
+    await expect(attack).toHaveValue('+6');
+    await expect(dc).toHaveValue('17');
+    expect(await rolledParts('+6')).toEqual(['INT 3', 'PROF 3']);
+  });
+
   for (const viewport of [
     { width: 360, height: 640 },
     { width: 390, height: 844 },

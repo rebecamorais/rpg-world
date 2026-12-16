@@ -12,6 +12,8 @@ import type { RollTargetView } from '@frontend/hooks/useRollTargets';
 
 import type { PrivateRoll, PublicRoll } from '@backend/contexts/rolls/domain/roll-views';
 
+import { getModifier, getProficiencyBonus } from '@shared/systems/dnd5e/calculations';
+
 import { BattleView } from './BattleView';
 
 // The demo's data is built from the content files, as the demo's layout does on the server
@@ -248,10 +250,13 @@ describe('BattleView', () => {
       const list = await screen.findByTestId('battle-spells');
       expect(spellReads()).toHaveLength(1);
 
-      // The demo saves Mirela's attack and DC: they show as the sheet's fixed numbers
-      expect(within(list).getAllByText(`+${mirela.spellAttackBonus}`).length).toBeGreaterThan(0);
-      expect(within(list).getByText(String(mirela.spellSaveDc))).toBeInTheDocument();
-      expect(within(list).getAllByText(t.battle.fixedHint)).toHaveLength(2);
+      // Mirela has the ability saved and no number by hand: both are the sheet's own sum
+      const bonus =
+        getModifier(mirela.attributes[mirela.spellcastingAbility!]) +
+        getProficiencyBonus(mirela.level);
+      expect(within(list).getAllByText(`+${bonus}`).length).toBeGreaterThan(0);
+      expect(within(list).getByText(String(8 + bonus))).toBeInTheDocument();
+      expect(within(list).queryByText(t.battle.fixedHint)).not.toBeInTheDocument();
       const slot = mirela.spellSlots!['1'];
       expect(
         within(list).getByText(

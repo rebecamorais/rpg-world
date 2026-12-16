@@ -82,12 +82,22 @@ function NumberInput({
   className,
   onFocus,
   onBlur,
+  onPointerDown,
   ...props
 }: NumberInputProps) {
   const t = useTranslations('common.numberField');
   const format = useFormatter();
   const [focused, setFocused] = React.useState(false);
   const messageId = React.useId();
+  const fieldRef = React.useRef<HTMLDivElement>(null);
+  const pressed = React.useRef(false);
+  // Reaching a field with the keyboard selects its text, so typing replaces it. Going from "+6" to
+  // "6" rewrites the text and loses that selection ("9" would make 69): select it again. A tap or a
+  // click keeps the cursor where it landed.
+  React.useLayoutEffect(() => {
+    if (focused && !pressed.current) fieldRef.current?.querySelector('input')?.select();
+    pressed.current = false;
+  }, [focused]);
   // `text` is what the user typed; `base` is the value it stood for. While `value` still
   // equals `base` the text stays; a change from outside (a +/- button, a refetch) replaces it.
   const [edit, setEdit] = React.useState<{ text: string; base: number } | null>(null);
@@ -113,13 +123,17 @@ function NumberInput({
   const ghostProps = ghost ? { showIcon } : {};
 
   return (
-    <div className={cn('relative', containerClassName)}>
+    <div ref={fieldRef} className={cn('relative', containerClassName)}>
       <Field
         type="text"
         inputMode={decimal ? 'decimal' : 'numeric'}
         value={shown}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? messageId : undefined}
+        onPointerDown={(e) => {
+          pressed.current = document.activeElement !== e.currentTarget;
+          onPointerDown?.(e);
+        }}
         onFocus={(e) => {
           setFocused(true);
           onFocus?.(e);

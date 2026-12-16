@@ -90,6 +90,25 @@ describe('UpdateCharacterUseCase — campos e dono', () => {
     await repo.save(char);
   });
 
+  it('ataque e CD de magia: null volta ao automático, cada um por si, e sem a chave nada muda (FICHA-11)', async () => {
+    const saved = async () => {
+      const sheet = (await repo.findById('char-1')) as DnD5eCharacter;
+      return [sheet.spellAttackBonus, sheet.spellSaveDc];
+    };
+    const save = (updates: CharacterUpdates) =>
+      useCase.execute({ id: 'char-1', ownerUsername: 'owner-1', updates });
+
+    await save({ spellAttackBonus: 9, spellSaveDc: 17 });
+    await save({ name: 'Other edit' });
+    expect(await saved()).toEqual([9, 17]);
+
+    await save({ spellAttackBonus: null });
+    expect(await saved()).toEqual([undefined, 17]);
+
+    await save({ spellSaveDc: null });
+    expect(await saved()).toEqual([undefined, undefined]);
+  });
+
   it('deve atualizar múltiplos campos de uma só vez', async () => {
     await useCase.execute({
       id: 'char-1',

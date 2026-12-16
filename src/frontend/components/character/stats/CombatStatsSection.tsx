@@ -44,6 +44,7 @@ import type { DnD5eCharacter } from '@shared/systems/dnd5e/types';
 
 import { AdjustHitPoints } from './AdjustHitPoints';
 import { CombatConfigSection, CombatStatsDialog } from './CombatStatsDialog';
+import { SpellcastingNumbers } from './dnd5e/SpellcastingNumbers';
 
 // Sized to its content, so a unit (speed's "m") sits right after the number
 const STAT_INPUT =
@@ -308,6 +309,7 @@ const ResourceGrid = ({
       <div className={cn('grid grid-cols-1 gap-6', magicSystem && '@xl:grid-cols-2')}>
         {magicFirst && magicSystem ? [magic, hitPoints] : [hitPoints, magic]}
       </div>
+      <SpellcastingNumbers />
 
       <Dialog open={config !== null} onOpenChange={(open) => !open && setConfig(null)}>
         {config && (

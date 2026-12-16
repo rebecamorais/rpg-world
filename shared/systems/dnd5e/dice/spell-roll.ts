@@ -2,6 +2,7 @@ import type { Formula, Term } from '@shared/dice/parse';
 import type { TagResolver } from '@shared/dice/roll';
 
 import { getModifier, getProficiencyBonus } from '../calculations';
+import { castsAtLevel } from '../class-progression';
 import { followsClassDefaults } from '../sheet-values';
 import type { AttributeKey } from '../types';
 import type { PreparedRoll, RollSheet, RuleWarning, SheetRules } from './sheet-roll';
@@ -34,13 +35,24 @@ interface SpellcastingPart {
   value: number;
 }
 
+/** The spell attack or the save DC: the number in force, and the one the rules give. */
+interface SpellcastingNumber {
+  total: number;
+  /** The person saved this number on the sheet: it wins over the automatic one. */
+  fixed: boolean;
+  /** What the sheet goes back to without the saved number; null with no ability to compute it. */
+  automatic: number | null;
+}
+
 /** What the sheet casts with: its ability, and the attack bonus and DC it gives. */
 export interface Spellcasting {
-  ability: AttributeKey;
+  /** Null when the sheet only has a number saved by hand. */
+  ability: AttributeKey | null;
   /** The ability came from the class (none saved on the sheet). */
   abilityFromClass: boolean;
-  attack: { total: number; parts: SpellcastingPart[]; fixed: boolean };
-  dc: { total: number; fixed: boolean };
+  /** Null when there is neither an ability nor a saved number; the DC too. */
+  attack: (SpellcastingNumber & { parts: SpellcastingPart[] }) | null;
+  dc: SpellcastingNumber | null;
   /**
    * The class prepares its spells from a list (every class in 2024; cleric, druid, paladin and
    * wizard in 2014). False for 2014's bard, ranger, sorcerer and warlock, who cast any spell they
@@ -50,45 +62,57 @@ export interface Spellcasting {
   prepares: boolean;
 }
 
+/** The saved number, else the automatic one, else nothing. */
+function numberOf(saved: number | undefined, automatic: number | null): SpellcastingNumber | null {
+  if (saved !== undefined) return { total: saved, fixed: true, automatic };
+  return automatic === null ? null : { total: automatic, fixed: false, automatic };
+}
+
 /**
- * The sheet's spellcasting (FICHA-11, as the class map recommends): the ability saved on the sheet
- * or, without one, the class's (2014 and 2024 alike); attack = modifier + proficiency, DC = 8 +
- * modifier + proficiency. A number the sheet saved for the attack or the DC wins as a fixed value,
- * instead of being ignored. Null when the sheet has no ability to cast with (no class that casts,
- * or a class field naming several classes, and none saved): the app then rolls nothing rather than
- * a number without basis.
+ * The sheet's spellcasting (FICHA-11): the ability saved on the sheet or, without one, the class's
+ * (2014 and 2024 alike) from the level it casts at; attack = modifier + proficiency, DC = 8 +
+ * modifier + proficiency. A number the person saved for the attack or the DC wins, each on its own.
+ * Null when the sheet has neither an ability to cast with (no class that casts yet, or a class
+ * field naming several classes, and none saved) nor a saved number: the app then rolls nothing
+ * rather than a number without basis.
  */
 export function spellcastingOf(sheet: RollSheet, context: SheetRules): Spellcasting | null {
+  const { spellAttackBonus, spellSaveDc } = sheet;
+  const manual = spellAttackBonus !== undefined || spellSaveDc !== undefined;
+  const spellcasting = context.content?.spellcasting;
+  // A number saved by hand says the sheet casts, whatever the class gives at this level
+  const casts = manual || (spellcasting !== undefined && castsAtLevel(spellcasting, sheet.level));
   // A multiclass sheet doesn't say which class each spell is from: only the saved ability counts
-  const fromClass = sheet.multiclass ? undefined : context.defaults?.spellcastingAbility;
-  const ability = sheet.spellcastingAbility ?? fromClass;
-  if (!ability) return null;
-  const modifier = getModifier(context.attributes[ability]);
-  const proficiency = getProficiencyBonus(sheet.level);
-  const computed: SpellcastingPart[] = [
-    { tag: ability, label: `attributes.${ability}`, value: modifier },
-    { tag: 'PROF', label: 'characterHeader.proficiencyBonus', value: proficiency },
-  ];
-  const savedAttack = sheet.spellAttackBonus;
-  const attack =
-    savedAttack === undefined
-      ? { total: modifier + proficiency, parts: computed, fixed: false }
-      : {
-          total: savedAttack,
-          parts: [
-            { tag: 'SPELL_ATTACK', label: 'rolls.parts.sheetSpellAttack', value: savedAttack },
-          ],
-          fixed: true,
-        };
-  const dc =
-    sheet.spellSaveDc === undefined
-      ? { total: 8 + modifier + proficiency, fixed: false }
-      : { total: sheet.spellSaveDc, fixed: true };
+  const fromClass = sheet.multiclass || !casts ? undefined : context.defaults?.spellcastingAbility;
+  const ability = sheet.spellcastingAbility ?? fromClass ?? null;
+  if (!ability && !manual) return null;
+
+  const computed: SpellcastingPart[] = ability
+    ? [
+        {
+          tag: ability,
+          label: `attributes.${ability}`,
+          value: getModifier(context.attributes[ability]),
+        },
+        {
+          tag: 'PROF',
+          label: 'characterHeader.proficiencyBonus',
+          value: getProficiencyBonus(sheet.level),
+        },
+      ]
+    : [];
+  const bonus = ability ? computed.reduce((sum, { value }) => sum + value, 0) : null;
+  const attack = numberOf(spellAttackBonus, bonus);
   return {
     ability,
-    abilityFromClass: sheet.spellcastingAbility === undefined,
-    attack,
-    dc,
+    abilityFromClass: sheet.spellcastingAbility === undefined && ability !== null,
+    attack: attack && {
+      ...attack,
+      parts: attack.fixed
+        ? [{ tag: 'SPELL_ATTACK', label: 'rolls.parts.sheetSpellAttack', value: attack.total }]
+        : computed,
+    },
+    dc: numberOf(spellSaveDc, bonus === null ? null : 8 + bonus),
     // A sheet with no edition doesn't follow its class (map decision 9): nothing said about preparing
     prepares:
       !sheet.multiclass &&
@@ -122,15 +146,16 @@ export function prepareSpellRoll(
   if (!spell) throw new SheetRollError('spell-not-known');
   if (spell.invalid) throw new SheetRollError('spell-data-invalid');
   const casting = spellcastingOf(sheet, context);
-  if (!casting) throw new SheetRollError('no-spellcasting-ability');
+  const attack = casting?.attack;
+  if (!casting || !attack) throw new SheetRollError('no-spellcasting-ability');
 
   const formula: Formula = {
     terms: [
       { kind: 'dice', sign: 1, count: 1, faces: 20 },
-      ...casting.attack.parts.map(({ tag }): Term => ({ kind: 'tag', sign: 1, tag })),
+      ...attack.parts.map(({ tag }): Term => ({ kind: 'tag', sign: 1, tag })),
     ],
   };
-  const byTag = new Map(casting.attack.parts.map((part) => [part.tag, part]));
+  const byTag = new Map(attack.parts.map((part) => [part.tag, part]));
   const resolve: TagResolver = (tag) => {
     const part = byTag.get(tag);
     if (!part) throw new Error(`no part ${tag}`);

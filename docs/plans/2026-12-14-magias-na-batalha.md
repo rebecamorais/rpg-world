@@ -42,7 +42,7 @@ Lido no código e nos arquivos de `content/` em 14/12:
 
 ## Decisões do Claude (a conferir)
 
-1. **FICHA-11, aprovada pela dona em 14/12:** calcular; o valor salvo vence. Esta fatia cumpre só a parte da rolagem; a edição na ficha que separa automático de manual e deixa voltar ao automático ainda não existe, então a FICHA-11 não está completa. Antes: **aplicada como o mapa recomenda** (calcular; o valor salvo vale como fixo), porque a #400 precisa de um número e a recomendação é reversível. A tela diz "Salvo na ficha" quando o número é o fixo.
+1. **FICHA-11, aprovada pela dona em 14/12:** calcular; o valor salvo vence. O #417 cumpriu a parte da rolagem; a edição na ficha está em [FICHA-11 na ficha](#ficha-11-na-ficha-421). Antes: **aplicada como o mapa recomenda** (calcular; o valor salvo vale como fixo), porque a #400 precisa de um número e a recomendação é reversível. A tela diz "Salvo na ficha" quando o número é o fixo.
 2. **Um botão de ataque para toda magia da ficha**, porque os dados não dizem quais pedem ataque. O número é o ataque de magia da ficha, que é o mesmo para qualquer magia que peça um.
 3. **Nenhum gasto de espaço.** Com a Batalha só leitura e sem um "gastar um" atômico no servidor, gastar daqui abriria a perda de espaço em dois toques ao mesmo tempo.
 4. **Rótulo da rolagem:** o servidor manda o nome da magia como está salvo (o SRD em inglês, o homebrew como a autora escreveu); a ficha de quem rola mostra o nome no idioma da tela.
@@ -60,7 +60,17 @@ Lido no código e nos arquivos de `content/` em 14/12:
 - **Carregando:** enquanto a classe não chega, o grupo diz "Lendo a classe…" em vez de "sem atributo de conjuração"; enquanto a lista não chega, "Carregando suas magias…".
 - **Ficha sem edição:** não segue a classe (decisão 9 do mapa), então também não dobra nem avisa de preparar, mesmo com o atributo salvo. As fichas da demonstração são assim.
 - **"1 de 1 espaço":** plural certo nas duas línguas.
-- **Aceitos, para depois:** o paladino e o patrulheiro de 2014 no nível 1 mostram ataque e CD (a classe só conjura a partir do 2; os espaços salvos continuam 0); o bruxo vê "nenhum espaço de nível N" porque o Pacto não tem estado próprio (FICHA-5).
+- **Aceitos, para depois** (o primeiro resolvido na #421): o paladino e o patrulheiro de 2014 no nível 1 mostram ataque e CD (a classe só conjura a partir do 2; os espaços salvos continuam 0); o bruxo vê "nenhum espaço de nível N" porque o Pacto não tem estado próprio (FICHA-5).
+
+## FICHA-11 na ficha (#421)
+
+- **Onde:** grupo Conjuração no Status (`src/frontend/components/character/stats/dnd5e/SpellcastingNumbers.tsx`), com o ataque e a CD. Só aparece em ficha que conjura.
+- **Automático ou manual:** cada número diz qual vale. Digitar um número o torna manual, e ele vence. "Usar o automático (+6)" apaga só aquele manual. O app nunca adivinha comparando os dois: um manual igual ao calculado continua manual.
+- **Uma conta só:** tela, Batalha e servidor usam `spellcastingOf`. Na API, `null` em `spellAttackBonus` ou `spellSaveDc` apaga o manual; sem a chave, nada muda. Números já salvos continuam valendo, sem migração.
+- **Manual sem atributo:** vale também numa ficha sem atributo de conjuração (um guerreiro com uma magia, por exemplo): o ataque rola com o número salvo, e nenhuma CD é inventada.
+- **Paladino e patrulheiro de 2014 no nível 1:** não conjuram ainda (SRD 5.1: a partir do nível 2), então não há número automático. Atributo ou número salvo à mão continua valendo. Em 2024 conjuram desde o nível 1.
+- **Bruxo:** ataque e CD saem do Carisma desde o nível 1, nas duas edições. Os espaços da Magia de Pacto continuam fora: onde eles moram é a FICHA-5, ainda da dona.
+- **Demonstração:** as fichas deixaram de ter ataque e CD salvos; o valor é o mesmo, agora automático.
 
 ## Decisões para a dona
 
