@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 
 import { useTranslations } from 'next-intl';
 
@@ -29,7 +29,12 @@ import {
   WEAPON_CATEGORIES,
   WEAPON_PROPERTIES,
   homebrewItemInputSchema,
+  weaponPropertyConflicts,
 } from '@shared/systems/dnd5e/homebrew/homebrew-item';
+
+import { HomebrewConflict } from '../HomebrewConflict';
+import { changedFields, showErrorsAndFocus } from '../homebrew-form';
+import type { EditConflict } from '../useHomebrewEditor';
 
 type Category = (typeof HOMEBREW_ITEM_CATEGORIES)[number];
 type Property = (typeof WEAPON_PROPERTIES)[number];
@@ -82,6 +87,9 @@ function draftOf(item: ItemDto | null, edition: Draft['edition']): Draft {
   };
 }
 
+/** "1D8", "2 d6" and "80 / 320" are how people write them too. */
+const compact = (text: string) => text.replace(/\s/g, '').toLowerCase();
+
 /** What the server gets: only the fields that apply, the empty ones left out. */
 function inputOf(draft: Draft): unknown {
   const has = (code: Property) => draft.properties.includes(code);
@@ -95,16 +103,16 @@ function inputOf(draft: Draft): unknown {
     ...(draft.category === 'weapon' && {
       weapon: {
         weaponCategory: draft.weaponCategory,
-        damage: { dice: draft.dice.trim(), type: draft.damageType },
+        damage: { dice: compact(draft.dice), type: draft.damageType },
         properties: draft.properties,
-        ...(has('V') && { versatile: draft.versatile.trim() }),
-        ...((has('A') || has('T')) && { range: draft.range.trim() }),
+        ...(has('V') && { versatile: compact(draft.versatile) }),
+        ...((has('A') || has('T')) && { range: compact(draft.range) }),
       },
     }),
   };
 }
 
-type FieldError = 'name' | 'dice' | 'versatile' | 'range' | 'weight' | 'description';
+type FieldError = 'name' | 'dice' | 'properties' | 'versatile' | 'range' | 'weight' | 'description';
 
 /** The first problem of each field, by the schema's path, in the form's words. */
 function errorsOf(input: unknown): Partial<Record<FieldError, true>> {
@@ -117,6 +125,7 @@ function errorsOf(input: unknown): Partial<Record<FieldError, true>> {
     else if (first === 'weight') errors.weight = true;
     else if (first === 'description') errors.description = true;
     else if (first === 'weapon' && second === 'damage' && third === 'dice') errors.dice = true;
+    else if (first === 'weapon' && second === 'properties') errors.properties = true;
     else if (first === 'weapon' && second === 'versatile') errors.versatile = true;
     else if (first === 'weapon' && second === 'range') errors.range = true;
   }
@@ -131,6 +140,9 @@ interface Props {
   saving: boolean;
   /** A server error already in the person's words (the name is taken, the limit). */
   serverError: string | null;
+  /** The edit was refused because the entry changed or was deleted meanwhile. */
+  conflict?: EditConflict<ItemDto> | null;
+  onLoadLatest?: (latest: ItemDto) => void;
   onSave: (input: HomebrewItemInput) => void;
   onCancel: () => void;
 }
@@ -141,6 +153,8 @@ export function HomebrewItemDialog({
   defaultEdition = '2024',
   saving,
   serverError,
+  conflict = null,
+  onLoadLatest,
   onSave,
   onCancel,
 }: Props) {
@@ -166,13 +180,37 @@ export function HomebrewItemDialog({
   const weapon = draft.category === 'weapon';
   const needsRange = draft.properties.includes('A') || draft.properties.includes('T');
 
+  const formRef = useRef<HTMLFormElement>(null);
   const submit = () => {
-    setSubmitted(true);
     const result = homebrewItemInputSchema.safeParse(input);
     if (result.success) onSave(result.data);
+    else showErrorsAndFocus(formRef.current, () => setSubmitted(true));
+  };
+  const loadLatest = (latest: ItemDto) => {
+    setDraft(draftOf(latest, defaultEdition));
+    setSubmitted(false);
+    onLoadLatest?.(latest);
+    // The button that was pressed goes away with the choice: back to the form's start
+    formRef.current?.querySelector('input')?.focus();
   };
 
-  const errorText = (field: FieldError) =>
+  const conflicts = errors.properties ? weaponPropertyConflicts(draft.properties) : [];
+  const conflicting = new Set<string>(conflicts.flatMap(({ codes }) => codes));
+  const fieldLabels: Record<keyof Draft, string> = {
+    name: t('name'),
+    edition: t('edition'),
+    category: t('category'),
+    description: t('notes'),
+    weight: t('weight'),
+    weaponCategory: t('weaponCategory'),
+    dice: t('damage'),
+    damageType: t('damageType'),
+    versatile: t('versatile'),
+    properties: t('properties'),
+    range: t('range'),
+  };
+
+  const errorText = (field: Exclude<FieldError, 'properties'>) =>
     errors[field] ? (
       <p id={`${id}-${field}-error`} className="text-danger-flare text-caption" role="alert">
         {t(`errors.${field}`, {
@@ -196,6 +234,7 @@ export function HomebrewItemDialog({
         )}
       </DialogHeader>
       <form
+        ref={formRef}
         className="flex flex-col gap-4"
         noValidate
         onSubmit={(e) => {
@@ -302,12 +341,27 @@ export function HomebrewItemDialog({
                       type="checkbox"
                       checked={draft.properties.includes(code)}
                       onChange={(e) => toggle(code, e.target.checked)}
+                      aria-invalid={conflicting.has(code) || undefined}
+                      aria-describedby={
+                        conflicting.has(code) ? `${id}-properties-error` : undefined
+                      }
                       className="focus-ring accent-primary size-4 shrink-0"
                     />
                     {tProperties(code)}
                   </label>
                 ))}
               </div>
+              {conflicts.length > 0 && (
+                <div
+                  id={`${id}-properties-error`}
+                  className="text-danger-flare text-caption flex flex-col gap-1"
+                  role="alert"
+                >
+                  {conflicts.map((conflict) => (
+                    <p key={conflict.id}>{t(`propertyConflicts.${conflict.id}`)}</p>
+                  ))}
+                </div>
+              )}
             </fieldset>
 
             {draft.properties.includes('V') && (
@@ -384,11 +438,29 @@ export function HomebrewItemDialog({
           </p>
         )}
 
+        {conflict && (
+          <HomebrewConflict
+            conflict={conflict}
+            changed={
+              conflict.kind === 'changed'
+                ? changedFields(
+                    draftOf(item, defaultEdition),
+                    draftOf(conflict.latest, defaultEdition),
+                  ).map((field) => fieldLabels[field])
+                : []
+            }
+            saving={saving}
+            onLoadLatest={loadLatest}
+            onKeepMine={submit}
+          />
+        )}
+
         <DialogFooter>
           <Button type="button" variant="ghost" onClick={onCancel}>
             {t('cancel')}
           </Button>
-          <Button type="submit" disabled={saving}>
+          {/* With a conflict, its own buttons say which version stays */}
+          <Button type="submit" disabled={saving || conflict !== null}>
             {item ? t('saveChanges') : t('create')}
           </Button>
         </DialogFooter>

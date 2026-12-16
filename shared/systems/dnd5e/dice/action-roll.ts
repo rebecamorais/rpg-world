@@ -9,7 +9,7 @@ import { normalizeName } from '../class-match';
 import { effectiveProficiencies } from '../proficiencies';
 import { critThreshold } from './attack-rules';
 import type { PreparedRoll, RollSheet, RuleWarning, SheetRules } from './sheet-roll';
-import { SheetRollError } from './sheet-roll-error';
+import { SheetRollError, type SheetRollErrorCode } from './sheet-roll-error';
 import { ROLL_TAGS, resolveTag } from './tags';
 
 /*
@@ -55,11 +55,23 @@ export function battleActions(
   }).battle;
 }
 
-/** Whether the id is one of this sheet's actions at all, in the Battle or not. */
-function existsOnSheet(id: string, sheet: RollSheet, items: ActionSources['items']): boolean {
-  if (sheet.actions.some((action) => action.id === id)) return true;
+/**
+ * Why an action isn't in the Battle. A carried stack is looked at before the catalog: a homebrew
+ * weapon is only read while it is equipped, so without its stack an unequipped one looked unknown.
+ */
+function whyNotInBattle(
+  id: string,
+  sheet: RollSheet,
+  { stacks, items }: ActionSources,
+): SheetRollErrorCode {
+  if (sheet.actions.some((action) => action.id === id)) return 'item-not-equipped';
   const generated = parseGeneratedActionId(id);
-  return generated !== null && items(generated.itemRef) !== null;
+  if (!generated) return 'unknown-roll';
+  const carried = stacks.filter((stack) => stack.ref === generated.itemRef);
+  const equipped = carried.some((stack) => stack.equipped);
+  const item = items(generated.itemRef);
+  if (item) return equipped && item.homebrew?.invalid ? 'item-data-invalid' : 'item-not-equipped';
+  return carried.length > 0 && !equipped ? 'item-not-equipped' : 'unknown-roll';
 }
 
 // The SRD 5.1 Small races; the sheet keeps the race as free text, in en or pt
@@ -167,11 +179,7 @@ export function prepareActionRoll(
   if (!match) throw new SheetRollError('unknown-roll');
   const [, id, rolled, line] = match;
   const action = battleActions(sheet, context, sources).find((a) => a.id === id);
-  if (!action) {
-    throw new SheetRollError(
-      existsOnSheet(id, sheet, sources.items) ? 'item-not-equipped' : 'unknown-roll',
-    );
-  }
+  if (!action) throw new SheetRollError(whyNotInBattle(id, sheet, sources));
   const resolve = resolveTag({ level: sheet.level, attributes: context.attributes });
   const item = itemOf(action, sources.items);
 

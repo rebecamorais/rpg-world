@@ -1,0 +1,266 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { messages, renderWithProviders } from '@tests/helpers/render';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { rpgWorldApi } from '@client';
+
+import { HomebrewItemsSection } from './dnd5e/HomebrewItemsSection';
+import { HomebrewSpellsSection } from './dnd5e/HomebrewSpellsSection';
+
+vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
+vi.mock('@client', () => ({
+  rpgWorldApi: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() },
+}));
+
+const api = vi.mocked(rpgWorldApi);
+const t = messages.homebrew;
+
+const ID = '00000000-0000-4000-8000-000000000001';
+const blade = {
+  key: `dnd5e:homebrew:item:${ID}`,
+  id: ID,
+  edition: '2024',
+  category: 'weapon',
+  name: 'Moonblade',
+  description: 'Glows.',
+  weight: 3,
+  damage: { dice: '1d8', type: 'radiant' },
+  versatile: null,
+  properties: ['F'],
+  range: null,
+  weaponCategory: 'martial',
+  homebrew: { updatedAt: 'v1', archived: false },
+};
+const spell = {
+  id: `dnd5e:homebrew:spell:${ID}`,
+  edition: '2024',
+  name: 'Moonlit Bolt',
+  level: 1,
+  school: 'evocation',
+  classes: [],
+  components: ['V'],
+  castingTime: 'action',
+  castingValue: 1,
+  rangeUnit: 'feet',
+  rangeValue: 60,
+  durationUnit: 'instantaneous',
+  description: 'A bolt.',
+  homebrew: { updatedAt: 'v1', archived: false },
+};
+
+const refused = (code: string) => Promise.reject(new Error(code));
+const putBody = (call = -1) => api.put.mock.calls.at(call)![1] as Record<string, unknown>;
+
+async function editBlade() {
+  renderWithProviders(<HomebrewItemsSection query="" />);
+  await userEvent.click(await screen.findByRole('button', { name: 'Edit Moonblade' }));
+  const dialog = within(screen.getByRole('dialog', { name: t.form.editTitle }));
+  const notes = dialog.getByLabelText(t.form.notes);
+  await userEvent.clear(notes);
+  await userEvent.type(notes, 'My own words.');
+  return { dialog, save: () => userEvent.click(dialog.getByText(t.form.saveChanges)) };
+}
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  api.get.mockResolvedValue([blade]);
+});
+
+describe('a entrada mudou em outro lugar', () => {
+  const newer = {
+    ...blade,
+    weight: 5,
+    damage: { dice: '2d6', type: 'radiant' },
+    homebrew: { updatedAt: 'v2', archived: false },
+  };
+
+  it('avisa, diz o que mudou e guarda o que foi escrito', async () => {
+    const { dialog, save } = await editBlade();
+    api.get.mockResolvedValue([newer]);
+    api.put.mockImplementation(() => refused('homebrew_error_stale'));
+    await save();
+
+    const alert = (await dialog.findByText(t.conflict.title)).closest('[role="alert"]')!;
+    expect(alert).toHaveTextContent('Changed meanwhile: Weight (lb), Damage.');
+    expect(alert).toHaveFocus();
+    expect(dialog.getByLabelText(t.form.notes)).toHaveValue('My own words.');
+    expect(dialog.getByText(t.form.saveChanges)).toBeDisabled();
+    expect(api.put).toHaveBeenCalledTimes(1);
+  });
+
+  it('carregar a versão salva troca o formulário, e a próxima gravação parte dela', async () => {
+    const { dialog, save } = await editBlade();
+    api.get.mockResolvedValue([newer]);
+    api.put.mockImplementationOnce(() => refused('homebrew_error_stale'));
+    await save();
+    await userEvent.click(await dialog.findByText(t.conflict.loadLatest));
+
+    expect(dialog.queryByText(t.conflict.title)).not.toBeInTheDocument();
+    expect(dialog.getByLabelText(t.form.notes)).toHaveValue('Glows.');
+    expect(dialog.getByLabelText(t.form.damage)).toHaveValue('2d6');
+    expect(dialog.getByLabelText(t.form.name)).toHaveFocus();
+    expect(api.put).toHaveBeenCalledTimes(1);
+
+    api.put.mockResolvedValueOnce(newer);
+    await save();
+    expect(putBody()).toMatchObject({ updatedAt: 'v2', description: 'Glows.', weight: 5 });
+  });
+
+  it('trocar pela minha grava só sobre a versão mostrada; se mudou de novo, pergunta de novo', async () => {
+    const { dialog, save } = await editBlade();
+    api.get.mockResolvedValue([newer]);
+    api.put.mockImplementationOnce(() => refused('homebrew_error_stale'));
+    await save();
+    const keep = await dialog.findByText(t.conflict.keepMine);
+
+    const newest = { ...newer, name: 'Sunblade', homebrew: { updatedAt: 'v3', archived: false } };
+    api.get.mockResolvedValue([newest]);
+    api.put.mockImplementationOnce(() => refused('homebrew_error_stale'));
+    await userEvent.click(keep);
+    expect(putBody()).toMatchObject({ updatedAt: 'v2', description: 'My own words.' });
+    // Against what the person was last shown, not against the first version
+    expect(await dialog.findByText('Changed meanwhile: Name.')).toBeInTheDocument();
+
+    api.put.mockResolvedValueOnce(blade);
+    await userEvent.click(dialog.getByText(t.conflict.keepMine));
+    expect(putBody()).toMatchObject({ updatedAt: 'v3', name: 'Moonblade' });
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it.each(['homebrew_error_stale', 'homebrew_error_not_found'])(
+    'excluída em outro lugar (%s): dá para salvar como nova',
+    async (code) => {
+      const { dialog, save } = await editBlade();
+      api.get.mockResolvedValue([]);
+      api.put.mockImplementationOnce(() => refused(code));
+      await save();
+      expect(await dialog.findByText(t.conflict.goneTitle)).toBeInTheDocument();
+      expect(dialog.queryByText(t.conflict.loadLatest)).not.toBeInTheDocument();
+
+      api.post.mockResolvedValueOnce(blade);
+      await userEvent.click(dialog.getByText(t.conflict.saveAsNew));
+      const [path, body] = api.post.mock.calls[0];
+      expect(path).toBe('/api/homebrew/items');
+      expect(body).toMatchObject({ name: 'Moonblade', description: 'My own words.' });
+      expect(body).not.toHaveProperty('updatedAt');
+    },
+  );
+
+  it('sem conseguir ler a versão nova, fica a mensagem e o que foi escrito', async () => {
+    const { dialog, save } = await editBlade();
+    api.get.mockImplementation(() => refused('common_error_network'));
+    api.put.mockImplementation(() => refused('homebrew_error_stale'));
+    await save();
+    expect(
+      await dialog.findByText(messages.common.errors.homebrew_error_stale),
+    ).toBeInTheDocument();
+    expect(dialog.getByLabelText(t.form.notes)).toHaveValue('My own words.');
+    expect(dialog.getByText(t.form.saveChanges)).toBeEnabled();
+  });
+
+  it('a resposta de um formulário já fechado não mexe no seguinte', async () => {
+    const { dialog, save } = await editBlade();
+    let answer!: (error: Error) => void;
+    api.put.mockImplementationOnce(() => new Promise((_, reject) => (answer = reject)));
+    await save();
+    await userEvent.click(dialog.getByText(t.form.cancel));
+    await userEvent.click(await screen.findByRole('button', { name: t.new }));
+    answer(new Error('homebrew_error_stale'));
+    await waitFor(() => expect(api.get.mock.calls.length).toBeGreaterThan(1));
+    const next = within(screen.getByRole('dialog', { name: t.form.createTitle }));
+    expect(next.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('vale para as magias também', async () => {
+    api.get.mockResolvedValue([spell]);
+    renderWithProviders(<HomebrewSpellsSection query="" />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit Moonlit Bolt' }));
+    const dialog = within(screen.getByRole('dialog', { name: t.spellForm.editTitle }));
+    await userEvent.type(dialog.getByLabelText(t.spellForm.text), ' Mine.');
+    const newer = {
+      ...spell,
+      rangeUnit: 'mile',
+      rangeValue: 2,
+      homebrew: { updatedAt: 'v2', archived: false },
+    };
+    api.get.mockResolvedValue([newer]);
+    api.put.mockImplementationOnce(() => refused('homebrew_error_stale'));
+    await userEvent.click(dialog.getByText(t.form.saveChanges));
+    expect(await dialog.findByText('Changed meanwhile: Range.')).toBeInTheDocument();
+    api.put.mockResolvedValueOnce(newer);
+    await userEvent.click(dialog.getByText(t.conflict.keepMine));
+    expect(api.put.mock.calls.at(-1)![0]).toBe(`/api/homebrew/spells/${ID}`);
+    expect(putBody()).toMatchObject({ updatedAt: 'v2', description: 'A bolt. Mine.' });
+  });
+});
+
+describe('erros do formulário', () => {
+  it('o foco vai para o primeiro campo com erro, e o erro o descreve', async () => {
+    renderWithProviders(<HomebrewItemsSection query="" />);
+    await userEvent.click(await screen.findByRole('button', { name: t.new }));
+    const dialog = within(screen.getByRole('dialog', { name: t.form.createTitle }));
+    const dice = dialog.getByLabelText(t.form.damage);
+    await userEvent.clear(dice);
+    await userEvent.click(dialog.getByText(t.form.create));
+    const name = dialog.getByLabelText(t.form.name);
+    expect(name).toHaveFocus();
+    expect(name).toHaveAccessibleDescription('Write a name of up to 80 characters.');
+
+    await userEvent.type(name, 'Star bow');
+    await userEvent.click(dialog.getByText(t.form.create));
+    expect(dice).toHaveFocus();
+    expect(api.post).not.toHaveBeenCalled();
+  });
+
+  it('propriedades que não combinam: diz quais, marca as caixas e não grava', async () => {
+    renderWithProviders(<HomebrewItemsSection query="" />);
+    await userEvent.click(await screen.findByRole('button', { name: t.new }));
+    const dialog = within(screen.getByRole('dialog', { name: t.form.createTitle }));
+    await userEvent.type(dialog.getByLabelText(t.form.name), 'Odd blade');
+    const heavy = dialog.getByLabelText('Heavy');
+    const light = dialog.getByLabelText('Light');
+    await userEvent.click(heavy);
+    await userEvent.click(light);
+    await userEvent.click(dialog.getByText(t.form.create));
+
+    expect(light).toHaveFocus();
+    expect(heavy).toBeInvalid();
+    expect(light).toHaveAccessibleDescription(t.form.propertyConflicts['heavy-light']);
+    expect(api.post).not.toHaveBeenCalled();
+
+    await userEvent.click(heavy);
+    expect(light).toBeValid();
+    api.post.mockResolvedValueOnce(blade);
+    await userEvent.click(dialog.getByText(t.form.create));
+    expect(api.post).toHaveBeenCalledTimes(1);
+  });
+
+  it('aceita o dado e o alcance como as pessoas escrevem', async () => {
+    renderWithProviders(<HomebrewItemsSection query="" />);
+    await userEvent.click(await screen.findByRole('button', { name: t.new }));
+    const dialog = within(screen.getByRole('dialog', { name: t.form.createTitle }));
+    await userEvent.type(dialog.getByLabelText(t.form.name), 'Star bow');
+    const dice = dialog.getByLabelText(t.form.damage);
+    await userEvent.clear(dice);
+    await userEvent.type(dice, '2 D6');
+    await userEvent.click(dialog.getByLabelText('Ammunition'));
+    await userEvent.type(dialog.getByLabelText(t.form.range), '80 / 320');
+    api.post.mockResolvedValueOnce(blade);
+    await userEvent.click(dialog.getByText(t.form.create));
+    expect(api.post.mock.calls[0][1]).toMatchObject({
+      weapon: { damage: { dice: '2d6' }, range: '80/320' },
+    });
+  });
+
+  it('a magia também leva o foco ao primeiro erro', async () => {
+    api.get.mockResolvedValue([]);
+    renderWithProviders(<HomebrewSpellsSection query="" />);
+    await userEvent.click(await screen.findByRole('button', { name: t.spells.new }));
+    const dialog = within(screen.getByRole('dialog', { name: t.spellForm.createTitle }));
+    await userEvent.type(dialog.getByLabelText(t.form.name), 'Moonlit Bolt');
+    await userEvent.clear(dialog.getByLabelText(t.spellForm.rangeValue));
+    await userEvent.click(dialog.getByText(t.spellForm.create));
+    expect(dialog.getByLabelText(t.spellForm.rangeValue)).toHaveFocus();
+  });
+});

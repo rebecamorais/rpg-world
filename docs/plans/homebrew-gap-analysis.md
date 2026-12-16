@@ -99,7 +99,7 @@ O pedido preferia armas ou equipamento, e o código confirmou que era o mais per
 8. **Dado guardado que deixou de passar no schema** vira um item comum (sem a parte de arma) em vez de quebrar a ficha.
 9. **O mestre lê o homebrew que a ficha do jogador carrega, e só isso** (corrigido na revisão, M2 e M3): a função `character_homebrew_entries` serve a mochila, a Batalha e a rolagem do mestre, sem abrir a biblioteca do jogador.
 10. **Descrição passa pelo `RulesText`:** tags como `{@condition prone}` viram links para o livro do SRD da edição do item (`homebrew.rulesSource`), como o plano previa; é só texto do React, sem HTML. Na primeira versão os links apontavam para uma fonte `homebrew` que não existe.
-11. **Edição concorrente:** o formulário manda o `updatedAt` que carregou; se o item mudou depois, o servidor responde `homebrew_error_stale` (409) em vez de sobrescrever.
+11. **Edição concorrente:** o formulário manda o `updatedAt` que carregou; se o item mudou depois, o servidor responde `homebrew_error_stale` (409) em vez de sobrescrever. Desde a #419 o formulário guarda o que foi escrito, diz que campos mudaram e deixa escolher: carregar a versão salva, trocar pela minha (só sobre a versão mostrada) ou, se a entrada foi excluída, salvar como nova.
 
 ## Revisão de 13/12 (segunda sessão)
 
@@ -122,7 +122,7 @@ Revisão independente do PR (um agente sem o contexto da implementação, sobre 
 | B9  | Baixa     | Segunda revisão independente (no `7911e361`): `updatedAt` opcional deixava uma edição pela rota passar sem a conferência de versão | Corrigido: a rota de edição exige a versão; o app já mandava                                                                                                                                                                                                                                                                  |
 | B10 | Baixa     | Idem: a mensagem do teto falava só dos 200 ativos, também quando o teto atingido era o de 1000                                     | Corrigido: a mensagem cita os dois                                                                                                                                                                                                                                                                                            |
 | B11 | Baixa     | Idem: testes sem o código do erro, um insert sem conferir o erro, ficha apagada e baú da mesa sem teste                            | Corrigido: códigos `42501` e `23514`, o insert conferido, testes da ficha apagada e do baú                                                                                                                                                                                                                                    |
-| B12 | Baixa     | Idem: rolar uma arma homebrew **não equipada** dá "rolagem desconhecida" em vez de "item não equipado"                             | Aceito: só a mensagem; a rolagem não sai. Fica para a #400                                                                                                                                                                                                                                                                    |
+| B12 | Baixa     | Idem: rolar uma arma homebrew **não equipada** dá "rolagem desconhecida" em vez de "item não equipado"                             | Corrigido na #419                                                                                                                                                                                                                                                                                                             |
 | B13 | Baixa     | Idem: a lista do Homebrew mostrava a edição crua ("2024")                                                                          | Corrigido: o rótulo traduzido do formulário                                                                                                                                                                                                                                                                                   |
 
 ### Chave: decisão final
@@ -192,6 +192,12 @@ Três migrações, que só adicionam ou alargam: `20261213120000`, `202612131300
 5. **Itens mágicos** (G): bônus, cargas e sintonização na ficha, primeiro para o SRD.
 6. **Monstros** (G): depois de #287 (criaturas do SRD no combate).
 7. **Espécies, antecedentes, talentos, classes** (G a GG): depois que a ficha usar os do SRD.
+
+## Regras de salvar e dados estragados (#419, 16/12)
+
+- **Propriedades que não combinam são recusadas ao salvar:** Duas Mãos com Versátil, Pesada com Leve, Munição com Arremesso, Versátil ou Alcance, e Recarga sem Munição. Nenhuma arma dos dois SRDs quebra essas regras (um teste confere).
+- **Regra nova só vale ao salvar** (`homebrewItemInputSchema`); a leitura usa `homebrewItemStoredSchema`. Uma arma salva antes continua rolando, e o formulário só pede a correção quando a pessoa for editar.
+- **Um campo estragado não leva os outros:** o item aparece com os campos que ainda valem e a marca de dados estragados, o formulário abre com eles e nada rola dele (`roll_error_item_data_invalid`).
 
 ## Riscos conhecidos
 

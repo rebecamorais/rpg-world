@@ -27,6 +27,34 @@ export const HOMEBREW_ITEM_CATEGORIES = ['weapon', 'gear'] as const;
  */
 export const WEAPON_PROPERTIES = ['F', 'L', 'H', 'T', 'V', 'R', '2H', 'A', 'LD', 'S'] as const;
 
+type WeaponProperty = (typeof WEAPON_PROPERTIES)[number];
+
+/**
+ * Properties that contradict each other, or that the sheet would silently ignore together: the
+ * Battle treats a weapon with Ammunition as ranged only, so Thrown, Versatile and Reach never
+ * count on it. Every weapon of both SRDs passes (a test checks). Checked when someone saves, never
+ * when reading: a weapon saved before these rules keeps working.
+ */
+const PROPERTY_CONFLICTS = [
+  { id: 'two-handed-versatile', codes: ['2H', 'V'] },
+  { id: 'heavy-light', codes: ['H', 'L'] },
+  { id: 'ammunition-thrown', codes: ['A', 'T'] },
+  { id: 'ammunition-versatile', codes: ['A', 'V'] },
+  { id: 'ammunition-reach', codes: ['A', 'R'] },
+] as const satisfies readonly { id: string; codes: readonly WeaponProperty[] }[];
+
+/** Loading limits the ammunition fired: without Ammunition it says nothing. */
+const LOADING_ALONE = { id: 'loading-alone', codes: ['LD'] } as const;
+
+/** What is wrong with a weapon's set of properties: which rule, and the codes that break it. */
+export function weaponPropertyConflicts(properties: readonly string[]) {
+  const has = (code: string) => properties.includes(code);
+  return [
+    ...PROPERTY_CONFLICTS.filter(({ codes }) => codes.every(has)),
+    ...(has('LD') && !has('A') ? [LOADING_ALONE] : []),
+  ];
+}
+
 export const WEAPON_CATEGORIES = ['simple', 'martial'] as const;
 
 /** `1d8`, `2d6`, up to 99 dice of a real die, or a fixed number (the blowgun's `1`). */
@@ -66,7 +94,11 @@ const weaponSchema = z
     }
   });
 
-export const homebrewItemInputSchema = z
+/**
+ * An item as it may already be saved. Looser than what can be saved now (`homebrewItemInputSchema`):
+ * a rule added later must not turn a weapon someone is using into damaged data.
+ */
+export const homebrewItemStoredSchema = z
   .object({
     name: z.string().trim().min(1).max(HOMEBREW_ITEM_NAME_MAX),
     edition: z.enum(EDITIONS),
@@ -83,4 +115,55 @@ export const homebrewItemInputSchema = z
     }
   });
 
-export type HomebrewItemInput = z.infer<typeof homebrewItemInputSchema>;
+export type HomebrewItemInput = z.infer<typeof homebrewItemStoredSchema>;
+
+/** What the form and the routes accept. */
+export const homebrewItemInputSchema = homebrewItemStoredSchema.superRefine(({ weapon }, ctx) => {
+  if (!weapon) return;
+  for (const { id } of weaponPropertyConflicts(weapon.properties)) {
+    ctx.addIssue({ code: 'custom', path: ['weapon', 'properties'], message: id });
+  }
+  if (weapon.range && Number(RANGE.exec(weapon.range)?.[1]) === 0) {
+    ctx.addIssue({ code: 'custom', path: ['weapon', 'range'], message: 'range-zero' });
+  }
+});
+
+/**
+ * What can still be read of saved data that fails the schema (a write that skipped the app): each
+ * field that is valid by itself, the rest left out. Never thrown away in silence: the entry is
+ * marked `invalid`, nothing rolls from it, and the form opens with what is here.
+ */
+export function salvageHomebrewItem(raw: Record<string, unknown>): Partial<
+  Omit<HomebrewItemInput, 'weapon'>
+> & {
+  weapon?: Partial<NonNullable<HomebrewItemInput['weapon']>>;
+} {
+  const { weapon: _, ...shape } = homebrewItemStoredSchema.shape;
+  const item = validFields(shape, raw) as Partial<Omit<HomebrewItemInput, 'weapon'>>;
+  if (item.category === 'gear' || !isRecord(raw.weapon)) return item;
+  const { properties } = raw.weapon;
+  return {
+    ...item,
+    weapon: {
+      ...(validFields(weaponSchema.shape, raw.weapon) as Partial<
+        NonNullable<HomebrewItemInput['weapon']>
+      >),
+      // One unknown code doesn't cost the others
+      ...(Array.isArray(properties) && {
+        properties: WEAPON_PROPERTIES.filter((code) => properties.includes(code)),
+      }),
+    },
+  };
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+function validFields(shape: Record<string, z.ZodType>, raw: Record<string, unknown>) {
+  return Object.fromEntries(
+    Object.entries(shape).flatMap(([key, schema]) => {
+      const parsed = schema.safeParse(raw[key]);
+      return parsed.success && parsed.data !== undefined ? [[key, parsed.data]] : [];
+    }),
+  );
+}

@@ -215,25 +215,66 @@ describe('itens homebrew de D&D 5e', () => {
     expect(found.map((i) => i.key)).toEqual([mine.key]);
   });
 
-  it('dados guardados que não passam mais no schema viram um item comum, sem quebrar a ficha', () => {
-    const dto = toHomebrewItemDto({
-      id: '00000000-0000-4000-8000-000000000009',
-      ownerId: OWNER,
-      system: 'dnd_5e',
-      type: 'item',
-      name: 'Old thing',
-      data: { edition: '2014', category: 'weapon', weapon: { damage: 'lots' } },
-      schemaVersion: 1,
-      createdAt: '',
-      updatedAt: '',
-      archivedAt: null,
+  describe('dados guardados que não passam no schema', () => {
+    const stored = (data: unknown) =>
+      toHomebrewItemDto({
+        id: '00000000-0000-4000-8000-000000000009',
+        ownerId: OWNER,
+        system: 'dnd_5e',
+        type: 'item',
+        name: 'Old thing',
+        data,
+        schemaVersion: 1,
+        createdAt: '',
+        updatedAt: '',
+        archivedAt: null,
+      });
+    const { name: _, ...BLADE_DATA } = BLADE;
+
+    it('um campo estragado não leva os outros: o resto da arma continua lá', () => {
+      const dto = stored({
+        ...BLADE_DATA,
+        weight: 'heavy',
+        weapon: { ...BLADE.weapon, versatile: '1d7', properties: ['F', 'X', 'V'] },
+      });
+      expect(dto).toMatchObject({
+        edition: '2024',
+        category: 'weapon',
+        description: 'Glows faintly.',
+        weight: null,
+        weaponCategory: 'martial',
+        damage: { dice: '1d8', type: 'radiant' },
+        versatile: null,
+        properties: ['F', 'V'],
+        homebrew: { invalid: true },
+      });
     });
-    expect(dto).toMatchObject({
-      name: 'Old thing',
-      edition: '2014',
-      category: 'gear',
-      damage: null,
-      homebrew: { invalid: true },
+
+    it('o que não é arma não ganha dados de arma', () => {
+      expect(stored({ ...BLADE_DATA, category: 'gear' })).toMatchObject({
+        category: 'gear',
+        damage: null,
+        properties: [],
+        homebrew: { invalid: true },
+      });
+    });
+
+    it.each([
+      ['nada', null],
+      ['uma lista', []],
+      ['arma sem objeto', { edition: '2014', category: 'weapon', weapon: 'sword' }],
+      ['dano sem objeto', { edition: '2014', category: 'weapon', weapon: { damage: 'lots' } }],
+      ['propriedades sem lista', { edition: '1999', weapon: { properties: 'F' } }],
+    ])('%s: ainda aparece, sem quebrar a ficha', (_, data) => {
+      const dto = stored(data);
+      expect(dto).toMatchObject({ name: 'Old thing', damage: null, properties: [] });
+      expect(dto.homebrew?.invalid).toBe(true);
+    });
+
+    it('uma arma salva antes da regra de propriedades continua boa', () => {
+      const dto = stored({ ...BLADE_DATA, weapon: { ...BLADE.weapon, properties: ['V', '2H'] } });
+      expect(dto.homebrew?.invalid).toBeUndefined();
+      expect(dto).toMatchObject({ properties: ['V', '2H'], versatile: '1d10' });
     });
   });
 });

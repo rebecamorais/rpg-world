@@ -7,7 +7,9 @@ import {
   type HomebrewItemInput,
   homebrewItemInputSchema,
   homebrewItemKey,
+  homebrewItemStoredSchema,
   parseHomebrewItemKey,
+  salvageHomebrewItem,
 } from '@shared/systems/dnd5e/homebrew/homebrew-item';
 import { toDbSystem } from '@shared/systems/registry';
 
@@ -23,17 +25,14 @@ import type { HomebrewEntry, HomebrewEntryRepo } from '../domain/homebrew-entry.
 const SYSTEM = toDbSystem('dnd5e');
 
 /**
- * The entry as an item. Stored data that no longer passes the schema (a rule tightened later) is
- * still shown, as a plain item without the weapon part, rather than breaking the sheet.
+ * The entry as an item. Stored data that fails the schema (a write that skipped the app) is still
+ * shown, with the fields that can be read, rather than breaking the sheet; marked `invalid`, so
+ * nothing rolls from it.
  */
 export function toHomebrewItemDto(entry: HomebrewEntry): ItemDto {
-  const parsed = homebrewItemInputSchema.safeParse({
-    ...(entry.data as object),
-    name: entry.name,
-  });
-  const item: Partial<HomebrewItemInput> = parsed.success
-    ? parsed.data
-    : { edition: (entry.data as { edition?: '2014' | '2024' })?.edition, category: 'gear' };
+  const raw = { ...(entry.data as object), name: entry.name };
+  const parsed = homebrewItemStoredSchema.safeParse(raw);
+  const item = parsed.success ? parsed.data : salvageHomebrewItem(raw);
   const weapon = item.weapon;
   const edition = item.edition === '2014' ? '2014' : '2024';
   return {
@@ -48,9 +47,9 @@ export function toHomebrewItemDto(entry: HomebrewEntry): ItemDto {
     strength: null,
     stealthDisadvantage: false,
     ac: null,
-    damage: weapon ? { ...weapon.damage } : null,
+    damage: weapon?.damage ? { ...weapon.damage } : null,
     versatile: weapon?.versatile ?? null,
-    properties: weapon ? [...weapon.properties] : [],
+    properties: [...(weapon?.properties ?? [])],
     range: weapon?.range ?? null,
     magic: false,
     untranslated: false,
@@ -60,7 +59,7 @@ export function toHomebrewItemDto(entry: HomebrewEntry): ItemDto {
       rulesSource: editionSource(edition),
       ...(!parsed.success && { invalid: true as const }),
     },
-    ...(weapon && { weaponCategory: weapon.weaponCategory }),
+    ...(weapon?.weaponCategory && { weaponCategory: weapon.weaponCategory }),
   };
 }
 

@@ -325,6 +325,31 @@ describe('Dnd5eRoller: ações (#366)', () => {
         RollErrorCodes.UNKNOWN_ROLL,
       );
     });
+
+    // The facts bring a homebrew item only for an equipped stack: unequipped, there is no item
+    it('guardada na mochila: diz que não está equipada, não que a rolagem é desconhecida', () => {
+      expect(
+        codeOf(() =>
+          armed.roll({
+            character: sheet({ edition: '2024' }),
+            what: `action:gen:${KEY}:melee:attack`,
+            mode: 'normal',
+            conditions: [],
+            stacks: [{ ref: KEY, equipped: false }],
+            random: faceSource(10),
+          }),
+        ),
+      ).toBe(RollErrorCodes.ITEM_NOT_EQUIPPED);
+    });
+
+    it('equipada com os dados estragados: não rola, e diz por quê', () => {
+      const damaged = { ...blade, homebrew: { ...blade.homebrew, invalid: true as const } };
+      for (const rolled of ['attack', 'damage:0']) {
+        expect(codeOf(() => rollBlade(`action:gen:${KEY}:melee:${rolled}`, damaged))).toBe(
+          RollErrorCodes.ITEM_DATA_INVALID,
+        );
+      }
+    });
   });
 
   it('o maior id gerado das duas fontes cabe no limite do what (140)', () => {

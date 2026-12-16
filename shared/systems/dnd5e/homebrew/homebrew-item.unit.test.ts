@@ -1,4 +1,4 @@
-import { readdirSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -9,7 +9,9 @@ import {
   HOMEBREW_ITEM_NAME_MAX,
   homebrewItemInputSchema,
   homebrewItemKey,
+  homebrewItemStoredSchema,
   parseHomebrewItemKey,
+  weaponPropertyConflicts,
 } from './homebrew-item';
 
 const ID = '3f1c2b9a-4d5e-4f60-8a7b-1c2d3e4f5a6b';
@@ -159,6 +161,57 @@ describe('item homebrew', () => {
         weapon: { ...longsword.weapon, onHit: 'alert(1)' },
       }).success,
     ).toBe(false);
+  });
+});
+
+describe('propriedades que não combinam', () => {
+  const weaponWith = (properties: string[]) => ({
+    ...longsword,
+    weapon: {
+      ...longsword.weapon,
+      properties,
+      versatile: properties.includes('V') ? '1d10' : undefined,
+      range: properties.some((code) => code === 'A' || code === 'T') ? '20/60' : undefined,
+    },
+  });
+
+  it.each([
+    ['two-handed-versatile', ['2H', 'V']],
+    ['heavy-light', ['H', 'L']],
+    ['ammunition-thrown', ['A', 'T']],
+    ['ammunition-versatile', ['A', 'V']],
+    ['ammunition-reach', ['A', 'R']],
+    ['loading-alone', ['LD']],
+  ])('%s: recusada ao salvar, e a já salva continua lida', (id, properties) => {
+    const result = homebrewItemInputSchema.safeParse(weaponWith(properties));
+    expect(result.error?.issues).toMatchObject([{ path: ['weapon', 'properties'], message: id }]);
+    expect(homebrewItemStoredSchema.safeParse(weaponWith(properties)).success).toBe(true);
+  });
+
+  it.each([[['F', 'L', 'T']], [['A', '2H', 'H', 'LD']], [['A', 'L', 'LD']], [['T', 'V']], [[]]])(
+    'aceita %j',
+    (properties) => {
+      expect(homebrewItemInputSchema.safeParse(weaponWith(properties)).success).toBe(true);
+    },
+  );
+
+  it.each(['srd-5.1', 'srd-5.2'])('nenhuma arma do %s quebra uma regra', (source) => {
+    const items = JSON.parse(
+      readFileSync(join(process.cwd(), `content/dnd5e/${source}/items.json`), 'utf8'),
+    ) as { id: string; category: string; properties?: string[] }[];
+    const weapons = items.filter(({ category }) => category === 'weapon');
+    expect(weapons.length).toBeGreaterThan(30);
+    expect(
+      weapons.filter(({ properties }) => weaponPropertyConflicts(properties ?? []).length > 0),
+    ).toEqual([]);
+  });
+
+  it('recusa alcance normal zero', () => {
+    const bow = weaponWith(['A']);
+    const zero = { ...bow, weapon: { ...bow.weapon, range: '0/60' } };
+    expect(homebrewItemInputSchema.safeParse(zero).error?.issues).toMatchObject([
+      { path: ['weapon', 'range'], message: 'range-zero' },
+    ]);
   });
 });
 

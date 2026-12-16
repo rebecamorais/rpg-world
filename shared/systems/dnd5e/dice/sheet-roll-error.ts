@@ -2,6 +2,8 @@
 export type SheetRollErrorCode =
   | 'unknown-roll'
   | 'item-not-equipped'
+  /** A homebrew item whose saved data no longer passes the schema. */
+  | 'item-data-invalid'
   /** A spell the sheet doesn't have (or that the reader can't see). */
   | 'spell-not-known'
   /** A homebrew spell whose saved data no longer passes the schema. */

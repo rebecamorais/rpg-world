@@ -70,6 +70,8 @@ export function HomebrewSpellsSection({ query }: { query: string }) {
             spell={editor.editing === 'new' ? null : editor.editing}
             saving={editor.saving}
             serverError={editor.serverError}
+            conflict={editor.conflict}
+            onLoadLatest={editor.loadLatest}
             onSave={editor.save}
             onCancel={editor.close}
           />

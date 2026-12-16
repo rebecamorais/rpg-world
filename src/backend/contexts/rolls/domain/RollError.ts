@@ -13,6 +13,8 @@ export const RollErrorCodes = {
   UNKNOWN_ROLL: 'roll_error_unknown_roll',
   /** An action of the sheet that is not in its Battle: its item is not equipped, or gone. */
   ITEM_NOT_EQUIPPED: 'roll_error_item_not_equipped',
+  /** A homebrew item whose saved data is damaged: nothing rolls from it until it is fixed. */
+  ITEM_DATA_INVALID: 'roll_error_item_data_invalid',
   /** A spell the sheet doesn't have, or one the actor can't read. */
   SPELL_NOT_KNOWN: 'roll_error_spell_not_known',
   /** A homebrew spell whose saved data is damaged: nothing rolls from it until it is fixed. */

@@ -627,6 +627,63 @@ describe('POST /api/rolls (Integration)', () => {
       expect(forged.status).toBe(400);
     });
 
+    it('arma homebrew: equipada rola; guardada diz que não está equipada; estragada diz por quê', async () => {
+      const { HomebrewItems } =
+        await import('@backend/contexts/homebrew/dnd5e/dnd5e-homebrew-items');
+      const { SupabaseHomebrewEntryRepository } =
+        await import('@backend/contexts/homebrew/infrastructure/supabase-homebrew-entry.repository');
+      const items = new HomebrewItems(new SupabaseHomebrewEntryRepository(player.client));
+      const weapon = {
+        name: 'Moonblade',
+        edition: '2014',
+        category: 'weapon',
+        weapon: {
+          weaponCategory: 'martial',
+          damage: { dice: '1d8', type: 'radiant' },
+          properties: [],
+        },
+      };
+      const { key, id } = await items.create(player.userId, weapon);
+      const what = `action:gen:${key}:melee:attack`;
+      const roll = () => rollAs(player, { characterId: heroId, target: 'self', what });
+
+      expect(await roll()).toMatchObject({
+        status: 400,
+        body: { error: 'roll_error_unknown_roll' },
+      });
+      await carry(heroId, key, false);
+      expect(await roll()).toMatchObject({
+        status: 400,
+        body: { error: 'roll_error_item_not_equipped' },
+      });
+
+      const equipped = await player.client
+        .from('inventory_items')
+        .update({ equipped: true })
+        .eq('item_ref', key);
+      expect(equipped.error).toBeNull();
+      expect((await roll()).status).toBe(200);
+
+      // Saved before the rule on properties (both hands and versatile): it keeps rolling
+      const { name: _, ...data } = weapon;
+      const save = async (changed: object) => {
+        const { error } = await player.client
+          .from('homebrew_entries')
+          .update({ data: { ...data, weapon: { ...weapon.weapon, ...changed } } })
+          .eq('id', id);
+        expect(error).toBeNull();
+      };
+      await save({ properties: ['2H', 'V'], versatile: '1d10' });
+      expect((await roll()).status).toBe(200);
+
+      // Written straight through the Data API, it no longer passes the schema: nothing rolls
+      await save({ range: 'far' });
+      expect(await roll()).toMatchObject({
+        status: 400,
+        body: { error: 'roll_error_item_data_invalid' },
+      });
+    });
+
     it('ação sem personagem: roll_error_character_required', async () => {
       const { status, body } = await rollAs(player, { target: 'self', what: attack });
       expect(status).toBe(400);

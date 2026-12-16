@@ -23,6 +23,8 @@ export interface WeaponItem {
    * proficiency covers it. Ignored for an SRD weapon, which the table already knows.
    */
   weaponCategory?: 'simple' | 'martial' | null;
+  /** Homebrew whose saved data is damaged: it shows what could be read, and nothing rolls from it. */
+  homebrew?: { invalid?: true };
 }
 
 type AttackAbility = 'auto' | 'STR' | 'DEX';
@@ -92,7 +94,8 @@ function formsOf(item: WeaponItem): ActionForm[] {
 /**
  * One action per way of using the weapon (melee, ranged, thrown), each with the default attack
  * (`1d20 + [PROF] + <ability>`) and damage (`<item dice> + <ability>`, the versatile dice as a
- * second line of the melee one). An item without damage generates nothing.
+ * second line of the melee one). An item without damage, or with damaged data, generates
+ * nothing.
  */
 export function generateActions(
   item: WeaponItem,
@@ -101,7 +104,7 @@ export function generateActions(
     weaponProficiencies,
   }: { attributes: Record<AttributeKey, number>; weaponProficiencies: readonly string[] },
 ): GeneratedAction[] {
-  if (!item.damage) return [];
+  if (!item.damage || item.homebrew?.invalid) return [];
   const { damage } = item;
   const proficient = isProficientWith(
     item.id,
