@@ -23,9 +23,9 @@ export function GroupedItemList({ entries, onQuantity, onRemove }: Props) {
   const t = useTranslations('characters.inventory');
   const fmt = useItemFormat();
   const baseId = useId();
+  const isRemoved = useIsRemoved();
   // Here and not in the row: a row still saving is replaced by the server's (a new id, so a new
   // element), and its open details have to go with it
-  const isRemoved = useIsRemoved();
   const [opened, setOpened] = useState<OpenedEntry[]>([]);
   const current = opened.flatMap((o) => followEntry(o, entries, isRemoved) ?? []);
   if (current.length !== opened.length || current.some((o, i) => o !== opened[i])) {
