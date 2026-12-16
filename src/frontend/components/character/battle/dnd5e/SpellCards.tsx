@@ -28,6 +28,7 @@ export function SpellCards({
   ready,
   failed = false,
   castingLoading = false,
+  castingFailed = false,
   system,
   slots,
   roller,
@@ -41,6 +42,8 @@ export function SpellCards({
   failed?: boolean;
   /** The class data is still on its way: "no spellcasting" can't be told yet. */
   castingLoading?: boolean;
+  /** The class data could not be read: what it would give isn't known. */
+  castingFailed?: boolean;
   system: MagicSystem | null;
   slots: Slots;
   roller: Roller;
@@ -96,16 +99,25 @@ export function SpellCards({
             <Stat label={t('spellAbility')} value={tAttributes(casting.ability)} />
           )}
         </dl>
-      ) : castingLoading ? (
-        <p aria-busy="true" className="text-muted-foreground text-sm">
-          {t('castingLoading')}
-        </p>
-      ) : (
-        <p className="text-muted-foreground text-sm">{t('noCasting')}</p>
+      ) : null}
+      {/* Without the class an attack may be missing only because it isn't known yet */}
+      {!casting?.attack &&
+        (castingLoading ? (
+          <p aria-busy="true" className="text-muted-foreground text-sm">
+            {t('castingLoading')}
+          </p>
+        ) : castingFailed ? (
+          <p role="alert" className="text-destructive text-sm">
+            {t('castingFailed')}
+          </p>
+        ) : (
+          <p className="text-muted-foreground text-sm">
+            {t(casting ? 'noSpellAttack' : 'noCasting')}
+          </p>
+        ))}
+      {(casting?.attack || !casting) && (
+        <p className="text-caption text-muted-foreground">{t('spellsHint')}</p>
       )}
-      <p className="text-caption text-muted-foreground">
-        {t(casting && !casting.attack ? 'noSpellAttack' : 'spellsHint')}
-      </p>
       {!ready && spells.length === 0 && (
         <p aria-busy="true" className="text-muted-foreground text-sm">
           {t('spellsLoading')}

@@ -155,6 +155,20 @@ describe('SpellcastingNumbers', () => {
     expect(screen.getByRole('button', { name: 'Set by hand: Save DC' })).toBeInTheDocument();
   });
 
+  it('"Set by hand" with something that is not a number keeps the field and says what is wrong', async () => {
+    const { sent } = show({
+      class: 'Wizard / Cleric',
+      spellSlots: { '1': { max: 4, used: 0 } },
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'Set by hand: Save DC' }));
+    await userEvent.keyboard('abc');
+    await userEvent.tab();
+
+    expect(dc()).toHaveValue('abc');
+    expect(dc()).toBeInvalid();
+    expect(sent()).toEqual({});
+  });
+
   it('typing the same number as the automatic one makes it manual', async () => {
     const { sent } = show();
 

@@ -151,10 +151,15 @@ function CastingNumber({
           reportSame={!number?.fixed}
           min={-LIMIT}
           max={LIMIT}
-          onValueChange={onChange}
+          onValueChange={(value) => {
+            onChange(value);
+            setAdding(false);
+          }}
           onBlur={(e) => {
-            // Left without a number; switching windows doesn't count as leaving
-            if (!number && document.activeElement !== e.currentTarget) setAdding(false);
+            // Left empty; switching windows doesn't count as leaving, and a text that isn't a number
+            // stays, with what is wrong
+            const { value } = e.currentTarget;
+            if (!value.trim() && document.activeElement !== e.currentTarget) setAdding(false);
           }}
           showIcon={false}
           className="field-sizing-content h-7 w-auto min-w-[2ch] p-0 text-center font-mono text-xl font-bold focus-visible:px-1 md:text-xl pointer-coarse:h-11 pointer-coarse:min-w-11"

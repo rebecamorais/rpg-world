@@ -188,6 +188,7 @@ export function BattleView() {
               ready={sheet.spellsReady}
               failed={sheet.spellsFailed}
               castingLoading={sheet.castingLoading}
+              castingFailed={sheet.castingFailed}
               system={magicSystemOf(character)}
               slots={character.spellSlots ?? {}}
               roller={roller}

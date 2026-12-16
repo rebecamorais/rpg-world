@@ -174,7 +174,7 @@ function NumberInput({
             setEdit(null);
             setShowError(false);
           } else {
-            setShowError(true);
+            setShowError(invalid);
           }
           onBlur?.(e);
         }}

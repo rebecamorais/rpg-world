@@ -82,6 +82,15 @@ describe('NumberInput', () => {
     expect(onValueChange).toHaveBeenLastCalledWith(9);
   });
 
+  it('sem número ainda: sair vazio não é erro, nem ao voltar e começar um negativo', async () => {
+    renderWithProviders(<NumberInput aria-label="Speed" value={null} onValueChange={vi.fn()} />);
+    await userEvent.click(field());
+    fireEvent.blur(field());
+    fireEvent.focus(field());
+    await userEvent.keyboard('-');
+    expect(field()).not.toHaveAttribute('aria-invalid');
+  });
+
   it('um clique deixa o cursor onde caiu, sem selecionar', async () => {
     renderWithProviders(<Harness initial={30} />);
     await userEvent.click(field());
