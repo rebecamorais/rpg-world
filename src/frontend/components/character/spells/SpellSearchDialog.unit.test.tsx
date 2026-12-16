@@ -442,6 +442,35 @@ describe('SpellSearchDialog', () => {
       expect(await screen.findByText('Spell 0')).toBeInTheDocument();
     });
 
+    it('enquanto a busca nova carrega, não anuncia o total da antiga', async () => {
+      homebrew = [homebrewSpell('Loose Bolt', [])];
+      renderDialog();
+      await waitFor(() => expect(status()).toHaveTextContent('30 SRD spells and 1 of your own'));
+      let open!: () => void;
+      const gate = new Promise<void>((resolve) => (open = resolve));
+      api.get.mockImplementation(() => gate.then(() => ({ data: [], total: 0 })));
+
+      await userEvent.type(screen.getByRole('searchbox', { name: t.searchLabel }), 'bolt');
+      await waitFor(() => expect(status()).toHaveTextContent(t.loading));
+      open();
+      await waitFor(() => expect(status()).toHaveTextContent('0 SRD spells and 1 of your own'));
+    });
+
+    it('se as do SRD não carregam, diz isso, não "nenhuma"', async () => {
+      homebrew = [homebrewSpell('Loose Bolt', [])];
+      const answer = api.get.getMockImplementation()!;
+      api.get.mockImplementation(async (url: string) => {
+        if (url.startsWith('/api/spells')) throw new Error('down');
+        return answer(url);
+      });
+      renderDialog();
+
+      expect(await screen.findByText(t.loadError)).toHaveAttribute('role', 'alert');
+      expect(screen.getByText('Loose Bolt')).toBeInTheDocument();
+      expect(status()).toBeEmptyDOMElement();
+      expect(screen.queryByText(t.noSrdSpellsFound)).not.toBeInTheDocument();
+    });
+
     it('com o nível estragado, não entra no filtro de truques', async () => {
       const broken = homebrewSpell('Broken Bolt', []);
       homebrew = [

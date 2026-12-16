@@ -75,6 +75,26 @@ const DAMAGED: Spell = {
 };
 
 describe('Spellbook: magia homebrew com o nível estragado (#420)', () => {
+  it('um truque que ficou marcado como preparado pode ser desmarcado; os outros não têm botão', () => {
+    renderWithProviders(
+      <Spellbook
+        characterSpells={[spell('light', 'Light', 0), spell('spark', 'Spark', 0, true)]}
+        onTogglePrepared={vi.fn()}
+      />,
+    );
+    expect(within(card('Spark')).getByRole('button', { name: t.unprepareSpell })).toBeEnabled();
+    expect(within(card('Light')).queryByRole('button', { name: /repare/ })).not.toBeInTheDocument();
+  });
+
+  it('aberta, o texto de níveis maiores não fala de truque', async () => {
+    renderWithProviders(
+      <Spellbook characterSpells={[{ ...DAMAGED, higherLevel: 'More light.' }]} />,
+    );
+    await userEvent.click(screen.getByRole('button', { name: /Broken Bolt/ }));
+    expect(await screen.findByText(new RegExp(t.atHigherLevels))).toBeInTheDocument();
+    expect(screen.queryByText(new RegExp(t.cantripUpgrade))).not.toBeInTheDocument();
+  });
+
   it('não passa por truque: fica num grupo próprio, no fim, e dá para despreparar', async () => {
     const onTogglePrepared = vi.fn();
     renderWithProviders(

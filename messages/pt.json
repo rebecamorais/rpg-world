@@ -840,6 +840,7 @@
     "allSchools": "Todas as escolas",
     "allClasses": "Todas as classes",
     "noSpellsFound": "Nenhuma magia encontrada.",
+    "loadError": "Não deu para carregar as magias. Tente de novo daqui a pouco.",
     "foundWithHomebrew": "{srd, plural, one {# magia do SRD} other {# magias do SRD}} e {own, plural, one {# sua} other {# suas}}",
     "noSrdSpellsFound": "Nenhuma magia do SRD encontrada.",
     "clearFilters": "Limpar todos os filtros",

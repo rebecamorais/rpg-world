@@ -64,6 +64,8 @@ export const SpellCard = React.memo(function SpellCard({
   // This spell's own write, not the whole list's: the other cards stay usable meanwhile
   const pending = useIsSpellPending(spell.id, characterId);
 
+  // A cantrip is never prepared, but one left marked (its author changed the level) can be unmarked
+  const canPrepare = listedLevel(spell) !== 0 || spell.isPrepared;
   const quickAction = onLearnSpell ? (
     <LearnSpellAction
       isLearned={!!isLearned}
@@ -73,7 +75,7 @@ export const SpellCard = React.memo(function SpellCard({
       onLearn={() => onLearnSpell(spell.id)}
       onForget={() => onForgetSpell?.(spell.id)}
     />
-  ) : onTogglePrepared && listedLevel(spell) > 0 ? (
+  ) : onTogglePrepared && canPrepare ? (
     <PrepareSpellAction
       isPrepared={!!spell.isPrepared}
       prepareLabel={displayValues.prepareLabel}

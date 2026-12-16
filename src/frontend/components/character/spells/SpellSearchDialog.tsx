@@ -143,6 +143,7 @@ export default function SpellSearchDialog({
     data: paginatedSpells,
     isLoading,
     isPlaceholderData,
+    isError: srdFailed,
   } = useSpells({
     page,
     limit: PAGE_SIZE,
@@ -169,6 +170,7 @@ export default function SpellSearchDialog({
     return { homebrewMatches: matches, homebrewHidden: found.length - matches.length };
   }, [homebrewSpells, search, filters]);
 
+  // `totalItems` is still the old search's while a new one loads (`isPlaceholderData`)
   const spells = paginatedSpells?.data || [];
   const totalItems = paginatedSpells?.total || 0;
   const totalPages = Math.ceil(totalItems / PAGE_SIZE);
@@ -404,11 +406,13 @@ export default function SpellSearchDialog({
         </DialogHeader>
 
         <p role="status" className="sr-only">
-          {isLoading
-            ? t('loading')
-            : homebrewMatches.length > 0
-              ? t('foundWithHomebrew', { srd: totalItems, own: homebrewMatches.length })
-              : tCharacters('spellCount', { count: totalItems })}
+          {srdFailed
+            ? ''
+            : isLoading || isPlaceholderData
+              ? t('loading')
+              : homebrewMatches.length > 0
+                ? t('foundWithHomebrew', { srd: totalItems, own: homebrewMatches.length })
+                : tCharacters('spellCount', { count: totalItems })}
         </p>
 
         <div
@@ -460,6 +464,10 @@ export default function SpellSearchDialog({
                 <SpellCardSkeleton key={i} />
               ))}
             </div>
+          ) : srdFailed ? (
+            <p role="alert" className="text-destructive text-sm">
+              {t('loadError')}
+            </p>
           ) : spells.length === 0 ? (
             <EmptyState
               icon="Search"
