@@ -188,7 +188,7 @@ describe('firstServedFile', () => {
   it('lets a freshly restored project through: rows in the list, no files behind them', async () => {
     const { api } = fakeBucket({ 'user-1/avatar': 'x', 'user-2/avatar': 'y' });
     api.download = async () => {
-      throw Object.assign(new Error('Object not found'), { status: 400, statusCode: '404' });
+      throw Object.assign(new Error('Internal Server Error'), { status: 500, statusCode: '500' });
     };
 
     expect(await firstServedFile(api)).toBeNull();
@@ -207,7 +207,10 @@ describe('firstServedFile', () => {
   it.each([
     [{ status: 404 }, true],
     [{ status: 400, statusCode: '404' }, true],
+    // A row with no file behind it
+    [{ status: 500, statusCode: '500' }, true],
     [{ status: 429 }, false],
+    [{ status: 503, statusCode: '503' }, false],
     [new TypeError('fetch failed'), false],
     [undefined, false],
   ])('%o means the file is missing: %s', (error, missing) => {

@@ -112,7 +112,7 @@ O jeito seguro é restaurar num **projeto novo** e trocar as variáveis na Verce
    unset SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY
    ```
 
-   O comando mostra o endereço do projeto e para se ele já servir algum arquivo, para uma URL trocada não escrever por cima da produção. Se um envio parou no meio, confira primeiro que o endereço é o do projeto **novo**; só então esvazie o bucket dele pelo painel e rode de novo. Cada arquivo é baixado de volta e conferido, e o que o banco lista mas não está na cópia aparece como falha. Até este passo a lista de arquivos existe, mas as imagens dão erro.
+   O comando mostra o endereço do projeto (confira que é o novo) e para se ele já servir algum arquivo, ou se o Storage não responder, para uma URL trocada não escrever por cima da produção. Se um envio parou no meio, confira primeiro que o endereço é o do projeto **novo**; só então esvazie o bucket dele pelo painel e rode de novo. Cada arquivo é baixado de volta e conferido, e o que o banco lista mas não está na cópia aparece como falha. Até este passo a lista de arquivos existe, mas as imagens dão erro.
 
 5. Refaça no projeto novo o que não está no banco: configurações de Auth (URLs de redirect, provedores, SMTP, modelos de e-mail), de Realtime (acesso público aos canais), da Data API e do Storage, e os secrets. O projeto novo nasce com os padrões: compare tela por tela com o antigo.
    Se o dump for anterior a alguma migration da `main`, aplique as que faltam antes do redeploy, senão o código novo roda num schema velho: o `deploy-migrations.yml` só roda num merge que mexa em `database/migrations/`. Sem `--remote`, o `db push` vai para o banco **local**; com `--dry-run` ele só mostra o que aplicaria. Numa pasta vazia **fora** do repositório:
