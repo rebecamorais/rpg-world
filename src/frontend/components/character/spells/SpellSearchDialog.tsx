@@ -144,6 +144,7 @@ export default function SpellSearchDialog({
     isLoading,
     isPlaceholderData,
     isError: srdFailed,
+    refetch: retrySrd,
   } = useSpells({
     page,
     limit: PAGE_SIZE,
@@ -465,9 +466,14 @@ export default function SpellSearchDialog({
               ))}
             </div>
           ) : srdFailed ? (
-            <p role="alert" className="text-destructive text-sm">
-              {t('loadError')}
-            </p>
+            <div className="flex flex-col items-start gap-3">
+              <p role="alert" className="text-destructive text-sm">
+                {t('loadError')}
+              </p>
+              <Button variant="outline" className="pointer-coarse:h-11" onClick={() => retrySrd()}>
+                {t('retry')}
+              </Button>
+            </div>
           ) : spells.length === 0 ? (
             <EmptyState
               icon="Search"

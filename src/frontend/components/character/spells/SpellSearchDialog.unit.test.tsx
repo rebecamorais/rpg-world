@@ -469,6 +469,11 @@ describe('SpellSearchDialog', () => {
       expect(screen.getByText('Loose Bolt')).toBeInTheDocument();
       expect(status()).toBeEmptyDOMElement();
       expect(screen.queryByText(t.noSrdSpellsFound)).not.toBeInTheDocument();
+
+      api.get.mockImplementation(answer);
+      await userEvent.click(screen.getByRole('button', { name: t.retry }));
+      expect(await screen.findByText('Spell 0')).toBeInTheDocument();
+      expect(screen.queryByText(t.loadError)).not.toBeInTheDocument();
     });
 
     it('com o nível estragado, não entra no filtro de truques', async () => {

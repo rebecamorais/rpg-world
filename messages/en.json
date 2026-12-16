@@ -841,6 +841,7 @@
     "allClasses": "All classes",
     "noSpellsFound": "No spells found.",
     "loadError": "The spells couldn't be loaded. Try again in a moment.",
+    "retry": "Try again",
     "foundWithHomebrew": "{srd, plural, one {# SRD spell} other {# SRD spells}} and {own, plural, one {# of your own} other {# of your own}}",
     "noSrdSpellsFound": "No SRD spell matches.",
     "clearFilters": "Clear all filters",

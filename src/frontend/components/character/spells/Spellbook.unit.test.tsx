@@ -75,7 +75,7 @@ const DAMAGED: Spell = {
 };
 
 describe('Spellbook: magia homebrew com o nível estragado (#420)', () => {
-  it('um truque que ficou marcado como preparado pode ser desmarcado; os outros não têm botão', () => {
+  it('um truque que ficou marcado como preparado pode ser desmarcado; os outros não têm botão', async () => {
     renderWithProviders(
       <Spellbook
         characterSpells={[spell('light', 'Light', 0), spell('spark', 'Spark', 0, true)]}
@@ -84,6 +84,10 @@ describe('Spellbook: magia homebrew com o nível estragado (#420)', () => {
     );
     expect(within(card('Spark')).getByRole('button', { name: t.unprepareSpell })).toBeEnabled();
     expect(within(card('Light')).queryByRole('button', { name: /repare/ })).not.toBeInTheDocument();
+
+    // The button goes away with the mark, so the focus moves to the card
+    await userEvent.click(within(card('Spark')).getByRole('button', { name: t.unprepareSpell }));
+    expect(screen.getByRole('button', { name: /Expand Spark/ })).toHaveFocus();
   });
 
   it('aberta, o texto de níveis maiores não fala de truque', async () => {

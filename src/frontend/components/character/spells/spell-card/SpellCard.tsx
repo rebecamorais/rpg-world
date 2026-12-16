@@ -65,6 +65,7 @@ export const SpellCard = React.memo(function SpellCard({
   const pending = useIsSpellPending(spell.id, characterId);
 
   // A cantrip is never prepared, but one left marked (its author changed the level) can be unmarked
+  const toggleRef = React.useRef<HTMLButtonElement>(null);
   const canPrepare = listedLevel(spell) !== 0 || spell.isPrepared;
   const quickAction = onLearnSpell ? (
     <LearnSpellAction
@@ -81,7 +82,11 @@ export const SpellCard = React.memo(function SpellCard({
       prepareLabel={displayValues.prepareLabel}
       unprepareLabel={displayValues.unprepareLabel}
       pending={pending}
-      onToggle={() => onTogglePrepared(spell.id, !spell.isPrepared)}
+      onToggle={() => {
+        // Unmarked, a cantrip has no button anymore: the focus goes to the card before it leaves
+        if (listedLevel(spell) === 0) toggleRef.current?.focus();
+        onTogglePrepared(spell.id, !spell.isPrepared);
+      }}
     />
   ) : null;
 
@@ -130,6 +135,7 @@ export const SpellCard = React.memo(function SpellCard({
 
       {/* Primary Toggle Action (Clickable Background) */}
       <button
+        ref={toggleRef}
         type="button"
         aria-expanded={isExpanded}
         aria-controls={`spell-details-${spell.id}`}
