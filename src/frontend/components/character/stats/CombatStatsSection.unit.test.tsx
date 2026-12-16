@@ -17,11 +17,12 @@ vi.mock('@frontend/hooks/useClassResources', () => ({
   }),
 }));
 
-/** The barbarian as the content API sends it, with only what the class defaults read. */
+/** The barbarian as the content API sends it, with only what the class defaults and the rules read. */
 const BARBARIAN = {
   classId: 'barbarian',
   edition: '2014',
   hitDie: 12,
+  features: [],
   proficiencies: {
     savingThrows: ['STR', 'CON'],
     armor: [],

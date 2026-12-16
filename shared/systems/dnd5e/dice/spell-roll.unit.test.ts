@@ -90,8 +90,9 @@ describe('conjuração da ficha (FICHA-11: calculada, o valor salvo vale como fi
           { tag: 'PROF', label: 'characterHeader.proficiencyBonus', value: 3 },
         ],
         fixed: false,
+        automatic: 6,
       },
-      dc: { total: 14, fixed: false },
+      dc: { total: 14, fixed: false, automatic: 14 },
       prepares: true,
     });
   });
@@ -125,9 +126,14 @@ describe('conjuração da ficha (FICHA-11: calculada, o valor salvo vale como fi
       total: 9,
       parts: [{ tag: 'SPELL_ATTACK', label: 'rolls.parts.sheetSpellAttack', value: 9 }],
       fixed: true,
+      automatic: 6,
     });
-    expect(fixed?.dc).toEqual({ total: 14, fixed: false });
-    expect(casting(sheet({ spellSaveDc: 17 }))?.dc).toEqual({ total: 17, fixed: true });
+    expect(fixed?.dc).toEqual({ total: 14, fixed: false, automatic: 14 });
+    expect(casting(sheet({ spellSaveDc: 17 }))?.dc).toEqual({
+      total: 17,
+      fixed: true,
+      automatic: 14,
+    });
   });
 
   it('ficha sem edição não segue a classe (decisão 9 do mapa de classes): só com o atributo salvo', () => {
@@ -283,5 +289,76 @@ describe('ataque de magia: spell:<chave>:attack', () => {
         sheetRoll(sheet(), what, { classes, spells: (key) => ON_SHEET.get(key) ?? null }),
       ),
     ).toBe('unknown-roll');
+  });
+});
+
+describe('automatic or manual (FICHA-11)', () => {
+  it('a manual number wins and keeps the automatic one beside it, each on its own', () => {
+    const manual = casting(sheet({ spellAttackBonus: 9 }));
+
+    expect(manual?.attack).toMatchObject({ total: 9, fixed: true, automatic: 6 });
+    expect(manual?.dc).toEqual({ total: 14, fixed: false, automatic: 14 });
+    expect(casting(sheet({ spellSaveDc: 17 }))).toMatchObject({
+      attack: { total: 6, fixed: false },
+      dc: { total: 17, fixed: true, automatic: 14 },
+    });
+  });
+
+  it('a manual zero is a number, not an empty field', () => {
+    expect(casting(sheet({ spellAttackBonus: 0 }))?.attack).toMatchObject({
+      total: 0,
+      fixed: true,
+    });
+  });
+
+  it('a manual attack rolls on a sheet with no ability to cast with, and no DC is made up', () => {
+    const fighter = sheet({ class: 'Fighter', spellAttackBonus: 7 });
+
+    expect(casting(fighter)).toMatchObject({
+      ability: null,
+      attack: { total: 7, fixed: true, automatic: null },
+      dc: null,
+    });
+    expect(roll(fighter, FIRE_BOLT).result.total).toBe(17);
+  });
+
+  it('a manual DC alone gives nothing to roll', () => {
+    const fighter = sheet({ class: 'Fighter', spellSaveDc: 15 });
+
+    expect(casting(fighter)).toMatchObject({ attack: null, dc: { total: 15, fixed: true } });
+    expect(() => roll(fighter, FIRE_BOLT)).toThrow(SheetRollError);
+  });
+});
+
+describe('a class that only casts later (SRD 5.1: Paladin and Ranger, from level 2)', () => {
+  it.each(['Paladin', 'Ranger'])(
+    '2014 %s: nothing at level 1, the numbers from level 2',
+    (name) => {
+      expect(casting(sheet({ class: name, level: 1 }))).toBeNull();
+      expect(casting(sheet({ class: name, level: 2 }))).not.toBeNull();
+    },
+  );
+
+  it.each(['Paladin', 'Ranger'])('2024 %s casts from level 1', (name) => {
+    expect(casting(sheet({ class: name, level: 1, edition: '2024' }))).not.toBeNull();
+  });
+
+  it.each(['2014', '2024'] as const)(
+    'the %s Warlock casts from level 1 with Pact Magic',
+    (edition) => {
+      expect(casting(sheet({ class: 'Warlock', level: 1, edition }))?.ability).toBe('CHA');
+    },
+  );
+
+  it('what the person saved still counts at level 1', () => {
+    const paladin = { class: 'Paladin', level: 1 };
+
+    expect(casting(sheet({ ...paladin, spellcastingAbility: 'CHA' }))?.attack?.total).toBe(2);
+    // Nothing automatic is made up beside it: the class gives no number yet
+    expect(casting(sheet({ ...paladin, spellAttackBonus: 5 }))).toMatchObject({
+      ability: null,
+      attack: { total: 5, fixed: true, automatic: null },
+      dc: null,
+    });
   });
 });

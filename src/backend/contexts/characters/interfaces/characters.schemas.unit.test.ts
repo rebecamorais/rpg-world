@@ -36,6 +36,18 @@ const sheetPayload = () =>
   ) as Record<string, unknown>;
 
 describe('characterUpdatesSchema', () => {
+  it('keeps the null that clears a manual spell number, and leaves an absent one out', () => {
+    expect(characterUpdatesSchema.parse({ spellAttackBonus: null, spellSaveDc: 15 })).toMatchObject(
+      {
+        spellAttackBonus: null,
+        spellSaveDc: 15,
+      },
+    );
+    expect(characterUpdatesSchema.parse({ name: 'x' }).spellAttackBonus).toBeUndefined();
+    expect(characterUpdatesSchema.safeParse({ spellSaveDc: 101 }).success).toBe(false);
+    expect(characterUpdatesSchema.safeParse({ spellAttackBonus: 1.5 }).success).toBe(false);
+  });
+
   it('aceita o payload real da ficha e descarta campos que não são editáveis', () => {
     const updates = characterUpdatesSchema.parse(sheetPayload());
 

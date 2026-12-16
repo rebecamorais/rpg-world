@@ -34,10 +34,11 @@ export function useSheetRolls(
 ) {
   const character = useLoadedCharacter();
   const sheet = useMemo(() => rollSheetOf(character), [character]);
-  const { content, loading: classLoading } = useClassResources(
-    character.edition ?? '2014',
-    sheet.classId,
-  );
+  const {
+    content,
+    loading: classLoading,
+    failed: classFailed,
+  } = useClassResources(character.edition ?? '2014', sheet.classId);
   const { inventory } = useInventory(characterId);
   const {
     spells: sheetSpells,
@@ -100,8 +101,18 @@ export function useSheetRolls(
       casting: spellcastingOf(sheet, rules),
       /** The class data is still on its way: no spellcasting can be told apart from not yet known. */
       castingLoading: classLoading,
+      castingFailed: classFailed,
       rollLocal: (what: string, mode: RollMode) =>
         rollLocally(sheet, what, mode, { classes, stacks, items, spells: spellOf }),
     };
-  }, [sheet, content, classLoading, inventory, sheetSpells, spellsLoaded, spellsError]);
+  }, [
+    sheet,
+    content,
+    classLoading,
+    classFailed,
+    inventory,
+    sheetSpells,
+    spellsLoaded,
+    spellsError,
+  ]);
 }

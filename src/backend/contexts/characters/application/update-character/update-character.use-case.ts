@@ -57,8 +57,9 @@ export interface CharacterUpdates {
   deathSaves?: { successes: number; failures: number };
   spellcastingSystem?: 'slots' | 'points';
   spellcastingAbility?: AttributeKey;
-  spellSaveDc?: number;
-  spellAttackBonus?: number;
+  /** A number by hand; `null` removes it and the sheet computes its own again (FICHA-11). */
+  spellSaveDc?: number | null;
+  spellAttackBonus?: number | null;
   spellSlots?: Record<string, { max: number; used: number }>;
   spellPoints?: { max: number; current: number };
   edition?: Edition;
@@ -102,8 +103,6 @@ const SIMPLE_FIELDS = [
   'deathSaves',
   'spellcastingSystem',
   'spellcastingAbility',
-  'spellSaveDc',
-  'spellAttackBonus',
   'spellSlots',
   'spellPoints',
   'edition',
@@ -239,6 +238,13 @@ export class UpdateCharacterUseCase {
     applyUpdates(character, pickSimpleUpdates(updates));
 
     // Lógica customizada para campos com regras de negócio
+    if (updates.spellSaveDc !== undefined) {
+      character.spellSaveDc = updates.spellSaveDc ?? undefined;
+    }
+    if (updates.spellAttackBonus !== undefined) {
+      character.spellAttackBonus = updates.spellAttackBonus ?? undefined;
+    }
+
     if (level !== undefined) character.level = Math.max(1, level);
 
     // A client from before 2026-11 still sends the dice left: the sheet only keeps what was spent,

@@ -80,15 +80,25 @@ export interface SpellCounts {
   spellbook: number | null;
 }
 
+/**
+ * Whether the class already casts at this level: the feature comes with the first slots, so a 2014
+ * paladin or ranger has none of it at level 1.
+ */
+export function castsAtLevel(
+  { progression }: Pick<ClassSpellcasting, 'progression'>,
+  level: number,
+): boolean {
+  return progression === 'pact' || slotMaximums(progression, level).length > 0;
+}
+
 /** How many cantrips and spells a class has at a level. Informational: nothing blocks on them. */
 export function spellCounts(
   spellcasting: ClassSpellcasting,
   level: number,
   attributes: Record<AttributeKey, number>,
 ): SpellCounts {
-  const { ability, progression, cantrips, spellsKnown, prepared, spellbook } = spellcasting;
-  // A paladin prepares nothing at level 1: the feature comes with the first slots
-  const casts = progression === 'pact' || slotMaximums(progression, level).length > 0;
+  const { ability, cantrips, spellsKnown, prepared, spellbook } = spellcasting;
+  const casts = castsAtLevel(spellcasting, level);
   return {
     cantrips: (cantrips && stepValue(cantrips, level)?.value) ?? 0,
     known: spellsKnown ? (stepValue(spellsKnown, level)?.value ?? 0) : null,

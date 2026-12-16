@@ -4,6 +4,9 @@ import type { DnD5eCharacter } from '@shared/systems/dnd5e/types';
 // and DEX on another both survive
 export const MERGED_BY_KEY = ['attributes', 'skills', 'resources', 'classChoices'] as const;
 
+/** Cleared, these go as `null`: JSON drops an `undefined`, and a key left out means "not changed". */
+const CLEARED_AS_NULL: readonly string[] = ['spellAttackBonus', 'spellSaveDc'];
+
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 /**
@@ -23,7 +26,7 @@ export function characterChanges(
       const changed = Object.entries(value).filter(([k, v]) => !same(previous[k], v));
       if (changed.length > 0) changes[key] = Object.fromEntries(changed);
     } else if (!same(before, value)) {
-      changes[key] = value;
+      changes[key] = value === undefined && CLEARED_AS_NULL.includes(key) ? null : value;
     }
   }
 

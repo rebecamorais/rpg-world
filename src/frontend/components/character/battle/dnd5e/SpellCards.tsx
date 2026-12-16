@@ -28,6 +28,7 @@ export function SpellCards({
   ready,
   failed = false,
   castingLoading = false,
+  castingFailed = false,
   system,
   slots,
   roller,
@@ -41,6 +42,8 @@ export function SpellCards({
   failed?: boolean;
   /** The class data is still on its way: "no spellcasting" can't be told yet. */
   castingLoading?: boolean;
+  /** The class data could not be read: what it would give isn't known. */
+  castingFailed?: boolean;
   system: MagicSystem | null;
   slots: Slots;
   roller: Roller;
@@ -82,22 +85,39 @@ export function SpellCards({
     <div className="flex flex-col gap-4" data-testid="battle-spells">
       {casting ? (
         <dl className="border-border bg-card grid grid-cols-3 gap-2 rounded-xl border p-3">
-          <Stat label={t('spellAttack')} value={signed(casting.attack.total)}>
-            {casting.attack.fixed && t('fixedHint')}
-          </Stat>
-          <Stat label={t('saveDc')} value={String(casting.dc.total)}>
-            {casting.dc.fixed && t('fixedHint')}
-          </Stat>
-          <Stat label={t('spellAbility')} value={tAttributes(casting.ability)} />
+          {casting.attack && (
+            <Stat label={t('spellAttack')} value={signed(casting.attack.total)}>
+              {casting.attack.fixed && t('fixedHint')}
+            </Stat>
+          )}
+          {casting.dc && (
+            <Stat label={t('saveDc')} value={String(casting.dc.total)}>
+              {casting.dc.fixed && t('fixedHint')}
+            </Stat>
+          )}
+          {casting.ability && (
+            <Stat label={t('spellAbility')} value={tAttributes(casting.ability)} />
+          )}
         </dl>
-      ) : castingLoading ? (
-        <p aria-busy="true" className="text-muted-foreground text-sm">
-          {t('castingLoading')}
-        </p>
-      ) : (
-        <p className="text-muted-foreground text-sm">{t('noCasting')}</p>
+      ) : null}
+      {/* Without the class an attack may be missing only because it isn't known yet */}
+      {!casting?.attack &&
+        (castingLoading ? (
+          <p aria-busy="true" className="text-muted-foreground text-sm">
+            {t('castingLoading')}
+          </p>
+        ) : castingFailed ? (
+          <p role="alert" className="text-destructive text-sm">
+            {t('castingFailed')}
+          </p>
+        ) : (
+          <p className="text-muted-foreground text-sm">
+            {t(casting ? 'noSpellAttack' : 'noCasting')}
+          </p>
+        ))}
+      {(casting?.attack || !casting) && (
+        <p className="text-caption text-muted-foreground">{t('spellsHint')}</p>
       )}
-      <p className="text-caption text-muted-foreground">{t('spellsHint')}</p>
       {!ready && spells.length === 0 && (
         <p aria-busy="true" className="text-muted-foreground text-sm">
           {t('spellsLoading')}
@@ -215,7 +235,7 @@ function SpellRow({
         )}
         {invalid && <p className="text-caption text-destructive">{tHomebrew('invalidData')}</p>}
       </div>
-      {casting && !invalid && (
+      {casting?.attack && !invalid && (
         <div className="w-full sm:w-auto sm:min-w-[9rem]">
           <RollTile
             label={t('battle.spellAttack')}

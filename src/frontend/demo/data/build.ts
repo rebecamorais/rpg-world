@@ -86,11 +86,9 @@ function buildCharacter(hero: Hero, sheet: Sheet, locale: DemoLocale): DnD5eChar
     treasure: hero.item[locale],
   };
   if (sheet.caster) {
-    const abilityMod = mod(attributes[sheet.caster.ability]);
     character.spellcastingSystem = 'slots';
     character.spellcastingAbility = sheet.caster.ability;
-    character.spellSaveDc = 8 + bonus + abilityMod;
-    character.spellAttackBonus = bonus + abilityMod;
+    // The attack and the DC are left to the sheet's own sum (FICHA-11)
     character.spellSlots = Object.fromEntries(
       sheet.caster.slots.map((max, i) => [String(i + 1), { max, used: 0 }]),
     );

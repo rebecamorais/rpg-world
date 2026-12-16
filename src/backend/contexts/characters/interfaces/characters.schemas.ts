@@ -156,8 +156,9 @@ export const characterUpdatesSchema = z.object({
 
   spellcastingSystem: optional(z.enum(['slots', 'points'])),
   spellcastingAbility: optional(attributeKey),
-  spellSaveDc: optional(int(-100, 100)),
-  spellAttackBonus: optional(int(-100, 100)),
+  // `null` goes back to the automatic number (FICHA-11); left out, the saved one stays
+  spellSaveDc: int(-100, 100).nullable().optional(),
+  spellAttackBonus: int(-100, 100).nullable().optional(),
   spellSlots: optional(
     z.record(z.string().regex(/^[1-9]$/), z.object({ max: int(0, 100), used: int(0, 100) })),
   ),

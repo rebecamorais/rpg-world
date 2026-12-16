@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { messages, renderWithProviders } from '@tests/helpers/render';
 import { NextIntlClientProvider } from 'next-intl';
@@ -43,6 +43,59 @@ describe('NumberInput', () => {
 
     expect(onValueChange).not.toHaveBeenCalled();
     expect(field()).toBeInvalid();
+  });
+
+  it('signed: chegar com Tab seleciona o número, e digitar troca em vez de emendar', async () => {
+    const onValueChange = vi.fn();
+    renderWithProviders(<Harness signed initial={6} onValueChange={onValueChange} />);
+
+    await userEvent.tab();
+    const field = screen.getByRole<HTMLInputElement>('textbox');
+    expect([field.value, field.selectionStart, field.selectionEnd]).toEqual(['6', 0, 1]);
+    await userEvent.keyboard('9');
+
+    expect(onValueChange).toHaveBeenLastCalledWith(9);
+  });
+
+  it('voltar à janela não seleciona o que já estava sendo digitado', async () => {
+    renderWithProviders(<Harness initial={6} onValueChange={vi.fn()} />);
+    const field = screen.getByRole<HTMLInputElement>('textbox');
+    await userEvent.clear(field);
+    await userEvent.type(field, '1');
+
+    // The window loses the focus and gets it back: the field stays the active element
+    fireEvent.blur(field);
+    fireEvent.focus(field);
+
+    expect([field.selectionStart, field.selectionEnd]).toEqual([1, 1]);
+  });
+
+  it('signed: voltar à janela com tudo selecionado continua trocando o número', async () => {
+    const onValueChange = vi.fn();
+    renderWithProviders(<Harness signed initial={6} onValueChange={onValueChange} />);
+    await userEvent.tab();
+
+    fireEvent.blur(field());
+    fireEvent.focus(field());
+    await userEvent.keyboard('9');
+
+    expect(onValueChange).toHaveBeenLastCalledWith(9);
+  });
+
+  it('sem número ainda: sair vazio não é erro, nem ao voltar e começar um negativo', async () => {
+    renderWithProviders(<NumberInput aria-label="Speed" value={null} onValueChange={vi.fn()} />);
+    await userEvent.click(field());
+    fireEvent.blur(field());
+    fireEvent.focus(field());
+    await userEvent.keyboard('-');
+    expect(field()).not.toHaveAttribute('aria-invalid');
+  });
+
+  it('um clique deixa o cursor onde caiu, sem selecionar', async () => {
+    renderWithProviders(<Harness initial={30} />);
+    await userEvent.click(field());
+    const { selectionStart, selectionEnd } = field() as HTMLInputElement;
+    expect(selectionStart).toBe(selectionEnd);
   });
 
   it('signed: "+2" em repouso e o número puro ao digitar', async () => {
