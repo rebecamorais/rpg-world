@@ -107,7 +107,8 @@ export async function restoreBucket(objects: StoredObject[], api: BucketApi, sto
  * Whether Storage answered that the file isn't there, rather than failing to answer. It says 404 when
  * the database has no row, and 500 when the row has no file behind it, which is what a fresh restore
  * looks like (seen on storage-api 1.98.8). A live project whose Storage answers 500 to every single
- * file would pass too: the guide says to check the address first.
+ * file would pass too, which is why
+ * `restore` also asks for the address of the new project.
  */
 export function isMissing(error: unknown): boolean {
   const { status, statusCode } = (error ?? {}) as { status?: unknown; statusCode?: unknown };

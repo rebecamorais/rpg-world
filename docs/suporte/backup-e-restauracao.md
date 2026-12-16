@@ -108,16 +108,17 @@ O jeito seguro é restaurar num **projeto novo** e trocar as variáveis na Verce
 
    ```sh
    read -r SUPABASE_URL; read -rs SUPABASE_SERVICE_ROLE_KEY; export SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY
-   npx tsx scripts/backup/storage-objects.ts restore ~/backups/rpg-world/AAAA-MM-DD
+   npx tsx scripts/backup/storage-objects.ts restore ~/backups/rpg-world/AAAA-MM-DD <ref do projeto NOVO>.supabase.co
    unset SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY
    ```
 
-   O comando mostra o endereço do projeto (confira que é o novo) e para se ele já servir algum arquivo, ou se o Storage não responder, para uma URL trocada não escrever por cima da produção. Se um envio parou no meio, confira primeiro que o endereço é o do projeto **novo**; só então esvazie o bucket dele pelo painel e rode de novo. Cada arquivo é baixado de volta e conferido, e o que o banco lista mas não está na cópia aparece como falha. Até este passo a lista de arquivos existe, mas as imagens dão erro.
+   O endereço no fim do comando é copiado do painel do projeto **novo**: se não for o mesmo da `SUPABASE_URL`, nada é enviado. O comando também para se o projeto já servir algum arquivo ou se o Storage não responder, para uma URL trocada não escrever por cima da produção. A exceção é o erro 500, que é o que o Storage responde para uma imagem listada sem arquivo, o normal logo depois de restaurar o banco: por isso o endereço é pedido duas vezes. Se um envio parou no meio, confira primeiro que o endereço é o do projeto **novo**; só então esvazie o bucket dele pelo painel e rode de novo. Cada arquivo é baixado de volta e conferido, e o que o banco lista mas não está na cópia aparece como falha. Até este passo a lista de arquivos existe, mas as imagens dão erro.
 
 5. Refaça no projeto novo o que não está no banco: configurações de Auth (URLs de redirect, provedores, SMTP, modelos de e-mail), de Realtime (acesso público aos canais), da Data API e do Storage, e os secrets. O projeto novo nasce com os padrões: compare tela por tela com o antigo.
-   Se o dump for anterior a alguma migration da `main`, aplique as que faltam antes do redeploy, senão o código novo roda num schema velho: o `deploy-migrations.yml` só roda num merge que mexa em `database/migrations/`. Sem `--remote`, o `db push` vai para o banco **local**; com `--dry-run` ele só mostra o que aplicaria. Numa pasta vazia **fora** do repositório:
+   Se o dump for anterior a alguma migration da `main`, aplique as que faltam antes do redeploy, senão o código novo roda num schema velho: o `deploy-migrations.yml` só roda num merge que mexa em `database/migrations/`. Sem `--remote`, o `db push` vai para o banco **local**; com `--dry-run` ele só mostra o que aplicaria. Com o repositório na `main` atualizada (o link abaixo usa as migrations que estiverem no disco), numa pasta vazia **fora** dele:
 
    ```sh
+   npx supabase@3.5.0 login
    mkdir supabase
    ln -s ~/Github/rpg-world/database/migrations supabase/migrations
    npx supabase@3.5.0 link <ref do projeto NOVO>

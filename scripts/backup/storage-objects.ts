@@ -2,7 +2,7 @@
  * Copies the Storage images, which no database dump includes.
  *
  *   npx tsx scripts/backup/storage-objects.ts backup  <folder of the dump>
- *   npx tsx scripts/backup/storage-objects.ts restore <folder of the dump>
+ *   npx tsx scripts/backup/storage-objects.ts restore <folder of the dump> <address of the new project>
  *
  * Reads SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY from the environment and never prints them.
  * `backup` only reads. `restore` writes to the project in SUPABASE_URL, after the database restore, and
@@ -23,7 +23,7 @@ import {
   restoreBucket,
 } from './storage-backup';
 
-const [command, folder] = process.argv.slice(2);
+const [command, folder, target] = process.argv.slice(2);
 const url = process.env.SUPABASE_URL;
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
@@ -33,9 +33,18 @@ function stop(message: string): never {
 }
 
 if ((command !== 'backup' && command !== 'restore') || !folder) {
-  stop('usage: storage-objects.ts backup|restore <folder of the dump>');
+  stop(
+    'usage: storage-objects.ts backup <folder of the dump> | restore <folder of the dump> <address of the new project>',
+  );
 }
 if (!url || !key) stop('SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be in the environment');
+const { host } = new URL(url);
+// Said twice on purpose: a production URL left in the environment must not be written over
+if (command === 'restore' && target !== host) {
+  stop(
+    `SUPABASE_URL is ${host}, and the address given is ${target ?? 'missing'}: nothing was sent`,
+  );
+}
 
 // Only dump.sh makes this folder, and never inside a repository
 await access(join(folder, 'SHA256SUMS')).catch(() =>
@@ -115,7 +124,6 @@ if (command === 'backup') {
 } else {
   objects.push(...(JSON.parse(await readFile(manifestPath, 'utf8')) as StoredObject[]));
   const buckets = await bucketIds();
-  const { host } = new URL(url);
   console.log(`Restoring into ${host}`);
   for (const bucket of buckets) {
     const served = await firstServedFile(bucketApi(bucket)).catch((error: Error) =>

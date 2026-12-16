@@ -58,12 +58,15 @@ with_keys source npx tsx scripts/backup/storage-objects.ts backup "$work/before"
 
 start target
 NEW_DB_URL="$target_url" scripts/backup/restore.sh "$work/before"
-with_keys target npx tsx scripts/backup/storage-objects.ts restore "$work/before"
-
-# The project now has files: a second run, or the wrong URL, must be refused
-if with_keys target npx tsx scripts/backup/storage-objects.ts restore "$work/before" >/dev/null 2>&1; then
-  die "the image restore overwrote a project that already had files"
-fi
+restore_images() { with_keys target npx tsx scripts/backup/storage-objects.ts restore "$work/before" "$1"; }
+refused() { # <address> <what the refusal says>
+  if restore_images "$1" >"$work/refusal" 2>&1; then die "the image restore should have refused: $2"; fi
+  grep -q "$2" "$work/refusal" || die "refused for another reason: $(cat "$work/refusal")"
+}
+refused production.example "the address given"
+restore_images 127.0.0.1:58421
+# The project now has files: a second run must be refused
+refused 127.0.0.1:58421 "already serves"
 
 echo "Comparing the two databases…"
 for stack in source target; do

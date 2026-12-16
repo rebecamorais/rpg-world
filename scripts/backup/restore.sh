@@ -38,4 +38,4 @@ run_psql "$dump" --quiet --single-transaction --set ON_ERROR_STOP=1 --set VERBOS
   --command 'SET session_replication_role = replica' --file data.sql \
   --command 'SET session_replication_role = DEFAULT' --file managed-objects.sql \
   --file history-schema.sql --file history.sql
-echo "Database restored. Next: scripts/backup/storage-objects.ts restore <folder>."
+echo "Database restored. Next: scripts/backup/storage-objects.ts restore <folder> <address of the new project>."
