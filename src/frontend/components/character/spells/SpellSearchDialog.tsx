@@ -430,7 +430,7 @@ export default function SpellSearchDialog({
                 {tHomebrew('addSection')}
               </h3>
               {homebrewFailed && (
-                <p role="alert" className="text-destructive text-sm">
+                <p role="alert" className="text-danger-flare text-sm">
                   {tHomebrew('spells.loadError')}
                 </p>
               )}
@@ -467,7 +467,7 @@ export default function SpellSearchDialog({
             </div>
           ) : srdFailed ? (
             <div className="flex flex-col items-start gap-3">
-              <p role="alert" className="text-destructive text-sm">
+              <p role="alert" className="text-danger-flare text-sm">
                 {t('loadError')}
               </p>
               <Button variant="outline" className="pointer-coarse:h-11" onClick={() => retrySrd()}>

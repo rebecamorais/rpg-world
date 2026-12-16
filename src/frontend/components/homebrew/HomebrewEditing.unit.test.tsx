@@ -221,6 +221,38 @@ describe('a entrada mudou em outro lugar', () => {
     expect(api.put.mock.calls.at(-1)![0]).toBe(`/api/homebrew/spells/${ID}`);
     expect(putBody()).toMatchObject({ updatedAt: 'v2', description: 'A bolt. Mine.' });
   });
+
+  it('magia com o nível ilegível: a versão carregada pede o nível antes de gravar', async () => {
+    const broken = { ...spell, level: 0, homebrew: { ...spell.homebrew, levelUnknown: true } };
+    api.get.mockResolvedValue([broken]);
+    renderWithProviders(<HomebrewSpellsSection query="" />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit Moonlit Bolt' }));
+    const dialog = within(screen.getByRole('dialog', { name: t.spellForm.editTitle }));
+    const pickLevel = async (name: string) => {
+      await userEvent.click(dialog.getByRole('combobox', { name: t.spellForm.level }));
+      await userEvent.click(await screen.findByRole('option', { name }));
+    };
+    await pickLevel('Level 3');
+
+    // An edit made elsewhere arrives, and its level can't be read either
+    api.get.mockResolvedValue([
+      { ...broken, name: 'Sunlit Bolt', homebrew: { ...broken.homebrew, updatedAt: 'v2' } },
+    ]);
+    api.put.mockImplementationOnce(() => refused('homebrew_error_stale'));
+    await userEvent.click(dialog.getByText(t.form.saveChanges));
+    await userEvent.click(await dialog.findByText(t.conflict.loadLatest));
+    expect(dialog.getByLabelText(t.form.name)).toHaveValue('Sunlit Bolt');
+
+    // The version loaded has no level: saving asks for it, and never sends a cantrip
+    await userEvent.click(dialog.getByText(t.form.saveChanges));
+    expect(dialog.getByText(t.spellForm.errors.level)).toBeInTheDocument();
+    expect(api.put).toHaveBeenCalledTimes(1);
+
+    await pickLevel('Level 2');
+    api.put.mockResolvedValueOnce(broken);
+    await userEvent.click(dialog.getByText(t.form.saveChanges));
+    expect(putBody()).toMatchObject({ updatedAt: 'v2', name: 'Sunlit Bolt', level: 2 });
+  });
 });
 
 describe('erros do formulário', () => {
