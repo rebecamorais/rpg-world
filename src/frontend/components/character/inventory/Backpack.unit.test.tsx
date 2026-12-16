@@ -275,6 +275,23 @@ describe('Backpack', () => {
       expect(toast).not.toHaveBeenCalled();
     });
 
+    it('"Try again" que dá certo também avisa que não volta', async () => {
+      const user = userEvent.setup();
+      api.delete.mockRejectedValueOnce(Object.assign(new Error('down'), { status: 503 }));
+      renderBackpack([entry('e1', MOONBLADE)]);
+
+      await removeAndConfirm(user, 'Moonblade');
+      await waitFor(() => expect(toast.error).toHaveBeenCalled());
+      const [, options] = vi.mocked(toast.error).mock.calls[0] as unknown as [
+        string,
+        { action: { onClick: () => void } },
+      ];
+      act(() => options.action.onClick());
+
+      await waitFor(() => expect(toast).toHaveBeenCalledTimes(1));
+      expect(vi.mocked(toast).mock.calls[0][0]).toBe(gone('Moonblade'));
+    });
+
     it('dois toques na lixeira perguntam uma vez e mandam um DELETE só', async () => {
       const user = userEvent.setup();
       renderBackpack([entry('e1', MOONBLADE)]);

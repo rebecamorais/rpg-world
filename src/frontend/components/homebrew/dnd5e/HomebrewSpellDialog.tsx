@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useRef, useState } from 'react';
+import { useId, useState } from 'react';
 
 import { useTranslations } from 'next-intl';
 
@@ -36,7 +36,8 @@ import {
 } from '@shared/systems/dnd5e/homebrew/homebrew-spell';
 
 import { HomebrewConflict } from '../HomebrewConflict';
-import { changedFields, showErrorsAndFocus } from '../homebrew-form';
+import { changedFields } from '../homebrew-form';
+import { useFormErrors } from '../useFormErrors';
 import type { EditConflict } from '../useHomebrewEditor';
 
 type ClassId = (typeof SPELL_LIST_CLASSES)[number];
@@ -251,11 +252,11 @@ export function HomebrewSpellDialog({
   const input = inputOf(draft);
   const errors = submitted ? errorsOf(input) : {};
 
-  const formRef = useRef<HTMLFormElement>(null);
+  const { formRef, showErrors, announcement, clearAnnouncement } = useFormErrors();
   const submit = () => {
     const result = homebrewSpellInputSchema.safeParse(input);
     if (result.success) onSave(result.data);
-    else showErrorsAndFocus(formRef.current, () => setSubmitted(true));
+    else showErrors(() => setSubmitted(true));
   };
   const loadLatest = (latest: Spell) => {
     setDraft(draftOf(latest, '2024'));
@@ -343,6 +344,7 @@ export function HomebrewSpellDialog({
         ref={formRef}
         className="flex flex-col gap-4"
         noValidate
+        onChange={clearAnnouncement}
         onSubmit={(e) => {
           e.preventDefault();
           submit();
@@ -605,6 +607,7 @@ export function HomebrewSpellDialog({
           {errorText('higherLevel')}
         </div>
 
+        {announcement}
         {serverError && (
           <p className="text-danger-flare text-caption" role="alert">
             {serverError}

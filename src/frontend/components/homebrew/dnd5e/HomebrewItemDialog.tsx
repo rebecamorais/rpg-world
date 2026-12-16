@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useRef, useState } from 'react';
+import { useId, useState } from 'react';
 
 import { useTranslations } from 'next-intl';
 
@@ -33,7 +33,8 @@ import {
 } from '@shared/systems/dnd5e/homebrew/homebrew-item';
 
 import { HomebrewConflict } from '../HomebrewConflict';
-import { changedFields, showErrorsAndFocus } from '../homebrew-form';
+import { changedFields } from '../homebrew-form';
+import { useFormErrors } from '../useFormErrors';
 import type { EditConflict } from '../useHomebrewEditor';
 
 type Category = (typeof HOMEBREW_ITEM_CATEGORIES)[number];
@@ -180,11 +181,11 @@ export function HomebrewItemDialog({
   const weapon = draft.category === 'weapon';
   const needsRange = draft.properties.includes('A') || draft.properties.includes('T');
 
-  const formRef = useRef<HTMLFormElement>(null);
+  const { formRef, showErrors, announcement, clearAnnouncement } = useFormErrors();
   const submit = () => {
     const result = homebrewItemInputSchema.safeParse(input);
     if (result.success) onSave(result.data);
-    else showErrorsAndFocus(formRef.current, () => setSubmitted(true));
+    else showErrors(() => setSubmitted(true));
   };
   const loadLatest = (latest: ItemDto) => {
     setDraft(draftOf(latest, defaultEdition));
@@ -239,6 +240,7 @@ export function HomebrewItemDialog({
         ref={formRef}
         className="flex flex-col gap-4"
         noValidate
+        onChange={clearAnnouncement}
         onSubmit={(e) => {
           e.preventDefault();
           submit();
@@ -433,6 +435,7 @@ export function HomebrewItemDialog({
           {errorText('description')}
         </div>
 
+        {announcement}
         {serverError && (
           <p className="text-danger-flare text-caption" role="alert">
             {serverError}

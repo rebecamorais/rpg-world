@@ -244,6 +244,26 @@ describe('erros do formulário', () => {
     expect(api.post).not.toHaveBeenCalled();
   });
 
+  it('Enter no próprio campo errado: o foco não sai, então o erro é anunciado, a cada vez', async () => {
+    renderWithProviders(<HomebrewItemsSection query="" />);
+    await userEvent.click(await screen.findByRole('button', { name: t.new }));
+    const dialog = within(screen.getByRole('dialog', { name: t.form.createTitle }));
+    const name = dialog.getByLabelText(t.form.name);
+    const nameError = 'Write a name of up to 80 characters.';
+    await userEvent.click(name);
+    await userEvent.keyboard('{Enter}');
+    const first = dialog.getByRole('alert');
+    expect(first).toHaveTextContent(nameError);
+
+    // A new element: the same text in the same one would not be read again
+    await userEvent.keyboard('{Enter}');
+    expect(dialog.getByRole('alert')).toHaveTextContent(nameError);
+    expect(dialog.getByRole('alert')).not.toBe(first);
+
+    await userEvent.type(name, 'Star bow');
+    expect(dialog.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
   it('propriedades que não combinam: diz quais, marca as caixas e não grava', async () => {
     renderWithProviders(<HomebrewItemsSection query="" />);
     await userEvent.click(await screen.findByRole('button', { name: t.new }));

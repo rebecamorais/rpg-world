@@ -35,6 +35,8 @@ type AddVars = {
 type Added = { pendingId: string } | { shiftedId: string } | undefined;
 type QuantityVars = { itemId: string; delta: number; key: string };
 type EquipVars = { itemId: string; equipped: boolean };
+/** `onRemoved` travels with the request, so a "Try again" that works runs it too. */
+type RemoveVars = { itemId: string; onRemoved?: () => void };
 type CoinsVars = { containerId: string; delta: CoinsDelta; key: string };
 /** A coin typed by hand: its final `value`, and what the screen showed (`seen`) when typing began. */
 type TypedCoinVars = { containerId: string; coin: Coin; value: number; seen: number; key: string };
@@ -325,8 +327,8 @@ function useInventoryAt(path: string, ownerKey: string, { shared = false } = {})
 
   const remove = useMutation({
     ...settle,
-    mutationFn: (itemId: string) => rpgWorldApi.delete(`${path}/items/${itemId}`),
-    onMutate: (itemId): Removed => {
+    mutationFn: ({ itemId }: RemoveVars) => rpgWorldApi.delete(`${path}/items/${itemId}`),
+    onMutate: ({ itemId }): Removed => {
       void queryClient.cancelQueries({ queryKey: key });
       const items = queryClient.getQueryData<InventoryDto>(key)?.items ?? [];
       const index = items.findIndex((i) => i.id === itemId);
@@ -338,11 +340,12 @@ function useInventoryAt(path: string, ownerKey: string, { shared = false } = {})
     },
     // Puts back only the entry this DELETE took out, where it was: a snapshot of the whole list
     // would also undo the other writes made while this one was on its way
-    onError: (err, itemId, removed): void =>
+    onSuccess: (_, { onRemoved }) => onRemoved?.(),
+    onError: (err, v, removed): void =>
       failed(
         err,
         () => removed && restoreEntry(removed),
-        () => remove.mutate(itemId),
+        () => remove.mutate(v),
         goneMessage(err),
       ),
   });
@@ -450,15 +453,9 @@ function useInventoryAt(path: string, ownerKey: string, { shared = false } = {})
       if (!current || current.equipped === equipped || isPendingEntry(current)) return;
       equip.mutate({ itemId, equipped });
     },
-    /** `onAnswer`: whether the server took it out, for a message that must not come before it. */
-    removeItem: (itemId: string, onAnswer?: (removed: boolean) => void) => {
-      if (isPendingEntry({ id: itemId })) return;
-      // Not mutate's own callbacks: those only run for the last of several removals in a row
-      remove.mutateAsync(itemId).then(
-        () => onAnswer?.(true),
-        // The mutation's onError already put the entry back and said why
-        () => onAnswer?.(false),
-      );
+    /** `onRemoved` runs once the server took it out, for a message that must not come before. */
+    removeItem: (itemId: string, onRemoved?: () => void) => {
+      if (!isPendingEntry({ id: itemId })) remove.mutate({ itemId, onRemoved });
     },
     /**
      * Puts back an entry that was removed (for an "undo"): same ref, quantity and container, and

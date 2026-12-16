@@ -81,8 +81,6 @@ export function useRemovedItems({
   // DELETE failed (the rollback): it was never removed, so Undo must not add a second copy
   const gone = useRef(new Set<string>());
   const latest = useRef(entries);
-  // Archived entries whose DELETE is on its way: they have no batch to tell a second one by
-  const leaving = useRef(new Set<string>());
 
   const commit = (next: Removed[]) => {
     current.current = next;
@@ -125,16 +123,12 @@ export function useRemovedItems({
     // fail, so none is offered (the list asks first). The toast says it is gone only once the
     // server took it out: a failed DELETE puts the entry back
     if (entry.item?.homebrew?.archived) {
-      if (leaving.current.has(entry.id)) return;
-      leaving.current.add(entry.id);
-      removeItem(entry.id, (removed) => {
-        leaving.current.delete(entry.id);
-        if (!removed) return;
+      removeItem(entry.id, () =>
         // One per entry: a second removal doesn't replace the first one's name
         toast(t('removedArchived', { name: nameOf(entry) }), {
           id: `${toastId}-archived-${entry.id}`,
-        });
-      });
+        }),
+      );
       return;
     }
     const index = entries.findIndex((e) => e.id === entry.id);
