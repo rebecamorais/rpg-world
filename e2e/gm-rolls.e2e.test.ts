@@ -63,7 +63,9 @@ test.describe('rolagem do mestre (#367)', () => {
 
     await hidden(page).check();
     const rolled = rolling(page);
-    await page.getByRole('textbox').fill('1d20 + 40');
+    // 401 to 420: the player's history also shows times (HH:MM), where two digits such as 45 can
+    // appear by chance. No time has three digits in a row, so this total only shows up if it leaked.
+    await page.getByRole('textbox').fill('1d20 + 400');
     await page.getByRole('button', { name: 'Roll', exact: true }).click();
     const body = await (await rolled).json();
     expect(body).toMatchObject({ hidden: true, published: false });
@@ -82,7 +84,7 @@ test.describe('rolagem do mestre (#367)', () => {
 
     // From the history, since another roll is on screen now
     await page
-      .getByRole('button', { name: `Reveal the total: 1d20 + 40, ${body.displayTotal}` })
+      .getByRole('button', { name: `Reveal the total: 1d20 + 400, ${body.displayTotal}` })
       .click();
     await expect(page.getByText('Revealed', { exact: true })).toBeVisible();
     const row = history(player.page).filter({ hasText: 'Hidden roll revealed' });

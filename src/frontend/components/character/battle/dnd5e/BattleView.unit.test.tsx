@@ -1,7 +1,7 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { messages, renderWithProviders } from '@tests/helpers/render';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { APIError, rpgWorldApi } from '@client';
 
@@ -124,6 +124,15 @@ const rollStealth = async () => {
   await userEvent.click(screen.getByRole('button', { name: /^Stealth/ }));
 };
 const total = () => screen.findByTestId('roll-total', {}, { timeout: 2000 });
+/**
+ * Fixes the d20 of a roll made here in the browser (the demo). A natural 20 on an attack also
+ * announces the critical hit, so with a random die the exact text failed one run in twenty.
+ */
+const localD20 = (face: number) =>
+  vi.spyOn(crypto, 'getRandomValues').mockImplementation((array) => {
+    (array as unknown as Uint32Array).fill(face - 1);
+    return array;
+  });
 const history = () => screen.getByTestId('roll-panel').querySelector('#roll-panel-history')!;
 
 const TABLE_A: RollTargetView = {
@@ -152,6 +161,8 @@ const event = (over: Partial<PublicRoll> = {}): PublicRoll => ({
 });
 
 describe('BattleView', () => {
+  let die: ReturnType<typeof localD20> | undefined;
+  afterEach(() => die?.mockRestore());
   beforeEach(() => {
     state.isDemo = false;
     state.targets = [];
@@ -291,6 +302,7 @@ describe('BattleView', () => {
     });
 
     it('no demo, o ataque de magia rola aqui com os números da ficha', async () => {
+      die = localD20(12);
       state.isDemo = true;
       renderBattle();
       await openGroup('spells');
@@ -305,6 +317,7 @@ describe('BattleView', () => {
   });
 
   it('no demo: sem destino, e a rolagem é local desde o primeiro toque', async () => {
+    die = localD20(12);
     state.isDemo = true;
     renderBattle();
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
