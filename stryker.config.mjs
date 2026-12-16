@@ -16,6 +16,8 @@ const config = {
   mutate: [
     'src/backend/contexts/*/domain/**/*.ts',
     'src/backend/contexts/*/application/**/*.ts',
+    'shared/systems/dnd5e/armor-bases.ts',
+    'shared/systems/dnd5e/armor-class.ts',
     'shared/systems/dnd5e/calculations.ts',
     'shared/systems/dnd5e/class-progression.ts',
     'shared/systems/dnd5e/class-resources.ts',

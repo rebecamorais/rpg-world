@@ -1,9 +1,9 @@
 {
-  "date": "2026-12-14",
+  "date": "2026-12-16",
   "versions": { "stryker": "10.1.1", "vitest": "5.1.2", "node": "v26.14.0" },
   "concurrency": 4,
-  "durationSeconds": 238,
-  "total": { "killed": 3926, "survived": 331, "timeout": 28, "noCoverage": 59, "score": 91.02 },
+  "durationSeconds": 235,
+  "total": { "killed": 4073, "survived": 331, "timeout": 28, "noCoverage": 59, "score": 91.32 },
   "modules": {
     "shared/dice/errors.ts": {
       "killed": 8,
@@ -35,6 +35,20 @@
     },
     "shared/dice/undisclosed-action.ts": {
       "killed": 44,
+      "survived": 0,
+      "timeout": 0,
+      "noCoverage": 0,
+      "score": 100
+    },
+    "shared/systems/dnd5e/armor-bases.ts": {
+      "killed": 41,
+      "survived": 0,
+      "timeout": 0,
+      "noCoverage": 0,
+      "score": 100
+    },
+    "shared/systems/dnd5e/armor-class.ts": {
+      "killed": 106,
       "survived": 0,
       "timeout": 0,
       "noCoverage": 0,

@@ -1,3 +1,4 @@
+import type { ArmorId } from '@shared/systems/dnd5e/armor-bases';
 import type { Edition } from '@shared/systems/dnd5e/content/editions';
 import type { ItemCategory } from '@shared/systems/dnd5e/content/item.schema';
 
@@ -42,6 +43,8 @@ export interface ItemDto {
   };
   /** A homebrew weapon's simple or martial category, for proficiency (SRD weapons use a table). */
   weaponCategory?: 'simple' | 'martial';
+  /** Light, medium, heavy or shield. Absent when it isn't an armor, or the item doesn't say which. */
+  armorType?: ArmorId;
 }
 
 export interface ItemCatalog {

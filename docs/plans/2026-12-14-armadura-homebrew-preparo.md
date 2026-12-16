@@ -67,3 +67,12 @@ Uma mudança em `homebrew-item.ts` e `dnd5e-homebrew-items.ts`, com testes: `cat
 ## Decisão do Claude
 
 Não comecei o primeiro passo nesta noite: a prioridade era fechar a verificação dos PRs do homebrew e a #400, e o passo não entrega nada à pessoa sozinho. Ele é pequeno (uma tabela, um cálculo, testes) e pode entrar num PR próprio a qualquer momento.
+
+## Entregue: A1 e A2 (16/12)
+
+`armor-bases.ts`, `ItemDto.armorType` e `armor-class.ts`. Nada na tela nem no banco mudou, e a CA da ficha continua a digitada.
+
+- **Conferido nos PDFs:** a tabela de armaduras é a mesma no SRD 5.1 (p. 63-64) e no 5.2.1 (p. 92). Em 2024 o escudo só soma para quem tem treino; em 2014 a falta de proficiência não muda a CA. Por isso `suggestArmorClass` recebe `shieldTraining`.
+- **No lugar de `null`, o motivo.** Sem resposta, o resultado diz por quê (`several-armors`, `several-shields`, `unknown-armor`) e quais itens, para a A4 poder explicar.
+- **Variante sem `ac` não usa uma base adivinhada.** As Placas Anãs de 2024 podem ser meia armadura ou placas, e a Armadura +1 pode ser qualquer uma: o item não diz qual, então a CA fica desconhecida. Perguntar a armadura base à pessoa fica para a A4 ou a A6.
+- **O que existe e não é somado sai com nome** (`notCounted`): o bônus mágico da armadura e do escudo (a maioria pede sintonização, que a ficha não guarda), a Defesa sem Armadura, a Resiliência Dracônica e o escudo sem treino em 2024. Itens que não são armadura nem escudo (Anel de Proteção) e o estilo de luta Defesa ainda não aparecem: A6.
