@@ -89,7 +89,7 @@ describe.each(['srd-5.1', 'srd-5.2'])('armaduras do %s', (source) => {
       readFileSync(path.join(process.cwd(), `content/dnd5e/${source}/i18n/en/items.json`), 'utf8'),
     ) as Record<string, { description?: string }>;
     const ids = items
-      .filter(({ category }) => category === 'armor' || category === 'shield')
+      .filter(({ category }) => ['armor', 'shield', 'weapon'].includes(category))
       .map(({ id }) => id);
     const bonusInText = ids.flatMap((id) => {
       const match = texts[id]?.description?.match(
@@ -97,8 +97,8 @@ describe.each(['srd-5.1', 'srd-5.2'])('armaduras do %s', (source) => {
       );
       return match ? [[id, Number(match[1])]] : [];
     });
-    // Only against ranged attacks; and the armors that don't say their base never reach the sum
-    const apart = ['arrow-catching-shield', '1-armor', '2-armor', '3-armor'];
+    // Only against ranged attacks; split by the wielder each turn; and the armors that don't say their base never reach the sum
+    const apart = ['arrow-catching-shield', 'defender', '1-armor', '2-armor', '3-armor'];
     for (const [id, bonus] of bonusInText) {
       if (apart.includes(id as string)) expect(MAGIC_ARMOR_BONUS).not.toHaveProperty(id as string);
       else expect([id, MAGIC_ARMOR_BONUS[id as string]]).toEqual([id, bonus]);

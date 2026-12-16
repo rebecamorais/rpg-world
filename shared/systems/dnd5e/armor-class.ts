@@ -7,7 +7,7 @@ import type { Edition } from './content/editions';
  * preparo.md): one sum for the SRD's armor and, later, the homebrew's. Pure, and nothing on screen
  * uses it yet: the AC of a sheet is still the number the person typed.
  *
- * SRD 5.1 pp. 62-64 and SRD 5.2.1 pp. 91-93: light armor adds the whole Dexterity modifier, medium
+ * SRD 5.1 pp. 62-64 and SRD 5.2.1 p. 92: light armor adds the whole Dexterity modifier, medium
  * at most 2, heavy none; a shield adds its own; one armor and one shield at a time.
  */
 
@@ -29,6 +29,8 @@ export interface ArmorClassRequest {
   edition: Edition | undefined;
   /** Trained (2024) or proficient (2014) with shields. */
   shieldTraining: boolean;
+  /** The class id of `classes.json`, when known: the Monk's formula doesn't allow a shield. */
+  classId?: string;
   /** Ids of the class features the character has reached. */
   features: readonly string[];
 }
@@ -44,8 +46,8 @@ type ArmorClassPart =
 
 /**
  * What these items and features may add and the sum leaves out, so a screen can say so instead of
- * hiding it. What isn't an armor or a shield (Ring of Protection, Mage Armor, the Defense fighting
- * style) can't be equipped on the sheet or isn't known to it: milestone A6.
+ * hiding it. Not a complete list: what the sheet can't equip or doesn't know (Ring of Protection,
+ * Mage Armor, the Defense fighting style) and the Defender's bonus, split each turn, wait for A6.
  */
 type ArmorClassGap =
   | { code: 'magic-bonus'; ref: string; value: number }
@@ -89,6 +91,7 @@ export function suggestArmorClass({
   dexterity,
   edition,
   shieldTraining,
+  classId,
   features,
 }: ArmorClassRequest): SuggestedArmorClass {
   const armors = equipped.filter(({ category }) => category === 'armor');
@@ -124,8 +127,11 @@ export function suggestArmorClass({
     noteMagic(armor);
   } else {
     parts.push({ source: 'unarmored', value: 10 }, { source: 'dexterity', value: modifier });
+    // "While you are wearing no armor and not wielding a shield": the Barbarian's allows one
+    const shieldRulesItOut = classId === 'monk' && shields.length > 0;
     for (const feature of UNARMORED_FORMULAS) {
-      if (features.includes(feature)) notCounted.push({ code: 'class-formula', feature });
+      if (features.includes(feature) && !shieldRulesItOut)
+        notCounted.push({ code: 'class-formula', feature });
     }
   }
 
@@ -136,6 +142,8 @@ export function suggestArmorClass({
     parts.push({ source: 'shield', ref: shield.ref, value: shield.ac ?? SHIELD_BONUS });
     noteMagic(shield);
   }
+
+  equipped.filter(({ category }) => category === 'weapon').forEach(noteMagic);
 
   const total = parts.reduce((sum, { value }) => sum + value, 0);
   return { known: true, total, parts, notCounted };

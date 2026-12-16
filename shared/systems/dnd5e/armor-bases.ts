@@ -68,15 +68,17 @@ export function armorTypeOf(item: {
 }
 
 /**
- * The AC bonus a magic armor or shield always gives while worn. Left out of the sum and named apart
+ * The AC bonus an equipped magic item always gives: armor, shields and the one weapon that has it. Left out of the sum and named apart
  * (`suggestArmorClass`): most of them need attunement, which the sheet doesn't keep yet. A bonus
- * that depends on the attack (the Arrow-Catching Shield, against ranged ones) isn't here.
+ * that comes and goes isn't here: the Arrow-Catching Shield (ranged attacks only), the Defender (its
+ * wielder splits the bonus each turn).
  */
 export const MAGIC_ARMOR_BONUS: Readonly<Record<string, number>> = {
   '1-shield': 1,
   '2-shield': 2,
   '3-shield': 3,
   'shield-of-the-cavalier': 2,
+  'staff-of-power': 2,
   'demon-armor': 1,
   'dwarven-plate': 2,
   'elven-chain': 1,

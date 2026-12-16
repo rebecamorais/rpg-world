@@ -142,6 +142,24 @@ describe('o que fica fora da soma, com nome', () => {
     },
   );
 
+  it('a Defesa sem Armadura do monge não vale com escudo; a do bárbaro vale', () => {
+    const features = ['unarmored-defense'];
+    const gap = [{ code: 'class-formula', feature: 'unarmored-defense' }];
+    expect(suggest([SHIELD], { features, classId: 'monk' })).toMatchObject({ notCounted: [] });
+    expect(suggest([], { features, classId: 'monk' })).toMatchObject({ notCounted: gap });
+    expect(suggest([SHIELD], { features, classId: 'barbarian' })).toMatchObject({
+      notCounted: gap,
+    });
+  });
+
+  it('a arma que sempre dá CA é citada, as outras não', () => {
+    const weapon = (id: string) => ({ ref: id, id, category: 'weapon', ac: null });
+    expect(suggest([weapon('longsword'), weapon('staff-of-power'), LEATHER])).toMatchObject({
+      total: 14,
+      notCounted: [{ code: 'magic-bonus', ref: 'staff-of-power', value: 2 }],
+    });
+  });
+
   it('escudo sem treino: em 2024 não soma, em 2014 (e sem edição) soma', () => {
     const untrained = { shieldTraining: false };
     const magic = { ...SHIELD, id: '2-shield' };
