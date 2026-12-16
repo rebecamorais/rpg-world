@@ -35,5 +35,7 @@ export function useClassResources(edition: Edition | undefined, classId: string 
     content: query.data ?? null,
     /** Asked for and not answered yet (a sheet with no class asks nothing). */
     loading: query.isPending && query.fetchStatus !== 'idle',
+    /** It could not be read: what depends on the class isn't known, which isn't the same as none. */
+    failed: query.isError,
   };
 }

@@ -33,15 +33,20 @@ export function SpellcastingNumbers() {
   const character = useLoadedCharacter();
   const { update } = useCharacterActions();
   const sheet = useMemo(() => rollSheetOf(character), [character]);
-  const { content, loading } = useClassResources(character.edition ?? '2014', sheet.classId);
+  const { content, loading, failed } = useClassResources(
+    character.edition ?? '2014',
+    sheet.classId,
+  );
   const casting = useMemo(
     () => spellcastingOf(sheet, sheetRules(sheet, { resources: () => content })),
     [sheet, content],
   );
   // Removing the last number by hand doesn't make the group vanish under the person's hands
   const [startedWithNumbers] = useState(casting !== null);
-  // Until the class arrives the automatic number isn't known, and could only flash in later
-  if (loading || (!casting && !startedWithNumbers && !magicSystemOf(character))) return null;
+  // Until the class arrives the automatic number isn't known, and could only flash in later. If it
+  // can't be read, "No number" would be wrong: the server still computes one
+  if (loading || failed || (!casting && !startedWithNumbers && !magicSystemOf(character)))
+    return null;
 
   return (
     <div role="group" aria-labelledby="sheet-spellcasting" className="mt-6 flex flex-col gap-2">
@@ -88,19 +93,22 @@ function CastingNumber({
   // Counts the presses on the card's button: each redraws the field, so half-typed text doesn't
   // outlive the number it was replacing
   const [presses, setPresses] = useState(0);
+  // "Set by hand" opens an empty field; only a number typed there goes to the sheet
+  const [adding, setAdding] = useState(false);
   // The button pressed goes away. The card takes the focus, or the field when it's time to type
   const typing = useRef(false);
   useEffect(() => {
     if (presses === 0) return;
     (typing.current ? card.current?.querySelector('input') : card.current)?.focus();
   }, [presses]);
-  const press = (value: number | undefined) => {
-    typing.current = value !== undefined;
-    onChange(value);
+  const press = (toType: boolean) => {
+    typing.current = toType;
+    setAdding(toType);
+    if (!toType) onChange(undefined);
     setPresses((count) => count + 1);
   };
 
-  const button = (text: string, value: number | undefined) => (
+  const button = (text: string, toType: boolean) => (
     <Button
       variant="ghost"
       size="sm"
@@ -108,7 +116,7 @@ function CastingNumber({
       className="h-auto min-h-8 px-1 whitespace-normal pointer-coarse:min-h-11"
       // Starts with what is on screen, so it can be called by voice
       aria-label={`${text}: ${label}`}
-      onClick={() => press(value)}
+      onClick={() => press(toType)}
     >
       {text}
     </Button>
@@ -129,7 +137,7 @@ function CastingNumber({
           <AppIcon name="Info" size={14} aria-hidden="true" />
         </Hint>
       </span>
-      {number ? (
+      {number || adding ? (
         <NumberInput
           key={presses}
           ghost
@@ -138,10 +146,16 @@ function CastingNumber({
           // It can be negative, and the iPhone's numeric keypad has no minus sign
           inputMode={bonus ? 'text' : 'numeric'}
           signed={bonus}
-          value={number.total}
+          value={number?.total ?? null}
+          // Typing the automatic number makes it manual too: it stops following the sheet
+          reportSame={!number?.fixed}
           min={-LIMIT}
           max={LIMIT}
           onValueChange={onChange}
+          onBlur={(e) => {
+            // Left without a number; switching windows doesn't count as leaving
+            if (!number && document.activeElement !== e.currentTarget) setAdding(false);
+          }}
           showIcon={false}
           className="field-sizing-content h-7 w-auto min-w-[2ch] p-0 text-center font-mono text-xl font-bold focus-visible:px-1 md:text-xl pointer-coarse:h-11 pointer-coarse:min-w-11"
         />
@@ -153,13 +167,13 @@ function CastingNumber({
       <span id={stateId} className="text-caption text-muted-foreground" aria-live="polite">
         {number ? t(number.fixed ? 'manual' : 'automatic') : t('none')}
       </span>
-      {!number && button(t('byHand'), 0)}
+      {!number && !adding && button(t('byHand'), true)}
       {number?.fixed &&
         button(
           number.automatic === null
             ? t('remove')
             : t('follow', { value: bonus ? signed(number.automatic) : String(number.automatic) }),
-          undefined,
+          false,
         )}
     </div>
   );

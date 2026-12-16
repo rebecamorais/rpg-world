@@ -70,6 +70,25 @@ describe('NumberInput', () => {
     expect([field.selectionStart, field.selectionEnd]).toEqual([1, 1]);
   });
 
+  it('signed: voltar à janela com tudo selecionado continua trocando o número', async () => {
+    const onValueChange = vi.fn();
+    renderWithProviders(<Harness signed initial={6} onValueChange={onValueChange} />);
+    await userEvent.tab();
+
+    fireEvent.blur(field());
+    fireEvent.focus(field());
+    await userEvent.keyboard('9');
+
+    expect(onValueChange).toHaveBeenLastCalledWith(9);
+  });
+
+  it('um clique deixa o cursor onde caiu, sem selecionar', async () => {
+    renderWithProviders(<Harness initial={30} />);
+    await userEvent.click(field());
+    const { selectionStart, selectionEnd } = field() as HTMLInputElement;
+    expect(selectionStart).toBe(selectionEnd);
+  });
+
   it('signed: "+2" em repouso e o número puro ao digitar', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();

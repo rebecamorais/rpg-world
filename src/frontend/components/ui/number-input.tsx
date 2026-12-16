@@ -15,7 +15,8 @@ interface NumberInputProps extends Omit<
   React.ComponentProps<typeof Input>,
   'value' | 'onChange' | 'type' | 'min' | 'max'
 > {
-  value: number;
+  /** `null`: no number yet. The field is empty, and leaving it so is fine. */
+  value: number | null;
   /** Called with every valid number typed; invalid text never reaches it. */
   onValueChange: (value: number) => void;
   min?: number;
@@ -29,6 +30,11 @@ interface NumberInputProps extends Omit<
   grouped?: boolean;
   /** Shows "+2" for a bonus while the field isn't focused; typing is always the plain number. */
   signed?: boolean;
+  /**
+   * Calls `onValueChange` also when the number typed is the one already there: for a field that
+   * shows a computed number, where typing it is how the person makes it theirs.
+   */
+  reportSame?: boolean;
   /** Renders a GhostInput (inline sheet field) instead of a boxed Input. */
   ghost?: boolean;
   /** For GhostInput: whether to show its pencil icon. */
@@ -75,6 +81,7 @@ function NumberInput({
   decimal = false,
   grouped = false,
   signed = false,
+  reportSame = false,
   ghost = false,
   showIcon,
   onValidityChange,
@@ -103,14 +110,14 @@ function NumberInput({
   }, [focused]);
   // `text` is what the user typed; `base` is the value it stood for. While `value` still
   // equals `base` the text stays; a change from outside (a +/- button, a refetch) replaces it.
-  const [edit, setEdit] = React.useState<{ text: string; base: number } | null>(null);
+  const [edit, setEdit] = React.useState<{ text: string; base: number | null } | null>(null);
   const [showError, setShowError] = React.useState(false);
 
   const editing = edit !== null && edit.base === value;
-  const text = editing ? edit.text : String(value);
+  const text = editing ? edit.text : value === null ? '' : String(value);
   // At rest, as the reader writes numbers: "6,500", "10,5" in Portuguese, "+2" for a bonus
   const shown =
-    (grouped || signed || decimal) && !focused && !editing
+    value !== null && (grouped || signed || decimal) && !focused && !editing
       ? format.number(value, {
           useGrouping: grouped,
           maximumFractionDigits: 20,
@@ -118,9 +125,10 @@ function NumberInput({
         })
       : text;
   const result = parse(text, { min, max, decimal, signed });
-  const error = editing && showError ? result.error : undefined;
+  const invalid = editing && result.error !== undefined && !(value === null && text.trim() === '');
+  const error = invalid && showError ? result.error : undefined;
   // The form's save waits while the text isn't valid, even before the error shows
-  useReportFieldValidity(editing && result.error !== undefined);
+  useReportFieldValidity(invalid);
 
   const Field = ghost ? GhostInput : Input;
   const ghostProps = ghost ? { showIcon } : {};
@@ -150,12 +158,18 @@ function NumberInput({
           const next = parse(e.target.value, { min, max, decimal, signed });
           setEdit({ text: e.target.value, base: next.value ?? value });
           onValidityChange?.(next.value !== undefined);
-          if (next.value !== undefined && next.value !== value) onValueChange(next.value);
+          if (next.value !== undefined && (reportSame || next.value !== value)) {
+            onValueChange(next.value);
+          }
         }}
         onBlur={(e) => {
           setFocused(false);
           // Still the active element: the window lost the focus, not the field
-          keepCursor.current = document.activeElement === e.currentTarget;
+          const { selectionStart, selectionEnd, value: typed } = e.currentTarget;
+          // With all of it selected there is no cursor to keep, and the sign coming and going would
+          // turn the selection into one
+          const allSelected = selectionStart === 0 && selectionEnd === typed.length;
+          keepCursor.current = document.activeElement === e.currentTarget && !allSelected;
           if (result.value !== undefined) {
             setEdit(null);
             setShowError(false);

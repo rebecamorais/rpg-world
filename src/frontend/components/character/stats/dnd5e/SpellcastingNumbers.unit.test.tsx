@@ -10,7 +10,7 @@ import type { DnD5eCharacter } from '@shared/systems/dnd5e/types';
 
 import { SpellcastingNumbers } from './SpellcastingNumbers';
 
-const loaded = vi.hoisted(() => ({ content: null as unknown, loading: false }));
+const loaded = vi.hoisted(() => ({ content: null as unknown, loading: false, failed: false }));
 vi.mock('@frontend/hooks/useClassResources', () => ({
   useClassResources: () => loaded,
 }));
@@ -51,6 +51,7 @@ const dc = () => screen.getByRole('textbox', { name: 'Save DC' });
 describe('SpellcastingNumbers', () => {
   beforeEach(() => {
     loaded.loading = false;
+    loaded.failed = false;
     loaded.content = classContent('wizard', { ability: 'INT', progression: 'full' });
   });
 
@@ -137,5 +138,43 @@ describe('SpellcastingNumbers', () => {
     await userEvent.keyboard('15');
 
     expect(sent()).toEqual({ spellSaveDc: 15 });
+  });
+
+  it('"Set by hand" writes nothing until a number is typed, and leaving it empty gives up', async () => {
+    const { sent } = show({
+      class: 'Wizard / Cleric',
+      spellSlots: { '1': { max: 4, used: 0 } },
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'Set by hand: Save DC' }));
+    expect(dc()).toHaveValue('');
+    expect(sent()).toEqual({});
+
+    await userEvent.tab();
+    expect(sent()).toEqual({});
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Set by hand: Save DC' })).toBeInTheDocument();
+  });
+
+  it('typing the same number as the automatic one makes it manual', async () => {
+    const { sent } = show();
+
+    await userEvent.clear(attack());
+    await userEvent.type(attack(), '6');
+
+    expect(sent()).toEqual({ spellAttackBonus: 6 });
+    expect(screen.getByText('Manual')).toBeInTheDocument();
+  });
+
+  it.each([0, -2])('a manual %i is a number like any other', (value) => {
+    show({ spellAttackBonus: value });
+    expect(attack()).toHaveValue(value === 0 ? '+0' : '-2');
+    expect(screen.getByRole('button', { name: /^Use automatic/ })).toBeInTheDocument();
+  });
+
+  it('says nothing when the class could not be read: the server still computes the numbers', () => {
+    loaded.failed = true;
+    loaded.content = null;
+    show({ spellSlots: { '1': { max: 4, used: 0 } } });
+    expect(screen.queryByRole('group')).not.toBeInTheDocument();
   });
 });

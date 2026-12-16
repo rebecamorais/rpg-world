@@ -1,37 +1,38 @@
 import { screen } from '@testing-library/react';
 import { messages, renderWithProviders } from '@tests/helpers/render';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
+
+import type { Roller } from '@frontend/components/rolls/roll-request';
+import type { Spell } from '@frontend/types/spells';
+
+import type { Spellcasting } from '@shared/systems/dnd5e/dice/spell-roll';
 
 import { SpellCards } from './SpellCards';
 
 const t = messages.rolls.battle;
-const base = {
-  casting: null,
-  spells: [],
-  ready: false,
-  system: 'slots' as const,
-  slots: {},
-  roller: { press: vi.fn() } as never,
-};
+const bolt = { id: 'dnd5e:srd-5.1:spell:fire-bolt', name: 'Fire Bolt', level: 0 } as Spell;
 
-// While the class data or the list is on its way, nothing says "no spellcasting" or "no spells"
-// (review of 14/12): they would flip a moment later, or stay wrong if the request failed silently
-describe('SpellCards: carregando', () => {
-  it('classe a caminho: diz que está lendo, não "sem conjuração"', () => {
-    renderWithProviders(<SpellCards {...base} castingLoading />);
-    expect(screen.getByText(t.castingLoading)).toHaveAttribute('aria-busy', 'true');
-    expect(screen.queryByText(t.noCasting)).not.toBeInTheDocument();
-  });
-
-  it('lista a caminho: diz que está carregando, não "nenhuma magia"', () => {
-    renderWithProviders(<SpellCards {...base} />);
-    expect(screen.getByText(t.spellsLoading)).toHaveAttribute('aria-busy', 'true');
-    expect(screen.queryByText(t.spellsEmpty)).not.toBeInTheDocument();
-  });
-
-  it('lista lida e vazia: aí sim diz que não há magias', () => {
-    renderWithProviders(<SpellCards {...base} ready />);
-    expect(screen.getByText(t.spellsEmpty)).toBeInTheDocument();
-    expect(screen.queryByText(t.spellsLoading)).not.toBeInTheDocument();
+describe('SpellCards', () => {
+  it('só a CD definida à mão: mostra a CD e diz por que não há ataque para rolar', () => {
+    const casting: Spellcasting = {
+      ability: null,
+      abilityFromClass: false,
+      attack: null,
+      dc: { total: 15, fixed: true, automatic: null },
+      prepares: false,
+    };
+    renderWithProviders(
+      <SpellCards
+        casting={casting}
+        spells={[bolt]}
+        ready
+        system={null}
+        slots={{}}
+        roller={{} as Roller}
+      />,
+    );
+    expect(screen.getByText('15')).toBeInTheDocument();
+    expect(screen.getByText(t.noSpellAttack)).toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 });

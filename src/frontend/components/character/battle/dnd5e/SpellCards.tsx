@@ -103,7 +103,9 @@ export function SpellCards({
       ) : (
         <p className="text-muted-foreground text-sm">{t('noCasting')}</p>
       )}
-      <p className="text-caption text-muted-foreground">{t('spellsHint')}</p>
+      <p className="text-caption text-muted-foreground">
+        {t(casting && !casting.attack ? 'noSpellAttack' : 'spellsHint')}
+      </p>
       {!ready && spells.length === 0 && (
         <p aria-busy="true" className="text-muted-foreground text-sm">
           {t('spellsLoading')}

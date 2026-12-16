@@ -2254,6 +2254,7 @@
       "spellAbility": "Atributo",
       "fixedHint": "Manual",
       "noCasting": "Esta ficha não tem atributo de conjuração: a classe não conjura magias (ou ainda não, neste nível), a ficha ainda não tem edição, ou o campo da classe tem mais de uma classe.",
+      "noSpellAttack": "A CD foi definida à mão, mas esta ficha não tem ataque de magia para rolar. Defina em Conjuração, na aba Status.",
       "castingLoading": "Lendo a classe…",
       "spellsHint": "Aperte o ataque de magia quando a magia pedir um. Role o dano em Dados e marque o espaço na ficha: nenhum dos dois é feito aqui ainda.",
       "spellsEmpty": "Nenhuma magia ainda. Aprenda na aba Magias.",
