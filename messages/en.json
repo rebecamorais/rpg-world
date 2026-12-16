@@ -902,7 +902,8 @@
     "automatic": "Automatic",
     "manual": "Manual",
     "follow": "Use automatic ({value})",
-    "followLabel": "Go back to automatic: {name}",
+    "none": "No number",
+    "byHand": "Set by hand",
     "remove": "Remove"
   },
   "usePips": {
@@ -2252,7 +2253,7 @@
       "saveDc": "Save DC",
       "spellAbility": "Ability",
       "fixedHint": "Manual",
-      "noCasting": "This sheet has no spellcasting ability: its class doesn't cast spells, the sheet has no edition yet, or its class field names more than one class.",
+      "noCasting": "This sheet has no spellcasting ability: its class doesn't cast spells (or not yet, at this level), the sheet has no edition yet, or its class field names more than one class.",
       "castingLoading": "Reading the class…",
       "spellsHint": "Press the spell attack when the spell asks for one. Roll its damage in Dice and mark the slot on the sheet: neither is done here yet.",
       "spellsEmpty": "No spells yet. Learn them in the Spells tab.",

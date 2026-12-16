@@ -83,6 +83,8 @@ function NumberInput({
   onFocus,
   onBlur,
   onPointerDown,
+  onPointerCancel,
+  'aria-describedby': describedBy,
   ...props
 }: NumberInputProps) {
   const t = useTranslations('common.numberField');
@@ -90,13 +92,14 @@ function NumberInput({
   const [focused, setFocused] = React.useState(false);
   const messageId = React.useId();
   const fieldRef = React.useRef<HTMLDivElement>(null);
-  const pressed = React.useRef(false);
+  const keepCursor = React.useRef(false);
   // Reaching a field with the keyboard selects its text, so typing replaces it. Going from "+6" to
   // "6" rewrites the text and loses that selection ("9" would make 69): select it again. A tap or a
-  // click keeps the cursor where it landed.
+  // click keeps the cursor where it landed, and so does coming back to the window.
   React.useLayoutEffect(() => {
-    if (focused && !pressed.current) fieldRef.current?.querySelector('input')?.select();
-    pressed.current = false;
+    if (!focused) return;
+    if (!keepCursor.current) fieldRef.current?.querySelector('input')?.select();
+    keepCursor.current = false;
   }, [focused]);
   // `text` is what the user typed; `base` is the value it stood for. While `value` still
   // equals `base` the text stays; a change from outside (a +/- button, a refetch) replaces it.
@@ -129,10 +132,15 @@ function NumberInput({
         inputMode={decimal ? 'decimal' : 'numeric'}
         value={shown}
         aria-invalid={error ? true : undefined}
-        aria-describedby={error ? messageId : undefined}
+        aria-describedby={cn(error && messageId, describedBy) || undefined}
         onPointerDown={(e) => {
-          pressed.current = document.activeElement !== e.currentTarget;
+          keepCursor.current = document.activeElement !== e.currentTarget;
           onPointerDown?.(e);
+        }}
+        onPointerCancel={(e) => {
+          // The touch became a scroll: no focus comes from it
+          keepCursor.current = false;
+          onPointerCancel?.(e);
         }}
         onFocus={(e) => {
           setFocused(true);
@@ -146,6 +154,8 @@ function NumberInput({
         }}
         onBlur={(e) => {
           setFocused(false);
+          // Still the active element: the window lost the focus, not the field
+          keepCursor.current = document.activeElement === e.currentTarget;
           if (result.value !== undefined) {
             setEdit(null);
             setShowError(false);

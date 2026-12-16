@@ -111,7 +111,7 @@ test.describe('magias na Batalha (#400)', () => {
     const id = await wizard(page);
     const attack = page.getByRole('textbox', { name: 'Spell attack', exact: true });
     const dc = page.getByRole('textbox', { name: 'Save DC', exact: true });
-    const follow = page.getByRole('button', { name: 'Go back to automatic: Spell attack' });
+    const follow = page.getByRole('button', { name: 'Use automatic (+6): Spell attack' });
     const save = async () => {
       await page.keyboard.press('ControlOrMeta+s');
       await expect(page.getByText('Unsaved changes')).toHaveCount(0);
@@ -144,9 +144,7 @@ test.describe('magias na Batalha (#400)', () => {
     await hydrated(attack);
     await expect(attack).toHaveValue('+9');
     await follow.click();
-    // The focus stays on the field, and a focused field shows the plain number
-    await expect(attack).toBeFocused();
-    await expect(attack).toHaveValue('6');
+    await expect(attack).toHaveValue('+6');
     await save();
     await page.reload();
     await hydrated(attack);

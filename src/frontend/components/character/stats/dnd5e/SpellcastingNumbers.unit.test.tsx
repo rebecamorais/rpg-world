@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithCharacter } from '@tests/helpers/character';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -60,7 +60,7 @@ describe('SpellcastingNumbers', () => {
     expect(attack()).toHaveValue('+6');
     expect(dc()).toHaveValue('14');
     expect(screen.getAllByText('Automatic')).toHaveLength(2);
-    expect(screen.queryByRole('button', { name: /automatic/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Use automatic/ })).not.toBeInTheDocument();
   });
 
   it('typing a number makes only that one manual', async () => {
@@ -74,16 +74,15 @@ describe('SpellcastingNumbers', () => {
     expect(screen.getByText('Automatic')).toBeInTheDocument();
   });
 
-  it('going back to automatic clears only the manual number, and the focus stays on the field', async () => {
+  it('going back to automatic clears only the manual number, and the focus stays on its card', async () => {
     const { sent } = show({ spellAttackBonus: 9, spellSaveDc: 17 });
-    const back = screen.getByRole('button', { name: 'Go back to automatic: Spell attack' });
-    expect(back).toHaveTextContent('Use automatic (+6)');
 
-    await userEvent.click(back);
+    await userEvent.click(screen.getByRole('button', { name: 'Use automatic (+6): Spell attack' }));
 
     // `null`, since a key left out means "keep what is saved"
     expect(sent()).toEqual({ spellAttackBonus: null });
-    expect(attack()).toHaveFocus();
+    expect(attack()).toHaveValue('+6');
+    expect(screen.getByRole('group', { name: 'Spell attack' })).toHaveFocus();
     expect(dc()).toHaveValue('17');
   });
 
@@ -104,15 +103,39 @@ describe('SpellcastingNumbers', () => {
     expect(screen.queryByRole('group')).not.toBeInTheDocument();
   });
 
-  it('a manual number without an automatic one can be removed', async () => {
+  it('half-typed text does not outlive the manual number, even when both are the same', async () => {
+    show({ spellAttackBonus: 6 });
+    await userEvent.clear(attack());
+
+    await userEvent.click(screen.getByRole('button', { name: /^Use automatic/ }));
+
+    expect(attack()).toHaveValue('+6');
+    expect(attack()).not.toHaveAttribute('aria-invalid');
+  });
+
+  it('a manual number without an automatic one can be removed, and the group stays', async () => {
     loaded.content = classContent('fighter');
     const { sent } = show({ class: 'fighter', spellAttackBonus: 7 });
-    const group = within(screen.getByRole('group', { name: 'Spellcasting' }));
+    expect(screen.queryByRole('textbox', { name: 'Save DC' })).not.toBeInTheDocument();
 
-    expect(group.getAllByRole('textbox')).toHaveLength(1);
-    await userEvent.click(group.getByRole('button', { name: /^Go back/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Remove: Spell attack' }));
 
     expect(sent()).toEqual({ spellAttackBonus: null });
-    expect(screen.queryByRole('group')).not.toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Spell attack' })).toHaveFocus();
+    expect(screen.getAllByText('No number')).toHaveLength(2);
+  });
+
+  it('two classes in the class field: no automatic number, and both can be set by hand', async () => {
+    const { sent } = show({
+      class: 'Wizard / Cleric',
+      spellSlots: { '1': { max: 4, used: 0 } },
+    });
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Set by hand: Save DC' }));
+    expect(dc()).toHaveFocus();
+    await userEvent.keyboard('15');
+
+    expect(sent()).toEqual({ spellSaveDc: 15 });
   });
 });

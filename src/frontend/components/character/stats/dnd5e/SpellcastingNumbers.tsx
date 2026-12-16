@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 
 import { useTranslations } from 'next-intl';
 
@@ -13,6 +13,7 @@ import { useClassResources } from '@frontend/hooks/useClassResources';
 
 import { rollSheetOf, sheetRules } from '@shared/systems/dnd5e/dice/sheet-roll';
 import { type Spellcasting, spellcastingOf } from '@shared/systems/dnd5e/dice/spell-roll';
+import { magicSystemOf } from '@shared/systems/dnd5e/magic-system';
 
 // The limits the API accepts (characters.schemas.ts)
 const LIMIT = 100;
@@ -22,8 +23,10 @@ const signed = (value: number) => (value >= 0 ? `+${value}` : `−${-value}`);
 /**
  * The spell attack and the save DC on the sheet (FICHA-11): computed from the casting ability and
  * the proficiency bonus, by the same `spellcastingOf` the server rolls with. Typing a number makes
- * it manual, and it wins until the person goes back to the automatic one; each is on its own. Not
- * shown on a sheet that doesn't cast.
+ * it manual, and it wins until the person goes back to the automatic one; each is on its own.
+ *
+ * A sheet the app can't compute for (two classes in the class field, no edition, a class that
+ * doesn't cast) still has the numbers by hand, once it tracks magic. Not shown otherwise.
  */
 export function SpellcastingNumbers() {
   const t = useTranslations('spellcasting');
@@ -35,8 +38,10 @@ export function SpellcastingNumbers() {
     () => spellcastingOf(sheet, sheetRules(sheet, { resources: () => content })),
     [sheet, content],
   );
+  // Removing the last number by hand doesn't make the group vanish under the person's hands
+  const [startedWithNumbers] = useState(casting !== null);
   // Until the class arrives the automatic number isn't known, and could only flash in later
-  if (loading || !casting) return null;
+  if (loading || (!casting && !startedWithNumbers && !magicSystemOf(character))) return null;
 
   return (
     <div role="group" aria-labelledby="sheet-spellcasting" className="mt-6 flex flex-col gap-2">
@@ -47,14 +52,14 @@ export function SpellcastingNumbers() {
         <CastingNumber
           label={t('attack')}
           hint={t('attackHint')}
-          number={casting.attack}
+          number={casting?.attack ?? null}
           bonus
           onChange={(spellAttackBonus) => update({ spellAttackBonus })}
         />
         <CastingNumber
           label={t('dc')}
           hint={t('dcHint')}
-          number={casting.dc}
+          number={casting?.dc ?? null}
           onChange={(spellSaveDc) => update({ spellSaveDc })}
         />
       </div>
@@ -78,14 +83,45 @@ function CastingNumber({
   onChange: (value: number | undefined) => void;
 }) {
   const t = useTranslations('spellcasting');
-  const field = useRef<HTMLDivElement>(null);
-  if (!number) return null;
-  const { total, fixed, automatic } = number;
+  const card = useRef<HTMLDivElement>(null);
+  const stateId = useId();
+  // Counts the presses on the card's button: each redraws the field, so half-typed text doesn't
+  // outlive the number it was replacing
+  const [presses, setPresses] = useState(0);
+  // The button pressed goes away. The card takes the focus, or the field when it's time to type
+  const typing = useRef(false);
+  useEffect(() => {
+    if (presses === 0) return;
+    (typing.current ? card.current?.querySelector('input') : card.current)?.focus();
+  }, [presses]);
+  const press = (value: number | undefined) => {
+    typing.current = value !== undefined;
+    onChange(value);
+    setPresses((count) => count + 1);
+  };
+
+  const button = (text: string, value: number | undefined) => (
+    <Button
+      variant="ghost"
+      size="sm"
+      data-sheet-edit
+      className="h-auto min-h-8 px-1 whitespace-normal pointer-coarse:min-h-11"
+      // Starts with what is on screen, so it can be called by voice
+      aria-label={`${text}: ${label}`}
+      onClick={() => press(value)}
+    >
+      {text}
+    </Button>
+  );
 
   return (
     <div
-      ref={field}
-      className="border-input bg-muted flex min-w-0 flex-col items-center gap-1 rounded-xl border px-2 py-2"
+      ref={card}
+      tabIndex={-1}
+      role="group"
+      aria-label={label}
+      aria-describedby={stateId}
+      className="border-input bg-muted focus-visible:ring-ring flex min-w-0 flex-col items-center gap-1 rounded-xl border px-2 py-2 outline-none focus-visible:ring-2"
     >
       <span className="text-muted-foreground flex max-w-full items-center gap-1 text-center text-xs">
         {label}
@@ -93,40 +129,38 @@ function CastingNumber({
           <AppIcon name="Info" size={14} aria-hidden="true" />
         </Hint>
       </span>
-      <NumberInput
-        ghost
-        aria-label={label}
-        // It can be negative, and the iPhone's numeric keypad has no minus sign
-        inputMode={bonus ? 'text' : 'numeric'}
-        signed={bonus}
-        value={total}
-        min={-LIMIT}
-        max={LIMIT}
-        onValueChange={onChange}
-        showIcon={false}
-        className="field-sizing-content h-7 w-auto min-w-[2ch] p-0 text-center font-mono text-xl font-bold focus-visible:px-1 md:text-xl pointer-coarse:h-11 pointer-coarse:min-w-11"
-      />
-      <span className="text-caption text-muted-foreground" aria-live="polite">
-        {fixed ? t('manual') : t('automatic')}
-      </span>
-      {fixed && (
-        <Button
-          variant="ghost"
-          size="sm"
-          data-sheet-edit
-          className="h-auto min-h-8 px-1 whitespace-normal pointer-coarse:min-h-11"
-          aria-label={t('followLabel', { name: label })}
-          onClick={() => {
-            onChange(undefined);
-            // The button goes away with the manual number: the focus stays on its field
-            field.current?.querySelector('input')?.focus();
-          }}
-        >
-          {automatic === null
-            ? t('remove')
-            : t('follow', { value: bonus ? signed(automatic) : String(automatic) })}
-        </Button>
+      {number ? (
+        <NumberInput
+          key={presses}
+          ghost
+          aria-label={label}
+          aria-describedby={stateId}
+          // It can be negative, and the iPhone's numeric keypad has no minus sign
+          inputMode={bonus ? 'text' : 'numeric'}
+          signed={bonus}
+          value={number.total}
+          min={-LIMIT}
+          max={LIMIT}
+          onValueChange={onChange}
+          showIcon={false}
+          className="field-sizing-content h-7 w-auto min-w-[2ch] p-0 text-center font-mono text-xl font-bold focus-visible:px-1 md:text-xl pointer-coarse:h-11 pointer-coarse:min-w-11"
+        />
+      ) : (
+        <span aria-hidden="true" className="font-mono text-xl font-bold">
+          —
+        </span>
       )}
+      <span id={stateId} className="text-caption text-muted-foreground" aria-live="polite">
+        {number ? t(number.fixed ? 'manual' : 'automatic') : t('none')}
+      </span>
+      {!number && button(t('byHand'), 0)}
+      {number?.fixed &&
+        button(
+          number.automatic === null
+            ? t('remove')
+            : t('follow', { value: bonus ? signed(number.automatic) : String(number.automatic) }),
+          undefined,
+        )}
     </div>
   );
 }

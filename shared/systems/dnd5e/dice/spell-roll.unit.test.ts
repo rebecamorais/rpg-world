@@ -354,9 +354,11 @@ describe('a class that only casts later (SRD 5.1: Paladin and Ranger, from level
     const paladin = { class: 'Paladin', level: 1 };
 
     expect(casting(sheet({ ...paladin, spellcastingAbility: 'CHA' }))?.attack?.total).toBe(2);
-    expect(casting(sheet({ ...paladin, spellAttackBonus: 5 }))?.attack).toMatchObject({
-      total: 5,
-      fixed: true,
+    // Nothing automatic is made up beside it: the class gives no number yet
+    expect(casting(sheet({ ...paladin, spellAttackBonus: 5 }))).toMatchObject({
+      ability: null,
+      attack: { total: 5, fixed: true, automatic: null },
+      dc: null,
     });
   });
 });

@@ -80,8 +80,7 @@ export function spellcastingOf(sheet: RollSheet, context: SheetRules): Spellcast
   const { spellAttackBonus, spellSaveDc } = sheet;
   const manual = spellAttackBonus !== undefined || spellSaveDc !== undefined;
   const spellcasting = context.content?.spellcasting;
-  // A number saved by hand says the sheet casts, whatever the class gives at this level
-  const casts = manual || (spellcasting !== undefined && castsAtLevel(spellcasting, sheet.level));
+  const casts = spellcasting !== undefined && castsAtLevel(spellcasting, sheet.level);
   // A multiclass sheet doesn't say which class each spell is from: only the saved ability counts
   const fromClass = sheet.multiclass || !casts ? undefined : context.defaults?.spellcastingAbility;
   const ability = sheet.spellcastingAbility ?? fromClass ?? null;

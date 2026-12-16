@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { messages, renderWithProviders } from '@tests/helpers/render';
 import { NextIntlClientProvider } from 'next-intl';
@@ -55,6 +55,19 @@ describe('NumberInput', () => {
     await userEvent.keyboard('9');
 
     expect(onValueChange).toHaveBeenLastCalledWith(9);
+  });
+
+  it('voltar à janela não seleciona o que já estava sendo digitado', async () => {
+    renderWithProviders(<Harness initial={6} onValueChange={vi.fn()} />);
+    const field = screen.getByRole<HTMLInputElement>('textbox');
+    await userEvent.clear(field);
+    await userEvent.type(field, '1');
+
+    // The window loses the focus and gets it back: the field stays the active element
+    fireEvent.blur(field);
+    fireEvent.focus(field);
+
+    expect([field.selectionStart, field.selectionEnd]).toEqual([1, 1]);
   });
 
   it('signed: "+2" em repouso e o número puro ao digitar', async () => {

@@ -64,10 +64,10 @@ Lido no código e nos arquivos de `content/` em 14/12:
 
 ## FICHA-11 na ficha (#421)
 
-- **Onde:** grupo Conjuração no Status (`src/frontend/components/character/stats/dnd5e/SpellcastingNumbers.tsx`), com o ataque e a CD. Só aparece em ficha que conjura.
+- **Onde:** grupo Conjuração no Status (`src/frontend/components/character/stats/dnd5e/SpellcastingNumbers.tsx`), com o ataque e a CD. Aparece em ficha que conjura, que acompanha magia (espaços ou pontos) ou que já tem um número salvo.
 - **Automático ou manual:** cada número diz qual vale. Digitar um número o torna manual, e ele vence. "Usar o automático (+6)" apaga só aquele manual. O app nunca adivinha comparando os dois: um manual igual ao calculado continua manual.
 - **Uma conta só:** tela, Batalha e servidor usam `spellcastingOf`. Na API, `null` em `spellAttackBonus` ou `spellSaveDc` apaga o manual; sem a chave, nada muda. Números já salvos continuam valendo, sem migração.
-- **Manual sem atributo:** vale também numa ficha sem atributo de conjuração (um guerreiro com uma magia, por exemplo): o ataque rola com o número salvo, e nenhuma CD é inventada.
+- **Sem número automático** (duas classes no campo, ficha sem edição, classe que não conjura): quem já configurou a magia da ficha usa "Definir à mão". O ataque rola com o número salvo, e nenhuma CD é inventada.
 - **Paladino e patrulheiro de 2014 no nível 1:** não conjuram ainda (SRD 5.1: a partir do nível 2), então não há número automático. Atributo ou número salvo à mão continua valendo. Em 2024 conjuram desde o nível 1.
 - **Bruxo:** ataque e CD saem do Carisma desde o nível 1, nas duas edições. Os espaços da Magia de Pacto continuam fora: onde eles moram é a FICHA-5, ainda da dona.
 - **Demonstração:** as fichas deixaram de ter ataque e CD salvos; o valor é o mesmo, agora automático.

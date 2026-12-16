@@ -902,7 +902,8 @@
     "automatic": "Automático",
     "manual": "Manual",
     "follow": "Usar o automático ({value})",
-    "followLabel": "Voltar ao automático: {name}",
+    "none": "Sem número",
+    "byHand": "Definir à mão",
     "remove": "Remover"
   },
   "usePips": {
@@ -2252,7 +2253,7 @@
       "saveDc": "CD de resistência",
       "spellAbility": "Atributo",
       "fixedHint": "Manual",
-      "noCasting": "Esta ficha não tem atributo de conjuração: a classe não conjura magias, a ficha ainda não tem edição, ou o campo da classe tem mais de uma classe.",
+      "noCasting": "Esta ficha não tem atributo de conjuração: a classe não conjura magias (ou ainda não, neste nível), a ficha ainda não tem edição, ou o campo da classe tem mais de uma classe.",
       "castingLoading": "Lendo a classe…",
       "spellsHint": "Aperte o ataque de magia quando a magia pedir um. Role o dano em Dados e marque o espaço na ficha: nenhum dos dois é feito aqui ainda.",
       "spellsEmpty": "Nenhuma magia ainda. Aprenda na aba Magias.",
