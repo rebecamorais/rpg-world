@@ -872,6 +872,43 @@ describe('Backpack', () => {
       expect(landed()).toHaveAttribute('aria-expanded', 'false');
     });
 
+    it.each([
+      ['lista', 'List', /Details for Torch/, 'aria-expanded'],
+      ['grade', 'Grid', /^Torch/, 'aria-pressed'],
+    ])(
+      '%s: se a adição falha com os detalhes abertos, a próxima não abre sozinha',
+      async (_, view, row, state) => {
+        let settle!: { ok: (value: unknown) => void; fail: (err: unknown) => void };
+        api.post.mockImplementation(() => new Promise((ok, fail) => (settle = { ok, fail })));
+        const { user, dialog } = await openDialog([entry('rope', ROPE)]);
+        const add = async () => {
+          await user.click(within(dialog).getByRole('button', { name: 'Add Torch' }));
+          return screen.findByRole('button', { name: row });
+        };
+        // The dialog covers the page: the view is picked behind it, as it was saved before
+        act(() => screen.getByRole('radio', { name: view, hidden: true }).click());
+
+        await user.click(await add());
+        expect(screen.getByRole('button', { name: row })).toHaveAttribute(state, 'true');
+        api.get.mockImplementation(serve([entry('rope', ROPE)]));
+        await act(async () => settle.fail(new Error('down')));
+        await waitFor(() =>
+          expect(screen.queryByRole('button', { name: row })).not.toBeInTheDocument(),
+        );
+
+        // The grid has a second one, as its last tile
+        await user.click(screen.getAllByRole('button', { name: 'Add item' })[0]);
+        const again = within(await screen.findByRole('dialog'));
+        await user.click(await again.findByRole('button', { name: 'Add Torch' }));
+        api.get.mockImplementation(serve([entry('rope', ROPE), entry('new', TORCH)]));
+        await act(async () => settle.ok(entry('new', TORCH)));
+        await waitFor(() =>
+          expect(screen.getByRole('button', { name: row })).not.toHaveAttribute('aria-busy'),
+        );
+        expect(screen.getByRole('button', { name: row })).toHaveAttribute(state, 'false');
+      },
+    );
+
     it('se adicionar falhar com o foco na linha salvando, o foco vai ao "Add item"', async () => {
       let fail!: (err: unknown) => void;
       api.post.mockImplementation(() => new Promise((_, reject) => (fail = reject)));

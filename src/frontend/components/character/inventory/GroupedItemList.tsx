@@ -4,10 +4,11 @@ import { useId, useState } from 'react';
 
 import { useTranslations } from 'next-intl';
 
-import { type InventoryItem, isPendingEntry } from '@frontend/hooks/useInventory';
+import type { InventoryItem } from '@frontend/hooks/useInventory';
 
 import { ItemRow } from './ItemRow';
 import { groupEntries, itemGroupStyle } from './item-visuals';
+import { type OpenedEntry, followEntry } from './opened-entry';
 import { useItemFormat } from './useItemFormat';
 
 interface Props {
@@ -23,14 +24,17 @@ export function GroupedItemList({ entries, onQuantity, onRemove }: Props) {
   const baseId = useId();
   // Here and not in the row: a row still saving is replaced by the server's (a new id, so a new
   // element), and its open details have to go with it
-  const [opened, setOpened] = useState<Pick<InventoryItem, 'id' | 'ref'>[]>([]);
-  const isFor = (entry: InventoryItem) => (o: (typeof opened)[number]) =>
-    o.id === entry.id || (isPendingEntry(o) && !isPendingEntry(entry) && o.ref === entry.ref);
+  const [opened, setOpened] = useState<OpenedEntry[]>([]);
+  const current = opened.flatMap((o) => followEntry(o, entries) ?? []);
+  if (current.length !== opened.length || current.some((o, i) => o !== opened[i])) {
+    setOpened(current);
+  }
+  const isOpen = (entry: InventoryItem) => current.some((o) => o.id === entry.id);
   const toggle = (entry: InventoryItem) =>
-    setOpened((now) =>
-      now.some(isFor(entry))
-        ? now.filter((o) => !isFor(entry)(o))
-        : [...now, { id: entry.id, ref: entry.ref }],
+    setOpened(
+      isOpen(entry)
+        ? current.filter((o) => o.id !== entry.id)
+        : [...current, { id: entry.id, ref: entry.ref }],
     );
 
   return (
@@ -54,7 +58,7 @@ export function GroupedItemList({ entries, onQuantity, onRemove }: Props) {
                 <ItemRow
                   key={entry.id}
                   entry={entry}
-                  open={opened.some(isFor(entry))}
+                  open={isOpen(entry)}
                   onToggle={() => toggle(entry)}
                   onQuantity={(n) => onQuantity(entry.id, n)}
                   onRemove={() => onRemove(entry)}
