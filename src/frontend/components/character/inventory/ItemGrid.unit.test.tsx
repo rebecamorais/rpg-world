@@ -88,7 +88,13 @@ describe('ItemRow', () => {
   it('o nome ocupa até duas linhas em vez de ser cortado, com o nome inteiro no title', () => {
     renderWithProviders(
       <ul>
-        <ItemRow entry={entry('e1')} onQuantity={vi.fn()} onRemove={vi.fn()} />
+        <ItemRow
+          entry={entry('e1')}
+          open={false}
+          onToggle={vi.fn()}
+          onQuantity={vi.fn()}
+          onRemove={vi.fn()}
+        />
       </ul>,
     );
 

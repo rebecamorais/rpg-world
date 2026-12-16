@@ -1,10 +1,10 @@
 'use client';
 
-import { useId } from 'react';
+import { useId, useState } from 'react';
 
 import { useTranslations } from 'next-intl';
 
-import type { InventoryItem } from '@frontend/hooks/useInventory';
+import { type InventoryItem, isPendingEntry } from '@frontend/hooks/useInventory';
 
 import { ItemRow } from './ItemRow';
 import { groupEntries, itemGroupStyle } from './item-visuals';
@@ -21,6 +21,17 @@ export function GroupedItemList({ entries, onQuantity, onRemove }: Props) {
   const t = useTranslations('characters.inventory');
   const fmt = useItemFormat();
   const baseId = useId();
+  // Here and not in the row: a row still saving is replaced by the server's (a new id, so a new
+  // element), and its open details have to go with it
+  const [opened, setOpened] = useState<Pick<InventoryItem, 'id' | 'ref'>[]>([]);
+  const isFor = (entry: InventoryItem) => (o: (typeof opened)[number]) =>
+    o.id === entry.id || (isPendingEntry(o) && !isPendingEntry(entry) && o.ref === entry.ref);
+  const toggle = (entry: InventoryItem) =>
+    setOpened((now) =>
+      now.some(isFor(entry))
+        ? now.filter((o) => !isFor(entry)(o))
+        : [...now, { id: entry.id, ref: entry.ref }],
+    );
 
   return (
     <div>
@@ -43,6 +54,8 @@ export function GroupedItemList({ entries, onQuantity, onRemove }: Props) {
                 <ItemRow
                   key={entry.id}
                   entry={entry}
+                  open={opened.some(isFor(entry))}
+                  onToggle={() => toggle(entry)}
                   onQuantity={(n) => onQuantity(entry.id, n)}
                   onRemove={() => onRemove(entry)}
                 />

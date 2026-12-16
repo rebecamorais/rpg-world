@@ -851,6 +851,27 @@ describe('Backpack', () => {
       expect(screen.getByRole('button', { name: 'Details for Torch' })).toHaveFocus();
     });
 
+    // The e2e of the homebrew weapon found it: opened while saving, the details closed by themselves
+    it('os detalhes abertos enquanto salvava continuam abertos, e fecham com um toque', async () => {
+      let answer!: (value: unknown) => void;
+      api.post.mockImplementation(() => new Promise((resolve) => (answer = resolve)));
+      const { user, dialog } = await openDialog();
+
+      await user.click(within(dialog).getByRole('button', { name: 'Add Torch' }));
+      const saving = await screen.findByRole('button', { name: 'Details for Torch' });
+      await user.click(saving);
+      expect(saving).toHaveAttribute('aria-expanded', 'true');
+
+      api.get.mockImplementation(serve([entry('new', TORCH)]));
+      await act(async () => answer(entry('new', TORCH)));
+
+      const landed = () => screen.getByRole('button', { name: 'Details for Torch' });
+      await waitFor(() => expect(landed()).not.toBe(saving));
+      expect(landed()).toHaveAttribute('aria-expanded', 'true');
+      await user.click(landed());
+      expect(landed()).toHaveAttribute('aria-expanded', 'false');
+    });
+
     it('se adicionar falhar com o foco na linha salvando, o foco vai ao "Add item"', async () => {
       let fail!: (err: unknown) => void;
       api.post.mockImplementation(() => new Promise((_, reject) => (fail = reject)));
