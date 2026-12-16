@@ -1,7 +1,5 @@
 'use client';
 
-import { useState } from 'react';
-
 import { useTranslations } from 'next-intl';
 
 import { Button } from '@frontend/components/ui/button';
@@ -19,6 +17,9 @@ import { useItemFormat } from './useItemFormat';
 
 interface Props {
   entry: InventoryItem;
+  /** Its details are showing. */
+  open: boolean;
+  onToggle: () => void;
   onQuantity: (quantity: number) => void;
   onRemove: () => void;
 }
@@ -27,13 +28,12 @@ interface Props {
  * One line of the backpack: name, quantity with − / +, weight, price and the trash at the end. The
  * details open under it. An item that left the catalog shows its id; its trash still removes it.
  */
-export function ItemRow({ entry, onQuantity, onRemove }: Props) {
+export function ItemRow({ entry, open, onToggle, onQuantity, onRemove }: Props) {
   const t = useTranslations('characters.inventory');
   const tCommon = useTranslations('common');
   const fmt = useItemFormat();
   // Added and still on its way to the server: shown, but nothing to change on it yet
   const pending = isPendingEntry(entry);
-  const [open, setOpen] = useState(false);
   const { removed, undo } = useRemovedItem(entry.id);
   const extras = useItemExtras();
   const { item, quantity } = entry;
@@ -121,11 +121,11 @@ export function ItemRow({ entry, onQuantity, onRemove }: Props) {
                 aria-controls={detailsId}
                 aria-label={t('details', { name })}
                 data-focus-key={entry.id}
-                onClick={() => setOpen((o) => !o)}
+                onClick={onToggle}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
-                    setOpen((o) => !o);
+                    onToggle();
                   }
                 }}
                 className="text-foreground focus-visible:outline-ring flex min-w-0 flex-1 basis-32 cursor-pointer items-start gap-1.5 text-left font-medium focus-visible:outline-2"

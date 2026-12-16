@@ -851,6 +851,96 @@ describe('Backpack', () => {
       expect(screen.getByRole('button', { name: 'Details for Torch' })).toHaveFocus();
     });
 
+    // The e2e of the homebrew weapon found it: opened while saving, the details closed by themselves
+    it('os detalhes abertos enquanto salvava continuam abertos, e fecham com um toque', async () => {
+      let answer!: (value: unknown) => void;
+      api.post.mockImplementation(() => new Promise((resolve) => (answer = resolve)));
+      const { user, dialog } = await openDialog();
+
+      await user.click(within(dialog).getByRole('button', { name: 'Add Torch' }));
+      const saving = await screen.findByRole('button', { name: 'Details for Torch' });
+      await user.click(saving);
+      expect(saving).toHaveAttribute('aria-expanded', 'true');
+
+      api.get.mockImplementation(serve([entry('new', TORCH)]));
+      await act(async () => answer(entry('new', TORCH)));
+
+      const landed = () => screen.getByRole('button', { name: 'Details for Torch' });
+      await waitFor(() => expect(landed()).not.toBe(saving));
+      expect(landed()).toHaveAttribute('aria-expanded', 'true');
+      await user.click(landed());
+      expect(landed()).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it.each([
+      ['lista', 'List', /Details for Torch/, 'aria-expanded'],
+      ['grade', 'Grid', /^Torch/, 'aria-pressed'],
+    ])(
+      '%s: se a adição falha com os detalhes abertos, a próxima não abre sozinha',
+      async (_, view, row, state) => {
+        let settle!: { ok: (value: unknown) => void; fail: (err: unknown) => void };
+        api.post.mockImplementation(() => new Promise((ok, fail) => (settle = { ok, fail })));
+        const { user, dialog } = await openDialog([entry('rope', ROPE)]);
+        const add = async () => {
+          await user.click(within(dialog).getByRole('button', { name: 'Add Torch' }));
+          return screen.findByRole('button', { name: row });
+        };
+        // The dialog covers the page: the view is picked behind it, as it was saved before
+        act(() => screen.getByRole('radio', { name: view, hidden: true }).click());
+
+        await user.click(await add());
+        expect(screen.getByRole('button', { name: row })).toHaveAttribute(state, 'true');
+        api.get.mockImplementation(serve([entry('rope', ROPE)]));
+        await act(async () => settle.fail(new Error('down')));
+        await waitFor(() =>
+          expect(screen.queryByRole('button', { name: row })).not.toBeInTheDocument(),
+        );
+
+        // The grid has a second one, as its last tile
+        await user.click(screen.getAllByRole('button', { name: 'Add item' })[0]);
+        const again = within(await screen.findByRole('dialog'));
+        await user.click(await again.findByRole('button', { name: 'Add Torch' }));
+        api.get.mockImplementation(serve([entry('rope', ROPE), entry('new', TORCH)]));
+        await act(async () => settle.ok(entry('new', TORCH)));
+        await waitFor(() =>
+          expect(screen.getByRole('button', { name: row })).not.toHaveAttribute('aria-busy'),
+        );
+        expect(screen.getByRole('button', { name: row })).toHaveAttribute(state, 'false');
+      },
+    );
+
+    it.each([
+      ['lista', 'List', /^Details for Torch/, 'aria-expanded'],
+      ['grade', 'Grid', /^Torch/, 'aria-pressed'],
+    ])(
+      '%s: adicionar de novo o item recém-removido mantém os detalhes abertos',
+      async (_, view, row, state) => {
+        let answer!: (value: unknown) => void;
+        api.post.mockImplementation(() => new Promise((resolve) => (answer = resolve)));
+        api.delete.mockResolvedValue(undefined);
+        const user = userEvent.setup();
+        renderBackpack([entry('rope', ROPE), entry('old', TORCH)]);
+        const trash = await screen.findByRole('button', { name: 'Remove Torch' });
+        api.get.mockImplementation(serve([entry('rope', ROPE)]));
+        await user.click(trash);
+        await screen.findByRole('button', { name: 'Undo removing Torch' });
+        act(() => screen.getByRole('radio', { name: view }).click());
+        expect(screen.queryByRole('button', { name: row })).not.toBeInTheDocument();
+
+        await user.click(screen.getAllByRole('button', { name: 'Add item' })[0]);
+        const dialog = within(await screen.findByRole('dialog'));
+        await user.click(await dialog.findByRole('button', { name: 'Add Torch' }));
+        const saving = await screen.findByRole('button', { name: row });
+        await user.click(saving);
+        expect(saving).toHaveAttribute(state, 'true');
+
+        api.get.mockImplementation(serve([entry('rope', ROPE), entry('new', TORCH)]));
+        await act(async () => answer(entry('new', TORCH)));
+        await waitFor(() => expect(screen.getByRole('button', { name: row })).not.toBe(saving));
+        expect(screen.getByRole('button', { name: row })).toHaveAttribute(state, 'true');
+      },
+    );
+
     it('se adicionar falhar com o foco na linha salvando, o foco vai ao "Add item"', async () => {
       let fail!: (err: unknown) => void;
       api.post.mockImplementation(() => new Promise((_, reject) => (fail = reject)));
