@@ -7,7 +7,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$here/lib.sh"
 
 [ $# -eq 1 ] || die "usage: $0 <dump folder>"
-[ -n "${NEW_DB_URL:-}" ] || die "NEW_DB_URL is empty (read -s NEW_DB_URL; export NEW_DB_URL)"
+check_url NEW_DB_URL
 dump="$(cd "$1" && pwd -P)"
 for file in roles schema data managed-objects history-schema history; do
   [ -s "$dump/$file.sql" ] || die "$file.sql is missing or empty in $dump"

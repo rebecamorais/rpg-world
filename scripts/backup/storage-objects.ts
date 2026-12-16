@@ -5,17 +5,21 @@
  *   npx tsx scripts/backup/storage-objects.ts restore <folder of the dump>
  *
  * Reads SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY from the environment and never prints them.
- * `backup` only reads. `restore` writes to the project in SUPABASE_URL, after the database restore.
+ * `backup` only reads. `restore` writes to the project in SUPABASE_URL, after the database restore, and
+ * refuses one that already serves files.
  */
 import { createClient } from '@supabase/supabase-js';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import {
   type BlobStore,
   type BucketApi,
+  type Failure,
   type StoredObject,
   backupBucket,
+  firstServedFile,
+  missingFromCopy,
   restoreBucket,
 } from './storage-backup';
 
@@ -32,6 +36,11 @@ if ((command !== 'backup' && command !== 'restore') || !folder) {
   stop('usage: storage-objects.ts backup|restore <folder of the dump>');
 }
 if (!url || !key) stop('SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be in the environment');
+
+// Only dump.sh makes this folder, and never inside a repository
+await access(join(folder, 'SHA256SUMS')).catch(() =>
+  stop(`${folder} is not a folder made by dump.sh: run it first`),
+);
 
 const client = createClient(url, key, { auth: { persistSession: false } });
 const blobs = join(folder, 'storage');
@@ -66,35 +75,53 @@ function bucketApi(bucket: string): BucketApi {
   };
 }
 
-function report(done: string, failures: { path: string; reason: string }[]) {
+function report(done: string, failures: Failure[]) {
   console.log(done);
   for (const { path, reason } of failures) console.error(`  failed: ${path}: ${reason}`);
   if (failures.length > 0) process.exitCode = 1;
 }
 
+async function bucketIds() {
+  const { data, error } = await client.storage.listBuckets();
+  if (error) stop(error.message);
+  return data.map(({ id }) => id);
+}
+
+const objects: StoredObject[] = [];
+const failures: Failure[] = [];
+
 if (command === 'backup') {
   await mkdir(blobs, { recursive: true, mode: 0o700 });
-  const { data: buckets, error } = await client.storage.listBuckets();
-  if (error) stop(error.message);
-
-  const objects: StoredObject[] = [];
-  const failures: { path: string; reason: string }[] = [];
-  for (const { id } of buckets) {
-    const result = await backupBucket(id, bucketApi(id), store);
+  const buckets = await bucketIds();
+  for (const bucket of buckets) {
+    const result = await backupBucket(bucket, bucketApi(bucket), store);
     objects.push(...result.objects);
     failures.push(...result.failures);
   }
   await writeFile(manifestPath, `${JSON.stringify(objects, null, 2)}\n`, { mode: 0o600 });
   report(`Saved ${objects.length} files from ${buckets.length} buckets.`, failures);
 } else {
-  const objects = JSON.parse(await readFile(manifestPath, 'utf8')) as StoredObject[];
+  objects.push(...(JSON.parse(await readFile(manifestPath, 'utf8')) as StoredObject[]));
+  const buckets = await bucketIds();
+  console.log(`Restoring into ${new URL(url).host}`);
+  for (const bucket of buckets) {
+    const served = await firstServedFile(bucketApi(bucket));
+    if (served) {
+      stop(
+        `this project already serves ${bucket}/${served}: restore only into a new project. ` +
+          'If an earlier restore stopped halfway, empty the bucket first.',
+      );
+    }
+  }
   let restored = 0;
-  const failures: { path: string; reason: string }[] = [];
-  for (const bucket of new Set(objects.map((object) => object.bucket))) {
+  for (const bucket of new Set([...buckets, ...objects.map((object) => object.bucket)])) {
     const ofBucket = objects.filter((object) => object.bucket === bucket);
     const result = await restoreBucket(ofBucket, bucketApi(bucket), store);
     restored += result.restored;
     failures.push(...result.failures);
+    if (buckets.includes(bucket)) {
+      failures.push(...(await missingFromCopy(ofBucket, bucketApi(bucket))));
+    }
   }
   report(`Restored ${restored} of ${objects.length} files.`, failures);
 }

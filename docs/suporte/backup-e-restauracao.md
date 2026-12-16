@@ -53,22 +53,22 @@ O `supabase db dump` sozinho não basta (#422). Ele deixa de fora, sem avisar:
 
 ## Fazer um dump (na máquina da dona)
 
-Os dumps têm dados das pessoas: ficam **fora do repositório** (o script recusa uma pasta dentro dele) e **nunca** vão para artifacts do GitHub Actions (o repositório é público). Precisa do Docker ligado; o `psql` vem da imagem do stack local.
+Os dumps têm dados das pessoas: ficam **fora do repositório** (o script recusa uma pasta dentro de qualquer repositório) e **nunca** vão para artifacts do GitHub Actions (o repositório é público). Precisa do Docker ligado; o `psql` vem da imagem do stack local.
 
 1. Pegue a string de conexão em Project Settings → Database → Connection string (use a do **Session pooler** se a rede não tiver IPv6). Da raiz do repositório:
 
    ```sh
-   read -s DB_URL; export DB_URL   # cole; não fica no histórico do shell
+   read -rs DB_URL; export DB_URL   # cole; não fica no histórico do shell
    scripts/backup/dump.sh ~/backups/rpg-world/AAAA-MM-DD
    unset DB_URL
    ```
 
-   O script só lê o banco, não sobrescreve um dump que já existe, para se algum arquivo sair vazio e grava as somas em `SHA256SUMS`. O esperado hoje são 2 gatilhos e 5 políticas.
+   Se a senha tiver caractere especial (`/`, `%`, `@`…), escreva-o codificado (`%2F`, `%25`, `%40`). O script só lê o banco, não sobrescreve um dump que já existe, apaga a pasta se algo falhar no meio e grava as somas em `SHA256SUMS`. O esperado hoje são 2 gatilhos e 5 políticas.
 
-2. Copie as imagens para a mesma pasta. A URL e a chave `service_role` estão em Project Settings → API; a chave passa por cima de todas as políticas, então nunca a salve em arquivo:
+2. Copie as imagens para a mesma pasta. A URL e a chave estão em Project Settings → API: a `service_role`, ou a secreta `sb_secret_…` nos projetos novos (a mesma da variável `SUPABASE_SECRET_KEY` do app). A chave passa por cima de todas as políticas, então nunca a salve em arquivo:
 
    ```sh
-   read SUPABASE_URL; read -s SUPABASE_SERVICE_ROLE_KEY; export SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY
+   read -r SUPABASE_URL; read -rs SUPABASE_SERVICE_ROLE_KEY; export SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY
    npx tsx scripts/backup/storage-objects.ts backup ~/backups/rpg-world/AAAA-MM-DD
    unset SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY
    ```
@@ -77,7 +77,7 @@ Os dumps têm dados das pessoas: ficam **fora do repositório** (o script recusa
 
 3. Guarde a pasta cifrada. Ela tem e-mails, hashes de senha e tokens de sessão.
 
-Banco e imagens são copiados em momentos diferentes: uma imagem trocada entre os dois passos sai na versão nova. Para uma cópia exata, ligue antes o [modo manutenção](manutencao.md).
+Cada arquivo do banco e as imagens são copiados em momentos diferentes: não faça merge de migration durante o dump, e uma imagem trocada no meio sai na versão nova. Para uma cópia exata, ligue antes o [modo manutenção](manutencao.md).
 
 Quando fazer: antes de aprovar uma migration destrutiva, antes de upgrade do Supabase e, sem isso, de vez em quando (a frequência é decisão da dona).
 
@@ -99,7 +99,7 @@ O jeito seguro é restaurar num **projeto novo** e trocar as variáveis na Verce
 3. Restaure o banco. O script recusa um projeto que já tenha tabelas ou contas e faz tudo numa transação só (ou entra tudo, ou nada):
 
    ```sh
-   read -s NEW_DB_URL; export NEW_DB_URL
+   read -rs NEW_DB_URL; export NEW_DB_URL
    scripts/backup/restore.sh ~/backups/rpg-world/AAAA-MM-DD
    unset NEW_DB_URL
    ```
@@ -107,14 +107,15 @@ O jeito seguro é restaurar num **projeto novo** e trocar as variáveis na Verce
 4. Envie as imagens, com a URL e a chave `service_role` do projeto **novo**:
 
    ```sh
-   read SUPABASE_URL; read -s SUPABASE_SERVICE_ROLE_KEY; export SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY
+   read -r SUPABASE_URL; read -rs SUPABASE_SERVICE_ROLE_KEY; export SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY
    npx tsx scripts/backup/storage-objects.ts restore ~/backups/rpg-world/AAAA-MM-DD
    unset SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY
    ```
 
-   Cada arquivo é baixado de volta e conferido. Até este passo a lista de arquivos existe, mas as imagens dão erro.
+   O comando mostra o endereço do projeto e para se ele já servir algum arquivo, para uma URL trocada não escrever por cima da produção. Cada arquivo é baixado de volta e conferido, e o que o banco lista mas não está na cópia aparece como falha. Até este passo a lista de arquivos existe, mas as imagens dão erro.
 
-5. Refaça no projeto novo o que não está no banco: configurações de Auth (URLs de redirect, provedores, SMTP, modelos de e-mail) e os secrets.
+5. Refaça no projeto novo o que não está no banco: configurações de Auth (URLs de redirect, provedores, SMTP, modelos de e-mail), de Realtime (acesso público aos canais), da Data API e do Storage, e os secrets. O projeto novo nasce com os padrões: compare tela por tela com o antigo.
+   Se o dump for anterior a alguma migration da `main`, aplique as que faltam antes do redeploy, senão o código novo roda num schema velho: com o projeto novo linkado, `npx supabase db push` (o `deploy-migrations.yml` só roda num merge que mexa em `database/migrations/`).
 6. Troque na Vercel as variáveis do Supabase (URL e chaves) e os secrets do GitHub usados pelo `deploy-migrations.yml` (`SUPABASE_PROJECT_ID`, `SUPABASE_DB_PASSWORD`); faça um redeploy.
 7. Confira login e abrir uma ficha numa aba anônima; desligue a manutenção.
 
@@ -134,8 +135,8 @@ O `restore.sh` segue esta ordem, conferida no ensaio:
 
 Um dump sem `managed-objects.sql` e `SHA256SUMS` é recusado pelo `restore.sh`. Este caminho ainda não foi ensaiado; trabalhe numa cópia da pasta:
 
-1. Gere o `managed-objects.sql` num stack local com as migrations **da versão do dump** (`git checkout` do commit que estava no ar): com o stack de desenvolvimento dessa versão de pé, rode o `dump.sh` com a `DB_URL` dele (`postgresql://postgres:postgres@127.0.0.1:54322/postgres`) numa pasta temporária e copie só o `managed-objects.sql`.
-2. No `data.sql`, apague os dois blocos `COPY "storage"."buckets_vectors"` e `COPY "storage"."vector_indexes"`, do `COPY` até a linha `\.`. São tabelas internas do Supabase que o papel `postgres` não pode gravar: com elas, a restauração para com `permission denied`.
+1. Gere o `managed-objects.sql` num stack local com as migrations **da versão do dump**. Aquela versão ainda não tem `scripts/backup/`, então use duas pastas: numa, a versão antiga (`git worktree add ../rpg-world-dump <commit que estava no ar>`) com o stack de desenvolvimento dela de pé; na outra, este repositório atual, de onde você roda o `dump.sh` com a `DB_URL` daquele stack (`postgresql://postgres:postgres@127.0.0.1:54322/postgres`) numa pasta temporária e copie só o `managed-objects.sql`.
+2. No `data.sql`, apague os blocos `COPY "storage"."buckets_vectors"`, `COPY "storage"."vector_indexes"` e, se houver, `COPY "supabase_functions"."hooks"` (do `COPY` até a linha `\.`) e o `setval` de `hooks_id_seq`. São tabelas internas do Supabase: nas duas primeiras o papel `postgres` não pode gravar (`permission denied`), e a última pode não existir no projeto novo.
 3. Gere as somas (`sha256sum *.sql > SHA256SUMS`) e siga os passos acima.
 
 As imagens daquela data não voltam: o que existe é o que está no Storage hoje.
@@ -146,9 +147,11 @@ As imagens daquela data não voltam: o que existe é o que está no Storage hoje
 scripts/backup/rehearse.sh
 ```
 
-Leva cerca de 1 minuto (com as imagens do Docker já baixadas) e só usa dados inventados. Sobe dois stacks descartáveis nesta máquina (portas 574xx e 584xx), monta o primeiro com as migrations, faz o dump, restaura no segundo e apaga os dois no fim. Não encosta no banco de desenvolvimento, no de teste nem na produção. Passa só se:
+Leva cerca de 1 minuto (com as imagens do Docker já baixadas) e só usa dados inventados: os da demonstração e uma conta criada na hora. Não rode junto com o e2e: criar e remover redes do Docker derruba requisições do navegador (`ERR_NETWORK_CHANGED`). Sobe dois stacks descartáveis nesta máquina (portas 574xx e 584xx), monta o primeiro com as migrations, faz o dump, restaura no segundo e apaga os dois no fim. Não encosta no banco de desenvolvimento, no de teste nem na produção. Passa só se:
 
-- papéis, schema, permissões, gatilhos, políticas, histórico e dados saírem **iguais** nos dois bancos;
+- papéis, schema, permissões, histórico, sequências e os dados do app e das contas saírem **iguais** nos dois bancos;
+- tudo o que existe em `auth`, `storage` e `realtime` (tabelas, funções, gatilhos, políticas, permissões) estiver **igual** no catálogo dos dois, também o que o dump não saiba exportar;
+- uma segunda restauração de imagens, agora num projeto em uso, for recusada;
 - a pessoa restaurada entrar com a senha antiga e a imagem dela voltar byte a byte;
 - um cadastro novo ganhar perfil;
 - cada pessoa conseguir enviar imagem só para a própria pasta.
@@ -158,6 +161,7 @@ Rode depois de uma migration que crie algo em `auth`, `storage` ou `realtime`, e
 ## O que o ensaio local não prova
 
 - **Projeto hospedado:** a restauração ainda não foi feita num projeto do Supabase na nuvem. Lá o papel `postgres` pode ter permissões um pouco diferentes do stack local, e o Postgres do projeto novo tem que ser da mesma versão maior (17) ou mais nova.
+- **`realtime.messages`:** se um projeto recém-criado ainda não tiver essa tabela, a restauração para com erro e nada entra. Abra o Realtime no painel e rode de novo.
 - **Sessões:** o projeto novo tem outro segredo de JWT. As senhas continuam valendo, mas todo mundo precisa entrar de novo.
 - **Fora do banco:** configurações de Auth, SMTP, domínios e chaves são refeitas à mão.
 

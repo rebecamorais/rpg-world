@@ -6,6 +6,8 @@ import {
   type BucketApi,
   type StoredObject,
   backupBucket,
+  firstServedFile,
+  missingFromCopy,
   restoreBucket,
 } from './storage-backup';
 
@@ -172,5 +174,39 @@ describe('restoreBucket', () => {
 
     expect(restored).toBe(0);
     expect(failures).toHaveLength(2);
+  });
+});
+
+describe('firstServedFile', () => {
+  it('finds a file the target already serves, so a live project is never overwritten', async () => {
+    expect(await firstServedFile(fakeBucket({ 'user-1/avatar': 'live' }).api)).toBe(
+      'user-1/avatar',
+    );
+  });
+
+  it('lets a freshly restored project through: rows in the list, no files behind them', async () => {
+    const { api } = fakeBucket({ 'user-1/avatar': 'x', 'user-2/avatar': 'y' });
+    api.download = async () => {
+      throw new Error('Object not found');
+    };
+
+    expect(await firstServedFile(api)).toBeNull();
+    expect(await firstServedFile(fakeBucket({}).api)).toBeNull();
+  });
+});
+
+describe('missingFromCopy', () => {
+  it('names what the database lists and the copy does not have', async () => {
+    const { store } = memoryStore();
+    const { objects } = await backupBucket(
+      'avatars',
+      fakeBucket({ 'user-1/avatar': 'a' }).api,
+      store,
+    );
+    const target = fakeBucket({ 'user-1/avatar': 'a', 'user-2/avatar': 'b' });
+
+    expect(await missingFromCopy(objects, target.api)).toEqual([
+      { path: 'user-2/avatar', reason: 'the database lists it, but this copy does not have it' },
+    ]);
   });
 });

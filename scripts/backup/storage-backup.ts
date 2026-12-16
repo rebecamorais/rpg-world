@@ -28,7 +28,7 @@ export interface StoredObject {
   sha256: string;
 }
 
-interface Failure {
+export interface Failure {
   path: string;
   reason: string;
 }
@@ -101,4 +101,32 @@ export async function restoreBucket(objects: StoredObject[], api: BucketApi, sto
     }
   }
   return { restored, failures };
+}
+
+/**
+ * The first file the bucket really serves, or null. Right after the database restore the bucket
+ * lists its files but has none of them; a project already in use serves at least one.
+ */
+export async function firstServedFile(api: BucketApi): Promise<string | null> {
+  for await (const { path } of walk(api)) {
+    try {
+      await api.download(path);
+      return path;
+    } catch {
+      // Listed with nothing behind it: what a fresh restore looks like
+    }
+  }
+  return null;
+}
+
+/** Files the restored database lists that are not in the copy: their images stay broken. */
+export async function missingFromCopy(objects: StoredObject[], api: BucketApi): Promise<Failure[]> {
+  const copied = new Set(objects.map(({ path }) => path));
+  const missing: Failure[] = [];
+  for await (const { path } of walk(api)) {
+    if (!copied.has(path)) {
+      missing.push({ path, reason: 'the database lists it, but this copy does not have it' });
+    }
+  }
+  return missing;
 }

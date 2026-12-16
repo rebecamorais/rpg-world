@@ -44,6 +44,9 @@ with_keys() { # <name> <command...>
 
 make_stack source 574
 make_stack target 584
+# The demo's characters, parties and backpacks: real shapes, invented people
+cp -r database/db-dev/seeds "$work/source/supabase/seeds"
+sed -i 's#^sql_paths = .*#sql_paths = ["./seeds/*.sql"]#' "$work/source/supabase/config.toml"
 cp -r database/migrations "$work/source/supabase/migrations"
 source_url=postgresql://postgres:postgres@127.0.0.1:57432/postgres
 target_url=postgresql://postgres:postgres@127.0.0.1:58432/postgres
@@ -57,20 +60,31 @@ start target
 NEW_DB_URL="$target_url" scripts/backup/restore.sh "$work/before"
 with_keys target npx tsx scripts/backup/storage-objects.ts restore "$work/before"
 
+# The project now has files: a second run, or the wrong URL, must be refused
+if with_keys target npx tsx scripts/backup/storage-objects.ts restore "$work/before" >/dev/null 2>&1; then
+  die "the image restore overwrote a project that already had files"
+fi
+
 echo "Comparing the two databases…"
+for stack in source target; do
+  url="${stack}_url"
+  PSQL_URL="${!url}" run_psql "$here" --quiet --tuples-only --no-align --file managed-catalog.sql >"$work/$stack.catalog"
+done
+[ -s "$work/source.catalog" ] || die "the catalog listing came out empty"
+diff -u "$work/source.catalog" "$work/target.catalog" || die "something in auth, storage or realtime differs: the dump misses it"
 DB_URL="$target_url" scripts/backup/dump.sh "$work/after" >/dev/null
 # pg_dump writes a random token per run (\restrict).
 without_tokens() { grep -Ev '^(-- )?\\(un)?restrict ' "$1"; }
 for file in roles schema managed-objects history-schema history; do
   diff -u <(without_tokens "$work/before/$file.sql") <(without_tokens "$work/after/$file.sql") || die "$file differs after the restore"
 done
-# Data: every table our migrations own, plus people's accounts.
+# Data: every table our migrations own and people's accounts, in any order, plus the sequences.
 rows() {
-  awk '/^COPY "(public|private)"|^COPY "auth"\."(users|identities)"/ { on = 1 } on { print } /^\\\.$/ { on = 0 }' "$1/data.sql"
+  awk '/^COPY "(public|private)"|^COPY "auth"\."(users|identities)"/ { on = 1; table = $2 } on { print table, $0 } /^\\\.$/ { on = 0 } /setval\(/ { print }' "$1/data.sql" | LC_ALL=C sort
 }
-[ -n "$(rows "$work/before")" ] || die "no data to compare"
+[ "$(rows "$work/before" | grep -c '^"public"')" -gt 100 ] || die "too little data to compare"
 diff -u <(rows "$work/before") <(rows "$work/after") || die "the data differs after the restore"
-echo "  ok  roles, schema, triggers, policies, migration history and data are identical"
+echo "  ok  roles, schema, permissions, managed schemas, migration history and data are identical"
 
 with_keys target npx tsx scripts/backup/rehearsal-checks.ts check
 echo "Rehearsal passed."
