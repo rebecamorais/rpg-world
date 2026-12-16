@@ -88,3 +88,20 @@ Registrada a pedido da dona, fora do escopo da #396. **A causa não está provad
 - Não foi medido o que satura primeiro: CPU, memória, o servidor Next único ou o Supabase local.
 
 **Próximo passo, quando virar tarefa:** repetir `parties:26` e `resource-boxes:4` com 12 processos até falhar, ler o trace e o log do servidor e só então decidir entre corrigir a corrida e limitar os processos locais. Não mudar `retries` nem `failOnFlakyTests` para esconder a falha.
+
+## Duas causas provadas (16/12)
+
+Duas rodadas da suíte inteira falharam em um teste cada, e as mesmas falhas apareciam na `main`. As duas causas são dos testes, não do app em produção. Nenhum `retry`, espera fixa ou asserção mudou.
+
+**Conexão parada por 6 s (`ECONNRESET`)**
+
+- O Node fecha uma conexão parada depois de 6 s (5 s do `keepAliveTimeout` mais 1 s de folga). Um teste que passa esse tempo exato só na tela reusa a conexão na próxima chamada por `page.request` e ela cai.
+- Nos dois traces guardados, a chamada anterior na mesma conexão tinha sido 6010 e 6023 ms antes. Numa sonda só disso: 9 quedas em 1230 com o padrão, todas com 5999 ou 6000 ms de espera, e 0 em 1230 com `--keepAliveTimeout 70000`.
+- **Correção:** o servidor dos testes guarda a conexão por 70 s (`playwright.config.ts`). O teste do mestre que lê a magia homebrew, 2 falhas em 100 antes, passou 100 de 100.
+- A falha de 30 s esgotados na última chamada desse mesmo teste, vista uma vez, não foi reproduzida: não está provado que seja a mesma causa.
+
+**Lista longa antes de as armas chegarem (`long-select`)**
+
+- As 40 armas vêm de um pedido próprio. Se a lista abre antes da resposta, ela tem só as poucas opções fixas, e as armas entram depois no meio delas: a opção focada sai da vista, ou "a segunda opção" passa a ser outra.
+- Com a resposta atrasada, o teste antigo falhou dos dois jeitos vistos na suíte (4 de 90) e, com 4 s de atraso, passava conferindo a lista curta. O teste novo espera as armas estarem na lista: 0 falhas em 90 com atraso, 480 de 480 sem.
+- **No app:** quem abre a lista pelo teclado antes de o catálogo chegar pode ver a opção focada sair da vista. Raro e pequeno; fica junto da #414.

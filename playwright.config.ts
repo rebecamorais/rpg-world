@@ -63,8 +63,11 @@ export default defineConfig({
         { name: 'mobile', use: { ...devices['Pixel 7'] }, testMatch: MOBILE_TESTS },
       ],
   webServer: {
-    // Production build: the same bundle, CSP and proxy that run in production
-    command: `npm run build && npm run start -- -p ${E2E_PORT}`,
+    // Production build: the same bundle, CSP and proxy that run in production.
+    // Node closes a connection idle for 6 s (5 s plus a 1 s buffer). A test that spent exactly that
+    // long in the UI reused it for its next `page.request` call and got ECONNRESET, so connections
+    // stay open longer than a test lasts
+    command: `npm run build && npm run start -- -p ${E2E_PORT} --keepAliveTimeout 70000`,
     url: BASE_URL,
     env: appEnv(),
     timeout: 300_000,
