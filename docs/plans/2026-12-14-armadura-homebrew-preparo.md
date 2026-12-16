@@ -2,14 +2,14 @@
 
 **Issue:** [#91](https://github.com/rebecamorais/rpg-world/issues/91)
 **Data:** 2026-12-14
-**Estado:** levantamento e plano, nada implementado. **FICHA-12 aprovada pela dona em 14/12** (abaixo): a CA passa a ser calculada, num PR próprio, com valor manual explícito. Feito no código de 14/12 (`feat/homebrew-magias`); decisões do Claude a conferir.
+**Estado:** A1 e A2 feitos em 16/12 ([o que mudou do plano](#entregue-a1-e-a2-1612)); o resto é plano. **FICHA-12 aprovada pela dona em 14/12** (abaixo): a CA passa a ser calculada, num PR próprio, com valor manual explícito. Feito no código de 14/12 (`feat/homebrew-magias`); decisões do Claude a conferir.
 **Liga:** [homebrew-gap-analysis.md](homebrew-gap-analysis.md) (decisão 4: sem armadura no recorte), [mapa de classes](../class-sheet-map.md#decisões) (FICHA-12: CA, preencher ou só dica?).
 
 ## Resposta curta
 
-Armadura homebrew correta ainda não dá: nada no código calcula a CA a partir dos itens, e os dados do SRD nem dizem se uma armadura é leve, média ou pesada. A FICHA-12 foi decidida (calcular, com manual explícito), e a peça que falta é a mesma de antes: um cálculo da CA pelos itens equipados.
+Armadura homebrew correta ainda não dá: em 14/12 nada no código calculava a CA a partir dos itens, e os dados do SRD nem dizem se uma armadura é leve, média ou pesada. A FICHA-12 foi decidida (calcular, com manual explícito), e a peça que falta é a mesma de antes: um cálculo da CA pelos itens equipados.
 
-## Como é hoje
+## Como era em 14/12
 
 - **A CA é um número que a pessoa digita** (`ac` em `shared/systems/dnd5e/types.ts`, 10 por padrão), editado em `CombatStatsSection.tsx`. Nenhum código calcula CA; Defesa sem Armadura e Armadura Arcana existem só no texto do mapa de classes.
 - **Equipar armadura não muda número nenhum.** `equipped` só gera as ações das armas e entra nas rolagens.
@@ -41,7 +41,7 @@ Ele não muda valor salvo, tela nem schema: é a base da A4.
 ## Testes que cada marco pede
 
 - **A1:** toda armadura com `ac` (ou variante pela `appliesTo`) das duas edições está na tabela; tipo e limite conferidos no PDF (Couro 11 leve, Peitoral 14 média, Placas 18 pesada; o escudo +2).
-- **A2:** unidade e propriedade: leve soma toda a Destreza; média no máximo +2; pesada nada; escudo +2 por cima; Destreza negativa reduz também na leve; duas armaduras ou item desconhecido dão `null`; 2014 e 2024 dão o mesmo para as mesmas peças; variante mágica do 5.2 sem `ac` usa a base.
+- **A2:** unidade e propriedade: leve soma toda a Destreza; média no máximo +2; pesada nada; escudo +2 por cima; Destreza negativa reduz também na leve; duas armaduras ou item desconhecido dão `null`; 2014 e 2024 dão o mesmo para as mesmas peças; variante mágica do 5.2 sem `ac` usa a base. _(Entregue diferente: veja [A1 e A2](#entregue-a1-e-a2-1612).)_
 - **A3:** armadura sem proficiência avisa nas duas edições; escudo sem proficiência também.
 - **A4:** toda ficha existente fica com o número digitado como valor manual (a CA de ninguém muda no deploy); sem manual, a CA é a calculada; voltar ao calculado apaga só o manual; a tela diz qual dos dois vale.
 - **A5:** o schema recusa CA fora de faixa e tipo inventado; o item homebrew equipado entra no `suggestArmorClass` como o do SRD; a armadura homebrew estragada (`homebrew.invalid`) fica de fora do cálculo e diz por quê, como a arma e a magia.
@@ -67,3 +67,13 @@ Uma mudança em `homebrew-item.ts` e `dnd5e-homebrew-items.ts`, com testes: `cat
 ## Decisão do Claude
 
 Não comecei o primeiro passo nesta noite: a prioridade era fechar a verificação dos PRs do homebrew e a #400, e o passo não entrega nada à pessoa sozinho. Ele é pequeno (uma tabela, um cálculo, testes) e pode entrar num PR próprio a qualquer momento.
+
+## Entregue: A1 e A2 (16/12)
+
+`armor-bases.ts`, `ItemDto.armorType` e `armor-class.ts`. Nada na tela nem no banco mudou, e a CA da ficha continua a digitada.
+
+- **Conferido nos PDFs:** a tabela de armaduras é a mesma no SRD 5.1 (p. 63-64) e no 5.2.1 (p. 92). Em 2024 o escudo só soma para quem tem treino; em 2014 a falta de proficiência não muda a CA. Por isso `suggestArmorClass` recebe `shieldTraining`.
+- **No lugar de `null`, o motivo.** Sem resposta, o resultado diz por quê (`several-armors`, `several-shields`, `unknown-armor`) e quais itens, para a A4 poder explicar.
+- **Variante sem `ac` não usa uma base adivinhada.** As Placas Anãs de 2024 podem ser meia armadura ou placas, e a Armadura +1 pode ser qualquer uma: o item não diz qual, então a CA fica desconhecida. Perguntar a armadura base à pessoa fica para a A4 ou a A6.
+- **O que existe e não é somado sai com nome** (`notCounted`): o bônus mágico da armadura e do escudo (a maioria pede sintonização, que a ficha não guarda), a Defesa sem Armadura, a Resiliência Dracônica, o Cajado do Poder e o escudo sem treino em 2024. Ainda não aparecem (A6): o que a ficha não equipa (Anel de Proteção), o estilo de luta Defesa e a arma Defensora, que divide o bônus a cada turno.
+- **Para quem for fazer a A4:** um item equipado que saiu do catálogo não chega ao cálculo, então a tela precisa avisar.

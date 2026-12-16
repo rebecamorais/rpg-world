@@ -2,6 +2,7 @@ import { type ContentEntry, ContentStore } from '@backend/shared/content/content
 import type { ContentSource } from '@backend/shared/content/load-source';
 
 import { itemKey } from '@shared/content/content-key';
+import { armorTypeOf } from '@shared/systems/dnd5e/armor-bases';
 import type { Edition } from '@shared/systems/dnd5e/content/editions';
 import type {
   ItemData,
@@ -51,6 +52,7 @@ export class FileItemCatalog implements ItemCatalog {
   private toDto(entry: ItemEntry, locale: string): ItemDto {
     const { data, text } = entry;
     const translation = this.store.translation(entry, locale);
+    const armorType = armorTypeOf(data);
     const description = translation?.description || text.description || null;
     return {
       key: entry.key,
@@ -68,6 +70,7 @@ export class FileItemCatalog implements ItemCatalog {
       versatile: data.versatile ?? null,
       properties: data.properties ?? [],
       range: data.range ?? null,
+      ...(armorType && { armorType }),
       magic: data.rarity !== undefined,
       untranslated:
         locale !== ContentStore.FALLBACK_LOCALE &&

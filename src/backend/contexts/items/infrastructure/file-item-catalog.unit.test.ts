@@ -114,6 +114,22 @@ describe('FileItemCatalog', () => {
     expect(catalog.find(itemKey('srd-5.2', 'longsword'))?.magic).toBe(false);
   });
 
+  it('diz o tipo da armadura, e não traz o campo quando não há ou não dá para saber', () => {
+    const armors = new FileItemCatalog([
+      {
+        ...old,
+        data: [
+          { id: 'breastplate', category: 'armor', ac: 14 },
+          { id: '1-armor', category: 'armor', rarity: 'rare', appliesTo: { kind: 'armor' } },
+        ],
+        texts: { breastplate: { name: 'Breastplate' }, '1-armor': { name: '+1 Armor' } },
+      },
+    ]);
+    expect(armors.find(itemKey('srd-5.1', 'breastplate'))?.armorType).toBe('medium');
+    expect(armors.find(itemKey('srd-5.1', '1-armor'))).not.toHaveProperty('armorType');
+    expect(catalog.find(itemKey('srd-5.2', 'longsword'))).not.toHaveProperty('armorType');
+  });
+
   it('find acha pela chave e devolve null para chave inexistente', () => {
     expect(catalog.find(itemKey('srd-5.2', 'rope-hempen'))?.name).toBe('Rope, Hempen');
     expect(catalog.find(itemKey('srd-5.1', 'rope-hempen'))?.edition).toBe('2014');
