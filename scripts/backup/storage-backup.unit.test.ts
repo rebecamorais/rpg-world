@@ -7,6 +7,7 @@ import {
   type StoredObject,
   backupBucket,
   firstServedFile,
+  isMissing,
   missingFromCopy,
   restoreBucket,
 } from './storage-backup';
@@ -187,11 +188,30 @@ describe('firstServedFile', () => {
   it('lets a freshly restored project through: rows in the list, no files behind them', async () => {
     const { api } = fakeBucket({ 'user-1/avatar': 'x', 'user-2/avatar': 'y' });
     api.download = async () => {
-      throw new Error('Object not found');
+      throw Object.assign(new Error('Object not found'), { status: 400, statusCode: '404' });
     };
 
     expect(await firstServedFile(api)).toBeNull();
     expect(await firstServedFile(fakeBucket({}).api)).toBeNull();
+  });
+
+  it('a download that fails for another reason stops the check: the project may be live', async () => {
+    const { api } = fakeBucket({ 'user-1/avatar': 'live' });
+    api.download = async () => {
+      throw Object.assign(new Error('Service unavailable'), { status: 503 });
+    };
+
+    await expect(firstServedFile(api)).rejects.toThrow('Service unavailable');
+  });
+
+  it.each([
+    [{ status: 404 }, true],
+    [{ status: 400, statusCode: '404' }, true],
+    [{ status: 429 }, false],
+    [new TypeError('fetch failed'), false],
+    [undefined, false],
+  ])('%o means the file is missing: %s', (error, missing) => {
+    expect(isMissing(error)).toBe(missing);
   });
 });
 

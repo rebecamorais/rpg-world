@@ -112,10 +112,21 @@ O jeito seguro é restaurar num **projeto novo** e trocar as variáveis na Verce
    unset SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY
    ```
 
-   O comando mostra o endereço do projeto e para se ele já servir algum arquivo, para uma URL trocada não escrever por cima da produção. Cada arquivo é baixado de volta e conferido, e o que o banco lista mas não está na cópia aparece como falha. Até este passo a lista de arquivos existe, mas as imagens dão erro.
+   O comando mostra o endereço do projeto e para se ele já servir algum arquivo, para uma URL trocada não escrever por cima da produção. Se um envio parou no meio, confira primeiro que o endereço é o do projeto **novo**; só então esvazie o bucket dele pelo painel e rode de novo. Cada arquivo é baixado de volta e conferido, e o que o banco lista mas não está na cópia aparece como falha. Até este passo a lista de arquivos existe, mas as imagens dão erro.
 
 5. Refaça no projeto novo o que não está no banco: configurações de Auth (URLs de redirect, provedores, SMTP, modelos de e-mail), de Realtime (acesso público aos canais), da Data API e do Storage, e os secrets. O projeto novo nasce com os padrões: compare tela por tela com o antigo.
-   Se o dump for anterior a alguma migration da `main`, aplique as que faltam antes do redeploy, senão o código novo roda num schema velho: com o projeto novo linkado, `npx supabase db push` (o `deploy-migrations.yml` só roda num merge que mexa em `database/migrations/`).
+   Se o dump for anterior a alguma migration da `main`, aplique as que faltam antes do redeploy, senão o código novo roda num schema velho: o `deploy-migrations.yml` só roda num merge que mexa em `database/migrations/`. Sem `--remote`, o `db push` vai para o banco **local**; com `--dry-run` ele só mostra o que aplicaria. Numa pasta vazia **fora** do repositório:
+
+   ```sh
+   mkdir supabase
+   ln -s ~/Github/rpg-world/database/migrations supabase/migrations
+   npx supabase@3.5.0 link <ref do projeto NOVO>
+   npx supabase@3.5.0 db push --remote --dry-run
+   npx supabase@3.5.0 db push --remote
+   ```
+
+   Esses comandos seguem o `deploy-migrations.yml`, mas não foram ensaiados num projeto hospedado.
+
 6. Troque na Vercel as variáveis do Supabase (URL e chaves) e os secrets do GitHub usados pelo `deploy-migrations.yml` (`SUPABASE_PROJECT_ID`, `SUPABASE_DB_PASSWORD`); faça um redeploy.
 7. Confira login e abrir uma ficha numa aba anônima; desligue a manutenção.
 
@@ -164,5 +175,7 @@ Rode depois de uma migration que crie algo em `auth`, `storage` ou `realtime`, e
 - **`realtime.messages`:** se um projeto recém-criado ainda não tiver essa tabela, a restauração para com erro e nada entra. Abra o Realtime no painel e rode de novo.
 - **Sessões:** o projeto novo tem outro segredo de JWT. As senhas continuam valendo, mas todo mundo precisa entrar de novo.
 - **Fora do banco:** configurações de Auth, SMTP, domínios e chaves são refeitas à mão.
+- **Criado pelo painel:** event triggers, segredos do Vault, agendamentos do `cron` e um gatilho desligado não entram no dump. As migrations não usam nada disso; se um dia usarem, o script precisa mudar.
+- **Senha à vista no próprio computador:** enquanto o dump ou a restauração rodam, a string de conexão aparece na lista de processos (`ps`). Rode num computador que só você usa.
 
 **O que falta, e só a dona pode fazer:** um ensaio num projeto hospedado descartável. O Free permite dois projetos ativos, então não tem custo se houver vaga; apague o projeto logo depois, porque ele terá dados reais (ou use um dump do banco de desenvolvimento, que não tem).

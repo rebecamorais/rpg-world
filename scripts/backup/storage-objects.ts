@@ -91,8 +91,20 @@ const objects: StoredObject[] = [];
 const failures: Failure[] = [];
 
 if (command === 'backup') {
-  await mkdir(blobs, { recursive: true, mode: 0o700 });
+  // The files are named by hash: the manifest is the only thing that says which image each one is
+  const exists = await access(manifestPath).then(
+    () => true,
+    () => false,
+  );
+  if (exists) {
+    stop(`${manifestPath} already exists: make a new dump, or move it away if it was incomplete`);
+  }
   const buckets = await bucketIds();
+  // A key that may not read them gets an empty list, not an error
+  if (buckets.length === 0) {
+    stop('this project lists no buckets: is SUPABASE_SERVICE_ROLE_KEY really the service role?');
+  }
+  await mkdir(blobs, { recursive: true, mode: 0o700 });
   for (const bucket of buckets) {
     const result = await backupBucket(bucket, bucketApi(bucket), store);
     objects.push(...result.objects);
@@ -103,13 +115,16 @@ if (command === 'backup') {
 } else {
   objects.push(...(JSON.parse(await readFile(manifestPath, 'utf8')) as StoredObject[]));
   const buckets = await bucketIds();
-  console.log(`Restoring into ${new URL(url).host}`);
+  const { host } = new URL(url);
+  console.log(`Restoring into ${host}`);
   for (const bucket of buckets) {
-    const served = await firstServedFile(bucketApi(bucket));
+    const served = await firstServedFile(bucketApi(bucket)).catch((error: Error) =>
+      stop(`couldn't tell whether ${host} is in use (${error.message}): nothing was sent`),
+    );
     if (served) {
       stop(
-        `this project already serves ${bucket}/${served}: restore only into a new project. ` +
-          'If an earlier restore stopped halfway, empty the bucket first.',
+        `${host} already serves ${bucket}/${served}: restore only into a new project. ` +
+          'If this is the new one and an earlier restore stopped halfway, see the guide.',
       );
     }
   }

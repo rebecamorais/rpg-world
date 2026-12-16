@@ -31,7 +31,8 @@ no_default_privileges=""
 for kind in TABLES FUNCTIONS SEQUENCES; do
   no_default_privileges+="ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public REVOKE ALL ON $kind FROM anon, authenticated, service_role;"
 done
-run_psql "$dump" --quiet --single-transaction --set ON_ERROR_STOP=1 --output /dev/null \
+# terse: a COPY that fails would print the row, with someone's e-mail in it
+run_psql "$dump" --quiet --single-transaction --set ON_ERROR_STOP=1 --set VERBOSITY=terse --output /dev/null \
   --file roles.sql \
   --command "$no_default_privileges" --file schema.sql \
   --command 'SET session_replication_role = replica' --file data.sql \

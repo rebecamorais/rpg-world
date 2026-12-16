@@ -36,9 +36,9 @@ dump() {
 
 dump roles.sql --role-only
 dump schema.sql
-# Not ours, and not restorable. The vector tables: `postgres` may read them but not write them, so a dump that carries
-# them can't be restored. The
-# webhook log: a new project doesn't have that schema until webhooks are turned on. The app uses neither.
+# Not ours, and not restorable; the app uses neither. The vector tables: `postgres` may read them but not write them, so
+# a dump that carries them can't be restored. The webhook log: a new project doesn't have that schema until webhooks are
+# turned on.
 dump data.sql --use-copy --data-only -x storage.buckets_vectors -x storage.vector_indexes -x supabase_functions.hooks -x supabase_functions.hooks_id_seq
 dump history-schema.sql --schema supabase_migrations
 dump history.sql --use-copy --data-only --schema supabase_migrations

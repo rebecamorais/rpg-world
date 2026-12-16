@@ -103,6 +103,12 @@ export async function restoreBucket(objects: StoredObject[], api: BucketApi, sto
   return { restored, failures };
 }
 
+/** Whether Storage answered that the file isn't there, rather than failing to answer. */
+export function isMissing(error: unknown): boolean {
+  const { status, statusCode } = (error ?? {}) as { status?: unknown; statusCode?: unknown };
+  return [status, statusCode].some((code) => String(code) === '404');
+}
+
 /**
  * The first file the bucket really serves, or null. Right after the database restore the bucket
  * lists its files but has none of them; a project already in use serves at least one.
@@ -112,8 +118,10 @@ export async function firstServedFile(api: BucketApi): Promise<string | null> {
     try {
       await api.download(path);
       return path;
-    } catch {
-      // Listed with nothing behind it: what a fresh restore looks like
+    } catch (error) {
+      // Listed with nothing behind it is what a fresh restore looks like. Any other failure (an
+      // outage, a rate limit) says nothing about the file, and it may be a live project's
+      if (!isMissing(error)) throw error;
     }
   }
   return null;
