@@ -2450,7 +2450,7 @@
         "name": "Write a name of up to {max} characters.",
         "dice": "Use dice like 1d8 or 2d6 (d4, d6, d8, d10, d12 or d20), or a number.",
         "versatile": "Write the two-handed dice, like 1d10.",
-        "range": "Write the range as normal/long, like 80/320, with normal not above long.",
+        "range": "Write the range as normal/long, like 80/320: both above 0, normal not above long.",
         "weight": "Write the weight as a number, like 2 or 0.5.",
         "description": "Keep the description under {max} characters."
       },

@@ -141,13 +141,23 @@ export function salvageHomebrewItem(raw: Record<string, unknown>): Partial<
   const { weapon: _, ...shape } = homebrewItemStoredSchema.shape;
   const item = validFields(shape, raw) as Partial<Omit<HomebrewItemInput, 'weapon'>>;
   if (item.category === 'gear' || !isRecord(raw.weapon)) return item;
-  const { properties } = raw.weapon;
+  const { properties, damage } = raw.weapon;
   return {
     ...item,
+    // A weapon part with a category that can't be read: as gear, saving the form would drop it
+    category: 'weapon',
     weapon: {
       ...(validFields(weaponSchema.shape, raw.weapon) as Partial<
         NonNullable<HomebrewItemInput['weapon']>
       >),
+      // Dice that can be read aren't lost to a type that can't: the type gets the form's default
+      ...(isRecord(damage) &&
+        dice.safeParse(damage.dice).success && {
+          damage: {
+            dice: dice.parse(damage.dice),
+            type: DAMAGE_TYPES.find((type) => type === damage.type) ?? 'slashing',
+          },
+        }),
       // One unknown code doesn't cost the others
       ...(Array.isArray(properties) && {
         properties: WEAPON_PROPERTIES.filter((code) => properties.includes(code)),

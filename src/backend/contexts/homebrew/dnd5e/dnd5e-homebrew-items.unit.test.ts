@@ -250,6 +250,22 @@ describe('itens homebrew de D&D 5e', () => {
       });
     });
 
+    it('categoria que não dá para ler, com parte de arma: continua arma, e salvar não a perde', () => {
+      expect(stored({ ...BLADE_DATA, category: 'sword' })).toMatchObject({
+        category: 'weapon',
+        damage: { dice: '1d8', type: 'radiant' },
+        homebrew: { invalid: true },
+      });
+    });
+
+    it('tipo de dano estragado não leva o dado junto', () => {
+      const weapon = { ...BLADE.weapon, damage: { dice: '2d6', type: 'holy' } };
+      expect(stored({ ...BLADE_DATA, weapon })).toMatchObject({
+        damage: { dice: '2d6', type: 'slashing' },
+        homebrew: { invalid: true },
+      });
+    });
+
     it('o que não é arma não ganha dados de arma', () => {
       expect(stored({ ...BLADE_DATA, category: 'gear' })).toMatchObject({
         category: 'gear',

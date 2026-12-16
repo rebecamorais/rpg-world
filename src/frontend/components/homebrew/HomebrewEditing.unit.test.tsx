@@ -1,6 +1,7 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { messages, renderWithProviders } from '@tests/helpers/render';
+import { toast } from 'sonner';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { rpgWorldApi } from '@client';
@@ -168,6 +169,33 @@ describe('a entrada mudou em outro lugar', () => {
     await userEvent.click(await screen.findByRole('button', { name: t.new }));
     answer(new Error('homebrew_error_stale'));
     await waitFor(() => expect(api.get.mock.calls.length).toBeGreaterThan(1));
+    const next = within(screen.getByRole('dialog', { name: t.form.createTitle }));
+    expect(next.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('a gravação que termina depois de fechar não fecha o formulário seguinte', async () => {
+    const { dialog, save } = await editBlade();
+    let answer!: (saved: object) => void;
+    api.put.mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)));
+    await save();
+    await userEvent.click(dialog.getByText(t.form.cancel));
+    await userEvent.click(await screen.findByRole('button', { name: t.new }));
+    answer(blade);
+    await waitFor(() => expect(toast.success).toHaveBeenCalled());
+    expect(screen.getByRole('dialog', { name: t.form.createTitle })).toBeInTheDocument();
+  });
+
+  it('a versão nova que chega depois de fechar não aparece no formulário seguinte', async () => {
+    const { dialog, save } = await editBlade();
+    api.put.mockImplementation(() => refused('homebrew_error_stale'));
+    const answers: ((list: object[]) => void)[] = [];
+    api.get.mockImplementation(() => new Promise((resolve) => answers.push(resolve)));
+    await save();
+    await dialog.findByText(messages.common.errors.homebrew_error_stale);
+    await userEvent.click(dialog.getByText(t.form.cancel));
+    await userEvent.click(await screen.findByRole('button', { name: t.new }));
+    await act(async () => answers.forEach((give) => give([{ ...blade, name: 'Sunblade' }])));
+    await screen.findByText('Sunblade');
     const next = within(screen.getByRole('dialog', { name: t.form.createTitle }));
     expect(next.queryByRole('alert')).not.toBeInTheDocument();
   });
