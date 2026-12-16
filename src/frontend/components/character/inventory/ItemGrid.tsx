@@ -38,7 +38,7 @@ export function ItemGrid({ entries, onQuantity, onRemove, onAdd, canAdd }: Props
   // Derived. A removed entry keeps its panel (as a placeholder) while its toast shows, so what is
   // under the panel doesn't move up under the finger; it closes once the entry leaves the list.
   // A tile still saving hands its panel to the server's entry that replaces it
-  const current = picked && followEntry(picked, entries);
+  const current = picked && followEntry(picked, entries, isRemoved);
   if (current !== picked) setPicked(current);
   const selected = (current && entries.find((e) => e.id === current.id)) ?? null;
   const ordered = groupEntries(entries).flatMap((g) => g.entries);

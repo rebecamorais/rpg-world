@@ -9,6 +9,7 @@ import type { InventoryItem } from '@frontend/hooks/useInventory';
 import { ItemRow } from './ItemRow';
 import { groupEntries, itemGroupStyle } from './item-visuals';
 import { type OpenedEntry, followEntry } from './opened-entry';
+import { useIsRemoved } from './removed-items';
 import { useItemFormat } from './useItemFormat';
 
 interface Props {
@@ -24,8 +25,9 @@ export function GroupedItemList({ entries, onQuantity, onRemove }: Props) {
   const baseId = useId();
   // Here and not in the row: a row still saving is replaced by the server's (a new id, so a new
   // element), and its open details have to go with it
+  const isRemoved = useIsRemoved();
   const [opened, setOpened] = useState<OpenedEntry[]>([]);
-  const current = opened.flatMap((o) => followEntry(o, entries) ?? []);
+  const current = opened.flatMap((o) => followEntry(o, entries, isRemoved) ?? []);
   if (current.length !== opened.length || current.some((o, i) => o !== opened[i])) {
     setOpened(current);
   }

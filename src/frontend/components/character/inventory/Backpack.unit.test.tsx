@@ -909,6 +909,38 @@ describe('Backpack', () => {
       },
     );
 
+    it.each([
+      ['lista', 'List', /^Details for Torch/, 'aria-expanded'],
+      ['grade', 'Grid', /^Torch/, 'aria-pressed'],
+    ])(
+      '%s: adicionar de novo o item recém-removido mantém os detalhes abertos',
+      async (_, view, row, state) => {
+        let answer!: (value: unknown) => void;
+        api.post.mockImplementation(() => new Promise((resolve) => (answer = resolve)));
+        api.delete.mockResolvedValue(undefined);
+        const user = userEvent.setup();
+        renderBackpack([entry('rope', ROPE), entry('old', TORCH)]);
+        const trash = await screen.findByRole('button', { name: 'Remove Torch' });
+        api.get.mockImplementation(serve([entry('rope', ROPE)]));
+        await user.click(trash);
+        await screen.findByRole('button', { name: 'Undo removing Torch' });
+        act(() => screen.getByRole('radio', { name: view }).click());
+        expect(screen.queryByRole('button', { name: row })).not.toBeInTheDocument();
+
+        await user.click(screen.getAllByRole('button', { name: 'Add item' })[0]);
+        const dialog = within(await screen.findByRole('dialog'));
+        await user.click(await dialog.findByRole('button', { name: 'Add Torch' }));
+        const saving = await screen.findByRole('button', { name: row });
+        await user.click(saving);
+        expect(saving).toHaveAttribute(state, 'true');
+
+        api.get.mockImplementation(serve([entry('rope', ROPE), entry('new', TORCH)]));
+        await act(async () => answer(entry('new', TORCH)));
+        await waitFor(() => expect(screen.getByRole('button', { name: row })).not.toBe(saving));
+        expect(screen.getByRole('button', { name: row })).toHaveAttribute(state, 'true');
+      },
+    );
+
     it('se adicionar falhar com o foco na linha salvando, o foco vai ao "Add item"', async () => {
       let fail!: (err: unknown) => void;
       api.post.mockImplementation(() => new Promise((_, reject) => (fail = reject)));
