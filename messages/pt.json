@@ -119,6 +119,7 @@
       "profile_error_username_invalid": "Use de 3 a 30 letras minúsculas, números ou _.",
       "roll_error_item_not_equipped": "O item desta ação não está equipado. Equipe no Inventário para rolar.",
       "roll_error_spell_not_known": "Esta magia não está na ficha.",
+      "roll_error_item_data_invalid": "Os dados salvos deste item homebrew estão estragados. Corrija no Homebrew para rolar.",
       "roll_error_spell_data_invalid": "Os dados salvos desta magia homebrew estão estragados. Corrija no Homebrew para rolar.",
       "roll_error_no_spellcasting_ability": "Esta ficha não tem atributo de conjuração: a classe não conjura magias (ou ainda não, neste nível), a ficha ainda não tem edição, ou o campo da classe tem mais de uma classe.",
       "roll_error_not_held": "Nenhuma resposta guardada para esta rolagem.",
@@ -128,7 +129,7 @@
       "homebrew_error_not_found": "Este item homebrew não existe mais.",
       "homebrew_error_duplicate_name": "Você já tem um item homebrew com esse nome.",
       "homebrew_error_limit_reached": "Você chegou ao limite do homebrew: 200 criações ativas, ou 1000 contando as arquivadas.",
-      "homebrew_error_stale": "Este item mudou depois que você o abriu. Feche e abra de novo para ver a versão mais nova."
+      "homebrew_error_stale": "Esta entrada mudou depois que você a abriu."
     },
     "save": "Salvar",
     "saving": "Salvando…",
@@ -455,6 +456,11 @@
       "removed": "Item removido: {name}",
       "removedMany": "{count} itens removidos",
       "removedArchived": "{name} removido. É um homebrew arquivado, então não dá para pôr de volta.",
+      "removeArchivedConfirm": {
+        "title": "Remover {name}?",
+        "description": "{name} é um homebrew arquivado: se remover, não dá para pôr de volta.",
+        "confirm": "Remover"
+      },
       "removedTag": "removido",
       "undoRemove": "Desfazer a remoção de {name}",
       "undo": "Desfazer",
@@ -2449,9 +2455,17 @@
         "name": "Escreva um nome de até {max} caracteres.",
         "dice": "Use dados como 1d8 ou 2d6 (d4, d6, d8, d10, d12 ou d20), ou um número.",
         "versatile": "Escreva os dados com duas mãos, como 1d10.",
-        "range": "Escreva o alcance como normal/longo, como 80/320, com o normal até o longo.",
+        "range": "Escreva o alcance como normal/longo, como 80/320: os dois acima de 0, o normal até o longo.",
         "weight": "Escreva o peso como número, como 2 ou 0,5.",
         "description": "Deixe a descrição com menos de {max} caracteres."
+      },
+      "propertyConflicts": {
+        "two-handed-versatile": "Duas Mãos e Versátil se contradizem: deixe só uma.",
+        "heavy-light": "Pesada e Leve se contradizem: deixe só uma.",
+        "ammunition-thrown": "Uma arma que usa Munição não é de Arremesso: deixe só uma.",
+        "ammunition-versatile": "Versátil é de arma corpo a corpo: tire ela ou a Munição.",
+        "ammunition-reach": "Alcance é de arma corpo a corpo: tire ele ou a Munição.",
+        "loading-alone": "Recarga só vale numa arma com Munição."
       }
     },
     "addSection": "Meu homebrew",
@@ -2535,6 +2549,16 @@
         "higherLevel": "Use menos de {max} caracteres.",
         "short": "Use menos de {max} caracteres."
       }
+    },
+    "conflict": {
+      "title": "Esta entrada mudou depois que você a abriu",
+      "description": "Nada foi salvo, e o que você escreveu continua no formulário. Escolha qual versão fica.",
+      "changed": "Mudou nesse meio-tempo: {fields}.",
+      "loadLatest": "Carregar a versão salva",
+      "keepMine": "Trocar pela minha",
+      "goneTitle": "Esta entrada foi excluída depois que você a abriu",
+      "goneDescription": "O que você escreveu continua no formulário. Dá para salvar como uma entrada nova.",
+      "saveAsNew": "Salvar como nova"
     }
   }
 }

@@ -35,6 +35,11 @@ import {
   homebrewSpellInputSchema,
 } from '@shared/systems/dnd5e/homebrew/homebrew-spell';
 
+import { HomebrewConflict } from '../HomebrewConflict';
+import { changedFields } from '../homebrew-form';
+import { useFormErrors } from '../useFormErrors';
+import type { EditConflict } from '../useHomebrewEditor';
+
 type ClassId = (typeof SPELL_LIST_CLASSES)[number];
 type Component = (typeof SPELL_COMPONENTS)[number];
 type CastingTime = (typeof SPELL_CASTING_TIMES)[number];
@@ -201,6 +206,9 @@ interface Props {
   saving: boolean;
   /** A server error already in the person's words (the name is taken, the limit). */
   serverError: string | null;
+  /** The edit was refused because the entry changed or was deleted meanwhile. */
+  conflict?: EditConflict<Spell> | null;
+  onLoadLatest?: (latest: Spell) => void;
   onSave: (input: HomebrewSpellInput) => void;
   onCancel: () => void;
 }
@@ -209,7 +217,15 @@ interface Props {
  * Create or edit a homebrew spell with the fields the spellbook already shows for an SRD spell, in
  * the SRD's own words (schools, classes, units). No formulas: rolling a spell comes with #400.
  */
-export function HomebrewSpellDialog({ spell, saving, serverError, onSave, onCancel }: Props) {
+export function HomebrewSpellDialog({
+  spell,
+  saving,
+  serverError,
+  conflict = null,
+  onLoadLatest,
+  onSave,
+  onCancel,
+}: Props) {
   const t = useTranslations('homebrew.spellForm');
   const tForm = useTranslations('homebrew.form');
   const tSpells = useTranslations('homebrew.spells');
@@ -236,10 +252,39 @@ export function HomebrewSpellDialog({ spell, saving, serverError, onSave, onCanc
   const input = inputOf(draft);
   const errors = submitted ? errorsOf(input) : {};
 
+  const { formRef, showErrors, announcement, clearAnnouncement } = useFormErrors();
   const submit = () => {
-    setSubmitted(true);
     const result = homebrewSpellInputSchema.safeParse(input);
     if (result.success) onSave(result.data);
+    else showErrors(() => setSubmitted(true));
+  };
+  const loadLatest = (latest: Spell) => {
+    setDraft(draftOf(latest, '2024'));
+    setSubmitted(false);
+    onLoadLatest?.(latest);
+    // The button that was pressed goes away with the choice: back to the form's start
+    formRef.current?.querySelector('input')?.focus();
+  };
+  const fieldLabels: Record<keyof Draft, string> = {
+    name: tForm('name'),
+    edition: tForm('edition'),
+    level: t('level'),
+    school: t('school'),
+    classes: t('classes'),
+    components: t('components'),
+    material: t('material'),
+    castingTime: t('castingTime'),
+    castingValue: t('castingTime'),
+    trigger: t('trigger'),
+    rangeUnit: t('range'),
+    rangeValue: t('range'),
+    durationUnit: t('duration'),
+    durationValue: t('duration'),
+    concentration: t('concentration'),
+    ritual: t('ritual'),
+    damageType: t('damageType'),
+    description: t('text'),
+    higherLevel: t('higherLevel'),
   };
 
   const maxOf: Partial<Record<FieldError, number>> = {
@@ -260,9 +305,11 @@ export function HomebrewSpellDialog({ spell, saving, serverError, onSave, onCanc
     }
     return t(`errors.${field}`);
   };
+  // Not alerts: several at once would all be read. The focus goes to the first field with an error,
+  // and each field is described by its own
   const errorText = (field: FieldError) =>
     errors[field] ? (
-      <p id={`${id}-${field}-error`} className="text-danger-flare text-caption" role="alert">
+      <p id={`${id}-${field}-error`} className="text-danger-flare text-caption">
         {message(field)}
       </p>
     ) : null;
@@ -294,8 +341,10 @@ export function HomebrewSpellDialog({ spell, saving, serverError, onSave, onCanc
         )}
       </DialogHeader>
       <form
+        ref={formRef}
         className="flex flex-col gap-4"
         noValidate
+        onChange={clearAnnouncement}
         onSubmit={(e) => {
           e.preventDefault();
           submit();
@@ -558,17 +607,39 @@ export function HomebrewSpellDialog({ spell, saving, serverError, onSave, onCanc
           {errorText('higherLevel')}
         </div>
 
+        {announcement}
         {serverError && (
           <p className="text-danger-flare text-caption" role="alert">
             {serverError}
           </p>
         )}
 
+        {conflict && (
+          <HomebrewConflict
+            conflict={conflict}
+            changed={
+              conflict.kind === 'changed'
+                ? [
+                    ...new Set(
+                      changedFields(draftOf(spell, '2024'), draftOf(conflict.latest, '2024')).map(
+                        (field) => fieldLabels[field],
+                      ),
+                    ),
+                  ]
+                : []
+            }
+            saving={saving}
+            onLoadLatest={loadLatest}
+            onKeepMine={submit}
+          />
+        )}
+
         <DialogFooter>
           <Button type="button" variant="ghost" onClick={onCancel}>
             {tForm('cancel')}
           </Button>
-          <Button type="submit" disabled={saving}>
+          {/* With a conflict, its own buttons say which version stays */}
+          <Button type="submit" disabled={saving || conflict !== null}>
             {spell ? tForm('saveChanges') : t('create')}
           </Button>
         </DialogFooter>

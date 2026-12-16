@@ -121,6 +121,56 @@ test.describe('homebrew: armas e itens próprios (#91)', () => {
     ).toBeVisible();
   });
 
+  test('editado em outra aba: nada se perde, e a pessoa escolhe a versão que fica', async ({
+    page,
+    user: _,
+  }) => {
+    await createWeapon(page, 'Moonblade');
+    const open = async (tab: Page) => {
+      await tab.goto('/homebrew');
+      await (await hydrated(tab.getByRole('button', { name: 'Edit Moonblade' }))).click();
+      return tab.getByRole('dialog', { name: 'Edit homebrew item' });
+    };
+    const mine = await open(page);
+    const tab = await page.context().newPage();
+    const theirs = await open(tab);
+    await theirs.getByLabel('Damage', { exact: true }).fill('2d6');
+    await theirs.getByRole('button', { name: 'Save changes' }).click();
+    await expect(theirs).toBeHidden();
+
+    await mine.getByLabel('Description').fill('Glows near the undead.');
+    await mine.getByRole('button', { name: 'Save changes' }).click();
+    const notice = mine.getByRole('alert').filter({ hasText: 'changed after you opened it' });
+    await expect(notice).toContainText('Changed meanwhile: Damage.');
+    await expect(notice).toBeFocused();
+    await expect(notice).toBeInViewport();
+    await expect(mine.getByLabel('Description')).toHaveValue('Glows near the undead.');
+    const saved = async () =>
+      (await (await page.request.get('/api/homebrew/items')).json())[0] as {
+        description: string | null;
+        damage: { dice: string };
+      };
+    expect(await saved()).toMatchObject({ description: null, damage: { dice: '2d6' } });
+
+    await notice.getByRole('button', { name: 'Replace it with mine' }).click();
+    await expect(mine).toBeHidden();
+    expect(await saved()).toMatchObject({
+      description: 'Glows near the undead.',
+      damage: { dice: '1d8' },
+    });
+
+    // Deleted in the other tab: what was typed can still be saved, as a new entry
+    const again = await open(page);
+    await (await hydrated(tab.getByRole('button', { name: 'Delete Moonblade' }))).click();
+    await tab.getByRole('button', { name: 'Delete', exact: true }).click();
+    await expect(tab.getByText('No homebrew items yet')).toBeVisible();
+    await again.getByLabel('Weight (lb)').fill('4');
+    await again.getByRole('button', { name: 'Save changes' }).click();
+    await again.getByRole('button', { name: 'Save as new' }).click();
+    await expect(again).toBeHidden();
+    await expect(page.getByRole('list', { name: 'Weapons and items' })).toContainText('Moonblade');
+  });
+
   test('outra pessoa não lista, não edita e não usa o item de alguém', async ({
     page,
     browser,

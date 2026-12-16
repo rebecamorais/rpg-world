@@ -47,6 +47,7 @@ function conditionRollOf(subject: RollSubject): ConditionRoll | null {
 const ROUTE_ERRORS = {
   'unknown-roll': RollErrorCodes.UNKNOWN_ROLL,
   'item-not-equipped': RollErrorCodes.ITEM_NOT_EQUIPPED,
+  'item-data-invalid': RollErrorCodes.ITEM_DATA_INVALID,
   'spell-not-known': RollErrorCodes.SPELL_NOT_KNOWN,
   'spell-data-invalid': RollErrorCodes.SPELL_DATA_INVALID,
   'no-spellcasting-ability': RollErrorCodes.NO_SPELLCASTING_ABILITY,

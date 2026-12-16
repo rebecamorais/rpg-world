@@ -66,5 +66,12 @@ export function useHomebrewMutations<K extends HomebrewKindName>(kind: K) {
     mutationFn: (id: string) => rpgWorldApi.delete(`${path}/${id}`),
     onSuccess: refresh,
   });
-  return { create, update, archive };
+  /** The list as the server has it now, never the cached one: after an edit it refused. */
+  const fetchLatest = () =>
+    queryClient.fetchQuery<DtoOf[K][]>({
+      queryKey: key,
+      queryFn: () => rpgWorldApi.get(path),
+      staleTime: 0,
+    });
+  return { create, update, archive, fetchLatest };
 }

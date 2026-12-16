@@ -208,26 +208,125 @@ describe('Backpack', () => {
     expect(screen.getByLabelText('Quantity of Corda de Cânhamo')).toHaveTextContent('2');
   });
 
-  it('homebrew arquivado: remove e avisa que não volta, sem Undo (não entra de novo numa ficha)', async () => {
-    const user = userEvent.setup();
-    const archived = {
-      ...ROPE,
-      key: 'dnd5e:homebrew:item:3f1c2b9a-4d5e-4f60-8a7b-1c2d3e4f5a6b',
-      name: 'Moonblade',
-      homebrew: { updatedAt: '', archived: true },
-    } as ItemDto;
-    renderBackpack([entry('e1', archived, 1)]);
+  describe('homebrew arquivado (não entra de novo numa ficha)', () => {
+    const archived = (id: string, name: string) =>
+      ({
+        ...ROPE,
+        key: `dnd5e:homebrew:item:${id}`,
+        name,
+        homebrew: { updatedAt: '', archived: true },
+      }) as ItemDto;
+    const MOONBLADE = archived('3f1c2b9a-4d5e-4f60-8a7b-1c2d3e4f5a6b', 'Moonblade');
+    const SUNBLADE = archived('4f1c2b9a-4d5e-4f60-8a7b-1c2d3e4f5a6b', 'Sunblade');
+    const gone = (name: string) =>
+      `${name} removed. It's archived homebrew, so it can't be added back.`;
+    const removeAndConfirm = async (user: ReturnType<typeof userEvent.setup>, name: string) => {
+      await user.click(await screen.findByRole('button', { name: `Remove ${name}` }));
+      await screen.findByRole('alertdialog', { name: `Remove ${name}?` });
+      await user.click(screen.getByRole('button', { name: 'Remove' }));
+    };
 
-    await user.click(await screen.findByRole('button', { name: 'Remove Moonblade' }));
+    it('pergunta antes; cancelar não remove nada', async () => {
+      const user = userEvent.setup();
+      renderBackpack([entry('e1', MOONBLADE)]);
 
-    expect(api.delete).toHaveBeenCalledWith('/api/characters/c1/inventory/items/e1');
-    await waitFor(() => expect(toast).toHaveBeenCalled());
-    const [message, options] = vi.mocked(toast).mock.calls[0] as unknown as [string, object];
-    expect(message).toBe("Moonblade removed. It's archived homebrew, so it can't be added back.");
-    expect(options).not.toHaveProperty('action');
-    expect(
-      screen.queryByRole('button', { name: 'Undo removing Moonblade' }),
-    ).not.toBeInTheDocument();
+      await user.click(await screen.findByRole('button', { name: 'Remove Moonblade' }));
+      expect(await screen.findByRole('alertdialog')).toHaveTextContent(
+        "Moonblade is archived homebrew: once removed, it can't be added back.",
+      );
+      expect(api.delete).not.toHaveBeenCalled();
+      await user.click(screen.getByRole('button', { name: 'Cancel' }));
+
+      await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+      expect(api.delete).not.toHaveBeenCalled();
+      expect(screen.getByRole('button', { name: 'Remove Moonblade' })).toHaveFocus();
+    });
+
+    it('confirmado, só avisa que não volta depois da resposta, sem Undo, e o foco segue', async () => {
+      const user = userEvent.setup();
+      let answer!: () => void;
+      api.delete.mockReturnValue(new Promise<void>((resolve) => (answer = resolve)));
+      renderBackpack([entry('e1', MOONBLADE), entry('e2', TORCH)]);
+
+      await removeAndConfirm(user, 'Moonblade');
+      await waitFor(() => expect(api.delete).toHaveBeenCalledTimes(1));
+      expect(toast).not.toHaveBeenCalled();
+
+      api.get.mockImplementation(serve([entry('e2', TORCH)]));
+      await act(async () => answer());
+      await waitFor(() => expect(toast).toHaveBeenCalled());
+      const [message, options] = vi.mocked(toast).mock.calls[0] as unknown as [string, object];
+      expect(message).toBe(gone('Moonblade'));
+      expect(options).not.toHaveProperty('action');
+      await waitFor(() =>
+        expect(screen.getByRole('button', { name: 'Details for Torch' })).toHaveFocus(),
+      );
+    });
+
+    it('se o servidor recusa, o item volta e nada diz que saiu', async () => {
+      const user = userEvent.setup();
+      api.delete.mockRejectedValue(new Error('down'));
+      renderBackpack([entry('e1', MOONBLADE)]);
+
+      await removeAndConfirm(user, 'Moonblade');
+
+      await waitFor(() => expect(toast.error).toHaveBeenCalled());
+      expect(await screen.findByRole('button', { name: 'Remove Moonblade' })).toBeInTheDocument();
+      expect(toast).not.toHaveBeenCalled();
+    });
+
+    it('"Try again" que dá certo também avisa que não volta', async () => {
+      const user = userEvent.setup();
+      api.delete.mockRejectedValueOnce(Object.assign(new Error('down'), { status: 503 }));
+      renderBackpack([entry('e1', MOONBLADE)]);
+
+      await removeAndConfirm(user, 'Moonblade');
+      await waitFor(() => expect(toast.error).toHaveBeenCalled());
+      const [, options] = vi.mocked(toast.error).mock.calls[0] as unknown as [
+        string,
+        { action: { onClick: () => void } },
+      ];
+      act(() => options.action.onClick());
+
+      await waitFor(() => expect(toast).toHaveBeenCalledTimes(1));
+      expect(vi.mocked(toast).mock.calls[0][0]).toBe(gone('Moonblade'));
+    });
+
+    it('dois toques na lixeira perguntam uma vez e mandam um DELETE só', async () => {
+      const user = userEvent.setup();
+      renderBackpack([entry('e1', MOONBLADE)]);
+      const trash = await screen.findByRole('button', { name: 'Remove Moonblade' });
+
+      fireEvent.click(trash);
+      fireEvent.click(trash);
+      await user.click(await screen.findByRole('button', { name: 'Remove' }));
+
+      await waitFor(() => expect(toast).toHaveBeenCalled());
+      expect(api.delete).toHaveBeenCalledTimes(1);
+    });
+
+    it('dois removidos em seguida: cada um com o seu aviso', async () => {
+      const user = userEvent.setup();
+      const answers: (() => void)[] = [];
+      api.delete.mockImplementation(() => new Promise<void>((resolve) => answers.push(resolve)));
+      renderBackpack([entry('e1', MOONBLADE), entry('e2', SUNBLADE)]);
+
+      // The second one is removed while the first is still on its way
+      await removeAndConfirm(user, 'Moonblade');
+      await waitFor(() =>
+        expect(screen.queryByRole('button', { name: 'Remove Moonblade' })).not.toBeInTheDocument(),
+      );
+      await removeAndConfirm(user, 'Sunblade');
+      api.get.mockImplementation(serve([]));
+      await act(async () => answers[0]());
+      await waitFor(() => expect(answers).toHaveLength(2));
+      await act(async () => answers[1]());
+
+      await waitFor(() => expect(toast).toHaveBeenCalledTimes(2));
+      const calls = vi.mocked(toast).mock.calls as unknown as [string, { id: string }][];
+      expect(calls.map(([message]) => message)).toEqual([gone('Moonblade'), gone('Sunblade')]);
+      expect(calls[0][1].id).not.toBe(calls[1][1].id);
+    });
   });
 
   it('a lixeira remove, avisa e Undo devolve', async () => {

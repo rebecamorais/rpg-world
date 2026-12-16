@@ -119,6 +119,7 @@
       "profile_error_username_invalid": "Use 3 to 30 lowercase letters, numbers or _.",
       "roll_error_item_not_equipped": "This action’s item isn’t equipped. Equip it in the Inventory to roll it.",
       "roll_error_spell_not_known": "This spell isn't on the sheet.",
+      "roll_error_item_data_invalid": "This homebrew item's saved data is damaged. Fix it in Homebrew to roll it.",
       "roll_error_spell_data_invalid": "This homebrew spell's saved data is damaged. Fix it in Homebrew to roll it.",
       "roll_error_no_spellcasting_ability": "This sheet has no spellcasting ability: its class doesn't cast spells (or not yet, at this level), the sheet has no edition yet, or its class field names more than one class.",
       "roll_error_not_held": "No answer is held for this roll.",
@@ -128,7 +129,7 @@
       "homebrew_error_not_found": "This homebrew item no longer exists.",
       "homebrew_error_duplicate_name": "You already have a homebrew item with this name.",
       "homebrew_error_limit_reached": "You reached the homebrew limit: 200 active entries, or 1000 counting the archived ones.",
-      "homebrew_error_stale": "This item changed after you opened it. Close it and open it again to see the latest version."
+      "homebrew_error_stale": "This entry changed after you opened it."
     },
     "save": "Save",
     "saving": "Saving…",
@@ -455,6 +456,11 @@
       "removed": "{name} removed",
       "removedMany": "{count} items removed",
       "removedArchived": "{name} removed. It's archived homebrew, so it can't be added back.",
+      "removeArchivedConfirm": {
+        "title": "Remove {name}?",
+        "description": "{name} is archived homebrew: once removed, it can't be added back.",
+        "confirm": "Remove"
+      },
       "removedTag": "removed",
       "undoRemove": "Undo removing {name}",
       "undo": "Undo",
@@ -2449,9 +2455,17 @@
         "name": "Write a name of up to {max} characters.",
         "dice": "Use dice like 1d8 or 2d6 (d4, d6, d8, d10, d12 or d20), or a number.",
         "versatile": "Write the two-handed dice, like 1d10.",
-        "range": "Write the range as normal/long, like 80/320, with normal not above long.",
+        "range": "Write the range as normal/long, like 80/320: both above 0, normal not above long.",
         "weight": "Write the weight as a number, like 2 or 0.5.",
         "description": "Keep the description under {max} characters."
+      },
+      "propertyConflicts": {
+        "two-handed-versatile": "Two-Handed and Versatile contradict each other: keep one.",
+        "heavy-light": "Heavy and Light contradict each other: keep one.",
+        "ammunition-thrown": "A weapon that uses Ammunition isn't Thrown: keep one.",
+        "ammunition-versatile": "Versatile is for melee weapons: remove it or Ammunition.",
+        "ammunition-reach": "Reach is for melee weapons: remove it or Ammunition.",
+        "loading-alone": "Loading only applies to a weapon with Ammunition."
       }
     },
     "addSection": "My homebrew",
@@ -2535,6 +2549,16 @@
         "higherLevel": "Keep it under {max} characters.",
         "short": "Keep it under {max} characters."
       }
+    },
+    "conflict": {
+      "title": "This entry changed after you opened it",
+      "description": "Nothing was saved, and what you typed is still in the form. Choose which version stays.",
+      "changed": "Changed meanwhile: {fields}.",
+      "loadLatest": "Load the saved version",
+      "keepMine": "Replace it with mine",
+      "goneTitle": "This entry was deleted after you opened it",
+      "goneDescription": "What you typed is still in the form. You can save it as a new entry.",
+      "saveAsNew": "Save as new"
     }
   }
 }

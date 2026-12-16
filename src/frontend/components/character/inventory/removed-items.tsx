@@ -120,10 +120,15 @@ export function useRemovedItems({
     // A second tap that lands before the row turns into its placeholder: already on its way out
     if (current.current.some((r) => r.entry.id === entry.id)) return;
     // An archived homebrew entry doesn't go on a sheet again (homebrew plan, D5): an Undo would
-    // fail, so none is offered, and the toast says so instead of losing it quietly
+    // fail, so none is offered (the list asks first). The toast says it is gone only once the
+    // server took it out: a failed DELETE puts the entry back
     if (entry.item?.homebrew?.archived) {
-      removeItem(entry.id);
-      toast(t('removedArchived', { name: nameOf(entry) }), { id: `${toastId}-archived` });
+      removeItem(entry.id, () =>
+        // One per entry: a second removal doesn't replace the first one's name
+        toast(t('removedArchived', { name: nameOf(entry) }), {
+          id: `${toastId}-archived-${entry.id}`,
+        }),
+      );
       return;
     }
     const index = entries.findIndex((e) => e.id === entry.id);
