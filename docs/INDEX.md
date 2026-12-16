@@ -23,7 +23,7 @@ Prática observada, ainda não escrita em lugar nenhum:
 - **O que o agente decide sozinho e o que é da Rebeca:** [roadmap.md](plans/2026-10-20-roadmap.md#o-que-o-agente-decide-sozinho-dona-0812) (plano aprovado autoriza todas as tarefas).
 - **Ambiente, comandos e testes:** [CONTRIBUTING.md](../CONTRIBUTING.md) e [ambiente-local.md](ambiente-local.md) (logins e mesa pronta).
 - **Regras sempre ativas para agentes:** [MAP_AND_STRUCTURE.md](../.agents/rules/MAP_AND_STRUCTURE.md) (pastas e camadas), [RULES_REFERENCE.md](../.agents/rules/RULES_REFERENCE.md) (arquitetura, auth, i18n, testes; migrations só adicionam, remover vai em PR próprio: [§9](../.agents/rules/RULES_REFERENCE.md#compatibilidade-com-o-deploy-expandcontract)) e [STYLES.md](../.agents/rules/STYLES.md) (estilo).
-- **Suporte:** [modo manutenção](suporte/manutencao.md) (a rota de saúde `/api/health` para o monitor de queda e os alertas de erro de produção no Discord), [mesa sem mestre](suporte/mesa-sem-mestre.md), [backup e restauração](suporte/backup-e-restauracao.md).
+- **Suporte:** [modo manutenção](suporte/manutencao.md) (a rota de saúde `/api/health` para o monitor de queda e os alertas de erro de produção no Discord), [mesa sem mestre](suporte/mesa-sem-mestre.md), [backup e restauração](suporte/backup-e-restauracao.md) (`scripts/backup/`: dump, restauração, imagens e o ensaio local `rehearse.sh`).
 
 ## Como o app deve parecer
 
