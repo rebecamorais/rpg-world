@@ -456,6 +456,11 @@
       "removed": "Item removido: {name}",
       "removedMany": "{count} itens removidos",
       "removedArchived": "{name} removido. É um homebrew arquivado, então não dá para pôr de volta.",
+      "removeArchivedConfirm": {
+        "title": "Remover {name}?",
+        "description": "{name} é um homebrew arquivado: se remover, não dá para pôr de volta.",
+        "confirm": "Remover"
+      },
       "removedTag": "removido",
       "undoRemove": "Desfazer a remoção de {name}",
       "undo": "Desfazer",

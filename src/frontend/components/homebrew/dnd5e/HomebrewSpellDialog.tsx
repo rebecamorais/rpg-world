@@ -304,9 +304,11 @@ export function HomebrewSpellDialog({
     }
     return t(`errors.${field}`);
   };
+  // Not alerts: several at once would all be read. The focus goes to the first field with an error,
+  // and each field is described by its own
   const errorText = (field: FieldError) =>
     errors[field] ? (
-      <p id={`${id}-${field}-error`} className="text-danger-flare text-caption" role="alert">
+      <p id={`${id}-${field}-error`} className="text-danger-flare text-caption">
         {message(field)}
       </p>
     ) : null;

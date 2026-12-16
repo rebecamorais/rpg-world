@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { Button } from '@frontend/components/ui/button';
+import { useConfirm } from '@frontend/components/ui/confirm-dialog';
 import { EmptyState } from '@frontend/components/ui/empty-state';
 import { AppIcon } from '@frontend/components/ui/icon';
 import { SectionCard } from '@frontend/components/ui/section-card';
@@ -136,7 +137,19 @@ export function ItemList({
 
   // The trash can unmounts with its row (the placeholder takes its place): the focus goes to the
   // item after it, else the one before, else "Add item"
-  const remove = (entry: InventoryItem) => {
+  const confirm = useConfirm();
+  const remove = async (entry: InventoryItem) => {
+    // No Undo for an archived homebrew item (homebrew plan, D5), so it asks first, as a spell does
+    if (entry.item?.homebrew?.archived) {
+      const { name } = entry.item;
+      const ok = await confirm({
+        title: t('removeArchivedConfirm.title', { name }),
+        description: t('removeArchivedConfirm.description', { name }),
+        confirmLabel: t('removeArchivedConfirm.confirm'),
+        destructive: true,
+      });
+      if (!ok) return;
+    }
     const ordered = groupEntries(entries).flatMap((g) => g.entries.map((e) => e.id));
     focusNext(entry.id, neighbours(ordered, entry.id, ADD_ITEM_FOCUS));
     removal.remove(entry);

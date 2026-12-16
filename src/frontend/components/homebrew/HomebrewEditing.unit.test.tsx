@@ -234,6 +234,9 @@ describe('erros do formulário', () => {
     const name = dialog.getByLabelText(t.form.name);
     expect(name).toHaveFocus();
     expect(name).toHaveAccessibleDescription('Write a name of up to 80 characters.');
+    // Two errors, and not an alert for each
+    expect(dice).toBeInvalid();
+    expect(dialog.queryByRole('alert')).not.toBeInTheDocument();
 
     await userEvent.type(name, 'Star bow');
     await userEvent.click(dialog.getByText(t.form.create));
@@ -290,5 +293,6 @@ describe('erros do formulário', () => {
     await userEvent.clear(dialog.getByLabelText(t.spellForm.rangeValue));
     await userEvent.click(dialog.getByText(t.spellForm.create));
     expect(dialog.getByLabelText(t.spellForm.rangeValue)).toHaveFocus();
+    expect(dialog.queryByRole('alert')).not.toBeInTheDocument();
   });
 });

@@ -198,6 +198,9 @@ Três migrações, que só adicionam ou alargam: `20261213120000`, `202612131300
 - **Propriedades que não combinam são recusadas ao salvar:** Duas Mãos com Versátil, Pesada com Leve, Munição com Arremesso, Versátil ou Alcance, e Recarga sem Munição. Nenhuma arma dos dois SRDs quebra essas regras (um teste confere).
 - **Regra nova só vale ao salvar** (`homebrewItemInputSchema`); a leitura usa `homebrewItemStoredSchema`. Uma arma salva antes continua rolando, e o formulário só pede a correção quando a pessoa for editar.
 - **Um campo estragado não leva os outros:** o item aparece com os campos que ainda valem e a marca de dados estragados, o formulário abre com eles (com o padrão no que não deu para ler) e nenhuma ação gerada dos dados dele rola (`roll_error_item_data_invalid`). Uma ação que a pessoa salvou na ficha continua rolando: a fórmula é dela, não do item.
+- **Remover da mochila um item arquivado** pede confirmação, porque não volta, e só avisa que saiu depois da resposta do servidor. Cada item tem o seu aviso, e um segundo toque não manda outro pedido.
+- **Erros do formulário** não são mais um `role="alert"` cada um: o foco vai para o primeiro campo com erro, e cada campo é descrito pelo seu (item da #420).
+- **Em aberto:** uma arma à distância sem munição (tipo dardo) ainda não tem como ser descrita; pede um campo novo no dado da arma.
 
 ## Riscos conhecidos
 

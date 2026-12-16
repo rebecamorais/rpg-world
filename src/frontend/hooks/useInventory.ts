@@ -450,8 +450,15 @@ function useInventoryAt(path: string, ownerKey: string, { shared = false } = {})
       if (!current || current.equipped === equipped || isPendingEntry(current)) return;
       equip.mutate({ itemId, equipped });
     },
-    removeItem: (itemId: string) => {
-      if (!isPendingEntry({ id: itemId })) remove.mutate(itemId);
+    /** `onAnswer`: whether the server took it out, for a message that must not come before it. */
+    removeItem: (itemId: string, onAnswer?: (removed: boolean) => void) => {
+      if (isPendingEntry({ id: itemId })) return;
+      // Not mutate's own callbacks: those only run for the last of several removals in a row
+      remove.mutateAsync(itemId).then(
+        () => onAnswer?.(true),
+        // The mutation's onError already put the entry back and said why
+        () => onAnswer?.(false),
+      );
     },
     /**
      * Puts back an entry that was removed (for an "undo"): same ref, quantity and container, and

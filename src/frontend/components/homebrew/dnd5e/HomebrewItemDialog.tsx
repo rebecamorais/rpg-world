@@ -210,9 +210,11 @@ export function HomebrewItemDialog({
     range: t('range'),
   };
 
+  // Not alerts: several at once would all be read. The focus goes to the first field with an error,
+  // and each field is described by its own
   const errorText = (field: Exclude<FieldError, 'properties'>) =>
     errors[field] ? (
-      <p id={`${id}-${field}-error`} className="text-danger-flare text-caption" role="alert">
+      <p id={`${id}-${field}-error`} className="text-danger-flare text-caption">
         {t(`errors.${field}`, {
           max: field === 'name' ? HOMEBREW_ITEM_NAME_MAX : HOMEBREW_ITEM_DESCRIPTION_MAX,
         })}
@@ -355,7 +357,6 @@ export function HomebrewItemDialog({
                 <div
                   id={`${id}-properties-error`}
                   className="text-danger-flare text-caption flex flex-col gap-1"
-                  role="alert"
                 >
                   {conflicts.map((conflict) => (
                     <p key={conflict.id}>{t(`propertyConflicts.${conflict.id}`)}</p>
