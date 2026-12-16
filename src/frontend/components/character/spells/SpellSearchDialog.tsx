@@ -30,6 +30,7 @@ import { useSpells } from '@frontend/hooks/useSpells';
 import { matchCharacterClass } from '@frontend/lib/character-choices';
 import { characterTheme } from '@frontend/lib/color-utils';
 import { inferEdition } from '@frontend/lib/spell-edition';
+import { listedLevel } from '@frontend/lib/spell-level';
 import { cn } from '@frontend/lib/utils';
 import { CharacterClass, type Spell, SpellSchool } from '@frontend/types/spells';
 
@@ -142,6 +143,8 @@ export default function SpellSearchDialog({
     data: paginatedSpells,
     isLoading,
     isPlaceholderData,
+    isError: srdFailed,
+    refetch: retrySrd,
   } = useSpells({
     page,
     limit: PAGE_SIZE,
@@ -157,13 +160,18 @@ export default function SpellSearchDialog({
   // The person's own spells, filtered here by the same filters (a few hundred at most). M2: a class
   // filter shows only the spells their author put on that class's list; one without classes shows
   // when no class is chosen, never on every class
-  const { list: homebrewSpells } = useHomebrewList('spells', { enabled: isOpen });
-  const homebrewMatches = useMemo(
-    () => homebrewSpells.filter((spell) => matchesFilters(spell, search, filters)),
-    [homebrewSpells, search, filters],
-  );
-  const homebrewHidden = homebrewSpells.length - homebrewMatches.length;
+  const { list: homebrewSpells, isError: homebrewFailed } = useHomebrewList('spells', {
+    enabled: isOpen,
+  });
+  const { homebrewMatches, homebrewHidden } = useMemo(() => {
+    // What the filters hide is counted among the spells the search text finds: the others aren't
+    // hidden by a filter, and clearing the filters wouldn't bring them
+    const found = homebrewSpells.filter((spell) => matchesSearch(spell, search));
+    const matches = found.filter((spell) => matchesFilters(spell, filters));
+    return { homebrewMatches: matches, homebrewHidden: found.length - matches.length };
+  }, [homebrewSpells, search, filters]);
 
+  // `totalItems` is still the old search's while a new one loads (`isPlaceholderData`)
   const spells = paginatedSpells?.data || [];
   const totalItems = paginatedSpells?.total || 0;
   const totalPages = Math.ceil(totalItems / PAGE_SIZE);
@@ -399,7 +407,13 @@ export default function SpellSearchDialog({
         </DialogHeader>
 
         <p role="status" className="sr-only">
-          {isLoading ? t('loading') : tCharacters('spellCount', { count: totalItems })}
+          {srdFailed
+            ? ''
+            : isLoading || isPlaceholderData
+              ? t('loading')
+              : homebrewMatches.length > 0
+                ? t('foundWithHomebrew', { srd: totalItems, own: homebrewMatches.length })
+                : tCharacters('spellCount', { count: totalItems })}
         </p>
 
         <div
@@ -410,11 +424,16 @@ export default function SpellSearchDialog({
             isPlaceholderData && 'opacity-60',
           )}
         >
-          {page === 0 && homebrewSpells.length > 0 && (
+          {page === 0 && (homebrewFailed || homebrewMatches.length > 0 || homebrewHidden > 0) && (
             <section aria-labelledby="spell-search-homebrew" className="mb-6 flex flex-col gap-3">
               <h3 id="spell-search-homebrew" className="text-label text-muted-foreground">
                 {tHomebrew('addSection')}
               </h3>
+              {homebrewFailed && (
+                <p role="alert" className="text-danger-flare text-sm">
+                  {tHomebrew('spells.loadError')}
+                </p>
+              )}
               {homebrewMatches.length > 0 && (
                 <div className="grid grid-cols-1 gap-6">
                   {homebrewMatches.map((spell) => (
@@ -446,11 +465,20 @@ export default function SpellSearchDialog({
                 <SpellCardSkeleton key={i} />
               ))}
             </div>
+          ) : srdFailed ? (
+            <div className="flex flex-col items-start gap-3">
+              <p role="alert" className="text-danger-flare text-sm">
+                {t('loadError')}
+              </p>
+              <Button variant="outline" className="pointer-coarse:h-11" onClick={() => retrySrd()}>
+                {t('retry')}
+              </Button>
+            </div>
           ) : spells.length === 0 ? (
             <EmptyState
               icon="Search"
-              title={t('noSpellsFound')}
-              className="h-64 border-none bg-transparent"
+              title={t(homebrewMatches.length > 0 ? 'noSrdSpellsFound' : 'noSpellsFound')}
+              className={cn('border-none bg-transparent', homebrewMatches.length === 0 && 'h-64')}
               action={
                 <Button variant="link" onClick={clearAll} className="text-character-flare">
                   {t('clearFilters')}
@@ -554,14 +582,16 @@ export default function SpellSearchDialog({
   );
 }
 
+const matchesSearch = (spell: Spell, search: string) =>
+  !search || normalizeSearch(spell.name).includes(normalizeSearch(search));
+
 /**
  * The search's filters, applied to a homebrew spell the way the server applies them to the SRD's,
  * except the edition (M3): it picks which SRD to list, and a homebrew spell is found from either
  * one. Its edition stays on the card.
  */
-function matchesFilters(spell: Spell, search: string, filters: Filters): boolean {
-  if (search && !normalizeSearch(spell.name).includes(normalizeSearch(search))) return false;
-  if (filters.level !== null && spell.level !== filters.level) return false;
+function matchesFilters(spell: Spell, filters: Filters): boolean {
+  if (filters.level !== null && listedLevel(spell) !== filters.level) return false;
   if (filters.school && spell.school !== filters.school) return false;
   if (filters.class && !(spell.classes ?? []).includes(filters.class)) return false;
   if (filters.damage && spell.damageType !== filters.damage) return false;

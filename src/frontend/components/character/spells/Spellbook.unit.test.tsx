@@ -69,6 +69,55 @@ function card(name: string) {
   return screen.getByRole('article', { name: new RegExp(name) });
 }
 
+const DAMAGED: Spell = {
+  ...spell('dnd5e:homebrew:spell:x', 'Broken Bolt', 0, true),
+  homebrew: { updatedAt: '', archived: false, invalid: true, levelUnknown: true },
+};
+
+describe('Spellbook: magia homebrew com o nível estragado (#420)', () => {
+  it('um truque que ficou marcado como preparado pode ser desmarcado; os outros não têm botão', async () => {
+    renderWithProviders(
+      <Spellbook
+        characterSpells={[spell('light', 'Light', 0), spell('spark', 'Spark', 0, true)]}
+        onTogglePrepared={vi.fn()}
+      />,
+    );
+    expect(within(card('Spark')).getByRole('button', { name: t.unprepareSpell })).toBeEnabled();
+    expect(within(card('Light')).queryByRole('button', { name: /repare/ })).not.toBeInTheDocument();
+
+    // The button goes away with the mark, so the focus moves to the card
+    await userEvent.click(within(card('Spark')).getByRole('button', { name: t.unprepareSpell }));
+    expect(screen.getByRole('button', { name: /Expand Spark/ })).toHaveFocus();
+  });
+
+  it('aberta, o texto de níveis maiores não fala de truque', async () => {
+    renderWithProviders(
+      <Spellbook characterSpells={[{ ...DAMAGED, higherLevel: 'More light.' }]} />,
+    );
+    await userEvent.click(screen.getByRole('button', { name: /Broken Bolt/ }));
+    expect(await screen.findByText(new RegExp(t.atHigherLevels))).toBeInTheDocument();
+    expect(screen.queryByText(new RegExp(t.cantripUpgrade))).not.toBeInTheDocument();
+  });
+
+  it('não passa por truque: fica num grupo próprio, no fim, e dá para despreparar', async () => {
+    const onTogglePrepared = vi.fn();
+    renderWithProviders(
+      <Spellbook characterSpells={[DAMAGED, ...SPELLS]} onTogglePrepared={onTogglePrepared} />,
+    );
+
+    expect(renderedSpellNames().at(-1)).toBe('Broken Bolt');
+    const group = screen.getByRole('region', { name: t.levelUnknown });
+    expect(within(group).getAllByRole('article')).toHaveLength(1);
+    expect(
+      within(screen.getByRole('region', { name: t.cantrips })).getAllByRole('article'),
+    ).toHaveLength(2);
+    expect(screen.getByRole('link', { name: /^Level unknown/ })).toBeInTheDocument();
+
+    await userEvent.click(within(group).getByRole('button', { name: t.unprepareSpell }));
+    expect(onTogglePrepared).toHaveBeenCalledWith(DAMAGED.id, false);
+  });
+});
+
 describe('Spellbook', () => {
   it('sem magias, convida a adicionar a primeira', async () => {
     const user = userEvent.setup();

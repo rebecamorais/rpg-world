@@ -1,4 +1,5 @@
 import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { messages, renderWithProviders } from '@tests/helpers/render';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -54,6 +55,38 @@ describe('editar homebrew com dado estragado', () => {
     const warning = screen.queryByText(messages.homebrew.invalidEdit);
     if (invalid) expect(warning).toBeInTheDocument();
     else expect(warning).not.toBeInTheDocument();
+  });
+
+  it('magia com o nível estragado: não vira truque ao salvar, pede o nível', async () => {
+    const onSave = vi.fn();
+    const broken = spell(true);
+    renderWithProviders(
+      <Dialog open>
+        <HomebrewSpellDialog
+          {...props}
+          spell={{
+            ...broken,
+            description: 'Text',
+            rangeUnit: 'self',
+            homebrew: { ...broken.homebrew!, levelUnknown: true },
+          }}
+          onSave={onSave}
+        />
+      </Dialog>,
+    );
+    const form = messages.homebrew.spellForm;
+    const level = screen.getByRole('combobox', { name: form.level });
+    expect(level).toHaveTextContent(form.levelChoose);
+
+    await userEvent.click(screen.getByRole('button', { name: messages.homebrew.form.saveChanges }));
+    expect(onSave).not.toHaveBeenCalled();
+    expect(level).toBeInvalid();
+    expect(level).toHaveAccessibleDescription(form.errors.level);
+
+    await userEvent.click(level);
+    await userEvent.click(screen.getByRole('option', { name: 'Level 3' }));
+    await userEvent.click(screen.getByRole('button', { name: messages.homebrew.form.saveChanges }));
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ level: 3 }));
   });
 
   it.each([true, false])('item (estragado: %s)', (invalid) => {

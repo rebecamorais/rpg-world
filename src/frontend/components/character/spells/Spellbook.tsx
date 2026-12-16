@@ -8,6 +8,7 @@ import { Button } from '@frontend/components/ui/button';
 import { EmptyState } from '@frontend/components/ui/empty-state';
 import { AppIcon } from '@frontend/components/ui/icon';
 import type { CharacterSpell } from '@frontend/hooks/useCharacterSpells';
+import { UNKNOWN_LEVEL, listedLevel } from '@frontend/lib/spell-level';
 import { NO_SPELLBOOK_FILTERS, filterSpellbook } from '@frontend/lib/spellbook-filter';
 import { cn } from '@frontend/lib/utils';
 
@@ -110,7 +111,7 @@ export function Spellbook({
   const spellsByLevel = useMemo(() => {
     const grouped = visibleSpells.reduce(
       (acc, spell) => {
-        const level = spell.level;
+        const level = listedLevel(spell);
         if (!acc[level]) acc[level] = [];
         acc[level].push(spell);
         return acc;
@@ -163,7 +164,12 @@ export function Spellbook({
     );
   }
 
-  const levelTitle = (level: number) => (level === 0 ? t('cantrips') : t('levelSpells', { level }));
+  const levelTitle = (level: number) => {
+    if (level === UNKNOWN_LEVEL) return t('levelUnknown');
+    return level === 0 ? t('cantrips') : t('levelSpells', { level });
+  };
+  const levelShortcut = (level: number) =>
+    level === 0 || level === UNKNOWN_LEVEL ? levelTitle(level) : t('levelName', { level });
 
   return (
     <div className="flex flex-col gap-6">
@@ -215,7 +221,7 @@ export function Spellbook({
                           : 'border-border text-muted-foreground hover:bg-muted/30 hover:text-foreground',
                       )}
                     >
-                      {level === 0 ? t('cantrips') : t('levelName', { level })}
+                      {levelShortcut(level)}
                       <span className="bg-muted-foreground/10 ml-auto min-w-5 rounded-full px-1.5 text-center font-mono text-xs">
                         {spellsByLevel[level].length}
                       </span>

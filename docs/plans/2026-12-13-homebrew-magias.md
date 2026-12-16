@@ -96,6 +96,13 @@ O que a implementação mudou do plano, e o porquê:
 | Custo do material, outros tempos de conjuração | Do livro                     | Não há (0 e nenhum)                                                                                                                                                  | Campos que o app não usa para nada além de mostrar             |
 | Rolar                                          | Não existe (#400)            | Não existe (#400)                                                                                                                                                    | M1: a mesma execução quando a #400 chegar                      |
 
+## Correções da #420 (16/12)
+
+- **Nível salvo que não dá para ler:** a magia chegava como nível 0 e passava por truque, então não dava para despreparar e ela entrava no filtro de truques. Agora `homebrew.levelUnknown` diz isso: grupo "Nível desconhecido" no fim do grimório e da Batalha, fora de qualquer filtro de nível, com o botão de preparar, e o formulário pede o nível em vez de salvar um truque. Quem agrupa ou filtra por nível usa `listedLevel` (`src/frontend/lib/spell-level.ts`), não `spell.level`.
+- **Contagens da busca:** o total anunciado diz as do SRD e as suas; "não aparecem com estes filtros" conta só o que a busca por texto achou; sem nenhuma do SRD, a tela diz isso sem negar as suas; se as suas ou as do SRD não carregam, há um aviso; enquanto a busca nova carrega, o total antigo não é anunciado.
+- **Muitas referências:** `character_homebrew_entries` não devolve nada com mais de 500 ids, e uma ficha assim perdia todo o homebrew, sem erro. O repositório lê em partes (500 na função, 100 nos filtros que vão na URL). Continua o limite geral da API do banco (1000 linhas por leitura, no ambiente local), que vale para qualquer grimório.
+- **M3 não mudou:** o homebrew das duas edições aparece; só o SRD segue a edição.
+
 ## Decisões do Claude
 
 1. **Um idioma só no texto da magia homebrew:** o de quem escreve. Tradução de homebrew fica com o plano de origem (comunidade), não aqui.

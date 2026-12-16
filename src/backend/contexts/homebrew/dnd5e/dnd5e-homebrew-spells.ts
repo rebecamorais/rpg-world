@@ -83,6 +83,7 @@ export function toHomebrewSpellDto(entry: HomebrewEntry): SpellDto {
       archived: entry.archivedAt !== null,
       rulesSource: source,
       ...(!parsed.success && { invalid: true as const }),
+      ...(spell.level === undefined && { levelUnknown: true as const }),
     },
   };
 }

@@ -47,6 +47,8 @@ export interface SpellDto {
      * older shape): the spell shows with only the fields that still check, and nothing rolls from it.
      */
     invalid?: true;
+    /** Part of the damage: the saved level can't be read, and `level: 0` is only a placeholder. */
+    levelUnknown?: true;
   };
 }
 

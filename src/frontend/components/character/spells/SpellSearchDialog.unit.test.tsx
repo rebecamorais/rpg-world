@@ -388,6 +388,115 @@ describe('SpellSearchDialog', () => {
       },
     );
 
+    const status = () => screen.getByRole('status');
+
+    it('a contagem diz as do SRD e as suas, não só as do SRD', async () => {
+      homebrew = [homebrewSpell('Loose Bolt', [])];
+      renderDialog();
+      await waitFor(() => expect(status()).toHaveTextContent('30 SRD spells and 1 of your own'));
+    });
+
+    it('sem nenhuma do SRD, as suas não ficam ao lado de "nenhuma magia encontrada"', async () => {
+      homebrew = [homebrewSpell('Loose Bolt', [])];
+      const answer = api.get.getMockImplementation()!;
+      api.get.mockImplementation(async (url: string) =>
+        url.startsWith('/api/spells') ? { data: [], total: 0 } : answer(url),
+      );
+      renderDialog();
+
+      expect(await screen.findByText(t.noSrdSpellsFound)).toBeInTheDocument();
+      expect(screen.queryByText(t.noSpellsFound)).not.toBeInTheDocument();
+      expect(status()).toHaveTextContent('0 SRD spells and 1 of your own');
+    });
+
+    it('o que a busca não acha não conta como escondido pelos filtros', async () => {
+      homebrew = [
+        homebrewSpell('Wizard Bolt', ['wizard'], '2024', 1),
+        homebrewSpell('Cleric Bolt', ['cleric'], '2024', 2),
+        homebrewSpell('Cleric Ward', ['cleric'], '2024', 3),
+      ];
+      renderDialog('Wizard');
+      expect(await screen.findByText(/2 of your spells don't match/)).toBeInTheDocument();
+
+      await userEvent.type(screen.getByRole('searchbox', { name: t.searchLabel }), 'bolt');
+      expect(await screen.findByText(/1 of your spells doesn't match/)).toBeInTheDocument();
+
+      await userEvent.type(screen.getByRole('searchbox', { name: t.searchLabel }), ' xyz');
+      await waitFor(() =>
+        expect(
+          screen.queryByRole('region', { name: messages.homebrew.addSection }),
+        ).not.toBeInTheDocument(),
+      );
+    });
+
+    it('se as suas não carregam, diz isso em vez de calar', async () => {
+      const answer = api.get.getMockImplementation()!;
+      api.get.mockImplementation(async (url: string) => {
+        if (url.startsWith('/api/homebrew/')) throw new Error('down');
+        return answer(url);
+      });
+      renderDialog();
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        messages.homebrew.spells.loadError,
+      );
+      expect(await screen.findByText('Spell 0')).toBeInTheDocument();
+    });
+
+    it('enquanto a busca nova carrega, não anuncia o total da antiga', async () => {
+      homebrew = [homebrewSpell('Loose Bolt', [])];
+      renderDialog();
+      await waitFor(() => expect(status()).toHaveTextContent('30 SRD spells and 1 of your own'));
+      let open!: () => void;
+      const gate = new Promise<void>((resolve) => (open = resolve));
+      api.get.mockImplementation(() => gate.then(() => ({ data: [], total: 0 })));
+
+      await userEvent.type(screen.getByRole('searchbox', { name: t.searchLabel }), 'bolt');
+      await waitFor(() => expect(status()).toHaveTextContent(t.loading));
+      open();
+      await waitFor(() => expect(status()).toHaveTextContent('0 SRD spells and 1 of your own'));
+    });
+
+    it('se as do SRD não carregam, diz isso, não "nenhuma"', async () => {
+      homebrew = [homebrewSpell('Loose Bolt', [])];
+      const answer = api.get.getMockImplementation()!;
+      api.get.mockImplementation(async (url: string) => {
+        if (url.startsWith('/api/spells')) throw new Error('down');
+        return answer(url);
+      });
+      renderDialog();
+
+      expect(await screen.findByText(t.loadError)).toHaveAttribute('role', 'alert');
+      expect(screen.getByText('Loose Bolt')).toBeInTheDocument();
+      expect(status()).toBeEmptyDOMElement();
+      expect(screen.queryByText(t.noSrdSpellsFound)).not.toBeInTheDocument();
+
+      api.get.mockImplementation(answer);
+      await userEvent.click(screen.getByRole('button', { name: t.retry }));
+      expect(await screen.findByText('Spell 0')).toBeInTheDocument();
+      expect(screen.queryByText(t.loadError)).not.toBeInTheDocument();
+    });
+
+    it('com o nível estragado, não entra no filtro de truques', async () => {
+      const broken = homebrewSpell('Broken Bolt', []);
+      homebrew = [
+        {
+          ...broken,
+          level: 0,
+          homebrew: { ...broken.homebrew!, invalid: true, levelUnknown: true },
+        },
+      ];
+      renderDialog();
+      expect(await screen.findByRole('article', { name: /Broken Bolt/ })).toHaveTextContent(
+        messages.characters.levelUnknown,
+      );
+
+      await userEvent.click(screen.getByRole('combobox', { name: t.filterLabels.level }));
+      await userEvent.click(screen.getByRole('option', { name: messages.characters.cantrip }));
+      await waitFor(() =>
+        expect(screen.queryByRole('article', { name: /Broken Bolt/ })).not.toBeInTheDocument(),
+      );
+    });
+
     it('M3: a classe continua filtrando o homebrew da outra edição', async () => {
       homebrew = [
         homebrewSpell('Old Wizard Bolt', ['wizard'], '2014', 1),

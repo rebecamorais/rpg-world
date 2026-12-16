@@ -15,6 +15,7 @@ import { HomebrewSpellDialog } from './HomebrewSpellDialog';
 /** The person's spells: created here, learned from a character's spell search ("My homebrew"). */
 export function HomebrewSpellsSection({ query }: { query: string }) {
   const t = useTranslations('homebrew');
+  const tCharacters = useTranslations('characters');
   const tData = useTranslations('spellsData');
   const { list, isLoading, isError } = useHomebrewList('spells');
   const editor = useHomebrewEditor<Spell>('spells', {
@@ -46,9 +47,11 @@ export function HomebrewSpellsSection({ query }: { query: string }) {
             icon="Sparkles"
             name={spell.name}
             badges={[
-              spell.level === 0
-                ? t('spells.levelCantrip')
-                : t('spells.level', { level: spell.level }),
+              spell.homebrew?.levelUnknown
+                ? tCharacters('levelUnknown')
+                : spell.level === 0
+                  ? t('spells.levelCantrip')
+                  : t('spells.level', { level: spell.level }),
               tData(`schools.${spell.school}` as never),
               ...(spell.edition ? [t(`form.editions.${spell.edition}`)] : []),
             ]}

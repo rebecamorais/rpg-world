@@ -7,6 +7,7 @@ import type { Roller } from '@frontend/components/rolls/roll-request';
 import { Button } from '@frontend/components/ui/button';
 import { AppIcon } from '@frontend/components/ui/icon';
 import AppLink from '@frontend/demo/AppLink';
+import { UNKNOWN_LEVEL, listedLevel } from '@frontend/lib/spell-level';
 import type { Spell } from '@frontend/types/spells';
 
 import type { Spellcasting } from '@shared/systems/dnd5e/dice/spell-roll';
@@ -52,6 +53,7 @@ export function SpellCards({
 }) {
   const t = useTranslations('rolls.battle');
   const tAttributes = useTranslations('attributes');
+  const tSpells = useTranslations('characters');
 
   if (failed && spells.length === 0) {
     return (
@@ -77,8 +79,10 @@ export function SpellCards({
   }
 
   const byLevel = new Map<number, Spell[]>();
-  for (const spell of spells)
-    byLevel.set(spell.level, [...(byLevel.get(spell.level) ?? []), spell]);
+  for (const spell of spells) {
+    const level = listedLevel(spell);
+    byLevel.set(level, [...(byLevel.get(level) ?? []), spell]);
+  }
   const levels = [...byLevel.keys()].sort((a, b) => a - b);
 
   return (
@@ -131,12 +135,16 @@ export function SpellCards({
         const ready = folds ? all.filter((spell) => spell.isPrepared) : all;
         const resting = folds ? all.filter((spell) => !spell.isPrepared) : [];
         const headingId = `battle-spells-level-${level}`;
-        const withSlots = system === 'slots' && level !== 0;
+        const withSlots = system === 'slots' && level !== 0 && level !== UNKNOWN_LEVEL;
         return (
           <section key={level} aria-labelledby={headingId} className="flex flex-col gap-2">
             <div className="flex flex-wrap items-baseline justify-between gap-x-3">
               <h2 id={headingId} className="text-label text-muted-foreground">
-                {level === 0 ? t('cantrips') : t('spellLevel', { level })}
+                {level === UNKNOWN_LEVEL
+                  ? tSpells('levelUnknown')
+                  : level === 0
+                    ? t('cantrips')
+                    : t('spellLevel', { level })}
               </h2>
               {withSlots && <SlotLine level={level} slots={slots} />}
             </div>

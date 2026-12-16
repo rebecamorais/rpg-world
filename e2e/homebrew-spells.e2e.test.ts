@@ -11,6 +11,7 @@ import {
   person,
   test,
 } from './support/fixtures';
+import { adminClient } from './support/supabase';
 
 /*
  * Homebrew spells (docs/plans/2026-12-13-homebrew-magias.md): Create → Save → Find → Use → Edit →
@@ -139,6 +140,57 @@ test.describe('homebrew: magias próprias (#91)', () => {
     await page.reload();
     await expect(page.getByRole('article', { name: /Sunlit Ribbon/ })).toBeVisible();
     await expect(page.getByText('1 prepared')).toBeVisible();
+  });
+
+  test('nível salvo estragado: não passa por truque, dá para despreparar e para corrigir (#420)', async ({
+    page,
+    user: _,
+  }) => {
+    await createSpell(page, 'Broken Ribbon');
+    const id = await createCharacter(page, 'Brewer');
+    const search = await openSpellSearch(page, id);
+    const own = search.getByRole('region', { name: 'My homebrew' });
+    await expect(search.getByRole('status')).toContainText('and 1 of your own');
+    await own.getByRole('button', { name: 'Learn spell' }).click();
+    await expect(page.getByText('Spell learned!')).toBeVisible();
+    await page.keyboard.press('Escape');
+    const card = page.getByRole('article', { name: /Broken Ribbon/ });
+    await card.getByRole('button', { name: 'Prepare spell' }).click();
+    await expect(page.getByText('Spell prepared.')).toBeVisible();
+
+    // Damaged outside the app, as the Data API allows
+    const [{ id: key }] = await (await page.request.get('/api/homebrew/spells')).json();
+    const entries = adminClient().from('homebrew_entries');
+    const entryId = key.split(':').at(-1);
+    const { data: entry } = await entries.select('data').eq('id', entryId).single().throwOnError();
+    await adminClient()
+      .from('homebrew_entries')
+      .update({ data: { ...(entry!.data as object), level: 'third' } })
+      .eq('id', entryId)
+      .throwOnError();
+
+    await page.reload();
+    const unknown = page.getByRole('region', { name: 'Level unknown' });
+    await expect(unknown.getByRole('article')).toHaveCount(1);
+    await expect(page.getByRole('region', { name: 'Cantrips' })).toHaveCount(0);
+    await (await hydrated(unknown.getByRole('button', { name: 'Unprepare spell' }))).click();
+    await expect(page.getByText('Spell unprepared.')).toBeVisible();
+
+    // The author is asked for the level instead of saving a cantrip
+    await openSpellsTab(page);
+    await expect(page.getByRole('list', { name: 'Spells' })).toContainText('Level unknown');
+    await (await hydrated(page.getByRole('button', { name: 'Edit Broken Ribbon' }))).click();
+    const edit = page.getByRole('dialog', { name: 'Edit homebrew spell' });
+    await edit.getByRole('button', { name: 'Save changes' }).click();
+    await expect(edit.getByText("Choose the level: the saved one can't be read.")).toBeVisible();
+    await edit.getByRole('combobox', { name: 'Level' }).click();
+    await page.getByRole('option', { name: 'Level 3' }).click();
+    await edit.getByRole('button', { name: 'Save changes' }).click();
+    await expect(edit).toBeHidden();
+    await page.goto(characterUrl(id, '/spells'));
+    await expect(page.getByRole('region', { name: 'Level 3 Spells' })).toContainText(
+      'Broken Ribbon',
+    );
   });
 
   test('o mestre lê a magia homebrew da ficha da jogadora, e outra pessoa não acha', async ({

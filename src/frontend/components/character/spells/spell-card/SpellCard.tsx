@@ -10,6 +10,7 @@ import {
 import type { CardEffect } from '@frontend/components/grimoire/card-effect/types';
 import { AppIcon } from '@frontend/components/ui/icon';
 import { useIsSpellPending } from '@frontend/hooks/useCharacterSpells';
+import { listedLevel } from '@frontend/lib/spell-level';
 import { cn } from '@frontend/lib/utils';
 import type { Spell } from '@frontend/types/spells';
 
@@ -63,6 +64,9 @@ export const SpellCard = React.memo(function SpellCard({
   // This spell's own write, not the whole list's: the other cards stay usable meanwhile
   const pending = useIsSpellPending(spell.id, characterId);
 
+  // A cantrip is never prepared, but one left marked (its author changed the level) can be unmarked
+  const toggleRef = React.useRef<HTMLButtonElement>(null);
+  const canPrepare = listedLevel(spell) !== 0 || spell.isPrepared;
   const quickAction = onLearnSpell ? (
     <LearnSpellAction
       isLearned={!!isLearned}
@@ -72,13 +76,17 @@ export const SpellCard = React.memo(function SpellCard({
       onLearn={() => onLearnSpell(spell.id)}
       onForget={() => onForgetSpell?.(spell.id)}
     />
-  ) : onTogglePrepared && spell.level > 0 ? (
+  ) : onTogglePrepared && canPrepare ? (
     <PrepareSpellAction
       isPrepared={!!spell.isPrepared}
       prepareLabel={displayValues.prepareLabel}
       unprepareLabel={displayValues.unprepareLabel}
       pending={pending}
-      onToggle={() => onTogglePrepared(spell.id, !spell.isPrepared)}
+      onToggle={() => {
+        // Unmarked, a cantrip has no button anymore: the focus goes to the card before it leaves
+        if (listedLevel(spell) === 0) toggleRef.current?.focus();
+        onTogglePrepared(spell.id, !spell.isPrepared);
+      }}
     />
   ) : null;
 
@@ -127,6 +135,7 @@ export const SpellCard = React.memo(function SpellCard({
 
       {/* Primary Toggle Action (Clickable Background) */}
       <button
+        ref={toggleRef}
         type="button"
         aria-expanded={isExpanded}
         aria-controls={`spell-details-${spell.id}`}

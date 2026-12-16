@@ -21,6 +21,7 @@ interface SelectFieldProps {
   /** Names the field when there is no visible label. */
   'aria-label'?: string;
   'aria-describedby'?: string;
+  'aria-invalid'?: boolean;
 }
 
 export function SelectField({
@@ -33,6 +34,7 @@ export function SelectField({
   id,
   'aria-label': ariaLabel,
   'aria-describedby': ariaDescribedBy,
+  'aria-invalid': ariaInvalid,
 }: SelectFieldProps) {
   return (
     <Select value={value} onValueChange={onValueChange}>
@@ -41,6 +43,7 @@ export function SelectField({
         className={className}
         aria-label={ariaLabel}
         aria-describedby={ariaDescribedBy}
+        aria-invalid={ariaInvalid || undefined}
       >
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>

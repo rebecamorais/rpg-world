@@ -70,6 +70,22 @@ describe('Magias homebrew (Integration)', () => {
     boltKey = bolt.id;
   });
 
+  it('uma ficha com mais referências do que cabem numa chamada não perde as magias homebrew (#420)', async () => {
+    // Spells of the owner's that are gone, or written straight through the Data API: the refs stay
+    const others = Array.from(
+      { length: 600 },
+      (_, i) => `dnd5e:homebrew:spell:00000000-0000-4000-8000-${String(i).padStart(12, '0')}`,
+    );
+    const { error } = await player.client
+      .from('character_spells')
+      .insert([...others, boltKey].map((spell_ref) => ({ character_id: characterId, spell_ref })));
+    expect(error).toBeNull();
+
+    expect(await spellbook(player, characterId)).toMatchObject([{ id: boltKey }]);
+    const found = await spellsOf(player).findByKeys([...others, boltKey]);
+    expect(found.map((spell) => spell.id)).toEqual([boltKey]);
+  });
+
   it('cria, acha, edita e a chave não muda', async () => {
     expect(boltKey).toMatch(/^dnd5e:homebrew:spell:[0-9a-f-]{36}$/);
     const [listed] = await spellsOf(player).list(player.userId);
