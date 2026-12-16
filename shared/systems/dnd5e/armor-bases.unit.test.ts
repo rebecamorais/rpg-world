@@ -97,7 +97,8 @@ describe.each(['srd-5.1', 'srd-5.2'])('armaduras do %s', (source) => {
       );
       return match ? [[id, Number(match[1])]] : [];
     });
-    // Only against ranged attacks; split by the wielder each turn; and the armors that don't say their base never reach the sum
+    // Only against ranged attacks; split by the wielder each turn; and the armors that don't say
+    // their base, which never reach the sum
     const apart = ['arrow-catching-shield', 'defender', '1-armor', '2-armor', '3-armor'];
     for (const [id, bonus] of bonusInText) {
       if (apart.includes(id as string)) expect(MAGIC_ARMOR_BONUS).not.toHaveProperty(id as string);

@@ -11,7 +11,10 @@ import type { Edition } from './content/editions';
  * at most 2, heavy none; a shield adds its own; one armor and one shield at a time.
  */
 
-/** An equipped item, as the rules read it. Whatever isn't an armor or a shield is ignored. */
+/**
+ * An equipped item, as the rules read it. Anything that isn't an armor or a
+ * shield only counts for the magic bonus it is known to give, which is named, never added.
+ */
 export interface ArmorItem {
   ref: string;
   id: string;
