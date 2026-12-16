@@ -57,7 +57,8 @@ const NO_DAMAGE = 'none';
 interface Draft {
   name: string;
   edition: (typeof EDITIONS)[number];
-  level: number;
+  /** Empty only for a damaged entry whose level can't be read: the person has to say it. */
+  level: number | null;
   school: (typeof SPELL_SCHOOLS)[number];
   classes: ClassId[];
   components: Component[];
@@ -107,7 +108,7 @@ function draftOf(spell: Spell | null, edition: Draft['edition']): Draft {
   return {
     name: spell.name,
     edition: spell.edition ?? edition,
-    level: spell.level,
+    level: spell.homebrew?.levelUnknown ? null : spell.level,
     school: pick(SPELL_SCHOOLS, spell.school, EMPTY.school),
     classes: (spell.classes ?? []).filter((c): c is ClassId =>
       (SPELL_LIST_CLASSES as readonly string[]).includes(c),
@@ -168,6 +169,7 @@ function inputOf(draft: Draft): unknown {
 }
 
 type FieldError =
+  | 'level'
   | 'name'
   | 'material'
   | 'castingValue'
@@ -178,6 +180,7 @@ type FieldError =
   | 'higherLevel';
 
 const FIELDS: readonly FieldError[] = [
+  'level',
   'name',
   'material',
   'castingValue',
@@ -368,13 +371,17 @@ export function HomebrewSpellDialog({
             <Label htmlFor={`${id}-level`}>{t('level')}</Label>
             <SelectField
               id={`${id}-level`}
-              value={String(draft.level)}
+              value={draft.level === null ? '' : String(draft.level)}
+              placeholder={t('levelChoose')}
+              aria-invalid={!!errors.level}
+              aria-describedby={described('level')}
               onValueChange={(value) => set('level', Number(value))}
               options={LEVELS.map((level) => ({
                 value: String(level),
                 label: level === 0 ? tSpells('levelCantrip') : tSpells('level', { level }),
               }))}
             />
+            {errorText('level')}
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor={`${id}-school`}>{t('school')}</Label>

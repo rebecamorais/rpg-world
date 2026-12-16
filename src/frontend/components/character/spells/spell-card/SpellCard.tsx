@@ -10,6 +10,7 @@ import {
 import type { CardEffect } from '@frontend/components/grimoire/card-effect/types';
 import { AppIcon } from '@frontend/components/ui/icon';
 import { useIsSpellPending } from '@frontend/hooks/useCharacterSpells';
+import { listedLevel } from '@frontend/lib/spell-level';
 import { cn } from '@frontend/lib/utils';
 import type { Spell } from '@frontend/types/spells';
 
@@ -72,7 +73,7 @@ export const SpellCard = React.memo(function SpellCard({
       onLearn={() => onLearnSpell(spell.id)}
       onForget={() => onForgetSpell?.(spell.id)}
     />
-  ) : onTogglePrepared && spell.level > 0 ? (
+  ) : onTogglePrepared && listedLevel(spell) > 0 ? (
     <PrepareSpellAction
       isPrepared={!!spell.isPrepared}
       prepareLabel={displayValues.prepareLabel}

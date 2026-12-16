@@ -69,6 +69,31 @@ function card(name: string) {
   return screen.getByRole('article', { name: new RegExp(name) });
 }
 
+const DAMAGED: Spell = {
+  ...spell('dnd5e:homebrew:spell:x', 'Broken Bolt', 0, true),
+  homebrew: { updatedAt: '', archived: false, invalid: true, levelUnknown: true },
+};
+
+describe('Spellbook: magia homebrew com o nível estragado (#420)', () => {
+  it('não passa por truque: fica num grupo próprio, no fim, e dá para despreparar', async () => {
+    const onTogglePrepared = vi.fn();
+    renderWithProviders(
+      <Spellbook characterSpells={[DAMAGED, ...SPELLS]} onTogglePrepared={onTogglePrepared} />,
+    );
+
+    expect(renderedSpellNames().at(-1)).toBe('Broken Bolt');
+    const group = screen.getByRole('region', { name: t.levelUnknown });
+    expect(within(group).getAllByRole('article')).toHaveLength(1);
+    expect(
+      within(screen.getByRole('region', { name: t.cantrips })).getAllByRole('article'),
+    ).toHaveLength(2);
+    expect(screen.getByRole('link', { name: /^Level unknown/ })).toBeInTheDocument();
+
+    await userEvent.click(within(group).getByRole('button', { name: t.unprepareSpell }));
+    expect(onTogglePrepared).toHaveBeenCalledWith(DAMAGED.id, false);
+  });
+});
+
 describe('Spellbook', () => {
   it('sem magias, convida a adicionar a primeira', async () => {
     const user = userEvent.setup();

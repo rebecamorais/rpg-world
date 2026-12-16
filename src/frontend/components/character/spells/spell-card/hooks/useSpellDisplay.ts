@@ -121,8 +121,9 @@ export function useSpellDisplay(spell: Spell) {
 
     const displayValues: SpellDisplayValues = {
       school: translatedSchool,
-      level:
-        spell.level === 0
+      level: spell.homebrew?.levelUnknown
+        ? tCharacters('levelUnknown')
+        : spell.level === 0
           ? tCharacters('cantrip')
           : tCharacters('levelName', { level: spell.level }),
       damage: translatedDamageType,

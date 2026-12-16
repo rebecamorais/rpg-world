@@ -230,7 +230,12 @@ describe('BattleView', () => {
         id: 'dnd5e:homebrew:spell:00000000-0000-4000-8000-000000000001',
         name: 'Broken Bolt',
         level: 0,
-        homebrew: { updatedAt: '2026-12-14', archived: false, invalid: true },
+        homebrew: {
+          updatedAt: '2026-12-14',
+          archived: false,
+          invalid: true,
+          levelUnknown: true,
+        },
       },
     ];
     const spellReads = () =>
@@ -272,6 +277,10 @@ describe('BattleView', () => {
       const broken = within(list).getByText('Broken Bolt').closest('li')!;
       expect(within(broken).queryByRole('button')).not.toBeInTheDocument();
       expect(within(broken).getByText(messages.homebrew.invalidData)).toBeInTheDocument();
+      // Its level can't be read: not among the cantrips, nor asking for a slot of "level 10"
+      const unknown = within(list).getByRole('region', { name: messages.characters.levelUnknown });
+      expect(unknown).toContainElement(broken);
+      expect(within(unknown).queryByText(/slot/)).not.toBeInTheDocument();
     });
 
     it('lista que não veio: diz que falhou, nunca "nenhuma magia"', async () => {

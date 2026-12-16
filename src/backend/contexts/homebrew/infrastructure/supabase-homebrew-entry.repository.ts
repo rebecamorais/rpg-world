@@ -30,6 +30,34 @@ const toEntry = (row: Row): HomebrewEntry => ({
   archivedAt: row.archived_at,
 });
 
+/** `character_homebrew_entries` answers nothing at all for more ids than this in one call. */
+const RPC_IDS = 500;
+/** Ids in a `.in()` filter travel in the URL: 100 uuids are about 4 KB, safe for any proxy. */
+const URL_IDS = 100;
+
+/**
+ * Reads the entries of any number of ids, in parts: a sheet or a library may have more than one call
+ * takes. Malformed ids are left out (they can't exist, and one makes Postgres fail the whole query).
+ */
+async function readInParts(
+  ids: string[],
+  size: number,
+  read: (part: string[]) => PromiseLike<{
+    data: unknown;
+    error: { code?: string; message: string } | null;
+  }>,
+): Promise<HomebrewEntry[]> {
+  const wanted = [...new Set(ids)].filter((id) => UUID.test(id));
+  const parts = Array.from({ length: Math.ceil(wanted.length / size) }, (_, i) =>
+    wanted.slice(i * size, (i + 1) * size),
+  );
+  const results = await Promise.all(parts.map(read));
+  return results.flatMap(({ data, error }) => {
+    if (error) throw failed('read', error);
+    return ((data ?? []) as Row[]).map(toEntry);
+  });
+}
+
 /** The rules the database enforces, as the app's own errors; anything else is unexpected. */
 function knownError(error: { code?: string; message: string }): HomebrewError | null {
   // uq_homebrew_entries_active_name
@@ -65,27 +93,19 @@ export class SupabaseHomebrewEntryRepository implements HomebrewEntryRepo {
   }
 
   async findByIds(ids: string[]): Promise<HomebrewEntry[]> {
-    // A malformed id would make Postgres fail the whole query: skip it, it can't exist
-    const wanted = [...new Set(ids)].filter((id) => UUID.test(id));
-    if (wanted.length === 0) return [];
-    const { data, error } = await this.client
-      .from('homebrew_entries')
-      .select(COLUMNS)
-      .in('id', wanted);
-    if (error) throw failed('read', error);
-    return (data ?? []).map(toEntry);
+    return readInParts(ids, URL_IDS, (part) =>
+      this.client.from('homebrew_entries').select(COLUMNS).in('id', part),
+    );
   }
 
   async findOnCharacter(characterId: string, ids: string[]): Promise<HomebrewEntry[]> {
-    const wanted = [...new Set(ids)].filter((id) => UUID.test(id));
-    if (wanted.length === 0 || !UUID.test(characterId)) return [];
-    const { data, error } = await this.client.rpc('character_homebrew_entries', {
-      p_character_id: characterId,
-      p_ids: wanted,
-    });
-    if (error) throw failed('read', error);
-    // The generated type of a function's columns drops their nullability: they are the table's
-    return ((data ?? []) as Row[]).map(toEntry);
+    if (!UUID.test(characterId)) return [];
+    return readInParts(ids, RPC_IDS, (part) =>
+      this.client.rpc('character_homebrew_entries', {
+        p_character_id: characterId,
+        p_ids: part,
+      }),
+    );
   }
 
   async create(ownerId: string, entry: NewHomebrewEntry): Promise<HomebrewEntry> {

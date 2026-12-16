@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 import { ConditionBadge } from '@frontend/components/content/ConditionBadge';
 import { RulesText } from '@frontend/components/content/RulesText';
 import { AppIcon } from '@frontend/components/ui/icon';
+import { listedLevel } from '@frontend/lib/spell-level';
 import { Spell } from '@frontend/types/spells';
 
 import { parseContentKey } from '@shared/content/content-key';
@@ -66,7 +67,7 @@ export const SpellDetails = React.memo(({ spell, castingTime }: SpellDetailsProp
           <div className="border-border bg-muted rounded-lg border p-4 text-xs">
             {/* A cantrip gets stronger with the character's level, not with the spell slot */}
             <strong className="text-foreground">
-              {tCharacters(spell.level === 0 ? 'cantripUpgrade' : 'atHigherLevels')}:
+              {tCharacters(listedLevel(spell) === 0 ? 'cantripUpgrade' : 'atHigherLevels')}:
             </strong>{' '}
             <RulesText text={spell.higherLevel} source={source} />
           </div>

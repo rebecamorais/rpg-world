@@ -60,8 +60,15 @@ describe('magia homebrew como magia do SRD', () => {
     const dto = toHomebrewSpellDto(entry({ level: 'x', description: 'Old text' }, '2026-12-15'));
     expect(dto).toMatchObject({ id: KEY, name: 'Moonlit Bolt', level: 0, classes: [] });
     expect(dto.homebrew?.archived).toBe(true);
-    // Level 0 here is a placeholder, not a cantrip: the flag keeps it from ever being rolled
-    expect(dto.homebrew?.invalid).toBe(true);
+    // Level 0 here is a placeholder, not a cantrip: the flags keep it from being rolled or listed as one
+    expect(dto.homebrew).toMatchObject({ invalid: true, levelUnknown: true });
+  });
+
+  it('estragada em outro campo, o nível que dá para ler vale', () => {
+    const dto = toHomebrewSpellDto(entry({ ...BOLT, level: 0, school: 42 }));
+    expect(dto).toMatchObject({ level: 0, homebrew: { invalid: true } });
+    expect(dto.homebrew).not.toHaveProperty('levelUnknown');
+    expect(toHomebrewSpellDto(entry(BOLT)).homebrew).not.toHaveProperty('levelUnknown');
   });
 
   it('dado gravado por fora do app com tipos errados não quebra a ficha nem chega ao navegador', () => {
