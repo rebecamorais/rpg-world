@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 
 import { ConditionBadge } from '@frontend/components/content/ConditionBadge';
 import { RulesText } from '@frontend/components/content/RulesText';
+import { useMechanicsSummary } from '@frontend/components/homebrew/dnd5e/useMechanicsSummary';
 import { AppIcon } from '@frontend/components/ui/icon';
 import { listedLevel } from '@frontend/lib/spell-level';
 import { Spell } from '@frontend/types/spells';
@@ -23,6 +24,7 @@ export const SpellDetails = React.memo(({ spell, castingTime }: SpellDetailsProp
   const tCharacters = useTranslations('characters');
   const tConditions = useTranslations('conditions');
   const tHomebrew = useTranslations('homebrew');
+  const mechanics = useMechanicsSummary()(spell);
   // A tag in the text points to a condition of the spell's own book; a homebrew spell's, to the
   // book of the edition it was written for
   const source = spell.homebrew?.rulesSource ?? parseContentKey(spell.id)?.source ?? '';
@@ -59,6 +61,12 @@ export const SpellDetails = React.memo(({ spell, castingTime }: SpellDetailsProp
               </li>
             ))}
           </ul>
+        )}
+        {mechanics.length > 0 && (
+          <p className="text-caption">
+            <strong className="text-foreground">{tHomebrew('mechanicsSummary.label')}:</strong>{' '}
+            {mechanics.join(' · ')}
+          </p>
         )}
         <p className="whitespace-pre-wrap">
           <RulesText text={spell.description ?? ''} source={source} />

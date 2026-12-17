@@ -2,7 +2,7 @@
 
 **Issue:** [#400](https://github.com/rebecamorais/rpg-world/issues/400) (o que falta depois da primeira fatia)
 **Data:** 2026-12-14
-**Estado:** M1 a M4 entregues em 16/12 (só dados, nada na tela): veja [Entregue](#entregue-m1-a-m4-1612). Faltam a M5 e a M6. Pedido pela dona na R401 (aprovada em 14/12). Decisões do Claude a conferir.
+**Estado:** M1 a M4 entregues em 16/12 (só dados, nada na tela): veja [Entregue](#entregue-m1-a-m4-1612). M6 feita em 17/12: veja [o formulário do homebrew](#entregue-m6-o-formulário-do-homebrew-1712). Falta a M5. Pedido pela dona na R401 (aprovada em 14/12). Decisões do Claude a conferir.
 **Liga:** [magias-na-batalha.md](2026-12-14-magias-na-batalha.md) (a primeira fatia: só o ataque de magia), [homebrew-magias.md](2026-12-13-homebrew-magias.md) (M1: SRD e homebrew pelo mesmo caminho), [desenho de rolagens](../superpowers/specs/2026-12-05-rolagens-design.md).
 
 ## Por que
@@ -153,14 +153,52 @@ Nenhum número do 5etools diferia do PDF, então não houve `SRD_FIXES` de mecâ
 ### O que não mudou
 
 - **Tela e API:** a lista, a busca e a ficha recebem o mesmo que antes. `spells.json` cresce cerca de 10%, só no servidor.
-- **Homebrew:** o servidor aceita `mechanics`, e o formulário ainda não o tem. Uma edição que não fala do bloco guarda o que está salvo (uma aba antiga não o apaga), a não ser que o novo nível da magia não sirva mais para ele. Entradas antigas, sem o bloco, continuam iguais; um bloco estragado marca a magia como inválida, como os outros campos.
+- **Homebrew:** o servidor aceita `mechanics`, e o formulário o ganhou na M6. Uma edição que não fala do bloco guarda o que está salvo (uma aba antiga não o apaga), a não ser que o novo nível da magia não sirva mais para ele. Entradas antigas, sem o bloco, continuam iguais; um bloco estragado marca a magia como inválida, como os outros campos.
 - **Sem migração** e sem gasto de espaço (R400).
 
 ### Para a M5 e a M6
 
 - **M5:** `resolveSpellMechanics` dá as fórmulas do espaço ou do nível; o atributo entra à parte (`addAbility`). A tela precisa mostrar `partial` (falta dano ou cura no bloco), deixar o texto sempre à mão, mesmo sem `partial`, e não tratar `repeats` como um dano só. O ataque por magia pode passar a sair do `attack` do bloco, nas magias que o têm. O DTO decide então o que servir.
-- **M6:** o formulário precisa de um jeito de apagar o bloco: hoje, não mandar o campo quer dizer "não mexa".
+- **M6:** feita, veja [abaixo](#entregue-m6-o-formulário-do-homebrew-1712).
 
 ### Achado fora do escopo
 
 O texto em inglês **servido** de algumas magias de 2014 não é o do PDF (a primeira fonte do 5.1 era outra). Duas atrapalham a leitura da mecânica: Imobilizar Monstro ("make a saving throw of Wisdom") e Despedaçar ("for each level of higher spell slot 2"). Os blocos delas vêm do PDF. Uma comparação simples aponta umas 59 magias com alguma diferença, muitas só de uma palavra. Corrigir mexe nas traduções e pede um PR próprio.
+
+## Entregue: M6, o formulário do homebrew (17/12)
+
+**English summary:** the homebrew spell form has an optional Mechanics section: attack or save, damage and healing lines, growth, and projectiles. An edit says `null` to take the block out; an edit that doesn't mention it (an old tab) keeps it. The library and the open spell card show a one-line summary. Nothing rolls yet (M5).
+
+### O que o formulário tem
+
+Uma seção **Mecânica** no fim, fechada até a pessoa pedir. Cada campo só aparece quando a escolha anterior precisa dele:
+
+- **Ataque ou salvaguarda**, um ou outro, numa lista só. A salvaguarda pede o atributo e o que acontece se passar; os dois começam em "Escolha…", porque um padrão seria uma regra que ninguém escreveu.
+- **Até 4 linhas de dano ou cura**: dados, tipo, modificador do atributo e crescimento. O tipo de uma linha nova começa no tipo de dano do cartão, se já houver um. **Nada é lido da descrição.**
+- **Crescimento** pelo espaço (a cada 1 ou 2 níveis) nas magias de nível, ou nos níveis 5, 11 e 17 nos truques.
+- **Dardos, raios ou feixes**, atrás de uma caixa: magias próprias parecidas com Mísseis Mágicos e Raio Místico são comuns, e somar os dados numa linha só diria outra coisa (cada raio faz o seu ataque).
+
+**O que ele não edita:** `repeats` e `partial`. Quando a magia os tem, o formulário diz isso em texto e os devolve como vieram. Um teste passa os 213 blocos do SRD pelo formulário e confere que nenhum perde nada.
+
+### Contrato da edição
+
+| `mechanics` no pedido | Efeito                                                                                                      |
+| --------------------- | ----------------------------------------------------------------------------------------------------------- |
+| ausente               | Não mexe (aba antiga): guarda o bloco salvo, a não ser que o novo nível não sirva mais para ele, como na M1 |
+| `null`                | Tira o bloco. Ao criar, é o mesmo que não mandar. Nunca é gravado: a magia fica igual às de antes do campo  |
+| um bloco              | Troca pelo que veio                                                                                         |
+
+O formulário novo sempre manda um bloco ou `null`. Uma versão velha é recusada com 409 nos três casos, e uma contradição com 400 (`app/api/homebrew/spells/[id]/route.integration.test.ts`).
+
+### Trocar o nível, e dados estragados
+
+- De magia de nível para truque, ou o contrário, o crescimento escrito **continua no campo**, marcado na hora como errado, com um aviso também ao lado do nível. A magia só salva quando a pessoa escolhe outro crescimento ou nenhum; voltar ao nível antigo deixa tudo como estava.
+- **Estragado:** a API devolve as partes do bloco que passam no schema, e o formulário abre com elas e com o aviso que já existia. O resumo não aparece, para uma linha perdida não passar pela magia inteira.
+
+### Onde aparece
+
+Uma linha na lista do Homebrew e no cartão aberto da magia (ficha e busca): "Salvaguarda de Destreza, metade se passar · Dano Fogo: 8d6 (+1d6 por nível de espaço acima do 3)". Quem já podia ler a magia lê a linha, inclusive o mestre pela ficha. As magias do SRD ainda não a têm, porque a API não serve a mecânica delas (a M5 decide).
+
+O aviso de conflito diz qual parte mudou: ataque ou salvaguarda, dano e cura, dardos, ou o resto.
+
+Sem migração.

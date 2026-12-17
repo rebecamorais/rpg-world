@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import {
   bring,
@@ -16,7 +16,9 @@ import { adminClient } from './support/supabase';
 /*
  * Homebrew spells (docs/plans/2026-12-13-homebrew-magias.md): Create → Save → Find → Use → Edit →
  * Delete, through the Homebrew page and a character's spell search, with what the sheet already
- * does for an SRD spell (learn, prepare, read, the GM's read-only view). No rolling: that is #400.
+ * does for an SRD spell (learn, prepare, read, the GM's read-only view). Its mechanics in numbers
+ * (docs/plans/2026-12-14-dados-de-magia-estruturados.md, M6) are written and shown; rolling them is
+ * #400.
  */
 
 async function openSpellsTab(page: Page) {
@@ -40,6 +42,34 @@ async function createSpell(page: Page, name: string, { wizard = false } = {}) {
   await dialog.getByRole('button', { name: 'Create spell' }).click();
   expect((await created).status()).toBe(201);
   await expect(dialog).toBeHidden();
+}
+
+async function editSpell(page: Page, name: string) {
+  await openSpellsTab(page);
+  await (await hydrated(page.getByRole('button', { name: `Edit ${name}` }))).click();
+  return page.getByRole('dialog', { name: 'Edit homebrew spell' });
+}
+
+/** Picks an option of one of the form's lists. */
+async function choose(page: Page, inside: Locator, list: string, option: string) {
+  await inside.getByRole('combobox', { name: list, exact: true }).click();
+  await page.getByRole('option', { name: option, exact: true }).click();
+}
+
+async function saveEdit(dialog: Locator) {
+  await dialog.getByRole('button', { name: 'Save changes' }).click();
+  await expect(dialog).toBeHidden();
+}
+
+/** What is saved for the person's only spell, straight from the table. */
+async function savedSpell(ownerId: string) {
+  const { data } = await adminClient()
+    .from('homebrew_entries')
+    .select('id, data')
+    .eq('owner_id', ownerId)
+    .single()
+    .throwOnError();
+  return { id: data!.id as string, data: data!.data as Record<string, unknown> };
 }
 
 async function openSpellSearch(page: Page, characterId: string) {
@@ -193,6 +223,126 @@ test.describe('homebrew: magias próprias (#91)', () => {
     );
   });
 
+  test('mecânica: salvaguarda com dano que cresce, editada, levada a truque e removida (R401)', async ({
+    page,
+    user,
+  }) => {
+    test.slow();
+    await openSpellsTab(page);
+    await (await hydrated(page.getByRole('button', { name: 'New spell' }).first())).click();
+    const form = page.getByRole('dialog', { name: 'New homebrew spell' });
+    await form.getByLabel('Name').fill('Ember Ring');
+    await choose(page, form, 'Level', 'Level 3');
+    await form.getByLabel('Description').fill('A ring of embers: 5d12 to whoever is near.');
+    await form.getByRole('button', { name: 'Add attack, save or damage' }).click();
+    await choose(page, form, 'Attack or save', 'Saving throw');
+    await choose(page, form, 'Ability of the save', 'Dexterity');
+    await choose(page, form, 'On a success', 'Half the damage');
+    await form.getByRole('button', { name: 'Damage', exact: true }).click();
+    await form.getByLabel('Dice', { exact: true }).fill('6d6 + DEX');
+    await choose(page, form, 'Type', 'Fire');
+    await choose(page, form, 'Growth', 'With every slot level');
+    await form.getByLabel('Added per slot level').fill('1d6');
+    await form.getByRole('button', { name: 'Create spell' }).click();
+    await expect(form.getByText('Write only dice and numbers.')).toBeVisible();
+    await expect(form.getByLabel('Dice', { exact: true })).toBeFocused();
+    await form.getByLabel('Dice', { exact: true }).fill('6d6');
+    await form.getByRole('button', { name: 'Create spell' }).click();
+    await expect(form).toBeHidden();
+
+    const list = page.getByRole('list', { name: 'Spells' });
+    await expect(list).toContainText(
+      'Dexterity save, half on a success · Fire damage: 6d6 (+1d6 per slot level above 3)',
+    );
+    const { data } = await savedSpell(user.id);
+    expect(data.mechanics).toEqual({
+      save: { ability: 'DEX', onSuccess: 'half' },
+      effects: [
+        {
+          kind: 'damage',
+          damageType: 'fire',
+          formula: '6d6',
+          scaling: { by: 'slot', every: 1, add: '1d6' },
+        },
+      ],
+    });
+
+    // The open card on the sheet says it too
+    const id = await createCharacter(page, 'Brewer');
+    const search = await openSpellSearch(page, id);
+    await search
+      .getByRole('region', { name: 'My homebrew' })
+      .getByRole('button', { name: 'Learn spell' })
+      .click();
+    await expect(page.getByText('Spell learned!')).toBeVisible();
+    await page.keyboard.press('Escape');
+    const card = page.getByRole('article', { name: /Ember Ring/ });
+    await card.getByRole('button', { name: /Expand Ember Ring/ }).click();
+    await expect(card).toContainText(
+      'Mechanics: Dexterity save, half on a success · Fire damage: 6d6',
+    );
+
+    // A cantrip takes no slot: the form says so, keeps what was written and waits for the fix
+    let edit = await editSpell(page, 'Ember Ring');
+    await choose(page, edit, 'Level', 'Cantrip');
+    await expect(edit.getByText("The growth under Mechanics doesn't fit this level")).toBeVisible();
+    await expect(edit.getByLabel('Added per slot level')).toHaveValue('1d6');
+    await edit.getByRole('button', { name: 'Save changes' }).click();
+    await expect(edit.getByRole('combobox', { name: 'Growth' })).toBeFocused();
+    await choose(page, edit, 'Growth', 'At levels 5, 11 and 17');
+    await edit.getByLabel('Dice', { exact: true }).fill('1d6');
+    await edit.getByLabel('Level 5').fill('2d6');
+    await edit.getByLabel('Level 11').fill('3d6');
+    await edit.getByLabel('Level 17').fill('4d6');
+    await saveEdit(edit);
+    await expect(list).toContainText('Fire damage: 1d6 (2d6 at level 5, 3d6 at 11, 4d6 at 17)');
+
+    // Removed on purpose: gone from the list and from what is saved
+    edit = await editSpell(page, 'Ember Ring');
+    await edit.getByRole('button', { name: 'Remove mechanics' }).click();
+    await expect(edit.getByRole('button', { name: 'Bring them back' })).toBeFocused();
+    await saveEdit(edit);
+    await expect(list).toContainText('Ember Ring');
+    await expect(list).not.toContainText('Dexterity save');
+    expect((await savedSpell(user.id)).data).not.toHaveProperty('mechanics');
+  });
+
+  test('mecânica: a magia de antes fica como estava, e o que o formulário não mostra não se perde', async ({
+    page,
+    user,
+  }) => {
+    await createSpell(page, 'Old Ribbon');
+    const before = await savedSpell(user.id);
+    expect(before.data).not.toHaveProperty('mechanics');
+    let edit = await editSpell(page, 'Old Ribbon');
+    await expect(edit.getByRole('button', { name: 'Add attack, save or damage' })).toBeVisible();
+    await edit.getByRole('button', { name: 'Cancel' }).click();
+    expect((await savedSpell(user.id)).data).toEqual(before.data);
+    edit = await editSpell(page, 'Old Ribbon');
+    await saveEdit(edit);
+    expect((await savedSpell(user.id)).data).toEqual(before.data);
+
+    const mechanics = {
+      attack: 'melee',
+      effects: [{ kind: 'damage', damageType: 'force', formula: '1d8', addAbility: true }],
+      repeats: true,
+      partial: ['later-effect'],
+    };
+    await adminClient()
+      .from('homebrew_entries')
+      .update({ data: { ...before.data, mechanics } as never })
+      .eq('id', before.id)
+      .throwOnError();
+    edit = await editSpell(page, 'Old Ribbon');
+    await expect(edit.getByText("This form doesn't change that: saving keeps it.")).toBeVisible();
+    await edit.getByLabel('Dice', { exact: true }).fill('2d8');
+    await saveEdit(edit);
+    expect((await savedSpell(user.id)).data.mechanics).toEqual({
+      ...mechanics,
+      effects: [{ ...mechanics.effects[0], formula: '2d8' }],
+    });
+  });
+
   test('o mestre lê a magia homebrew da ficha da jogadora, e outra pessoa não acha', async ({
     page,
     browser,
@@ -265,3 +415,68 @@ for (const size of [
     });
   });
 }
+
+test.describe('homebrew: mecânica só com o teclado, no celular com o teclado aberto', () => {
+  // What is left of 360×640 above the on-screen keyboard
+  test.use({ viewport: { width: 360, height: 360 } });
+
+  test('abre, escolhe, escreve, remove uma linha e cria sem tocar', async ({ page, user }) => {
+    await openSpellsTab(page);
+    const start = await hydrated(page.getByRole('button', { name: 'New spell' }).first());
+    await start.focus();
+    await page.keyboard.press('Enter');
+    const form = page.getByRole('dialog', { name: 'New homebrew spell' });
+    await form.getByLabel('Name').fill('Key Spark');
+    await form.getByLabel('Description').fill('A spark.');
+
+    /** Whether the focused field is in sight, inside the dialog that scrolls. */
+    const focusedInSight = async (field: Locator) => {
+      await expect(field).toBeFocused();
+      await expect(field).toBeInViewport({ ratio: 1 });
+    };
+    const pick = async (option: string) => {
+      await page.keyboard.press('Enter');
+      const item = page.getByRole('option', { name: option, exact: true });
+      await expect(item).toBeInViewport({ ratio: 1 });
+      await page.keyboard.type(option);
+      await expect(item).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect(item).toBeHidden();
+    };
+    // From the description on, the Tab key goes through the form in the order it is read
+    const tabTo = async (field: Locator, presses = 1) => {
+      for (let i = 0; i < presses; i++) await page.keyboard.press('Tab');
+      await focusedInSight(field);
+    };
+
+    await form.getByLabel('At higher levels').focus();
+    await tabTo(form.getByRole('button', { name: 'Add attack, save or damage' }));
+    await page.keyboard.press('Enter');
+    await focusedInSight(form.getByRole('combobox', { name: 'Attack or save' }));
+    await pick('Ranged spell attack');
+    await tabTo(form.getByRole('button', { name: 'Damage', exact: true }));
+    await page.keyboard.press('Enter');
+    const dice = form.getByLabel('Dice', { exact: true });
+    await focusedInSight(dice);
+    await page.keyboard.type('1d8');
+    await tabTo(form.getByRole('combobox', { name: 'Type', exact: true }));
+    await pick('Lightning');
+    await tabTo(form.getByLabel('Add the spellcasting ability modifier'));
+    await page.keyboard.press('Space');
+    // A second line, then taken out: the focus goes to where lines are added
+    await tabTo(form.getByRole('button', { name: 'Healing', exact: true }), 3);
+    await page.keyboard.press('Enter');
+    await focusedInSight(dice.last());
+    await page.keyboard.press('Shift+Tab');
+    await focusedInSight(form.getByRole('button', { name: 'Remove 2. Healing' }));
+    await page.keyboard.press('Enter');
+    await focusedInSight(form.getByRole('button', { name: 'Damage', exact: true }));
+    await tabTo(form.getByRole('button', { name: 'Create spell' }), 5);
+    await page.keyboard.press('Enter');
+    await expect(form).toBeHidden();
+    expect((await savedSpell(user.id)).data.mechanics).toEqual({
+      attack: 'ranged',
+      effects: [{ kind: 'damage', damageType: 'lightning', formula: '1d8', addAbility: true }],
+    });
+  });
+});

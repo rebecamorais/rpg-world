@@ -1,4 +1,5 @@
 import type { Edition } from '@shared/systems/dnd5e/content/editions';
+import type { SpellMechanics } from '@shared/systems/dnd5e/content/spell-mechanics.schema';
 
 export interface SpellDto {
   /** Stable content key, e.g. `dnd5e:srd-5.1:spell:fireball`. */
@@ -31,6 +32,8 @@ export interface SpellDto {
   damageType?: 'fire' | 'lightning' | 'acid' | 'cold' | 'necrotic' | 'radiant' | 'force' | string;
   spellCategory?: string;
   bgStyleId?: string | null;
+  /** Attack or save, damage and healing as data (R401). Only a homebrew spell's is served so far. */
+  mechanics?: SpellMechanics;
   /** Conditions the text mentions, as content keys of the spell's own book. */
   conditions: string[];
   /**

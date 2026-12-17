@@ -1,4 +1,5 @@
 import type { Edition } from '@shared/systems/dnd5e/content/editions';
+import type { SpellMechanics } from '@shared/systems/dnd5e/content/spell-mechanics.schema';
 
 export enum SpellSchool {
   ABJURATION = 'abjuration',
@@ -56,6 +57,8 @@ export interface Spell {
   damageType?: string | null;
   spellCategory?: string;
   bgStyleId?: string | null;
+  /** Attack or save, damage and healing as data (R401). Only a homebrew spell's is served so far. */
+  mechanics?: SpellMechanics;
   /** Condition keys the spell text mentions. */
   conditions?: string[];
   isPrepared?: boolean;

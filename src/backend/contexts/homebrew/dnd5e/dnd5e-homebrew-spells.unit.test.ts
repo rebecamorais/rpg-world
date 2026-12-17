@@ -114,15 +114,56 @@ describe('mecânica (R401) na magia homebrew', () => {
     ],
   };
 
-  it('com o bloco, a magia é válida e o que é servido não muda', () => {
-    expect(toHomebrewSpellDto(entry({ ...BOLT, mechanics }))).toEqual(
-      toHomebrewSpellDto(entry(BOLT)),
-    );
+  it('com o bloco, ele é servido e o resto não muda; sem ele, o campo não aparece', () => {
+    const plain = toHomebrewSpellDto(entry(BOLT));
+    expect(plain).not.toHaveProperty('mechanics');
+    expect(toHomebrewSpellDto(entry({ ...BOLT, mechanics }))).toEqual({ ...plain, mechanics });
   });
 
   it('com o bloco estragado, aparece marcada como inválida e com o resto que dá para ler', () => {
-    const dto = toHomebrewSpellDto(entry({ ...BOLT, mechanics: { effects: 'x' } }));
-    expect(dto).toMatchObject({ level: 2, castingTime: 'reaction', homebrew: { invalid: true } });
+    for (const bad of ['x', null, 7, [], { effects: 'x' }, { attack: 'magic', effects: [{}] }]) {
+      const dto = toHomebrewSpellDto(entry({ ...BOLT, mechanics: bad }));
+      expect(dto).toMatchObject({ level: 2, castingTime: 'reaction' });
+      expect(dto).not.toHaveProperty('mechanics');
+      // Null is what a removal means: nothing to warn about
+      expect(dto.homebrew?.invalid).toBe(bad === null ? undefined : true);
+    }
+  });
+
+  it('do bloco estragado, as partes que dá para ler chegam ao formulário', () => {
+    const good = mechanics.effects[0];
+    const read = (bad: object) => toHomebrewSpellDto(entry({ ...BOLT, mechanics: bad })).mechanics;
+    expect(
+      read({
+        save: { ability: 'DEX', onSuccess: 'half' },
+        projectiles: { count: 99 },
+        effects: [good, { ...good, formula: 'lots' }, null],
+        repeats: true,
+        partial: ['later-effect'],
+        more: 'x',
+      }),
+    ).toEqual({
+      save: { ability: 'DEX', onSuccess: 'half' },
+      effects: [good],
+      repeats: true,
+      partial: ['later-effect'],
+    });
+    // An attack and a save contradict each other: one stays
+    expect(
+      read({
+        ...mechanics,
+        projectiles: { count: 2 },
+        save: { ability: 'DEX', onSuccess: 'none' },
+      }),
+    ).toEqual({ ...mechanics, projectiles: { count: 2 } });
+    expect(read({ effects: Array(6).fill(good) })?.effects).toHaveLength(4);
+  });
+
+  it('o bloco que não serve mais para o nível, ou cujo nível estragou, chega inteiro', () => {
+    for (const level of [0, 'third']) {
+      const dto = toHomebrewSpellDto(entry({ ...BOLT, level, mechanics }));
+      expect(dto).toMatchObject({ mechanics, homebrew: { invalid: true } });
+    }
   });
 
   /** Edits the saved entry with `input` and gives back the `data` that was written. */
@@ -136,7 +177,7 @@ describe('mecânica (R401) na magia homebrew', () => {
     return repo.update.mock.calls[0][3].data;
   };
 
-  it('uma edição pelo formulário, que ainda não tem o bloco, guarda o que está salvo', async () => {
+  it('uma edição de uma aba antiga, que não fala do bloco, guarda o que está salvo', async () => {
     expect(await edit({ ...BOLT, mechanics }, { ...BOLT, level: 3 })).toEqual({
       ...BOLT,
       level: 3,
@@ -157,6 +198,21 @@ describe('mecânica (R401) na magia homebrew', () => {
       level: 0,
     });
     expect(await edit({ ...BOLT, mechanics: { effects: 'x' } }, BOLT)).toEqual(BOLT);
+  });
+
+  it('a edição que manda null tira o bloco, e nada fica salvo no lugar', async () => {
+    const data = await edit({ ...BOLT, mechanics }, { ...BOLT, mechanics: null });
+    expect(data).toEqual(BOLT);
+    expect(data).not.toHaveProperty('mechanics');
+  });
+
+  it('criar com null é criar sem mecânica', async () => {
+    const create = vi.fn(async (_owner: string, saved: { data: unknown }) => entry(saved.data));
+    const spells = new HomebrewSpells({ create } as unknown as HomebrewEntryRepo);
+    const made = await spells.create('owner', { name: 'Bolt', ...BOLT, mechanics: null });
+    expect(create.mock.calls[0][1].data).toEqual(BOLT);
+    expect(create.mock.calls[0][1].data).not.toHaveProperty('mechanics');
+    expect(made).not.toHaveProperty('mechanics');
   });
 });
 

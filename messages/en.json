@@ -2545,6 +2545,94 @@
       "text": "Description",
       "higherLevel": "At higher levels",
       "higherLevelHint": "Optional: what changes with a higher slot or level.",
+      "mechanics": {
+        "title": "Mechanics",
+        "hint": "Optional: what the spell rolls, in numbers. The description stays as you write it, and is never read for this. Rolling from here comes later.",
+        "add": "Add attack, save or damage",
+        "removeAll": "Remove mechanics",
+        "removed": "Mechanics removed from this form. The spell keeps only its text when you save.",
+        "bringBack": "Bring them back",
+        "remove": "Remove",
+        "removeLine": "Remove {line}",
+        "choose": "Choose…",
+        "attackOrSave": "Attack or save",
+        "gates": {
+          "none": "Neither",
+          "melee": "Melee spell attack",
+          "ranged": "Ranged spell attack",
+          "save": "Saving throw"
+        },
+        "ability": "Ability of the save",
+        "onSuccess": "On a success",
+        "successes": {
+          "half": "Half the damage",
+          "none": "Nothing happens",
+          "other": "See the description"
+        },
+        "kinds": {
+          "damage": "Damage",
+          "healing": "Healing"
+        },
+        "lineNumbered": "{number}. {kind}",
+        "addLine": {
+          "damage": "Damage",
+          "healing": "Healing"
+        },
+        "linesFull": "Up to {max} lines per spell.",
+        "dice": "Dice",
+        "diceHint": "Dice like 8d6 or 2d8 + 4, or a plain number, at the spell's own level.",
+        "diceHintCantrip": "Dice like 1d10 or 1d8 + 1, or a plain number, at character level 1.",
+        "type": "Type",
+        "addAbility": "Add the spellcasting ability modifier",
+        "growthLabel": "Growth",
+        "growthModes": {
+          "none": "Doesn't grow",
+          "slot1": "With every slot level",
+          "slot2": "With every 2 slot levels",
+          "character": "At levels 5, 11 and 17"
+        },
+        "addPer": {
+          "slot1": "Added per slot level",
+          "slot2": "Added per 2 slot levels"
+        },
+        "addHint": "Only what is added above the spell's level, like 1d6.",
+        "addCountHint": "How many more, like 1.",
+        "atLevel": "Level {level}",
+        "atHint": "The whole roll from each character level on, like 2d10, 3d10 and 4d10.",
+        "atCountHint": "How many in all from each character level on, like 2, 3 and 4.",
+        "projectiles": "Several darts, rays or beams",
+        "projectilesTitle": "Darts, rays or beams",
+        "count": "How many",
+        "countHint": "Each one makes the attack and rolls the lines above on its own.",
+        "keptRepeats": "This spell is also marked as repeating the same roll on later turns.",
+        "keptPartial": "This spell is also marked as having more damage or healing only in the description.",
+        "kept": "This form doesn't change that: saving keeps it.",
+        "misfitNotice": "The growth under Mechanics doesn't fit this level. What you wrote is still there for you to change.",
+        "errors": {
+          "formula": {
+            "empty": "Write the dice, like 8d6, or a number above 0.",
+            "faces": "Use d2, d3, d4, d6, d8, d10, d12, d20 or d100.",
+            "words": "Write only dice and numbers. For the ability modifier, mark the box below the dice.",
+            "minus": "Only add, with +. A spell's dice have no minus.",
+            "limits": "That's too much: up to 100 dice in all, and numbers up to 999.",
+            "syntax": "Write dice and numbers joined by +, like 8d6 or 2d8 + 4.",
+            "grown": "With a level 9 slot this passes 100 dice or 999. Use less here or in the dice."
+          },
+          "damageType": "Choose the damage type.",
+          "ability": "Choose the ability of the save.",
+          "onSuccess": "Choose what happens on a success.",
+          "halfWithoutDamage": "There is no damage to halve. Add a damage line, or choose something else.",
+          "empty": "Choose an attack or a save, or add damage or healing. To leave it all out, use Remove mechanics.",
+          "count": "Write a whole number from 1 to 20.",
+          "countGrown": "With a level 9 slot this passes 20. Use less here or in how many.",
+          "countWithoutLine": "Add the damage or healing each one does, or unmark the box above.",
+          "slotOnCantrip": "A cantrip uses no slot, so it can't grow with the slot. Choose the character levels, or that it doesn't grow.",
+          "characterOnLevelled": "Only a cantrip grows with the character's level. Choose the slot levels, or that it doesn't grow."
+        },
+        "conflict": {
+          "lines": "Damage and healing"
+        }
+      },
       "create": "Create spell",
       "errors": {
         "level": "Choose the level: the saved one can't be read.",
@@ -2556,6 +2644,27 @@
         "higherLevel": "Keep it under {max} characters.",
         "short": "Keep it under {max} characters."
       }
+    },
+    "mechanicsSummary": {
+      "label": "Mechanics",
+      "attack": {
+        "melee": "Melee spell attack",
+        "ranged": "Ranged spell attack"
+      },
+      "save": {
+        "half": "{ability} save, half on a success",
+        "none": "{ability} save, nothing on a success",
+        "other": "{ability} save"
+      },
+      "projectiles": "{count} {count, plural, one {projectile} other {projectiles}}",
+      "withAbility": "{formula} + ability modifier",
+      "damage": "{type} damage: {dice}",
+      "healing": "Healing: {dice}",
+      "perSlot": "+{add} per slot level above {level}",
+      "perTwoSlots": "+{add} per 2 slot levels above {level}",
+      "atLevels": "{at5} at level 5, {at11} at 11, {at17} at 17",
+      "repeats": "Repeats on later turns",
+      "partial": "More damage or healing in the description"
     },
     "conflict": {
       "title": "This entry changed after you opened it",
