@@ -27,6 +27,7 @@ import {
   type ItemLookup,
   RemoveInventoryItemUseCase,
   SetInventoryCoinsUseCase,
+  SetInventoryItemBaseUseCase,
   SetInventoryItemEquippedUseCase,
   SetInventoryItemQuantityUseCase,
 } from './application/inventory/inventory.use-cases';
@@ -131,6 +132,11 @@ export const createCharacterContext = (
     repository,
     inventoryRepository,
   );
+  const setInventoryItemBaseUseCase = new SetInventoryItemBaseUseCase(
+    repository,
+    inventoryRepository,
+    ownItems,
+  );
   const setInventoryItemEquippedUseCase = new SetInventoryItemEquippedUseCase(
     repository,
     inventoryRepository,
@@ -173,6 +179,7 @@ export const createCharacterContext = (
     addItem: addInventoryItemUseCase.execute.bind(addInventoryItemUseCase),
     setItemQuantity: setInventoryItemQuantityUseCase.execute.bind(setInventoryItemQuantityUseCase),
     removeItem: removeInventoryItemUseCase.execute.bind(removeInventoryItemUseCase),
+    announceItemChange: (ref: string) => repository.announceItemChange(ref),
     setCoins: setInventoryCoinsUseCase.execute.bind(setInventoryCoinsUseCase),
     getPartyChest: getPartyChestUseCase.execute.bind(getPartyChestUseCase),
     addPartyChestItem: addPartyChestItemUseCase.execute.bind(addPartyChestItemUseCase),
@@ -185,6 +192,7 @@ export const createCharacterContext = (
       changeInventoryItemQuantityUseCase,
     ),
     setItemEquipped: setInventoryItemEquippedUseCase.execute.bind(setInventoryItemEquippedUseCase),
+    setItemArmorBase: setInventoryItemBaseUseCase.execute.bind(setInventoryItemBaseUseCase),
     changeCoins: changeInventoryCoinsUseCase.execute.bind(changeInventoryCoinsUseCase),
     changePartyChestItemQuantity: changePartyChestItemQuantityUseCase.execute.bind(
       changePartyChestItemQuantityUseCase,

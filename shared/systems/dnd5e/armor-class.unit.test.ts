@@ -120,26 +120,116 @@ describe('o que não dá para decidir', () => {
   });
 });
 
-describe('o que fica fora da soma, com nome', () => {
-  it('o bônus mágico da armadura e do escudo', () => {
-    const elven = armor('elven-chain', 'medium', 13);
-    const shield = { ...SHIELD, ref: 'plus-1', id: '1-shield', ac: null };
-    expect(suggest([elven, shield], { DEX: 10 })).toMatchObject({
-      // The +1 shield has no number in the books: the sum takes the common shield's
-      total: 15,
-      notCounted: [
-        { code: 'magic-bonus', ref: elven.ref, value: 1 },
-        { code: 'magic-bonus', ref: 'plus-1', value: 1 },
+describe('bônus mágico que vale só por vestir ou empunhar', () => {
+  const magic = (item: ArmorItem, value: number) => ({ ...item, acBonus: { value } });
+
+  it.each(['2014', '2024'] as const)('soma como parte própria, depois da base (%s)', (edition) => {
+    expect(suggest([magic(BREASTPLATE, 1), magic(SHIELD, 2)], { edition })).toEqual({
+      known: true,
+      total: 21,
+      parts: [
+        { source: 'armor', ref: BREASTPLATE.ref, value: 14 },
+        { source: 'dexterity', value: 2, max: 2 },
+        { source: 'magic', ref: BREASTPLATE.ref, value: 1 },
+        { source: 'shield', ref: SHIELD.ref, value: 2 },
+        { source: 'magic', ref: SHIELD.ref, value: 2 },
       ],
+      notCounted: [],
     });
   });
 
-  it('a arma que sempre dá CA é citada, as outras não', () => {
-    const weapon = (id: string) => ({ ref: id, id, category: 'weapon', ac: null });
-    expect(suggest([weapon('longsword'), weapon('staff-of-power'), LEATHER])).toMatchObject({
-      total: 14,
-      notCounted: [{ code: 'magic-bonus', ref: 'staff-of-power', value: 2 }],
+  it('o escudo que não soma (2024, sem treino) não soma o bônus dele também', () => {
+    expect(
+      suggest([LEATHER, magic(SHIELD, 3)], { edition: '2024', shieldTraining: false }),
+    ).toMatchObject({ total: 14, notCounted: [{ code: 'shield-untrained', ref: SHIELD.ref }] });
+  });
+
+  it('com a fórmula de classe, o bônus do escudo vem junto', () => {
+    expect(total([magic(SHIELD, 1)], { formulas: ['barbarian'], CON: 14 })).toBe(18);
+  });
+});
+
+describe('homebrew estragado', () => {
+  const damaged = (item: ArmorItem): ArmorItem => ({ ...item, homebrew: { invalid: true } });
+
+  it.each([
+    ['a armadura', [damaged(PLATE), SHIELD], [PLATE.ref]],
+    ['o escudo', [LEATHER, damaged(SHIELD)], [SHIELD.ref]],
+  ])('%s fica de fora e é o motivo: sem número', (_, equipped, refs) => {
+    expect(suggest(equipped)).toEqual({ known: false, reason: 'damaged-item', refs });
+  });
+
+  it('uma arma estragada não muda a CA', () => {
+    const sword = {
+      ref: 'sword',
+      id: 'x',
+      category: 'weapon',
+      ac: null,
+      homebrew: { invalid: true },
+    };
+    expect(suggest([sword as ArmorItem, LEATHER])).toEqual(suggest([LEATHER]));
+  });
+
+  it('duas armaduras dizem isso primeiro: desequipar uma pode resolver tudo', () => {
+    expect(suggest([damaged(PLATE), LEATHER])).toMatchObject({ reason: 'several-armors' });
+  });
+});
+
+describe('o que fica fora da soma, com nome', () => {
+  it('o bônus mágico que pede sintonização: citado, nunca somado', () => {
+    const dragon = {
+      ...armor('red-dragon-scale-mail', 'medium', 14),
+      acBonus: { value: 1, attunement: true as const },
+    };
+    // The catalog gives the +1 Shield its book's Shield number (2), and its own +1
+    const shield = { ...SHIELD, ref: 'plus-1', id: '1-shield', ac: 2, acBonus: { value: 1 } };
+    expect(suggest([dragon, shield], { DEX: 10 })).toMatchObject({
+      total: 17,
+      notCounted: [{ code: 'magic-attunement', ref: dragon.ref, value: 1 }],
     });
+  });
+
+  it('escudo sem número (homebrew ou dado que não diz): CA desconhecida, nunca +2', () => {
+    const mystery = { ...SHIELD, ref: 'mystery', id: 'mystery-shield', ac: null };
+    expect(suggest([PLATE, mystery])).toEqual({
+      known: false,
+      reason: 'unknown-armor',
+      refs: ['mystery'],
+    });
+    expect(suggest([mystery], { edition: '2024', shieldTraining: false })).toMatchObject({
+      known: false,
+    });
+  });
+
+  it('a arma que dá CA com sintonização é citada, as outras não', () => {
+    const weapon = (id: string, acBonus?: ArmorItem['acBonus']) => ({
+      ref: id,
+      id,
+      category: 'weapon',
+      ac: null,
+      ...(acBonus && { acBonus }),
+    });
+    expect(
+      suggest([
+        weapon('longsword'),
+        weapon('staff-of-power', { value: 2, attunement: true }),
+        LEATHER,
+      ]),
+    ).toMatchObject({
+      total: 14,
+      notCounted: [{ code: 'magic-attunement', ref: 'staff-of-power', value: 2 }],
+    });
+  });
+
+  it('armadura mágica genérica sem a armadura escolhida: pede a escolha', () => {
+    const plus1 = { ...armor('1-armor', 'heavy', 0), ac: null, armorType: undefined };
+    expect(suggest([{ ...plus1, armorBase: {} }, SHIELD])).toEqual({
+      known: false,
+      reason: 'choose-base',
+      refs: [plus1.ref],
+    });
+    // Without the choice to make, it is just unknown
+    expect(suggest([plus1])).toMatchObject({ reason: 'unknown-armor' });
   });
 
   it('escudo sem treino: em 2024 não soma, em 2014 (e sem edição) soma', () => {

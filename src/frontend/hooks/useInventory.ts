@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 
 import { rpgWorldApi } from '@client';
 
+import { rememberReplacement } from '@frontend/components/character/inventory/opened-entry';
 import { isDemoReadOnly } from '@frontend/demo/transport';
 import { useErrorMessage } from '@frontend/hooks/useErrorMessage';
 import { useSheetSource } from '@frontend/hooks/useSheetSource';
@@ -29,12 +30,15 @@ type AddVars = {
   key: string;
   /** An undo brings the stack back equipped. */
   equipped?: boolean;
+  /** An undo brings back the armor a magic armor is made of (its stack). */
+  base?: string;
   preview?: ItemDto;
 };
 /** What an add changed in the cache before the answer: a row of its own, or another's quantity. */
 type Added = { pendingId: string } | { shiftedId: string } | undefined;
 type QuantityVars = { itemId: string; delta: number; key: string };
 type EquipVars = { itemId: string; equipped: boolean };
+type ArmorBaseVars = { itemId: string; base: string; key: string };
 /** `onRemoved` travels with the request, so a "Try again" that works runs it too. */
 type RemoveVars = { itemId: string; onRemoved?: () => void };
 type CoinsVars = { containerId: string; delta: CoinsDelta; key: string };
@@ -248,7 +252,13 @@ function useInventoryAt(path: string, ownerKey: string, { shared = false } = {})
       rpgWorldApi.post<InventoryItem>(`${path}/items?locale=${locale}`, body),
     onMutate: (v): Added => {
       void queryClient.cancelQueries({ queryKey: key });
-      const there = cached()?.items.find((i) => i.ref === v.ref && i.containerId === v.containerId);
+      // The same stack: same container, item and base
+      const there = cached()?.items.find(
+        (i) =>
+          i.ref === v.ref &&
+          i.containerId === v.containerId &&
+          (i.base ?? null) === (v.base ?? null),
+      );
       if (there) {
         shiftQuantity(there.id, v.quantity);
         return { shiftedId: there.id };
@@ -259,6 +269,7 @@ function useInventoryAt(path: string, ownerKey: string, { shared = false } = {})
         id: pendingId,
         containerId: v.containerId,
         ref: v.ref,
+        base: v.base ?? null,
         quantity: v.quantity,
         equipped: v.equipped ?? false,
         item: v.preview,
@@ -321,6 +332,45 @@ function useInventoryAt(path: string, ownerKey: string, { shared = false } = {})
         err,
         () => putEquipped(v.itemId, !v.equipped),
         () => equip.mutate(v),
+        goneMessage(err),
+      ),
+  });
+
+  // Not optimistic: the answer is another entry (its own stack), which only the server knows
+  const armorBase = useMutation({
+    ...settle,
+    mutationFn: ({ itemId, base, key: opKey }: ArmorBaseVars) =>
+      rpgWorldApi.patch<InventoryItem>(`${path}/items/${itemId}?locale=${locale}`, {
+        armorBase: base,
+        key: opKey,
+      }),
+    onSuccess: (entry, { itemId }) => {
+      queryClient.setQueryData<InventoryDto>(key, (c) => {
+        if (!c) return c;
+        const from = c.items.find((i) => i.id === itemId);
+        // The only one either changed in place (same id) or joined another stack
+        if (from?.quantity === 1 && entry.id !== itemId) rememberReplacement(itemId, entry);
+        // One left the old stack: gone with it, or one less and no longer the one worn
+        const items = c.items.flatMap((i) =>
+          i.id !== itemId
+            ? [i]
+            : i.quantity > 1
+              ? [{ ...i, quantity: i.quantity - 1, equipped: false }]
+              : [],
+        );
+        const at = from ? c.items.indexOf(from) : -1;
+        const without = items.filter((i) => i.id !== entry.id);
+        if (from?.quantity === 1 && at !== -1)
+          without.splice(Math.min(at, without.length), 0, entry);
+        else without.push(entry);
+        return { ...c, items: without };
+      });
+    },
+    onError: (err, v): void =>
+      failed(
+        err,
+        () => {},
+        () => armorBase.mutate(v),
         goneMessage(err),
       ),
   });
@@ -456,6 +506,15 @@ function useInventoryAt(path: string, ownerKey: string, { shared = false } = {})
       if (!current || current.equipped === equipped || isPendingEntry(current)) return;
       equip.mutate({ itemId, equipped });
     },
+    /**
+     * Which armor one of the entry's generic magic armors is made of (the base's key). The only one
+     * changes in place; one of a stack joins the stack of that armor. `onSaved` gets the entry.
+     */
+    setArmorBase: (itemId: string, base: string, onSaved?: (entry: InventoryItem) => void) => {
+      const current = cached()?.items.find((i) => i.id === itemId);
+      if (!current || isPendingEntry(current)) return;
+      armorBase.mutate({ itemId, base, key: crypto.randomUUID() }, { onSuccess: onSaved });
+    },
     /** `onRemoved` runs once the server took it out, for a message that must not come before. */
     removeItem: (itemId: string, onRemoved?: () => void) => {
       if (!isPendingEntry({ id: itemId })) remove.mutate({ itemId, onRemoved });
@@ -465,10 +524,14 @@ function useInventoryAt(path: string, ownerKey: string, { shared = false } = {})
      * equipped if it was.
      */
     restoreItem: (
-      item: Pick<InventoryItem, 'ref' | 'quantity' | 'containerId'> & { equipped?: boolean },
+      item: Pick<InventoryItem, 'ref' | 'quantity' | 'containerId'> & {
+        equipped?: boolean;
+        base?: string | null;
+      },
     ) =>
       add.mutate({
         ref: item.ref,
+        ...(item.base && { base: item.base }),
         containerId: item.containerId,
         quantity: item.quantity,
         key: crypto.randomUUID(),

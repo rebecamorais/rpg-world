@@ -11,6 +11,7 @@ describe('HomebrewError', () => {
     [HomebrewErrorCodes.DUPLICATE_NAME, 409],
     [HomebrewErrorCodes.LIMIT_REACHED, 409],
     [HomebrewErrorCodes.STALE, 409],
+    [HomebrewErrorCodes.ARMOR_CATEGORY, 400],
   ])('%s responde %i', (code, status) => {
     expect(errorToHttp(new HomebrewError(code))).toEqual({ status, body: { error: code } });
   });

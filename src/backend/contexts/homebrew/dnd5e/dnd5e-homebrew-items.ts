@@ -8,6 +8,7 @@ import {
   homebrewItemInputSchema,
   homebrewItemKey,
   homebrewItemStoredSchema,
+  isArmorCategory,
   parseHomebrewItemKey,
   salvageHomebrewItem,
 } from '@shared/systems/dnd5e/homebrew/homebrew-item';
@@ -19,7 +20,7 @@ import type { HomebrewEntry, HomebrewEntryRepo } from '../domain/homebrew-entry.
 
 /*
  * Homebrew items of D&D 5e (docs/plans/homebrew-gap-analysis.md, the first slice): the person's
- * own weapons and gear, kept in `homebrew_entries` and served in the same shape as an SRD item, so
+ * own weapons, armor and gear, kept in `homebrew_entries` and served in the same shape as an SRD item, so
  * the backpack, the Battle and the rolls don't care where an item came from.
  */
 
@@ -34,7 +35,9 @@ export function toHomebrewItemDto(entry: HomebrewEntry): ItemDto {
   const raw = { ...(entry.data as object), name: entry.name };
   const parsed = homebrewItemStoredSchema.safeParse(raw);
   const item = parsed.success ? parsed.data : salvageHomebrewItem(raw);
-  const weapon = item.weapon;
+  const { weapon, armor, shield } = item;
+  const armorType = item.category === 'shield' ? 'shield' : armor?.type;
+  const magicBonus = (armor ?? shield)?.magicBonus;
   const edition = item.edition === '2014' ? '2014' : '2024';
   return {
     key: homebrewItemKey(entry.id),
@@ -45,9 +48,9 @@ export function toHomebrewItemDto(entry: HomebrewEntry): ItemDto {
     description: item.description || null,
     value: null,
     weight: item.weight ?? null,
-    strength: null,
-    stealthDisadvantage: false,
-    ac: null,
+    strength: armor?.strength ?? null,
+    stealthDisadvantage: armor?.stealthDisadvantage ?? false,
+    ac: armor?.ac ?? shield?.bonus ?? null,
     damage: weapon?.damage ? { ...weapon.damage } : null,
     versatile: weapon?.versatile ?? null,
     properties: [...(weapon?.properties ?? [])],
@@ -62,6 +65,8 @@ export function toHomebrewItemDto(entry: HomebrewEntry): ItemDto {
     },
     ...(weapon?.weaponCategory && { weaponCategory: weapon.weaponCategory }),
     ...(weapon?.weaponKind && { weaponKind: weapon.weaponKind }),
+    ...(armorType && { armorType }),
+    ...(magicBonus && { acBonus: { value: magicBonus } }),
   };
 }
 
@@ -88,21 +93,31 @@ export class HomebrewItems extends HomebrewLibrary<HomebrewItemInput, ItemDto> {
   }
 
   /**
-   * A tab opened before melee or ranged was a choice doesn't send it: the saved one stays, or a dart
-   * would turn into a melee weapon with nobody choosing so. Properties that don't fit the saved one
-   * are then refused, like any other contradiction. An old version is refused first, as stale: the
-   * contradiction would be with an edit the person hasn't seen.
+   * What a tab opened before a field existed sends must not undo it. An old version is refused
+   * first, as stale: the contradiction would be with an edit the person hasn't seen.
+   *
+   * - Melee or ranged: the saved one stays, or a dart would turn into a melee weapon with nobody
+   *   choosing so. Properties that don't fit the saved one are then refused, like any other
+   *   contradiction.
+   * - Armor: that tab shows an armor as gear and would save it without its numbers. An armor or
+   *   shield only turns into the other, so that save is refused; the form of today doesn't offer it.
    */
   async update(ownerId: string, id: string, input: unknown): Promise<ItemDto> {
-    const { weapon, updatedAt } = (input ?? {}) as { weapon?: unknown; updatedAt?: unknown };
-    if (typeof weapon !== 'object' || !weapon || 'weaponKind' in weapon) {
-      return super.update(ownerId, id, input);
-    }
+    const { category, weapon, updatedAt } = (input ?? {}) as Record<string, unknown>;
+    if (isArmorCategory(String(category))) return super.update(ownerId, id, input);
+
     const saved = await this.findEditable(ownerId, id);
     if (saved && updatedAt !== undefined && !sameInstant(updatedAt, saved.updatedAt)) {
       throw new HomebrewError(HomebrewErrorCodes.STALE);
     }
-    const weaponKind = saved && toHomebrewItemDto(saved).weaponKind;
+    const now = saved && toHomebrewItemDto(saved);
+    if (now && isArmorCategory(now.category)) {
+      throw new HomebrewError(HomebrewErrorCodes.ARMOR_CATEGORY);
+    }
+    if (typeof weapon !== 'object' || !weapon || 'weaponKind' in weapon) {
+      return super.update(ownerId, id, input);
+    }
+    const weaponKind = now?.weaponKind;
     return super.update(ownerId, id, {
       ...(input as object),
       weapon: { ...weapon, ...(weaponKind && { weaponKind }) },

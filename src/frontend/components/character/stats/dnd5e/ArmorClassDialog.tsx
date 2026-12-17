@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 
 import { useTranslations } from 'next-intl';
 
+import { ArmorBasePicker } from '@frontend/components/character/inventory/dnd5e/ArmorBasePicker';
 import { Button } from '@frontend/components/ui/button';
 import {
   DialogClose,
@@ -13,6 +14,7 @@ import {
   DialogTitle,
 } from '@frontend/components/ui/dialog';
 import { useCharacterMeta, useLoadedCharacter } from '@frontend/context/CharacterContext';
+import { useInventory } from '@frontend/hooks/useInventory';
 import { useSheetSource } from '@frontend/hooks/useSheetSource';
 import { characterTheme } from '@frontend/lib/color-utils';
 
@@ -61,6 +63,7 @@ export function ArmorClassDialog({
   const character = useLoadedCharacter();
   const { id } = useCharacterMeta();
   const { readOnly } = useSheetSource(id);
+  const { inventory } = useInventory(id);
   const { automatic, value, calculated, untrained, loading, itemName, reloadItems } = armorClass;
 
   const partLabel = (part: ArmorClassPart) => {
@@ -75,6 +78,9 @@ export function ArmorClassDialog({
         return part.max === undefined
           ? tAttributes('DEX')
           : t('parts.dexterityMax', { max: part.max });
+      case 'magic':
+        // Whose bonus: the armor's or the shield's
+        return t('parts.magic', { item: itemName(part.ref) });
       default:
         return itemName(part.ref);
     }
@@ -84,8 +90,8 @@ export function ArmorClassDialog({
     ? []
     : calculated.notCounted.flatMap((gap) => {
         switch (gap.code) {
-          case 'magic-bonus':
-            return t('gaps.magicBonus', { item: itemName(gap.ref), value: gap.value });
+          case 'magic-attunement':
+            return t('gaps.magicAttunement', { item: itemName(gap.ref), value: gap.value });
           case 'lower-formula':
             return t('gaps.lowerFormula', {
               formula: t(`formulas.${gap.formula}`),
@@ -169,6 +175,11 @@ export function ArmorClassDialog({
                   items: calculated.refs.map(itemName).join(', '),
                 })}
               </p>
+              {calculated.reason === 'choose-base' &&
+                calculated.refs.flatMap((ref) => {
+                  const entry = inventory?.items.find((i) => i.id === ref);
+                  return entry ? [<ArmorBasePicker key={ref} entry={entry} />] : [];
+                })}
               {calculated.reason === 'items-unknown' && (
                 <Button variant="outline" size="sm" className="touch-target" onClick={reloadItems}>
                   {tCommon('retry')}

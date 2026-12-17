@@ -4,7 +4,10 @@ import type { Edition } from '@shared/systems/dnd5e/content/editions';
 import type { ItemCategory } from '@shared/systems/dnd5e/content/item.schema';
 
 export interface ItemDto {
-  /** Stable content key, e.g. `dnd5e:srd-5.2:item:rope-hempen`. */
+  /**
+   * Stable content key, e.g. `dnd5e:srd-5.2:item:rope-hempen`. Read through an inventory entry it
+   * stays the item's key; the base the entry chose is `armorBase.chosen`.
+   */
   key: string;
   /** Short id inside its book, e.g. `rope-hempen`. */
   id: string;
@@ -51,6 +54,17 @@ export interface ItemDto {
   weaponKind?: WeaponKind;
   /** Light, medium, heavy or shield. Absent when it isn't an armor, or the item doesn't say which. */
   armorType?: ArmorId;
+  /**
+   * An armor's, shield's or weapon's AC bonus, on top of `ac`, while it is worn or held; with
+   * `attunement`, only for whoever is attuned to it, which the sheet doesn't keep.
+   */
+  acBonus?: { value: number; attunement?: true };
+  /**
+   * A generic magic armor ("+1 Armor", Mithral Armor, the 2024 Dwarven Plate): the armors it can be
+   * made of (their keys, in the same book) and, read through an inventory entry, the one that entry
+   * chose (`madeOf`).
+   */
+  armorBase?: { options: string[]; chosen?: string };
 }
 
 export interface ItemCatalog {

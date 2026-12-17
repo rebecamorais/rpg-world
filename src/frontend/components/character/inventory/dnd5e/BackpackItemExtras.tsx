@@ -9,12 +9,13 @@ import { AppIcon } from '@frontend/components/ui/icon';
 import { useLoadedCharacter } from '@frontend/context/CharacterContext';
 import { type InventoryItem, isPendingEntry } from '@frontend/hooks/useInventory';
 
+import { ArmorBasePicker } from './ArmorBasePicker';
 import { WeaponActions } from './WeaponActions';
 
 /** On an equipped armor or shield the character isn't trained with, what that does. */
 function EquippedArmorWarning({ entry, name }: { entry: InventoryItem; name: string }) {
   const { edition } = useLoadedCharacter();
-  const found = useArmorClass().untrained.find(({ ref }) => ref === entry.ref);
+  const found = useArmorClass().untrained.find(({ ref }) => ref === entry.id);
   if (!found) return null;
   return <UntrainedArmorWarning name={name} type={found.type} edition={edition} />;
 }
@@ -53,6 +54,7 @@ export function BackpackItemExtras({
         {entry.equipped && <AppIcon name="Check" aria-hidden="true" />}
         {entry.equipped ? t('equipped') : t('equip')}
       </Button>
+      {item.armorBase && <ArmorBasePicker entry={entry} />}
       {entry.equipped && item.category !== 'weapon' && (
         <EquippedArmorWarning entry={entry} name={name} />
       )}

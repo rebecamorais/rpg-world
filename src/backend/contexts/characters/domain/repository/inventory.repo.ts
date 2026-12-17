@@ -15,6 +15,11 @@ export interface InventoryEntry {
   id: string;
   containerId: string;
   ref: string;
+  /**
+   * The armor a generic magic armor is made of (its full key), part of the stack's identity:
+   * `null` when none was chosen (and for every other item).
+   */
+  base: string | null;
   quantity: number;
   /** This stack is at hand (a weapon, armor or shield). Never on the party chest. */
   equipped: boolean;
@@ -40,7 +45,8 @@ export interface InventoryRepo {
   /**
    * Adds to the entry already in the container, if any (summed in the database). A `key` already
    * used by this person adds nothing and answers the entry as it is. `equipped` (an undo) brings
-   * the stack back equipped; on a stack already there, it stays equipped if either was.
+   * the stack back equipped; on a stack already there, it stays equipped if either was. With
+   * `base`, the stack of that base (an undo of a magic armor whose armor was chosen).
    */
   addItem(
     ownerId: string,
@@ -49,6 +55,7 @@ export interface InventoryRepo {
     quantity: number,
     key?: string,
     equipped?: boolean,
+    base?: string,
   ): Promise<InventoryEntry | null>;
   setQuantity(ownerId: string, itemId: string, quantity: number): Promise<boolean>;
   /**
@@ -63,6 +70,17 @@ export interface InventoryRepo {
   ): Promise<number | null>;
   /** Marks the stack as at hand, or not. The database keeps it false on the party chest. */
   setEquipped(ownerId: string, itemId: string, equipped: boolean): Promise<boolean>;
+  /**
+   * Which armor one unit of the stack is made of (`null` clears it), in one database call: the
+   * only one changes in place; one of more joins the stack of that base. Answers the stack the
+   * unit is in now; null when the entry isn't this owner's. A repeated `key` answers the same.
+   */
+  setBase(
+    ownerId: string,
+    itemId: string,
+    base: string | null,
+    key: string,
+  ): Promise<InventoryEntry | null>;
   remove(ownerId: string, itemId: string): Promise<boolean>;
   setCoins(ownerId: string, containerId: string, coins: Coins): Promise<boolean>;
   /** Adds `delta` to each coin in the database (the same rules as `changeQuantity`). */

@@ -42,6 +42,7 @@ export const api = {
     setPartyChestCoins: vi.fn(),
     changeItemQuantity: vi.fn(),
     setItemEquipped: vi.fn(),
+    setItemArmorBase: vi.fn(),
     changeCoins: vi.fn(),
     changePartyChestItemQuantity: vi.fn(),
     changePartyChestCoins: vi.fn(),

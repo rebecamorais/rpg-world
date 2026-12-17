@@ -249,6 +249,140 @@ describe('CA da ficha no combate (Integration)', () => {
     expect(after.system_data).toEqual(before.system_data);
   });
 
+  it('armadura +1 sem a armadura escolhida: sem número; feita de cota de malha: 17 (AC-M)', async () => {
+    const { id } = await appOf(player).character.create({
+      id: crypto.randomUUID(),
+      name: 'Arani',
+      ownerUsername: player.userId,
+    });
+    await save(id, { attributes: { DEX: 10 } });
+    await toCombat(id);
+    const plus1 = await put(id, '1-armor');
+    expect(await shown()).toEqual([null, null]);
+
+    await appOf(player).character.setItemArmorBase(id, player.userId, plus1, {
+      base: srd('chain-mail'),
+      key: crypto.randomUUID(),
+    });
+    // Chain Mail 16 and the armor's own +1 (5.1 pp. 63 and 208)
+    expect(await shown()).toEqual([17, 17]);
+  });
+
+  it('duas +1 do mesmo item, de cota (vestida) e de couro, no mesmo lugar: 17, nunca a outra (F1)', async () => {
+    const { id } = await appOf(player).character.create({
+      id: crypto.randomUUID(),
+      name: 'Arani',
+      ownerUsername: player.userId,
+    });
+    await save(id, { attributes: { DEX: 10 } });
+    await toCombat(id);
+    const { character } = appOf(player);
+    const { containers } = await character.getInventory(id, player.userId);
+    const backpack = containers.find(({ kind }) => kind === 'backpack')!.id;
+    for (const [base, equipped] of [
+      [srd('leather-armor'), false],
+      [srd('chain-mail'), true],
+    ] as const) {
+      await character.addItem(id, player.userId, {
+        ref: srd('1-armor'),
+        containerId: backpack,
+        quantity: 1,
+        equipped,
+        base,
+      });
+    }
+    // Chain Mail 16 + 1; the leather one (11 + 1) is in the backpack, not worn
+    expect(await shown()).toEqual([17, 17]);
+  });
+
+  describe('armadura homebrew (A5)', () => {
+    const MAIL = {
+      name: 'Star mail',
+      edition: '2014',
+      category: 'armor',
+      armor: { type: 'medium', ac: 14, magicBonus: 1 },
+    } as const;
+
+    /** A new sheet (DEX 16) in the combat, wearing the player's own homebrew `input`. */
+    const wearing = async (input: object) => {
+      const app = appOf(player);
+      const { id } = await app.character.create({
+        id: crypto.randomUUID(),
+        name: 'Arani',
+        ownerUsername: player.userId,
+      });
+      await save(id, { attributes: { DEX: 16 } });
+      await toCombat(id);
+      const made = await app.homebrew.items.create(player.userId, input);
+      const { containers } = await app.character.getInventory(id, player.userId);
+      const added = await app.character.addItem(id, player.userId, {
+        ref: made.key,
+        containerId: containers.find(({ kind }) => kind === 'backpack')!.id,
+        quantity: 1,
+      });
+      await app.character.setItemEquipped(id, player.userId, added.id, true);
+      return { id, made };
+    };
+
+    it('o mestre e o dono veem a mesma CA, pelo mesmo cálculo do SRD', async () => {
+      await wearing(MAIL);
+      // 14 + DEX at most 2 + the magic 1
+      expect(await shown()).toEqual([17, 17]);
+    });
+
+    it('editar a armadura avisa o combate aberto, e a próxima leitura já tem o número novo', async () => {
+      const { made } = await wearing(MAIL);
+      const asGm = await listenAsMember(gm.client, partyId);
+      const heard = await untilNotified(asGm.messages, async () => {
+        const app = appOf(player);
+        await app.homebrew.items.update(player.userId, made.id, {
+          ...MAIL,
+          armor: { type: 'heavy', ac: 18 },
+        });
+        await app.character.announceItemChange(made.key);
+      });
+      expect(heard).toBeGreaterThan(0);
+      expect(await shown()).toEqual([18, 18]);
+    });
+
+    it('estragada pela Data API: sem número no combate, nunca a CA sem ela', async () => {
+      const { made } = await wearing(MAIL);
+      const { error } = await SupabaseFactory.createAdmin()
+        .from('homebrew_entries')
+        .update({
+          data: { edition: '2014', category: 'armor', armor: { type: 'medium', ac: 'x' } },
+        })
+        .eq('id', made.id);
+      if (error) throw error;
+      expect(await shown()).toEqual([null, null]);
+    });
+
+    it('a armadura de outra pessoa gravada na mochila não é lida: o combate não a soma', async () => {
+      const { id } = await wearing(MAIL);
+      const theirs = await appOf(gm).homebrew.items.create(gm.userId, {
+        ...MAIL,
+        name: 'GM plate',
+        armor: { type: 'heavy', ac: 30 },
+      });
+      // Written straight through the Data API, as only a script could
+      const { data: bag } = await player.client
+        .from('containers')
+        .select('id')
+        .eq('character_id', id)
+        .eq('kind', 'backpack')
+        .single()
+        .throwOnError();
+      await player.client
+        .from('inventory_items')
+        .insert({ container_id: bag!.id, item_ref: theirs.key, quantity: 1, equipped: true })
+        .throwOnError();
+      // Equipped, and unreadable for this sheet: it could be an armor, so no number
+      expect(await shown()).toEqual([null, null]);
+      const asGm = await appOf(gm).combat.get(partyId, gm.userId);
+      expect(JSON.stringify(asGm)).not.toContain('GM plate');
+    });
+  });
+
   it('equipar enquanto uma CA digitada é salva: as duas coisas ficam, e a manual vale', async () => {
     const { id } = await appOf(player).character.create({
       id: crypto.randomUUID(),

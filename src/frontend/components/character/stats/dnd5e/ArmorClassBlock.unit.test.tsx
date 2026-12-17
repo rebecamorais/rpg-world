@@ -17,6 +17,15 @@ const t = messages.armorClass;
 
 const inventory = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
 vi.mock('@frontend/hooks/useInventory', () => ({ useInventory: () => inventory.value }));
+vi.mock('@frontend/hooks/useItems', () => ({
+  useItems: () => ({
+    isLoading: false,
+    byKey: new Map([
+      ['dnd5e:srd-5.1:item:chain-mail', { name: 'Chain Mail', ac: 16 }],
+      ['dnd5e:srd-5.1:item:leather-armor', { name: 'Leather Armor', ac: 11 }],
+    ]),
+  }),
+}));
 const classes = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
 vi.mock('@frontend/hooks/useClassResources', () => ({ useClassResources: () => classes.value }));
 
@@ -32,8 +41,9 @@ const SHIELD = item('shield', 'Shield', 'shield', 2);
 const GONE = { id: 'x', ref: 'dnd5e:srd-5.1:item:old-mail', equipped: true, item: null };
 
 const refetch = vi.fn();
+const setArmorBase = vi.fn();
 const equip = (...items: unknown[]) => {
-  inventory.value = { inventory: { containers: [], items }, failed: false, refetch };
+  inventory.value = { inventory: { containers: [], items }, failed: false, refetch, setArmorBase };
 };
 
 const character = {
@@ -277,5 +287,118 @@ describe('CA da ficha', () => {
     expect(dialog.getByText('Chain Mail')).toBeInTheDocument();
     expect(dialog.queryByRole('button', { name: t.byHand })).toBeNull();
     expect(dialog.queryByRole('button', { name: /Use automatic/ })).toBeNull();
+  });
+});
+
+describe('dado salvo que nenhuma regra espera', () => {
+  beforeEach(() => {
+    equip(MAIL);
+    classes.value = { content: null, loading: false, failed: false };
+  });
+  const broken = { attributes: null } as unknown as Partial<DnD5eCharacter>;
+
+  it('automática: CA desconhecida com o motivo, sem quebrar a ficha', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    renderBlock({ ...automatic, ...broken });
+    expect(field()).toHaveValue('');
+    const dialog = await openDialog();
+    expect(dialog.getByText(t.reasons['unreadable-sheet'])).toBeInTheDocument();
+    error.mockRestore();
+  });
+
+  it('manual: continua o número digitado', () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    renderBlock(broken);
+    expect(field()).toHaveValue('14');
+    error.mockRestore();
+  });
+});
+
+describe('armadura mágica genérica (AC-M)', () => {
+  const PLUS1 = {
+    id: 'entry-plus1',
+    ref: 'dnd5e:srd-5.1:item:1-armor',
+    equipped: true,
+    quantity: 1,
+    item: {
+      id: '1-armor',
+      name: 'Armor, +1',
+      category: 'armor',
+      ac: null,
+      acBonus: { value: 1 },
+      armorBase: {
+        options: ['dnd5e:srd-5.1:item:chain-mail', 'dnd5e:srd-5.1:item:leather-armor'],
+      },
+    },
+  };
+
+  beforeEach(() => {
+    setArmorBase.mockClear();
+    classes.value = { content: null, loading: false, failed: false };
+  });
+
+  it('sem a armadura escolhida: a CA pede a escolha, e escolher salva na entrada', async () => {
+    equip(PLUS1);
+    renderBlock(automatic);
+    expect(field()).toHaveValue('');
+    const dialog = await openDialog();
+    expect(
+      dialog.getByText(t.reasons['choose-base'].replace('{items}', 'Armor, +1')),
+    ).toBeInTheDocument();
+
+    const picker = dialog.getByRole('combobox', {
+      name: messages.characters.inventory.armorBase.label,
+    });
+    await userEvent.click(picker);
+    await userEvent.click(screen.getByRole('option', { name: 'Chain Mail (AC 16)' }));
+    expect(setArmorBase).toHaveBeenCalledWith(
+      'entry-plus1',
+      'dnd5e:srd-5.1:item:chain-mail',
+      expect.any(Function),
+    );
+  });
+
+  it('feita de cota de malha: a armadura, o bônus mágico e o total', async () => {
+    equip({
+      ...PLUS1,
+      base: 'dnd5e:srd-5.1:item:chain-mail',
+      item: {
+        ...PLUS1.item,
+        name: 'Armor, +1 (Chain Mail)',
+        ac: 16,
+        armorType: 'heavy',
+        armorBase: { ...PLUS1.item.armorBase, chosen: 'dnd5e:srd-5.1:item:chain-mail' },
+      },
+    });
+    renderBlock(automatic);
+    expect(field()).toHaveValue('17');
+    const dialog = await openDialog();
+    const rows = dialog
+      .getAllByRole('definition')
+      .map((dd) => [dd.previousElementSibling?.textContent, dd.textContent]);
+    expect(rows).toEqual([
+      ['Armor, +1 (Chain Mail)', '16'],
+      [t.parts.magic.replace('{item}', 'Armor, +1 (Chain Mail)'), '+1'],
+      [t.total, '17'],
+    ]);
+  });
+
+  it('com sintonização: a CA da armadura conta, o bônus fica fora com o motivo', async () => {
+    equip({
+      ...MAIL,
+      item: {
+        ...MAIL.item,
+        name: 'Red Dragon Scale Mail',
+        acBonus: { value: 1, attunement: true },
+      },
+    });
+    renderBlock(automatic);
+    expect(field()).toHaveValue('16');
+    const dialog = await openDialog();
+    expect(
+      dialog.getByText(
+        t.gaps.magicAttunement.replace('{item}', 'Red Dragon Scale Mail').replace('{value}', '1'),
+      ),
+    ).toBeInTheDocument();
   });
 });

@@ -1,10 +1,10 @@
-import { type ArmorId, MAGIC_ARMOR_BONUS } from './armor-bases';
+import type { ArmorId } from './armor-bases';
 import { getModifier } from './calculations';
 import type { Edition } from './content/editions';
 
 /*
  * The AC the equipped items give (FICHA-12, docs/plans/2026-12-14-armadura-homebrew-preparo.md): one
- * sum for the SRD's armor and, later, the homebrew's. Pure: `sheet-armor-class.ts` reads the sheet
+ * sum for the SRD's armor and the homebrew's. Pure: `sheet-armor-class.ts` reads the sheet
  * and calls it, on the screen and on the server alike.
  *
  * SRD 5.1 pp. 62-64 and SRD 5.2.1 p. 92: light armor adds the whole Dexterity modifier, medium
@@ -23,6 +23,15 @@ export interface ArmorItem {
   ac: number | null;
   /** Absent when the item doesn't say which armor it is made from. */
   armorType?: ArmorId;
+  /**
+   * A bonus on top of `ac` while it is worn or held. With `attunement` it is only had attuned, which
+   * the sheet doesn't keep: named, never added.
+   */
+  acBonus?: { value: number; attunement?: true };
+  /** A generic magic armor: `chosen` is the armor it is made of, when someone said which. */
+  armorBase?: { chosen?: string };
+  /** Only the part that matters here: a homebrew item whose saved data is damaged. */
+  homebrew?: { invalid?: true };
 }
 
 /**
@@ -59,7 +68,7 @@ export type ArmorClassPart =
   | { source: 'unarmored'; value: 10 }
   | { source: 'formula'; formula: UnarmoredFormula; value: number }
   | { source: 'ability'; ability: ArmorClassAbility; value: number }
-  | { source: 'armor' | 'shield'; ref: string; value: number }
+  | { source: 'armor' | 'shield' | 'magic'; ref: string; value: number }
   | {
       source: 'dexterity';
       value: number;
@@ -73,7 +82,8 @@ export type ArmorClassPart =
  * Mage Armor, the Defense fighting style, the Defender's bonus, split each turn) has no entry.
  */
 export type ArmorClassGap =
-  | { code: 'magic-bonus'; ref: string; value: number }
+  /** A magic bonus that needs attunement (Dragon Scale Mail, the Staff of Power). */
+  | { code: 'magic-attunement'; ref: string; value: number }
   /** Another formula the character has, which gives less than the one in use. */
   | { code: 'lower-formula'; formula: UnarmoredFormula; total: number }
   /** The Monk's formula, lost while a shield is in hand (even one that adds nothing). */
@@ -85,8 +95,14 @@ export type SuggestedArmorClass =
   | { known: true; total: number; parts: ArmorClassPart[]; notCounted: ArmorClassGap[] }
   | {
       known: false;
-      /** `unknown-armor`: an item that doesn't say its AC or its type ("Armor, +1"). */
-      reason: 'several-armors' | 'several-shields' | 'unknown-armor';
+      /**
+       * `choose-base`: a generic magic armor ("Armor, +1") nobody said the armor of yet.
+       * `unknown-armor`: any other armor that doesn't say its AC or its type.
+       * `damaged-item`: homebrew with damaged data. What can still be read of it may be wrong, and
+       * the AC without it would be a number the character doesn't have.
+       */
+      reason:
+        'several-armors' | 'several-shields' | 'choose-base' | 'unknown-armor' | 'damaged-item';
       refs: string[];
     };
 
@@ -95,9 +111,6 @@ const DEXTERITY_LIMIT: Record<Exclude<ArmorId, 'shield'>, number> = {
   medium: 2,
   heavy: 0,
 };
-/** A magic shield without its own number ("Shield, +1") is still a shield. */
-const SHIELD_BONUS = 2;
-
 const unknown = (
   reason: Extract<SuggestedArmorClass, { known: false }>['reason'],
   items: readonly ArmorItem[],
@@ -136,27 +149,40 @@ export function suggestArmorClass({
   const shields = equipped.filter(({ category }) => category === 'shield');
   if (armors.length > 1) return unknown('several-armors', armors);
   if (shields.length > 1) return unknown('several-shields', shields);
+  const damaged = [...armors, ...shields].filter(({ homebrew }) => homebrew?.invalid);
+  if (damaged.length > 0) return unknown('damaged-item', damaged);
+  // A shield whose bonus isn't known is never counted as a common one: the catalog gives the
+  // SRD's magic shields their book's Shield number, so only data that says nothing gets here
+  const unnumbered = shields.filter(({ ac }) => ac === null);
+  if (unnumbered.length > 0) return unknown('unknown-armor', unnumbered);
 
   const notCounted: ArmorClassGap[] = [];
-  const noteMagic = ({ id, ref }: ArmorItem) => {
-    if (Object.hasOwn(MAGIC_ARMOR_BONUS, id)) {
-      notCounted.push({ code: 'magic-bonus', ref, value: MAGIC_ARMOR_BONUS[id] });
+  const noteMagic = ({ ref, acBonus }: ArmorItem) => {
+    if (acBonus?.attunement) {
+      notCounted.push({ code: 'magic-attunement', ref, value: acBonus.value });
     }
   };
+
+  const magicParts = ({ ref, acBonus }: ArmorItem): ArmorClassPart[] =>
+    acBonus && !acBonus.attunement ? [{ source: 'magic', ref, value: acBonus.value }] : [];
 
   const [armor] = armors;
   const [shield] = shields;
   const shieldCounts = shield !== undefined && (edition !== '2024' || shieldTraining);
   const shieldParts: ArmorClassPart[] = shieldCounts
-    ? [{ source: 'shield', ref: shield.ref, value: shield.ac ?? SHIELD_BONUS }]
+    ? [{ source: 'shield', ref: shield.ref, value: shield.ac! }, ...magicParts(shield)]
     : [];
 
   const modifier = getModifier(attributes.DEX);
   let base: ArmorClassPart[];
   if (armor) {
     const { ac, armorType } = armor;
-    if (ac === null || !armorType || armorType === 'shield')
-      return unknown('unknown-armor', armors);
+    if (ac === null || !armorType || armorType === 'shield') {
+      return unknown(
+        armor.armorBase && !armor.armorBase.chosen ? 'choose-base' : 'unknown-armor',
+        armors,
+      );
+    }
     const max = DEXTERITY_LIMIT[armorType];
     base = [{ source: 'armor', ref: armor.ref, value: ac }];
     // Heavy armor ignores the modifier, a negative one too ("doesn't let you add... but doesn't
@@ -168,6 +194,7 @@ export function suggestArmorClass({
         ...(modifier > max && { max }),
       });
     }
+    base.push(...magicParts(armor));
     noteMagic(armor);
   } else {
     const plain: ArmorClassPart[] = [

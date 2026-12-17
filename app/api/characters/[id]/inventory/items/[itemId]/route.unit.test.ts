@@ -8,6 +8,7 @@ vi.mock('@api', () => import('@tests/helpers/mock-api'));
 const ID = '6f1c2a4e-8b3d-4c5e-9f7a-1b2c3d4e5f60';
 const ITEM = '0b8f6a52-3c1d-4e7a-8d2b-5a9c7e1f4b30';
 const url = `/api/characters/${ID}/inventory/items/${ITEM}`;
+const MAIL = 'dnd5e:srd-5.1:item:chain-mail';
 const context = () => routeContext({ id: ID, itemId: ITEM });
 
 describe('/api/characters/[id]/inventory/items/[itemId]', () => {
@@ -48,6 +49,38 @@ describe('/api/characters/[id]/inventory/items/[itemId]', () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ equipped: true });
     expect(api.charactersApi.setItemEquipped).toHaveBeenCalledWith(ID, SESSION_USER.id, ITEM, true);
+  });
+
+  it('PATCH com armorBase e chave escolhe a armadura e devolve a entrada nova', async () => {
+    const key = '3d2c1b0a-9f8e-4d7c-8b6a-5f4e3d2c1b0a';
+    api.charactersApi.setItemArmorBase.mockResolvedValue({ id: 'new', base: MAIL });
+
+    const res = await PATCH(
+      jsonRequest(`${url}?locale=pt`, 'PATCH', { armorBase: MAIL, key }),
+      context(),
+    );
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ id: 'new', base: MAIL });
+    expect(api.charactersApi.setItemArmorBase).toHaveBeenCalledWith(
+      ID,
+      SESSION_USER.id,
+      ITEM,
+      { base: MAIL, key },
+      'pt',
+    );
+  });
+
+  it.each([
+    { armorBase: MAIL },
+    { armorBase: 'chain-mail', key: '3d2c1b0a-9f8e-4d7c-8b6a-5f4e3d2c1b0a' },
+    { armorBase: `${MAIL}@x`, key: '3d2c1b0a-9f8e-4d7c-8b6a-5f4e3d2c1b0a' },
+    { armorBase: 'Chain Mail', key: '3d2c1b0a-9f8e-4d7c-8b6a-5f4e3d2c1b0a' },
+    { armorBase: '../x', key: '3d2c1b0a-9f8e-4d7c-8b6a-5f4e3d2c1b0a' },
+  ])('PATCH com armadura malformada ou sem chave responde 400 (%o)', async (body) => {
+    const res = await PATCH(jsonRequest(url, 'PATCH', body), context());
+    expect(res.status).toBe(400);
+    expect(api.charactersApi.setItemArmorBase).not.toHaveBeenCalled();
   });
 
   it('PATCH com equipped que não é booleano responde 400', async () => {

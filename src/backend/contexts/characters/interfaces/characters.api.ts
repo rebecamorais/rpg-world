@@ -2,6 +2,7 @@ import type { Coins } from '@shared/systems/dnd5e/coins';
 
 import type {
   AddInventoryItemInput,
+  ArmorBaseChoice,
   CoinsChange,
   QuantityChange,
 } from '../application/inventory/inventory.use-cases';
@@ -78,12 +79,20 @@ export const makeCharactersApi = (characterContext: CharacterContext) => ({
     characterContext.setItemQuantity(id, requesterId, itemId, quantity),
   removeItem: (id: string, requesterId: string, itemId: string) =>
     characterContext.removeItem(id, requesterId, itemId),
+  announceItemChange: (ref: string) => characterContext.announceItemChange(ref),
   setCoins: (id: string, requesterId: string, containerId: string, coins: Coins) =>
     characterContext.setCoins(id, requesterId, containerId, coins),
   changeItemQuantity: (id: string, requesterId: string, itemId: string, change: QuantityChange) =>
     characterContext.changeItemQuantity(id, requesterId, itemId, change),
   setItemEquipped: (id: string, requesterId: string, itemId: string, equipped: boolean) =>
     characterContext.setItemEquipped(id, requesterId, itemId, equipped),
+  setItemArmorBase: (
+    id: string,
+    requesterId: string,
+    itemId: string,
+    choice: ArmorBaseChoice,
+    locale?: string,
+  ) => characterContext.setItemArmorBase(id, requesterId, itemId, choice, locale),
   changeCoins: (id: string, requesterId: string, containerId: string, change: CoinsChange) =>
     characterContext.changeCoins(id, requesterId, containerId, change),
 

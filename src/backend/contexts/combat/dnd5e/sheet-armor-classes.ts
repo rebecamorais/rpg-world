@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
+import { type EntryRef, itemsOfEntries } from '@backend/contexts/items/dnd5e/armor-base';
 import type { ItemDto } from '@backend/contexts/items/domain/item.repo';
 
 import type { ClassContent } from '@shared/systems/dnd5e/class-resources';
@@ -60,26 +61,27 @@ export function sheetArmorClasses(
   async function equippedOf(ids: string[]): Promise<Map<string, CarriedItem[]>> {
     const { data, error } = await client
       .from('containers')
-      .select('character_id, inventory_items(item_ref)')
+      .select('character_id, inventory_items(item_ref, base_item_ref)')
       .in('character_id', ids)
       .eq('inventory_items.equipped', true);
     if (error) throw new Error(`Failed to read the equipped items: ${error.message}`);
-    const refs = new Map<string, string[]>();
+    const refs = new Map<string, EntryRef[]>();
     for (const { character_id: id, inventory_items: entries } of data) {
-      if (id) refs.set(id, [...(refs.get(id) ?? []), ...entries.map((entry) => entry.item_ref)]);
+      const mine = entries.map((entry) => ({ ref: entry.item_ref, base: entry.base_item_ref }));
+      if (id) refs.set(id, [...(refs.get(id) ?? []), ...mine]);
     }
     const entries = await Promise.all(
-      [...refs].map(async ([id, keys]) => {
-        let found: ItemDto[];
+      [...refs].map(async ([id, mine]) => {
+        let found: (ItemDto | null)[];
         try {
-          found = await items.onCharacter(id).findByKeys(keys);
+          // Per entry, by item and base: two "+1 Armor" of different armors are two items
+          found = await itemsOfEntries(items.onCharacter(id), mine);
         } catch (error) {
           // Only this character's AC is unknown; the others still get theirs
           console.error(`Failed to read the items of ${id} for its AC:`, error);
           return [];
         }
-        const byKey = new Map(found.map((item) => [item.key, item]));
-        const carried = keys.map((ref) => ({ ref, equipped: true, item: byKey.get(ref) ?? null }));
+        const carried = mine.map(({ ref }, i) => ({ ref, equipped: true, item: found[i] }));
         return [[id, carried] as const];
       }),
     );

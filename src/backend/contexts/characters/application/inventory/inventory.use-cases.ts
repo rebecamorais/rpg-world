@@ -1,3 +1,4 @@
+import { itemsOfEntries } from '@backend/contexts/items/dnd5e/armor-base';
 import type { ItemDto } from '@backend/contexts/items/domain/item.repo';
 
 import type { Coins } from '@shared/systems/dnd5e/coins';
@@ -41,6 +42,31 @@ export interface AddInventoryItemInput {
   key?: string;
   /** An undo brings the stack back equipped (only a weapon, armor or shield). */
   equipped?: boolean;
+  /**
+   * The armor a generic magic armor is made of (its full key): an undo brings the stack back with
+   * it. Only one the item accepts.
+   */
+  base?: string;
+}
+
+/**
+ * Refuses a base `item` doesn't accept (not one of its `armorBase.options`, an item that takes
+ * none, another book's): the item's own data says, never the name.
+ */
+export function assertArmorBase(item: ItemDto, base: string | undefined) {
+  if (base !== undefined && !item.armorBase?.options.includes(base)) {
+    throw new CharacterError(CharacterErrorCodes.ITEM_BASE_NOT_ALLOWED);
+  }
+}
+
+/** The item of one entry, made of its base. */
+export async function itemOfEntry(
+  items: ItemLookup,
+  entry: { ref: string; base: string | null },
+  locale?: string,
+): Promise<ItemDto | null> {
+  const [item] = await itemsOfEntries(items, [entry], locale);
+  return item;
 }
 
 /** What can be equipped: weapons, armor and shields (rolls design, section 5). */
@@ -57,13 +83,13 @@ export async function loadInventory(
   locale?: string,
 ): Promise<InventoryDto> {
   const { containers, items: entries } = await inventory.find(characterId);
-  const refs = entries.map((entry) => entry.ref);
-  const byKey = new Map((await items.findByKeys(refs, locale)).map((item) => [item.key, item]));
-  warnUnknownContentKeys('item', refs, byKey.keys());
-  return {
-    containers,
-    items: entries.map((entry) => ({ ...entry, item: byKey.get(entry.ref) ?? null })),
-  };
+  const found = await itemsOfEntries(items, entries, locale);
+  warnUnknownContentKeys(
+    'item',
+    entries.map((entry) => entry.ref),
+    found.flatMap((item) => (item ? [item.key] : [])),
+  );
+  return { containers, items: entries.map((entry, i) => ({ ...entry, item: found[i] })) };
 }
 
 export class GetInventoryUseCase {
@@ -90,7 +116,7 @@ export class AddInventoryItemUseCase {
   async execute(
     characterId: string,
     requesterId: string,
-    { ref, containerId, quantity, key, equipped }: AddInventoryItemInput,
+    { ref, containerId, quantity, key, equipped, base }: AddInventoryItemInput,
     locale?: string,
   ): Promise<InventoryItem> {
     await assertOwnsCharacter(this.characters, characterId, requesterId, 'write');
@@ -102,6 +128,7 @@ export class AddInventoryItemUseCase {
     if (equipped && !EQUIPPABLE.includes(found.category)) {
       throw new CharacterError(CharacterErrorCodes.ITEM_NOT_EQUIPPABLE);
     }
+    assertArmorBase(found, base);
 
     const entry = await this.inventory.addItem(
       characterId,
@@ -110,12 +137,12 @@ export class AddInventoryItemUseCase {
       quantity,
       key,
       equipped,
+      base,
     );
     if (!entry) throw new CharacterError(CharacterErrorCodes.CONTAINER_NOT_FOUND);
     if (entry.equipped) await this.characters.announceEquipment(characterId);
 
-    const [item] = await this.items.findByKeys([ref], locale);
-    return { ...entry, item: item ?? null };
+    return { ...entry, item: await itemOfEntry(this.items, entry, locale) };
   }
 }
 
@@ -169,6 +196,49 @@ export class SetInventoryItemEquippedUseCase {
     }
     await this.characters.announceEquipment(characterId);
     return { equipped };
+  }
+}
+
+/** Which armor a generic magic armor is made of, with an idempotency `key`. */
+export interface ArmorBaseChoice {
+  /** The base's full key, in the same book: one of the item's `armorBase.options`. */
+  base: string;
+  key: string;
+}
+
+export class SetInventoryItemBaseUseCase {
+  constructor(
+    private readonly characters: CharacterRepo,
+    private readonly inventory: InventoryRepo,
+    private readonly items: ItemLookup,
+  ) {}
+
+  /**
+   * Says which armor one of the entry's generic magic armors ("+1 Armor") is made of, in one
+   * database call (`set_inventory_item_base`): the only one changes in place; one of a stack joins
+   * the stack of that base (a new one when there is none) and the rest stay, no longer equipped.
+   * The same `key` again answers the same entry.
+   */
+  async execute(
+    characterId: string,
+    requesterId: string,
+    itemId: string,
+    { base, key }: ArmorBaseChoice,
+    locale?: string,
+  ): Promise<InventoryItem> {
+    await assertOwnsCharacter(this.characters, characterId, requesterId, 'write');
+    const { items: entries } = await this.inventory.find(characterId);
+    const entry = entries.find((e) => e.id === itemId);
+    if (!entry) throw new CharacterError(CharacterErrorCodes.ITEM_NOT_FOUND);
+    const lookup = itemsOf(this.items, characterId);
+    const item = await lookup.find(entry.ref);
+    if (!item) throw new CharacterError(CharacterErrorCodes.ITEM_BASE_NOT_ALLOWED);
+    assertArmorBase(item, base);
+
+    const saved = await this.inventory.setBase(characterId, itemId, base, key);
+    if (!saved) throw new CharacterError(CharacterErrorCodes.ITEM_NOT_FOUND);
+    if (entry.equipped || saved.equipped) await this.characters.announceEquipment(characterId);
+    return { ...saved, item: await itemOfEntry(lookup, saved, locale) };
   }
 }
 

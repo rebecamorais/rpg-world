@@ -28,6 +28,7 @@ import {
 import { DAMAGE_TYPES } from '@shared/systems/dnd5e/content/creature.schema';
 import { EDITIONS } from '@shared/systems/dnd5e/content/editions';
 import {
+  HOMEBREW_ARMOR_TYPES,
   HOMEBREW_ITEM_CATEGORIES,
   HOMEBREW_ITEM_DESCRIPTION_MAX,
   HOMEBREW_ITEM_NAME_MAX,
@@ -35,6 +36,7 @@ import {
   WEAPON_CATEGORIES,
   WEAPON_PROPERTIES,
   homebrewItemInputSchema,
+  isArmorCategory,
   weaponPropertyConflicts,
 } from '@shared/systems/dnd5e/homebrew/homebrew-item';
 
@@ -61,6 +63,14 @@ interface Draft {
   versatile: string;
   properties: Property[];
   range: string;
+  /** null: a damaged armor whose category can't be read; the person chooses. */
+  armorType: (typeof HOMEBREW_ARMOR_TYPES)[number] | null;
+  armorAc: string;
+  strength: string;
+  stealthDisadvantage: boolean;
+  shieldBonus: string;
+  /** An armor's or a shield's. */
+  magicBonus: string;
 }
 
 const EMPTY: Draft = {
@@ -76,16 +86,25 @@ const EMPTY: Draft = {
   versatile: '',
   properties: [],
   range: '',
+  armorType: 'light',
+  armorAc: '11',
+  strength: '',
+  stealthDisadvantage: false,
+  shieldBonus: '2',
+  magicBonus: '',
 };
+
+const textOf = (value: number | null | undefined) => (value == null ? '' : String(value));
 
 function draftOf(item: ItemDto | null, edition: Draft['edition']): Draft {
   if (!item) return { ...EMPTY, edition };
   return {
+    ...EMPTY,
     name: item.name,
     edition: item.edition,
-    category: item.category === 'weapon' ? 'weapon' : 'gear',
+    category: HOMEBREW_ITEM_CATEGORIES.find((value) => value === item.category) ?? 'gear',
     description: item.description ?? '',
-    weight: item.weight === null ? '' : String(item.weight),
+    weight: textOf(item.weight),
     weaponCategory: item.weaponCategory ?? 'simple',
     // Only a weapon has an assumed kind: gear turned into a weapon starts as a new one does
     weaponKind: item.weaponKind ?? (item.category === 'weapon' ? null : EMPTY.weaponKind),
@@ -96,6 +115,15 @@ function draftOf(item: ItemDto | null, edition: Draft['edition']): Draft {
       (WEAPON_PROPERTIES as readonly string[]).includes(code),
     ),
     range: item.range ?? '',
+    // A number that can't be read stays empty: the form never offers a made up one as the saved one
+    ...(item.category === 'armor' && {
+      armorType: HOMEBREW_ARMOR_TYPES.find((type) => type === item.armorType) ?? null,
+      armorAc: textOf(item.ac),
+      strength: textOf(item.strength),
+      stealthDisadvantage: item.stealthDisadvantage,
+    }),
+    ...(item.category === 'shield' && { shieldBonus: textOf(item.ac) }),
+    magicBonus: textOf(item.acBonus?.value),
   };
 }
 
@@ -108,7 +136,11 @@ const compact = (text: string) => text.replace(/\s/g, '').toLowerCase();
 /** What the server gets: only the fields that apply, the empty ones left out. */
 function inputOf(draft: Draft): unknown {
   const has = (code: Property) => draft.properties.includes(code);
-  const weight = draft.weight.trim() === '' ? undefined : Number(draft.weight.replace(',', '.'));
+  const numberOf = (text: string) =>
+    text.trim() === '' ? undefined : Number(text.replace(',', '.'));
+  const weight = numberOf(draft.weight);
+  const strength = numberOf(draft.strength);
+  const magicBonus = numberOf(draft.magicBonus);
   return {
     name: draft.name,
     edition: draft.edition,
@@ -125,10 +157,41 @@ function inputOf(draft: Draft): unknown {
         ...((has('A') || has('T')) && { range: compact(draft.range) }),
       },
     }),
+    ...(draft.category === 'armor' && {
+      armor: {
+        type: draft.armorType,
+        ac: numberOf(draft.armorAc),
+        ...(magicBonus !== undefined && { magicBonus }),
+        ...(strength !== undefined && { strength }),
+        ...(draft.stealthDisadvantage && { stealthDisadvantage: true }),
+      },
+    }),
+    ...(draft.category === 'shield' && {
+      shield: {
+        bonus: numberOf(draft.shieldBonus),
+        ...(magicBonus !== undefined && { magicBonus }),
+      },
+    }),
   };
 }
 
-type FieldError = 'name' | 'dice' | 'properties' | 'versatile' | 'range' | 'weight' | 'description';
+const FIELD_ERRORS = {
+  name: 'name',
+  weight: 'weight',
+  description: 'description',
+  'weapon.damage.dice': 'dice',
+  'weapon.properties': 'properties',
+  'weapon.versatile': 'versatile',
+  'weapon.range': 'range',
+  'armor.type': 'armorType',
+  'armor.ac': 'armorAc',
+  'armor.strength': 'strength',
+  'armor.magicBonus': 'magicBonus',
+  'shield.bonus': 'shieldBonus',
+  'shield.magicBonus': 'magicBonus',
+} as const;
+
+type FieldError = (typeof FIELD_ERRORS)[keyof typeof FIELD_ERRORS];
 
 /** The first problem of each field, by the schema's path, in the form's words. */
 function errorsOf(input: unknown): Partial<Record<FieldError, true>> {
@@ -136,14 +199,11 @@ function errorsOf(input: unknown): Partial<Record<FieldError, true>> {
   if (result.success) return {};
   const errors: Partial<Record<FieldError, true>> = {};
   for (const issue of result.error.issues) {
-    const [first, second, third] = issue.path;
-    if (first === 'name') errors.name = true;
-    else if (first === 'weight') errors.weight = true;
-    else if (first === 'description') errors.description = true;
-    else if (first === 'weapon' && second === 'damage' && third === 'dice') errors.dice = true;
-    else if (first === 'weapon' && second === 'properties') errors.properties = true;
-    else if (first === 'weapon' && second === 'versatile') errors.versatile = true;
-    else if (first === 'weapon' && second === 'range') errors.range = true;
+    const path = issue.path.join('.');
+    const field = Object.entries(FIELD_ERRORS).find(
+      ([prefix]) => path === prefix || path.startsWith(`${prefix}.`),
+    )?.[1];
+    if (field) errors[field] = true;
   }
   return errors;
 }
@@ -181,7 +241,10 @@ function ConflictTexts({
   );
 }
 
-/** Create or edit a homebrew weapon or item: a short form, the weapon part only for a weapon. */
+/**
+ * Create or edit a homebrew weapon, armor or item: a short form that shows only the fields of the
+ * chosen type.
+ */
 export function HomebrewItemDialog({
   item,
   defaultEdition = '2024',
@@ -212,6 +275,12 @@ export function HomebrewItemDialog({
   const input = inputOf(draft);
   const errors = submitted ? errorsOf(input) : {};
   const weapon = draft.category === 'weapon';
+  const armor = draft.category === 'armor';
+  // A saved armor or shield only turns into the other (the server's rule: a tab from before armor
+  // existed shows one as gear, and saving it as that would lose its numbers)
+  const categories = HOMEBREW_ITEM_CATEGORIES.filter(
+    (value) => !item || !isArmorCategory(item.category) || isArmorCategory(value),
+  );
   const needsRange = draft.properties.includes('A') || draft.properties.includes('T');
 
   const { formRef, showErrors, announcement, clearAnnouncement } = useFormErrors();
@@ -256,6 +325,12 @@ export function HomebrewItemDialog({
     versatile: t('versatile'),
     properties: t('properties'),
     range: t('range'),
+    armorType: t('armorType'),
+    armorAc: t('armorAc'),
+    strength: t('strength'),
+    stealthDisadvantage: t('stealthDisadvantage'),
+    shieldBonus: t('shieldBonus'),
+    magicBonus: t('magicBonus'),
   };
 
   // Not alerts: several at once would all be read. The focus goes to the first field with an error,
@@ -271,6 +346,37 @@ export function HomebrewItemDialog({
   const described = (field: FieldError, hint?: string) =>
     [hint, errors[field] ? `${id}-${field}-error` : undefined].filter(Boolean).join(' ') ||
     undefined;
+
+  /** A short whole number with its hint and error, for the armor and shield parts. */
+  const numberField = (
+    field: 'armorAc' | 'strength' | 'shieldBonus' | 'magicBonus',
+    { prefix }: { prefix?: string } = {},
+  ) => (
+    <div className="flex flex-col gap-1.5">
+      <Label htmlFor={`${id}-${field}`}>{fieldLabels[field]}</Label>
+      <div className="flex items-center gap-1.5">
+        {prefix && (
+          <span aria-hidden="true" className="text-muted-foreground font-mono">
+            {prefix}
+          </span>
+        )}
+        <Input
+          id={`${id}-${field}`}
+          value={draft[field]}
+          maxLength={2}
+          inputMode="numeric"
+          onChange={(e) => set(field, e.target.value)}
+          className="font-mono"
+          aria-invalid={!!errors[field]}
+          aria-describedby={described(field, `${id}-${field}-hint`)}
+        />
+      </div>
+      <p id={`${id}-${field}-hint`} className="text-muted-foreground text-caption">
+        {t(`${field}Hint`)}
+      </p>
+      {errorText(field)}
+    </div>
+  );
 
   return (
     <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
@@ -313,7 +419,7 @@ export function HomebrewItemDialog({
               id={`${id}-category`}
               value={draft.category}
               onValueChange={(value) => set('category', value as Category)}
-              options={HOMEBREW_ITEM_CATEGORIES.map((value) => ({
+              options={categories.map((value) => ({
                 value,
                 label: t(`categories.${value}`),
               }))}
@@ -471,6 +577,59 @@ export function HomebrewItemDialog({
                 {errorText('range')}
               </div>
             )}
+          </fieldset>
+        )}
+
+        {armor && (
+          <fieldset className="border-border flex flex-col gap-4 rounded-lg border p-3">
+            <legend className="text-label text-muted-foreground px-1">
+              {t('categories.armor')}
+            </legend>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor={`${id}-armorType`}>{t('armorType')}</Label>
+              <SelectField
+                id={`${id}-armorType`}
+                value={draft.armorType ?? ''}
+                onValueChange={(value) => set('armorType', value as Draft['armorType'])}
+                options={HOMEBREW_ARMOR_TYPES.map((value) => ({
+                  value,
+                  label: t(`armorTypes.${value}`),
+                }))}
+                placeholder={t('armorTypeChoose')}
+                aria-invalid={!!errors.armorType}
+                aria-describedby={described('armorType', `${id}-armorType-hint`)}
+              />
+              <p id={`${id}-armorType-hint`} className="text-muted-foreground text-caption">
+                {t('armorTypeHint')}
+              </p>
+              {errorText('armorType')}
+            </div>
+            <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-3">
+              {numberField('armorAc')}
+              {numberField('magicBonus', { prefix: '+' })}
+            </div>
+            {numberField('strength')}
+            <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={draft.stealthDisadvantage}
+                onChange={(e) => set('stealthDisadvantage', e.target.checked)}
+                className="focus-ring accent-primary size-4 shrink-0"
+              />
+              {t('stealthDisadvantage')}
+            </label>
+          </fieldset>
+        )}
+
+        {draft.category === 'shield' && (
+          <fieldset className="border-border rounded-lg border p-3">
+            <legend className="text-label text-muted-foreground px-1">
+              {t('categories.shield')}
+            </legend>
+            <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-3">
+              {numberField('shieldBonus', { prefix: '+' })}
+              {numberField('magicBonus', { prefix: '+' })}
+            </div>
           </fieldset>
         )}
 

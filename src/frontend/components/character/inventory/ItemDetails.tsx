@@ -28,6 +28,7 @@ export function ItemDetails({ item, nested = false }: { item: ItemDto; nested?: 
   if (item.value !== null) stats.push({ label: t('price'), value: fmt.price(item.value) });
   if (item.weight !== null) stats.push({ label: t('weight'), value: fmt.weight(item.weight) });
   if (item.ac !== null) stats.push({ label: t('ac'), value: String(item.ac) });
+  if (item.acBonus) stats.push({ label: t('magicBonus'), value: `+${item.acBonus.value}` });
   if (item.strength !== null) stats.push({ label: t('strength'), value: String(item.strength) });
   if (item.stealthDisadvantage) {
     stats.push({ label: t('stealth'), value: t('stealthDisadvantage') });

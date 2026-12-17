@@ -19,6 +19,11 @@ export interface CharacterRepo {
    * sheet, not even its revision. Best effort: the items are already saved.
    */
   announceEquipment(id: string): Promise<void>;
+  /**
+   * The same, for every character the signed-in person may write that has the item `ref` equipped:
+   * its rules changed (a homebrew armor edited by its author).
+   */
+  announceItemChange(ref: string): Promise<void>;
   delete(id: string): Promise<boolean>;
   /** Copies the owner's character (sheet, lore, spells; no avatar). Returns the copy's id. */
   duplicate(id: string, name: string): Promise<string>;

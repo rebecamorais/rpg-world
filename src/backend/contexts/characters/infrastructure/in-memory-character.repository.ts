@@ -70,6 +70,7 @@ export class InMemoryCharacterRepository implements CharacterRepo {
 
   // Nobody listens to the memory
   async announceEquipment(): Promise<void> {}
+  async announceItemChange(): Promise<void> {}
 
   private write(character: Character): void {
     const sheet = sheetFields(character);

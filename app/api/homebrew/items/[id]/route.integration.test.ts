@@ -74,6 +74,22 @@ describe('PUT /api/homebrew/items/:id de uma aba antiga (Integration)', () => {
       body: { error: 'homebrew_error_stale' },
     });
   });
+
+  it('a armadura: a aba de antes dela, que a vê como item comum, não a estraga', async () => {
+    const mail = {
+      name: 'Star mail',
+      edition: '2014',
+      category: 'armor',
+      armor: { type: 'medium', ac: 14 },
+    };
+    const saved = await create(mail);
+    expect(
+      await put(saved.id, saved.version, { name: 'Star mail', edition: '2014', category: 'gear' }),
+    ).toMatchObject({ status: 400, body: { error: 'homebrew_error_armor_category' } });
+    expect(
+      await put(saved.id, saved.version, { ...mail, armor: { type: 'medium', ac: 15 } }),
+    ).toMatchObject({ status: 200, body: { category: 'armor', ac: 15, armorType: 'medium' } });
+  });
 });
 
 /*

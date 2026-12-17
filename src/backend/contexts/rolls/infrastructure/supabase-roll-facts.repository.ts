@@ -93,14 +93,16 @@ export class SupabaseRollFactsRepository implements RollFactsRepo {
   private async stacks(characterId: string): Promise<CarriedStack[]> {
     const { data, error } = await this.client
       .from('containers')
-      .select('inventory_items(item_ref, equipped)')
+      .select('inventory_items(item_ref, base_item_ref, equipped)')
       .eq('character_id', characterId);
     if (error) throw failed('the containers', error);
+    type Row = { item_ref: string; base_item_ref: string | null; equipped: boolean };
+    // Actions name an item by its key alone, so a stack whose base was chosen (an armor, today)
+    // never stands in for one: only the stacks with no base
     const stacks: CarriedStack[] = (data ?? []).flatMap((row) =>
-      ((row.inventory_items ?? []) as { item_ref: string; equipped: boolean }[]).map((item) => ({
-        ref: item.item_ref,
-        equipped: item.equipped,
-      })),
+      ((row.inventory_items ?? []) as Row[])
+        .filter((item) => item.base_item_ref === null)
+        .map((item) => ({ ref: item.item_ref, equipped: item.equipped })),
     );
     // Only the equipped ones roll; the homebrew lookup skips the SRD keys on its own
     const own = await this.homebrew.findOnCharacter(
