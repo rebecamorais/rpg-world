@@ -38,6 +38,35 @@ remove_containers() { # every container run_psql started with this BACKUP_RUN
   [ -z "$left" ] || docker rm --force $left >/dev/null 2>&1 || true
 }
 
+# A step with a time limit; $step is its process while it runs. timeout puts the step in a process group
+# of its own and, when time runs out or it gets TERM, passes TERM to the whole group: npx, the node it
+# started, restore.sh and its docker. (--foreground would end only npx.) Out of the terminal's group, a
+# Ctrl-C doesn't reach the step: the caller ends it with end_step. timeout doesn't force what ignores
+# TERM: --kill-after kills only its own child (uutils), and only while that child lives (GNU too). So
+# after a step that ran out of time, and in end_step, what is left of the group gets SIGKILL.
+step=""
+run_limited() { # <seconds> <command...>
+  local status=0 traps stopping=""
+  traps="$(trap -p INT TERM)"
+  trap 'stopping=130' INT TERM # until $step is known, a signal waits: end_step must find the step
+  (exec timeout --kill-after=10 "$1" "${@:2}") &
+  step=$!
+  eval "${traps:-trap - INT TERM}"
+  [ -z "$stopping" ] || exit "$stopping"
+  wait "$step" || status=$?
+  case "$status" in 124 | 137) kill_step_group ;; esac
+  step=""
+  return "$status"
+}
+kill_step_group() { kill -KILL -- "-$step" 2>/dev/null || true; } # timeout led the group
+end_step() { # the running step, if any, and everything it started
+  [ -n "$step" ] || return 0
+  kill -TERM "$step" 2>/dev/null || true # timeout passes it to the whole group
+  wait "$step" 2>/dev/null || true
+  kill_step_group # what ignored TERM, or outlived timeout's own child
+  step=""
+}
+
 # Runs a command with its output in $work/out and its errors in $work/err. Apart, because Docker also
 # talks on stderr (the first run downloads the image), and that is not part of an answer.
 capture() { "$@" >"$work/out" 2>"$work/err"; }

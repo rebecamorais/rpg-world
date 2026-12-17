@@ -178,7 +178,7 @@ for attempt in {1..240}; do
   [ "$attempt" != 240 ] || { cat "$output" >&2; die "the upload did not time out"; }
   sleep 0.5
 done
-# timeout has returned; what it ended gets 10 s to go before it is forced
+# timeout has returned, and run_limited has killed what was left of the step: give it a moment to go
 for attempt in {1..20}; do
   [ -n "$(uploads)" ] || break
   [ "$attempt" != 20 ] || { ps -o pid,pgid,args -p "$(uploads | paste -sd,)" >&2; die "the upload went on after its time ran out"; }

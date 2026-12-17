@@ -68,17 +68,13 @@ begin() { # <stage>: the time since the last one goes to the report
 
 report=""
 restoring=""
-step="" # the process of the limited step running now
 exec 3>&1 4>&2
 finish() {
   local status=$?
   trap - EXIT
   exec >&3 2>&4    # a signal may come while hidden sends the output to a file
   trap '' INT TERM # a second Ctrl-C must not stop the cleanup
-  if [ -n "$step" ]; then # first: nothing may still be writing to the project
-    kill -TERM "$step" 2>/dev/null || true # timeout passes it to the whole step, and forces it after 10 s
-    wait "$step" 2>/dev/null || true
-  fi
+  end_step # first: nothing may still be writing to the project
   remove_containers
   if [ -n "$report" ]; then
     begin ""
@@ -106,21 +102,13 @@ hidden() { # <command...>
   [ "$status" != 0 ] || return 0
   remove_containers
   cat "$work/out" "$work/err" | tail -20 | helper redact >&2
-  # 124 from this computer's timeout, 143 from the container's, 137 when it had to be forced
+  # 124 from this computer's timeout, 143 from the container's, 137 when timeout had to force its own child
   case "$status" in 124 | 137 | 143) echo "It did not finish in time." >&2 ;; esac
   return 1
 }
-# A step that talks to the project. timeout puts it in a process group of its own and, when time runs
-# out, ends the whole group: npx, the node it started, restore.sh and its docker. (--foreground would end
-# only npx.) Out of the terminal's group, a Ctrl-C doesn't reach the step: finish ends it.
-limited() { # <command...>
-  local status=0
-  (on_target exec timeout --kill-after=10 "$step_limit" "$@") &
-  step=$!
-  wait "$step" || status=$?
-  step=""
-  return "$status"
-}
+# A step that talks to the project, ended whole when its time runs out (run_limited, in lib.sh); a
+# Ctrl-C doesn't reach it, finish ends it
+limited() { on_target run_limited "$step_limit" "$@"; } # <command...>
 ask() { # <sql>: the answer goes to $answer
   hidden on_target query "$1" && answer="$(cat "$work/out")"
 }
