@@ -87,6 +87,8 @@ beforeEach(() => {
   };
   api.get.mockImplementation(async (url: string) => {
     if (url.includes('content/classes')) return srdClass('2014', 'warlock');
+    // The sheet's other cards read the inventory too (the automatic AC does): an empty one, not the sheet
+    if (url.includes('/inventory')) return { containers: [], items: [] };
     const now = structuredClone(server.stored);
     if (server.getDelay) await new Promise((resolve) => setTimeout(resolve, server.getDelay));
     return now;
