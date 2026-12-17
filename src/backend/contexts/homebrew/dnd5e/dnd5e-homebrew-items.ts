@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import type { ItemCatalog, ItemDto } from '@backend/contexts/items/domain/item.repo';
 
+import { assumedWeaponKind } from '@shared/systems/dnd5e/actions/weapon-bases';
 import { editionSource } from '@shared/systems/dnd5e/content/editions';
 import {
   type HomebrewItemInput,
@@ -14,6 +15,7 @@ import {
 import { toDbSystem } from '@shared/systems/registry';
 
 import { type HomebrewKind, HomebrewLibrary } from '../application/homebrew-library';
+import { HomebrewError, HomebrewErrorCodes } from '../domain/HomebrewError';
 import type { HomebrewEntry, HomebrewEntryRepo } from '../domain/homebrew-entry.repo';
 
 /*
@@ -27,13 +29,18 @@ const SYSTEM = toDbSystem('dnd5e');
 /**
  * The entry as an item. Stored data that fails the schema (a write that skipped the app) is still
  * shown, with the fields that can be read, rather than breaking the sheet; marked `invalid`, so
- * nothing rolls from it.
+ * nothing rolls from it. So is a weapon saved as melee or ranged (by the version that asks, #419)
+ * when its properties alone say the other: this version builds the actions from the properties, and
+ * a ranged dart would roll as a melee weapon.
  */
 export function toHomebrewItemDto(entry: HomebrewEntry): ItemDto {
   const raw = { ...(entry.data as object), name: entry.name };
   const parsed = homebrewItemStoredSchema.safeParse(raw);
   const item = parsed.success ? parsed.data : salvageHomebrewItem(raw);
   const weapon = item.weapon;
+  const otherKind =
+    weapon?.weaponKind !== undefined &&
+    weapon.weaponKind !== assumedWeaponKind(weapon.properties ?? []);
   const edition = item.edition === '2014' ? '2014' : '2024';
   return {
     key: homebrewItemKey(entry.id),
@@ -57,9 +64,10 @@ export function toHomebrewItemDto(entry: HomebrewEntry): ItemDto {
       updatedAt: entry.updatedAt,
       archived: entry.archivedAt !== null,
       rulesSource: editionSource(edition),
-      ...(!parsed.success && { invalid: true as const }),
+      ...((!parsed.success || otherKind) && { invalid: true as const }),
     },
     ...(weapon?.weaponCategory && { weaponCategory: weapon.weaponCategory }),
+    ...(weapon?.weaponKind && { weaponKind: weapon.weaponKind }),
   };
 }
 
@@ -76,6 +84,28 @@ const ITEM_KIND: HomebrewKind<HomebrewItemInput, ItemDto> = {
 export class HomebrewItems extends HomebrewLibrary<HomebrewItemInput, ItemDto> {
   constructor(repo: HomebrewEntryRepo) {
     super(repo, ITEM_KIND);
+  }
+
+  /**
+   * This version's form doesn't send melee or ranged: the saved one stays, or a dart saved by the
+   * version that asks (#419) would turn into a melee weapon with nobody choosing so. Properties that
+   * don't fit the saved one are then refused, like any other contradiction. An old version is
+   * refused first, as stale: the contradiction would be with an edit the person hasn't seen.
+   */
+  async update(ownerId: string, id: string, input: unknown): Promise<ItemDto> {
+    const { weapon, updatedAt } = (input ?? {}) as { weapon?: unknown; updatedAt?: unknown };
+    if (typeof weapon !== 'object' || !weapon || 'weaponKind' in weapon) {
+      return super.update(ownerId, id, input);
+    }
+    const saved = await this.findEditable(ownerId, id);
+    if (saved && updatedAt !== undefined && updatedAt !== saved.updatedAt) {
+      throw new HomebrewError(HomebrewErrorCodes.STALE);
+    }
+    const weaponKind = saved && toHomebrewItemDto(saved).weaponKind;
+    return super.update(ownerId, id, {
+      ...(input as object),
+      weapon: { ...weapon, ...(weaponKind && { weaponKind }) },
+    });
   }
 }
 
