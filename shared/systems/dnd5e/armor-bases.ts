@@ -86,3 +86,9 @@ export const MAGIC_ARMOR_BONUS: Readonly<Record<string, number>> = {
   'glamoured-studded-leather': 1,
   ...Object.fromEntries(DRAGONS.map((dragon) => [`${dragon}-dragon-scale-mail`, 1])),
 };
+
+/**
+ * Armor anyone counts as trained with: the Elven Chain, "considered proficient with this armor even
+ * if you lack proficiency with medium armor" (5.1 p. 220, 5.2.1 p. 220).
+ */
+export const ALWAYS_TRAINED_ARMOR: readonly string[] = ['elven-chain'];

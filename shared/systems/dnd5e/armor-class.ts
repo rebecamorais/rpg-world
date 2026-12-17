@@ -3,9 +3,9 @@ import { getModifier } from './calculations';
 import type { Edition } from './content/editions';
 
 /*
- * The AC the equipped items give (FICHA-12, milestone A2 of docs/plans/2026-12-14-armadura-homebrew-
- * preparo.md): one sum for the SRD's armor and, later, the homebrew's. Pure, and nothing on screen
- * uses it yet: the AC of a sheet is still the number the person typed.
+ * The AC the equipped items give (FICHA-12, docs/plans/2026-12-14-armadura-homebrew-preparo.md): one
+ * sum for the SRD's armor and, later, the homebrew's. Pure: `sheet-armor-class.ts` reads the sheet
+ * and calls it, on the screen and on the server alike.
  *
  * SRD 5.1 pp. 62-64 and SRD 5.2.1 p. 92: light armor adds the whole Dexterity modifier, medium
  * at most 2, heavy none; a shield adds its own; one armor and one shield at a time.
@@ -25,37 +25,59 @@ export interface ArmorItem {
   armorType?: ArmorId;
 }
 
+/**
+ * The ways a class gives to calculate the AC with no armor on, instead of 10 + Dexterity.
+ * - Barbarian's Unarmored Defense: 10 + DEX + CON, a shield allowed (5.1 p. 8, 5.2.1 p. 29).
+ * - Monk's: 10 + DEX + WIS, only without a shield (5.1 p. 26, 5.2.1 p. 50).
+ * - Draconic Resilience: 13 + DEX in 2014 (5.1 p. 45), 10 + DEX + CHA in 2024 (5.2.1 p. 69).
+ */
+const UNARMORED_FORMULAS = {
+  barbarian: { base: 10, ability: 'CON', shield: true },
+  monk: { base: 10, ability: 'WIS', shield: false },
+  'draconic-2014': { base: 13, ability: null, shield: true },
+  'draconic-2024': { base: 10, ability: 'CHA', shield: true },
+} as const;
+
+export type UnarmoredFormula = keyof typeof UNARMORED_FORMULAS;
+
+/** The abilities an AC may read. */
+export const ARMOR_CLASS_ABILITIES = ['DEX', 'CON', 'WIS', 'CHA'] as const;
+type ArmorClassAbility = (typeof ARMOR_CLASS_ABILITIES)[number];
+
 export interface ArmorClassRequest {
   equipped: readonly ArmorItem[];
-  dexterity: number;
+  attributes: Record<ArmorClassAbility, number>;
   /** A sheet that never chose one follows 2014, as its rolls do. */
   edition: Edition | undefined;
   /** Trained (2024) or proficient (2014) with shields. */
   shieldTraining: boolean;
-  /** The class id of `classes.json`, when known: the Monk's formula doesn't allow a shield. */
-  classId?: string;
-  /** Ids of the class features the character has reached. */
-  features: readonly string[];
+  /** The formulas the character has; what they wear decides whether one applies. */
+  formulas: readonly UnarmoredFormula[];
 }
 
-type ArmorClassPart =
+export type ArmorClassPart =
   | { source: 'unarmored'; value: 10 }
+  | { source: 'formula'; formula: UnarmoredFormula; value: number }
+  | { source: 'ability'; ability: ArmorClassAbility; value: number }
   | { source: 'armor' | 'shield'; ref: string; value: number }
   | {
       source: 'dexterity';
       value: number;
-      /** The armor's limit, when it cut the modifier. */ max?: number;
+      /** The armor's limit, when it cut the modifier. */
+      max?: number;
     };
 
 /**
- * What these items and features may add and the sum leaves out, so a screen can say so instead of
+ * What these items and features may add and the sum leaves out, so the screen can say so instead of
  * hiding it. Not a complete list: what the sheet can't equip or doesn't know (Ring of Protection,
- * Mage Armor, the Defense fighting style) and the Defender's bonus, split each turn, wait for A6.
+ * Mage Armor, the Defense fighting style, the Defender's bonus, split each turn) has no entry.
  */
-type ArmorClassGap =
+export type ArmorClassGap =
   | { code: 'magic-bonus'; ref: string; value: number }
-  /** Another way to calculate the AC with no armor on, which the app doesn't compute yet. */
-  | { code: 'class-formula'; feature: string }
+  /** Another formula the character has, which gives less than the one in use. */
+  | { code: 'lower-formula'; formula: UnarmoredFormula; total: number }
+  /** The Monk's formula, lost while a shield is in hand (even one that adds nothing). */
+  | { code: 'formula-without-shield'; formula: UnarmoredFormula }
   /** 2024: a shield only adds its AC to whoever is trained with it. */
   | { code: 'shield-untrained'; ref: string };
 
@@ -76,33 +98,45 @@ const DEXTERITY_LIMIT: Record<Exclude<ArmorId, 'shield'>, number> = {
 /** A magic shield without its own number ("Shield, +1") is still a shield. */
 const SHIELD_BONUS = 2;
 
-/** Features that give another formula for the AC while wearing no armor (both books). */
-const UNARMORED_FORMULAS: readonly string[] = [
-  'unarmored-defense',
-  // Draconic Resilience is part of the subclass's first feature in both books' data
-  'draconic-bloodline',
-  'draconic-sorcery',
-];
-
 const unknown = (
   reason: Extract<SuggestedArmorClass, { known: false }>['reason'],
   items: readonly ArmorItem[],
 ): SuggestedArmorClass => ({ known: false, reason, refs: items.map(({ ref }) => ref) });
 
+const sum = (parts: readonly ArmorClassPart[]) =>
+  parts.reduce((total, { value }) => total + value, 0);
+
+function formulaParts(
+  formula: UnarmoredFormula,
+  attributes: ArmorClassRequest['attributes'],
+): ArmorClassPart[] {
+  const { base, ability } = UNARMORED_FORMULAS[formula];
+  return [
+    { source: 'formula', formula, value: base },
+    { source: 'dexterity', value: getModifier(attributes.DEX) },
+    ...(ability
+      ? [{ source: 'ability' as const, ability, value: getModifier(attributes[ability]) }]
+      : []),
+  ];
+}
+
+/**
+ * The AC of what is equipped. The formulas never add up: "If a rule gives you another base AC
+ * calculation, you choose which calculation to use; you can't use more than one" (5.2.1 p. 177; the
+ * features of 5.1 each say what the AC equals). The best one is picked, and the others are named.
+ */
 export function suggestArmorClass({
   equipped,
-  dexterity,
+  attributes,
   edition,
   shieldTraining,
-  classId,
-  features,
+  formulas,
 }: ArmorClassRequest): SuggestedArmorClass {
   const armors = equipped.filter(({ category }) => category === 'armor');
   const shields = equipped.filter(({ category }) => category === 'shield');
   if (armors.length > 1) return unknown('several-armors', armors);
   if (shields.length > 1) return unknown('several-shields', shields);
 
-  const parts: ArmorClassPart[] = [];
   const notCounted: ArmorClassGap[] = [];
   const noteMagic = ({ id, ref }: ArmorItem) => {
     if (Object.hasOwn(MAGIC_ARMOR_BONUS, id)) {
@@ -110,18 +144,25 @@ export function suggestArmorClass({
     }
   };
 
-  const modifier = getModifier(dexterity);
   const [armor] = armors;
+  const [shield] = shields;
+  const shieldCounts = shield !== undefined && (edition !== '2024' || shieldTraining);
+  const shieldParts: ArmorClassPart[] = shieldCounts
+    ? [{ source: 'shield', ref: shield.ref, value: shield.ac ?? SHIELD_BONUS }]
+    : [];
+
+  const modifier = getModifier(attributes.DEX);
+  let base: ArmorClassPart[];
   if (armor) {
     const { ac, armorType } = armor;
     if (ac === null || !armorType || armorType === 'shield')
       return unknown('unknown-armor', armors);
     const max = DEXTERITY_LIMIT[armorType];
-    parts.push({ source: 'armor', ref: armor.ref, value: ac });
+    base = [{ source: 'armor', ref: armor.ref, value: ac }];
     // Heavy armor ignores the modifier, a negative one too ("doesn't let you add... but doesn't
     // penalize you either"); the medium limit only cuts a high one
     if (armorType !== 'heavy') {
-      parts.push({
+      base.push({
         source: 'dexterity',
         value: Math.min(modifier, max),
         ...(modifier > max && { max }),
@@ -129,25 +170,34 @@ export function suggestArmorClass({
     }
     noteMagic(armor);
   } else {
-    parts.push({ source: 'unarmored', value: 10 }, { source: 'dexterity', value: modifier });
-    // "While you are wearing no armor and not wielding a shield": the Barbarian's allows one
-    const shieldRulesItOut = classId === 'monk' && shields.length > 0;
-    for (const feature of UNARMORED_FORMULAS) {
-      if (features.includes(feature) && !shieldRulesItOut)
-        notCounted.push({ code: 'class-formula', feature });
+    const plain: ArmorClassPart[] = [
+      { source: 'unarmored', value: 10 },
+      { source: 'dexterity', value: modifier },
+    ];
+    const allowed = formulas.filter((formula) => !shield || UNARMORED_FORMULAS[formula].shield);
+    const others = allowed.map((formula) => ({
+      formula,
+      parts: formulaParts(formula, attributes),
+    }));
+    // On a tie the class's own, which is the one the person expects to see
+    base = others.reduce((best, { parts }) => (sum(parts) >= sum(best) ? parts : best), plain);
+    for (const { formula, parts } of others) {
+      if (parts !== base)
+        notCounted.push({
+          code: 'lower-formula',
+          formula,
+          total: sum(parts) + sum(shieldParts),
+        });
+    }
+    for (const formula of formulas) {
+      if (!allowed.includes(formula)) notCounted.push({ code: 'formula-without-shield', formula });
     }
   }
 
-  const [shield] = shields;
-  if (shield && edition === '2024' && !shieldTraining) {
-    notCounted.push({ code: 'shield-untrained', ref: shield.ref });
-  } else if (shield) {
-    parts.push({ source: 'shield', ref: shield.ref, value: shield.ac ?? SHIELD_BONUS });
-    noteMagic(shield);
-  }
-
+  if (shield && !shieldCounts) notCounted.push({ code: 'shield-untrained', ref: shield.ref });
+  else if (shield) noteMagic(shield);
   equipped.filter(({ category }) => category === 'weapon').forEach(noteMagic);
 
-  const total = parts.reduce((sum, { value }) => sum + value, 0);
-  return { known: true, total, parts, notCounted };
+  const parts = [...base, ...shieldParts];
+  return { known: true, total: sum(parts), parts, notCounted };
 }
