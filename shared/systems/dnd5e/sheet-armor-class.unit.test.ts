@@ -11,6 +11,8 @@ import {
   type CarriedItem,
   type SheetArmorClass,
   sheetArmorClass,
+  sheetClassId,
+  storedArmorClass,
 } from './sheet-armor-class';
 
 const ATTRIBUTES = { STR: 10, DEX: 16, CON: 14, INT: 10, WIS: 18, CHA: 12 };
@@ -336,6 +338,27 @@ describe('dados estragados', () => {
       expect(read({ ...(sheet as object), acAutomatic: undefined }, [CHAIN_MAIL]).value).toBe(12);
     },
   );
+});
+
+describe('o que a ficha salvou', () => {
+  it.each([
+    [17, 17],
+    [0, 10],
+    [undefined, 10],
+    [null, 10],
+  ])('CA digitada salva %s se lê %s, na ficha e no combate', (saved, ac) => {
+    expect(storedArmorClass(saved)).toBe(ac);
+  });
+
+  it.each([
+    ['Bárbaro', 'barbarian'],
+    ['', null],
+    [5, null],
+    [null, null],
+    [{ name: 'fighter' }, null],
+  ])('classe salva %j: %s, sem quebrar', (saved, classId) => {
+    expect(sheetClassId(saved)).toBe(classId);
+  });
 });
 
 describe('propriedades', () => {

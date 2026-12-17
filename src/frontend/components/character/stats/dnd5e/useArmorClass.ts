@@ -4,8 +4,7 @@ import { useCharacterMeta, useLoadedCharacter } from '@frontend/context/Characte
 import { useClassResources } from '@frontend/hooks/useClassResources';
 import { useInventory } from '@frontend/hooks/useInventory';
 
-import { matchClassId } from '@shared/systems/dnd5e/class-match';
-import { sheetArmorClass } from '@shared/systems/dnd5e/sheet-armor-class';
+import { sheetArmorClass, sheetClassId } from '@shared/systems/dnd5e/sheet-armor-class';
 
 /**
  * The AC of the sheet on screen, unsaved edits included: the number in force and where it comes
@@ -14,7 +13,8 @@ import { sheetArmorClass } from '@shared/systems/dnd5e/sheet-armor-class';
 export function useArmorClass() {
   const character = useLoadedCharacter();
   const { id } = useCharacterMeta();
-  const classId = matchClassId(character.class);
+  // A damaged class (not text) has no formula: the AC says it can't read the sheet
+  const classId = sheetClassId(character.class);
   const { content, loading: classLoading } = useClassResources(
     character.edition ?? '2014',
     classId,

@@ -154,6 +154,15 @@ describe('CA da ficha', () => {
     ).toBeInTheDocument();
   });
 
+  it('classe salva estragada (não é texto): a ficha abre, sem número e com o motivo', async () => {
+    equip(MAIL);
+    renderBlock({ ...automatic, class: 5 as never });
+    expect(field()).toHaveValue('');
+    expect(screen.getByTestId('elsewhere')).toHaveTextContent(t.unknown);
+    const dialog = await openDialog();
+    expect(dialog.getByText(t.reasons['unreadable-sheet'])).toBeInTheDocument();
+  });
+
   it('item que saiu do catálogo aparece pelo id do livro', async () => {
     equip(GONE);
     renderBlock(automatic);

@@ -10,7 +10,7 @@ import {
   suggestArmorClass,
 } from './armor-class';
 import { classDefaults } from './class-defaults';
-import { type ClassId, matchClassIds } from './class-match';
+import { type ClassId, matchClassId, matchClassIds } from './class-match';
 import { type ClassContent, matchSubclass } from './class-resources';
 import { ATTRIBUTE_KEYS } from './constants';
 import type { Edition } from './content/editions';
@@ -148,6 +148,20 @@ function armorTraining(
   });
   // The player's own text has no id, and no armor of the tables is named by it
   return new Set(armor.filter(({ active }) => active).map(({ id }) => id));
+}
+
+/**
+ * The typed AC as saved, for whoever reads it from the database (the sheet's mapper and the combat).
+ * 0, or nothing saved, is "no AC typed" and reads as the 10 every sheet starts with: what the
+ * sheet has always shown on opening, so the combat shows the same.
+ */
+export function storedArmorClass(saved: unknown): number {
+  return (saved as number) || 10;
+}
+
+/** The SRD class of a sheet's class text; null for anything else, a damaged value included. */
+export function sheetClassId(classText: unknown): ClassId | null {
+  return typeof classText === 'string' ? matchClassId(classText) : null;
 }
 
 export function sheetArmorClass(sheet: ArmorClassSheet, data: ArmorClassData): SheetArmorClass {

@@ -2,13 +2,14 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 import type { ItemDto } from '@backend/contexts/items/domain/item.repo';
 
-import { matchClassId } from '@shared/systems/dnd5e/class-match';
 import type { ClassContent } from '@shared/systems/dnd5e/class-resources';
 import type { Edition } from '@shared/systems/dnd5e/content/editions';
 import {
   type ArmorClassSheet,
   type CarriedItem,
   sheetArmorClass,
+  sheetClassId,
+  storedArmorClass,
 } from '@shared/systems/dnd5e/sheet-armor-class';
 import type { CharacterKind } from '@shared/types/character';
 
@@ -34,7 +35,7 @@ interface Sources {
 function toSheet(row: ArmorClassRow): ArmorClassSheet {
   const data = (row.system_data ?? {}) as Partial<ArmorClassSheet>;
   return {
-    ac: data.ac ?? 10,
+    ac: storedArmorClass(data.ac),
     acAutomatic: data.acAutomatic,
     kind: row.kind as CharacterKind,
     edition: data.edition,
@@ -88,7 +89,7 @@ export function sheetArmorClasses(
   /** An automatic sheet's AC; null when it can't be calculated, damaged data included. */
   function automaticValue(sheet: ArmorClassSheet, equipped: CarriedItem[] | null): number | null {
     try {
-      const classId = matchClassId(sheet.class);
+      const classId = sheetClassId(sheet.class);
       const content = classId ? classes.resources(sheet.edition ?? '2014', classId) : null;
       return sheetArmorClass(sheet, { items: equipped, content }).value;
     } catch (error) {

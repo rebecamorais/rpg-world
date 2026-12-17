@@ -51,7 +51,8 @@ describe('CA das fichas no combate', () => {
     ]);
     expect([...acs]).toEqual([
       ['old', 17],
-      ['zero', 0],
+      // 0 is "no AC typed": 10, as the sheet itself shows it
+      ['zero', 10],
       ['bare', 10],
       ['empty', 10],
     ]);
