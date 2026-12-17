@@ -22,6 +22,9 @@ describe('undisclosedWhat', () => {
       'action:undisclosed:damage:0',
     ],
     ['spell:dnd5e:srd-5.2:spell:cure-wounds:healing:0:1', 'action:undisclosed:healing'],
+    // Numbers of more than one digit too: the route checks them, this only hides them
+    ['spell:x:damage:12:3', 'action:undisclosed:damage:0'],
+    ['spell:x:healing:1:10', 'action:undisclosed:healing'],
   ])('%s vira %s', (what, expected) => {
     expect(undisclosedWhat(what)).toBe(expected);
   });

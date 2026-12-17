@@ -279,6 +279,30 @@ describe('crítico: só no dano de uma magia de ataque (SRD 5.1 p. 96, SRD 5.2.1
   );
 });
 
+describe('cura numa magia com ataque (homebrew): nem assim é crítica', () => {
+  it('o crítico vale só para o dano', () => {
+    const spell: RollSpell = {
+      key: 'dnd5e:homebrew:spell:00000000-0000-4000-8000-000000000002',
+      name: 'Life Leech',
+      level: 1,
+      prepared: true,
+      mechanics: {
+        attack: 'melee',
+        effects: [
+          { kind: 'damage', damageType: 'necrotic', formula: '2d6' },
+          { kind: 'healing', formula: '1d6' },
+        ],
+      },
+    };
+    expect(
+      prepare(sheet(), spellLineWhat(spell.key, 'damage', 0, 1), spell).noCritical,
+    ).toBeUndefined();
+    expect(prepare(sheet(), spellLineWhat(spell.key, 'healing', 1, 1), spell).noCritical).toBe(
+      true,
+    );
+  });
+});
+
 describe('o que não rola', () => {
   it('magia sem mecânica (Escudo): o dano não existe, só o ataque, como antes', async () => {
     const shield = await srd(SHIELD);
@@ -329,6 +353,7 @@ describe('níveis de espaço oferecidos', () => {
   it('os níveis da ficha a partir do da magia, em ordem e sem repetir', () => {
     expect(castLevels(1, [3, 1, 2, 3])).toEqual([1, 2, 3]);
     expect(castLevels(3, [1, 2, 5, 3])).toEqual([3, 5]);
+    expect(castLevels(8, [9, 8])).toEqual([8, 9]);
   });
 
   it('sem nenhum espaço que sirva: do nível da magia ao 9 (rolar não gasta: R400)', () => {
