@@ -22,12 +22,6 @@ import { type RollSpell, spellcastingOf } from '@shared/systems/dnd5e/dice/spell
 import type { DamageLine } from './ActionCards';
 
 /**
- * The sheet on screen as the rolls read it (plan of #366, decision 4): the same `rollSheetOf`,
- * `checkDisplay` and `battleActions` the server uses, with the class content the Status already
- * loads and the character's own containers. The numbers shown are the ones the route adds, and a
- * local roll sums the same.
- */
-/**
  * The backpack as the actions see it. Actions name an item by its key alone (`gen:<key>:…`), so
  * only stacks with no base take part: a stack whose base was chosen (an armor, today) never stands
  * in for another.
@@ -39,6 +33,12 @@ export function actionStacks(entries: readonly InventoryItem[]) {
   return { stacks, byRef };
 }
 
+/**
+ * The sheet on screen as the rolls read it (plan of #366, decision 4): the same `rollSheetOf`,
+ * `checkDisplay` and `battleActions` the server uses, with the class content the Status already
+ * loads and the character's own containers. The numbers shown are the ones the route adds, and a
+ * local roll sums the same.
+ */
 export function useSheetRolls(
   characterId: string,
   /** Read the sheet's spells: only once the Spells group is opened (the spellbook may have them). */
