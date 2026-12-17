@@ -1,7 +1,9 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { toast } from 'sonner';
 
+import { usePactSlots } from '@frontend/components/character/magic-system/dnd5e/usePactSlots';
 import { UsePips } from '@frontend/components/character/stats/UsePips';
 import { RulesBlocks } from '@frontend/components/content/RulesBlocks';
 import { UntranslatedNotice } from '@frontend/components/content/UntranslatedNotice';
@@ -19,6 +21,7 @@ import { cn } from '@frontend/lib/utils';
 import { recoveryOn } from '@shared/systems/dnd5e/class-resources';
 import type { ResourceBox } from '@shared/systems/dnd5e/class-resources';
 import { editionSource } from '@shared/systems/dnd5e/content/editions';
+import { pactSlotsBackFrom, setPactUsed } from '@shared/systems/dnd5e/pact-slots';
 
 const RESTS = ['short', 'long'] as const;
 const REST_LABEL = { short: 'shortRest', long: 'longRest' } as const;
@@ -26,14 +29,27 @@ const REST_LABEL = { short: 'shortRest', long: 'longRest' } as const;
 /** The class resources (Rage, Ki…) with their uses, next to the death saves. */
 export function ResourcesCard({ boxes }: { boxes: ResourceBox[] }) {
   const t = useTranslations('classResources');
+  const tMagic = useTranslations('magicSystem');
   const character = useLoadedCharacter();
+  const { pact, content } = usePactSlots();
   const { saveNow } = useCharacterActions();
   const { readOnly, pagesPath } = useSheetSource(character.id, character.system);
   // The book the rules texts come from, for the condition links in them
   const source = editionSource(character.edition);
 
   // Shown at once and saved in the background, one save after the other (see saveNow)
-  const spend = (key: string, used: number) => saveNow(setResourceUsed(key, used));
+  const spend = async (box: ResourceBox, used: number) => {
+    // What the use gives back (Magical Cunning, Eldritch Master) is offered, never applied alone
+    const back = used > box.used ? pactSlotsBackFrom(box.key, character, pact) : 0;
+    await saveNow(setResourceUsed(box.key, used));
+    if (back === 0) return;
+    toast(tMagic('pactOffer', { name: box.name }), {
+      action: {
+        label: tMagic('pactOfferAction', { count: back }),
+        onClick: () => saveNow(setPactUsed(content, (now) => now - back)).catch(() => {}),
+      },
+    });
+  };
 
   return (
     // Same frame as the cards around it (death saves, saving throws): title with its icon, and the
@@ -135,7 +151,7 @@ export function ResourcesCard({ boxes }: { boxes: ResourceBox[] }) {
                 asNumber={box.unit === 'hit-points'}
                 disabled={readOnly}
                 data-rest-focus={index === 0}
-                onChange={(used) => spend(box.key, used)}
+                onChange={(used) => spend(box, used)}
               />
             </li>
           ))}

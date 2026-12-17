@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
+import { PactSlotsSettings } from '@frontend/components/character/magic-system/dnd5e/PactSlotsSettings';
 import { Button } from '@frontend/components/ui/button';
 import {
   DialogClose,
@@ -115,6 +116,7 @@ export const CombatStatsDialog = ({
             </TabsList>
 
             <TabsContent value="slots" className="mt-4 space-y-1">
+              <PactSlotsSettings />
               {/* Names the group of steppers below: a <label> needs a single control to point at */}
               <p id="spell-slots-capacity" className="text-label text-muted-foreground mb-2">
                 {tm('slotsCapacity')}

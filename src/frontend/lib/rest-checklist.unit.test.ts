@@ -158,6 +158,25 @@ describe('buildRestChecklist', () => {
     expect(long.map((i) => i.message)).not.toContain('spellPointsBack');
   });
 
+  it('pacto separado: entra nos dois descansos, e o curto fala dos outros espaços', () => {
+    const at = (rest: 'short' | 'long', pactSeparate: boolean) =>
+      buildRestChecklist({
+        ...base,
+        rest,
+        level: 5,
+        hitDie: 8,
+        boxes: [],
+        hasPactSlots: true,
+        pactSeparate,
+      }).map((i) => i.message);
+    expect(at('short', true)).toEqual(['spendHitDice', 'pactSlotsBack', 'notBackShortPact']);
+    expect(at('long', true)).toContain('pactSlotsBack');
+    expect(at('long', true)).not.toContain('spellSlotsBack');
+    // Kept with the ordinary slots: the reminder of always on the short one, and nothing else
+    expect(at('short', false)).toEqual(['spendHitDice', 'pactSlotsBack', 'notBackShort']);
+    expect(at('long', false)).not.toContain('pactSlotsBack');
+  });
+
   it('pontos de magia voltam no longo, e só no longo', () => {
     const at = (rest: 'short' | 'long') =>
       buildRestChecklist({ ...base, rest, level: 3, hitDie: 8, boxes: [], magic: 'points' });

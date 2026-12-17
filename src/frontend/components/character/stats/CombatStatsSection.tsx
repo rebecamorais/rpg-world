@@ -5,6 +5,8 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { MagicSystemCard } from '@frontend/components/character/MagicSystemCard';
+import { PactSlotsInvite } from '@frontend/components/character/magic-system/dnd5e/PactSlotsInvite';
+import { usePactSlots } from '@frontend/components/character/magic-system/dnd5e/usePactSlots';
 import { HealthPointsCard } from '@frontend/components/character/stats/HealthPointsCard';
 import { Button } from '@frontend/components/ui/button';
 import { Card, CardContent, CardHeader } from '@frontend/components/ui/card';
@@ -40,6 +42,7 @@ import { calculatePassivePerception } from '@shared/systems/dnd5e/calculations';
 import { effectiveHitDie } from '@shared/systems/dnd5e/class-defaults';
 import { HIT_DIE_OPTIONS } from '@shared/systems/dnd5e/hit-dice';
 import { magicSystemOf } from '@shared/systems/dnd5e/magic-system';
+import { setPactUsed, sheetMagicSystem } from '@shared/systems/dnd5e/pact-slots';
 import type { DnD5eCharacter } from '@shared/systems/dnd5e/types';
 
 import { AdjustHitPoints } from './AdjustHitPoints';
@@ -255,8 +258,10 @@ const ResourceGrid = ({
   // Kept out of the cards: switching the magic system swaps the card, which would close it
   const [config, setConfig] = useState<CombatConfigSection | null>(null);
   // A character with no magic gets no empty card, only the way to set it up
-  const chosenSystem = magicSystemOf(character);
-  const nothingSaved = magicSystemOf({ ...character, spellcastingSystem: undefined }) === null;
+  const { pact, content, loading } = usePactSlots();
+  const chosenSystem = sheetMagicSystem(character, pact);
+  const nothingSaved =
+    !pact?.separate && magicSystemOf({ ...character, spellcastingSystem: undefined }) === null;
   // Chosen but still empty: only who can fill it needs to see it
   const magicSystem = readOnly && nothingSaved ? null : chosenSystem;
 
@@ -289,10 +294,14 @@ const ResourceGrid = ({
       character={character}
       onPointsChange={(field, value) => saveNow(setSpellPoints(field, value)).catch(ignore)}
       onSlotsChange={(level, max, used) => saveNow(setSlotUsed(level, max, used)).catch(ignore)}
+      pact={pact}
+      onPactChange={(used) => saveNow(setPactUsed(content, () => used)).catch(ignore)}
       action={<CardConfigButton label={tm('configure')} onClick={() => setConfig('magic')} />}
     />
   ) : (
-    !readOnly && (
+    // Not while the class is on its way: it may bring pact slots, and the card with them
+    !readOnly &&
+    !loading && (
       <div key="magic" id="sheet-spell-slots" className="flex items-center justify-center">
         <Button variant="ghost" size="sm" onClick={() => setConfig('magic')}>
           <AppIcon name="Sparkles" size="sm" aria-hidden="true" />
@@ -309,6 +318,7 @@ const ResourceGrid = ({
       <div className={cn('grid grid-cols-1 gap-6', magicSystem && '@xl:grid-cols-2')}>
         {magicFirst && magicSystem ? [magic, hitPoints] : [hitPoints, magic]}
       </div>
+      {!readOnly && <PactSlotsInvite />}
       <SpellcastingNumbers />
 
       <Dialog open={config !== null} onOpenChange={(open) => !open && setConfig(null)}>

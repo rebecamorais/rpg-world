@@ -23,6 +23,7 @@ import { classBasics, effectiveHitDie } from '@shared/systems/dnd5e/class-defaul
 import { songOfRest } from '@shared/systems/dnd5e/class-resources';
 import { hitDiceRemaining } from '@shared/systems/dnd5e/hit-dice';
 import { magicSystemOf } from '@shared/systems/dnd5e/magic-system';
+import { pactSlotsOf } from '@shared/systems/dnd5e/pact-slots';
 import type { DnD5eCharacter } from '@shared/systems/dnd5e/types';
 
 import { useResourceBoxes } from '../resources/useResourceBoxes';
@@ -37,7 +38,7 @@ const OTHER_LAYER = '[role="dialog"], [role="alertdialog"], [data-radix-popper-c
 function magicToRestore(character: DnD5eCharacter): 'slots' | 'points' | null {
   if (magicSystemOf(character) === 'slots') {
     const slots = Object.values(character.spellSlots ?? {});
-    return slots.some((slot) => slot.max > 0) ? 'slots' : null;
+    return slots.some((slot) => slot?.max > 0) ? 'slots' : null;
   }
   return (character.spellPoints?.max ?? 0) > 0 ? 'points' : null;
 }
@@ -135,6 +136,7 @@ export function RestChecklist({ rest, onClose }: { rest: 'short' | 'long'; onClo
     boxes,
     magic: magicToRestore(character),
     hasPactSlots: !!content?.resources.some((r) => r.unit === 'spell-slots' && r.level <= level),
+    pactSeparate: pactSlotsOf(character, content)?.separate === true,
     hasTempHp: (character.hpTemp ?? 0) > 0,
     songOfRest: content && songOfRest(content.features, level),
   });
@@ -179,7 +181,7 @@ export function RestChecklist({ rest, onClose }: { rest: 'short' | 'long'; onClo
   };
 
   const title = rest === 'short' ? t('shortTitle') : t('longTitle');
-  const recoverable = restRecovery(rest, character, boxes);
+  const recoverable = restRecovery(rest, character, boxes, content);
 
   const recover = async () => {
     const { items: done } = recoverable;
@@ -191,7 +193,7 @@ export function RestChecklist({ rest, onClose }: { rest: 'short' | 'long'; onClo
     try {
       // Read on the server copy, like every tap during play: a pending sheet edit stays pending
       await saveNow((server) => {
-        applied = restRecovery(rest, server, boxes).fields;
+        applied = restRecovery(rest, server, boxes, content).fields;
         before = Object.fromEntries(
           Object.keys(applied).map((key) => [key, server[key as keyof DnD5eCharacter]]),
         ) as Partial<DnD5eCharacter>;

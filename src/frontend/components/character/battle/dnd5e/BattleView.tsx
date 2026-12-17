@@ -5,6 +5,8 @@ import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 
+import { usePactSlots } from '@frontend/components/character/magic-system/dnd5e/usePactSlots';
+import { useResourceBoxes } from '@frontend/components/character/resources/useResourceBoxes';
 import { useSheetTabs } from '@frontend/components/character/sheet/useSheetTabs';
 import { HiddenToggle } from '@frontend/components/rolls/HiddenToggle';
 import { RollModePicker } from '@frontend/components/rolls/RollModePicker';
@@ -24,7 +26,7 @@ import type { HistoryEntry } from '@frontend/lib/rolls/roll-history';
 import { CharacterTab } from '@frontend/types/character-sheet';
 
 import { SheetRollError } from '@shared/systems/dnd5e/dice/sheet-roll';
-import { magicSystemOf } from '@shared/systems/dnd5e/magic-system';
+import { arcanumFor, sheetMagicSystem } from '@shared/systems/dnd5e/pact-slots';
 
 import { ApplyInitiative } from '../ApplyInitiative';
 import { BattleVitals } from '../BattleVitals';
@@ -60,6 +62,16 @@ export function BattleView() {
   // The group the person opened; the spells are read only once theirs is
   const [picked, setPicked] = useState<Group | null>(null);
   const sheet = useSheetRolls(id, { spells: picked === 'spells' });
+  const { pact } = usePactSlots();
+  const { all: boxes, content: classContent } = useResourceBoxes();
+  /** The Mystic Arcanum of a spell level, as the sheet has it; `left` is null before it is gained. */
+  const arcanumOf = (level: number) => {
+    const arcanum = pact && arcanumFor(classContent, level);
+    if (!arcanum) return null;
+    const box = boxes.find(({ key }) => key === arcanum.key);
+    const max = box?.max ?? 0;
+    return { ...arcanum, max, left: box ? max - box.used : null };
+  };
   const labelOf = useRollLabel();
   const nameOf = useActionName();
   const target = useBattleTarget(id);
@@ -189,7 +201,9 @@ export function BattleView() {
               failed={sheet.spellsFailed}
               castingLoading={sheet.castingLoading}
               castingFailed={sheet.castingFailed}
-              system={magicSystemOf(character)}
+              system={sheetMagicSystem(character, pact)}
+              pact={pact}
+              arcanumOf={arcanumOf}
               slots={character.spellSlots ?? {}}
               roller={roller}
               spellsHref={readOnly ? undefined : spellsHref}

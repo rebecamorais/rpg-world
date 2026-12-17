@@ -9,9 +9,19 @@ import { cn } from '@frontend/lib/utils';
 
 import { ResourceCardHeader } from '../ResourceCardHeader';
 
+interface PactRow {
+  /** The level every pact slot has. */
+  spellLevel: number;
+  max: number;
+  used: number;
+}
+
 interface Props extends React.ComponentProps<'div'> {
   slots: Record<string, { max: number; used: number }>;
   onSlotsChange: (level: string, max: number, used: number) => void;
+  /** Pact Magic's slots, on a row of their own: they come back on a short rest too. */
+  pact?: PactRow | null;
+  onPactChange?: (used: number) => void;
   systemLabel: string;
   action?: React.ReactNode;
 }
@@ -19,6 +29,8 @@ interface Props extends React.ComponentProps<'div'> {
 export function SpellSlots({
   slots,
   onSlotsChange,
+  pact,
+  onPactChange,
   systemLabel,
   action,
   className,
@@ -27,22 +39,12 @@ export function SpellSlots({
   const t = useTranslations('magicSystem');
   const allLevels = [1, 2, 3, 4, 5, 6, 7, 8, 9];
   const activeLevels = allLevels.filter((lvl) => (slots[lvl.toString()]?.max || 0) > 0);
+  const pactRow = pact && pact.max > 0 ? pact : null;
 
-  const totalMax = activeLevels.reduce((acc, lvl) => acc + (slots[lvl.toString()]?.max || 0), 0);
-  const totalUsed = activeLevels.reduce((acc, lvl) => acc + (slots[lvl.toString()]?.used || 0), 0);
+  const rows = [...activeLevels.map((lvl) => slots[lvl.toString()]), ...(pactRow ? [pactRow] : [])];
+  const totalMax = rows.reduce((acc, row) => acc + row.max, 0);
+  const totalUsed = rows.reduce((acc, row) => acc + (row.used || 0), 0);
   const totalAvailable = Math.max(0, totalMax - totalUsed);
-
-  const handleSlotToggle = (
-    levelStr: string,
-    currentUsed: number,
-    totalMax: number,
-    increase: boolean,
-  ) => {
-    let newUsed = increase ? currentUsed + 1 : currentUsed - 1;
-    if (newUsed < 0) newUsed = 0;
-    if (newUsed > totalMax) newUsed = totalMax;
-    onSlotsChange(levelStr, totalMax, newUsed);
-  };
 
   return (
     <Card
@@ -57,7 +59,7 @@ export function SpellSlots({
         iconVariant="game"
         iconClassName="text-info-flare"
         title={systemLabel}
-        hint={t('slotsHint')}
+        hint={pactRow ? `${t('slotsHint')} ${t('pactHint')}` : t('slotsHint')}
         badge={
           <span className="bg-info-surface text-info-flare rounded-full px-2 py-0.5 font-mono text-xs font-bold whitespace-nowrap tabular-nums">
             {totalAvailable} / {totalMax}
@@ -70,60 +72,102 @@ export function SpellSlots({
       {/* Each level as wide as its slots, wrapping as a whole: a fixed grid of five columns split
           a level's four slots into 2 + 2 */}
       <div data-rest-focus className="my-auto flex flex-wrap gap-x-3 gap-y-3 pt-4">
-        {activeLevels.length === 0 && (
-          <p className="text-caption text-muted-foreground">{t('noSlots')}</p>
+        {rows.length === 0 && <p className="text-caption text-muted-foreground">{t('noSlots')}</p>}
+        {pactRow && (
+          // A line of its own when there are ordinary slots too: two pools, spent apart
+          <div className={cn(activeLevels.length > 0 && 'border-border w-full border-b pb-3')}>
+            <SlotRow
+              label={`${t('pact')} · ${t('level', { level: pactRow.spellLevel })}`}
+              max={pactRow.max}
+              used={pactRow.used}
+              nameOf={(slot, available) =>
+                t(available ? 'pactSlotAvailable' : 'pactSlotSpent', {
+                  level: pactRow.spellLevel,
+                  slot,
+                })
+              }
+              onChange={(used) => onPactChange?.(used)}
+              round
+            />
+          </div>
         )}
         {activeLevels.map((lvl) => {
-          const slotData = slots[lvl.toString()];
-          const available = Math.max(0, slotData.max - (slotData.used || 0));
-
+          const level = lvl.toString();
           return (
-            <div key={lvl} className="flex max-w-full min-w-9 flex-col gap-0.5">
-              <span className="text-muted-foreground text-xs whitespace-nowrap tabular-nums">
-                <span className="text-label">{t('level', { level: lvl })}</span> ·{' '}
-                {t('slotCount', { available, max: slotData.max })}
-              </span>
-              {/* Each slot is a button around a small mark, side by side with no gap, so the hit
-                  areas (24px, 44px to a finger) never overlap a neighbor's */}
-              <div className="flex flex-wrap">
-                {Array.from({ length: slotData.max }).map((_, i) => {
-                  const isAvailable = i < available;
-                  return (
-                    <button
-                      key={i}
-                      type="button"
-                      // The state is in the name, not in aria-pressed ("pressed" meaning
-                      // "available" read backwards): an available slot spends one, a spent
-                      // one recovers one
-                      aria-label={t(isAvailable ? 'slotAvailable' : 'slotSpent', {
-                        level: lvl,
-                        slot: i + 1,
-                      })}
-                      onClick={() =>
-                        handleSlotToggle(lvl.toString(), slotData.used, slotData.max, isAvailable)
-                      }
-                      className="focus-ring flex size-6 items-center justify-center rounded-sm pointer-coarse:size-11"
-                    >
-                      <span
-                        aria-hidden="true"
-                        data-slot-mark={isAvailable ? 'available' : 'spent'}
-                        className={cn(
-                          'relative size-2.5 rounded-[1px] transition-[background-color,border-color,box-shadow] duration-300 pointer-coarse:size-3.5',
-                          isAvailable
-                            ? 'bg-info-flare shadow-[0_0_8px_var(--info-muted)]'
-                            : // Spent: an outline strong enough to see (3:1) and a stroke across
-                              // it, so it never depends on the color alone
-                              'border-info-flare after:bg-info-flare border bg-transparent after:absolute after:top-1/2 after:left-1/2 after:h-px after:w-[141%] after:-translate-1/2 after:-rotate-45',
-                        )}
-                      />
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+            <SlotRow
+              key={lvl}
+              label={t('level', { level: lvl })}
+              {...slots[level]}
+              nameOf={(slot, available) =>
+                t(available ? 'slotAvailable' : 'slotSpent', { level: lvl, slot })
+              }
+              onChange={(used) => onSlotsChange(level, slots[level].max, used)}
+            />
           );
         })}
       </div>
     </Card>
+  );
+}
+
+/** One pool of slots: what it is, how many are left, and a mark for each. */
+function SlotRow({
+  label,
+  max,
+  used,
+  nameOf,
+  onChange,
+  round = false,
+}: {
+  label: string;
+  max: number;
+  used: number;
+  /** The button's name; an available slot spends one, a spent one recovers one. */
+  nameOf: (slot: number, available: boolean) => string;
+  onChange: (used: number) => void;
+  /** Round marks: pact slots, told from the ordinary ones by more than the label. */
+  round?: boolean;
+}) {
+  const t = useTranslations('magicSystem');
+  const available = Math.max(0, max - (used || 0));
+
+  return (
+    <div className="flex max-w-full min-w-9 flex-col gap-0.5">
+      <span className="text-muted-foreground text-xs whitespace-nowrap tabular-nums">
+        <span className="text-label">{label}</span> · {t('slotCount', { available, max })}
+      </span>
+      {/* Each slot is a button around a small mark, side by side with no gap, so the hit
+          areas (24px, 44px to a finger) never overlap a neighbor's */}
+      <div className="flex flex-wrap">
+        {Array.from({ length: max }).map((_, i) => {
+          const isAvailable = i < available;
+          return (
+            <button
+              key={i}
+              type="button"
+              // The state is in the name, not in aria-pressed ("pressed" meaning "available"
+              // read backwards)
+              aria-label={nameOf(i + 1, isAvailable)}
+              onClick={() => onChange(Math.min(Math.max(used + (isAvailable ? 1 : -1), 0), max))}
+              className="focus-ring flex size-6 items-center justify-center rounded-sm pointer-coarse:size-11"
+            >
+              <span
+                aria-hidden="true"
+                data-slot-mark={isAvailable ? 'available' : 'spent'}
+                className={cn(
+                  'relative size-2.5 transition-[background-color,border-color,box-shadow] duration-300 pointer-coarse:size-3.5',
+                  round ? 'rounded-full' : 'rounded-[1px]',
+                  isAvailable
+                    ? 'bg-info-flare shadow-[0_0_8px_var(--info-muted)]'
+                    : // Spent: an outline strong enough to see (3:1) and a stroke across
+                      // it, so it never depends on the color alone
+                      'border-info-flare after:bg-info-flare border bg-transparent after:absolute after:top-1/2 after:left-1/2 after:h-px after:w-[141%] after:-translate-1/2 after:-rotate-45',
+                )}
+              />
+            </button>
+          );
+        })}
+      </div>
+    </div>
   );
 }

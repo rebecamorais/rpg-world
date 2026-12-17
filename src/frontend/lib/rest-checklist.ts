@@ -12,6 +12,12 @@ export interface RestItem {
   values?: Record<string, string | number>;
 }
 
+const PACT_SLOTS: RestItem = {
+  id: 'pact-slots',
+  target: 'sheet-spell-slots',
+  message: 'pactSlotsBack',
+};
+
 /** "+2" / "−1" (real minus sign) / "+0". */
 const signed = (n: number) => (n < 0 ? `−${-n}` : `+${n}`);
 
@@ -25,7 +31,10 @@ export function buildRestChecklist(input: {
   boxes: ResourceBox[];
   /** What the long rest gives back to the sheet's magic: slots, points, or nothing to track. */
   magic: 'slots' | 'points' | null;
+  /** The class has Pact Magic. */
   hasPactSlots: boolean;
+  /** Its slots are on a row of their own, so Recover gives them back and both rests list them. */
+  pactSeparate?: boolean;
   /** Temporary HP left: they end on a long rest, but by hand (Recover leaves them). */
   hasTempHp?: boolean;
   /** Song of Rest at this level (bard, SRD 5.1): its name in the locale and its die. */
@@ -79,10 +88,12 @@ export function buildRestChecklist(input: {
           ]
         : []),
       ...boxItems,
-      ...(input.hasPactSlots
-        ? [{ id: 'pact-slots', target: 'sheet-spell-slots' as const, message: 'pactSlotsBack' }]
-        : []),
-      { id: 'not-back-short', target: null, message: 'notBackShort' },
+      ...(input.hasPactSlots ? [PACT_SLOTS] : []),
+      {
+        id: 'not-back-short',
+        target: null,
+        message: input.pactSeparate ? 'notBackShortPact' : 'notBackShort',
+      },
     ];
   }
 
@@ -103,6 +114,7 @@ export function buildRestChecklist(input: {
     ...(input.magic === 'points'
       ? [{ id: 'spell-points', target: 'sheet-spell-slots' as const, message: 'spellPointsBack' }]
       : []),
+    ...(input.pactSeparate ? [PACT_SLOTS] : []),
     ...boxItems,
   ];
 }

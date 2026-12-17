@@ -1,3 +1,4 @@
+import { srdClass } from '@tests/helpers/class-content';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -205,3 +206,54 @@ describe.each(['srd-5.1', 'srd-5.2'] as const)(
     });
   },
 );
+
+// SRD 5.1 p. 47 and SRD 5.2.1 p. 71: pact slots come back on a short or long rest, the others on a
+// long one only
+describe.each(['2014', '2024'] as const)('espaços de pacto no descanso (%s)', (edition) => {
+  const KEY = 'class:warlock:pact-slots';
+  const content = srdClass(edition, 'warlock');
+  const warlock = (overrides: Partial<DnD5eCharacter> = {}) =>
+    hero({
+      class: 'warlock',
+      edition,
+      spellcastingSystem: 'slots',
+      spellSlots: { '1': { max: 4, used: 3 } },
+      resources: { [KEY]: { used: 2, overrides: { max: 3 } } },
+      ...overrides,
+    });
+
+  it('curto: volta só o pacto, com o máximo à mão intacto', () => {
+    expect(restRecovery('short', warlock(), [], content)).toEqual({
+      fields: { resources: { [KEY]: { used: 0, overrides: { max: 3 } } } },
+      items: ['pact-slots'],
+    });
+  });
+
+  it('longo: voltam os dois, cada um no seu lugar', () => {
+    const { fields, items } = restRecovery('long', warlock(), [LUCK], content);
+    expect(fields.spellSlots).toEqual({ '1': { max: 4, used: 0 } });
+    expect(fields.resources).toEqual({
+      [KEY]: { used: 0, overrides: { max: 3 } },
+      [LUCK.key]: { used: 0 },
+    });
+    expect(items).toEqual([
+      'full-hp',
+      'hit-dice-back',
+      'spell-slots',
+      'pact-slots',
+      `box:${LUCK.key}`,
+    ]);
+  });
+
+  it.each<[string, Partial<DnD5eCharacter>]>([
+    ['ficha de antes (tudo nos espaços de magia)', { resources: undefined }],
+    ['quem deixou tudo junto', { resources: { [KEY]: { used: 0, hidden: true } } }],
+    ['ficha com pontos de magia', { spellcastingSystem: 'points' }],
+    ['ficha sem edição', { edition: undefined }],
+  ])('%s: o curto não mexe em espaço nenhum', (_, overrides) => {
+    expect(restRecovery('short', warlock(overrides), [], content)).toEqual({
+      fields: {},
+      items: [],
+    });
+  });
+});
