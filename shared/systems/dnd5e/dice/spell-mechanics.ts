@@ -46,7 +46,7 @@ function atCharacterLevel<T>(base: T, { at }: CharacterGrowth<T>, characterLevel
 }
 
 /** `base` plus `times` × `add`, dice of the same faces together: 8d6 and 2 × 1d6 → 10d6. */
-function plus(base: string, add: string, times: number): string {
+export function plus(base: string, add: string, times: number): string {
   const terms = parse(base, { tags: [] }).terms.map((term): Term => ({ ...term }));
   if (times === 0) return format({ terms });
   for (const term of parse(add, { tags: [] }).terms) {

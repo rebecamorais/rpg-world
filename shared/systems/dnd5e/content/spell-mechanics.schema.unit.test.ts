@@ -108,6 +108,27 @@ describe('schema da mecânica de magia', () => {
     expect(grows(2, '20d6')).toEqual([]);
     expect(grows(2, '21d6')).toEqual(['scaling-too-big']);
   });
+
+  it.each([
+    ['1d8', '1d8 + 1', []],
+    ['2d6 + 3', '1d6 + 1', []],
+    ['1d8', '1d6 + 1', []],
+    ['1d8 + 900', '1d8 + 13', ['scaling-too-big']],
+  ])('%s, com mais %s por nível, conta os termos já somados', (formula, add, expected) => {
+    expect(messages(withEffect({ formula, scaling: { by: 'slot', every: 1, add } }))).toEqual(
+      expected,
+    );
+  });
+
+  it('limita os projéteis depois de crescer', () => {
+    const grows = (count: number, every: 1 | 2, add: number) =>
+      messages({ ...FIRE_BOLT, projectiles: { count, scaling: { by: 'slot', every, add } } });
+    expect(grows(3, 1, 1)).toEqual([]);
+    expect(grows(4, 1, 2)).toEqual([]);
+    expect(grows(5, 1, 2)).toEqual(['too-many-projectiles']);
+    expect(grows(16, 2, 1)).toEqual([]);
+    expect(grows(17, 2, 1)).toEqual(['too-many-projectiles']);
+  });
 });
 
 describe.each([

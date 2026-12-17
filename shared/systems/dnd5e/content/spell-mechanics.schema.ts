@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { DiceError } from '@shared/dice/errors';
 import { type Term, parse } from '@shared/dice/parse';
 
+import { plus } from '../dice/spell-mechanics';
 import type { AttributeKey } from '../types';
 import { DAMAGE_TYPES } from './creature.schema';
 
@@ -12,8 +13,8 @@ import { DAMAGE_TYPES } from './creature.schema';
  * save, the damage and healing lines, and how they grow with the slot or with the character.
  *
  * It never says the rest of the spell: targets, areas, conditions, durations and what else a failed
- * save does stay in the text. A number of the spell that does not fit the block is named in
- * `partial`, so nobody takes the block for the whole spell. A spell without the block has only its
+ * save does stay in the text. Damage or healing of the spell that does not fit the block is named in
+ * `partial`, so nobody takes the block for all of it. A spell without the block has only its
  * text: nothing is read out of it at the table.
  */
 
@@ -95,13 +96,18 @@ const effect = z
     z.object({ kind: z.literal('healing'), ...line }).strict(),
   ])
   .refine(
-    ({ formula: base, scaling: grows }) =>
-      grows?.by !== 'slot' ||
-      addedTerms([base, ...Array<string>(MAX_SLOT_STEPS / grows.every).fill(grows.add)].join('+')),
+    ({ formula: base, scaling: grows }) => {
+      if (grows?.by !== 'slot') return true;
+      // A formula already refused is not refused again for its size
+      if (!addedTerms(base) || !addedTerms(grows.add)) return true;
+      return addedTerms(plus(base, grows.add, MAX_SLOT_STEPS / grows.every)) !== null;
+    },
     { path: ['scaling', 'add'], message: 'scaling-too-big' },
   );
 
-const count = z.number().int().min(1).max(20);
+/** After growing too; the SRD's most is Magic Missile's 11, with a 9th-level slot. */
+const MAX_PROJECTILES = 20;
+const count = z.number().int().min(1).max(MAX_PROJECTILES);
 
 export const spellMechanicsSchema = z
   .object({
@@ -131,6 +137,12 @@ export const spellMechanicsSchema = z
           .optional(),
       })
       .strict()
+      .refine(
+        ({ count: base, scaling: grows }) =>
+          grows?.by !== 'slot' ||
+          base + grows.add * (MAX_SLOT_STEPS / grows.every) <= MAX_PROJECTILES,
+        { path: ['scaling', 'add'], message: 'too-many-projectiles' },
+      )
       .optional(),
     /**
      * The damage and healing lines at the cast, each with its own type and growth (Ice Storm). Empty
