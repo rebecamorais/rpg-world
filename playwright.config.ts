@@ -65,8 +65,8 @@ export default defineConfig({
   webServer: {
     // Production build: the same bundle, CSP and proxy that run in production.
     // Node closes a connection idle for 6 s (5 s plus a 1 s buffer). A test that spent exactly that
-    // long in the UI reused it for its next `page.request` call and got ECONNRESET, so connections
-    // stay open longer than a test lasts
+    // long in the UI reused it for its next `page.request` call and got ECONNRESET, so here a
+    // connection may stay idle longer than any test does (production keeps its own setting)
     command: `npm run build && npm run start -- -p ${E2E_PORT} --keepAliveTimeout 70000`,
     url: BASE_URL,
     env: appEnv(),
