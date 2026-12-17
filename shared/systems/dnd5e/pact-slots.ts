@@ -276,8 +276,9 @@ export function withoutStalePactWrites<T extends Patch>(
 export function staleWriteIgnored(sent: Patch, saved: Patch | null | undefined): boolean {
   if (!isRecord(saved)) return false;
   if (sent.spellSlots && isRecord(saved.spellSlots)) {
-    const was = Object.keys(sent.spellSlots).sort().join();
-    if (was !== Object.keys(saved.spellSlots).sort().join()) return true;
+    const kept = Object.keys(saved.spellSlots);
+    const was = Object.keys(sent.spellSlots);
+    if (was.length !== kept.length || was.some((level) => !kept.includes(level))) return true;
   }
   if (!sent.resources || !isRecord(saved.resources)) return false;
   const now = { resources: saved.resources as Sheet['resources'] };

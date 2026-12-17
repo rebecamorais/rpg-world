@@ -176,12 +176,13 @@ test('o primeiro pedido falha: nada muda, e "Tentar de novo" separa tudo de uma 
   const before = await sheetOf(page, id);
   await page.goto(characterUrl(id));
   const accept = await hydrated(page.getByRole('button', { name: 'Separate pact slots' }));
-  await page.route(
-    `**/api/characters/${id}`,
-    (route) =>
-      route.request().method() === 'PUT' ? route.fulfill({ status: 500 }) : route.fallback(),
-    { times: 1 },
-  );
+  // Only the first PUT fails: the move reads the sheet first, through the same URL
+  let failed = false;
+  await page.route(`**/api/characters/${id}`, (route) => {
+    if (failed || route.request().method() !== 'PUT') return route.fallback();
+    failed = true;
+    return route.fulfill({ status: 500 });
+  });
   await accept.click();
 
   const retry = page.getByRole('button', { name: 'Try again' });

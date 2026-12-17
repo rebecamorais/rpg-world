@@ -374,6 +374,12 @@ describe('um toque de uma página que não sabe onde estão os espaços de pacto
     expect(guard(together, slotTap)).toEqual(slotTap);
     // Saved before `hidden: false` was written: still separate
     expect(guard(pactSheet({ used: 2 }), pactTap)).toEqual(pactTap);
+    const togetherTap = { resources: { [KEY]: { used: 0, hidden: true } } };
+    expect(guard(together, togetherTap)).toEqual(togetherTap);
+  });
+
+  it('um estado de pacto que não é um estado não entra', () => {
+    expect(guard(separate, { resources: { [KEY]: 3 } })).toEqual({ resources: {} });
   });
 
   it.each<[string, DnD5eCharacter, ClassResourcesContent | null]>([
@@ -433,6 +439,33 @@ describe('a página sabe que o servidor deixou parte do toque de fora', () => {
     ['sem pacto lá', { resources: { [KEY]: state } }, { resources: {} }, true],
     ['outra caixa', { resources: { 'class:warlock:x': { used: 1 } } }, { resources: {} }, false],
     ['resposta sem a ficha', { spellSlots: slots }, null, false],
+    [
+      'só o pacto mandado',
+      { resources: { [KEY]: state } },
+      { spellSlots: slots, resources: { [KEY]: state } },
+      false,
+    ],
+    ['resposta sem caixas', { resources: { [KEY]: state } }, { spellSlots: slots }, false],
+    [
+      'juntos lá e aqui',
+      { resources: { [KEY]: { used: 0, hidden: true } } },
+      { resources: { [KEY]: { used: 0, hidden: true } } },
+      false,
+    ],
+    [
+      'o pacto mudou, a outra caixa não',
+      { resources: { 'class:warlock:x': { used: 1 }, [KEY]: state } },
+      { resources: { 'class:warlock:x': { used: 1 }, [KEY]: { ...state, used: 0 } } },
+      true,
+    ],
+    [
+      'níveis trocados',
+      { spellSlots: { ...slots, '2': slots['1'] } },
+      { spellSlots: { ...slots, '3': slots['1'] } },
+      true,
+    ],
+    ['nome parecido, antes', { resources: { [`x${KEY}`]: state } }, { resources: {} }, false],
+    ['nome parecido, depois', { resources: { [`${KEY}-2`]: state } }, { resources: {} }, false],
   ])('%s', (_, sent, saved, ignored) => {
     expect(staleWriteIgnored(sent, saved)).toBe(ignored);
   });
