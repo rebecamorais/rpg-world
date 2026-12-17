@@ -22,11 +22,14 @@ As sete valem sem nova pergunta. Aprovar o comportamento **não** aprova merge, 
 
 ## HB-W1: arma corpo a corpo ou à distância é um campo
 
-- Uma classificação explícita, que não depende de simples ou marcial, munição, arremesso, acuidade, alcance estendido nem distância.
-- Uma arma à distância sem munição (o dardo) passa a poder ser criada.
-- Arma já salva, sem o campo, continua rolando exatamente como hoje; o app não a reinterpreta em silêncio.
+- **Decisão:** corpo a corpo ou à distância é uma classificação explícita da arma, que não depende de simples ou marcial, munição, arremesso, acuidade, alcance estendido nem distância.
 - **Por quê:** hoje o app deduz "à distância" da munição, e o dardo é uma exceção escrita no código.
 - **Onde:** [homebrew-gap-analysis.md](homebrew-gap-analysis.md).
+
+**Como a implementação aplica** (consequências e regras que já valiam; não são condições da decisão):
+
+- Uma arma à distância sem munição (o dardo) passa a poder ser criada.
+- Arma já salva, sem o campo, continua rolando exatamente como hoje; o app não a reinterpreta em silêncio (regra de compatibilidade do projeto).
 
 ## FICHA-12: a CA é calculada, e o número manual vence
 
@@ -38,9 +41,13 @@ As sete valem sem nova pergunta. Aprovar o comportamento **não** aprova merge, 
 
 ## AC-F: fórmulas de classe
 
-- Entram as que o SRD da edição confirma: Defesa sem Armadura do bárbaro e do monge, Resiliência Dracônica.
-- Uma fórmula base por vez; elas nunca se somam. Um bônus à parte (o escudo, onde a regra deixa) entra separado.
-- Classe, subclasse, equipamento e edição decidem quem pode usar, e a ficha diz qual está em uso.
+- **Decisão:** a CA calculada usa as fórmulas de classe que o SRD da edição confirma (Defesa sem Armadura do bárbaro e do monge, Resiliência Dracônica), uma fórmula base por vez; elas nunca se somam.
+
+**Como a implementação aplica** (consequências e regras do SRD; não são condições da decisão):
+
+- Um bônus à parte (o escudo, onde a regra deixa) entra separado da fórmula base.
+- Classe, subclasse, equipamento e edição decidem quem pode usar cada fórmula, como o SRD da edição diz.
+- A ficha diz qual fórmula está em uso (escolha de tela).
 
 ## AC-E: efeitos temporários continuam manuais
 
