@@ -31,7 +31,8 @@ test('o que se digita assim que hydrated() responde fica no campo', async ({ pag
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   await typeAsSoonAs(page, isHydrated.toString());
   await page.goto(characterUrl(id));
-  await expect(page.locator('html')).toHaveAttribute('data-typed', 'true');
+  // The processor runs 4× slower on purpose, so the page takes that much longer to be ready
+  await expect(page.locator('html')).toHaveAttribute('data-typed', 'true', { timeout: 20_000 });
 
   // The draft has the edit: the sheet offers to save it
   await expect(page.getByRole('button', { name: 'Save changes' })).toBeEnabled();
