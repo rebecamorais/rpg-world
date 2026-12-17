@@ -120,49 +120,81 @@ describe('mecânica (R401) na magia homebrew', () => {
     expect(toHomebrewSpellDto(entry({ ...BOLT, mechanics }))).toEqual({ ...plain, mechanics });
   });
 
-  it('com o bloco estragado, aparece marcada como inválida e com o resto que dá para ler', () => {
-    for (const bad of ['x', null, 7, [], { effects: 'x' }, { attack: 'magic', effects: [{}] }]) {
+  it('com o bloco estragado, aparece marcada como inválida, sem a mecânica', () => {
+    for (const bad of ['x', 7, [], { effects: 'x' }, { attack: 'magic', effects: [{}] }]) {
       const dto = toHomebrewSpellDto(entry({ ...BOLT, mechanics: bad }));
       expect(dto).toMatchObject({ level: 2, castingTime: 'reaction' });
       expect(dto).not.toHaveProperty('mechanics');
-      // Null is what a removal means: nothing to warn about
-      expect(dto.homebrew?.invalid).toBe(bad === null ? undefined : true);
+      expect(dto.homebrew).toMatchObject({ invalid: true, mechanicsLost: true });
+      expect(dto.homebrew).not.toHaveProperty('salvagedMechanics');
     }
+    // Null is what a removal means: nothing to warn about
+    expect(toHomebrewSpellDto(entry({ ...BOLT, mechanics: null }))).toEqual(
+      toHomebrewSpellDto(entry(BOLT)),
+    );
+  });
+
+  /** What a damaged entry serves: the spell's mechanics, and what goes to the form apart. */
+  const read = (data: object) => {
+    const { mechanics: served, homebrew } = toHomebrewSpellDto(entry(data));
+    return { served, salvaged: homebrew?.salvagedMechanics, lost: homebrew?.mechanicsLost };
+  };
+
+  it('uma linha estragada nunca deixa as outras passarem pela magia inteira', () => {
+    // Ice Storm-like: the second line is refused, so 2d8 alone is not the spell's damage
+    const iceStorm = {
+      save: { ability: 'DEX', onSuccess: 'half' },
+      effects: [
+        { kind: 'damage', damageType: 'bludgeoning', formula: '2d8' },
+        { kind: 'damage', damageType: 'cold', formula: '4d6-1' },
+      ],
+    };
+    expect(read({ ...BOLT, mechanics: iceStorm })).toEqual({
+      served: undefined,
+      salvaged: { ...iceStorm, effects: [iceStorm.effects[0]] },
+      lost: true,
+    });
+    // An attack and a save at once: one stays, for the form only
+    const both = { ...mechanics, save: { ability: 'DEX', onSuccess: 'none' } };
+    expect(read({ ...BOLT, mechanics: both })).toEqual({
+      served: undefined,
+      salvaged: mechanics,
+      lost: true,
+    });
   });
 
   it('do bloco estragado, as partes que dá para ler chegam ao formulário', () => {
     const good = mechanics.effects[0];
-    const read = (bad: object) => toHomebrewSpellDto(entry({ ...BOLT, mechanics: bad })).mechanics;
     expect(
       read({
-        save: { ability: 'DEX', onSuccess: 'half' },
-        projectiles: { count: 99 },
-        effects: [good, { ...good, formula: 'lots' }, null],
-        repeats: true,
-        partial: ['later-effect'],
-        more: 'x',
-      }),
+        ...BOLT,
+        mechanics: {
+          save: { ability: 'DEX', onSuccess: 'half' },
+          projectiles: { count: 99 },
+          effects: [good, { ...good, formula: 'lots' }, null],
+          repeats: true,
+          partial: ['later-effect'],
+          more: 'x',
+        },
+      }).salvaged,
     ).toEqual({
       save: { ability: 'DEX', onSuccess: 'half' },
       effects: [good],
       repeats: true,
       partial: ['later-effect'],
     });
-    // An attack and a save contradict each other: one stays
     expect(
-      read({
-        ...mechanics,
-        projectiles: { count: 2 },
-        save: { ability: 'DEX', onSuccess: 'none' },
-      }),
-    ).toEqual({ ...mechanics, projectiles: { count: 2 } });
-    expect(read({ effects: Array(6).fill(good) })?.effects).toHaveLength(4);
+      read({ ...BOLT, mechanics: { effects: Array(6).fill(good) } }).salvaged?.effects,
+    ).toHaveLength(4);
   });
 
-  it('o bloco que não serve mais para o nível, ou cujo nível estragou, chega inteiro', () => {
-    for (const level of [0, 'third']) {
-      const dto = toHomebrewSpellDto(entry({ ...BOLT, level, mechanics }));
-      expect(dto).toMatchObject({ mechanics, homebrew: { invalid: true } });
+  it('o bloco bom de uma entrada estragada vai inteiro ao formulário, e não é servido', () => {
+    for (const data of [
+      { ...BOLT, level: 0, mechanics },
+      { ...BOLT, level: 'third', mechanics },
+      { ...BOLT, school: 42, mechanics },
+    ]) {
+      expect(read(data)).toEqual({ served: undefined, salvaged: mechanics, lost: undefined });
     }
   });
 

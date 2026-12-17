@@ -193,7 +193,8 @@ O formulário novo sempre manda um bloco ou `null`. Uma versão velha é recusad
 ### Trocar o nível, e dados estragados
 
 - De magia de nível para truque, ou o contrário, o crescimento escrito **continua no campo**, marcado na hora como errado, com um aviso também ao lado do nível. A magia só salva quando a pessoa escolhe outro crescimento ou nenhum; voltar ao nível antigo deixa tudo como estava.
-- **Estragado:** a API devolve as partes do bloco que passam no schema, e o formulário abre com elas e com o aviso que já existia. O resumo não aparece, para uma linha perdida não passar pela magia inteira.
+- **Estragado:** uma entrada que não passa no schema **nunca** é servida com `mechanics`, em nenhum caminho de leitura (biblioteca, busca, ficha da dona, ficha pelo mestre): uma linha perdida faria a magia rolar um número errado. O que dá para ler do bloco vai à parte, só para o formulário (`homebrew.salvagedMechanics`), e `homebrew.mechanicsLost` diz que algo salvo não deu para ler. O formulário abre com essas partes, avisa que o resto sai ao salvar, e o resumo não aparece.
+- **Para a M5:** rolar só do `mechanics` servido, que é sempre um bloco validado de uma entrada válida; nunca de `salvagedMechanics`.
 
 ### Onde aparece
 

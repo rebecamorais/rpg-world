@@ -1,4 +1,4 @@
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
 import type { Spell } from '@frontend/types/spells';
 
@@ -16,6 +16,7 @@ export function useMechanicsSummary(): (spell: Spell) => string[] {
   const t = useTranslations('homebrew.mechanicsSummary');
   const tData = useTranslations('spellsData.damageTypes');
   const tAttributes = useTranslations('attributes');
+  const locale = useLocale();
 
   const grown = (
     text: string,
@@ -44,7 +45,12 @@ export function useMechanicsSummary(): (spell: Spell) => string[] {
           : effect.formula;
         const what =
           effect.kind === 'damage'
-            ? t('damage', { dice, type: tData(effect.damageType) })
+            ? t('damage', {
+                dice,
+                type: tData(effect.damageType),
+                // Inside a sentence (pt: "Dano de fogo")
+                typeLower: tData(effect.damageType).toLocaleLowerCase(locale),
+              })
             : t('healing', { dice });
         return grown(what, effect.scaling, level);
       }),

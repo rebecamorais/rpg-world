@@ -143,7 +143,8 @@ function draftOf(spell: Spell | null, edition: Draft['edition']): Draft {
       : NO_DAMAGE,
     description: spell.description ?? '',
     higherLevel: spell.higherLevel ?? '',
-    mechanics: mechanicsDraftOf(spell.mechanics),
+    // A damaged entry's block isn't served as its mechanics: the form gets what could be read
+    mechanics: mechanicsDraftOf(spell.mechanics ?? spell.homebrew?.salvagedMechanics),
   };
 }
 
@@ -658,6 +659,7 @@ export function HomebrewSpellDialog({
           level={draft.level}
           damageType={draft.damageType === NO_DAMAGE ? '' : draft.damageType}
           problems={submitted && draft.mechanics ? mechanicsProblems(draft.mechanics) : {}}
+          lost={spell?.homebrew?.mechanicsLost === true}
         />
 
         {announcement}

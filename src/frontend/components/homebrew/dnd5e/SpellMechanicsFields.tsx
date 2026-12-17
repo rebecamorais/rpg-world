@@ -48,6 +48,8 @@ interface Props {
   damageType: LineDraft['damageType'];
   /** By the field's path in the block; empty until the person tries to save. */
   problems: Record<string, MechanicsProblem>;
+  /** Part of the saved mechanics of a damaged entry couldn't be read: saving leaves it out. */
+  lost?: boolean;
 }
 
 /**
@@ -63,6 +65,7 @@ export function SpellMechanicsFields({
   level,
   damageType,
   problems,
+  lost = false,
 }: Props) {
   const t = useTranslations('homebrew.spellForm.mechanics');
   const tData = useTranslations('spellsData');
@@ -99,6 +102,9 @@ export function SpellMechanicsFields({
       <p id={at('hint')} className="text-muted-foreground text-caption">
         {t('hint')}
       </p>
+      {/* Mounted before it says anything, in the same place open or closed: then it is read */}
+      <div role="status">{!value && removed && <p className="text-caption">{t('removed')}</p>}</div>
+      {lost && <p className="text-danger-flare text-caption">{t('lost')}</p>}
       {content}
     </fieldset>
   );
@@ -106,11 +112,6 @@ export function SpellMechanicsFields({
   if (!value) {
     return frame(
       <>
-        {removed && (
-          <p role="status" className="text-caption">
-            {t('removed')}
-          </p>
-        )}
         <div className="flex flex-wrap gap-2">
           {removed && (
             <Button
@@ -118,6 +119,7 @@ export function SpellMechanicsFields({
               type="button"
               variant="outline"
               size="sm"
+              className="pointer-coarse:h-11"
               onClick={() => changeAndFocus(() => onChange(removed), 'attack-or-save')}
             >
               {t('bringBack')}
@@ -127,7 +129,7 @@ export function SpellMechanicsFields({
             type="button"
             variant="outline"
             size="sm"
-            className="h-auto min-h-8 max-w-full py-1.5 text-left whitespace-normal"
+            className="h-auto min-h-8 max-w-full py-1.5 text-left whitespace-normal pointer-coarse:min-h-11"
             onClick={() => changeAndFocus(() => onChange(EMPTY_MECHANICS), 'attack-or-save')}
           >
             <AppIcon name="Plus" aria-hidden="true" />
@@ -282,6 +284,7 @@ export function SpellMechanicsFields({
             type="button"
             variant="destructive-ghost"
             size="sm"
+            className="pointer-coarse:h-11"
             aria-label={t('removeLine', { line: title })}
             onClick={() =>
               changeAndFocus(
@@ -393,6 +396,7 @@ export function SpellMechanicsFields({
               type="button"
               variant="outline"
               size="sm"
+              className="pointer-coarse:h-11"
               disabled={full}
               onClick={() => addLine(kind)}
             >
@@ -461,7 +465,7 @@ export function SpellMechanicsFields({
         type="button"
         variant="destructive-ghost"
         size="sm"
-        className="-ml-3 self-start"
+        className="-ml-3 self-start pointer-coarse:h-11"
         onClick={() => changeAndFocus(() => onRemove(value), 'bring-back')}
       >
         <AppIcon name="Trash2" aria-hidden="true" />

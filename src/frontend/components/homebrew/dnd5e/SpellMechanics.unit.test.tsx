@@ -160,6 +160,21 @@ describe('mecânica no formulário de magia', () => {
     expect(saved().mechanics.effects[0]).not.toHaveProperty('scaling');
   });
 
+  it('entrada estragada: abre com o que deu para ler e diz que o resto sai ao salvar', async () => {
+    const homebrew = {
+      updatedAt: 'v1',
+      archived: false,
+      invalid: true as const,
+      salvagedMechanics: FIREBALL,
+      mechanicsLost: true as const,
+    };
+    open(spell({ homebrew }));
+    expect(screen.getByText(t.lost)).toBeInTheDocument();
+    expect(screen.getByLabelText(t.dice)).toHaveValue('8d6');
+    await submit();
+    expect(saved().mechanics).toEqual(FIREBALL);
+  });
+
   it('o que o formulário não mostra é dito e volta como veio', async () => {
     const mechanics = { ...FIREBALL!, repeats: true as const, partial: ['later-effect' as const] };
     open(spell({ mechanics }));
@@ -176,8 +191,12 @@ describe('mecânica no formulário de magia', () => {
 
   it('remover avisa, dá para trazer de volta, e só vale ao salvar', async () => {
     open(spell({ mechanics: FIREBALL }));
+    const section = screen.getByRole('group', { name: t.title });
+    const live = within(section).getByRole('status');
+    expect(live).toBeEmptyDOMElement();
     await press(t.removeAll);
-    expect(screen.getByText(t.removed)).toBeInTheDocument();
+    // The same region, now saying it: a screen reader reads a change, not a new region
+    expect(live).toHaveTextContent(t.removed);
     expect(screen.getByRole('button', { name: t.bringBack })).toHaveFocus();
     await press(t.bringBack);
     await submit();

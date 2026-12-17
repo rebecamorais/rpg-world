@@ -78,5 +78,12 @@ export interface Spell {
     invalid?: true;
     /** Part of the damage: the saved level can't be read, and `level: 0` is only a placeholder. */
     levelUnknown?: true;
+    /**
+     * Damaged entry only: the parts of its saved mechanics that still check, for the edit form.
+     * Never rolled nor summarized: the spell's own `mechanics` is left out.
+     */
+    salvagedMechanics?: SpellMechanics;
+    /** Damaged entry only: part of the saved mechanics couldn't be read at all. */
+    mechanicsLost?: true;
   };
 }

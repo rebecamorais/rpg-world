@@ -250,6 +250,30 @@ describe('Magia homebrew na ficha de outra pessoa (Integration)', () => {
     expect(await lookupOf(gm).onCharacter(characterId).findByKeys([known])).toEqual([]);
   });
 
+  it('mecânica estragada pela Data API: nem o dono nem o mestre recebem uma parte como se fosse ela', async () => {
+    const line = { kind: 'damage', damageType: 'cold', formula: '2d8' };
+    const { error } = await player.client
+      .from('homebrew_entries')
+      .update({
+        data: {
+          ...BOLT,
+          mechanics: { attack: 'ranged', effects: [line, { ...line, formula: '4d6-1' }] },
+        } as never,
+      })
+      .eq('id', known.split(':')[3]);
+    expect(error).toBeNull();
+    const reads = [
+      await spellbook(player, characterId),
+      await spellbook(gm, characterId),
+      await spellsOf(player).findByKeys([known]),
+      await spellsOf(player).list(player.userId),
+    ];
+    for (const [spell] of reads) {
+      expect(spell).toMatchObject({ id: known, homebrew: { invalid: true, mechanicsLost: true } });
+      expect(spell).not.toHaveProperty('mechanics');
+    }
+  });
+
   it('dado estragado pela Data API não derruba o grimório do dono nem o do mestre', async () => {
     // RLS lets the owner write `data` directly, skipping the app's schema
     const { error } = await player.client

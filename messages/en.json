@@ -2607,6 +2607,7 @@
         "keptRepeats": "This spell is also marked as repeating the same roll on later turns.",
         "keptPartial": "This spell is also marked as having more damage or healing only in the description.",
         "kept": "This form doesn't change that: saving keeps it.",
+        "lost": "Part of the saved mechanics couldn't be read and isn't here. Saving leaves it out: check the lines first.",
         "misfitNotice": "The growth under Mechanics doesn't fit this level. What you wrote is still there for you to change.",
         "errors": {
           "formula": {
@@ -2614,6 +2615,9 @@
             "faces": "Use d2, d3, d4, d6, d8, d10, d12, d20 or d100.",
             "words": "Write only dice and numbers. For the ability modifier, mark the box below the dice.",
             "minus": "Only add, with +. A spell's dice have no minus.",
+            "quantity": "Each die starts at 1, like 1d6.",
+            "terms": "Use up to 12 parts joined by +.",
+            "long": "Use up to 120 characters.",
             "limits": "That's too much: up to 100 dice in all, and numbers up to 999.",
             "syntax": "Write dice and numbers joined by +, like 8d6 or 2d8 + 4.",
             "grown": "With a level 9 slot this passes 100 dice or 999. Use less here or in the dice."

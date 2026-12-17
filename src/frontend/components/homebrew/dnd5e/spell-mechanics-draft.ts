@@ -132,7 +132,12 @@ function scalingOf<T>({ mode, add, at }: GrowthDraft, read: (text: string) => T)
 }
 
 const trimmed = (text: string) => text.trim();
-const whole = (text: string) => (text.trim() === '' ? undefined : Number(text.trim()));
+/** Only plain digits are a count: not "1e1", "0x5" or "+3". */
+const whole = (text: string) => {
+  const digits = text.trim();
+  if (digits === '') return undefined;
+  return /^\d+$/.test(digits) ? Number(digits) : NaN;
+};
 
 /** The block as the server gets it; the schema says whether it is one. */
 export function mechanicsInputOf(draft: MechanicsDraft): unknown {
@@ -154,7 +159,8 @@ export function mechanicsInputOf(draft: MechanicsDraft): unknown {
   };
 }
 
-export type FormulaProblem = 'empty' | 'faces' | 'words' | 'minus' | 'limits' | 'syntax';
+export type FormulaProblem =
+  'empty' | 'faces' | 'words' | 'minus' | 'quantity' | 'terms' | 'long' | 'limits' | 'syntax';
 
 /** Why a line's dice can't be used, for the form's words; null when they can. */
 export function formulaProblem(text: string): FormulaProblem | null {
@@ -165,6 +171,9 @@ export function formulaProblem(text: string): FormulaProblem | null {
     if (!(error instanceof DiceError)) throw error;
     if (error.code === 'empty') return 'empty';
     if (error.code === 'bad-faces') return 'faces';
+    if (error.code === 'bad-quantity') return 'quantity';
+    if (error.code === 'too-many-terms') return 'terms';
+    if (error.code === 'too-long') return 'long';
     if (error.code !== 'syntax' && error.code !== 'unknown-tag') return 'limits';
     // "1d8 + DEX", "1d8 + mod": the modifier has its own box
     return /[^\W\d_]{2,}/u.test(text) ? 'words' : 'syntax';

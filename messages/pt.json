@@ -2607,6 +2607,7 @@
         "keptRepeats": "Esta magia também está marcada como repetindo a mesma rolagem nos turnos seguintes.",
         "keptPartial": "Esta magia também está marcada como tendo mais dano ou cura só na descrição.",
         "kept": "Este formulário não muda isso: salvar mantém.",
+        "lost": "Parte da mecânica salva não deu para ler e não está aqui. Ao salvar, ela sai: confira as linhas antes.",
         "misfitNotice": "O crescimento em Mecânica não serve para este nível. O que você escreveu continua lá para você mudar.",
         "errors": {
           "formula": {
@@ -2614,6 +2615,9 @@
             "faces": "Use d2, d3, d4, d6, d8, d10, d12, d20 ou d100.",
             "words": "Escreva só dados e números. Para o modificador do atributo, marque a caixa abaixo dos dados.",
             "minus": "Só dá para somar, com +. Os dados de uma magia não têm menos.",
+            "quantity": "Cada dado começa em 1, como 1d6.",
+            "terms": "Use até 12 partes juntas com +.",
+            "long": "Use até 120 caracteres.",
             "limits": "É demais: até 100 dados ao todo, e números até 999.",
             "syntax": "Escreva dados e números juntos com +, como 8d6 ou 2d8 + 4.",
             "grown": "Com um espaço de nível 9 isso passa de 100 dados ou de 999. Use menos aqui ou nos dados."
@@ -2658,10 +2662,10 @@
       },
       "projectiles": "{count} {count, plural, one {projétil} other {projéteis}}",
       "withAbility": "{formula} + modificador do atributo",
-      "damage": "Dano {type}: {dice}",
+      "damage": "Dano de {typeLower}: {dice}",
       "healing": "Cura: {dice}",
-      "perSlot": "+{add} por nível de espaço acima do {level}",
-      "perTwoSlots": "+{add} a cada 2 níveis de espaço acima do {level}",
+      "perSlot": "+{add} por nível de espaço acima do {level}º",
+      "perTwoSlots": "+{add} a cada 2 níveis de espaço acima do {level}º",
       "atLevels": "{at5} no nível 5, {at11} no 11, {at17} no 17",
       "repeats": "Repete nos turnos seguintes",
       "partial": "Mais dano ou cura na descrição"

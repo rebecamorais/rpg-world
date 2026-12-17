@@ -37,7 +37,9 @@ import type { HomebrewEntry, HomebrewEntryRepo } from '../domain/homebrew-entry.
  * Homebrew spells of D&D 5e (docs/plans/2026-12-13-homebrew-magias.md): the person's own spells,
  * kept in `homebrew_entries` and served in the same shape as an SRD spell, so the spellbook, the
  * search and the Grimoire treat them alike. The saved `mechanics` (R401) is served too, for the form
- * and the summary; an SRD spell's isn't yet, and nothing rolls from it yet (M5).
+ * and the summary, only when the whole entry checks: what can be read of a damaged one goes to the
+ * form apart (`homebrew.salvagedMechanics`), never where a roll would take it. An SRD spell's isn't
+ * served yet, and nothing rolls from either yet (M5).
  */
 
 const SYSTEM = toDbSystem('dnd5e');
@@ -53,6 +55,9 @@ export function toHomebrewSpellDto(entry: HomebrewEntry): SpellDto {
   const raw = { ...(entry.data as object), name: entry.name };
   const parsed = homebrewSpellInputSchema.safeParse(raw);
   const spell: Partial<HomebrewSpellInput> = parsed.success ? parsed.data : salvage(raw);
+  const salvaged = parsed.success
+    ? undefined
+    : salvageMechanics((raw as { mechanics?: unknown }).mechanics);
   const edition = spell.edition === '2014' ? '2014' : '2024';
   const source = editionSource(edition);
   const bg = BG_STYLES[parseInt(entry.id.slice(0, 2), 16) % BG_STYLES.length];
@@ -81,7 +86,8 @@ export function toHomebrewSpellDto(entry: HomebrewEntry): SpellDto {
     higherLevel: spell.higherLevel ?? null,
     material: spell.material ?? null,
     damageType: spell.damageType ?? undefined,
-    ...(spell.mechanics && { mechanics: spell.mechanics }),
+    // Only from a valid entry: a damaged block, or one whose level is lost, would give wrong numbers
+    ...(parsed.success && parsed.data.mechanics && { mechanics: parsed.data.mechanics }),
     bgStyleId: bg,
     conditions: conditionIdsOf(spell.description, spell.higherLevel).map((id) =>
       conditionKey(source, id),
@@ -92,6 +98,8 @@ export function toHomebrewSpellDto(entry: HomebrewEntry): SpellDto {
       rulesSource: source,
       ...(!parsed.success && { invalid: true as const }),
       ...(spell.level === undefined && { levelUnknown: true as const }),
+      ...(salvaged?.mechanics && { salvagedMechanics: salvaged.mechanics }),
+      ...(salvaged?.lost && { mechanicsLost: true as const }),
     },
   };
 }
@@ -132,19 +140,20 @@ function salvage(raw: Record<string, unknown>): Partial<HomebrewSpellInput> {
     damageType: oneOf(DAMAGE_TYPES, raw.damageType),
     description: textOf(raw.description, HOMEBREW_SPELL_DESCRIPTION_MAX),
     higherLevel: textOf(raw.higherLevel, HOMEBREW_SPELL_HIGHER_LEVEL_MAX),
-    mechanics: salvageMechanics(raw.mechanics),
   };
 }
 
 /**
- * The block as it is when it checks on its own (what is damaged is another field, or its growth no
- * longer fits the level), or the parts of it that do, for the form to show. It can then contradict
- * itself (half the damage, with the damage line lost): the form says so, and the entry is `invalid`.
+ * For the edit form of a damaged entry: the block as it is when it checks on its own (what is
+ * damaged is another field, or its growth no longer fits the level), or the parts of it that do,
+ * and whether anything saved was left out. The parts can contradict each other (half the damage,
+ * with the damage line lost): the form says so. Never served as the spell's `mechanics`.
  */
-function salvageMechanics(value: unknown): SpellMechanics | undefined {
+function salvageMechanics(value: unknown): { mechanics?: SpellMechanics; lost: boolean } {
+  if (value === undefined || value === null) return { lost: false };
   const whole = spellMechanicsSchema.safeParse(value);
-  if (whole.success) return whole.data;
-  if (typeof value !== 'object' || value === null) return undefined;
+  if (whole.success) return { mechanics: whole.data, lost: false };
+  if (typeof value !== 'object') return { lost: true };
   const raw = value as Record<string, unknown>;
   const { shape } = spellMechanicsSchema;
   const read = <T>(schema: z.ZodType<T>, part: unknown) => schema.safeParse(part).data;
@@ -154,17 +163,20 @@ function salvageMechanics(value: unknown): SpellMechanics | undefined {
   const effects = lines
     .flatMap((line) => read(shape.effects.element, line) ?? [])
     .slice(0, MAX_SPELL_EFFECTS);
-  if (!attack && !save && effects.length === 0) return undefined;
+  if (!attack && !save && effects.length === 0) return { lost: true };
   const projectiles = read(shape.projectiles, raw.projectiles);
   const repeats = read(shape.repeats, raw.repeats);
   const partial = read(shape.partial, raw.partial);
   return {
-    ...(attack && { attack }),
-    ...(save && { save }),
-    ...(projectiles && { projectiles }),
-    effects,
-    ...(repeats && { repeats }),
-    ...(partial && { partial }),
+    mechanics: {
+      ...(attack && { attack }),
+      ...(save && { save }),
+      ...(projectiles && { projectiles }),
+      effects,
+      ...(repeats && { repeats }),
+      ...(partial && { partial }),
+    },
+    lost: true,
   };
 }
 
