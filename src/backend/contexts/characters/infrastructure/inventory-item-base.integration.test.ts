@@ -51,6 +51,26 @@ const shape = async (containerId: string) =>
     equipped,
   ]);
 
+/** Waits (polling the database, bounded) until `count` requests queue for an advisory lock. */
+async function untilWaitingOnAdvisoryLock(count: number) {
+  const deadline = Date.now() + 1000;
+  for (;;) {
+    const waiting = Number(
+      execFileSync(
+        'docker',
+        ['exec', '-i', 'supabase_db_rpg-world-test', 'psql', '-U', 'postgres', '-At'],
+        {
+          input: "SELECT count(*) FROM pg_locks WHERE locktype = 'advisory' AND NOT granted;",
+          encoding: 'utf8',
+        },
+      ).trim(),
+    );
+    if (waiting >= count) return;
+    if (Date.now() > deadline) throw new Error(`${waiting} of ${count} waiting on the owner lock`);
+    await new Promise((resolve) => setTimeout(resolve, 25));
+  }
+}
+
 // AC-M, design B: the base an entry's magic armor is made of is part of the stack's identity
 // (container, item, base). Every database path keeps stacks of different bases apart.
 describe('a armadura de que a entrada é feita (Integration)', () => {
@@ -285,6 +305,49 @@ describe('a armadura de que a entrada é feita (Integration)', () => {
       // Adding to the stack that is there is no new entry
       const merged = await addWithBase(null);
       expect(merged.error).toBeNull();
+    });
+  });
+
+  // The limit trigger takes the owner's advisory lock and then a KEY SHARE on the stack an add
+  // joins. A move or a base change that took the stack's row first and the owner lock second
+  // deadlocked with such an add (40P01): both now take the owner lock first. The owner lock is held
+  // by an open transaction so the add is surely queued before the other call starts.
+  describe('com uma soma na mesma pilha, ao mesmo tempo', () => {
+    const ownerLock = () =>
+      `SELECT pg_advisory_xact_lock(hashtext('inventory_items'), hashtext('${arani}'))`;
+    const addPlain = () =>
+      player.client.rpc('add_inventory_item', {
+        p_container_id: backpack,
+        p_item_ref: PLUS1,
+        p_quantity: 1,
+      });
+
+    it('uma unidade da pilha ganha uma base: as duas terminam', async () => {
+      const stack = await put(backpack, 2, null);
+      const { result } = await whileTransactionOpen(ownerLock(), async () => {
+        const add = addPlain();
+        await untilWaitingOnAdvisoryLock(1);
+        return Promise.all([add, setBase(stack, CHAIN)]);
+      });
+      expect(result.map(({ error }) => error?.code ?? null)).toEqual([null, null]);
+      expect(await shape(backpack)).toEqual([
+        [PLUS1, CHAIN, 1, false],
+        [PLUS1, null, 2, false],
+      ]);
+    });
+
+    it('parte da pilha vai para o baú: as duas terminam', async () => {
+      const stack = await put(backpack, 2, null);
+      const { result } = await whileTransactionOpen(ownerLock(), async () => {
+        const add = addPlain();
+        await untilWaitingOnAdvisoryLock(1);
+        return Promise.all([add, move(stack, chest, 1)]);
+      });
+      expect(result.map(({ error }) => error?.code ?? null)).toEqual([null, null]);
+      expect([await shape(backpack), await shape(chest)]).toEqual([
+        [[PLUS1, null, 2, false]],
+        [[PLUS1, null, 1, false]],
+      ]);
     });
   });
 

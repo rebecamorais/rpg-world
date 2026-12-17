@@ -33,9 +33,11 @@
 --    (private.write_operations.result_id, a new nullable column). p_base_item_ref NULL means "no
 --    base"; the generated TypeScript types can't mark a function argument nullable, so callers
 --    pass null through a cast.
--- 6. Lock order. move_inventory_item and set_inventory_item_base lock the entry and the stack it
---    would join in one statement, ordered by id, then read the entry again: two calls that cross
---    (A into B's stack while B goes into A's) wait for each other instead of deadlocking (40P01).
+-- 6. Lock order. move_inventory_item and set_inventory_item_base take the owners' advisory locks
+--    first (the ones the limit trigger takes, in a fixed order), then lock the entry and the stack
+--    it would join in one statement, ordered by id, then read the entry again: two calls that
+--    cross (A into B's stack while B goes into A's), or an add into the stack while one of its
+--    units moves or takes a base, wait for each other instead of deadlocking (40P01).
 
 -- 1. The column and its checks
 
@@ -323,6 +325,8 @@ DECLARE
   v_source_character uuid;
   v_target_character uuid;
   v_target_kind text;
+  v_target_owner uuid;
+  v_lock_owner uuid;
   v_same_character boolean;
   v_target public.inventory_items;
   v_row public.inventory_items;
@@ -336,6 +340,25 @@ BEGIN
   IF NOT FOUND THEN
     RETURN NULL;
   END IF;
+
+  SELECT character_id, kind, COALESCE(character_id, party_id)
+  INTO v_target_character, v_target_kind, v_target_owner
+  FROM public.containers WHERE id = p_container_id;
+  IF NOT FOUND OR v_target_kind = 'coin_pouch' THEN
+    RAISE EXCEPTION USING MESSAGE = 'container_not_found', ERRCODE = 'P0001';
+  END IF;
+
+  -- The owners' locks first, in a fixed order, the same ones the limit trigger takes: a row lock
+  -- taken before them could wait on an add that holds one of them and wants that row
+  FOR v_lock_owner IN
+    SELECT DISTINCT o FROM unnest(ARRAY[p_owner_id, v_target_owner]) AS o
+    WHERE o IS NOT NULL
+    ORDER BY o
+  LOOP
+    PERFORM pg_catalog.pg_advisory_xact_lock(
+      pg_catalog.hashtext('inventory_items'), pg_catalog.hashtext(v_lock_owner::text)
+    );
+  END LOOP;
 
   -- The entry and the stack it would join, locked in one statement by id: two moves that cross
   -- (A into B's stack while B goes into A's) wait for each other instead of deadlocking. Read
@@ -365,11 +388,6 @@ BEGIN
 
   SELECT character_id INTO v_source_character
   FROM public.containers WHERE id = v_source.container_id;
-  SELECT character_id, kind INTO v_target_character, v_target_kind
-  FROM public.containers WHERE id = p_container_id;
-  IF NOT FOUND OR v_target_kind = 'coin_pouch' THEN
-    RAISE EXCEPTION USING MESSAGE = 'container_not_found', ERRCODE = 'P0001';
-  END IF;
 
   IF NOT private.claim_write_operation(p_key) THEN
     SELECT * INTO v_row
@@ -585,6 +603,13 @@ BEGIN
   JOIN public.containers AS c ON c.id = i.container_id
   WHERE i.id = p_item_id AND p_owner_id IN (c.character_id, c.party_id);
   v_found := FOUND;
+  -- The owner's lock first, the one the limit trigger takes: a row lock taken before it could
+  -- wait on an add that holds it and wants that row
+  IF v_found THEN
+    PERFORM pg_catalog.pg_advisory_xact_lock(
+      pg_catalog.hashtext('inventory_items'), pg_catalog.hashtext(p_owner_id::text)
+    );
+  END IF;
   -- The entry and the stack it would join, locked in one statement by id: two calls that cross
   -- (A to B's base while B goes to A's, in one container) wait for each other instead of
   -- deadlocking. Read again once locked; if it moved meanwhile, the stack is another one
