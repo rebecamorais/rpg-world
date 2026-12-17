@@ -12,6 +12,7 @@ import {
   signIn,
   test,
 } from './support/fixtures';
+import { damagedHomebrew } from './support/homebrew';
 import { adminClient, createUser } from './support/supabase';
 
 /** Every page has one main landmark and one h1, so screen readers can jump straight to it. */
@@ -123,6 +124,62 @@ test.describe('acessibilidade (axe)', () => {
       await page.waitForTimeout(500);
     }
     expect(await landmarks(page)).toEqual({ main: 1, h1: 1 });
+  });
+
+  // The red of a message must read on the surface it is on, in both themes: damaged homebrew, in
+  // every place that says so, and what the Battle tab couldn't load
+  test('avisos de erro: homebrew estragado e o que a aba Batalha não conseguiu ler', async ({
+    page,
+    user,
+  }) => {
+    test.setTimeout(90_000);
+    const id = await createCharacter(page, 'Careful Hero');
+    await damagedHomebrew(page, user.id, id);
+    const read = async (label: string, text: string) => {
+      await expect(page.getByText(text, { exact: false }).first()).toBeVisible();
+      await page.waitForTimeout(500);
+      expect.soft(await violations(page), label).toEqual([]);
+    };
+    const damaged = "Part of this entry's saved data is damaged";
+
+    for (const [tab, name] of [
+      ['items', 'Cracked Blade'],
+      ['spells', 'Cracked Ribbon'],
+    ]) {
+      await page.goto(`/homebrew?category=${tab}`);
+      await read(`homebrew: ${tab}`, damaged);
+      await (await hydrated(page.getByRole('button', { name: `Edit ${name}` }))).click();
+      await expect(page.getByRole('dialog').getByRole('alert')).toContainText(damaged);
+      await read(`homebrew: editar ${tab}`, damaged);
+    }
+
+    await page.goto(characterUrl(id, '/inventory'));
+    await (await hydrated(page.getByRole('button', { name: 'Details for Cracked Blade' }))).click();
+    await read('mochila', damaged);
+
+    await page.goto(characterUrl(id, '/spells'));
+    await read('grimório, carta fechada', 'Damaged data');
+    await (await hydrated(page.getByRole('button', { name: 'Expand Cracked Ribbon' }))).click();
+    await read('grimório, carta aberta', damaged);
+
+    const spellsOfBattle = async () => {
+      await page.goto(characterUrl(id, '/battle'));
+      await (await hydrated(page.getByRole('tab', { name: 'Spells', exact: true }))).click();
+    };
+    await spellsOfBattle();
+    await read('Batalha: magia', damaged);
+
+    await page.route('**/api/content/classes?*', (route) =>
+      route.fulfill({ status: 404, json: {} }),
+    );
+    await spellsOfBattle();
+    await read('Batalha: classe não lida', "Your class couldn't be read");
+
+    await page.route(`**/api/characters/${id}/spells*`, (route) =>
+      route.fulfill({ status: 404, json: {} }),
+    );
+    await spellsOfBattle();
+    await read('Batalha: magias não lidas', "Your spells couldn't be loaded");
   });
 
   // The player picks any color, a preset or their own; text in that color is adjusted until it

@@ -44,6 +44,17 @@ describe('design tokens', () => {
     expect(violations(ARBITRARY_COLOR)).toEqual([]);
   });
 
+  // `destructive` is a fill for white text: as text it stays under 4.5:1 on every dark surface
+  // (3.7:1 to 4.1:1), and the plain status colors do on the light ones. Text and icons use the
+  // adjusted variant, `text-danger-flare` for an error, which passes WCAG AA in both themes.
+  it('texto de erro ou de estado usa a variante -flare, nunca a cor de preenchimento', () => {
+    expect(
+      violations(
+        /\b(?:text|fill|stroke|placeholder|decoration)-(?:destructive(?!-foreground)|(?:danger|warning|success|info)(?!-))(?:\/[\d.]+)?/g,
+      ),
+    ).toEqual([]);
+  });
+
   // Tailwind v4 reads `max-h-[--x]` as the literal `--x`, an invalid value the browser drops: the
   // select's height cap vanished this way and the list of weapons grew past the screen. Write
   // `max-h-(--x)` or `max-h-[var(--x)]`. Arbitrary properties (`md:[--x:1rem]`) don't match.
