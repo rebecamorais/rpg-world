@@ -109,6 +109,8 @@ export class QuietSaver {
   private inFlight: Changes[] = [];
   private queued: Changes | null = null;
   private readonly batcher: SaveBatcher;
+  /** How many changes were pushed so far: a reader can tell whether one came in meanwhile. */
+  private count = 0;
 
   constructor(private readonly options: QuietSaverOptions) {
     // Errors are handled in deliver, with the changes at hand
@@ -123,6 +125,7 @@ export class QuietSaver {
     // With nothing else on its way, what is shown is what the server has
     if (this.pending === 0) this.confirmed = this.options.read();
     this.pending += 1;
+    this.count += 1;
     // Mirrors the batcher's waiting batch; set before push, which may start sending at once
     this.queued = this.queued ? mergeChanges(this.queued, changes) : changes;
     // `next` may come from a render before a Save landed: keep the newer revision of the cache
@@ -142,6 +145,10 @@ export class QuietSaver {
 
   settled(): Promise<void> {
     return this.batcher.settled();
+  }
+
+  get pushed(): number {
+    return this.count;
   }
 
   flush(): void {

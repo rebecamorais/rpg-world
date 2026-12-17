@@ -21,7 +21,7 @@ import { createDnD5eCharacter } from '@shared/systems/dnd5e/factory';
 import {
   separatePactSlots,
   setPactUsed,
-  withoutOldPactRow,
+  withoutStalePactWrites,
 } from '@shared/systems/dnd5e/pact-slots';
 import type { DnD5eCharacter } from '@shared/systems/dnd5e/types';
 
@@ -106,8 +106,10 @@ beforeEach(() => {
     if (revision !== undefined && revision !== before.revision) {
       throw Object.assign(new Error('x'), { status: 409, data: { code: 'conflict' } });
     }
-    // As the use case: a save that doesn't say where it started can't bring the pact's row back
-    if (revision === undefined) updates = withoutOldPactRow(before, updates);
+    // As the use case: a save that doesn't say where it started can't move the pact slots
+    if (revision === undefined) {
+      updates = withoutStalePactWrites(before, updates, srdClass('2014', 'warlock'));
+    }
     const next = {
       ...before,
       ...updates,
@@ -535,6 +537,75 @@ describe('um segundo aparelho com a ficha velha', () => {
       await expectNextSaveLands();
     },
   );
+
+  it('separar parte do que o outro aparelho gastou, mesmo sem a revisão mudar (S1)', async () => {
+    await open();
+    // A spent slot doesn't move the revision: only a fresh read knows it
+    server.stored.spellSlots = { ...ROWS, '3': { max: 3, used: 2 } };
+    await tap('Separate pact slots');
+    await expectSlots({ spellSlots: { '1': ROWS['1'] }, pact: pact(2) });
+    await expectNextSaveLands();
+  });
+
+  it('um descanso enquanto a separação lê a ficha: ela lê de novo e parte dele', async () => {
+    await open();
+    server.getDelay = 100;
+    await tap('Separate pact slots');
+    await tap('Long rest');
+    await tap('Recover');
+    await act(() => new Promise((resolve) => setTimeout(resolve, 400)));
+    server.getDelay = 0;
+    await expectSlots({ spellSlots: { '1': { max: 4, used: 0 } }, pact: pact(0) });
+  });
+
+  describe('a página ainda mostra o pacto separado, e lá eles voltaram para os comuns', () => {
+    const ROW_BACK = { '1': ROWS['1'], '3': { max: 3, used: 1 } };
+    const REJOINED = { used: 0, hidden: true };
+
+    async function rejoinedElsewhere() {
+      await open();
+      await tap('Separate pact slots');
+      await expectSlots({ spellSlots: { '1': ROWS['1'] }, pact: pact(1) });
+      server.stored = {
+        ...server.stored,
+        revision: server.stored.revision + 1,
+        spellSlots: structuredClone(ROW_BACK),
+        resources: { [KEY]: REJOINED },
+      };
+    }
+    async function expectReadAgain(expected: { spellSlots: object; pact: unknown }) {
+      await waitFor(() =>
+        expect(toast).toHaveBeenCalledWith(
+          'This sheet changed on another device. It now shows the current version.',
+          expect.anything(),
+        ),
+      );
+      await expectSlots(expected);
+      expect(screen.queryByText('Pact · Lv 3')).not.toBeInTheDocument();
+    }
+
+    it('um espaço de pacto gasto não separa de novo (B1 a)', async () => {
+      await rejoinedElsewhere();
+      await tap('Level 3 pact slot 1, available');
+      await expectReadAgain({ spellSlots: ROW_BACK, pact: REJOINED });
+    });
+
+    it('um descanso curto não separa de novo (B1 b)', async () => {
+      await rejoinedElsewhere();
+      await tap('Short rest');
+      await tap('Recover');
+      await expectReadAgain({ spellSlots: ROW_BACK, pact: REJOINED });
+    });
+
+    it('um espaço comum gasto não apaga a linha que voltou (B1 c)', async () => {
+      await rejoinedElsewhere();
+      await tap('Level 1 slot 2, available');
+      await expectReadAgain({
+        spellSlots: { ...ROW_BACK, '1': { max: 4, used: 2 } },
+        pact: REJOINED,
+      });
+    });
+  });
 
   it('também quando não havia linha para mover, e só a resposta mudou', async () => {
     server.stored.spellSlots = { '1': ROWS['1'] };

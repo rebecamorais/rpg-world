@@ -20,6 +20,7 @@ import {
 } from '@frontend/lib/quiet-save';
 
 import type { DnD5eCharacter } from '@shared/systems/dnd5e';
+import { staleWriteIgnored } from '@shared/systems/dnd5e/pact-slots';
 
 /**
  * One toast for every failed background save: a burst of failed taps shows one error, not ten.
@@ -27,10 +28,10 @@ import type { DnD5eCharacter } from '@shared/systems/dnd5e';
  */
 const QUIET_ERROR_TOAST = 'character-quiet-save-error';
 
-/** Same idea for the saves made whole: a later failure replaces the earlier one's "Try again". */
 /** Said when a tap found the sheet changed elsewhere, and it is read again. */
 const UPDATED_TOAST = 'character-updated-elsewhere';
 
+/** Same idea for the saves made whole: a later failure replaces the earlier one's "Try again". */
 const CHECKED_ERROR_TOAST = 'character-checked-save-error';
 
 /**
@@ -72,15 +73,12 @@ export function useCharacter(
     const quiet: QuietSaver = new QuietSaver({
       // keepalive: a reload or a closed tab right after a tap doesn't drop the save
       send: async (changes) => {
-        const saved = await rpgWorldApi.put<SaveResult & Pick<DnD5eCharacter, 'spellSlots'>>(
-          `/api/characters/${id}`,
-          { updates: changes },
-          { keepalive: true },
-        );
-        // The server left out slot levels the sheet no longer has (its pact slots were moved on
-        // another device): this page is behind, so it reads the sheet again and says why
-        const levels = Object.keys(changes.spellSlots ?? {});
-        if (saved?.spellSlots && levels.some((level) => !(level in saved.spellSlots!))) {
+        const saved = await rpgWorldApi.put<
+          SaveResult & Pick<DnD5eCharacter, 'spellSlots' | 'resources'>
+        >(`/api/characters/${id}`, { updates: changes }, { keepalive: true });
+        // The server left part of it out (the pact slots were moved on another device): this page
+        // is behind, so it reads the sheet again and says why
+        if (staleWriteIgnored(changes, saved)) {
           void quiet.settled().then(() => queryClient.invalidateQueries({ queryKey }));
           toast(t('updatedElsewhere'), { id: UPDATED_TOAST });
         }
@@ -177,9 +175,29 @@ export function useCharacter(
    */
   const saveChecked = useCallback(
     async (patch: DraftPatch<DnD5eCharacter>, retry?: () => void): Promise<CheckedSave> => {
-      await saver.settled();
-      const base = queryClient.getQueryData<Revisioned>(queryKey);
-      if (!base) return 'unchanged';
+      if (!queryClient.getQueryData<Revisioned>(queryKey)) return 'unchanged';
+      // Read again: a slot spent on another device doesn't move the revision, and the change must
+      // start from it. Read once more if a tap of this page went meanwhile (a rest, say)
+      let base: Revisioned;
+      try {
+        let taps: number;
+        do {
+          await saver.settled();
+          taps = saver.pushed;
+          base = await rpgWorldApi.get<Revisioned>(apiPath);
+        } while (saver.pushed !== taps);
+      } catch (err) {
+        toast.error(getErrorMessage(err), {
+          id: CHECKED_ERROR_TOAST,
+          ...(retry && { action: { label: t('retry'), onClick: retry } }),
+        });
+        return 'failed';
+      }
+      // A newer revision is another device's edit: a conflict, as for Save
+      if (base.revision !== queryClient.getQueryData<Revisioned>(queryKey)?.revision) {
+        setConflict(true);
+        return 'conflict';
+      }
       const changes = characterChanges(base, resolvePatch(patch, base));
       if (Object.keys(changes).length === 0) return 'unchanged';
       sending.current = changes;
@@ -220,7 +238,7 @@ export function useCharacter(
         sending.current = null;
       }
     },
-    [id, queryClient, queryKey, saver, failed, getErrorMessage, t],
+    [id, apiPath, queryClient, queryKey, saver, failed, getErrorMessage, t],
   );
 
   /** Whether `patch` writes something the `saveChecked` in flight is writing too. */

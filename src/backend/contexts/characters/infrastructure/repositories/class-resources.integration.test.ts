@@ -116,7 +116,12 @@ describe('edição e recursos de classe (Integration)', () => {
     const KEY = 'class:warlock:pact-slots';
     const sheet = async (id: string) => (await repo.findById(id)) as DnD5eCharacter;
     const update = (id: string, updates: CharacterUpdates, revision?: number) =>
-      new UpdateCharacterUseCase(repo).execute({ id, ownerUsername: ownerId, updates, revision });
+      new UpdateCharacterUseCase(repo, undefined, getClassCatalog()).execute({
+        id,
+        ownerUsername: ownerId,
+        updates,
+        revision,
+      });
 
     it.each(['2014', '2024'] as const)(
       'bruxo novo em %s: nasce com eles, e gastar volta do banco sem subir a revisão',
@@ -159,16 +164,24 @@ describe('edição e recursos de classe (Integration)', () => {
       await update(characterId, { class: 'warlock', spellSlots: { '3': { max: 2, used: 1 } } });
       const before = await sheet(characterId);
 
-      await update(characterId, { spellSlots: {}, resources: { [KEY]: { used: 1 } } });
+      await update(
+        characterId,
+        { spellSlots: {}, resources: { [KEY]: { used: 1 } } },
+        before.revision,
+      );
       const separated = await sheet(characterId);
       expect(separated.spellSlots).toEqual({});
       expect(separated.resources).toEqual({ 'class:monk:ki': { used: 2 }, [KEY]: { used: 1 } });
       expect(separated.revision).toBeGreaterThan(before.revision);
 
-      await update(characterId, {
-        spellSlots: { '3': { max: 2, used: 2 } },
-        resources: { [KEY]: { used: 0, hidden: true } },
-      });
+      await update(
+        characterId,
+        {
+          spellSlots: { '3': { max: 2, used: 2 } },
+          resources: { [KEY]: { used: 0, hidden: true } },
+        },
+        separated.revision,
+      );
       const back = await sheet(characterId);
       expect(back.spellSlots).toEqual({ '3': { max: 2, used: 2 } });
       expect(back.resources?.[KEY]).toEqual({ used: 0, hidden: true });
@@ -197,6 +210,62 @@ describe('edição e recursos de classe (Integration)', () => {
       expect(after.spellSlots).toEqual({ '1': { max: 4, used: 1 } });
       expect(after.resources?.[KEY]).toEqual({ used: 1, hidden: false });
       expect(after.revision).toBe(there.revision);
+    });
+
+    describe('a página ainda mostra o pacto separado, e outro aparelho os juntou de novo (B1)', () => {
+      const ROW = { max: 2, used: 1 };
+      const BACK = {
+        spellSlots: { '1': { max: 4, used: 0 }, '3': ROW },
+        pact: { used: 0, hidden: true },
+      };
+      const slots = async () => {
+        const { spellSlots, resources, revision } = await sheet(characterId);
+        return { spellSlots, pact: resources?.[KEY], revision };
+      };
+
+      /** Separated, then moved back with Undo or "Move to the ordinary slots" elsewhere. */
+      async function rejoinedElsewhere() {
+        await update(characterId, { class: 'warlock', spellSlots: BACK.spellSlots });
+        await update(
+          characterId,
+          {
+            spellSlots: { '1': { max: 4, used: 0 } },
+            resources: { [KEY]: { used: 1, hidden: false } },
+          },
+          (await sheet(characterId)).revision,
+        );
+        await update(
+          characterId,
+          { spellSlots: BACK.spellSlots, resources: { [KEY]: BACK.pact } },
+          (await sheet(characterId)).revision,
+        );
+        return (await sheet(characterId)).revision;
+      }
+
+      it('um espaço de pacto gasto não os separa de novo (a)', async () => {
+        const revision = await rejoinedElsewhere();
+        await update(characterId, { resources: { [KEY]: { used: 2, hidden: false } } });
+        expect(await slots()).toEqual({ ...BACK, revision });
+      });
+
+      it('um descanso curto não os separa de novo (b)', async () => {
+        const revision = await rejoinedElsewhere();
+        await update(characterId, {
+          hpCurrent: 10,
+          resources: { [KEY]: { used: 0, hidden: false } },
+        });
+        expect(await slots()).toEqual({ ...BACK, revision });
+      });
+
+      it('um espaço comum gasto não apaga a linha que voltou (c)', async () => {
+        const revision = await rejoinedElsewhere();
+        await update(characterId, { spellSlots: { '1': { max: 4, used: 1 } } });
+        expect(await slots()).toEqual({
+          ...BACK,
+          spellSlots: { ...BACK.spellSlots, '1': { max: 4, used: 1 } },
+          revision,
+        });
+      });
     });
 
     it('estado estragado no banco: a ficha abre, e gastar deixa um estado são', async () => {

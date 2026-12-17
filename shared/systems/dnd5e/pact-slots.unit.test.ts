@@ -4,6 +4,7 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import type { ResourceState } from './class-resources';
+import type { ClassResourcesContent } from './class-resources';
 import { EDITIONS, type Edition } from './content/editions';
 import { createDnD5eCharacter } from './factory';
 import {
@@ -18,7 +19,8 @@ import {
   setPactMax,
   setPactUsed,
   sheetMagicSystem,
-  withoutOldPactRow,
+  staleWriteIgnored,
+  withoutStalePactWrites,
 } from './pact-slots';
 import type { DnD5eCharacter } from './types';
 
@@ -319,37 +321,120 @@ describe('o "sim" de quem separou', () => {
   });
 });
 
-describe('um toque de uma página aberta antes de separar', () => {
-  const old = { '1': { max: 4, used: 2 }, '3': { max: 2, used: 1 } };
-  const stored = pactSheet({ used: 2 }, { spellSlots: { '1': { max: 4, used: 1 } } });
+describe('um toque de uma página que não sabe onde estão os espaços de pacto', () => {
+  const ROW = { max: 2, used: 1 };
+  const separate = pactSheet(
+    { used: 2, hidden: false },
+    { spellSlots: { '1': { max: 4, used: 1 } } },
+  );
+  const together = pactSheet(
+    { used: 0, hidden: true },
+    { spellSlots: { '1': { max: 4, used: 1 }, '3': ROW } },
+  );
+  const guard = (
+    stored: DnD5eCharacter,
+    updates: object,
+    content: ClassResourcesContent | null = warlock,
+  ) => withoutStalePactWrites(stored, updates, content);
 
-  it('gasta o espaço comum e não traz de volta a linha que virou pacto', () => {
-    expect(withoutOldPactRow(stored, { spellSlots: old, ac: 15 } as object)).toEqual({
+  it('separados lá: gasta o espaço comum e não traz de volta a linha que virou pacto', () => {
+    const old = { '1': { max: 4, used: 2 }, '3': ROW };
+    expect(guard(separate, { spellSlots: old, ac: 15 })).toEqual({
       spellSlots: { '1': { max: 4, used: 2 } },
       ac: 15,
     });
-    expect(withoutOldPactRow({ ...stored, spellSlots: undefined }, { spellSlots: old })).toEqual({
-      spellSlots: {},
-    });
   });
 
-  it.each<[string, Pick<DnD5eCharacter, 'resources' | 'spellSlots'>, object]>([
-    ['sem pacto na ficha', sheet(), { spellSlots: old }],
-    ['pacto junto dos comuns', pactSheet({ used: 0, hidden: true }), { spellSlots: old }],
-    ['quem manda o pacto junto', stored, { spellSlots: old, resources: { [KEY]: { used: 0 } } }],
+  it('juntos lá: um espaço de pacto gasto não os separa de novo (a)', () => {
+    const tap = { resources: { [KEY]: { used: 2, hidden: false } } };
+    expect(guard(together, tap)).toEqual({ resources: {} });
+  });
+
+  it('juntos lá: o descanso curto volta o resto, e não separa o pacto (b)', () => {
+    const rest = {
+      resources: { [KEY]: { used: 0, hidden: false }, 'class:warlock:x': { used: 0 } },
+    };
+    expect(guard(together, rest)).toEqual({ resources: { 'class:warlock:x': { used: 0 } } });
+  });
+
+  it('juntos lá: um espaço comum gasto não apaga a linha que voltou (c)', () => {
+    const tap = { spellSlots: { '1': { max: 4, used: 2 } } };
+    expect(guard(together, tap)).toEqual({ spellSlots: { '1': { max: 4, used: 2 }, '3': ROW } });
+  });
+
+  it('sem resposta lá: o toque não responde por ela', () => {
+    const tap = { resources: { [KEY]: { used: 1 } } };
+    expect(guard(sheet({ spellSlots: { '3': ROW } }), tap)).toEqual({ resources: {} });
+  });
+
+  it('a página está em dia: tudo vai como veio', () => {
+    const pactTap = { resources: { [KEY]: { used: 1, hidden: false } } };
+    expect(guard(separate, pactTap)).toEqual(pactTap);
+    const slotTap = { spellSlots: { '1': { max: 4, used: 2 }, '3': { max: 2, used: 2 } } };
+    expect(guard(together, slotTap)).toEqual(slotTap);
+    // Saved before `hidden: false` was written: still separate
+    expect(guard(pactSheet({ used: 2 }), pactTap)).toEqual(pactTap);
+  });
+
+  it.each<[string, DnD5eCharacter, ClassResourcesContent | null]>([
+    ['sem o conteúdo da classe', together, null],
+    ['outra classe', { ...together, class: 'wizard' }, srdClass('2014', 'wizard')],
+    ['pontos de magia', { ...together, spellcastingSystem: 'points' }, warlock],
+    ['multiclasse', { ...together, class: 'warlock / sorcerer' }, warlock],
+  ])('%s: passa como veio', (_, stored, content) => {
+    const updates = { spellSlots: {}, resources: { [KEY]: { used: 1, hidden: false } } };
+    expect(guard(stored, updates, content)).toBe(updates);
+  });
+});
+
+describe('a página sabe que o servidor deixou parte do toque de fora', () => {
+  const slots = { '1': { max: 4, used: 2 } };
+  const state = { used: 1, overrides: { max: 3 }, hidden: false };
+
+  it.each<[string, object, object | null, boolean]>([
+    ['os mesmos níveis', { spellSlots: slots }, { spellSlots: slots }, false],
     [
-      'outro recurso da classe',
-      { resources: { 'class:warlock:x': { used: 0 } } },
-      { spellSlots: old },
+      'um nível a menos',
+      { spellSlots: { ...slots, '3': slots['1'] } },
+      { spellSlots: slots },
+      true,
+    ],
+    ['um nível a mais', { spellSlots: slots }, { spellSlots: { ...slots, '3': slots['1'] } }, true],
+    [
+      'o mesmo pacto',
+      { resources: { [KEY]: state } },
+      { resources: { [KEY]: { ...state } } },
+      false,
     ],
     [
-      'caixinha com nome parecido',
-      { resources: { 'class:warlock:pact-slots-2': { used: 0 } } },
-      { spellSlots: old },
+      'o mesmo pacto, sem hidden lá',
+      { resources: { [KEY]: { used: 1 } } },
+      { resources: { [KEY]: { used: 1, hidden: false } } },
+      false,
     ],
-    ['sem espaços no pedido', stored, { resources: { [KEY]: { used: 1 } } }],
-  ])('%s: passa como veio', (_, sheetNow, updates) => {
-    expect(withoutOldPactRow(sheetNow, updates)).toBe(updates);
+    [
+      'outro used',
+      { resources: { [KEY]: state } },
+      { resources: { [KEY]: { ...state, used: 0 } } },
+      true,
+    ],
+    [
+      'outro max',
+      { resources: { [KEY]: state } },
+      { resources: { [KEY]: { used: 1, hidden: false } } },
+      true,
+    ],
+    [
+      'juntos lá',
+      { resources: { [KEY]: state } },
+      { resources: { [KEY]: { ...state, hidden: true } } },
+      true,
+    ],
+    ['sem pacto lá', { resources: { [KEY]: state } }, { resources: {} }, true],
+    ['outra caixa', { resources: { 'class:warlock:x': { used: 1 } } }, { resources: {} }, false],
+    ['resposta sem a ficha', { spellSlots: slots }, null, false],
+  ])('%s', (_, sent, saved, ignored) => {
+    expect(staleWriteIgnored(sent, saved)).toBe(ignored);
   });
 });
 

@@ -228,29 +228,71 @@ export const rejoinPactSlots =
 const PACT_KEY = /^class:[^:]+:pact-slots$/;
 
 /**
- * `updates` from a save that doesn't say which sheet it started from (a tap during play), on a sheet
- * whose pact slots are separate. `spellSlots` goes whole, so a page open since before the separation
- * would bring the old row back with any slot it spends: the levels the sheet no longer has are left
- * out. No tap adds a level; that is an edit, and the Save button sends its revision. An update that
- * carries the pact slots too knows about them, and goes as it is.
+ * `updates` from a save that doesn't say which sheet it started from (a tap during play), made
+ * safe for a sheet with pact slots: the page may be older than a move of them on another device.
+ * - The answer (`hidden`) is never changed this way: a pact state written with another answer
+ *   than the stored one is left out. Answering goes with the sheet's revision (`saveChecked`).
+ * - `spellSlots` goes whole, so it keeps exactly the levels the sheet has: one the page still
+ *   shows but the sheet moved to the pact slots isn't brought back, and one the page doesn't show
+ *   yet (moved back to the ordinary slots) isn't removed. No tap adds or removes a level; that is
+ *   an edit, and the Save button sends its revision.
+ * The page finds out from the answer (`staleWriteIgnored`). Null `content`, or a sheet whose class
+ * gives no pact slots now: as it came.
  */
-export function withoutOldPactRow<T extends Patch>(
-  stored: Pick<Sheet, 'resources' | 'spellSlots'>,
+export function withoutStalePactWrites<T extends Patch>(
+  stored: Sheet,
   updates: T,
+  content: ClassResourcesContent | null,
 ): T {
-  const { spellSlots, resources } = updates;
-  if (!spellSlots) return updates;
-  const separate = Object.keys(stored.resources ?? {}).some(
-    (key) =>
-      PACT_KEY.test(key) &&
-      readState(stored, key)?.hidden !== true &&
-      !Object.hasOwn(resources ?? {}, key),
-  );
-  if (!separate) return updates;
-  const levels = Object.entries(spellSlots).filter(([level]) =>
-    Object.hasOwn(stored.spellSlots ?? {}, level),
-  );
-  return { ...updates, spellSlots: Object.fromEntries(levels) };
+  const pact = pactSlotsOf(stored, content);
+  if (!pact) return updates;
+  let next: T = updates;
+
+  if (updates.resources && Object.hasOwn(updates.resources, pact.key)) {
+    const now = readState(stored, pact.key);
+    const sent = readState(updates, pact.key);
+    if (!now || !sent || (sent.hidden === true) !== (now.hidden === true)) {
+      const { [pact.key]: _, ...others } = updates.resources!;
+      next = { ...next, resources: others };
+    }
+  }
+
+  if (next.spellSlots) {
+    const sentSlots = next.spellSlots;
+    const levels = Object.keys(stored.spellSlots ?? {}).map((level) => [
+      level,
+      Object.hasOwn(sentSlots, level) ? sentSlots[level] : stored.spellSlots![level],
+    ]);
+    next = { ...next, spellSlots: Object.fromEntries(levels) };
+  }
+  return next;
+}
+
+/**
+ * Whether the server left out part of a tap (see `withoutStalePactWrites`): the sheet it answers
+ * has other slot levels than were sent, or another pact state. The page is behind, and reads the
+ * sheet again.
+ */
+export function staleWriteIgnored(sent: Patch, saved: Patch | null | undefined): boolean {
+  if (!isRecord(saved)) return false;
+  if (sent.spellSlots && isRecord(saved.spellSlots)) {
+    const was = Object.keys(sent.spellSlots).sort().join();
+    if (was !== Object.keys(saved.spellSlots).sort().join()) return true;
+  }
+  if (!sent.resources || !isRecord(saved.resources)) return false;
+  const now = { resources: saved.resources as Sheet['resources'] };
+  return Object.keys(sent.resources).some((key) => {
+    if (!PACT_KEY.test(key)) return false;
+    const was = readState(sent, key);
+    const kept = readState(now, key);
+    return (
+      !was ||
+      !kept ||
+      was.used !== kept.used ||
+      was.max !== kept.max ||
+      (was.hidden === true) !== (kept.hidden === true)
+    );
+  });
 }
 
 /** Whether accepting the invitation has an ordinary row to move, and what is in it. */
