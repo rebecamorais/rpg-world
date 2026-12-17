@@ -74,19 +74,25 @@ describe('run_limited e end_step (lib.sh)', () => {
   });
 
   it('um sinal que chega antes de o passo ter número sai com 130 e não deixa nada do passo', () => {
-    // The TERM arrives right after run_limited starts holding signals, before step=$!
-    const { stdout } = run(`trap() {
+    // The TERM arrives right after run_limited starts holding signals, before step=$!. end_step then
+    // runs while the step may not be timeout yet: it must end it at once, not at its 5 s limit
+    const { stdout, status } = run(`trap() {
         builtin trap "$@"
         [ "$1" != 'stopping=130' ] || kill -TERM $$
       }
-      trap 'status=$?; group="$step"; end_step
+      trap 'status=$?; group="$step"; started=$SECONDS; end_step
+        took=$((SECONDS - started))
         for _ in {1..50}; do pgrep -g "$group" >/dev/null || break; sleep 0.1; done
         pgrep -g "$group" >/dev/null && left=yes || left=no
-        printf "%s|%s" "$status" "$left"; rm -rf "$work"' EXIT
+        printf "%s|%s|%s" "$status" "$left" "$took"; rm -rf "$work"' EXIT
       trap 'exit 130' TERM
-      run_limited 30 ${STEP}
+      run_limited 5 ${STEP}
       echo "the step ended by itself"`);
-    expect(stdout).toBe('130|no');
+    // Status, anything left of the step, the seconds end_step took; printed once, by this shell only
+    expect({ stdout, status }).toEqual({
+      stdout: expect.stringMatching(/^130\|no\|[0-2]$/),
+      status: 130,
+    });
   });
 
   it('devolve os sinais como estavam, mesmo o que quem chama não tratava', () => {

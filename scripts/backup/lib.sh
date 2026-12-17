@@ -46,13 +46,14 @@ remove_containers() { # every container run_psql started with this BACKUP_RUN
 # after a step that ran out of time, and in end_step, what is left of the group gets SIGKILL.
 step=""
 run_limited() { # <seconds> <command...>
-  local status=0 traps stopping=""
-  traps="$(trap -p INT TERM)"
+  local status=0 int term stopping=""
+  int="$(trap -p INT)" term="$(trap -p TERM)"
   trap 'stopping=130' INT TERM # until $step is known, a signal waits: end_step must find the step
   (exec timeout --kill-after=10 "$1" "${@:2}") &
   step=$!
-  trap - INT TERM # then the caller's own: a signal it never trapped must not keep the hold
-  eval "$traps"
+  # Then the caller's own, each straight from the hold: a signal it never trapped goes back to default
+  if [ -n "$int" ]; then eval "$int"; else trap - INT; fi
+  if [ -n "$term" ]; then eval "$term"; else trap - TERM; fi
   [ -z "$stopping" ] || exit "$stopping"
   wait "$step" || status=$?
   case "$status" in 124 | 137) kill_step_group ;; esac
@@ -62,6 +63,17 @@ run_limited() { # <seconds> <command...>
 kill_step_group() { kill -KILL -- "-$step" 2>/dev/null || true; } # timeout led the group
 end_step() { # the running step, if any, and everything it started
   [ -n "$step" ] || return 0
+  # Not before the step is timeout. Until its subshell execs, it has the hold's trap, and bash then
+  # either drops a TERM (end_step would wait out the step's whole limit) or treats it as fatal and
+  # runs the caller's EXIT trap in the subshell too. A `trap -` inside the subshell doesn't help.
+  # Once it is timeout, a TERM always counts: it kills timeout before its handler is in place, and
+  # kill_step_group takes what timeout had started by then.
+  local shell
+  shell="$(ps -o comm= -p "$BASHPID")"
+  for _ in {1..100}; do # gone, a zombie ("bash <defunct>") or timeout ends the wait; 5 s at most
+    [ "$(ps -o comm= -p "$step" 2>/dev/null || true)" = "$shell" ] || break
+    sleep 0.05
+  done
   kill -TERM "$step" 2>/dev/null || true # timeout passes it to the whole group
   wait "$step" 2>/dev/null || true
   kill_step_group # what ignored TERM, or outlived timeout's own child
