@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
 
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { config, proxy } from './proxy';
 
@@ -15,16 +15,6 @@ const from = vi.fn(() => ({
   select: () => ({ eq: () => ({ maybeSingle: profileLookup }) }),
 }));
 let cookieAdapter: CookieAdapter;
-const maintenanceOn = vi.fn();
-
-// Returns the flag's value, or an Error for a flag that fails
-vi.mock('./shared/flags', () => ({
-  maintenanceFlag: async () => {
-    const value = maintenanceOn();
-    if (value instanceof Error) throw value;
-    return value;
-  },
-}));
 
 vi.mock('@supabase/ssr', () => ({
   createServerClient: (_url: string, _key: string, options: { cookies: CookieAdapter }) => {
@@ -57,7 +47,6 @@ describe('proxy', () => {
     getClaims.mockReset().mockResolvedValue({ data: null, error: null });
     from.mockClear();
     profileLookup.mockReset().mockResolvedValue({ data: { id: 'u1' }, error: null });
-    maintenanceOn.mockReset().mockReturnValue(false);
   });
 
   it('não consulta o Supabase para visitantes sem cookie de sessão', async () => {
@@ -416,7 +405,8 @@ describe('proxy', () => {
   });
 
   describe('manutenção', () => {
-    beforeEach(() => maintenanceOn.mockReturnValue(true));
+    beforeEach(() => vi.stubEnv('MAINTENANCE_MODE', 'true'));
+    afterEach(() => vi.unstubAllEnvs());
 
     it('mostra a tela de manutenção na mesma URL, no idioma do navegador, com 503', async () => {
       const res = await proxy(
@@ -444,18 +434,8 @@ describe('proxy', () => {
       expect(rewrittenTo(res)).toBe('/pt/maintenance');
     });
 
-    // E.g. a Flags Explorer override cookie without FLAGS_SECRET: the site stays up
-    it('se a flag falha, a página abre normalmente', async () => {
-      maintenanceOn.mockReturnValue(new Error('flags: Missing FLAGS_SECRET'));
-
-      const res = await proxy(request({}, { path: '/characters', acceptLanguage: 'pt-BR' }));
-
-      expect(res.status).toBe(200);
-      expect(rewrittenTo(res)).toBe('/pt/characters');
-    });
-
-    it('só liga com true: "false" como texto não fecha o site', async () => {
-      maintenanceOn.mockReturnValue('false');
+    it.each(['false', 'TRUE', '1', ''])('só liga com true: %j não fecha o site', async (value) => {
+      vi.stubEnv('MAINTENANCE_MODE', value);
 
       const res = await proxy(request({}, { path: '/characters', acceptLanguage: 'pt-BR' }));
 

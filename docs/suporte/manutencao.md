@@ -1,32 +1,30 @@
 # Suporte: modo manutenção
 
-Para upgrades do Supabase ou qualquer janela em que o banco fica fora do ar. Com a flag ligada, toda
-página mostra a tela "Voltamos já" na própria URL (status 503), sem ler o banco nem a sessão. A API
-fica fora: só abas já abertas a chamam, e essas mostram o erro de sempre. Código em `shared/flags.ts` e
+Para upgrades do Supabase ou qualquer janela em que o banco fica fora do ar. Com a manutenção ligada,
+toda página mostra a tela "Voltamos já" na própria URL (status 503), sem ler o banco nem a sessão. A API
+fica fora: só abas já abertas a chamam, e essas mostram o erro de sempre. Código em `inMaintenance`, no
 `proxy.ts`.
-
-## Preparar (uma vez)
-
-1. Vercel → Storage → **Create** → Global Config (o antigo Edge Config), nome `rpg-world-flags`.
-2. No store, **Connect Project** → `rpg-world`, nos ambientes Production e Preview. A Vercel cria a
-   variável `GLOBAL_CONFIG` (`EDGE_CONFIG` em stores conectados antes da troca de nome; as duas
-   valem); ela só vale a partir do próximo deploy.
-3. Em **Items**, crie a chave `flags` com:
-
-   ```json
-   { "maintenance": false }
-   ```
-
-Sem o store, sem a chave `flags` ou sem `maintenance` dentro dela, a flag fica desligada: um erro na
-flag nunca derruba o site.
-
-Não rode `vercel env pull` para o `.env.local`: ele traz o `GLOBAL_CONFIG` de produção, e o `next dev`
-passa a seguir a manutenção de produção.
 
 ## Ligar e desligar
 
-Em Items, edite `flags` para `{ "maintenance": true }` e salve. Vale em segundos, sem deploy. Confira
-abrindo o site numa aba anônima. Para desligar, volte para `false`.
+A chave é a variável `MAINTENANCE_MODE`. Ela só vale a partir do próximo deploy, então ligar ou desligar
+leva o tempo de um build. Ligue antes de mexer no banco, não depois que ele cair.
+
+1. Vercel → `rpg-world` → Settings → Environment Variables: crie `MAINTENANCE_MODE` com o valor `true`,
+   só em Production.
+2. Deployments → o deploy de produção atual → **⋯** → **Redeploy**.
+3. Espere o deploy terminar e confira abrindo o site numa aba anônima, antes de mexer no banco.
+
+Para desligar, apague a variável e repita os passos 2 e 3. Só `true` liga: qualquer outro valor deixa o
+site no ar.
+
+Antes era uma flag no Global Config da Vercel, que ligava em segundos sem deploy. Saiu porque o
+`proxy.ts` lia o store a cada passagem, e uma página aberta passa umas 20 vezes por ele (o Next busca
+antes cada link da tela): o plano grátis tem 50 mil leituras por mês. A variável não custa nada por
+requisição.
+
+Não rode `vercel env pull` para o `.env.local` com a manutenção ligada: ele traz o `MAINTENANCE_MODE`
+de produção, e o `next dev` passa a mostrar a tela de manutenção.
 
 Desligue só com o projeto saudável no dashboard do Supabase. Logo depois, teste o login e abrir uma
 ficha numa aba anônima.
@@ -38,20 +36,15 @@ Poste no Discord antes de ligar e depois de desligar. A tela de manutenção apo
 ## Saber que caiu (rota de saúde)
 
 `GET /api/health` responde 200 (`{ "status": "ok" }`) quando o banco lê uma linha de verdade (o
-projeto do Supabase não está pausado nem fora) e o store da flag responde com `maintenance` booleano;
-senão, 503 (`{ "status": "unavailable" }`), sempre com `Cache-Control: no-store`. O corpo não diz o que
-falhou; o motivo fica no log da função na Vercel. Ela é pública e fica fora do `proxy.ts`, então
-continua respondendo com a manutenção ligada (e responde 503 se o banco estiver parado). O store fora
-do ar, sem o item `flags` ou com `maintenance` em texto dá 503, porque nesses casos a flag cai em
-desligada sem avisar e não daria para ligar a manutenção. Sem store conectado (dev, CI), só o banco
-conta. Código em `app/api/health/route.ts`.
+projeto do Supabase não está pausado nem fora); senão, 503 (`{ "status": "unavailable" }`), sempre com
+`Cache-Control: no-store`. O corpo não diz o que falhou; o motivo fica no log da função na Vercel. Ela é
+pública e fica fora do `proxy.ts`, então continua respondendo com a manutenção ligada (e responde 503
+se o banco estiver parado). Código em `app/api/health/route.ts`.
 
 Falta a dona configurar (uma vez) um monitor externo gratuito, como o UptimeRobot ou o Better Stack:
 checar `https://rpgworldapp.com/api/health` a cada 5 minutos e avisar no Discord (webhook de um canal
 de alertas) uma vez quando cai e uma vez quando volta, não a cada checagem. Durante uma manutenção
-planejada, pause o monitor antes de ligar a flag. Antes de ligar o monitor, confira que o store de
-produção tem o item `flags` com `{ "maintenance": false }`: sem ele a rota responde 503 desde a
-primeira checagem. Em produção, sem store conectado a rota também responde 503.
+planejada, pause o monitor antes de ligar a manutenção.
 
 A rota não tem limite de requisições: o app só limita o login e os e-mails de autenticação (tabelas
 `auth_login_throttle` e `auth_email_throttle`), não as rotas públicas da API em geral.
