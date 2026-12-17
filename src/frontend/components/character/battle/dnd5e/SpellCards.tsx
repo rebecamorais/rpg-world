@@ -179,7 +179,7 @@ export function SpellCards({
               {withSlots && <SlotLine level={level} slots={slots} />}
             </div>
             {ready.length > 0 && (
-              <ul className="grid gap-2 xl:grid-cols-2">
+              <ul className="grid items-start gap-2 xl:grid-cols-2">
                 {ready.map((spell) => (
                   <SpellRow
                     key={spell.id}
@@ -202,7 +202,7 @@ export function SpellCards({
                   />
                   {t('unpreparedGroup', { count: resting.length })}
                 </summary>
-                <ul className="mt-2 grid gap-2 xl:grid-cols-2">
+                <ul className="mt-2 grid items-start gap-2 xl:grid-cols-2">
                   {resting.map((spell) => (
                     <SpellRow
                       key={spell.id}

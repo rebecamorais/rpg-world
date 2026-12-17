@@ -2280,7 +2280,7 @@
       "slotsLeft": "{left} de {max, plural, one {# espaço} other {# espaços}} sobrando",
       "noSlots": "Nenhum espaço de nível {level} na ficha",
       "unpreparedGroup": "Não preparadas ({count})",
-      "damageOfType": "Dano de {typeLower}",
+      "damageOfType": "Dano ({typeLower})",
       "healing": "Cura",
       "saveLine": "CD {dc}, {save}",
       "saveLineNoDc": "{save}",
