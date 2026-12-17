@@ -17,7 +17,19 @@
     "materialCost": 0,
     "damageType": "acid",
     "spellCategory": "utility",
-    "bgStyleId": "grid-mesh"
+    "bgStyleId": "grid-mesh",
+    "mechanics": {
+      "attack": "ranged",
+      "effects": [
+        {
+          "kind": "damage",
+          "damageType": "acid",
+          "formula": "4d4",
+          "scaling": { "by": "slot", "every": 1, "add": "1d4" }
+        }
+      ],
+      "partial": ["later-effect", "conditional-effect"]
+    }
   },
   {
     "id": "acid-splash",
@@ -37,7 +49,18 @@
     "materialCost": 0,
     "damageType": "acid",
     "spellCategory": "utility",
-    "bgStyleId": "grid-mesh"
+    "bgStyleId": "grid-mesh",
+    "mechanics": {
+      "save": { "ability": "DEX", "onSuccess": "none" },
+      "effects": [
+        {
+          "kind": "damage",
+          "damageType": "acid",
+          "formula": "1d6",
+          "scaling": { "by": "character", "at": { "5": "2d6", "11": "3d6", "17": "4d6" } }
+        }
+      ]
+    }
   },
   {
     "id": "aid",
@@ -117,7 +140,8 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "utility",
-    "bgStyleId": "dots-space"
+    "bgStyleId": "dots-space",
+    "mechanics": { "save": { "ability": "WIS", "onSuccess": "none" }, "effects": [] }
   },
   {
     "id": "animal-messenger",
@@ -137,7 +161,8 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "utility",
-    "bgStyleId": "dots-space"
+    "bgStyleId": "dots-space",
+    "mechanics": { "save": { "ability": "CHA", "onSuccess": "none" }, "effects": [] }
   },
   {
     "id": "animal-shapes",
@@ -337,7 +362,14 @@
     "materialCost": 250,
     "damageType": "force",
     "spellCategory": "utility",
-    "bgStyleId": "ethereal-glow"
+    "bgStyleId": "ethereal-glow",
+    "mechanics": {
+      "attack": "melee",
+      "effects": [
+        { "kind": "damage", "damageType": "force", "formula": "4d12", "addAbility": true }
+      ],
+      "repeats": true
+    }
   },
   {
     "id": "arcanists-magic-aura",
@@ -457,7 +489,8 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "control",
-    "bgStyleId": "ethereal-glow"
+    "bgStyleId": "ethereal-glow",
+    "mechanics": { "save": { "ability": "CHA", "onSuccess": "none" }, "effects": [] }
   },
   {
     "id": "banishment",
@@ -477,7 +510,8 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "control",
-    "bgStyleId": "ethereal-glow"
+    "bgStyleId": "ethereal-glow",
+    "mechanics": { "save": { "ability": "CHA", "onSuccess": "none" }, "effects": [] }
   },
   {
     "id": "barkskin",
@@ -537,7 +571,11 @@
     "materialCost": 0,
     "damageType": "psychic",
     "spellCategory": "utility",
-    "bgStyleId": "grid-mesh"
+    "bgStyleId": "grid-mesh",
+    "mechanics": {
+      "save": { "ability": "INT", "onSuccess": "half" },
+      "effects": [{ "kind": "damage", "damageType": "psychic", "formula": "10d12" }]
+    }
   },
   {
     "id": "bestow-curse",
@@ -557,7 +595,12 @@
     "materialCost": 0,
     "damageType": "necrotic",
     "spellCategory": "utility",
-    "bgStyleId": "void-dots"
+    "bgStyleId": "void-dots",
+    "mechanics": {
+      "save": { "ability": "WIS", "onSuccess": "none" },
+      "effects": [],
+      "partial": ["conditional-effect"]
+    }
   },
   {
     "id": "black-tentacles",
@@ -577,7 +620,12 @@
     "materialCost": 0,
     "damageType": "bludgeoning",
     "spellCategory": "utility",
-    "bgStyleId": "classic-aura"
+    "bgStyleId": "classic-aura",
+    "mechanics": {
+      "save": { "ability": "STR", "onSuccess": "none" },
+      "effects": [{ "kind": "damage", "damageType": "bludgeoning", "formula": "3d6" }],
+      "repeats": true
+    }
   },
   {
     "id": "blade-barrier",
@@ -597,7 +645,12 @@
     "materialCost": 0,
     "damageType": "force",
     "spellCategory": "utility",
-    "bgStyleId": "classic-aura"
+    "bgStyleId": "classic-aura",
+    "mechanics": {
+      "save": { "ability": "DEX", "onSuccess": "half" },
+      "effects": [{ "kind": "damage", "damageType": "force", "formula": "6d10" }],
+      "repeats": true
+    }
   },
   {
     "id": "bless",
@@ -637,7 +690,18 @@
     "materialCost": 0,
     "damageType": "necrotic",
     "spellCategory": "utility",
-    "bgStyleId": "void-dots"
+    "bgStyleId": "void-dots",
+    "mechanics": {
+      "save": { "ability": "CON", "onSuccess": "half" },
+      "effects": [
+        {
+          "kind": "damage",
+          "damageType": "necrotic",
+          "formula": "8d8",
+          "scaling": { "by": "slot", "every": 1, "add": "1d8" }
+        }
+      ]
+    }
   },
   {
     "id": "blindness-deafness",
@@ -657,7 +721,8 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "control",
-    "bgStyleId": "ethereal-glow"
+    "bgStyleId": "ethereal-glow",
+    "mechanics": { "save": { "ability": "CON", "onSuccess": "none" }, "effects": [] }
   },
   {
     "id": "blink",
@@ -717,7 +782,18 @@
     "materialCost": 0,
     "damageType": "fire",
     "spellCategory": "utility",
-    "bgStyleId": "grid-mesh"
+    "bgStyleId": "grid-mesh",
+    "mechanics": {
+      "save": { "ability": "DEX", "onSuccess": "half" },
+      "effects": [
+        {
+          "kind": "damage",
+          "damageType": "fire",
+          "formula": "3d6",
+          "scaling": { "by": "slot", "every": 1, "add": "1d6" }
+        }
+      ]
+    }
   },
   {
     "id": "call-lightning",
@@ -737,7 +813,20 @@
     "materialCost": 0,
     "damageType": "lightning",
     "spellCategory": "utility",
-    "bgStyleId": "grid-mesh"
+    "bgStyleId": "grid-mesh",
+    "mechanics": {
+      "save": { "ability": "DEX", "onSuccess": "half" },
+      "effects": [
+        {
+          "kind": "damage",
+          "damageType": "lightning",
+          "formula": "3d10",
+          "scaling": { "by": "slot", "every": 1, "add": "1d10" }
+        }
+      ],
+      "repeats": true,
+      "partial": ["conditional-effect"]
+    }
   },
   {
     "id": "calm-emotions",
@@ -757,7 +846,8 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "control",
-    "bgStyleId": "ethereal-glow"
+    "bgStyleId": "ethereal-glow",
+    "mechanics": { "save": { "ability": "CHA", "onSuccess": "none" }, "effects": [] }
   },
   {
     "id": "chain-lightning",
@@ -777,7 +867,11 @@
     "materialCost": 0,
     "damageType": "lightning",
     "spellCategory": "utility",
-    "bgStyleId": "grid-mesh"
+    "bgStyleId": "grid-mesh",
+    "mechanics": {
+      "save": { "ability": "DEX", "onSuccess": "half" },
+      "effects": [{ "kind": "damage", "damageType": "lightning", "formula": "10d8" }]
+    }
   },
   {
     "id": "charm-monster",
@@ -797,7 +891,8 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "utility",
-    "bgStyleId": "dots-space"
+    "bgStyleId": "dots-space",
+    "mechanics": { "save": { "ability": "WIS", "onSuccess": "none" }, "effects": [] }
   },
   {
     "id": "charm-person",
@@ -817,7 +912,8 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "control",
-    "bgStyleId": "ethereal-glow"
+    "bgStyleId": "ethereal-glow",
+    "mechanics": { "save": { "ability": "WIS", "onSuccess": "none" }, "effects": [] }
   },
   {
     "id": "chill-touch",
@@ -837,7 +933,18 @@
     "materialCost": 0,
     "damageType": "necrotic",
     "spellCategory": "utility",
-    "bgStyleId": "void-dots"
+    "bgStyleId": "void-dots",
+    "mechanics": {
+      "attack": "melee",
+      "effects": [
+        {
+          "kind": "damage",
+          "damageType": "necrotic",
+          "formula": "1d10",
+          "scaling": { "by": "character", "at": { "5": "2d10", "11": "3d10", "17": "4d10" } }
+        }
+      ]
+    }
   },
   {
     "id": "chromatic-orb",
@@ -877,7 +984,18 @@
     "materialCost": 500,
     "damageType": "necrotic",
     "spellCategory": "utility",
-    "bgStyleId": "void-dots"
+    "bgStyleId": "void-dots",
+    "mechanics": {
+      "save": { "ability": "CON", "onSuccess": "half" },
+      "effects": [
+        {
+          "kind": "damage",
+          "damageType": "necrotic",
+          "formula": "8d8",
+          "scaling": { "by": "slot", "every": 1, "add": "2d8" }
+        }
+      ]
+    }
   },
   {
     "id": "clairvoyance",
@@ -937,7 +1055,19 @@
     "materialCost": 0,
     "damageType": "poison",
     "spellCategory": "utility",
-    "bgStyleId": "void-dots"
+    "bgStyleId": "void-dots",
+    "mechanics": {
+      "save": { "ability": "CON", "onSuccess": "half" },
+      "effects": [
+        {
+          "kind": "damage",
+          "damageType": "poison",
+          "formula": "5d8",
+          "scaling": { "by": "slot", "every": 1, "add": "1d8" }
+        }
+      ],
+      "repeats": true
+    }
   },
   {
     "id": "color-spray",
@@ -957,7 +1087,8 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "utility",
-    "bgStyleId": "dots-space"
+    "bgStyleId": "dots-space",
+    "mechanics": { "save": { "ability": "CON", "onSuccess": "none" }, "effects": [] }
   },
   {
     "id": "command",
@@ -977,7 +1108,8 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "control",
-    "bgStyleId": "ethereal-glow"
+    "bgStyleId": "ethereal-glow",
+    "mechanics": { "save": { "ability": "WIS", "onSuccess": "none" }, "effects": [] }
   },
   {
     "id": "commune",
@@ -1057,7 +1189,8 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "utility",
-    "bgStyleId": "dots-space"
+    "bgStyleId": "dots-space",
+    "mechanics": { "save": { "ability": "WIS", "onSuccess": "none" }, "effects": [] }
   },
   {
     "id": "cone-of-cold",
@@ -1077,7 +1210,18 @@
     "materialCost": 0,
     "damageType": "cold",
     "spellCategory": "utility",
-    "bgStyleId": "grid-mesh"
+    "bgStyleId": "grid-mesh",
+    "mechanics": {
+      "save": { "ability": "CON", "onSuccess": "half" },
+      "effects": [
+        {
+          "kind": "damage",
+          "damageType": "cold",
+          "formula": "8d8",
+          "scaling": { "by": "slot", "every": 1, "add": "1d8" }
+        }
+      ]
+    }
   },
   {
     "id": "confusion",
@@ -1097,7 +1241,8 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "control",
-    "bgStyleId": "ethereal-glow"
+    "bgStyleId": "ethereal-glow",
+    "mechanics": { "save": { "ability": "WIS", "onSuccess": "none" }, "effects": [] }
   },
   {
     "id": "conjure-animals",
@@ -1177,7 +1322,20 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "utility",
-    "bgStyleId": "dots-space"
+    "bgStyleId": "dots-space",
+    "mechanics": {
+      "attack": "melee",
+      "effects": [
+        {
+          "kind": "damage",
+          "damageType": "psychic",
+          "formula": "3d12",
+          "addAbility": true,
+          "scaling": { "by": "slot", "every": 1, "add": "1d12" }
+        }
+      ],
+      "repeats": true
+    }
   },
   {
     "id": "conjure-minor-elementals",
@@ -1257,7 +1415,11 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "utility",
-    "bgStyleId": "dots-space"
+    "bgStyleId": "dots-space",
+    "mechanics": {
+      "save": { "ability": "CON", "onSuccess": "none" },
+      "effects": [{ "kind": "damage", "damageType": "necrotic", "formula": "11d8" }]
+    }
   },
   {
     "id": "contingency",
@@ -1357,7 +1519,8 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "utility",
-    "bgStyleId": "dots-space"
+    "bgStyleId": "dots-space",
+    "mechanics": { "save": { "ability": "CON", "onSuccess": "none" }, "effects": [] }
   },
   {
     "id": "create-food-and-water",
@@ -1457,7 +1620,17 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "utility",
-    "bgStyleId": "dots-space"
+    "bgStyleId": "dots-space",
+    "mechanics": {
+      "effects": [
+        {
+          "kind": "healing",
+          "formula": "2d8",
+          "addAbility": true,
+          "scaling": { "by": "slot", "every": 1, "add": "2d8" }
+        }
+      ]
+    }
   },
   {
     "id": "dancing-lights",
@@ -1737,7 +1910,18 @@
     "materialCost": 0,
     "damageType": "force",
     "spellCategory": "utility",
-    "bgStyleId": "ethereal-glow"
+    "bgStyleId": "ethereal-glow",
+    "mechanics": {
+      "save": { "ability": "DEX", "onSuccess": "none" },
+      "effects": [
+        {
+          "kind": "damage",
+          "damageType": "force",
+          "formula": "10d6 + 40",
+          "scaling": { "by": "slot", "every": 1, "add": "3d6" }
+        }
+      ]
+    }
   },
   {
     "id": "dispel-evil-and-good",
@@ -1797,7 +1981,18 @@
     "materialCost": 0,
     "damageType": "psychic",
     "spellCategory": "utility",
-    "bgStyleId": "grid-mesh"
+    "bgStyleId": "grid-mesh",
+    "mechanics": {
+      "save": { "ability": "WIS", "onSuccess": "half" },
+      "effects": [
+        {
+          "kind": "damage",
+          "damageType": "psychic",
+          "formula": "3d6",
+          "scaling": { "by": "slot", "every": 1, "add": "1d6" }
+        }
+      ]
+    }
   },
   {
     "id": "divination",
@@ -1877,7 +2072,8 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "utility",
-    "bgStyleId": "dots-space"
+    "bgStyleId": "dots-space",
+    "mechanics": { "save": { "ability": "CHA", "onSuccess": "none" }, "effects": [] }
   },
   {
     "id": "dominate-beast",
@@ -1897,7 +2093,8 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "utility",
-    "bgStyleId": "dots-space"
+    "bgStyleId": "dots-space",
+    "mechanics": { "save": { "ability": "WIS", "onSuccess": "none" }, "effects": [] }
   },
   {
     "id": "dominate-monster",
@@ -1917,7 +2114,8 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "utility",
-    "bgStyleId": "dots-space"
+    "bgStyleId": "dots-space",
+    "mechanics": { "save": { "ability": "WIS", "onSuccess": "none" }, "effects": [] }
   },
   {
     "id": "dominate-person",
@@ -1937,7 +2135,8 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "control",
-    "bgStyleId": "ethereal-glow"
+    "bgStyleId": "ethereal-glow",
+    "mechanics": { "save": { "ability": "WIS", "onSuccess": "none" }, "effects": [] }
   },
   {
     "id": "dragons-breath",
@@ -2017,7 +2216,13 @@
     "materialCost": 0,
     "damageType": "bludgeoning",
     "spellCategory": "utility",
-    "bgStyleId": "classic-aura"
+    "bgStyleId": "classic-aura",
+    "mechanics": {
+      "save": { "ability": "DEX", "onSuccess": "none" },
+      "effects": [],
+      "repeats": true,
+      "partial": ["conditional-effect"]
+    }
   },
   {
     "id": "eldritch-blast",
@@ -2037,7 +2242,15 @@
     "materialCost": 0,
     "damageType": "force",
     "spellCategory": "utility",
-    "bgStyleId": "ethereal-glow"
+    "bgStyleId": "ethereal-glow",
+    "mechanics": {
+      "attack": "ranged",
+      "projectiles": {
+        "count": 1,
+        "scaling": { "by": "character", "at": { "5": 2, "11": 3, "17": 4 } }
+      },
+      "effects": [{ "kind": "damage", "damageType": "force", "formula": "1d10" }]
+    }
   },
   {
     "id": "elementalism",
@@ -2097,7 +2310,12 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "utility",
-    "bgStyleId": "dots-space"
+    "bgStyleId": "dots-space",
+    "mechanics": {
+      "save": { "ability": "CON", "onSuccess": "none" },
+      "effects": [],
+      "partial": ["conditional-effect"]
+    }
   },
   {
     "id": "ensnaring-strike",
@@ -2117,7 +2335,12 @@
     "materialCost": 0,
     "damageType": "piercing",
     "spellCategory": "utility",
-    "bgStyleId": "grid-mesh"
+    "bgStyleId": "grid-mesh",
+    "mechanics": {
+      "save": { "ability": "STR", "onSuccess": "none" },
+      "effects": [],
+      "partial": ["later-effect"]
+    }
   },
   {
     "id": "entangle",
@@ -2137,7 +2360,8 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "control",
-    "bgStyleId": "ethereal-glow"
+    "bgStyleId": "ethereal-glow",
+    "mechanics": { "save": { "ability": "STR", "onSuccess": "none" }, "effects": [] }
   },
   {
     "id": "enthrall",
@@ -2157,7 +2381,8 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "utility",
-    "bgStyleId": "dots-space"
+    "bgStyleId": "dots-space",
+    "mechanics": { "save": { "ability": "WIS", "onSuccess": "none" }, "effects": [] }
   },
   {
     "id": "etherealness",
@@ -2217,7 +2442,12 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "utility",
-    "bgStyleId": "dots-space"
+    "bgStyleId": "dots-space",
+    "mechanics": {
+      "save": { "ability": "WIS", "onSuccess": "none" },
+      "effects": [],
+      "repeats": true
+    }
   },
   {
     "id": "fabricate",
@@ -2257,7 +2487,8 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "utility",
-    "bgStyleId": "dots-space"
+    "bgStyleId": "dots-space",
+    "mechanics": { "save": { "ability": "DEX", "onSuccess": "none" }, "effects": [] }
   },
   {
     "id": "faithful-hound",
@@ -2317,7 +2548,8 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "control",
-    "bgStyleId": "ethereal-glow"
+    "bgStyleId": "ethereal-glow",
+    "mechanics": { "save": { "ability": "WIS", "onSuccess": "none" }, "effects": [] }
   },
   {
     "id": "feather-fall",
@@ -2437,7 +2669,11 @@
     "materialCost": 0,
     "damageType": "necrotic",
     "spellCategory": "utility",
-    "bgStyleId": "void-dots"
+    "bgStyleId": "void-dots",
+    "mechanics": {
+      "save": { "ability": "CON", "onSuccess": "half" },
+      "effects": [{ "kind": "damage", "damageType": "necrotic", "formula": "7d8 + 30" }]
+    }
   },
   {
     "id": "fire-bolt",
@@ -2457,7 +2693,18 @@
     "materialCost": 0,
     "damageType": "fire",
     "spellCategory": "utility",
-    "bgStyleId": "grid-mesh"
+    "bgStyleId": "grid-mesh",
+    "mechanics": {
+      "attack": "ranged",
+      "effects": [
+        {
+          "kind": "damage",
+          "damageType": "fire",
+          "formula": "1d10",
+          "scaling": { "by": "character", "at": { "5": "2d10", "11": "3d10", "17": "4d10" } }
+        }
+      ]
+    }
   },
   {
     "id": "fire-shield",
@@ -2497,7 +2744,11 @@
     "materialCost": 0,
     "damageType": "fire",
     "spellCategory": "utility",
-    "bgStyleId": "grid-mesh"
+    "bgStyleId": "grid-mesh",
+    "mechanics": {
+      "save": { "ability": "DEX", "onSuccess": "half" },
+      "effects": [{ "kind": "damage", "damageType": "fire", "formula": "7d10" }]
+    }
   },
   {
     "id": "fireball",
@@ -2517,7 +2768,18 @@
     "materialCost": 0,
     "damageType": "fire",
     "spellCategory": "utility",
-    "bgStyleId": "grid-mesh"
+    "bgStyleId": "grid-mesh",
+    "mechanics": {
+      "save": { "ability": "DEX", "onSuccess": "half" },
+      "effects": [
+        {
+          "kind": "damage",
+          "damageType": "fire",
+          "formula": "8d6",
+          "scaling": { "by": "slot", "every": 1, "add": "1d6" }
+        }
+      ]
+    }
   },
   {
     "id": "flame-blade",
@@ -2557,7 +2819,24 @@
     "materialCost": 0,
     "damageType": "fire",
     "spellCategory": "utility",
-    "bgStyleId": "grid-mesh"
+    "bgStyleId": "grid-mesh",
+    "mechanics": {
+      "save": { "ability": "DEX", "onSuccess": "half" },
+      "effects": [
+        {
+          "kind": "damage",
+          "damageType": "fire",
+          "formula": "5d6",
+          "scaling": { "by": "slot", "every": 1, "add": "1d6" }
+        },
+        {
+          "kind": "damage",
+          "damageType": "radiant",
+          "formula": "5d6",
+          "scaling": { "by": "slot", "every": 1, "add": "1d6" }
+        }
+      ]
+    }
   },
   {
     "id": "flaming-sphere",
@@ -2597,7 +2876,8 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "utility",
-    "bgStyleId": "dots-space"
+    "bgStyleId": "dots-space",
+    "mechanics": { "save": { "ability": "CON", "onSuccess": "other" }, "effects": [] }
   },
   {
     "id": "floating-disk",
@@ -2757,7 +3037,18 @@
     "materialCost": 0,
     "damageType": "cold",
     "spellCategory": "utility",
-    "bgStyleId": "grid-mesh"
+    "bgStyleId": "grid-mesh",
+    "mechanics": {
+      "save": { "ability": "CON", "onSuccess": "half" },
+      "effects": [
+        {
+          "kind": "damage",
+          "damageType": "cold",
+          "formula": "10d6",
+          "scaling": { "by": "slot", "every": 1, "add": "1d6" }
+        }
+      ]
+    }
   },
   {
     "id": "gaseous-form",
@@ -2817,7 +3108,12 @@
     "materialCost": 0,
     "damageType": "psychic",
     "spellCategory": "utility",
-    "bgStyleId": "ethereal-glow"
+    "bgStyleId": "ethereal-glow",
+    "mechanics": {
+      "save": { "ability": "WIS", "onSuccess": "none" },
+      "effects": [],
+      "partial": ["later-effect"]
+    }
   },
   {
     "id": "gentle-repose",
@@ -2957,7 +3253,12 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "control",
-    "bgStyleId": "ethereal-glow"
+    "bgStyleId": "ethereal-glow",
+    "mechanics": {
+      "save": { "ability": "DEX", "onSuccess": "none" },
+      "effects": [],
+      "repeats": true
+    }
   },
   {
     "id": "greater-invisibility",
@@ -3077,7 +3378,18 @@
     "materialCost": 0,
     "damageType": "radiant",
     "spellCategory": "utility",
-    "bgStyleId": "ethereal-glow"
+    "bgStyleId": "ethereal-glow",
+    "mechanics": {
+      "attack": "ranged",
+      "effects": [
+        {
+          "kind": "damage",
+          "damageType": "radiant",
+          "formula": "4d6",
+          "scaling": { "by": "slot", "every": 1, "add": "1d6" }
+        }
+      ]
+    }
   },
   {
     "id": "gust-of-wind",
@@ -3097,7 +3409,12 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "utility",
-    "bgStyleId": "dots-space"
+    "bgStyleId": "dots-space",
+    "mechanics": {
+      "save": { "ability": "STR", "onSuccess": "none" },
+      "effects": [],
+      "repeats": true
+    }
   },
   {
     "id": "hallow",
@@ -3157,7 +3474,11 @@
     "materialCost": 0,
     "damageType": "necrotic",
     "spellCategory": "utility",
-    "bgStyleId": "void-dots"
+    "bgStyleId": "void-dots",
+    "mechanics": {
+      "save": { "ability": "CON", "onSuccess": "half" },
+      "effects": [{ "kind": "damage", "damageType": "necrotic", "formula": "14d6" }]
+    }
   },
   {
     "id": "haste",
@@ -3197,7 +3518,12 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "utility",
-    "bgStyleId": "dots-space"
+    "bgStyleId": "dots-space",
+    "mechanics": {
+      "effects": [
+        { "kind": "healing", "formula": "70", "scaling": { "by": "slot", "every": 1, "add": "10" } }
+      ]
+    }
   },
   {
     "id": "healing-word",
@@ -3217,7 +3543,17 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "utility",
-    "bgStyleId": "dots-space"
+    "bgStyleId": "dots-space",
+    "mechanics": {
+      "effects": [
+        {
+          "kind": "healing",
+          "formula": "2d4",
+          "addAbility": true,
+          "scaling": { "by": "slot", "every": 1, "add": "2d4" }
+        }
+      ]
+    }
   },
   {
     "id": "heat-metal",
@@ -3257,7 +3593,18 @@
     "materialCost": 0,
     "damageType": "fire",
     "spellCategory": "utility",
-    "bgStyleId": "grid-mesh"
+    "bgStyleId": "grid-mesh",
+    "mechanics": {
+      "save": { "ability": "DEX", "onSuccess": "half" },
+      "effects": [
+        {
+          "kind": "damage",
+          "damageType": "fire",
+          "formula": "2d10",
+          "scaling": { "by": "slot", "every": 1, "add": "1d10" }
+        }
+      ]
+    }
   },
   {
     "id": "heroes-feast",
@@ -3337,7 +3684,8 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "utility",
-    "bgStyleId": "dots-space"
+    "bgStyleId": "dots-space",
+    "mechanics": { "save": { "ability": "WIS", "onSuccess": "none" }, "effects": [] }
   },
   {
     "id": "hold-monster",
@@ -3357,7 +3705,8 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "control",
-    "bgStyleId": "ethereal-glow"
+    "bgStyleId": "ethereal-glow",
+    "mechanics": { "save": { "ability": "WIS", "onSuccess": "none" }, "effects": [] }
   },
   {
     "id": "hold-person",
@@ -3377,7 +3726,8 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "control",
-    "bgStyleId": "ethereal-glow"
+    "bgStyleId": "ethereal-glow",
+    "mechanics": { "save": { "ability": "WIS", "onSuccess": "none" }, "effects": [] }
   },
   {
     "id": "holy-aura",
@@ -3437,7 +3787,8 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "control",
-    "bgStyleId": "ethereal-glow"
+    "bgStyleId": "ethereal-glow",
+    "mechanics": { "save": { "ability": "WIS", "onSuccess": "none" }, "effects": [] }
   },
   {
     "id": "ice-knife",
@@ -3477,7 +3828,19 @@
     "materialCost": 0,
     "damageType": "bludgeoning",
     "spellCategory": "utility",
-    "bgStyleId": "classic-aura"
+    "bgStyleId": "classic-aura",
+    "mechanics": {
+      "save": { "ability": "DEX", "onSuccess": "half" },
+      "effects": [
+        {
+          "kind": "damage",
+          "damageType": "bludgeoning",
+          "formula": "2d10",
+          "scaling": { "by": "slot", "every": 1, "add": "1d10" }
+        },
+        { "kind": "damage", "damageType": "cold", "formula": "4d6" }
+      ]
+    }
   },
   {
     "id": "identify",
@@ -3537,7 +3900,8 @@
     "materialCost": 5000,
     "damageType": null,
     "spellCategory": "utility",
-    "bgStyleId": "dots-space"
+    "bgStyleId": "dots-space",
+    "mechanics": { "save": { "ability": "WIS", "onSuccess": "none" }, "effects": [] }
   },
   {
     "id": "incendiary-cloud",
@@ -3557,7 +3921,12 @@
     "materialCost": 0,
     "damageType": "fire",
     "spellCategory": "utility",
-    "bgStyleId": "grid-mesh"
+    "bgStyleId": "grid-mesh",
+    "mechanics": {
+      "save": { "ability": "DEX", "onSuccess": "half" },
+      "effects": [{ "kind": "damage", "damageType": "fire", "formula": "10d8" }],
+      "repeats": true
+    }
   },
   {
     "id": "inflict-wounds",
@@ -3577,7 +3946,18 @@
     "materialCost": 0,
     "damageType": "necrotic",
     "spellCategory": "utility",
-    "bgStyleId": "void-dots"
+    "bgStyleId": "void-dots",
+    "mechanics": {
+      "save": { "ability": "CON", "onSuccess": "half" },
+      "effects": [
+        {
+          "kind": "damage",
+          "damageType": "necrotic",
+          "formula": "2d10",
+          "scaling": { "by": "slot", "every": 1, "add": "1d10" }
+        }
+      ]
+    }
   },
   {
     "id": "insect-plague",
@@ -3597,7 +3977,19 @@
     "materialCost": 0,
     "damageType": "piercing",
     "spellCategory": "utility",
-    "bgStyleId": "classic-aura"
+    "bgStyleId": "classic-aura",
+    "mechanics": {
+      "save": { "ability": "CON", "onSuccess": "half" },
+      "effects": [
+        {
+          "kind": "damage",
+          "damageType": "piercing",
+          "formula": "4d10",
+          "scaling": { "by": "slot", "every": 1, "add": "1d10" }
+        }
+      ],
+      "repeats": true
+    }
   },
   {
     "id": "instant-summons",
@@ -3657,7 +4049,8 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "utility",
-    "bgStyleId": "dots-space"
+    "bgStyleId": "dots-space",
+    "mechanics": { "save": { "ability": "WIS", "onSuccess": "other" }, "effects": [] }
   },
   {
     "id": "jump",
@@ -3757,7 +4150,8 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "utility",
-    "bgStyleId": "dots-space"
+    "bgStyleId": "dots-space",
+    "mechanics": { "save": { "ability": "CON", "onSuccess": "none" }, "effects": [] }
   },
   {
     "id": "light",
@@ -3797,7 +4191,18 @@
     "materialCost": 0,
     "damageType": "lightning",
     "spellCategory": "utility",
-    "bgStyleId": "grid-mesh"
+    "bgStyleId": "grid-mesh",
+    "mechanics": {
+      "save": { "ability": "DEX", "onSuccess": "half" },
+      "effects": [
+        {
+          "kind": "damage",
+          "damageType": "lightning",
+          "formula": "8d6",
+          "scaling": { "by": "slot", "every": 1, "add": "1d6" }
+        }
+      ]
+    }
   },
   {
     "id": "locate-animals-or-plants",
@@ -3977,7 +4382,11 @@
     "materialCost": 0,
     "damageType": "force",
     "spellCategory": "utility",
-    "bgStyleId": "ethereal-glow"
+    "bgStyleId": "ethereal-glow",
+    "mechanics": {
+      "projectiles": { "count": 3, "scaling": { "by": "slot", "every": 1, "add": 1 } },
+      "effects": [{ "kind": "damage", "damageType": "force", "formula": "1d4 + 1" }]
+    }
   },
   {
     "id": "magic-mouth",
@@ -4077,7 +4486,17 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "utility",
-    "bgStyleId": "dots-space"
+    "bgStyleId": "dots-space",
+    "mechanics": {
+      "effects": [
+        {
+          "kind": "healing",
+          "formula": "5d8",
+          "addAbility": true,
+          "scaling": { "by": "slot", "every": 1, "add": "1d8" }
+        }
+      ]
+    }
   },
   {
     "id": "mass-heal",
@@ -4117,7 +4536,17 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "utility",
-    "bgStyleId": "dots-space"
+    "bgStyleId": "dots-space",
+    "mechanics": {
+      "effects": [
+        {
+          "kind": "healing",
+          "formula": "2d4",
+          "addAbility": true,
+          "scaling": { "by": "slot", "every": 1, "add": "1d4" }
+        }
+      ]
+    }
   },
   {
     "id": "mass-suggestion",
@@ -4137,7 +4566,8 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "utility",
-    "bgStyleId": "dots-space"
+    "bgStyleId": "dots-space",
+    "mechanics": { "save": { "ability": "WIS", "onSuccess": "none" }, "effects": [] }
   },
   {
     "id": "maze",
@@ -4237,7 +4667,14 @@
     "materialCost": 0,
     "damageType": "bludgeoning",
     "spellCategory": "utility",
-    "bgStyleId": "classic-aura"
+    "bgStyleId": "classic-aura",
+    "mechanics": {
+      "save": { "ability": "DEX", "onSuccess": "half" },
+      "effects": [
+        { "kind": "damage", "damageType": "fire", "formula": "20d6" },
+        { "kind": "damage", "damageType": "bludgeoning", "formula": "20d6" }
+      ]
+    }
   },
   {
     "id": "mind-blank",
@@ -4277,7 +4714,18 @@
     "materialCost": 0,
     "damageType": "psychic",
     "spellCategory": "utility",
-    "bgStyleId": "grid-mesh"
+    "bgStyleId": "grid-mesh",
+    "mechanics": {
+      "save": { "ability": "WIS", "onSuccess": "half" },
+      "effects": [
+        {
+          "kind": "damage",
+          "damageType": "psychic",
+          "formula": "3d8",
+          "scaling": { "by": "slot", "every": 1, "add": "1d8" }
+        }
+      ]
+    }
   },
   {
     "id": "minor-illusion",
@@ -4397,7 +4845,8 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "utility",
-    "bgStyleId": "dots-space"
+    "bgStyleId": "dots-space",
+    "mechanics": { "save": { "ability": "WIS", "onSuccess": "none" }, "effects": [] }
   },
   {
     "id": "moonbeam",
@@ -4417,7 +4866,19 @@
     "materialCost": 0,
     "damageType": "radiant",
     "spellCategory": "utility",
-    "bgStyleId": "ethereal-glow"
+    "bgStyleId": "ethereal-glow",
+    "mechanics": {
+      "save": { "ability": "CON", "onSuccess": "half" },
+      "effects": [
+        {
+          "kind": "damage",
+          "damageType": "radiant",
+          "formula": "2d10",
+          "scaling": { "by": "slot", "every": 1, "add": "1d10" }
+        }
+      ],
+      "repeats": true
+    }
   },
   {
     "id": "move-earth",
@@ -4517,7 +4978,12 @@
     "materialCost": 0,
     "damageType": "psychic",
     "spellCategory": "utility",
-    "bgStyleId": "grid-mesh"
+    "bgStyleId": "grid-mesh",
+    "mechanics": {
+      "save": { "ability": "INT", "onSuccess": "none" },
+      "effects": [],
+      "partial": ["later-effect"]
+    }
   },
   {
     "id": "phantasmal-killer",
@@ -4537,7 +5003,19 @@
     "materialCost": 0,
     "damageType": "psychic",
     "spellCategory": "utility",
-    "bgStyleId": "ethereal-glow"
+    "bgStyleId": "ethereal-glow",
+    "mechanics": {
+      "save": { "ability": "WIS", "onSuccess": "half" },
+      "effects": [
+        {
+          "kind": "damage",
+          "damageType": "psychic",
+          "formula": "4d10",
+          "scaling": { "by": "slot", "every": 1, "add": "1d10" }
+        }
+      ],
+      "partial": ["later-effect"]
+    }
   },
   {
     "id": "phantom-steed",
@@ -4597,7 +5075,8 @@
     "materialCost": 1000,
     "damageType": null,
     "spellCategory": "utility",
-    "bgStyleId": "dots-space"
+    "bgStyleId": "dots-space",
+    "mechanics": { "save": { "ability": "CHA", "onSuccess": "none" }, "effects": [] }
   },
   {
     "id": "plane-shift",
@@ -4658,7 +5137,18 @@
     "materialCost": 0,
     "damageType": "poison",
     "spellCategory": "utility",
-    "bgStyleId": "void-dots"
+    "bgStyleId": "void-dots",
+    "mechanics": {
+      "attack": "ranged",
+      "effects": [
+        {
+          "kind": "damage",
+          "damageType": "poison",
+          "formula": "1d12",
+          "scaling": { "by": "character", "at": { "5": "2d12", "11": "3d12", "17": "4d12" } }
+        }
+      ]
+    }
   },
   {
     "id": "polymorph",
@@ -4678,7 +5168,8 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "control",
-    "bgStyleId": "ethereal-glow"
+    "bgStyleId": "ethereal-glow",
+    "mechanics": { "save": { "ability": "WIS", "onSuccess": "none" }, "effects": [] }
   },
   {
     "id": "power-word-heal",
@@ -4758,7 +5249,16 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "utility",
-    "bgStyleId": "dots-space"
+    "bgStyleId": "dots-space",
+    "mechanics": {
+      "effects": [
+        {
+          "kind": "healing",
+          "formula": "2d8",
+          "scaling": { "by": "slot", "every": 1, "add": "1d8" }
+        }
+      ]
+    }
   },
   {
     "id": "prestidigitation",
@@ -5018,7 +5518,12 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "utility",
-    "bgStyleId": "ethereal-glow"
+    "bgStyleId": "ethereal-glow",
+    "mechanics": {
+      "save": { "ability": "CON", "onSuccess": "other" },
+      "effects": [],
+      "partial": ["conditional-effect"]
+    }
   },
   {
     "id": "ray-of-frost",
@@ -5038,7 +5543,18 @@
     "materialCost": 0,
     "damageType": "cold",
     "spellCategory": "utility",
-    "bgStyleId": "grid-mesh"
+    "bgStyleId": "grid-mesh",
+    "mechanics": {
+      "attack": "ranged",
+      "effects": [
+        {
+          "kind": "damage",
+          "damageType": "cold",
+          "formula": "1d8",
+          "scaling": { "by": "character", "at": { "5": "2d8", "11": "3d8", "17": "4d8" } }
+        }
+      ]
+    }
   },
   {
     "id": "ray-of-sickness",
@@ -5058,7 +5574,18 @@
     "materialCost": 0,
     "damageType": "poison",
     "spellCategory": "utility",
-    "bgStyleId": "grid-mesh"
+    "bgStyleId": "grid-mesh",
+    "mechanics": {
+      "attack": "ranged",
+      "effects": [
+        {
+          "kind": "damage",
+          "damageType": "poison",
+          "formula": "2d8",
+          "scaling": { "by": "slot", "every": 1, "add": "1d8" }
+        }
+      ]
+    }
   },
   {
     "id": "regenerate",
@@ -5078,7 +5605,11 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "utility",
-    "bgStyleId": "dots-space"
+    "bgStyleId": "dots-space",
+    "mechanics": {
+      "effects": [{ "kind": "healing", "formula": "4d8 + 15" }],
+      "partial": ["later-effect"]
+    }
   },
   {
     "id": "reincarnate",
@@ -5138,7 +5669,8 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "utility",
-    "bgStyleId": "dots-space"
+    "bgStyleId": "dots-space",
+    "mechanics": { "save": { "ability": "DEX", "onSuccess": "none" }, "effects": [] }
   },
   {
     "id": "resistance",
@@ -5258,7 +5790,18 @@
     "materialCost": 0,
     "damageType": "radiant",
     "spellCategory": "utility",
-    "bgStyleId": "ethereal-glow"
+    "bgStyleId": "ethereal-glow",
+    "mechanics": {
+      "save": { "ability": "DEX", "onSuccess": "none" },
+      "effects": [
+        {
+          "kind": "damage",
+          "damageType": "radiant",
+          "formula": "1d8",
+          "scaling": { "by": "character", "at": { "5": "2d8", "11": "3d8", "17": "4d8" } }
+        }
+      ]
+    }
   },
   {
     "id": "sanctuary",
@@ -5298,7 +5841,12 @@
     "materialCost": 0,
     "damageType": "fire",
     "spellCategory": "utility",
-    "bgStyleId": "grid-mesh"
+    "bgStyleId": "grid-mesh",
+    "mechanics": {
+      "attack": "ranged",
+      "projectiles": { "count": 3, "scaling": { "by": "slot", "every": 1, "add": 1 } },
+      "effects": [{ "kind": "damage", "damageType": "fire", "formula": "2d6" }]
+    }
   },
   {
     "id": "scrying",
@@ -5318,7 +5866,8 @@
     "materialCost": 1000,
     "damageType": null,
     "spellCategory": "utility",
-    "bgStyleId": "dots-space"
+    "bgStyleId": "dots-space",
+    "mechanics": { "save": { "ability": "WIS", "onSuccess": "none" }, "effects": [] }
   },
   {
     "id": "searing-smite",
@@ -5398,7 +5947,8 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "utility",
-    "bgStyleId": "dots-space"
+    "bgStyleId": "dots-space",
+    "mechanics": { "save": { "ability": "CHA", "onSuccess": "none" }, "effects": [] }
   },
   {
     "id": "sending",
@@ -5478,7 +6028,18 @@
     "materialCost": 0,
     "damageType": "thunder",
     "spellCategory": "utility",
-    "bgStyleId": "grid-mesh"
+    "bgStyleId": "grid-mesh",
+    "mechanics": {
+      "save": { "ability": "CON", "onSuccess": "half" },
+      "effects": [
+        {
+          "kind": "damage",
+          "damageType": "thunder",
+          "formula": "3d8",
+          "scaling": { "by": "slot", "every": 1, "add": "1d8" }
+        }
+      ]
+    }
   },
   {
     "id": "shield",
@@ -5578,7 +6139,18 @@
     "materialCost": 0,
     "damageType": "lightning",
     "spellCategory": "utility",
-    "bgStyleId": "grid-mesh"
+    "bgStyleId": "grid-mesh",
+    "mechanics": {
+      "attack": "melee",
+      "effects": [
+        {
+          "kind": "damage",
+          "damageType": "lightning",
+          "formula": "1d8",
+          "scaling": { "by": "character", "at": { "5": "2d8", "11": "3d8", "17": "4d8" } }
+        }
+      ]
+    }
   },
   {
     "id": "silence",
@@ -5658,7 +6230,8 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "control",
-    "bgStyleId": "ethereal-glow"
+    "bgStyleId": "ethereal-glow",
+    "mechanics": { "save": { "ability": "WIS", "onSuccess": "none" }, "effects": [] }
   },
   {
     "id": "sleet-storm",
@@ -5698,7 +6271,8 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "control",
-    "bgStyleId": "ethereal-glow"
+    "bgStyleId": "ethereal-glow",
+    "mechanics": { "save": { "ability": "WIS", "onSuccess": "none" }, "effects": [] }
   },
   {
     "id": "sorcerous-burst",
@@ -5878,7 +6452,20 @@
     "materialCost": 0,
     "damageType": "force",
     "spellCategory": "utility",
-    "bgStyleId": "ethereal-glow"
+    "bgStyleId": "ethereal-glow",
+    "mechanics": {
+      "attack": "melee",
+      "effects": [
+        {
+          "kind": "damage",
+          "damageType": "force",
+          "formula": "1d8",
+          "addAbility": true,
+          "scaling": { "by": "slot", "every": 1, "add": "1d8" }
+        }
+      ],
+      "repeats": true
+    }
   },
   {
     "id": "starry-wisp",
@@ -5898,7 +6485,18 @@
     "materialCost": 0,
     "damageType": "radiant",
     "spellCategory": "utility",
-    "bgStyleId": "grid-mesh"
+    "bgStyleId": "grid-mesh",
+    "mechanics": {
+      "attack": "ranged",
+      "effects": [
+        {
+          "kind": "damage",
+          "damageType": "radiant",
+          "formula": "1d8",
+          "scaling": { "by": "character", "at": { "5": "2d8", "11": "3d8", "17": "4d8" } }
+        }
+      ]
+    }
   },
   {
     "id": "stinking-cloud",
@@ -5978,7 +6576,12 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "utility",
-    "bgStyleId": "dots-space"
+    "bgStyleId": "dots-space",
+    "mechanics": {
+      "save": { "ability": "CON", "onSuccess": "none" },
+      "effects": [{ "kind": "damage", "damageType": "thunder", "formula": "2d6" }],
+      "partial": ["later-effect"]
+    }
   },
   {
     "id": "suggestion",
@@ -5998,7 +6601,8 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "control",
-    "bgStyleId": "ethereal-glow"
+    "bgStyleId": "ethereal-glow",
+    "mechanics": { "save": { "ability": "WIS", "onSuccess": "none" }, "effects": [] }
   },
   {
     "id": "summon-dragon",
@@ -6038,7 +6642,12 @@
     "materialCost": 0,
     "damageType": "radiant",
     "spellCategory": "utility",
-    "bgStyleId": "ethereal-glow"
+    "bgStyleId": "ethereal-glow",
+    "mechanics": {
+      "save": { "ability": "CON", "onSuccess": "half" },
+      "effects": [{ "kind": "damage", "damageType": "radiant", "formula": "6d8" }],
+      "repeats": true
+    }
   },
   {
     "id": "sunburst",
@@ -6058,7 +6667,11 @@
     "materialCost": 0,
     "damageType": "radiant",
     "spellCategory": "utility",
-    "bgStyleId": "ethereal-glow"
+    "bgStyleId": "ethereal-glow",
+    "mechanics": {
+      "save": { "ability": "CON", "onSuccess": "half" },
+      "effects": [{ "kind": "damage", "damageType": "radiant", "formula": "12d6" }]
+    }
   },
   {
     "id": "symbol",
@@ -6098,7 +6711,12 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "utility",
-    "bgStyleId": "dots-space"
+    "bgStyleId": "dots-space",
+    "mechanics": {
+      "save": { "ability": "STR", "onSuccess": "none" },
+      "effects": [],
+      "repeats": true
+    }
   },
   {
     "id": "telepathic-bond",
@@ -6198,7 +6816,18 @@
     "materialCost": 0,
     "damageType": "thunder",
     "spellCategory": "utility",
-    "bgStyleId": "grid-mesh"
+    "bgStyleId": "grid-mesh",
+    "mechanics": {
+      "save": { "ability": "CON", "onSuccess": "half" },
+      "effects": [
+        {
+          "kind": "damage",
+          "damageType": "thunder",
+          "formula": "2d8",
+          "scaling": { "by": "slot", "every": 1, "add": "1d8" }
+        }
+      ]
+    }
   },
   {
     "id": "time-stop",
@@ -6318,7 +6947,8 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "utility",
-    "bgStyleId": "dots-space"
+    "bgStyleId": "dots-space",
+    "mechanics": { "save": { "ability": "WIS", "onSuccess": "none" }, "effects": [] }
   },
   {
     "id": "true-resurrection",
@@ -6398,7 +7028,12 @@
     "materialCost": 0,
     "damageType": "bludgeoning",
     "spellCategory": "utility",
-    "bgStyleId": "grid-mesh"
+    "bgStyleId": "grid-mesh",
+    "mechanics": {
+      "save": { "ability": "STR", "onSuccess": "half" },
+      "effects": [{ "kind": "damage", "damageType": "bludgeoning", "formula": "6d10" }],
+      "partial": ["later-effect"]
+    }
   },
   {
     "id": "unseen-servant",
@@ -6438,7 +7073,20 @@
     "materialCost": 0,
     "damageType": "necrotic",
     "spellCategory": "utility",
-    "bgStyleId": "void-dots"
+    "bgStyleId": "void-dots",
+    "mechanics": {
+      "attack": "melee",
+      "effects": [
+        {
+          "kind": "damage",
+          "damageType": "necrotic",
+          "formula": "3d6",
+          "scaling": { "by": "slot", "every": 1, "add": "1d6" }
+        }
+      ],
+      "repeats": true,
+      "partial": ["derived-healing"]
+    }
   },
   {
     "id": "vicious-mockery",
@@ -6458,7 +7106,18 @@
     "materialCost": 0,
     "damageType": "psychic",
     "spellCategory": "utility",
-    "bgStyleId": "ethereal-glow"
+    "bgStyleId": "ethereal-glow",
+    "mechanics": {
+      "save": { "ability": "WIS", "onSuccess": "none" },
+      "effects": [
+        {
+          "kind": "damage",
+          "damageType": "psychic",
+          "formula": "1d6",
+          "scaling": { "by": "character", "at": { "5": "2d6", "11": "3d6", "17": "4d6" } }
+        }
+      ]
+    }
   },
   {
     "id": "vitriolic-sphere",
@@ -6478,7 +7137,19 @@
     "materialCost": 0,
     "damageType": "acid",
     "spellCategory": "utility",
-    "bgStyleId": "grid-mesh"
+    "bgStyleId": "grid-mesh",
+    "mechanics": {
+      "save": { "ability": "DEX", "onSuccess": "half" },
+      "effects": [
+        {
+          "kind": "damage",
+          "damageType": "acid",
+          "formula": "10d4",
+          "scaling": { "by": "slot", "every": 1, "add": "2d4" }
+        }
+      ],
+      "partial": ["later-effect"]
+    }
   },
   {
     "id": "wall-of-fire",
@@ -6498,7 +7169,19 @@
     "materialCost": 0,
     "damageType": "fire",
     "spellCategory": "utility",
-    "bgStyleId": "grid-mesh"
+    "bgStyleId": "grid-mesh",
+    "mechanics": {
+      "save": { "ability": "DEX", "onSuccess": "half" },
+      "effects": [
+        {
+          "kind": "damage",
+          "damageType": "fire",
+          "formula": "5d8",
+          "scaling": { "by": "slot", "every": 1, "add": "1d8" }
+        }
+      ],
+      "partial": ["later-effect"]
+    }
   },
   {
     "id": "wall-of-force",
@@ -6538,7 +7221,19 @@
     "materialCost": 0,
     "damageType": "cold",
     "spellCategory": "utility",
-    "bgStyleId": "grid-mesh"
+    "bgStyleId": "grid-mesh",
+    "mechanics": {
+      "save": { "ability": "DEX", "onSuccess": "half" },
+      "effects": [
+        {
+          "kind": "damage",
+          "damageType": "cold",
+          "formula": "10d6",
+          "scaling": { "by": "slot", "every": 1, "add": "2d6" }
+        }
+      ],
+      "partial": ["later-effect"]
+    }
   },
   {
     "id": "wall-of-stone",
@@ -6578,7 +7273,19 @@
     "materialCost": 0,
     "damageType": "piercing",
     "spellCategory": "utility",
-    "bgStyleId": "classic-aura"
+    "bgStyleId": "classic-aura",
+    "mechanics": {
+      "save": { "ability": "DEX", "onSuccess": "half" },
+      "effects": [
+        {
+          "kind": "damage",
+          "damageType": "piercing",
+          "formula": "7d8",
+          "scaling": { "by": "slot", "every": 1, "add": "1d8" }
+        }
+      ],
+      "partial": ["later-effect"]
+    }
   },
   {
     "id": "warding-bond",
@@ -6678,7 +7385,12 @@
     "materialCost": 0,
     "damageType": "psychic",
     "spellCategory": "utility",
-    "bgStyleId": "ethereal-glow"
+    "bgStyleId": "ethereal-glow",
+    "mechanics": {
+      "save": { "ability": "WIS", "onSuccess": "half" },
+      "effects": [{ "kind": "damage", "damageType": "psychic", "formula": "10d10" }],
+      "partial": ["later-effect"]
+    }
   },
   {
     "id": "wind-walk",
@@ -6718,7 +7430,11 @@
     "materialCost": 0,
     "damageType": null,
     "spellCategory": "utility",
-    "bgStyleId": "dots-space"
+    "bgStyleId": "dots-space",
+    "mechanics": {
+      "save": { "ability": "STR", "onSuccess": "half" },
+      "effects": [{ "kind": "damage", "damageType": "bludgeoning", "formula": "4d8" }]
+    }
   },
   {
     "id": "wish",

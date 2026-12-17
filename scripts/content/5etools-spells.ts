@@ -1,6 +1,15 @@
+import { stripTags } from '@shared/content/tags';
+import type { SpellMechanics } from '@shared/systems/dnd5e/content/spell-mechanics.schema';
 import type { SpellData, SpellText } from '@shared/systems/dnd5e/content/spell.schema';
 
 import { type SrdFixes, applySrdFixes, toGm, unusedFixKeys } from './5etools-common';
+import {
+  type SpellCoverage,
+  type SpellSourceId,
+  diceLeftOut,
+  hasRollSigns,
+  mechanicsFromText,
+} from './spell-mechanics';
 
 /*
  * Converts 5etools spells (data/spells/*.json) to the content format (content/dnd5e/<source>/).
@@ -30,6 +39,16 @@ export interface FiveToolsSpell {
   entries: Entry[];
   entriesHigherLevel?: { type: string; name?: string; entries: Entry[] }[];
   damageInflict?: string[];
+  /** `M` or `R`: the spell attacks the text asks for. */
+  spellAttack?: string[];
+  /** Every save the text mentions, in words: `dexterity`. */
+  savingThrow?: string[];
+  /** A cantrip's dice by character level; a list when it has two kinds (Toll the Dead). */
+  scalingLevelDice?: LevelDice | LevelDice[];
+}
+
+interface LevelDice {
+  scaling: Record<string, string>;
 }
 
 const SCHOOLS: Record<string, string> = {
@@ -263,4 +282,80 @@ export function extrasOf(
   spell: FiveToolsSpell,
 ): Pick<SpellData, 'extraCastingTimes'> & Pick<SpellText, 'trigger'> {
   return { ...extraCastingTimesOf(spell.time.slice(1)), ...triggerOf(spell) };
+}
+
+/**
+ * Marks that 5etools lacks or has wrong, by `<source>:<id>`, each read in the SRD PDF, which says what
+ * the text (and the block) says.
+ */
+const WRONG_MARKS: Readonly<Record<string, readonly string[]>> = {
+  // SRD 5.2.1 p. 118: "you can make one melee spell attack against a creature within 5 feet of it"
+  'srd-5.2:conjure-fey': ['attack'],
+  // p. 141-142: "2d10 Bludgeoning damage", "increases by 1d10"; the mark's base is the 2014 2d8
+  'srd-5.2:ice-storm': ['slot growth'],
+};
+
+/**
+ * Where 5etools' own marks say something else than the block read out of the text: a second reading
+ * by someone else, the only one that tells two growths in a sentence apart (Wall of Ice).
+ */
+function disagreements(spell: FiveToolsSpell, { attack, save, effects }: SpellMechanics) {
+  const found: string[] = [];
+  const attacks = (spell.spellAttack ?? []).map((code) => (code === 'M' ? 'melee' : 'ranged'));
+  if (attack ? !attacks.includes(attack) : attacks.length > 0) found.push('attack');
+  const saves = (spell.savingThrow ?? []).map((name) => name.slice(0, 3).toUpperCase());
+  if (save && !saves.includes(save.ability)) found.push('save');
+
+  const compact = (formula: string) => formula.replace(/\s/g, '');
+  // {@scaledamage 8d6|3-9|1d6}: the base, the slots it is for, and what each step adds
+  const steps = [
+    ...JSON.stringify(spell.entriesHigherLevel ?? []).matchAll(
+      /\{@scale(?:damage|dice) ([^|}]+)\|([^|}]+)\|([^|}]+)/g,
+    ),
+  ].map(([, base, slots, add]) => ({ base, every: slots.includes(',') ? 2 : 1, add }));
+  for (const effect of effects) {
+    const { formula, scaling } = effect;
+    if (effect.kind === 'damage' && !spell.damageInflict?.includes(effect.damageType)) {
+      found.push('damage type');
+    }
+    if (scaling?.by === 'slot' && /d/.test(scaling.add)) {
+      // "4d4 acid and 2d4 later": a base names every line it raises ("2d8;4d6")
+      const same = steps.find(({ base }) =>
+        base.split(';').some((part) => compact(formula).startsWith(compact(part))),
+      );
+      if (same?.add !== scaling.add || same.every !== scaling.every) found.push('slot growth');
+    }
+    if (scaling?.by === 'character') {
+      const { scaling: at } = [spell.scalingLevelDice ?? []].flat()[0] ?? { scaling: {} };
+      const own = { '1': formula, ...scaling.at };
+      if (Object.entries(own).some(([level, dice]) => at[level] !== dice)) {
+        found.push('cantrip growth');
+      }
+    }
+  }
+  return found;
+}
+
+/**
+ * The spell's `mechanics` (R401), or nothing when the text has no roll or the coverage file says why
+ * it is left out. Stops on a spell in neither state, and where the text and the marks disagree.
+ */
+export function toSpellMechanics(
+  source: SpellSourceId,
+  spell: FiveToolsSpell,
+  { leftOut }: SpellCoverage[SpellSourceId],
+): { mechanics?: SpellMechanics } {
+  const id = toSpellId(spell);
+  const higherLevel = (spell.entriesHigherLevel ?? []).flatMap(({ entries }) => entries);
+  const text = stripTags(renderEntries([...spell.entries, ...higherLevel]));
+  if (id in leftOut || !hasRollSigns(text)) return {};
+  const mechanics = mechanicsFromText(source, { id, level: spell.level }, text);
+  const wrong = [
+    ...disagreements(spell, mechanics).filter(
+      (mark) => !WRONG_MARKS[`${source}:${id}`]?.includes(mark),
+    ),
+    ...diceLeftOut(source, id, mechanics, text).map((dice) => `${dice} not in the block`),
+  ];
+  if (wrong.length) throw new Error(`${source} ${id}: ${wrong.join(', ')}`);
+  return { mechanics };
 }

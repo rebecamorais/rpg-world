@@ -5,7 +5,9 @@
  *   npm run content:spells
  *
  * Only entries 5etools marks as SRD (`srd52`, `srd`). For 5.2, rewrites the rules data and the
- * English texts; for 5.1, only the other casting times and the reaction's trigger. Translations
+ * English texts; for 5.1, only the other casting times, the reaction's trigger and the `mechanics`.
+ * After a change in the `mechanics`, compare them with the PDFs: `npm run content:check-spells`.
+ * The spells left without `mechanics`, and why: spell-mechanics-coverage.json. Translations
  * (i18n/<locale>/) come from Weblate and are never touched, apart from creating an empty file for
  * Portuguese the first time.
  */
@@ -28,9 +30,11 @@ import {
   extrasOf,
   toSpellData,
   toSpellId,
+  toSpellMechanics,
   toSpellText,
   unusedSrdFixes,
 } from './5etools-spells';
+import { readSpellCoverage } from './spell-coverage';
 
 const ROOT = path.join(import.meta.dirname, '../../content/dnd5e');
 const OUT = path.join(ROOT, 'srd-5.2');
@@ -39,6 +43,8 @@ type ClassLookup = Record<string, Record<string, { class?: Record<string, Record
 
 const write = (file: string, data: unknown) => writeFormatted(file, JSON.stringify(data));
 
+const coverage = readSpellCoverage();
+
 const readJson = (file: string): unknown => JSON.parse(readFileSync(path.join(ROOT, file), 'utf8'));
 
 /** Adds the fields 5etools has and the 5.1 files lack, leaving every other field as it is. */
@@ -46,9 +52,14 @@ async function complete51(phb: FiveToolsSpell[], srd51: SpellData[]) {
   const texts = z
     .record(z.string(), spellTextSchema)
     .parse(readJson('srd-5.1/i18n/en/spells.json'));
-  const extras = new Map(phb.filter((s) => s.srd).map((s) => [toSpellId(s), extrasOf(s)]));
+  const srd = phb.filter((s) => s.srd);
+  const extras = new Map(srd.map((s) => [toSpellId(s), extrasOf(s)]));
+  const mechanics = new Map(
+    srd.map((s) => [toSpellId(s), toSpellMechanics('srd-5.1', s, coverage['srd-5.1'])]),
+  );
 
-  const spells = srd51.map(({ extraCastingTimes: _, ...data }) => {
+  const spells = srd51.map(({ extraCastingTimes: _, mechanics: _old, ...kept }): SpellData => {
+    const data = { ...kept, ...mechanics.get(kept.id) };
     const { extraCastingTimes } = extras.get(data.id) ?? {};
     if (!extraCastingTimes) return data;
     // In the schema's order, next to the first casting time
@@ -91,7 +102,10 @@ async function main() {
     const classes = Object.keys(byBook)
       .map((c) => c.toLowerCase())
       .sort();
-    return spellDataSchema.parse(toSpellData(s, classes, previous.get(toSpellId(s))));
+    return spellDataSchema.parse({
+      ...toSpellData(s, classes, previous.get(toSpellId(s))),
+      ...toSpellMechanics('srd-5.2', s, coverage['srd-5.2']),
+    });
   });
   const texts = Object.fromEntries(
     srd.map((s) => [toSpellId(s), spellTextSchema.parse(toSpellText(s))]),
