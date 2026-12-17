@@ -434,14 +434,17 @@ test.describe('homebrew: mecânica só com o teclado, no celular com o teclado a
       await expect(field).toBeFocused();
       await expect(field).toBeInViewport({ ratio: 1 });
     };
-    const pick = async (option: string) => {
+    /** Opens the focused list, types to the option and chooses it: the focus comes back to it. */
+    const pick = async (list: Locator, option: string) => {
       await page.keyboard.press('Enter');
       const item = page.getByRole('option', { name: option, exact: true });
-      await expect(item).toBeInViewport({ ratio: 1 });
+      // Typing finds it, and the list scrolls it into sight in the little room left
       await page.keyboard.type(option);
       await expect(item).toBeFocused();
+      await expect(item).toBeInViewport({ ratio: 1 });
       await page.keyboard.press('Enter');
       await expect(item).toBeHidden();
+      await expect(list).toBeFocused();
     };
     // From the description on, the Tab key goes through the form in the order it is read
     const tabTo = async (field: Locator, presses = 1) => {
@@ -452,15 +455,17 @@ test.describe('homebrew: mecânica só com o teclado, no celular com o teclado a
     await form.getByLabel('At higher levels').focus();
     await tabTo(form.getByRole('button', { name: 'Add attack, save or damage' }));
     await page.keyboard.press('Enter');
-    await focusedInSight(form.getByRole('combobox', { name: 'Attack or save' }));
-    await pick('Ranged spell attack');
+    const gate = form.getByRole('combobox', { name: 'Attack or save' });
+    await focusedInSight(gate);
+    await pick(gate, 'Ranged spell attack');
     await tabTo(form.getByRole('button', { name: 'Damage', exact: true }));
     await page.keyboard.press('Enter');
     const dice = form.getByLabel('Dice', { exact: true });
     await focusedInSight(dice);
     await page.keyboard.type('1d8');
-    await tabTo(form.getByRole('combobox', { name: 'Type', exact: true }));
-    await pick('Lightning');
+    const type = form.getByRole('combobox', { name: 'Type', exact: true });
+    await tabTo(type);
+    await pick(type, 'Lightning');
     await tabTo(form.getByLabel('Add the spellcasting ability modifier'));
     await page.keyboard.press('Space');
     // A second line, then taken out: the focus goes to where lines are added
