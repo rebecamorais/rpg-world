@@ -95,17 +95,17 @@ Nenhuma para começar. Antes do M5: o que a Batalha mostra quando a magia não t
 
 `shared/systems/dnd5e/content/spell-mechanics.schema.ts`, usado por `spellDataSchema` e por `homebrewSpellInputSchema`. O que mudou do rascunho, e a magia que pediu:
 
-| Mudança                                                                                                                | Por quê                                                                                                       |
-| ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| A escala é de cada linha, não da magia                                                                                 | Tempestade Glacial: só o dano de concussão cresce                                                             |
-| `every: 1 \| 2` na escala por espaço                                                                                   | Arma Espiritual de 2014: +1d8 a cada dois níveis                                                              |
-| `formula` no lugar de `dice`: dados e números somados, sem tag nem `-`                                                 | Cura Completa: 70, +10 por nível                                                                              |
-| `projectiles`: quantos dardos, raios ou feixes, com escala própria                                                     | Mísseis Mágicos, Raio Ardente, Raio Místico. Quem cada um acerta continua fora                                |
-| `repeats`: o mesmo ataque ou a mesma salvaguarda se repete depois                                                      | Arma Espiritual, Convocar Relâmpagos, Raio Lunar de 2024                                                      |
-| `partial`: o número que o bloco **não** tem (`later-effect`, `conditional-effect`, `derived-healing`, `upcast-choice`) | Flecha Ácida (2d4 no turno seguinte), Coluna de Chamas de 2014 (o espaço maior soma a um dos dois, à escolha) |
-| Ataque **ou** salvaguarda, nunca os dois                                                                               | Uma magia com as duas rolagens (Ice Knife) fica fora                                                          |
+| Mudança                                                                                                                        | Por quê                                                                                                       |
+| ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| A escala é de cada linha, não da magia                                                                                         | Tempestade Glacial: só o dano de concussão cresce                                                             |
+| `every: 1 \| 2` na escala por espaço                                                                                           | Arma Espiritual de 2014: +1d8 a cada dois níveis                                                              |
+| `formula` no lugar de `dice`: dados e números somados, sem tag nem `-`                                                         | Cura Completa: 70, +10 por nível                                                                              |
+| `projectiles`: quantos dardos, raios ou feixes, com escala própria                                                             | Mísseis Mágicos, Raio Ardente, Raio Místico. Quem cada um acerta continua fora                                |
+| `repeats`: o mesmo ataque ou a mesma salvaguarda se repete depois                                                              | Arma Espiritual, Convocar Relâmpagos, Raio Lunar de 2024                                                      |
+| `partial`: o dano ou a cura que o bloco **não** tem (`later-effect`, `conditional-effect`, `derived-healing`, `upcast-choice`) | Flecha Ácida (2d4 no turno seguinte), Coluna de Chamas de 2014 (o espaço maior soma a um dos dois, à escolha) |
+| Ataque **ou** salvaguarda, nunca os dois                                                                                       | Uma magia com as duas rolagens (Ice Knife) fica fora                                                          |
 
-O bloco fala só do momento da conjuração. Alvos, áreas, condições e durações continuam no texto, e não contam como `partial`. Um bloco sem linhas (`effects: []`) diz só que ataque ou salvaguarda a magia pede (Imobilizar Pessoa).
+O bloco fala só do momento da conjuração. Alvos, áreas, condições e durações continuam no texto, e não contam como `partial`, que fala só de dano e cura: PV temporários (Polimorfia de 2024), PV máximo menor (Moléstia) e penalidade em outras rolagens (Raio do Enfraquecimento) também ficam só no texto. Um bloco sem linhas (`effects: []`) diz só que ataque ou salvaguarda a magia pede (Imobilizar Pessoa).
 
 ### Cobertura
 
@@ -114,7 +114,7 @@ O bloco fala só do momento da conjuração. Alvos, áreas, condições e duraç
 | Com `mechanics`                                                | 95            | 118             |
 | · com linha de dano ou cura                                    | 53            | 67              |
 | · só ataque ou salvaguarda                                     | 42            | 51              |
-| · com `partial` (falta um número, e o bloco diz qual tipo)     | 15            | 19              |
+| · com `partial` (falta dano ou cura, e o bloco diz por quê)    | 15            | 18              |
 | Sem nada a rolar: texto sem nenhum sinal de rolagem            | 107           | 102             |
 | Sem nada a rolar: o texto só fala de dano ou de PV (`mention`) | 35            | 37              |
 | Fora, com motivo                                               | 82            | 82              |
@@ -158,7 +158,7 @@ Nenhum número do 5etools diferia do PDF, então não houve `SRD_FIXES` de mecâ
 
 ### Para a M5 e a M6
 
-- **M5:** `resolveSpellMechanics` dá as fórmulas do espaço ou do nível; o atributo entra à parte (`addAbility`). A tela precisa mostrar `partial` (mandar ler o texto) e não tratar `repeats` como um dano só. O ataque por magia pode passar a sair do `attack` do bloco, nas magias que o têm. O DTO decide então o que servir.
+- **M5:** `resolveSpellMechanics` dá as fórmulas do espaço ou do nível; o atributo entra à parte (`addAbility`). A tela precisa mostrar `partial` (falta dano ou cura no bloco), deixar o texto sempre à mão, mesmo sem `partial`, e não tratar `repeats` como um dano só. O ataque por magia pode passar a sair do `attack` do bloco, nas magias que o têm. O DTO decide então o que servir.
 - **M6:** o formulário precisa de um jeito de apagar o bloco: hoje, não mandar o campo quer dizer "não mexa".
 
 ### Achado fora do escopo

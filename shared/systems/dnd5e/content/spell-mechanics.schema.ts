@@ -22,7 +22,12 @@ const ABILITIES = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'] as const satisfies 
 /** Slots go up to level 9, so a 1st-level spell grows at most this many levels. */
 const MAX_SLOT_STEPS = 8;
 
-/** Numbers the spell has and the block doesn't, by why. */
+/**
+ * Damage or healing the spell causes and the block doesn't have, by why; extra damage on later hits
+ * counts (Enlarge). Nothing else does: temporary hit points (Polymorph, 2024), a lower hit point
+ * maximum (Harm) and a penalty to other rolls (Bane, Ray of Enfeeblement) stay in the text unnamed,
+ * like the conditions. No `partial` never means the text can be skipped.
+ */
 const SPELL_PARTIAL_REASONS = [
   /** Damage or healing after the cast that is not the same roll again (Acid Arrow's 2d4). */
   'later-effect',

@@ -6,7 +6,7 @@ import type { SpellSourceId } from './spell-mechanics';
 export interface SpellReview {
   /** The same attack or save, with the same numbers, is made again later (a later turn, an area entered). */
   repeats?: true;
-  /** Numbers of the spell that the block leaves out, by why. */
+  /** Damage or healing of the spell that the block leaves out, by why. */
   partial?: SpellMechanics['partial'];
   /** The text's first damage is not at the cast: the block has only the attack or the save. */
   nothingAtCast?: true;
@@ -93,7 +93,7 @@ export const SPELL_REVIEW: Readonly<Record<SpellSourceId, Readonly<Record<string
       // The damage again at the end of each of its turns, with no half on a success
       'phantasmal-killer': { partial: ['later-effect'] },
       // Disadvantage on the next attack on a success; 1d8 off its damage rolls on a failure
-      'ray-of-enfeeblement': { onSuccess: 'other', partial: ['conditional-effect'] },
+      'ray-of-enfeeblement': { onSuccess: 'other', otherDice: ['1d8'] },
       regenerate: { partial: ['later-effect'] },
       'spiritual-weapon': { repeats: true },
       'storm-of-vengeance': { partial: ['later-effect'] },

@@ -5519,11 +5519,7 @@
     "damageType": null,
     "spellCategory": "utility",
     "bgStyleId": "ethereal-glow",
-    "mechanics": {
-      "save": { "ability": "CON", "onSuccess": "other" },
-      "effects": [],
-      "partial": ["conditional-effect"]
-    }
+    "mechanics": { "save": { "ability": "CON", "onSuccess": "other" }, "effects": [] }
   },
   {
     "id": "ray-of-frost",
