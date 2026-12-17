@@ -2444,6 +2444,14 @@
       "weapon": "Arma",
       "weaponCategory": "Categoria da arma",
       "weaponCategoryHint": "Decide qual proficiência soma no ataque.",
+      "weaponKind": "Corpo a corpo ou à distância",
+      "weaponKinds": {
+        "melee": "Corpo a corpo",
+        "ranged": "À distância"
+      },
+      "weaponKindHint": "Uma arma corpo a corpo também pode ser de Arremesso, como a adaga. Uma à distância só ataca de longe, como o arco ou o dardo, com Destreza (ou também Força, com Acuidade).",
+      "weaponKindAssumed": "Esta arma não diz qual das duas é, então o app a trata como: {kind}. Salvar o formulário grava o que está escolhido aqui.",
+      "weaponKindGuess": "Esta arma não diz qual das duas é. O app a trata como corpo a corpo que também pode ser arremessada, como a adaga. Se ela for só de arremessar, como o dardo, escolha À distância. Salvar o formulário grava o que está escolhido aqui.",
       "damage": "Dano",
       "damageType": "Tipo de dano",
       "diceHint": "Dados como 1d8 ou 2d6, ou um número fixo. A ficha soma o modificador do atributo.",
@@ -2468,8 +2476,10 @@
         "two-handed-versatile": "Duas Mãos e Versátil se contradizem: deixe só uma.",
         "heavy-light": "Pesada e Leve se contradizem: deixe só uma.",
         "ammunition-thrown": "Uma arma que usa Munição não é de Arremesso: deixe só uma.",
-        "ammunition-versatile": "Versátil é de arma corpo a corpo: tire ela ou a Munição.",
-        "ammunition-reach": "Alcance é de arma corpo a corpo: tire ele ou a Munição.",
+        "ranged-versatile": "Versátil é de arma corpo a corpo: desmarque, ou escolha Corpo a corpo.",
+        "ranged-reach": "Alcance é de arma corpo a corpo: desmarque, ou escolha Corpo a corpo.",
+        "ranged-alone": "Uma arma à distância precisa de Munição ou Arremesso, com o alcance: marque uma, ou escolha Corpo a corpo.",
+        "melee-ammunition": "Munição é de arma à distância: desmarque, ou escolha À distância.",
         "loading-alone": "Recarga só vale numa arma com Munição."
       }
     },

@@ -27,8 +27,9 @@ export function critThreshold({
 
 /**
  * The ability of a weapon attack. Finesse uses the higher of STR and DEX (STR on a tie, same
- * value), or the one chosen; a ranged weapon uses DEX; anything else, thrown included, uses STR.
- * `form` comes from the caller: the item does not say whether the weapon is melee or ranged.
+ * value), or the one chosen; a ranged weapon uses DEX, also one that is thrown (a thrown weapon uses
+ * its melee ability only "if the weapon is a melee weapon": SRD 5.1, p. 65; 5.2.1, p. 90); anything
+ * else, a thrown melee weapon included, uses STR. `form` says it: a ranged weapon's is `ranged`.
  */
 export function attackAbility({
   properties,

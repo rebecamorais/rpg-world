@@ -3,8 +3,8 @@ import { parse } from '@shared/dice/parse';
 import { parseGeneratedActionId } from '../actions/action-ids';
 import { type CarriedStack, type SheetAction, actionsOnSheet } from '../actions/action-lifecycle';
 import { resolveAttackFormula } from '../actions/effective-attack';
-import type { WeaponItem } from '../actions/generated-actions';
-import { RANGED_WITHOUT_AMMUNITION, WEAPONS } from '../actions/weapon-bases';
+import { type WeaponItem, weaponForms } from '../actions/generated-actions';
+import { weaponKindOf } from '../actions/weapon-bases';
 import { normalizeName } from '../class-match';
 import { effectiveProficiencies } from '../proficiencies';
 import { critThreshold } from './attack-rules';
@@ -58,6 +58,8 @@ export function battleActions(
 /**
  * Why an action isn't in the Battle. A carried stack is looked at before the catalog: a homebrew
  * weapon is only read while it is equipped, so without its stack an unequipped one looked unknown.
+ * An equipped weapon may have lost the action (a homebrew one its author turned from melee to
+ * ranged, rolled from a tab opened before): it doesn't exist anymore, and equipping wouldn't help.
  */
 function whyNotInBattle(
   id: string,
@@ -70,7 +72,11 @@ function whyNotInBattle(
   const carried = stacks.filter((stack) => stack.ref === generated.itemRef);
   const equipped = carried.some((stack) => stack.equipped);
   const item = items(generated.itemRef);
-  if (item) return equipped && item.homebrew?.invalid ? 'item-data-invalid' : 'item-not-equipped';
+  if (item && equipped) {
+    if (item.homebrew?.invalid) return 'item-data-invalid';
+    return weaponForms(item).includes(generated.form) ? 'item-not-equipped' : 'unknown-roll';
+  }
+  if (item) return 'item-not-equipped';
   return carried.length > 0 && !equipped ? 'item-not-equipped' : 'unknown-roll';
 }
 
@@ -82,31 +88,16 @@ const isSmall = (race: string | undefined) =>
     .split(' ')
     .some((word) => SMALL_RACES.has(word));
 
-/** Melee or ranged, for the Heavy property: a generated action says it, a saved one by its item. */
-function rangeOf(action: SheetAction, item: WeaponItem): 'melee' | 'ranged' {
-  if (action.kind === 'generated') return action.form === 'ranged' ? 'ranged' : 'melee';
-  const base = WEAPONS[item.id]?.base ?? item.id;
-  return item.properties.includes('A') || RANGED_WITHOUT_AMMUNITION.includes(base)
-    ? 'ranged'
-    : 'melee';
-}
-
 /**
  * Heavy, when it affects this attack (rolls design, section 6): 2014, "Small creatures have
  * disadvantage on attack rolls with heavy weapons"; 2024, disadvantage with a Melee Heavy weapon
  * when Strength is below 13 and with a Ranged one when Dexterity is below 13.
  */
-function heavyApplies(
-  sheet: RollSheet,
-  context: SheetRules,
-  action: SheetAction,
-  item: WeaponItem,
-) {
+function heavyApplies(sheet: RollSheet, context: SheetRules, item: WeaponItem) {
   if (!item.properties.includes('H')) return false;
   if ((sheet.edition ?? '2014') === '2014') return isSmall(sheet.race);
-  const score =
-    rangeOf(action, item) === 'ranged' ? context.attributes.DEX : context.attributes.STR;
-  return score < 13;
+  const { DEX, STR } = context.attributes;
+  return (weaponKindOf(item) === 'ranged' ? DEX : STR) < 13;
 }
 
 const CRIT_RULE: Record<number, string> = { 19: 'improved-critical', 18: 'superior-critical' };
@@ -190,7 +181,7 @@ export function prepareActionRoll(
     if (action.kind === 'generated' && !action.proficient) {
       warnings.push({ code: 'weapon-not-proficient' });
     }
-    if (item && heavyApplies(sheet, context, action, item)) {
+    if (item && heavyApplies(sheet, context, item)) {
       warnings.push({ code: 'weapon-property-not-applied', property: 'H' });
     }
     // Weapon actions and Unarmed Strike take the class's critical range (section 4, F18)

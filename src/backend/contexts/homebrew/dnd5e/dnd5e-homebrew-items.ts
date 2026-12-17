@@ -60,6 +60,7 @@ export function toHomebrewItemDto(entry: HomebrewEntry): ItemDto {
       ...(!parsed.success && { invalid: true as const }),
     },
     ...(weapon?.weaponCategory && { weaponCategory: weapon.weaponCategory }),
+    ...(weapon?.weaponKind && { weaponKind: weapon.weaponKind }),
   };
 }
 
@@ -76,6 +77,24 @@ const ITEM_KIND: HomebrewKind<HomebrewItemInput, ItemDto> = {
 export class HomebrewItems extends HomebrewLibrary<HomebrewItemInput, ItemDto> {
   constructor(repo: HomebrewEntryRepo) {
     super(repo, ITEM_KIND);
+  }
+
+  /**
+   * A tab opened before melee or ranged was a choice doesn't send it: the saved one stays, or a dart
+   * would turn into a melee weapon with nobody choosing so. Properties that don't fit the saved one
+   * are then refused, like any other contradiction.
+   */
+  async update(ownerId: string, id: string, input: unknown): Promise<ItemDto> {
+    const { weapon } = (input ?? {}) as { weapon?: unknown };
+    if (typeof weapon !== 'object' || !weapon || 'weaponKind' in weapon) {
+      return super.update(ownerId, id, input);
+    }
+    const [saved] = await this.repo.findByIds([id]);
+    const weaponKind = saved && toHomebrewItemDto(saved).weaponKind;
+    return super.update(ownerId, id, {
+      ...(input as object),
+      weapon: { ...weapon, ...(weaponKind && { weaponKind }) },
+    });
   }
 }
 

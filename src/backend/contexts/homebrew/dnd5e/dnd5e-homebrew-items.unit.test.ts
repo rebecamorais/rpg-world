@@ -215,6 +215,71 @@ describe('itens homebrew de D&D 5e', () => {
     expect(found.map((i) => i.key)).toEqual([mine.key]);
   });
 
+  describe('corpo a corpo ou à distância', () => {
+    const DART = {
+      name: 'Star dart',
+      edition: '2024',
+      category: 'weapon',
+      weapon: {
+        weaponCategory: 'simple',
+        weaponKind: 'ranged',
+        damage: { dice: '1d4', type: 'piercing' },
+        properties: ['F', 'T'],
+        range: '20/60',
+      },
+    };
+    /** What a tab opened before the field existed sends. */
+    const { weaponKind: _, ...OLD_WEAPON } = DART.weapon;
+
+    it('guarda a escolha e a devolve no item', async () => {
+      expect(await items.create(OWNER, DART)).toMatchObject({ weaponKind: 'ranged' });
+      expect(repo.entries[0].data).toMatchObject({ weapon: { weaponKind: 'ranged' } });
+    });
+
+    it('sem o campo, nada é gravado nem dito: quem lê decide pela regra de sempre', async () => {
+      const old = await items.create(OWNER, { ...DART, weapon: OLD_WEAPON });
+      expect(old).not.toHaveProperty('weaponKind');
+      const edited = await items.update(OWNER, old.id, { ...DART, weapon: OLD_WEAPON, weight: 1 });
+      expect(edited).not.toHaveProperty('weaponKind');
+      expect(repo.entries[0].data).not.toHaveProperty('weapon.weaponKind');
+    });
+
+    it('uma aba antiga que edita o dardo não o transforma em arma corpo a corpo', async () => {
+      const { id, homebrew } = await items.create(OWNER, DART);
+      const edited = await items.update(OWNER, id, {
+        ...DART,
+        weapon: { ...OLD_WEAPON, damage: { dice: '1d6', type: 'piercing' } },
+        updatedAt: homebrew!.updatedAt,
+      });
+      expect(edited).toMatchObject({ weaponKind: 'ranged', damage: { dice: '1d6' } });
+    });
+
+    it('a aba antiga com propriedades que não cabem na escolha guardada é recusada', async () => {
+      const { id } = await items.create(OWNER, DART);
+      const weapon = { ...OLD_WEAPON, properties: ['T', 'V'], versatile: '1d6' };
+      await expect(items.update(OWNER, id, { ...DART, weapon })).rejects.toThrow();
+      expect(repo.entries[0].data).toMatchObject({ weapon: DART.weapon });
+    });
+
+    it('o formulário de agora troca a escolha', async () => {
+      const { id } = await items.create(OWNER, DART);
+      const weapon = { ...DART.weapon, weaponKind: 'melee' };
+      expect(await items.update(OWNER, id, { ...DART, weapon })).toMatchObject({
+        weaponKind: 'melee',
+      });
+    });
+
+    it('arma que vira item comum, e o item de outra pessoa, seguem como antes', async () => {
+      const mine = await items.create(OWNER, DART);
+      const gear = { name: 'Star dart', edition: '2024', category: 'gear' };
+      expect(await items.update(OWNER, mine.id, gear)).not.toHaveProperty('weaponKind');
+      const theirs = await items.create(OTHER, DART);
+      await expect(
+        items.update(OWNER, theirs.id, { ...DART, weapon: OLD_WEAPON }),
+      ).rejects.toMatchObject({ code: 'homebrew_error_not_found' });
+    });
+  });
+
   describe('dados guardados que não passam no schema', () => {
     const stored = (data: unknown) =>
       toHomebrewItemDto({
@@ -256,6 +321,13 @@ describe('itens homebrew de D&D 5e', () => {
         damage: { dice: '1d8', type: 'radiant' },
         homebrew: { invalid: true },
       });
+    });
+
+    it('tipo corpo a corpo ou à distância: fica o que dá para ler, some o que não dá', () => {
+      const broken = (weaponKind: string) =>
+        stored({ ...BLADE_DATA, weapon: { ...BLADE.weapon, weaponKind, versatile: '1d7' } });
+      expect(broken('ranged')).toMatchObject({ weaponKind: 'ranged', homebrew: { invalid: true } });
+      expect(broken('both')).not.toHaveProperty('weaponKind');
     });
 
     it('tipo de dano estragado não leva o dado junto', () => {

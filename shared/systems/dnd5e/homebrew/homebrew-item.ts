@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { WEAPON_KINDS, type WeaponKind, weaponKindOf } from '../actions/weapon-bases';
 import { DAMAGE_TYPES } from '../content/creature.schema';
 import { EDITIONS } from '../content/editions';
 import { homebrewKey, parseHomebrewKey } from './homebrew-key';
@@ -30,28 +31,52 @@ export const WEAPON_PROPERTIES = ['F', 'L', 'H', 'T', 'V', 'R', '2H', 'A', 'LD',
 type WeaponProperty = (typeof WEAPON_PROPERTIES)[number];
 
 /**
- * Properties that contradict each other, or that the sheet would silently ignore together: the
- * Battle treats a weapon with Ammunition as ranged only, so Thrown, Versatile and Reach never
- * count on it. Every weapon of both SRDs passes (a test checks). Checked when someone saves, never
- * when reading: a weapon saved before these rules keeps working.
+ * Properties that contradict each other, or that the sheet would silently ignore together. Every
+ * weapon of both SRDs passes these rules and the ones by kind (a test checks). Checked when someone
+ * saves, never when reading: a weapon saved before these rules keeps working.
  */
 const PROPERTY_CONFLICTS = [
   { id: 'two-handed-versatile', codes: ['2H', 'V'] },
   { id: 'heavy-light', codes: ['H', 'L'] },
   { id: 'ammunition-thrown', codes: ['A', 'T'] },
-  { id: 'ammunition-versatile', codes: ['A', 'V'] },
-  { id: 'ammunition-reach', codes: ['A', 'R'] },
 ] as const satisfies readonly { id: string; codes: readonly WeaponProperty[] }[];
 
 /** Loading limits the ammunition fired: without Ammunition it says nothing. */
 const LOADING_ALONE = { id: 'loading-alone', codes: ['LD'] } as const;
 
-/** What is wrong with a weapon's set of properties: which rule, and the codes that break it. */
-export function weaponPropertyConflicts(properties: readonly string[]) {
-  const has = (code: string) => properties.includes(code);
+/**
+ * Properties that only one kind of weapon has. Versatile is "to make a melee attack" and Reach adds
+ * to the reach of melee attacks, which a ranged weapon doesn't make; Ammunition is for a ranged
+ * attack, and in melee the weapon is an improvised one (SRD 5.1, pp. 64-65; 5.2.1, pp. 89-90).
+ */
+const KIND_CONFLICTS = [
+  { id: 'ranged-versatile', kind: 'ranged', codes: ['V'] },
+  { id: 'ranged-reach', kind: 'ranged', codes: ['R'] },
+  { id: 'melee-ammunition', kind: 'melee', codes: ['A'] },
+] as const satisfies readonly { id: string; kind: WeaponKind; codes: readonly WeaponProperty[] }[];
+
+/**
+ * A weapon makes a ranged attack by its Ammunition or by being Thrown, and its range comes with
+ * either (SRD 5.1, p. 65; 5.2.1, p. 90): a ranged weapon has one of them.
+ */
+const RANGED_ALONE = { id: 'ranged-alone', kind: 'ranged', codes: [] } as const;
+
+/**
+ * What is wrong with a weapon's set of properties: which rule, and the codes that break it. With a
+ * `kind`, it is wrong for that kind of weapon, and choosing the other may also solve it.
+ */
+export function weaponPropertyConflicts(weapon: {
+  id?: string;
+  properties: readonly string[];
+  weaponKind?: WeaponKind;
+}) {
+  const has = (code: string) => weapon.properties.includes(code);
+  const kind = weaponKindOf(weapon);
   return [
     ...PROPERTY_CONFLICTS.filter(({ codes }) => codes.every(has)),
     ...(has('LD') && !has('A') ? [LOADING_ALONE] : []),
+    ...KIND_CONFLICTS.filter((rule) => rule.kind === kind && rule.codes.every(has)),
+    ...(kind === 'ranged' && !has('A') && !has('T') ? [RANGED_ALONE] : []),
   ];
 }
 
@@ -66,6 +91,11 @@ const RANGE = /^(\d{1,4})\/(\d{1,4})$/;
 const weaponSchema = z
   .object({
     weaponCategory: z.enum(WEAPON_CATEGORIES),
+    /**
+     * Missing in a weapon saved before 2026-12-16, and in what a tab opened before then sends:
+     * `weaponKindOf` says what it counts as. Never filled in on its own, only when someone saves.
+     */
+    weaponKind: z.enum(WEAPON_KINDS).optional(),
     damage: z.object({ dice, type: z.enum(DAMAGE_TYPES) }).strict(),
     versatile: dice.optional(),
     properties: z
@@ -120,7 +150,7 @@ export type HomebrewItemInput = z.infer<typeof homebrewItemStoredSchema>;
 /** What the form and the routes accept. */
 export const homebrewItemInputSchema = homebrewItemStoredSchema.superRefine(({ weapon }, ctx) => {
   if (!weapon) return;
-  for (const { id } of weaponPropertyConflicts(weapon.properties)) {
+  for (const { id } of weaponPropertyConflicts(weapon)) {
     ctx.addIssue({ code: 'custom', path: ['weapon', 'properties'], message: id });
   }
   if (weapon.range && Number(RANGE.exec(weapon.range)?.[1]) === 0) {

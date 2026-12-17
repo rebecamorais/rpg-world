@@ -19,6 +19,12 @@ import { Textarea } from '@frontend/components/ui/textarea';
 
 import type { ItemDto } from '@backend/contexts/items/domain/item.repo';
 
+import {
+  WEAPON_KINDS,
+  type WeaponKind,
+  assumedWeaponKind,
+  weaponKindIsGuess,
+} from '@shared/systems/dnd5e/actions/weapon-bases';
 import { DAMAGE_TYPES } from '@shared/systems/dnd5e/content/creature.schema';
 import { EDITIONS } from '@shared/systems/dnd5e/content/editions';
 import {
@@ -48,6 +54,8 @@ interface Draft {
   description: string;
   weight: string;
   weaponCategory: (typeof WEAPON_CATEGORIES)[number];
+  /** null: a saved weapon that doesn't say it, until the person chooses; the form says what it assumes. */
+  weaponKind: WeaponKind | null;
   dice: string;
   damageType: (typeof DAMAGE_TYPES)[number];
   versatile: string;
@@ -62,6 +70,7 @@ const EMPTY: Draft = {
   description: '',
   weight: '',
   weaponCategory: 'simple',
+  weaponKind: 'melee',
   dice: '1d6',
   damageType: 'slashing',
   versatile: '',
@@ -78,6 +87,8 @@ function draftOf(item: ItemDto | null, edition: Draft['edition']): Draft {
     description: item.description ?? '',
     weight: item.weight === null ? '' : String(item.weight),
     weaponCategory: item.weaponCategory ?? 'simple',
+    // Only a weapon has an assumed kind: gear turned into a weapon starts as a new one does
+    weaponKind: item.weaponKind ?? (item.category === 'weapon' ? null : EMPTY.weaponKind),
     dice: item.damage?.dice ?? EMPTY.dice,
     damageType: (item.damage?.type as Draft['damageType']) ?? EMPTY.damageType,
     versatile: item.versatile ?? '',
@@ -87,6 +98,9 @@ function draftOf(item: ItemDto | null, edition: Draft['edition']): Draft {
     range: item.range ?? '',
   };
 }
+
+/** The kind the form shows and saves: the chosen one, or what the app assumes without it. */
+const kindOf = (draft: Draft) => draft.weaponKind ?? assumedWeaponKind(draft.properties);
 
 /** "1D8", "2 d6" and "80 / 320" are how people write them too. */
 const compact = (text: string) => text.replace(/\s/g, '').toLowerCase();
@@ -104,6 +118,7 @@ function inputOf(draft: Draft): unknown {
     ...(draft.category === 'weapon' && {
       weapon: {
         weaponCategory: draft.weaponCategory,
+        weaponKind: kindOf(draft),
         damage: { dice: compact(draft.dice), type: draft.damageType },
         properties: draft.properties,
         ...(has('V') && { versatile: compact(draft.versatile) }),
@@ -146,6 +161,24 @@ interface Props {
   onLoadLatest?: (latest: ItemDto) => void;
   onSave: (input: HomebrewItemInput) => void;
   onCancel: () => void;
+}
+
+/** The rules a set of properties breaks, as the description of the fields that can fix them. */
+function ConflictTexts({
+  id,
+  conflicts,
+}: {
+  id: string;
+  conflicts: ReturnType<typeof weaponPropertyConflicts>;
+}) {
+  const t = useTranslations('homebrew.form.propertyConflicts');
+  return (
+    <div id={id} className="text-danger-flare text-caption flex flex-col gap-1">
+      {conflicts.map((conflict) => (
+        <p key={conflict.id}>{t(conflict.id)}</p>
+      ))}
+    </div>
+  );
 }
 
 /** Create or edit a homebrew weapon or item: a short form, the weapon part only for a weapon. */
@@ -195,8 +228,21 @@ export function HomebrewItemDialog({
     formRef.current?.querySelector('input')?.focus();
   };
 
-  const conflicts = errors.properties ? weaponPropertyConflicts(draft.properties) : [];
-  const conflicting = new Set<string>(conflicts.flatMap(({ codes }) => codes));
+  const weaponKind = kindOf(draft);
+  const conflicts = errors.properties
+    ? weaponPropertyConflicts({ properties: draft.properties, weaponKind })
+    : [];
+  // Wrong for this kind of weapon: said by the kind, where the other one may be the way out
+  const kindConflicts = conflicts.filter((conflict) => 'kind' in conflict);
+  const propertyConflicts = conflicts.filter((conflict) => !('kind' in conflict));
+  const errorIdOf = (code: Property) => {
+    const breaks = ({ codes }: { codes: readonly string[] }) => codes.includes(code);
+    const ids = [
+      kindConflicts.some(breaks) && `${id}-weapon-kind-error`,
+      propertyConflicts.some(breaks) && `${id}-properties-error`,
+    ].filter(Boolean);
+    return ids.length > 0 ? ids.join(' ') : undefined;
+  };
   const fieldLabels: Record<keyof Draft, string> = {
     name: t('name'),
     edition: t('edition'),
@@ -204,6 +250,7 @@ export function HomebrewItemDialog({
     description: t('notes'),
     weight: t('weight'),
     weaponCategory: t('weaponCategory'),
+    weaponKind: t('weaponKind'),
     dice: t('damage'),
     damageType: t('damageType'),
     versatile: t('versatile'),
@@ -304,6 +351,36 @@ export function HomebrewItemDialog({
               </p>
             </div>
 
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor={`${id}-weapon-kind`}>{t('weaponKind')}</Label>
+              <SelectField
+                id={`${id}-weapon-kind`}
+                value={weaponKind}
+                onValueChange={(value) => set('weaponKind', value as WeaponKind)}
+                options={WEAPON_KINDS.map((value) => ({ value, label: t(`weaponKinds.${value}`) }))}
+                aria-invalid={kindConflicts.length > 0 || undefined}
+                aria-describedby={[
+                  `${id}-weapon-kind-hint`,
+                  kindConflicts.length > 0 && `${id}-weapon-kind-error`,
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+              />
+              <p id={`${id}-weapon-kind-hint`} className="text-muted-foreground text-caption">
+                {draft.weaponKind === null
+                  ? t(
+                      weaponKindIsGuess(draft.properties) ? 'weaponKindGuess' : 'weaponKindAssumed',
+                      {
+                        kind: t(`weaponKinds.${weaponKind}`),
+                      },
+                    )
+                  : t('weaponKindHint')}
+              </p>
+              {kindConflicts.length > 0 && (
+                <ConflictTexts id={`${id}-weapon-kind-error`} conflicts={kindConflicts} />
+              )}
+            </div>
+
             <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-3">
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor={`${id}-dice`}>{t('damage')}</Label>
@@ -345,25 +422,16 @@ export function HomebrewItemDialog({
                       type="checkbox"
                       checked={draft.properties.includes(code)}
                       onChange={(e) => toggle(code, e.target.checked)}
-                      aria-invalid={conflicting.has(code) || undefined}
-                      aria-describedby={
-                        conflicting.has(code) ? `${id}-properties-error` : undefined
-                      }
+                      aria-invalid={errorIdOf(code) !== undefined || undefined}
+                      aria-describedby={errorIdOf(code)}
                       className="focus-ring accent-primary size-4 shrink-0"
                     />
                     {tProperties(code)}
                   </label>
                 ))}
               </div>
-              {conflicts.length > 0 && (
-                <div
-                  id={`${id}-properties-error`}
-                  className="text-danger-flare text-caption flex flex-col gap-1"
-                >
-                  {conflicts.map((conflict) => (
-                    <p key={conflict.id}>{t(`propertyConflicts.${conflict.id}`)}</p>
-                  ))}
-                </div>
+              {propertyConflicts.length > 0 && (
+                <ConflictTexts id={`${id}-properties-error`} conflicts={propertyConflicts} />
               )}
             </fieldset>
 

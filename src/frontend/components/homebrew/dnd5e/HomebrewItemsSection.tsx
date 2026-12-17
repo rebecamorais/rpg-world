@@ -46,6 +46,7 @@ export function HomebrewItemsSection({ query }: { query: string }) {
             ]}
             summary={[
               item.weaponCategory && tWeapons(item.weaponCategory),
+              item.weaponKind && t(`form.weaponKinds.${item.weaponKind}`),
               item.damage && `${item.damage.dice} ${tDamage(item.damage.type as never)}`,
               ...item.properties.map((code) => tProperties(code as never)),
             ].filter((part): part is string => Boolean(part))}

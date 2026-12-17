@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { generatedActionId, parseGeneratedActionId } from './action-ids';
 import { type WeaponItem, generateActions, isProficientWith } from './generated-actions';
-import { WEAPONS } from './weapon-bases';
+import type { WeaponKind } from './weapon-bases';
 
 const ATTRIBUTES = { STR: 16, DEX: 12, CON: 10, INT: 10, WIS: 10, CHA: 10 };
 const NIMBLE = { ...ATTRIBUTES, STR: 10, DEX: 18 };
@@ -60,26 +60,6 @@ describe('ids das ações geradas', () => {
     'gen:dnd5e:srd-5.1:item:Dagger:melee',
   ])('%s não é id de ação gerada', (id) => {
     expect(parseGeneratedActionId(id)).toBeNull();
-  });
-});
-
-describe('tabela das armas', () => {
-  it.each(['srd-5.1', 'srd-5.2'])('cobre toda arma com dano do %s', (source) => {
-    const items = JSON.parse(
-      readFileSync(path.join(process.cwd(), `content/dnd5e/${source}/items.json`), 'utf8'),
-    ) as { id: string; category: string; damage?: unknown }[];
-    const missing = items
-      .filter((item) => item.category === 'weapon' && item.damage)
-      .map((item) => item.id)
-      .filter((id) => !WEAPONS[id]);
-    expect(missing).toEqual([]);
-  });
-
-  it('a arma base de uma arma mágica está na tabela, com a mesma categoria', () => {
-    for (const [id, entry] of Object.entries(WEAPONS)) {
-      if (!entry.base) continue;
-      expect(WEAPONS[entry.base], id).toMatchObject({ category: entry.category });
-    }
   });
 });
 
@@ -217,5 +197,171 @@ describe('proficiência na arma', () => {
     expect(melee.proficient).toBe(true);
     expect(melee.attack.formula).toBe('1d20 + PROF + DEX');
     expect(forms(blade, NIMBLE, ['simple'])[0].attack.formula).toBe('1d20 + DEX');
+  });
+});
+
+/** The books' own data, for the weapons whose kind their properties don't tell. */
+const bookWeapon = (source: string, id: string): WeaponItem & { range?: string } => {
+  const items = JSON.parse(
+    readFileSync(path.join(process.cwd(), `content/dnd5e/${source}/items.json`), 'utf8'),
+  ) as (WeaponItem & { range?: string })[];
+  const item = items.find((i) => i.id === id)!;
+  return { ...item, key: `dnd5e:${source}:item:${id}`, versatile: item.versatile ?? null };
+};
+const MINE = '3f1c2b9a-4d5e-4f60-8a7b-1c2d3e4f5a6b';
+
+describe.each(['srd-5.1', 'srd-5.2'])('corpo a corpo e à distância no %s', (source) => {
+  // [weapon, range, [form, ability] with more STR, the same with more DEX]
+  it.each([
+    [
+      'dagger',
+      '20/60',
+      [
+        ['melee', 'STR'],
+        ['thrown', 'STR'],
+      ],
+      [
+        ['melee', 'DEX'],
+        ['thrown', 'DEX'],
+      ],
+    ],
+    ['dart', '20/60', [['ranged', 'STR']], [['ranged', 'DEX']]],
+    ['longbow', '150/600', [['ranged', 'DEX']], [['ranged', 'DEX']]],
+    ['rapier', undefined, [['melee', 'STR']], [['melee', 'DEX']]],
+    [
+      'javelin',
+      '30/120',
+      [
+        ['melee', 'STR'],
+        ['thrown', 'STR'],
+      ],
+      [
+        ['melee', 'STR'],
+        ['thrown', 'STR'],
+      ],
+    ],
+  ] as const)('%s: formas, atributo, proficiência e dano', (id, range, strong, nimble) => {
+    const item = bookWeapon(source, id);
+    expect(item.range).toBe(range);
+    const martial = id === 'longbow' || id === 'rapier';
+    for (const [attributes, expected] of [
+      [ATTRIBUTES, strong],
+      [NIMBLE, nimble],
+    ] as const) {
+      for (const proficient of [true, false]) {
+        const category = martial === proficient ? 'martial' : 'simple';
+        const actions = forms(item, attributes, [category]);
+        expect(actions.map((a) => [a.form, a.attack.formula, a.damage[0].formula])).toEqual(
+          expected.map(([form, ability]) => [
+            form,
+            proficient ? `1d20 + PROF + ${ability}` : `1d20 + ${ability}`,
+            `${item.damage!.dice} + ${ability}`,
+          ]),
+        );
+      }
+    }
+  });
+
+  it('o dardo homebrew gera as mesmas ações que o dardo do livro', () => {
+    const book = bookWeapon(source, 'dart');
+    const mine: WeaponItem = {
+      ...book,
+      key: `dnd5e:homebrew:item:${MINE}`,
+      id: MINE,
+      weaponCategory: 'simple',
+      weaponKind: 'ranged',
+    };
+    for (const attributes of [ATTRIBUTES, NIMBLE]) {
+      for (const profs of [['simple'], ['martial']]) {
+        const asMine = forms(book, attributes, profs).map((action) => ({
+          ...action,
+          id: action.id.replace(book.key, mine.key),
+          itemRef: mine.key,
+        }));
+        expect(asMine).toHaveLength(1);
+        expect(forms(mine, attributes, profs)).toEqual(asMine);
+      }
+    }
+  });
+});
+
+describe('arma homebrew que diz se é corpo a corpo ou à distância', () => {
+  const mine = (weaponKind: WeaponKind | undefined, properties: string[]) =>
+    weapon(MINE, {
+      key: `dnd5e:homebrew:item:${MINE}`,
+      weaponCategory: 'simple',
+      properties,
+      ...(weaponKind && { weaponKind }),
+    });
+
+  it('de arremesso e à distância, sem Acuidade: só à distância, com DES (como a rede)', () => {
+    expect(forms(mine('ranged', ['T'])).map((a) => [a.form, a.attack.ability])).toEqual([
+      ['ranged', 'DEX'],
+    ]);
+  });
+
+  it('a que troca de corpo a corpo para à distância troca as formas, e voltar devolve os ids', () => {
+    const ids = (kind: WeaponKind | undefined) => forms(mine(kind, ['F', 'T'])).map((a) => a.form);
+    expect(ids('melee')).toEqual(['melee', 'thrown']);
+    expect(ids('ranged')).toEqual(['ranged']);
+    expect(ids(undefined)).toEqual(['melee', 'thrown']);
+  });
+
+  it('a escolha vale mesmo contra as propriedades (gravada por fora do formulário)', () => {
+    expect(forms(mine('melee', ['A'])).map((a) => a.form)).toEqual(['melee']);
+    expect(forms(mine('ranged', [])).map((a) => a.form)).toEqual(['ranged']);
+  });
+});
+
+/*
+ * Characterization: what a homebrew weapon without the field generated before it existed (main at
+ * 3e3564c3), written again here on its own. If this fails, saved weapons changed on someone's sheet.
+ */
+describe('arma homebrew salva sem o campo', () => {
+  const CODES = ['F', 'L', 'H', 'T', 'V', 'R', '2H', 'A', 'LD', 'S'];
+  const before = (item: WeaponItem, { STR, DEX }: typeof ATTRIBUTES, proficient: boolean) => {
+    const has = (code: string) => item.properties.includes(code);
+    const usedAs = has('A') ? ['ranged'] : has('T') ? ['melee', 'thrown'] : ['melee'];
+    return usedAs.map((form) => {
+      const higher = Math.floor(DEX / 2) > Math.floor(STR / 2) ? 'DEX' : 'STR';
+      const ability = has('F') ? higher : form === 'ranged' ? 'DEX' : 'STR';
+      const line = (dice: string) => ({ v: 1, formula: `${dice} + ${ability}`, type: 'slashing' });
+      return {
+        id: `gen:${item.key}:${form}`,
+        itemRef: item.key,
+        form,
+        proficient,
+        attack: {
+          v: 1,
+          formula: `1d20 + ${proficient ? 'PROF + ' : ''}${ability}`,
+          ability: has('F') ? 'auto' : ability,
+        },
+        damage:
+          form === 'melee' && has('V')
+            ? [line('1d8'), { ...line('1d10'), versatile: true }]
+            : [line('1d8')],
+        properties: item.properties,
+      };
+    });
+  };
+
+  it('as 1024 combinações de propriedades geram as mesmas ações de antes', () => {
+    for (let mask = 0; mask < 2 ** CODES.length; mask += 1) {
+      const properties = CODES.filter((_, i) => mask & (1 << i));
+      const item = weapon(MINE, {
+        key: `dnd5e:homebrew:item:${MINE}`,
+        weaponCategory: 'martial',
+        versatile: properties.includes('V') ? '1d10' : null,
+        properties,
+      });
+      for (const attributes of [ATTRIBUTES, NIMBLE]) {
+        for (const proficient of [true, false]) {
+          expect(
+            forms(item, attributes, proficient ? ['martial'] : ['simple']),
+            properties.join(),
+          ).toEqual(before(item, attributes, proficient));
+        }
+      }
+    }
   });
 });
