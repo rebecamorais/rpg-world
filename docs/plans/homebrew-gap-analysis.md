@@ -195,12 +195,43 @@ Três migrações, que só adicionam ou alargam: `20261213120000`, `202612131300
 
 ## Regras de salvar e dados estragados (#419, 16/12)
 
-- **Propriedades que não combinam são recusadas ao salvar:** Duas Mãos com Versátil, Pesada com Leve, Munição com Arremesso, Versátil ou Alcance, e Recarga sem Munição. Nenhuma arma dos dois SRDs quebra essas regras (um teste confere).
+- **Propriedades que não combinam são recusadas ao salvar:** Duas Mãos com Versátil, Pesada com Leve, Munição com Arremesso, Recarga sem Munição, e as que não são do tipo da arma ([corpo a corpo ou à distância](#corpo-a-corpo-ou-à-distância-419-1612)). Nenhuma arma dos dois SRDs quebra essas regras (um teste confere).
 - **Regra nova só vale ao salvar** (`homebrewItemInputSchema`); a leitura usa `homebrewItemStoredSchema`. Uma arma salva antes continua rolando, e o formulário só pede a correção quando a pessoa for editar.
 - **Um campo estragado não leva os outros:** o item aparece com os campos que ainda valem e a marca de dados estragados, o formulário abre com eles (com o padrão no que não deu para ler) e nenhuma ação gerada dos dados dele rola (`roll_error_item_data_invalid`). Uma ação que a pessoa salvou na ficha continua rolando: a fórmula é dela, não do item.
 - **Remover da mochila um item arquivado** pede confirmação, porque não volta, e só avisa que saiu depois da resposta do servidor. Cada item tem o seu aviso, e um segundo toque não manda outro pedido.
 - **Erros do formulário** não são mais um `role="alert"` cada um: o foco vai para o primeiro campo com erro, e cada campo é descrito pelo seu (item da #420).
-- **Em aberto:** uma arma à distância sem munição (tipo dardo) ainda não tem como ser descrita; pede um campo novo no dado da arma.
+
+## Corpo a corpo ou à distância (#419, 16/12)
+
+**Aprovado pela dona em 16/12.** Toda arma é corpo a corpo ou à distância, e isso não sai das propriedades: a adaga e o dardo têm as duas Acuidade e Arremesso. Antes, o app deduzia pela Munição, com o dardo do SRD como exceção fixa, e um dardo homebrew virava arma corpo a corpo.
+
+**As regras** (página do PDF):
+
+| Regra                                                                                             | SRD 5.1 (2014) | SRD 5.2.1 (2024) |
+| ------------------------------------------------------------------------------------------------- | -------------- | ---------------- |
+| Toda arma é classificada como corpo a corpo ou à distância                                        | p. 64          | p. 89            |
+| Os quatro grupos da tabela de armas (a fonte de `weapon-bases.ts`)                                | p. 65 e 66     | p. 91            |
+| O alcance vem com Munição ou Arremesso                                                            | p. 65          | p. 90            |
+| Arremesso usa o atributo do corpo a corpo só "se a arma for corpo a corpo"                        | p. 65          | p. 90            |
+| Ataque com arma à distância usa Destreza; Acuidade deixa escolher                                 | p. 64, 94      | p. 89            |
+| Arma à distância usada corpo a corpo é improvisada                                                | p. 64, 65      | p. 90            |
+| Versátil é "para um ataque corpo a corpo"                                                         | p. 65          | p. 90            |
+| Pesada: desvantagem com Força abaixo de 13 (corpo a corpo) ou Destreza abaixo de 13 (à distância) | não é por tipo | p. 89            |
+
+**Como ficou:**
+
+- **Uma resposta só:** `weaponKindOf` (`shared/systems/dnd5e/actions/weapon-bases.ts`), para o SRD e o homebrew. Vale a tabela do livro; fora dela, o que o autor escolheu (`weapon.weaponKind`: `melee` ou `ranged`); sem escolha, o que o app sempre deduziu. As formas de ataque, o atributo, a regra de Pesada de 2024 e a validação leem dali. A exceção do dardo acabou.
+- **Formas:** à distância gera uma ação só, `ranged`, mesmo com Arremesso (o dardo do SRD já era assim, e o id salvo não muda); corpo a corpo gera `melee`, e `thrown` com Arremesso.
+- **Arma à distância sem Munição nem Arremesso não é aceita** ao salvar: nos dois livros o alcance só vem com uma das duas. Um arco que faz as próprias flechas marca Munição, como o Arco de Energia (SRD 5.2.1, p. 220), feito de um arco longo ou curto; o app não conta munição.
+- **Por tipo, ao salvar:** Versátil e Alcance só em corpo a corpo, Munição só à distância.
+- **Arma salva antes** (sem o campo): continua com as mesmas ações, e nada é gravado por ela. `assumedWeaponKind` é o único lugar que deduz: com Munição, à distância; sem, corpo a corpo. Arremesso sem Munição é o único caso duvidoso (adaga ou dardo): o formulário diz o que está assumindo e que é um palpite, e só grava o que a pessoa salvar.
+- **Aba antiga no servidor novo:** o campo é opcional na entrada. Criar por ela é como antes; editar por ela uma arma que já diz o tipo **mantém** o tipo salvo, e as propriedades que não cabem nele são recusadas.
+- **Servidor antigo lendo uma arma nova** (só se o deploy for desfeito): o schema dele é `strict`, então a arma aparece como "dados estragados" e não rola, sem perder nada; volta sozinha com a versão nova. Salvá-la nessa hora apagaria a escolha.
+- **Trocar o tipo** muda as formas: a ação salva no lugar de uma que sumiu continua na Batalha, ao lado da nova; a forma oculta que sumiu não esconde a nova; rolar uma que sumiu, de uma aba aberta antes, diz que a rolagem não existe (antes dizia que o item não estava equipado).
+
+**O que ainda não lê o tipo porque o app ainda não aplica:** Ataque Furtivo, estilos de luta (Arqueirismo, Combate com Armas Grandes) e a escolha de maestrias do Bárbaro. Quando vierem, usam `weaponKindOf`. As proficiências de 2024 (Monge, Ladino) são por Acuidade e Leve, não por tipo.
+
+_In English: every weapon is melee or ranged, said by the SRD tables or chosen by a homebrew weapon's author, and read in one place (`weaponKindOf`). Weapons saved before the field keep the same actions; the form says what it assumes and writes it only on save. A ranged weapon needs Ammunition or Thrown, as in both books._
 
 ## Riscos conhecidos
 
