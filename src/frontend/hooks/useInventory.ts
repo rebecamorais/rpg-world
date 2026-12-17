@@ -350,20 +350,19 @@ function useInventoryAt(path: string, ownerKey: string, { shared = false } = {})
         const from = c.items.find((i) => i.id === itemId);
         // The only one either changed in place (same id) or joined another stack
         if (from?.quantity === 1 && entry.id !== itemId) rememberReplacement(itemId, entry);
-        // One left the old stack: gone with it, or one less and no longer the one worn
-        const items = c.items.flatMap((i) =>
-          i.id !== itemId
-            ? [i]
-            : i.quantity > 1
-              ? [{ ...i, quantity: i.quantity - 1, equipped: false }]
-              : [],
-        );
-        const at = from ? c.items.indexOf(from) : -1;
-        const without = items.filter((i) => i.id !== entry.id);
-        if (from?.quantity === 1 && at !== -1)
-          without.splice(Math.min(at, without.length), 0, entry);
-        else without.push(entry);
-        return { ...c, items: without };
+        // Every stack keeps its place: the one that changed in place, the one the unit joined;
+        // the old stack loses one (gone with it, or one less and no longer the one worn)
+        const items = c.items.flatMap((i) => {
+          if (i.id === entry.id) return [entry];
+          if (i.id !== itemId) return [i];
+          return i.quantity > 1 ? [{ ...i, quantity: i.quantity - 1, equipped: false }] : [];
+        });
+        // A new stack (one of a stack, to an armor not there yet) goes right after its old one
+        if (!c.items.some((i) => i.id === entry.id)) {
+          const at = from ? items.findIndex((i) => i.id === itemId) : -1;
+          items.splice(at === -1 ? items.length : at + 1, 0, entry);
+        }
+        return { ...c, items };
       });
     },
     onError: (err, v): void =>
