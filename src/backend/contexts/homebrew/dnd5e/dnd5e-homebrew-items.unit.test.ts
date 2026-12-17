@@ -88,7 +88,10 @@ class FakeRepo implements HomebrewEntryRepo {
     expectedUpdatedAt?: string,
   ) {
     const row = this.active(ownerId, kind, id);
-    if (!row || (expectedUpdatedAt && row.updatedAt !== expectedUpdatedAt)) return null;
+    // timestamptz: the same instant matches however it is written
+    const stale =
+      expectedUpdatedAt && Date.parse(row?.updatedAt ?? '') !== Date.parse(expectedUpdatedAt);
+    if (!row || stale) return null;
     this.clash(ownerId, changes.name, id);
     this.clock += 1;
     Object.assign(row, changes, { updatedAt: `2026-12-14T00:00:0${this.clock}Z` });
@@ -187,6 +190,38 @@ describe('itens homebrew de D&D 5e', () => {
     await expect(items.archive(OWNER, id)).rejects.toMatchObject({
       code: 'homebrew_error_not_found',
     });
+  });
+
+  it('mesmo se o banco deixasse ler o item de outra pessoa, editar responde not found', async () => {
+    // A repo that shows every entry, as if RLS let it through: only the owner check is left
+    const leaky = new FakeRepo(OTHER);
+    const library = new HomebrewItems(leaky);
+    const theirs = await library.create(OTHER, BLADE);
+    const loaded = theirs.homebrew!.updatedAt;
+    const { weaponKind: _, ...oldDart } = { ...BLADE.weapon, weaponKind: undefined };
+    for (const input of [
+      { ...BLADE, name: 'Mine now', updatedAt: loaded },
+      { ...BLADE, name: 'Mine now', updatedAt: '2026-01-01T00:00:00Z' },
+      { ...BLADE, name: 'Mine now', weapon: oldDart, updatedAt: loaded },
+      { ...BLADE, name: 'Mine now', weapon: oldDart, updatedAt: '2026-01-01T00:00:00Z' },
+    ]) {
+      await expect(library.update(OWNER, theirs.id, input)).rejects.toMatchObject({
+        code: 'homebrew_error_not_found',
+      });
+    }
+    expect(leaky.entries[0]).toMatchObject({ ownerId: OTHER, name: 'Moonblade' });
+  });
+
+  it('a mesma versão escrita de outro jeito não é conflito, com ou sem o tipo', async () => {
+    const { id, homebrew } = await items.create(OWNER, BLADE);
+    let version = homebrew!.updatedAt;
+    // The kind present goes straight to the database; absent, the saved one is read first
+    for (const weapon of [{ ...BLADE.weapon, weaponKind: 'melee' }, BLADE.weapon]) {
+      const updatedAt = version.replace('Z', '.000+00:00');
+      const edited = await items.update(OWNER, id, { ...BLADE, weapon, updatedAt });
+      expect(edited).toMatchObject({ weaponKind: 'melee' });
+      version = edited.homebrew!.updatedAt;
+    }
   });
 
   it('nome repetido é conflito', async () => {

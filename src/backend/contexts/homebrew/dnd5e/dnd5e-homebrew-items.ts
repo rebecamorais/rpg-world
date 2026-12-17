@@ -65,6 +65,13 @@ export function toHomebrewItemDto(entry: HomebrewEntry): ItemDto {
   };
 }
 
+/**
+ * The version check the database makes: the same instant, however it is written (`Z` or `+00:00`,
+ * with or without milliseconds), so a formatting difference is never a conflict.
+ */
+const sameInstant = (loaded: unknown, saved: string) =>
+  typeof loaded === 'string' && Date.parse(loaded) === Date.parse(saved);
+
 /** D&D 5e items, for the shared homebrew library. */
 const ITEM_KIND: HomebrewKind<HomebrewItemInput, ItemDto> = {
   system: SYSTEM,
@@ -92,7 +99,7 @@ export class HomebrewItems extends HomebrewLibrary<HomebrewItemInput, ItemDto> {
       return super.update(ownerId, id, input);
     }
     const saved = await this.findEditable(ownerId, id);
-    if (saved && updatedAt !== undefined && updatedAt !== saved.updatedAt) {
+    if (saved && updatedAt !== undefined && !sameInstant(updatedAt, saved.updatedAt)) {
       throw new HomebrewError(HomebrewErrorCodes.STALE);
     }
     const weaponKind = saved && toHomebrewItemDto(saved).weaponKind;
