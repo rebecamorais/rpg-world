@@ -19,17 +19,46 @@ check_url() { # <variable name>
 # so it shows up neither in the output nor in the docker command line. (The Supabase CLI, in dump.sh,
 # takes it as an argument: other users of this computer could see it in `ps` while it runs.)
 # PGSSLMODE goes in only when it is set.
+# PSQL_LIMIT (seconds) counts inside the container, where psql really runs: ending `docker run` from here
+# would leave it working, and even committing. --init, or psql would be process 1, which ignores the
+# signals that end it. With BACKUP_RUN, remove_containers finds whatever is left.
 run_psql() {
   local folder="$1"
   shift
-  docker run --rm --network host --env PSQL_URL --env PGSSLMODE --env PGCONNECT_TIMEOUT=20 --volume "$folder":/work:ro --workdir /work \
-    --entrypoint sh "$PSQL_IMAGE" -c 'exec psql "$PSQL_URL" --no-psqlrc "$@"' psql "$@"
+  docker run --rm --init ${BACKUP_RUN:+--label "rpgw-backup-run=$BACKUP_RUN"} --network host \
+    --env PSQL_URL --env PGSSLMODE --env PGCONNECT_TIMEOUT=20 --volume "$folder":/work:ro --workdir /work \
+    --entrypoint sh "$PSQL_IMAGE" -c 'exec $0 psql "$PSQL_URL" --no-psqlrc "$@"' \
+    "${PSQL_LIMIT:+timeout -k 10 $PSQL_LIMIT}" "$@"
 }
 
-# How much a project already holds: 0 only for a new one. With row_security off, a role that can't see
-# every row gets an error instead of a smaller count.
-CONTENT_SQL="SELECT (SELECT count(*) FROM pg_catalog.pg_class WHERE relnamespace = 'public'::regnamespace AND relkind IN ('r', 'p', 'v', 'm', 'f'))
-  + (SELECT count(*) FROM auth.users) + (SELECT count(*) FROM storage.buckets) + (SELECT count(*) FROM storage.objects)"
+remove_containers() { # every container run_psql started with this BACKUP_RUN
+  local left
+  left="$(docker ps --all --quiet --filter "label=rpgw-backup-run=$BACKUP_RUN")"
+  # shellcheck disable=SC2086
+  [ -z "$left" ] || docker rm --force $left >/dev/null 2>&1 || true
+}
+
+# Runs a command with its output in $work/out and its errors in $work/err. Apart, because Docker also
+# talks on stderr (the first run downloads the image), and that is not part of an answer.
+capture() { "$@" >"$work/out" 2>"$work/err"; }
+
+# How much a project already holds: 0 only for a new one. Counts what is in public, the tables that
+# somebody made in a schema of their own, accounts, buckets, files and migrations. With row_security off,
+# a role that can't see every row gets an error instead of a smaller count.
+CONTENT_SQL="SELECT (
+    SELECT count(*) FROM pg_catalog.pg_class c
+    JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+    WHERE c.relkind IN ('r', 'p', 'v', 'm', 'f') AND (n.nspname = 'public' OR (
+      n.nspname !~ '^pg_' AND n.nspname NOT IN ('information_schema', 'auth', 'storage', 'realtime',
+        'extensions', 'graphql', 'graphql_public', 'vault', 'supabase_functions', 'supabase_migrations',
+        'pgbouncer', 'pgsodium', 'pgsodium_masks', 'pgtle', 'net', 'cron')
+      AND pg_catalog.pg_get_userbyid(c.relowner) !~ '^supabase_'
+      AND NOT EXISTS (SELECT 1 FROM pg_catalog.pg_depend d
+        WHERE d.classid = 'pg_catalog.pg_class'::pg_catalog.regclass AND d.objid = c.oid AND d.deptype = 'e')))
+  ) + (SELECT count(*) FROM auth.users) + (SELECT count(*) FROM storage.buckets) + (SELECT count(*) FROM storage.objects)
+  + CASE WHEN pg_catalog.to_regclass('supabase_migrations.schema_migrations') IS NULL THEN 0 ELSE
+    (pg_catalog.xpath('/row/n/text()', pg_catalog.query_to_xml(
+      'SELECT count(*) AS n FROM supabase_migrations.schema_migrations', false, true, '')))[1]::text::bigint END"
 query() { # <sql>, against PSQL_URL
   run_psql "$here" --quiet --tuples-only --no-align --set ON_ERROR_STOP=1 \
     --command 'SET row_security = off' --command "$1"

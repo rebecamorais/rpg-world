@@ -96,7 +96,7 @@ O jeito seguro é restaurar num **projeto novo** e trocar as variáveis na Verce
 
 1. Ligue o modo manutenção e avise no Discord.
 2. Crie um projeto novo no Supabase e pegue a string de conexão dele.
-3. Restaure o banco. O script recusa um projeto que já tenha tabelas, contas ou arquivos e faz tudo numa transação só (ou entra tudo, ou nada):
+3. Restaure o banco. O script recusa um projeto que já tenha tabelas, contas, arquivos ou migrations e faz tudo numa transação só (ou entra tudo, ou nada):
 
    ```sh
    read -rs NEW_DB_URL; export NEW_DB_URL
@@ -199,7 +199,7 @@ Rode depois de uma migration que crie algo em `auth`, `storage` ou `realtime`, e
 | `SUPABASE_ANON_KEY`         | Settings → API Keys: a `sb_publishable_…` (ou a `anon` antiga)                                                  |
 | `SUPABASE_SERVICE_ROLE_KEY` | Settings → API Keys: a `sb_secret_…` (ou a `service_role` antiga)                                               |
 
-**Quanto tempo:** no teste com dois stacks locais, o comando levou cerca de 1 minuto e 10 segundos (2026-12-17). Pela internet cada passo demora mais: reserve uns 15 minutos para tudo, contando criar e apagar o projeto. Um servidor que para de responder não prende o ensaio: cada passo tem um limite (10 minutos no pior caso) e depois falha.
+**Quanto tempo:** no teste com dois stacks locais, o comando levou cerca de 1 minuto e 10 segundos (2026-12-17). Pela internet cada passo demora mais: reserve uns 15 minutos para tudo, contando criar e apagar o projeto. Um servidor que para de responder não prende o ensaio: cada passo que fala com o projeto novo tem um limite (10 minutos no pior caso) e depois falha. Ao parar por tempo, ou com Ctrl-C, o script encerra também o que ainda estiver gravando: uma restauração interrompida não entra pela metade nem termina sozinha depois.
 
 ### O comando
 
@@ -215,7 +215,7 @@ Antes de enviar qualquer coisa, ele para se:
 
 - o endereço do comando, a `SUPABASE_URL`, a `NEW_DB_URL` ou uma chave antiga (a nova não diz de que projeto é) não forem do mesmo projeto;
 - o projeto for um que este computador já usa: o que a CLI tiver ligado neste repositório (`supabase link`, guardado em `supabase/.temp/`) ou o das variáveis `NEXT_PUBLIC_SUPABASE_URL` e `SUPABASE_PROJECT_ID` do terminal. O repositório não guarda o ref da produção e o script não abre arquivos `.env`: se ele avisar que não conhece a produção, o que protege é a conferência abaixo;
-- o projeto já tiver qualquer tabela em `public`, conta, bucket ou arquivo (é o que sempre barra a produção);
+- o projeto já tiver qualquer tabela que não seja do próprio Supabase (em `public` ou noutro schema), conta, bucket, arquivo ou migration aplicada (é o que sempre barra a produção); a restauração confere de novo na própria transação;
 - o Postgres for mais antigo, ou o projeto recusar as chaves.
 
 Se ele parar por falta de `realtime.messages`, abra o Realtime no painel e rode de novo. Se a restauração do banco falhar, nada entrou e o mesmo projeto serve para outra tentativa. Se falhar depois disso, apague o projeto e crie outro: o script não limpa nada lá.
@@ -243,4 +243,4 @@ As contas de teste do projeto novo são criadas pela API de administração, já
 scripts/backup/rehearse-hosted-selftest.sh
 ```
 
-Roda tudo com um stack local no lugar do projeto hospedado: recusa de alvos errados, uma restauração que para no meio, uma boa e duas estragadas de propósito, e procura chaves e endereços na saída e no relatório. O modo de teste só aceita o stack descartável que ele mesmo cria, e nunca um endereço hospedado. Rode depois de mudar algo em `scripts/backup/`; como o `rehearse.sh`, nunca junto com o e2e.
+Roda tudo com um stack local no lugar do projeto hospedado: recusa de alvos errados, restaurações que param no meio (por erro, por tempo e com Ctrl-C), uma boa e duas estragadas de propósito, e procura chaves e endereços na saída e no relatório. O modo de teste só aceita o stack descartável que ele mesmo cria, e nunca um endereço hospedado. Rode depois de mudar algo em `scripts/backup/`; como o `rehearse.sh`, nunca junto com o e2e.

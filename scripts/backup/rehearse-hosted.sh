@@ -8,7 +8,7 @@
 #   scripts/backup/rehearse-hosted.sh <ref of the new project>.supabase.co
 # It asks for NEW_DB_URL, SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY, without showing
 # them, when they are not in the environment.
-# REHEARSAL_LOCAL_STAND_IN and REHEARSAL_TAMPER_SQL are only for rehearse-hosted-selftest.sh.
+# REHEARSAL_LOCAL_STAND_IN, REHEARSAL_TAMPER_SQL and REHEARSAL_LIMITS are only for rehearse-hosted-selftest.sh.
 set -euo pipefail
 umask 077
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -45,12 +45,17 @@ helper() { on_target npx tsx scripts/backup/hosted-rehearsal.ts "$@"; }
 
 helper guard "$address" || exit 1
 unset SUPABASE_PROJECT_ID
-[ -z "${REHEARSAL_TAMPER_SQL:-}" ] || [ "${REHEARSAL_LOCAL_STAND_IN:-}" = yes ] ||
-  die "REHEARSAL_TAMPER_SQL is only for the self-test"
+[ -z "${REHEARSAL_TAMPER_SQL:-}${REHEARSAL_LIMITS:-}" ] || [ "${REHEARSAL_LOCAL_STAND_IN:-}" = yes ] ||
+  die "REHEARSAL_TAMPER_SQL and REHEARSAL_LIMITS are only for the self-test"
 
 work="$(mktemp -d)"
 export REHEARSAL_RESULTS="$work/results"
 touch "$REHEARSAL_RESULTS"
+export BACKUP_RUN="$$-$RANDOM"
+# A project that stops answering fails the step instead of holding the rehearsal forever: the first
+# limit is of each step that talks to it, the second of each psql in there
+read -r step_limit PSQL_LIMIT <<<"${REHEARSAL_LIMITS:-600 300}"
+export PSQL_LIMIT
 record() { (IFS=$'\t' && echo "$*") >>"$REHEARSAL_RESULTS"; }
 
 stage=""
@@ -62,11 +67,17 @@ begin() { # <stage>: the time since the last one goes to the report
 }
 
 report=""
+restoring=""
+exec 3>&1 4>&2
 finish() {
   local status=$?
   trap - EXIT
+  exec >&3 2>&4    # a signal may come while hidden sends the output to a file
+  trap '' INT TERM # a second Ctrl-C must not stop the cleanup
+  remove_containers # first: nothing may still be writing to the project
   if [ -n "$report" ]; then
     begin ""
+    [ -z "$restoring" ] || record check restore fail # it failed, or was stopped halfway
     mkdir -p "$(dirname "$report")"
     if helper report "$report"; then
       [ "$status" = 0 ] || status=1
@@ -81,27 +92,29 @@ finish() {
   exit "$status"
 }
 trap finish EXIT
+trap 'exit 130' INT TERM
 
 # The output of what talks to the target may name it: it is only shown after a failure, redacted
 hidden() { # <command...>
-  "$@" >"$work/log" 2>&1 || {
-    [ $? != 124 ] || echo "It did not finish in time: $limit" >&2
-    tail -20 "$work/log" | helper redact >&2
-    return 1
-  }
+  local status=0
+  capture "$@" || status=$?
+  [ "$status" != 0 ] || return 0
+  remove_containers
+  cat "$work/out" "$work/err" | tail -20 | helper redact >&2
+  # 124 from this computer's timeout, 143 from the container's, 137 when it had to be forced
+  case "$status" in 124 | 137 | 143) echo "It did not finish in time." >&2 ;; esac
+  return 1
 }
-# A project that stops answering fails the step instead of holding the rehearsal forever
-limit=10m
-limited() { on_target timeout --foreground --kill-after=10s "$limit" "$@"; }
+limited() { on_target timeout --foreground --kill-after=10 "$step_limit" "$@"; }
 ask() { # <sql>: the answer goes to $answer
-  hidden on_target query "$1" && answer="$(cat "$work/log")"
+  hidden on_target query "$1" && answer="$(cat "$work/out")"
 }
 
 echo "Looking at the new project…"
 begin target
 ask "$CONTENT_SQL" ||
   die "couldn't read the new project's database. Wrong password, or a network without IPv6: use the Session pooler"
-[ "$answer" = 0 ] || die "the target already has tables, accounts or files: nothing was sent"
+[ "$answer" = 0 ] || die "the target already has tables, accounts, files or migrations: nothing was sent"
 record check empty pass
 ask 'SHOW server_version'
 record version postgres-target "${answer%% *}"
@@ -132,12 +145,10 @@ record check dump pass
 
 begin restore
 echo "Restoring into the new project…"
-if hidden limited scripts/backup/restore.sh "$work/before"; then
-  record check restore pass
-else
-  record check restore fail
-  exit 1
-fi
+restoring=yes
+hidden limited scripts/backup/restore.sh "$work/before"
+restoring=""
+record check restore pass
 images="$(grep -c '"sha256"' "$work/before/storage-manifest.json")"
 if hidden limited npx tsx scripts/backup/storage-objects.ts restore "$work/before" "$address"; then
   record check images pass "$images"
@@ -151,7 +162,7 @@ echo "Comparing the two databases…"
 hidden limited scripts/backup/dump.sh "$work/after"
 managed_catalog "$SOURCE_URL" >"$work/before/managed.catalog"
 hidden on_target managed_catalog "$target_db"
-mv "$work/log" "$work/after/managed.catalog"
+mv "$work/out" "$work/after/managed.catalog"
 helper compare "$work"
 
 begin checks

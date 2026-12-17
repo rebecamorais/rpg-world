@@ -14,6 +14,7 @@ import { appendFileSync } from 'node:fs';
 import sharp from 'sharp';
 
 import { redact, refusal } from './hosted-target';
+import { assertNothing, assertRefused } from './policy-refusal';
 import { type CheckId } from './rehearsal-report';
 import { readTarget } from './rehearsal-target';
 import { within } from './time-limit';
@@ -194,15 +195,11 @@ async function check() {
       const avatars = stranger.client.storage.from('avatars');
       assert.ifError((await upload(owner.client, own)).error);
       assert.ifError((await upload(stranger.client, `${stranger.id}/avatar`)).error);
-      assert.ok((await upload(stranger.client, own)).error, "uploaded into someone else's folder");
-      assert.deepEqual((await avatars.list(owner.id)).data, [], "listed someone else's folder");
+      assertRefused(await upload(stranger.client, own), "uploaded into someone else's folder");
+      assertNothing(await avatars.list(owner.id), "listed someone else's folder");
       assert.equal((await avatars.list(stranger.id)).data?.length, 1);
-      assert.equal(
-        (await avatars.remove([own])).data?.length ?? 0,
-        0,
-        "removed someone else's file",
-      );
-      assert.ok((await upload(visitor(), own)).error, 'uploaded without signing in');
+      assertNothing(await avatars.remove([own]), "removed someone else's file");
+      assertRefused(await upload(visitor(), own), 'uploaded without signing in');
       assert.equal((await owner.client.storage.from('avatars').remove([own])).data?.length, 1);
       assert.ifError((await upload(owner.client, own)).error);
     },
@@ -217,9 +214,9 @@ async function check() {
     const others = await characters(stranger);
     assert.ifError(others.error);
     assert.deepEqual(others.data, [], "read someone else's character");
-    assert.equal((await characters({ client: visitor() })).data?.length ?? 0, 0, 'read signed out');
-    const change = { name: 'changed' };
-    await stranger.client.from('characters').update(change).eq('owner_id', owner.id);
+    assertNothing(await characters({ client: visitor() }), 'read a character without signing in');
+    const change = stranger.client.from('characters').update({ name: 'changed' });
+    assertNothing(await change.eq('owner_id', owner.id).select('name'), "changed someone else's");
     assert.deepEqual((await characters(owner)).data, [{ name: CHARACTER }], 'changed it');
   });
 

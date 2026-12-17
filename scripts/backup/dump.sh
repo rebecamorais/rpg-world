@@ -42,12 +42,7 @@ dump schema.sql
 dump data.sql --use-copy --data-only -x storage.buckets_vectors -x storage.vector_indexes -x supabase_functions.hooks -x supabase_functions.hooks_id_seq
 # A table without rows adds nothing, and Supabase keeps adding internal tables to auth and storage: the
 # restore would stop at the first one the new project doesn't have yet.
-awk '
-  header != "" { if ($0 != "\\.") { print header; print } else copying = 0; header = ""; next }
-  copying { if ($0 == "\\.") copying = 0; print; next }
-  /^COPY .* FROM stdin;$/ { header = $0; copying = 1; next }
-  { print }
-' "$out/data.sql" >"$out/.data"
+awk -f "$here/drop-empty-copies.awk" "$out/data.sql" >"$out/.data" || die "data.sql came out cut"
 mv "$out/.data" "$out/data.sql"
 dump history-schema.sql --schema supabase_migrations
 dump history.sql --use-copy --data-only --schema supabase_migrations

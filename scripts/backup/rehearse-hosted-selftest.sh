@@ -11,7 +11,8 @@ source "$here/lib.sh"
 cd "$repo"
 
 work="$(mktemp -d)"
-trap 'stop_stacks; rm -rf "$work"' EXIT
+trap 'remove_containers; stop_stacks; rm -rf "$work"' EXIT
+export BACKUP_RUN="selftest-$$" # of what this script itself leaves running; each rehearsal has its own
 output="$work/output"
 
 rehearse() { # <address>, with the stand-in's keys; what it prints goes to $output
@@ -76,7 +77,13 @@ not_the_same_project() {
 refused "a database and an API of two projects" "not of the same project" not_the_same_project
 on_target 'CREATE TABLE public.in_use ()'
 refused "a target with a table" "already has" rehearse "$TARGET_ADDRESS"
-on_target 'DROP TABLE public.in_use'
+on_target 'DROP TABLE public.in_use; CREATE SCHEMA theirs; CREATE TABLE theirs.in_use ()'
+refused "a target with a table in another schema" "already has" rehearse "$TARGET_ADDRESS"
+on_target 'DROP SCHEMA theirs CASCADE; CREATE SCHEMA supabase_migrations;
+  CREATE TABLE supabase_migrations.schema_migrations (version text)'
+on_target "INSERT INTO supabase_migrations.schema_migrations VALUES ('20260226000000')"
+refused "a target with migrations" "already has" rehearse "$TARGET_ADDRESS"
+on_target 'DROP SCHEMA supabase_migrations CASCADE'
 on_target "INSERT INTO auth.users (id, email) VALUES (gen_random_uuid(), 'someone@example.test')"
 refused "a target with an account" "already has" rehearse "$TARGET_ADDRESS"
 on_target 'DELETE FROM auth.users'
@@ -86,12 +93,64 @@ PSQL_URL="$TARGET_URL" run_psql "$here" --quiet --set ON_ERROR_STOP=1 --single-t
   --command "SET LOCAL storage.allow_delete_query = 'true'" --command 'DELETE FROM storage.buckets'
 
 echo "A restore that stops halfway…"
-on_target 'CREATE SCHEMA private; CREATE TABLE private.write_operations ()'
+on_target 'CREATE TYPE public.rpg_system AS ENUM ()' # one of ours, in the way
 if rehearse "$TARGET_ADDRESS"; then die "a restore that stopped was reported as good"; fi
 expect FALHOU 'Banco restaurado'
-on_target 'DROP SCHEMA private CASCADE'
+on_target 'DROP TYPE public.rpg_system'
 [ "$(on_target "$CONTENT_SQL")" = 0 ] || die "a restore that stopped left something behind"
 echo "  ok  reported, and nothing was left in the target"
+
+# Somebody else uses realtime.messages, so the restore waits almost at its end, with everything written
+# and nothing committed. A psql left behind would commit as soon as the table is free.
+hold_restore() {
+  PSQL_URL="$TARGET_URL" run_psql "$here" --quiet --command \
+    'BEGIN; LOCK TABLE realtime.messages IN ACCESS SHARE MODE; SELECT pg_sleep(600)' >/dev/null 2>&1 &
+  wait_for "SELECT count(*) > 0 FROM pg_locks WHERE relation = 'realtime.messages'::regclass AND mode = 'AccessShareLock' AND granted"
+}
+wait_for() { # <sql that answers t>
+  local attempt
+  for attempt in {1..240}; do
+    [ "$(on_target "$1")" != t ] || return 0
+    sleep 0.5
+  done
+  die "waited too long for: $1"
+}
+nothing_left() {
+  local others
+  others="$(docker ps --all --quiet --filter label=rpgw-backup-run | wc -l)"
+  [ "$others" = 1 ] || die "expected only the container that holds the table, found $others"
+  # Frees the table: ending the client alone would leave the sleep, and the lock, in the server
+  on_target "SELECT pg_terminate_backend(pid) FROM pg_stat_activity
+    WHERE query LIKE '%pg_sleep(600)%' AND pid <> pg_backend_pid()" >/dev/null
+  remove_containers
+  wait_for "SELECT NOT EXISTS (SELECT 1 FROM pg_stat_activity WHERE application_name = 'psql' AND pid <> pg_backend_pid())"
+  [ "$(on_target "$CONTENT_SQL")" = 0 ] || die "a restore that was stopped wrote to the target"
+}
+
+echo "A restore that takes too long…"
+# Both ways to stop it: from this computer (the psql has no limit that matters), and inside the container
+for limits in "15 300" "300 15"; do
+  hold_restore
+  if REHEARSAL_LIMITS="$limits" rehearse "$TARGET_ADDRESS"; then die "a restore that never ended was reported as good"; fi
+  grep -q 'did not finish in time' "$output" || { cat "$output" >&2; die "it stopped for another reason"; }
+  expect FALHOU 'Banco restaurado'
+  nothing_left
+done
+echo "  ok  reported, no container left and nothing written"
+
+echo "Ctrl-C during the restore…"
+hold_restore
+set -m # its own process group, as in a terminal
+rehearse "$TARGET_ADDRESS" &
+rehearsal=$!
+set +m
+wait_for "SELECT count(*) > 0 FROM pg_locks WHERE relation = 'realtime.messages'::regclass AND NOT granted"
+kill -INT -- "-$rehearsal"
+if wait "$rehearsal"; then die "an interrupted rehearsal was reported as good"; fi
+expect FALHOU 'Banco restaurado'
+nothing_left
+[ -z "$(docker ps --all --quiet --filter name=rpgw-backup-source)" ] || die "the source stack was left running"
+echo "  ok  reported, no container left and nothing written"
 
 echo "A good restore…"
 rehearse "$TARGET_ADDRESS" || { cat "$output" >&2; die "the rehearsal should have passed"; }
