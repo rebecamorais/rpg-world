@@ -38,8 +38,10 @@ const LOW_CONTRAST_STATUS = new RegExp(
 
 // The line that shows a control's state (the empty death-save circles, an invalid field's outline)
 // needs 3:1 against the surface (WCAG 1.4.11): a see-through status color falls under it
-// (`border-danger/60` was 2.47:1 on the dark card), and `destructive` is a fill, not a line color.
-// Lines use the plain or `-flare` status color, whole; the frame of a card uses `-muted`.
+// (`border-danger/60` was 2.47:1 on the dark card). Lines use the plain or `-flare` status color,
+// whole; the frame of a card uses `-muted`. `border-destructive` itself would pass (3.67:1 to 4.83:1),
+// but by convention `destructive` is the fill token, the one under white text, and lines and text take
+// the status colors: one name per job keeps a later change to the fill from moving the lines.
 const BOUNDARY = 'border(?:-[trblxyse])?|outline|ring|ring-offset|divide';
 const LOW_CONTRAST_BOUNDARY = new RegExp(
   `\\b(?:${BOUNDARY})-(?:(?:${STATUS})(?:-flare)?/[\\w.%[\\]]+|destructive(?![\\w-]))`,
