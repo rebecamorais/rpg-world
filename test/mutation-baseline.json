@@ -3,7 +3,7 @@
   "versions": { "stryker": "10.1.1", "vitest": "5.1.2", "node": "v26.14.0" },
   "concurrency": 4,
   "durationSeconds": 235,
-  "total": { "killed": 4073, "survived": 331, "timeout": 28, "noCoverage": 59, "score": 91.32 },
+  "total": { "killed": 4298, "survived": 336, "timeout": 28, "noCoverage": 59, "score": 91.63 },
   "modules": {
     "shared/dice/errors.ts": {
       "killed": 8,
@@ -172,6 +172,13 @@
       "timeout": 0,
       "noCoverage": 0,
       "score": 93.55
+    },
+    "shared/systems/dnd5e/pact-slots.ts": {
+      "killed": 225,
+      "survived": 5,
+      "timeout": 0,
+      "noCoverage": 0,
+      "score": 97.83
     },
     "src/backend/contexts/characters/application": {
       "killed": 512,

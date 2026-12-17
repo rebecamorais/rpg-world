@@ -60,7 +60,7 @@ Lido no código e nos arquivos de `content/` em 14/12:
 - **Carregando:** enquanto a classe não chega, o grupo diz "Lendo a classe…" em vez de "sem atributo de conjuração"; enquanto a lista não chega, "Carregando suas magias…".
 - **Ficha sem edição:** não segue a classe (decisão 9 do mapa), então também não dobra nem avisa de preparar, mesmo com o atributo salvo. As fichas da demonstração são assim.
 - **"1 de 1 espaço":** plural certo nas duas línguas.
-- **Aceitos, para depois** (o primeiro resolvido na #421): o paladino e o patrulheiro de 2014 no nível 1 mostram ataque e CD (a classe só conjura a partir do 2; os espaços salvos continuam 0); o bruxo vê "nenhum espaço de nível N" porque o Pacto não tem estado próprio (FICHA-5).
+- **Aceitos, para depois** (o primeiro resolvido na #421): o paladino e o patrulheiro de 2014 no nível 1 mostram ataque e CD (a classe só conjura a partir do 2; os espaços salvos continuam 0); o bruxo vê "nenhum espaço de nível N" porque o Pacto não tem estado próprio (resolvido na FICHA-5, 2026-12-16: a Batalha diz o espaço de pacto, a Arcana Mística ou o espaço maior que serve).
 
 ## FICHA-11 na ficha (#421)
 
@@ -69,7 +69,7 @@ Lido no código e nos arquivos de `content/` em 14/12:
 - **Uma conta só:** tela, Batalha e servidor usam `spellcastingOf`. Na API, `null` em `spellAttackBonus` ou `spellSaveDc` apaga o manual; sem a chave, nada muda. Números já salvos continuam valendo, sem migração.
 - **Sem número automático** (duas classes no campo, ficha sem edição, classe que não conjura): quem já configurou a magia da ficha usa "Definir à mão", que abre um campo vazio: nada é gravado até digitar um número. Se a classe não puder ser lida, o grupo não aparece, porque o servidor ainda calcula. O ataque rola com o número salvo, e nenhuma CD é inventada.
 - **Paladino e patrulheiro de 2014 no nível 1:** não conjuram ainda (SRD 5.1: a partir do nível 2), então não há número automático. Atributo ou número salvo à mão continua valendo. Em 2024 conjuram desde o nível 1.
-- **Bruxo:** ataque e CD saem do Carisma desde o nível 1, nas duas edições. Os espaços da Magia de Pacto continuam fora: onde eles moram é a FICHA-5, ainda da dona.
+- **Bruxo:** ataque e CD saem do Carisma desde o nível 1, nas duas edições. Os espaços da Magia de Pacto têm linha própria desde 2026-12-16 ([FICHA-5](../class-sheet-map.md#magia-de-pacto-e-o-spellslots-antigo--entregue)).
 - **Demonstração:** as fichas deixaram de ter ataque e CD salvos; o valor é o mesmo, agora automático.
 
 ## Decisões para a dona
