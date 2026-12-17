@@ -6,7 +6,7 @@
  *
  * The texts come from the official PDFs (docs/plans/2026-12-08-fechamento-do-srd.md has the links
  * and hashes), extracted with pypdf and one `=== page N ===` line before each page. They are not in
- * the repository, so this runs by hand, after `npm run content:spells`; content.unit.test.ts refuses
+ * the repository, so this runs by hand, after `npm run content:spells`; content/dnd5e/spell-mechanics.unit.test.ts refuses
  * a block that wasn't compared since it last changed.
  */
 import { readFileSync } from 'node:fs';

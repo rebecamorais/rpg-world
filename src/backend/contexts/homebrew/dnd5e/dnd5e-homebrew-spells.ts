@@ -159,6 +159,7 @@ export class HomebrewSpells extends HomebrewLibrary<HomebrewSpellInput, SpellDto
       (current?.data as { mechanics?: unknown } | undefined)?.mechanics,
     );
     const keeps = saved.success && mechanicsFitLevel(saved.data, Number(sent.level));
+    // Can't make a valid edit fail: `mechanicsFitLevel` is the only rule between it and other fields
     return super.update(ownerId, id, keeps ? { ...sent, mechanics: saved.data } : input);
   }
 }

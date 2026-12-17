@@ -19,7 +19,7 @@ import { SPELL_REVIEW, type SpellReview } from './spell-mechanics-review';
  * spell the block can't hold is named, with the reason, in spell-mechanics-coverage.json.
  *
  * The same reading runs over three texts and must give the same block: the 5etools text (the
- * import), the text the app serves (content.unit.test.ts) and the SRD PDF, which decides
+ * import), the text the app serves (content/dnd5e/spell-mechanics.unit.test.ts) and the SRD PDF, which decides
  * (check-spell-mechanics.ts).
  */
 
