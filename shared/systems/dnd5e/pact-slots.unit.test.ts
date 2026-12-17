@@ -395,6 +395,8 @@ describe('um toque de uma página que não sabe onde estão os espaços de pacto
   it.each<[string, DnD5eCharacter, ClassResourcesContent | null]>([
     ['outra classe agora', { ...together, class: 'wizard' }, srdClass('2014', 'wizard')],
     ['sem o conteúdo da classe', together, null],
+    ['pontos de magia', { ...together, spellcastingSystem: 'points' }, warlock],
+    ['multiclasse', { ...together, class: 'warlock / sorcerer' }, warlock],
   ])('%s: a resposta guardada também não muda por um toque', (_, stored, content) => {
     const tap = { resources: { [KEY]: { used: 2, hidden: false }, 'class:wizard:x': { used: 1 } } };
     expect(guard(stored, tap, content)).toEqual({ resources: { 'class:wizard:x': { used: 1 } } });
