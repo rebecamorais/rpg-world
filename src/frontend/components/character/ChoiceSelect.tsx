@@ -2,6 +2,8 @@
 
 import { useRef, useState } from 'react';
 
+import { useTranslations } from 'next-intl';
+
 import { FieldLabel } from '@frontend/components/ui/field';
 import { GhostInput } from '@frontend/components/ui/ghost-input';
 import { AppIcon } from '@frontend/components/ui/icon';
@@ -16,6 +18,7 @@ import {
 
 // Can't clash with an id: ids have no underscores
 const OTHER = '__other__';
+const LOADING = '__loading__';
 
 export interface ChoiceOption {
   value: string;
@@ -28,6 +31,10 @@ export interface ChoiceOption {
  * A sheet field picked from the system's list (saved as its id), or the player's own, typed after
  * "Other…": class, race, background, alignment. `matched` is the listed option the saved text
  * stands for, if any (an id, or free text from before the list, like "Mago").
+ *
+ * Opened while `loading`, the list says so instead of passing a few options off as all of them;
+ * when the rest arrives, focus goes to the first one, as on any opening. Options once on screen are
+ * never taken back for a later load.
  */
 export function ChoiceSelect({
   id,
@@ -35,6 +42,7 @@ export function ChoiceSelect({
   value,
   matched,
   options,
+  loading = false,
   placeholder,
   otherLabel,
   otherPlaceholder,
@@ -46,6 +54,8 @@ export function ChoiceSelect({
   value: string;
   matched: string | null;
   options: ChoiceOption[];
+  /** Part of `options` was asked for and hasn't answered yet. */
+  loading?: boolean;
   placeholder: string;
   otherLabel: string;
   otherPlaceholder: string;
@@ -55,6 +65,10 @@ export function ChoiceSelect({
   // "Other…" stays picked while its field is still empty
   const [choseOther, setChoseOther] = useState(false);
   const isOther = choseOther || (value !== '' && !matched);
+  const tCommon = useTranslations('common');
+  const [open, setOpen] = useState(false);
+  const [waiting, setWaiting] = useState(false);
+  if (waiting && !loading) setWaiting(false);
   const input = useRef<HTMLInputElement>(null);
   // Set on picking "Other…": when the list closes, focus goes to the name field, not back to it
   const focusOwnName = useRef(false);
@@ -63,6 +77,12 @@ export function ChoiceSelect({
     <div className="flex flex-col gap-1">
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <Select
+        open={open}
+        onOpenChange={(next) => {
+          setOpen(next);
+          // With a choice already made, its option stays: the field shows the option's own text
+          setWaiting(next && loading && !isOther && !matched);
+        }}
         value={isOther ? OTHER : (matched ?? '')}
         onValueChange={(next) => {
           if (next === OTHER) {
@@ -90,28 +110,41 @@ export function ChoiceSelect({
             input.current?.focus();
           }}
         >
-          {options.map((option) => (
-            <SelectItem key={option.value} value={option.value}>
-              <span className="flex items-center gap-2">
-                {option.icon && (
-                  <AppIcon
-                    name={option.icon}
-                    variant="game"
-                    size={16}
-                    className="text-character-flare shrink-0"
-                  />
-                )}
-                {option.label}
-              </span>
+          {waiting ? (
+            // Disabled so it can't be picked; not dimmed, since it is a message to read
+            <SelectItem
+              value={LOADING}
+              disabled
+              className="text-muted-foreground data-[disabled]:opacity-100"
+            >
+              {tCommon('loading')}
             </SelectItem>
-          ))}
-          <SelectSeparator />
-          <SelectItem value={OTHER}>
-            <span className="flex items-center gap-2">
-              <AppIcon name="Pencil" size={16} className="text-muted-foreground shrink-0" />
-              {otherLabel}
-            </span>
-          </SelectItem>
+          ) : (
+            <>
+              {options.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  <span className="flex items-center gap-2">
+                    {option.icon && (
+                      <AppIcon
+                        name={option.icon}
+                        variant="game"
+                        size={16}
+                        className="text-character-flare shrink-0"
+                      />
+                    )}
+                    {option.label}
+                  </span>
+                </SelectItem>
+              ))}
+              <SelectSeparator />
+              <SelectItem value={OTHER}>
+                <span className="flex items-center gap-2">
+                  <AppIcon name="Pencil" size={16} className="text-muted-foreground shrink-0" />
+                  {otherLabel}
+                </span>
+              </SelectItem>
+            </>
+          )}
         </SelectContent>
       </Select>
       {isOther && (

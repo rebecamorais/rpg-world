@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders } from '@tests/helpers/render';
 import { describe, expect, it, vi } from 'vitest';
@@ -20,8 +20,12 @@ const matchOf = (text: string) =>
 function Field({
   initial = '',
   onChange = vi.fn(),
+  loading,
+  options = OPTIONS,
 }: {
   initial?: string;
+  loading?: boolean;
+  options?: typeof OPTIONS;
   onChange?: (v: string) => void;
 }) {
   const [value, setValue] = useState(initial);
@@ -31,7 +35,8 @@ function Field({
       label="Race"
       value={value}
       matched={matchOf(value)}
-      options={OPTIONS}
+      options={options}
+      loading={loading}
       placeholder="Pick a race"
       otherLabel="Other…"
       otherPlaceholder="Race name"
@@ -82,5 +87,38 @@ describe('ChoiceSelect', () => {
     renderWithProviders(<Field initial="Human" />);
     expect(screen.getByRole('combobox', { name: 'Race' })).toHaveTextContent('Human');
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+  });
+
+  it('aberta antes de as opções chegarem, diz que carrega; depois o foco vai à primeira', async () => {
+    const { rerender } = renderWithProviders(<Field loading options={[]} />);
+    await userEvent.click(screen.getByRole('combobox', { name: 'Race' }));
+    expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Loading…']);
+
+    rerender(<Field loading={false} />);
+    expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual([
+      'Elf',
+      'Human',
+      'Other…',
+    ]);
+    await waitFor(() => expect(screen.getByRole('option', { name: 'Elf' })).toHaveFocus());
+  });
+
+  it('as opções já à vista não somem quando a lista carrega de novo', async () => {
+    const { rerender } = renderWithProviders(<Field />);
+    await userEvent.click(screen.getByRole('combobox', { name: 'Race' }));
+    await userEvent.keyboard('{End}');
+    const other = screen.getByRole('option', { name: 'Other…' });
+    await waitFor(() => expect(other).toHaveFocus());
+
+    rerender(<Field loading />);
+    expect(other).toBeInTheDocument();
+    expect(other).toHaveFocus();
+  });
+
+  it('com uma escolha feita, o campo não fica vazio enquanto a lista carrega', async () => {
+    renderWithProviders(<Field initial="elf" loading />);
+    await userEvent.click(screen.getByRole('combobox', { name: 'Race' }));
+    expect(screen.getByRole('option', { name: 'Elf' })).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { hidden: true })).toHaveTextContent('Elf');
   });
 });

@@ -73,10 +73,10 @@ export default function ProficienciesSection() {
   const { update } = useCharacterActions();
   const t = useTranslations('proficiencies');
   const { classOf } = useCharacterChoices();
-  const { content } = useClassResources(edition, classOf(className));
+  const { content, loading: classLoading } = useClassResources(edition, classOf(className));
   // Proficiencies follow the class on 2014 and 2024 (`CLASS_AUTOMATION`)
   const defaults = classDefaults(edition, content, attributes);
-  const { list: items } = useItems();
+  const { list: items, isLoading: itemsLoading } = useItems();
 
   const shown = effectiveProficiencies(saved, {
     defaults,
@@ -170,6 +170,8 @@ export default function ProficienciesSection() {
               options={optionsOf(kind)
                 .filter((value) => !active.has(value))
                 .map((value) => ({ value, label: labelOf(kind, value) }))}
+              // What the class gives leaves the list, so a half-read class also makes it wrong
+              loading={classLoading || (itemsLoading && (kind === 'weapons' || kind === 'tools'))}
               onAdd={(value, listed) =>
                 update((c) => ({
                   proficiencies: listed
@@ -200,6 +202,7 @@ function ProficiencyGroup({
   labelOf,
   originLabel,
   options,
+  loading,
   onAdd,
   onRemove,
   onRestore,
@@ -210,6 +213,7 @@ function ProficiencyGroup({
   labelOf: (entry: EffectiveProficiency) => string;
   originLabel: (entry: EffectiveProficiency) => string;
   options: ChoiceOption[];
+  loading: boolean;
   /** `listed`: `value` is an id from the list; otherwise the player's own text. */
   onAdd: (value: string, listed: boolean) => void;
   onRemove: (entry: EffectiveProficiency) => void;
@@ -310,6 +314,7 @@ function ProficiencyGroup({
             value={value}
             matched={matched}
             options={options}
+            loading={loading}
             placeholder={t('placeholder')}
             otherLabel={t('other')}
             otherPlaceholder={t('otherPlaceholder')}
