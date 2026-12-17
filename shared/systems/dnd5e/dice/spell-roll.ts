@@ -1,19 +1,20 @@
-import type { Formula, Term } from '@shared/dice/parse';
+import { type Formula, type Term, parse } from '@shared/dice/parse';
 import type { TagResolver } from '@shared/dice/roll';
 
 import { getModifier, getProficiencyBonus } from '../calculations';
-import { castsAtLevel } from '../class-progression';
+import { castsAtLevel, pactMagic } from '../class-progression';
+import type { SpellMechanics } from '../content/spell-mechanics.schema';
 import { followsClassDefaults } from '../sheet-values';
 import type { AttributeKey } from '../types';
 import type { PreparedRoll, RollSheet, RuleWarning, SheetRules } from './sheet-roll';
 import { SheetRollError } from './sheet-roll-error';
+import { resolveSpellMechanics } from './spell-mechanics';
 
 /*
- * Spells in the Battle (#400), the part the data can carry today: the spell attack and the save DC
- * of the sheet, rolled or shown for one of its spells. Nothing here reads the spell's text: the
- * person says what the spell asks for, as at the table, and the numbers are the sheet's. What each
- * spell asks for is now data for most of them (`mechanics`, R401; `resolveSpellMechanics`), and this
- * file doesn't use it yet (M5).
+ * Spells in the Battle (#400): the spell attack and the save DC of the sheet, and the damage and
+ * healing of a spell whose `mechanics` (R401) says them, at the slot level the person picks or, for
+ * a cantrip, at the character's level. Nothing here reads the spell's text: a spell without the
+ * block rolls only the spell attack, as before. Rolling never spends a slot (R400).
  */
 
 /** A spell of the sheet, as the roll reads it: read from the sheet's own list, never the client's. */
@@ -25,6 +26,11 @@ export interface RollSpell {
   prepared: boolean;
   /** A homebrew spell whose saved data no longer passes the schema: nothing rolls from it. */
   invalid?: boolean;
+  /**
+   * What the spell does in numbers, as the API serves it: only a block that checks, from a valid
+   * entry. Never a damaged homebrew entry's `salvagedMechanics`. Without it, only the attack rolls.
+   */
+  mechanics?: SpellMechanics;
 }
 
 export type SpellSource = (key: string) => RollSpell | null;
@@ -121,18 +127,57 @@ export function spellcastingOf(sheet: RollSheet, context: SheetRules): Spellcast
   };
 }
 
-const SPELL = /^spell:(dnd5e:[a-z0-9.-]+:spell:[a-z0-9-]+):attack$/;
+/** What a spell roll asks for: the attack, or one damage or healing line at a slot level. */
+export type SpellRollKind =
+  { kind: 'attack' } | { kind: 'damage' | 'healing'; line: number; slotLevel: number };
 
-/** The spell key of a `spell:<key>:attack`, or null. */
-function spellKeyOf(what: string): string | null {
-  return SPELL.exec(what)?.[1] ?? null;
-}
+const SPELL =
+  /^spell:(dnd5e:[a-z0-9.-]+:spell:[a-z0-9-]+):(?:(attack)|(damage|healing):(\d):(\d))$/;
 
 /**
- * Reads `spell:<key>:attack`: `1d20` + the sheet's spell attack, for a spell the sheet has. A
- * critical is a 20 only: the class's wider range (Champion) is for weapon attacks. For a class that
- * prepares, a levelled spell the sheet didn't mark prepared still rolls, with a warning that says
- * so: the sheet may simply not have been kept up to date.
+ * Reads `spell:<key>:attack`, `spell:<key>:damage:<line>:<slot>` or `spell:<key>:healing:<line>:
+ * <slot>`: the line is the index in the block's `effects`, the slot the level it is cast at (0 for
+ * a cantrip, which grows with the character instead). Null for anything else.
+ */
+export function readSpellWhat(what: string): ({ key: string } & SpellRollKind) | null {
+  const match = SPELL.exec(what);
+  if (!match) return null;
+  const [, key, attack, kind, line, slot] = match;
+  if (attack) return { key, kind: 'attack' };
+  return {
+    key,
+    kind: kind as 'damage' | 'healing',
+    line: Number(line),
+    slotLevel: Number(slot),
+  };
+}
+
+/** The `what` of a spell's damage or healing line at a slot level (0 for a cantrip). */
+export const spellLineWhat = (
+  key: string,
+  kind: 'damage' | 'healing',
+  line: number,
+  slotLevel: number,
+) => `spell:${key}:${kind}:${line}:${slotLevel}`;
+
+const resolverOf = (parts: { tag: string; label: string; value: number }[]): TagResolver => {
+  const byTag = new Map(parts.map((part) => [part.tag, part]));
+  return (tag) => {
+    const part = byTag.get(tag);
+    if (!part) throw new Error(`no part ${tag}`);
+    return { value: part.value, label: part.label };
+  };
+};
+
+/**
+ * Reads a spell roll: `1d20` + the sheet's spell attack, or one damage or healing line of the
+ * spell's `mechanics`, grown to the slot level (SRD 5.1 p. 100, SRD 5.2.1 p. 104: the spell takes
+ * on the slot's level) or, for a cantrip, to the character's level (SRD 5.2.1 p. 25), plus the
+ * spellcasting ability modifier when the line says so. A critical is a 20 only: the class's wider
+ * range (Champion) is for weapon attacks. Only the damage of a spell that makes an attack can be a
+ * critical (SRD 5.1 p. 96, SRD 5.2.1 p. 16: "the attack's damage dice"); healing never is. For a
+ * class that prepares, a levelled spell the sheet didn't mark prepared still rolls, with a warning
+ * that says so: the sheet may simply not have been kept up to date.
  */
 export function prepareSpellRoll(
   sheet: RollSheet,
@@ -140,36 +185,101 @@ export function prepareSpellRoll(
   context: SheetRules,
   spells: SpellSource,
 ): PreparedRoll {
-  const key = spellKeyOf(what);
-  if (!key) throw new SheetRollError('unknown-roll');
-  const spell = spells(key);
+  const read = readSpellWhat(what);
+  if (!read) throw new SheetRollError('unknown-roll');
+  const spell = spells(read.key);
   if (!spell) throw new SheetRollError('spell-not-known');
   if (spell.invalid) throw new SheetRollError('spell-data-invalid');
   const casting = spellcastingOf(sheet, context);
-  const attack = casting?.attack;
-  if (!casting || !attack) throw new SheetRollError('no-spellcasting-ability');
+  const warnings: RuleWarning[] =
+    casting?.prepares && spell.level > 0 && !spell.prepared ? [{ code: 'spell-not-prepared' }] : [];
+  const action = { label: spell.name };
 
+  if (read.kind === 'attack') {
+    const attack = casting?.attack;
+    if (!attack) throw new SheetRollError('no-spellcasting-ability');
+    return {
+      what,
+      type: 'attack',
+      subject: { kind: 'attack' },
+      formula: {
+        terms: [
+          { kind: 'dice', sign: 1, count: 1, faces: 20 },
+          ...attack.parts.map(({ tag }): Term => ({ kind: 'tag', sign: 1, tag })),
+        ],
+      },
+      resolve: resolverOf(attack.parts),
+      warnings,
+      action,
+    };
+  }
+
+  const { mechanics } = spell;
+  if (!mechanics) throw new SheetRollError('spell-no-mechanics');
+  let resolved;
+  try {
+    resolved = resolveSpellMechanics(mechanics, {
+      spellLevel: spell.level,
+      slotLevel: read.slotLevel,
+      // A sheet's level is at least 1; a damaged one doesn't make the slot look wrong
+      characterLevel: Math.max(1, Math.trunc(sheet.level) || 1),
+    });
+  } catch (error) {
+    if (error instanceof RangeError) throw new SheetRollError('spell-slot-invalid');
+    throw error;
+  }
+  const effect = resolved.effects[read.line];
+  if (!effect || effect.kind !== read.kind) throw new SheetRollError('spell-no-mechanics');
+  const ability = effect.addAbility ? casting?.ability : undefined;
+  if (effect.addAbility && !ability) throw new SheetRollError('no-spellcasting-ability');
+  const parts = ability
+    ? [
+        {
+          tag: ability,
+          label: `attributes.${ability}`,
+          value: getModifier(context.attributes[ability]),
+        },
+      ]
+    : [];
   const formula: Formula = {
     terms: [
-      { kind: 'dice', sign: 1, count: 1, faces: 20 },
-      ...attack.parts.map(({ tag }): Term => ({ kind: 'tag', sign: 1, tag })),
+      ...parse(effect.formula, { tags: [] }).terms,
+      ...parts.map(({ tag }): Term => ({ kind: 'tag', sign: 1, tag })),
     ],
   };
-  const byTag = new Map(attack.parts.map((part) => [part.tag, part]));
-  const resolve: TagResolver = (tag) => {
-    const part = byTag.get(tag);
-    if (!part) throw new Error(`no part ${tag}`);
-    return { value: part.value, label: part.label };
-  };
-  const warnings: RuleWarning[] =
-    casting.prepares && spell.level > 0 && !spell.prepared ? [{ code: 'spell-not-prepared' }] : [];
   return {
     what,
-    type: 'attack',
-    subject: { kind: 'attack' },
+    type: 'damage',
+    subject: { kind: 'damage' },
     formula,
-    resolve,
+    resolve: resolverOf(parts),
+    ...((read.kind === 'healing' || !mechanics.attack) && { noCritical: true as const }),
     warnings,
-    action: { label: spell.name },
+    action,
   };
+}
+
+/**
+ * The slot levels a levelled spell can be cast at on this sheet: each level of `available` (the
+ * sheet's slots, its Pact Magic slot level) from the spell's own up. A sheet with none of those
+ * offers every level from the spell's to 9: it may keep its slots elsewhere (spell points), and
+ * rolling spends nothing (R400). Empty for a cantrip, which takes no slot.
+ */
+export function castLevels(spellLevel: number, available: readonly number[]): number[] {
+  if (!Number.isInteger(spellLevel) || spellLevel < 1 || spellLevel > 9) return [];
+  const fit = [...new Set(available)]
+    .filter((level) => Number.isInteger(level) && level >= spellLevel && level <= 9)
+    .sort((a, b) => a - b);
+  if (fit.length > 0) return fit;
+  return Array.from({ length: 10 - spellLevel }, (_, index) => spellLevel + index);
+}
+
+/**
+ * The level of the sheet's Pact Magic slots, from its class table (SRD 5.1 p. 47, SRD 5.2.1 p. 71:
+ * all of them are the same level), or null: no Pact Magic, a sheet without edition (it follows no
+ * class), or a class field naming more than one class.
+ */
+export function pactSlotLevel(sheet: RollSheet, context: SheetRules): number | null {
+  if (sheet.multiclass || !followsClassDefaults(sheet.edition) || !context.content) return null;
+  return pactMagic(context.content.resources, sheet.level)?.spellLevel ?? null;
 }

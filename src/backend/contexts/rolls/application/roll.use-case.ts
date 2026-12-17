@@ -38,8 +38,8 @@ interface RollDeps {
 const FREE = 'free:';
 /** The sheet rolls of the route's contract (design, section 7): they need a character. */
 const SHEET_ROLL = /^(save|skill|check|action|spell):|^initiative$/;
-/** A spell roll names its spell's key: `spell:<key>:attack`. */
-const SPELL_KEY = /^spell:(.+):attack$/;
+/** A spell roll names its spell's key: `spell:<key>:attack`, `spell:<key>:damage:<line>:<slot>`. */
+const SPELL_KEY = /^spell:(.+):(?:attack|(?:damage|healing):\d+:\d+)$/;
 
 /**
  * `POST /api/rolls` (rolls design, sections 7 and 8): the server reads the saved sheet, rolls,

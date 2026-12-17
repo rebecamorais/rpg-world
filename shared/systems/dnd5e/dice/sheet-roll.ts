@@ -1,5 +1,13 @@
+import { DiceError } from '@shared/dice/errors';
 import { type Formula, type Term, format, parse, principalDie } from '@shared/dice/parse';
-import type { MinPrincipal, RollType, TagResolver } from '@shared/dice/roll';
+import type { RandomSource } from '@shared/dice/random';
+import {
+  type MinPrincipal,
+  type RollMode,
+  type RollType,
+  type TagResolver,
+  evaluate,
+} from '@shared/dice/roll';
 
 import type { SavedAction } from '../actions/saved-actions';
 import { type ClassChoiceSelections } from '../class-choices';
@@ -132,6 +140,8 @@ export interface PreparedRoll {
   critThreshold?: number;
   /** The same, for the sum: from which face and by which rule (`improved-critical`). */
   critRange?: { from: number; rule: string };
+  /** Damage that can't be a critical: healing, and a spell's that makes no attack. */
+  noCritical?: true;
   warnings: RuleWarning[];
   /** An action's written name and item, for the party's event; the server builds it. */
   action?: { label?: string; itemRef?: string };
@@ -294,6 +304,22 @@ export function sheetRoll(
   if (what.startsWith('action:')) return prepareActionRoll(sheet, what, context, { stacks, items });
   if (what.startsWith('spell:')) return prepareSpellRoll(sheet, what, context, spells);
   throw new SheetRollError('unknown-roll');
+}
+
+/**
+ * Rolls a prepared roll with the dice engine: the server and a local roll alike. A critical asked
+ * for damage that can't be one is refused, as the engine refuses a mode its type doesn't take.
+ */
+export function evaluatePrepared(prepared: PreparedRoll, mode: RollMode, random?: RandomSource) {
+  if (mode === 'critical' && prepared.noCritical) throw new DiceError('mode-not-allowed');
+  return evaluate(prepared.formula, {
+    type: prepared.type,
+    mode,
+    resolve: prepared.resolve,
+    ...(random && { random }),
+    ...(prepared.minPrincipal && { minPrincipal: prepared.minPrincipal }),
+    ...(prepared.critThreshold && { critThreshold: prepared.critThreshold }),
+  });
 }
 
 /** What a check adds to the d20, as the Battle shows it before rolling. */

@@ -1,9 +1,14 @@
 import type { RandomSource } from '@shared/dice/random';
-import { type RollMode, evaluate } from '@shared/dice/roll';
+import type { RollMode } from '@shared/dice/roll';
 import type { CarriedStack } from '@shared/systems/dnd5e/actions/action-lifecycle';
 import type { WeaponItem } from '@shared/systems/dnd5e/actions/generated-actions';
 import { displayTotal } from '@shared/systems/dnd5e/dice/display-total';
-import { type ClassLookup, type RollSheet, sheetRoll } from '@shared/systems/dnd5e/dice/sheet-roll';
+import {
+  type ClassLookup,
+  type RollSheet,
+  evaluatePrepared,
+  sheetRoll,
+} from '@shared/systems/dnd5e/dice/sheet-roll';
 import type { SpellSource } from '@shared/systems/dnd5e/dice/spell-roll';
 
 import type { HistoryEntry } from '../roll-history';
@@ -31,21 +36,14 @@ export function rollLocally(
     classes: ClassLookup;
     stacks: readonly CarriedStack[];
     items: (ref: string) => WeaponItem | null;
-    /** The sheet's spells, for a spell attack. */
+    /** The sheet's spells, for a spell's attack, damage and healing. */
     spells?: SpellSource;
     random?: RandomSource;
     newId?: () => string;
   },
 ): LocalRoll {
   const prepared = sheetRoll(sheet, what, { classes, stacks, items, spells });
-  const result = evaluate(prepared.formula, {
-    type: prepared.type,
-    mode,
-    resolve: prepared.resolve,
-    ...(random && { random }),
-    ...(prepared.minPrincipal && { minPrincipal: prepared.minPrincipal }),
-    ...(prepared.critThreshold && { critThreshold: prepared.critThreshold }),
-  });
+  const result = evaluatePrepared(prepared, mode, random);
   return {
     id: `local:${newId()}`,
     local: true,

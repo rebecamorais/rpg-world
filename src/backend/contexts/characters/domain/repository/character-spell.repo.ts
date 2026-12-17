@@ -30,7 +30,7 @@ export interface CharacterSpellRelation {
   damageType?: string | null;
   spellCategory?: string;
   bgStyleId?: string | null;
-  /** Attack or save, damage and healing as data (R401). Only a homebrew spell's is served so far. */
+  /** Attack or save, damage and healing as data (R401): an SRD spell's, or a valid homebrew one's. */
   mechanics?: SpellMechanics;
   /** Classes whose list the spell is on (the search uses it; homebrew: the ones its author chose). */
   classes?: string[];

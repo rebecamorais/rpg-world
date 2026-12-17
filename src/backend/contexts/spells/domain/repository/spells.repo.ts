@@ -32,7 +32,7 @@ export interface SpellDto {
   damageType?: 'fire' | 'lightning' | 'acid' | 'cold' | 'necrotic' | 'radiant' | 'force' | string;
   spellCategory?: string;
   bgStyleId?: string | null;
-  /** Attack or save, damage and healing as data (R401). Only a homebrew spell's is served so far. */
+  /** Attack or save, damage and healing as data (R401): an SRD spell's, or a valid homebrew one's. */
   mechanics?: SpellMechanics;
   /** Conditions the text mentions, as content keys of the spell's own book. */
   conditions: string[];

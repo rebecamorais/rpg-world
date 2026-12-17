@@ -38,8 +38,8 @@ import type { HomebrewEntry, HomebrewEntryRepo } from '../domain/homebrew-entry.
  * kept in `homebrew_entries` and served in the same shape as an SRD spell, so the spellbook, the
  * search and the Grimoire treat them alike. The saved `mechanics` (R401) is served too, for the form
  * and the summary, only when the whole entry checks: what can be read of a damaged one goes to the
- * form apart (`homebrew.salvagedMechanics`), never where a roll would take it. An SRD spell's isn't
- * served yet, and nothing rolls from either yet (M5).
+ * form apart (`homebrew.salvagedMechanics`), never where a roll would take it. The Battle rolls
+ * only from the served block, of an SRD spell or a homebrew one alike (M5).
  */
 
 const SYSTEM = toDbSystem('dnd5e');

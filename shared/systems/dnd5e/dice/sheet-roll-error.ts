@@ -9,7 +9,11 @@ export type SheetRollErrorCode =
   /** A homebrew spell whose saved data no longer passes the schema. */
   | 'spell-data-invalid'
   /** No spellcasting ability: none saved, and the class doesn't cast. */
-  | 'no-spellcasting-ability';
+  | 'no-spellcasting-ability'
+  /** The spell has no damage or healing line like the one asked for (no `mechanics`, or another). */
+  | 'spell-no-mechanics'
+  /** A slot level the spell can't be cast at: below its own, above 9, or any for a cantrip. */
+  | 'spell-slot-invalid';
 
 export class SheetRollError extends Error {
   constructor(readonly code: SheetRollErrorCode) {

@@ -122,6 +122,8 @@
       "roll_error_item_data_invalid": "Os dados salvos deste item homebrew estão estragados. Corrija no Homebrew para rolar.",
       "roll_error_spell_data_invalid": "Os dados salvos desta magia homebrew estão estragados. Corrija no Homebrew para rolar.",
       "roll_error_no_spellcasting_ability": "Esta ficha não tem atributo de conjuração: a classe não conjura magias (ou ainda não, neste nível), a ficha ainda não tem edição, ou o campo da classe tem mais de uma classe.",
+      "roll_error_spell_no_mechanics": "Os dados desta magia não têm esse dano ou essa cura. Leia o texto dela e role em Dados.",
+      "roll_error_spell_slot_invalid": "Esta magia não pode ser conjurada com um espaço desse nível.",
       "roll_error_not_held": "Nenhuma resposta guardada para esta rolagem.",
       "roll_error_reveal_forbidden": "Só o mestre que fez esta rolagem pode revelá-la, e só na mesa dele.",
       "roll_error_receipt_invalid": "Esta rolagem não pode mais ser revelada. Diga o total à mesa.",
