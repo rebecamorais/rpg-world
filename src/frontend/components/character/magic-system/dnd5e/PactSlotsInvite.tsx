@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 
 import { useTranslations } from 'next-intl';
 
+import { SheetChangedNotice } from '@frontend/components/character/sheet/SheetChangedNotice';
 import { Button } from '@frontend/components/ui/button';
 import { focusIsLost } from '@frontend/hooks/useFocusAfterRemove';
 
@@ -18,32 +19,45 @@ export function PactSlotsInvite() {
   const t = useTranslations('magicSystem');
   const titleId = useId();
   const hintId = useId();
-  const { pact, row, blocked, separate, keep } = usePactSeparation();
+  const { pact, row, blocked, conflict, busy, separate, keep } = usePactSeparation();
+  const [answering, setAnswering] = useState<'separate' | 'keep' | null>(null);
   const undecided = pact?.undecided === true;
 
-  // The answer takes the notice, and the button that had the focus, away: the focus goes to the slots
+  // While it saves the buttons are off, and the answer takes the notice away: either way the focus
+  // would be lost. It goes to the slots, or back to what can be pressed here when it didn't save
+  const notice = useRef<HTMLElement>(null);
   const answered = useRef(false);
   useEffect(() => {
-    if (undecided || !answered.current) return;
+    if (busy || !answered.current) return;
+    if (!focusIsLost()) {
+      if (!undecided) answered.current = false;
+      return;
+    }
+    const slots = document.getElementById('sheet-spell-slots');
+    const target = undecided
+      ? notice.current?.querySelector<HTMLElement>('button:not(:disabled)')
+      : (slots?.querySelector<HTMLElement>('[data-rest-focus] button') ??
+        slots?.querySelector<HTMLElement>('button'));
+    if (!target) return;
     answered.current = false;
-    if (!focusIsLost()) return;
-    const card = document.getElementById('sheet-spell-slots');
-    (
-      card?.querySelector<HTMLElement>('[data-rest-focus] button') ??
-      card?.querySelector<HTMLElement>('button')
-    )?.focus();
-  }, [undecided]);
+    target.focus();
+  }, [undecided, busy, conflict]);
 
   if (!pact || !undecided) return null;
   const { spellLevel: level, classMax } = pact;
-  const answer = (action: () => Promise<void>) => () => {
+  const answer = (choice: 'separate' | 'keep') => async () => {
     answered.current = true;
-    void action();
+    setAnswering(choice);
+    await (choice === 'separate' ? separate : keep)();
+    setAnswering(null);
   };
+  const off = blocked || conflict || busy;
 
   return (
     <section
+      ref={notice}
       aria-labelledby={titleId}
+      aria-busy={busy}
       className="border-info-muted bg-info-surface mt-6 flex flex-col gap-2 rounded-md border px-4 py-3"
     >
       <h3 id={titleId} className="text-info-flare text-sm font-medium">
@@ -55,27 +69,33 @@ export function PactSlotsInvite() {
           ? t('pactInviteRow', { level, available: row.max - row.used, max: row.max })
           : t('pactInviteNoRow', { level, max: classMax })}
       </p>
-      <p id={hintId} className="text-caption text-muted-foreground">
-        {t(blocked ? 'pactBlocked' : 'pactInviteLater')}
-      </p>
+      {conflict ? (
+        <SheetChangedNotice onReload={() => (answered.current = true)} />
+      ) : (
+        <p id={hintId} className="text-caption text-muted-foreground">
+          {t(blocked ? 'pactBlocked' : 'pactInviteLater')}
+        </p>
+      )}
       <div className="flex flex-wrap gap-2">
         <Button
           variant="character"
           size="sm"
-          disabled={blocked}
+          disabled={off}
+          loading={answering === 'separate'}
           aria-describedby={hintId}
           className="pointer-coarse:h-11"
-          onClick={answer(separate)}
+          onClick={answer('separate')}
         >
           {t('pactSeparate')}
         </Button>
         <Button
           variant="ghost"
           size="sm"
-          disabled={blocked}
+          disabled={off}
+          loading={answering === 'keep'}
           aria-describedby={hintId}
           className="pointer-coarse:h-11"
-          onClick={answer(keep)}
+          onClick={answer('keep')}
         >
           {t('pactKeep')}
         </Button>

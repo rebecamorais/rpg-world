@@ -13,6 +13,7 @@ import type { ResourceState } from '@shared/systems/dnd5e/class-resources';
 import { ATTRIBUTE_KEYS, SKILL_KEYS } from '@shared/systems/dnd5e/constants';
 import type { Edition } from '@shared/systems/dnd5e/content/editions';
 import { type HitDice, type LegacyHitDice, readHitDice } from '@shared/systems/dnd5e/hit-dice';
+import { withoutOldPactRow } from '@shared/systems/dnd5e/pact-slots';
 import type { SavedProficiencies } from '@shared/systems/dnd5e/proficiencies';
 
 import { CharacterError, CharacterErrorCodes } from '../../domain/CharacterError';
@@ -159,7 +160,11 @@ export class UpdateCharacterUseCase {
 
       const previous = { avatarUrl: character.avatarUrl, background: character.sheetBackgroundUrl };
       this.assertOwnImages(character, updates, ownerUsername);
-      this.apply(character, updates);
+      // Only a save with a revision is known to have started from this sheet
+      this.apply(
+        character,
+        revision === undefined ? withoutOldPactRow(character, updates) : updates,
+      );
 
       let saved = await this.repository.saveIfUnchanged(character);
       if (!saved && attempt >= MAX_ATTEMPTS) {

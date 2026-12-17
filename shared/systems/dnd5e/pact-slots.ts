@@ -60,7 +60,12 @@ const countOf = (value: unknown): number | undefined =>
 interface SavedPact {
   used: number;
   max?: number;
-  together: boolean;
+  /**
+   * As saved: true while they are kept together. `false` is what the player's yes writes, and is
+   * kept from then on: unlike `used`, it moves the sheet's revision, so an answer given meanwhile on
+   * another device is refused instead of replacing this one.
+   */
+  hidden?: boolean;
 }
 
 function readState(sheet: Pick<Sheet, 'resources'>, key: string): SavedPact | null {
@@ -69,15 +74,15 @@ function readState(sheet: Pick<Sheet, 'resources'>, key: string): SavedPact | nu
   return {
     used: countOf(saved.used) ?? 0,
     max: isRecord(saved.overrides) ? countOf(saved.overrides.max) : undefined,
-    together: saved.hidden === true,
+    hidden: typeof saved.hidden === 'boolean' ? saved.hidden : undefined,
   };
 }
 
-const writeState = (sheet: Sheet, key: string, { used, max, together }: SavedPact): Patch => {
+const writeState = (sheet: Sheet, key: string, { used, max, hidden }: SavedPact): Patch => {
   const state: ResourceState = {
     used,
     ...(max !== undefined && { overrides: { max } }),
-    ...(together && { hidden: true }),
+    ...(hidden !== undefined && { hidden }),
   };
   return { resources: { ...sheet.resources, [key]: state } };
 };
@@ -124,7 +129,7 @@ export function pactSlotsOf(sheet: Sheet, content: ClassResourcesContent | null)
     max,
     used: effectiveState(saved?.used, max),
     manualMax: saved?.max !== undefined,
-    separate: saved !== null && !saved.together,
+    separate: saved !== null && !saved.hidden,
     undecided: saved === null,
   };
 }
@@ -180,14 +185,14 @@ export const separatePactSlots =
     const pact = pactSlotsOf(sheet, content);
     if (!pact || pact.separate) return {};
     const row = rowOf(sheet, pact.spellLevel);
-    if (!row) return writeState(sheet, pact.key, { used: 0, together: false });
+    if (!row) return writeState(sheet, pact.key, { used: 0, hidden: false });
     const { [pact.spellLevel]: _, ...others } = sheet.spellSlots!;
     return {
       spellSlots: others,
       ...writeState(sheet, pact.key, {
         used: row.used,
         ...(row.max !== pact.classMax && { max: row.max }),
-        together: false,
+        hidden: false,
       }),
     };
   };
@@ -197,7 +202,7 @@ export const keepPactTogether =
   (content: ClassResourcesContent | null) =>
   (sheet: Sheet): Patch => {
     const pact = pactSlotsOf(sheet, content);
-    return pact?.undecided ? writeState(sheet, pact.key, { used: 0, together: true }) : {};
+    return pact?.undecided ? writeState(sheet, pact.key, { used: 0, hidden: true }) : {};
   };
 
 /**
@@ -210,7 +215,7 @@ export const rejoinPactSlots =
   (sheet: Sheet): Patch => {
     const pact = pactSlotsOf(sheet, content);
     if (!pact?.separate) return {};
-    const { resources } = writeState(sheet, pact.key, { used: 0, together: true });
+    const { resources } = writeState(sheet, pact.key, { used: 0, hidden: true });
     if (pact.max === 0 || (!hadRow && pact.used === 0)) return { resources };
     const row = rowOf(sheet, pact.spellLevel) ?? { max: 0, used: 0 };
     const joined = {
@@ -219,6 +224,34 @@ export const rejoinPactSlots =
     };
     return { resources, spellSlots: { ...sheet.spellSlots, [pact.spellLevel]: joined } };
   };
+
+const PACT_KEY = /^class:[^:]+:pact-slots$/;
+
+/**
+ * `updates` from a save that doesn't say which sheet it started from (a tap during play), on a sheet
+ * whose pact slots are separate. `spellSlots` goes whole, so a page open since before the separation
+ * would bring the old row back with any slot it spends: the levels the sheet no longer has are left
+ * out. No tap adds a level; that is an edit, and the Save button sends its revision. An update that
+ * carries the pact slots too knows about them, and goes as it is.
+ */
+export function withoutOldPactRow<T extends Patch>(
+  stored: Pick<Sheet, 'resources' | 'spellSlots'>,
+  updates: T,
+): T {
+  const { spellSlots, resources } = updates;
+  if (!spellSlots) return updates;
+  const separate = Object.keys(stored.resources ?? {}).some(
+    (key) =>
+      PACT_KEY.test(key) &&
+      readState(stored, key)?.hidden !== true &&
+      !Object.hasOwn(resources ?? {}, key),
+  );
+  if (!separate) return updates;
+  const levels = Object.entries(spellSlots).filter(([level]) =>
+    Object.hasOwn(stored.spellSlots ?? {}, level),
+  );
+  return { ...updates, spellSlots: Object.fromEntries(levels) };
+}
 
 /** Whether accepting the invitation has an ordinary row to move, and what is in it. */
 export const pactRowOf = (sheet: Sheet, pact: PactSlots) => rowOf(sheet, pact.spellLevel);

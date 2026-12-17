@@ -90,6 +90,26 @@ describe('UpdateCharacterUseCase — campos e dono', () => {
     await repo.save(char);
   });
 
+  it('espaços de pacto separados: um toque de uma página antiga não traz a linha velha (FICHA-5)', async () => {
+    const PACT = 'class:warlock:pact-slots';
+    const save = (updates: CharacterUpdates, revision?: number) =>
+      useCase.execute({ id: 'char-1', ownerUsername: 'owner-1', updates, revision });
+    const slots = async () => ((await repo.findById('char-1')) as DnD5eCharacter).spellSlots;
+    const old = { '1': { max: 4, used: 2 }, '3': { max: 2, used: 1 } };
+    await save({
+      spellSlots: { '1': { max: 4, used: 1 } },
+      resources: { [PACT]: { used: 1, hidden: false } },
+    });
+
+    await save({ spellSlots: old });
+    expect(await slots()).toEqual({ '1': { max: 4, used: 2 } });
+
+    // The Save button says which sheet it started from: a level added there is an edit
+    const { revision } = (await repo.findById('char-1'))!;
+    await save({ spellSlots: old }, revision);
+    expect(await slots()).toEqual(old);
+  });
+
   it('ataque e CD de magia: null volta ao automático, cada um por si, e sem a chave nada muda (FICHA-11)', async () => {
     const saved = async () => {
       const sheet = (await repo.findById('char-1')) as DnD5eCharacter;

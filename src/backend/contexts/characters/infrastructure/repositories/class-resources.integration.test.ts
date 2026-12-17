@@ -2,7 +2,12 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import { getClassCatalog } from '@backend/contexts/classes/infrastructure/srd-classes';
 
-import { pactSlotsOf, setPactUsed } from '@shared/systems/dnd5e/pact-slots';
+import {
+  keepPactTogether,
+  pactSlotsOf,
+  separatePactSlots,
+  setPactUsed,
+} from '@shared/systems/dnd5e/pact-slots';
 import type { DnD5eCharacter as Sheet } from '@shared/systems/dnd5e/types';
 
 import { SupabaseFactory } from '@lib/supabase';
@@ -167,6 +172,31 @@ describe('edição e recursos de classe (Integration)', () => {
       const back = await sheet(characterId);
       expect(back.spellSlots).toEqual({ '3': { max: 2, used: 2 } });
       expect(back.resources?.[KEY]).toEqual({ used: 0, hidden: true });
+    });
+
+    it('segundo aparelho com a ficha velha: o toque não traz a linha de volta, e a resposta é recusada', async () => {
+      const content = getClassCatalog().resources('2024', 'warlock');
+      await update(characterId, { class: 'warlock', spellSlots: { '1': { max: 4, used: 0 } } });
+      const stale = await sheet(characterId);
+      const copy = stale.toJSON() as unknown as Sheet;
+
+      // No row of the pact level to move: the answer alone has to move the revision
+      await update(characterId, separatePactSlots(content)(copy), stale.revision);
+      await update(characterId, { resources: { [KEY]: { used: 1, hidden: false } } });
+      const there = await sheet(characterId);
+      expect(there.revision).toBeGreaterThan(stale.revision);
+
+      await expect(
+        update(characterId, keepPactTogether(content)(copy), stale.revision),
+      ).rejects.toThrow('character_error_conflict');
+
+      await update(characterId, {
+        spellSlots: { '1': { max: 4, used: 1 }, '3': { max: 2, used: 1 } },
+      });
+      const after = await sheet(characterId);
+      expect(after.spellSlots).toEqual({ '1': { max: 4, used: 1 } });
+      expect(after.resources?.[KEY]).toEqual({ used: 1, hidden: false });
+      expect(after.revision).toBe(there.revision);
     });
 
     it('estado estragado no banco: a ficha abre, e gastar deixa um estado são', async () => {

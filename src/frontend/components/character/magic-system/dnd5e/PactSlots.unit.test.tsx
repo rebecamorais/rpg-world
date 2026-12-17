@@ -99,10 +99,10 @@ describe('Status do bruxo com os espaços de pacto à parte', () => {
 
   it('configurações: passar para os comuns leva os usados', async () => {
     const user = userEvent.setup();
-    const { sentNow } = renderWithCharacter(<CombatStatsSection />, NEW);
+    const { sentChecked } = renderWithCharacter(<CombatStatsSection />, NEW);
     await user.click(screen.getByRole('button', { name: 'Configure magic system' }));
     await user.click(screen.getByRole('button', { name: 'Move to the ordinary slots' }));
-    expect(sentNow()).toEqual({
+    expect(sentChecked()).toEqual({
       spellSlots: { '3': { max: 2, used: 1 } },
       resources: { [KEY]: { used: 0, hidden: true } },
     });
@@ -121,10 +121,13 @@ describe('bruxo de antes: o convite', () => {
   });
 
   it('aceitar salva as duas mudanças juntas, e Desfazer devolve a linha com os usados de agora', async () => {
-    const { saveNow, sentNow } = renderWithCharacter(<CombatStatsSection />, OLD);
+    const { saveChecked, sentChecked } = renderWithCharacter(<CombatStatsSection />, OLD);
     await userEvent.click(screen.getByRole('button', { name: 'Separate pact slots' }));
 
-    expect(sentNow()).toEqual({ spellSlots: {}, resources: { [KEY]: { used: 1 } } });
+    expect(sentChecked()).toEqual({
+      spellSlots: {},
+      resources: { [KEY]: { used: 1, hidden: false } },
+    });
 
     await waitFor(() => expect(toast.success).toHaveBeenCalled());
     const { action } = vi.mocked(toast.success).mock.calls[0][1] as unknown as {
@@ -133,23 +136,23 @@ describe('bruxo de antes: o convite', () => {
     expect(action.label).toBe('Undo');
     action.onClick();
     const now = { ...OLD, spellSlots: {}, resources: { [KEY]: { used: 2 } } };
-    expect(resolvePatch(saveNow.mock.calls.at(-1)![0], now)).toEqual({
+    expect(resolvePatch(saveChecked.mock.calls.at(-1)![0], now)).toEqual({
       spellSlots: { '3': { max: 2, used: 2 } },
       resources: { [KEY]: { used: 0, hidden: true } },
     });
   });
 
   it('se não salvar, não diz que separou', async () => {
-    const { saveNow } = renderWithCharacter(<CombatStatsSection />, OLD);
-    saveNow.mockRejectedValueOnce(new Error('offline'));
+    const { saveChecked } = renderWithCharacter(<CombatStatsSection />, OLD);
+    saveChecked.mockResolvedValueOnce('failed');
     await userEvent.click(screen.getByRole('button', { name: 'Separate pact slots' }));
     expect(toast.success).not.toHaveBeenCalled();
   });
 
   it('"deixar como está" guarda só a resposta', async () => {
-    const { sentNow } = renderWithCharacter(<CombatStatsSection />, OLD);
+    const { sentChecked } = renderWithCharacter(<CombatStatsSection />, OLD);
     await userEvent.click(screen.getByRole('button', { name: 'Keep as it is' }));
-    expect(sentNow()).toEqual({ resources: { [KEY]: { used: 0, hidden: true } } });
+    expect(sentChecked()).toEqual({ resources: { [KEY]: { used: 0, hidden: true } } });
   });
 
   it('com mudanças por salvar, espera e diz por quê', async () => {

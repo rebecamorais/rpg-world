@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { cleanup, screen, within } from '@testing-library/react';
 import { messages, renderWithProviders } from '@tests/helpers/render';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -115,6 +115,24 @@ describe('SpellCards: com que espaço', () => {
     expect(
       lineOf(4, { pact: PACT }).getByText('Your pact slots are level 3, too low for these'),
     ).toBeInTheDocument();
+  });
+
+  it.each([
+    ['pacto de nível baixo demais', 4, PACT] as const,
+    ['pacto gasto', 2, { ...PACT, used: 2 }] as const,
+  ])('%s, e um espaço comum maior livre: aponta para ele', (_, level, pact) => {
+    const HIGHER = /With a level 5 slot/;
+    const free = lineOf(level, { pact, slots: { '5': { max: 1, used: 0 } } });
+    expect(free.getByText('With a level 5 slot: 1 of 1 left')).toBeInTheDocument();
+    cleanup();
+    // One with nothing left is no way to cast it: not worth a second line
+    const spent = lineOf(level, { pact, slots: { '5': { max: 1, used: 1 } } });
+    expect(spent.queryByText(HIGHER)).not.toBeInTheDocument();
+  });
+
+  it('pacto que serve: não fala dos espaços maiores', () => {
+    const line = lineOf(1, { pact: PACT, slots: { '5': { max: 1, used: 0 } } });
+    expect(line.queryByText(/With a level 5 slot/)).not.toBeInTheDocument();
   });
 
   it('pacto e espaços comuns do mesmo nível: uma linha para cada reserva', () => {

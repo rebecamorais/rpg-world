@@ -18,6 +18,7 @@ import {
   setPactMax,
   setPactUsed,
   sheetMagicSystem,
+  withoutOldPactRow,
 } from './pact-slots';
 import type { DnD5eCharacter } from './types';
 
@@ -186,7 +187,7 @@ describe('ficha de antes: o convite "Separar espaços de pacto"', () => {
   it('aceitar dá pacto com 1 usado e nenhuma linha de 3º; desfazer devolve a linha', () => {
     const separated = apply(old, separatePactSlots(warlock));
     expect(separated.spellSlots).toEqual({});
-    expect(separated.resources).toEqual({ [KEY]: { used: 1 } });
+    expect(separated.resources).toEqual({ [KEY]: { used: 1, hidden: false } });
     expect(state(separated)).toMatchObject({ separate: true, undecided: false, used: 1, max: 2 });
 
     const undone = apply(separated, rejoinPactSlots(warlock));
@@ -224,7 +225,9 @@ describe('ficha de antes: o convite "Separar espaços de pacto"', () => {
     (_, slots) => {
       const c = sheet({ spellSlots: slots });
       expect(pactRowOf(c, state(c)!)).toBeNull();
-      expect(separatePactSlots(warlock)(c)).toEqual({ resources: { [KEY]: { used: 0 } } });
+      expect(separatePactSlots(warlock)(c)).toEqual({
+        resources: { [KEY]: { used: 0, hidden: false } },
+      });
       const undo = rejoinPactSlots(warlock, { hadRow: false });
       expect(apply(c, separatePactSlots(warlock), undo).spellSlots).toEqual(slots);
       // One spent meanwhile isn't lost
@@ -241,13 +244,17 @@ describe('ficha de antes: o convite "Separar espaços de pacto"', () => {
   it('máximo diferente do da tabela vira ajuste do pacto, e volta igual', () => {
     const house = sheet({ spellSlots: { '3': { max: 3, used: 1 } } });
     const separated = apply(house, separatePactSlots(warlock));
-    expect(separated.resources).toEqual({ [KEY]: { used: 1, overrides: { max: 3 } } });
+    expect(separated.resources).toEqual({
+      [KEY]: { used: 1, overrides: { max: 3 }, hidden: false },
+    });
     expect(apply(separated, rejoinPactSlots(warlock)).spellSlots).toEqual(house.spellSlots);
   });
 
   it('linha com mais gastos que espaços: leva os que aparecem', () => {
     const c = sheet({ spellSlots: { '3': { max: 2, used: 9 } } });
-    expect(separatePactSlots(warlock)(c).resources).toEqual({ [KEY]: { used: 2 } });
+    expect(separatePactSlots(warlock)(c).resources).toEqual({
+      [KEY]: { used: 2, hidden: false },
+    });
   });
 
   it('juntar com uma linha comum do mesmo nível, criada depois, soma as duas', () => {
@@ -269,7 +276,9 @@ describe('ficha de antes: o convite "Separar espaços de pacto"', () => {
     expect(kept.spellSlots).toEqual(old.spellSlots);
     expect(state(kept)).toMatchObject({ separate: false, undecided: false });
     expect(keepPactTogether(warlock)(kept)).toEqual({});
-    expect(apply(kept, separatePactSlots(warlock)).resources).toEqual({ [KEY]: { used: 1 } });
+    expect(apply(kept, separatePactSlots(warlock)).resources).toEqual({
+      [KEY]: { used: 1, hidden: false },
+    });
   });
 
   it('aceitar duas vezes não leva uma segunda linha', () => {
@@ -286,11 +295,61 @@ describe('ficha de antes: o convite "Separar espaços de pacto"', () => {
     const c = { ...old, resources: other };
     expect(apply(c, separatePactSlots(warlock)).resources).toEqual({
       ...other,
-      [KEY]: { used: 1 },
+      [KEY]: { used: 1, hidden: false },
     });
     expect(apply(c, separatePactSlots(warlock), rejoinPactSlots(warlock)).resources).toMatchObject(
       other,
     );
+  });
+});
+
+describe('o "sim" de quem separou', () => {
+  it('fica gravado ao gastar e ao mudar o máximo: um toque não mexe na revisão da ficha', () => {
+    const spent = apply(
+      sheet(),
+      separatePactSlots(warlock),
+      setPactUsed(warlock, () => 1),
+    );
+    expect(spent.resources).toEqual({ [KEY]: { used: 1, hidden: false } });
+    expect(setPactMax(warlock, 4)(spent).resources![KEY]).toMatchObject({ hidden: false });
+    // And a sheet born with them apart gets none from a tap
+    expect(setPactUsed(warlock, () => 1)(pactSheet({ used: 0 })).resources).toEqual({
+      [KEY]: { used: 1 },
+    });
+  });
+});
+
+describe('um toque de uma página aberta antes de separar', () => {
+  const old = { '1': { max: 4, used: 2 }, '3': { max: 2, used: 1 } };
+  const stored = pactSheet({ used: 2 }, { spellSlots: { '1': { max: 4, used: 1 } } });
+
+  it('gasta o espaço comum e não traz de volta a linha que virou pacto', () => {
+    expect(withoutOldPactRow(stored, { spellSlots: old, ac: 15 } as object)).toEqual({
+      spellSlots: { '1': { max: 4, used: 2 } },
+      ac: 15,
+    });
+    expect(withoutOldPactRow({ ...stored, spellSlots: undefined }, { spellSlots: old })).toEqual({
+      spellSlots: {},
+    });
+  });
+
+  it.each<[string, Pick<DnD5eCharacter, 'resources' | 'spellSlots'>, object]>([
+    ['sem pacto na ficha', sheet(), { spellSlots: old }],
+    ['pacto junto dos comuns', pactSheet({ used: 0, hidden: true }), { spellSlots: old }],
+    ['quem manda o pacto junto', stored, { spellSlots: old, resources: { [KEY]: { used: 0 } } }],
+    [
+      'outro recurso da classe',
+      { resources: { 'class:warlock:x': { used: 0 } } },
+      { spellSlots: old },
+    ],
+    [
+      'caixinha com nome parecido',
+      { resources: { 'class:warlock:pact-slots-2': { used: 0 } } },
+      { spellSlots: old },
+    ],
+    ['sem espaços no pedido', stored, { resources: { [KEY]: { used: 1 } } }],
+  ])('%s: passa como veio', (_, sheetNow, updates) => {
+    expect(withoutOldPactRow(sheetNow, updates)).toBe(updates);
   });
 });
 

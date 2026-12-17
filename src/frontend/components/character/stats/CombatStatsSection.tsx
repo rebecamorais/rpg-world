@@ -35,6 +35,7 @@ import {
   setHitDiceSpent,
   setHitDie,
   setSpellPoints,
+  setSpellSlots,
 } from '@frontend/lib/character-sheet-updates';
 import { cn } from '@frontend/lib/utils';
 
@@ -217,13 +218,15 @@ const CombatHeader = ({ className }: { className?: string }) => {
 
 /**
  * Spends or gets back a slot, read on the server copy: the level's capacity is a sheet edit
- * (the card's settings) and stays in the draft until the sheet is saved.
+ * (the card's settings) and stays in the draft until the sheet is saved. A level that is only in
+ * the draft has nothing to spend on the server yet: no change (see `spend`).
  */
 const setSlotUsed =
-  (level: string, max: number, used: number) =>
-  (c: DnD5eCharacter): Partial<DnD5eCharacter> => ({
-    spellSlots: { ...c.spellSlots, [level]: { max: c.spellSlots?.[level]?.max ?? max, used } },
-  });
+  (level: string, used: number) =>
+  (c: DnD5eCharacter): Partial<DnD5eCharacter> => {
+    const slot = c.spellSlots?.[level];
+    return slot ? { spellSlots: { ...c.spellSlots, [level]: { ...slot, used } } } : {};
+  };
 
 // saveNow already showed the error and put the server's value back on screen
 const ignore = () => {};
@@ -252,8 +255,8 @@ const ResourceGrid = ({
   const t = useTranslations('combatStats');
   const tm = useTranslations('magicSystem');
   const character = useLoadedCharacter();
-  const { saveNow } = useCharacterActions();
-  const { id } = useCharacterMeta();
+  const { update, saveNow } = useCharacterActions();
+  const { id, isChanging } = useCharacterMeta();
   const { readOnly } = useSheetSource(id);
   // Kept out of the cards: switching the magic system swaps the card, which would close it
   const [config, setConfig] = useState<CombatConfigSection | null>(null);
@@ -264,6 +267,16 @@ const ResourceGrid = ({
     !pact?.separate && magicSystemOf({ ...character, spellcastingSystem: undefined }) === null;
   // Chosen but still empty: only who can fill it needs to see it
   const magicSystem = readOnly && nothingSaved ? null : chosenSystem;
+
+  /** A tap on an ordinary slot. On a level not saved yet it joins that edit, in the draft. */
+  const spend = async (level: string, max: number, used: number) => {
+    let saved: boolean | undefined;
+    await saveNow((sheet) => {
+      saved ??= !!sheet.spellSlots?.[level];
+      return setSlotUsed(level, used)(sheet);
+    });
+    if (saved === false) update(setSpellSlots(level, max, used));
+  };
 
   const hitPoints = (
     <HealthPointsCard
@@ -293,8 +306,9 @@ const ResourceGrid = ({
       id="sheet-spell-slots"
       character={character}
       onPointsChange={(field, value) => saveNow(setSpellPoints(field, value)).catch(ignore)}
-      onSlotsChange={(level, max, used) => saveNow(setSlotUsed(level, max, used)).catch(ignore)}
+      onSlotsChange={(level, max, used) => spend(level, max, used).catch(ignore)}
       pact={pact}
+      busy={isChanging}
       onPactChange={(used) => saveNow(setPactUsed(content, () => used)).catch(ignore)}
       action={<CardConfigButton label={tm('configure')} onClick={() => setConfig('magic')} />}
     />

@@ -15,6 +15,8 @@ export interface MagicSystemCardProps extends React.ComponentProps<'div'> {
   /** The class's pact slots; shown only once they are separate from the ordinary ones. */
   pact?: PactSlots | null;
   onPactChange?: (used: number) => void;
+  /** A change of the slots' rows is being saved: none is spent meanwhile. */
+  busy?: boolean;
   /** Shown in the top-right corner, e.g. the settings button. */
   action?: React.ReactNode;
 }
@@ -25,6 +27,7 @@ export function MagicSystemCard({
   onSlotsChange,
   pact = null,
   onPactChange,
+  busy,
   action,
   className,
   ...props
@@ -56,6 +59,7 @@ export function MagicSystemCard({
       onSlotsChange={onSlotsChange}
       pact={pact?.separate ? pact : null}
       onPactChange={onPactChange}
+      busy={busy}
       systemLabel={systemLabel}
       action={action}
       className={className}

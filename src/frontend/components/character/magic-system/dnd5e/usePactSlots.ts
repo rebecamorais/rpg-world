@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 
 import {
   useCharacterActions,
+  useCharacterMeta,
   useCharacterState,
   useLoadedCharacter,
 } from '@frontend/context/CharacterContext';
@@ -18,7 +19,6 @@ import {
   rejoinPactSlots,
   separatePactSlots,
 } from '@shared/systems/dnd5e/pact-slots';
-import type { DnD5eCharacter } from '@shared/systems/dnd5e/types';
 
 /** The loaded sheet's pact slots, and the class content they come from. */
 export function usePactSlots() {
@@ -29,48 +29,56 @@ export function usePactSlots() {
   return { pact, content, loading };
 }
 
-// saveNow already showed the error and put the server's value back on screen
-const ignore = () => {};
-
 /**
- * Moving the pact slots to a row of their own and back. Saved at once, never left in the draft:
- * spending a slot and resting read the saved sheet, and must find the same rows as the screen.
- * Unlike a tap during play this changes the sheet's revision, so the saved copy is read again. For
- * the same reason it waits for the draft (`blocked`): a pending edit started from the older one.
+ * Moving the pact slots to a row of their own and back. It writes two fields that only make sense
+ * together, so it is one save against the sheet's revision (`saveChecked`): all of it or nothing,
+ * and refused on a copy older than another device's answer. Not left in the draft: spending a slot
+ * and resting read the saved sheet, and must find the same rows as the screen. It waits for the
+ * draft (`blocked`): a pending edit started from the older rows.
  */
 export function usePactSeparation() {
-  const { saveNow, reload } = useCharacterActions();
+  const { saveChecked } = useCharacterActions();
   const { isDirty } = useCharacterState();
+  const { isChanging = false, conflict = false } = useCharacterMeta();
   const character = useLoadedCharacter();
   const { pact, content } = usePactSlots();
   const t = useTranslations('magicSystem');
   const tRest = useTranslations('restChecklist');
 
-  const save = async (patch: (sheet: DnD5eCharacter) => Partial<DnD5eCharacter>) => {
-    await saveNow(patch);
-    await reload?.();
+  const keep = async () => {
+    await saveChecked(keepPactTogether(content), () => void keep());
+  };
+  const rejoin = async (options?: { hadRow: boolean }) => {
+    await saveChecked(rejoinPactSlots(content, options), () => void rejoin(options));
+  };
+  const separate = async () => {
+    // Read on the copy the save starts from, which may be newer than this render
+    let hadRow = false;
+    const result = await saveChecked(
+      (sheet) => {
+        const before = pactSlotsOf(sheet, content);
+        hadRow = before !== null && pactRowOf(sheet, before) !== null;
+        return separatePactSlots(content)(sheet);
+      },
+      () => void separate(),
+    );
+    if (result !== 'saved') return;
+    toast.success(t('pactSeparated'), {
+      action: { label: tRest('undo'), onClick: () => void rejoin({ hadRow }) },
+    });
   };
 
   return {
     pact,
+    /** Edits pending: they come first. */
     blocked: isDirty,
+    /** Another device changed the sheet: it is read again first. */
+    conflict: conflict && !isDirty,
+    busy: isChanging,
     /** The ordinary row that would become the pact's. */
     row: pact && pactRowOf(character, pact),
-    separate: async () => {
-      const hadRow = pact !== null && pactRowOf(character, pact) !== null;
-      try {
-        await save(separatePactSlots(content));
-      } catch {
-        return;
-      }
-      toast.success(t('pactSeparated'), {
-        action: {
-          label: tRest('undo'),
-          onClick: () => save(rejoinPactSlots(content, { hadRow })).catch(ignore),
-        },
-      });
-    },
-    keep: () => save(keepPactTogether(content)).catch(ignore),
-    rejoin: () => save(rejoinPactSlots(content)).catch(ignore),
+    separate,
+    keep,
+    rejoin: () => rejoin(),
   };
 }

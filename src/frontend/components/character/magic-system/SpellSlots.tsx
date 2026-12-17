@@ -22,6 +22,8 @@ interface Props extends React.ComponentProps<'div'> {
   /** Pact Magic's slots, on a row of their own: they come back on a short rest too. */
   pact?: PactRow | null;
   onPactChange?: (used: number) => void;
+  /** The rows are being changed: no slot is spent until that lands. */
+  busy?: boolean;
   systemLabel: string;
   action?: React.ReactNode;
 }
@@ -31,6 +33,7 @@ export function SpellSlots({
   onSlotsChange,
   pact,
   onPactChange,
+  busy = false,
   systemLabel,
   action,
   className,
@@ -48,6 +51,7 @@ export function SpellSlots({
 
   return (
     <Card
+      aria-busy={busy || undefined}
       className={cn(
         'group bg-background/60 hover:border-info-muted relative flex min-h-[160px] flex-col justify-between overflow-hidden p-4 shadow-sm transition-colors',
         className,
@@ -87,6 +91,7 @@ export function SpellSlots({
                 })
               }
               onChange={(used) => onPactChange?.(used)}
+              disabled={busy}
               round
             />
           </div>
@@ -102,6 +107,7 @@ export function SpellSlots({
                 t(available ? 'slotAvailable' : 'slotSpent', { level: lvl, slot })
               }
               onChange={(used) => onSlotsChange(level, slots[level].max, used)}
+              disabled={busy}
             />
           );
         })}
@@ -117,6 +123,7 @@ function SlotRow({
   used,
   nameOf,
   onChange,
+  disabled,
   round = false,
 }: {
   label: string;
@@ -125,6 +132,7 @@ function SlotRow({
   /** The button's name; an available slot spends one, a spent one recovers one. */
   nameOf: (slot: number, available: boolean) => string;
   onChange: (used: number) => void;
+  disabled: boolean;
   /** Round marks: pact slots, told from the ordinary ones by more than the label. */
   round?: boolean;
 }) {
@@ -145,11 +153,12 @@ function SlotRow({
             <button
               key={i}
               type="button"
+              disabled={disabled}
               // The state is in the name, not in aria-pressed ("pressed" meaning "available"
               // read backwards)
               aria-label={nameOf(i + 1, isAvailable)}
               onClick={() => onChange(Math.min(Math.max(used + (isAvailable ? 1 : -1), 0), max))}
-              className="focus-ring flex size-6 items-center justify-center rounded-sm pointer-coarse:size-11"
+              className="focus-ring flex size-6 items-center justify-center rounded-sm disabled:cursor-wait pointer-coarse:size-11"
             >
               <span
                 aria-hidden="true"

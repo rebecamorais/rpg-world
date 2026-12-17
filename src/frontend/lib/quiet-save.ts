@@ -70,6 +70,10 @@ export function withoutLaterKeys(changes: Changes, later: Changes): Changes {
   return kept as Changes;
 }
 
+/** Whether both write a same field, or a same key of a merged map. */
+export const overlaps = (changes: Changes, others: Changes): boolean =>
+  JSON.stringify(withoutLaterKeys(changes, others)) !== JSON.stringify(changes);
+
 /**
  * The sheet as the API sends it. `revision` goes up only when the sheet's draft fields are saved
  * (the Save button); the background saves of play don't move it.
@@ -126,6 +130,14 @@ export class QuietSaver {
     return this.batcher.push(changes).finally(() => {
       this.pending -= 1;
     });
+  }
+
+  /**
+   * `changes` were saved another way (with the sheet's revision) while taps may be on their way: a
+   * tap that fails puts its fields back as that save left them.
+   */
+  adopt(changes: Changes): void {
+    if (this.confirmed) this.confirmed = applyChanges(this.confirmed, changes);
   }
 
   settled(): Promise<void> {

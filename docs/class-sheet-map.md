@@ -490,7 +490,9 @@ A regra que impede espaços duplicados: **a linha de pacto só existe na ficha q
 - Pega a linha de `spellSlots` do nível de pacto (nv 5 → 3º), passa os **usados** para o estado de pacto e tira a linha. Máximo diferente do da tabela vira ajuste do pacto.
 - **Não toca nas outras linhas.** Sem linha nesse nível, o pacto começa com 0 usados e nada mais muda.
 - **"Desfazer"** devolve a linha com os usados de agora. Passado o aviso, "Passar para os espaços comuns", nas configurações de magia, faz o mesmo; se a pessoa criou outra linha comum nesse nível, as duas se somam. Não é preciso guardar uma cópia do `spellSlots` de antes: usados e máximo voltam do estado de pacto.
-- Salva na hora, as duas mudanças num pedido só, e espera o rascunho: com mudanças por salvar, o botão fica desligado e diz por quê. Como muda o máximo dos espaços, sobe a revisão da ficha, que é relida em seguida.
+- **Salva na hora, tudo ou nada.** É um pedido só, com a revisão da ficha, como o botão Salvar (`saveChecked`): a tela só muda quando o servidor confirma, os espaços ficam desligados enquanto isso, e "Tentar de novo" refaz a operação inteira.
+- **Espera o rascunho.** Com mudanças por salvar, os botões ficam desligados e dizem por quê.
+- **Outro aparelho respondeu antes:** a resposta daqui é recusada, com o aviso e "Recarregar" ao lado do botão. Para isso toda resposta sobe a revisão: o "sim" grava `hidden: false`, mesmo quando não havia linha para mover.
 
 **O que cada mudança faz com o estado:**
 
@@ -511,9 +513,10 @@ A regra que impede espaços duplicados: **a linha de pacto só existe na ficha q
 
 - **Multiclasse.** O campo da classe é um só e não diz o nível em cada uma, então nada é calculado nem somado.
 - **Efeitos que gastam um espaço de pacto** (Punição Mística, restaurar Lançar no Inferno em 2024): à mão.
-- **Dois aparelhos ao mesmo tempo.** As duas reservas são campos separados e não se apagam. Mas `spellSlots` é salvo inteiro, como antes: se um aparelho com a ficha velha na tela gastar um espaço comum depois de o outro separar, a linha antiga volta, e a pessoa a zera nas configurações.
 
-**English summary.** Delivered on 2026-12-16 for both editions. Pact slots live in `resources` under `class:warlock:pact-slots`: used count and an optional maximum; level and capacity come from the class table, so there is no schema change. A missing key is a legacy sheet (unchanged, gets the invitation), `hidden` means the player chose to keep them with the ordinary slots. Accepting moves only the pact-level row; undoing brings it back with the current used count. Both rests restore them. Multiclass, editionless and spell-point sheets stay manual.
+**Dois aparelhos ao mesmo tempo.** As duas reservas são campos separados e não se apagam. `spellSlots` é salvo inteiro, então uma página aberta antes da separação mandaria a linha antiga de volta ao gastar um espaço comum. O servidor não deixa (`withoutOldPactRow`): num salvamento sem revisão, com o pacto separado na ficha, só valem os níveis que ela já tem. Acrescentar um nível é edição, e vai pelo botão Salvar, com a revisão.
+
+**English summary.** Delivered on 2026-12-16 for both editions. Pact slots live in `resources` under `class:warlock:pact-slots`: used count and an optional maximum; level and capacity come from the class table, so there is no schema change. A missing key is a legacy sheet (unchanged, gets the invitation), `hidden` means the player chose to keep them with the ordinary slots. Accepting moves only the pact-level row; undoing brings it back with the current used count. Each answer is one save checked against the sheet's revision (all or nothing, refused on a stale copy), and a page left open since before it can't bring the old row back: the server ignores slot levels added by a save without a revision. Both rests restore them. Multiclass, editionless and spell-point sheets stay manual.
 
 ### PV e mudança de CON: uma pendência só — PROPOSTA
 

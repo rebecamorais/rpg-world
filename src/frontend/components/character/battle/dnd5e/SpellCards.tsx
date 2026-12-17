@@ -266,18 +266,20 @@ function SlotLines({
   if (own && own.max > 0) {
     const left = leftAt(level);
     lines.push({ text: t('slotsLeft', { left, max: own.max }), none: left === 0 });
-  } else if (lines.length === 0) {
+  } else if (lines.every(({ none }) => none)) {
+    // Nothing above casts it now: a higher slot does. One with none left is worth a line only when
+    // there is no other
     const higher = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(
       (at) => at > level && (slots[at]?.max ?? 0) > 0,
     );
     const at = higher.find((candidate) => leftAt(candidate) > 0) ?? higher[0];
-    if (at !== undefined) {
+    if (at !== undefined && (leftAt(at) > 0 || lines.length === 0)) {
       const left = leftAt(at);
       lines.push({
         text: t('higherSlots', { level: at, left, max: slots[at].max }),
         none: left === 0,
       });
-    } else if (!classUnknown) {
+    } else if (lines.length === 0 && !classUnknown) {
       lines.push({ text: t('noSlots', { level }), none: true });
     }
   }

@@ -12,6 +12,7 @@ const HELLISH_REBUKE = 'dnd5e:srd-5.1:spell:hellish-rebuke';
 async function sheetOf(page: Page, id: string) {
   const body = await (await page.request.get(`/api/characters/${id}`)).json();
   return (body.character ?? body) as {
+    revision: number;
     spellSlots?: Record<string, { max: number; used: number }>;
     resources?: Record<string, { used: number; hidden?: boolean }>;
     ac: number;
@@ -19,8 +20,10 @@ async function sheetOf(page: Page, id: string) {
 }
 const pactUsed = async (page: Page, id: string) => (await sheetOf(page, id)).resources?.[KEY]?.used;
 
+/** As the Save button: with the revision, so it may add a level of slots. */
 async function update(page: Page, id: string, updates: object) {
-  const res = await page.request.put(`/api/characters/${id}`, { data: { updates } });
+  const { revision } = await sheetOf(page, id);
+  const res = await page.request.put(`/api/characters/${id}`, { data: { updates, revision } });
   expect(res.ok()).toBe(true);
 }
 
@@ -145,5 +148,76 @@ test('depois de separar, a próxima edição da ficha salva sem conflito', async
   await expect(page.getByText('Unsaved changes')).toHaveCount(0);
   const after = await sheetOf(page, id);
   expect(after.ac).toBe(17);
-  expect(after.resources?.[KEY]).toEqual({ used: 1 });
+  expect(after.resources?.[KEY]).toEqual({ used: 1, hidden: false });
+});
+
+test('o primeiro pedido falha: nada muda, e "Tentar de novo" separa tudo de uma vez', async ({
+  page,
+  user: _,
+}) => {
+  const id = await oldWarlock(page);
+  const before = await sheetOf(page, id);
+  await page.goto(characterUrl(id));
+  const accept = await hydrated(page.getByRole('button', { name: 'Separate pact slots' }));
+  await page.route(
+    `**/api/characters/${id}`,
+    (route) =>
+      route.request().method() === 'PUT' ? route.fulfill({ status: 500 }) : route.fallback(),
+    { times: 1 },
+  );
+  await accept.click();
+
+  const retry = page.getByRole('button', { name: 'Try again' });
+  await expect(retry).toBeVisible();
+  // The keyboard is where it was
+  await expect(accept).toBeFocused();
+  await expect(slots(page).getByText('Pact · Lv 3')).toHaveCount(0);
+  expect(await sheetOf(page, id)).toEqual(before);
+
+  // A slot spent before trying again is part of what it moves
+  await page.getByRole('button', { name: 'Level 3 slot 1, available' }).click();
+  await expect
+    .poll(async () => (await sheetOf(page, id)).spellSlots?.['3'])
+    .toEqual({ max: 2, used: 2 });
+  await retry.click();
+  await expect(slots(page).getByText('Pact · Lv 3')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Level 3 slot 1, spent' })).toHaveCount(0);
+  const after = await sheetOf(page, id);
+  expect(after.spellSlots).toEqual({ '1': { max: 4, used: 1 } });
+  expect(after.resources?.[KEY]).toEqual({ used: 2, hidden: false });
+});
+
+test('segundo aparelho com a ficha velha: não traz a linha de volta nem troca a resposta', async ({
+  page,
+  browser,
+  user: _,
+}) => {
+  const id = await oldWarlock(page);
+  const context = await browser.newContext({ storageState: await page.context().storageState() });
+  const phone = await context.newPage();
+  for (const tab of [page, phone]) {
+    await tab.goto(characterUrl(id));
+    await hydrated(tab.getByRole('button', { name: 'Separate pact slots' }));
+  }
+  await page.getByRole('button', { name: 'Separate pact slots' }).click();
+  await page.getByRole('button', { name: 'Level 3 pact slot 1, available' }).click();
+  await expect.poll(() => pactUsed(page, id)).toBe(2);
+
+  // The old page still shows everything together, and spends an ordinary slot
+  await phone.getByRole('button', { name: 'Level 1 slot 1, available' }).click();
+  await expect
+    .poll(async () => (await sheetOf(page, id)).spellSlots)
+    .toEqual({ '1': { max: 4, used: 2 } });
+
+  await phone.getByRole('button', { name: 'Keep as it is' }).click();
+  await expect(phone.getByRole('alert').filter({ hasText: 'This sheet changed' })).toBeVisible();
+  const reload = phone.getByRole('button', { name: 'Reload' });
+  await expect(reload).toBeFocused();
+  expect((await sheetOf(page, id)).resources?.[KEY]).toEqual({ used: 2, hidden: false });
+
+  await reload.click();
+  await expect(slots(phone).getByText('Pact · Lv 3')).toBeVisible();
+  await expect(invite(phone)).toHaveCount(0);
+  await expect(phone.getByRole('button', { name: 'Level 3 pact slot 2, spent' })).toBeVisible();
+  await context.close();
 });
