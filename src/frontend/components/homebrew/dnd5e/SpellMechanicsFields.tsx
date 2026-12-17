@@ -102,8 +102,11 @@ export function SpellMechanicsFields({
       <p id={at('hint')} className="text-muted-foreground text-caption">
         {t('hint')}
       </p>
-      {/* Mounted before it says anything, in the same place open or closed: then it is read */}
-      <div role="status">{!value && removed && <p className="text-caption">{t('removed')}</p>}</div>
+      {/* Mounted before it says anything, in the same place open or closed: then it is read. Empty,
+          it gives back the gap before it, and it is never display:none */}
+      <div role="status" className="empty:-mt-3">
+        {!value && removed && <p className="text-caption">{t('removed')}</p>}
+      </div>
       {lost && <p className="text-danger-flare text-caption">{t('lost')}</p>}
       {content}
     </fieldset>
