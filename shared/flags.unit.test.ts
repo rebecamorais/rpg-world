@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const get = vi.fn();
 
@@ -65,6 +65,64 @@ describe('maintenanceFlag', () => {
     const flag = await loadFlag(STORE);
 
     await expect(evaluate(flag)).resolves.toBe(false);
+  });
+});
+
+// Every read counts against the plan's quota, and one page load runs the proxy some 20 times (the
+// prefetch of each link on it)
+describe('leituras do store', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+    get.mockReset();
+  });
+
+  it('lê uma vez só para várias requisições, juntas ou em seguida', async () => {
+    get.mockResolvedValue({ maintenance: false });
+    const flag = await loadFlag(STORE);
+
+    await Promise.all(Array.from({ length: 20 }, () => evaluate(flag)));
+    vi.advanceTimersByTime(59_000);
+    await evaluate(flag);
+
+    expect(get).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([true, false])('mudar para %s vale em até um minuto', async (value) => {
+    get.mockResolvedValue({ maintenance: !value });
+    const flag = await loadFlag(STORE);
+    await expect(evaluate(flag)).resolves.toBe(!value);
+
+    get.mockResolvedValue({ maintenance: value });
+    vi.advanceTimersByTime(60_000);
+
+    await expect(evaluate(flag)).resolves.toBe(value);
+    expect(get).toHaveBeenCalledTimes(2);
+  });
+
+  // A failure kept for a minute would hold the maintenance screen off on a fresh instance
+  it('não guarda uma leitura que falhou: a próxima requisição tenta de novo', async () => {
+    get.mockRejectedValueOnce(new Error('unreachable'));
+    const flag = await loadFlag(STORE);
+    await expect(evaluate(flag)).resolves.toBe(false);
+
+    get.mockResolvedValue({ maintenance: true });
+
+    await expect(evaluate(flag)).resolves.toBe(true);
+  });
+
+  it('a rota de saúde, que é pública, também não lê a cada chamada', async () => {
+    get.mockResolvedValue({ maintenance: false });
+    const check = await loadCheck(STORE);
+
+    await check();
+    await check();
+
+    expect(get).toHaveBeenCalledTimes(1);
   });
 });
 

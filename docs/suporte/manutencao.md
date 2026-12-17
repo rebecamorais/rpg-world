@@ -25,8 +25,14 @@ passa a seguir a manutenção de produção.
 
 ## Ligar e desligar
 
-Em Items, edite `flags` para `{ "maintenance": true }` e salve. Vale em segundos, sem deploy. Confira
-abrindo o site numa aba anônima. Para desligar, volte para `false`.
+Em Items, edite `flags` para `{ "maintenance": true }` e salve. Vale em até 1 minuto, sem deploy. Espere
+esse minuto e confira abrindo o site numa aba anônima, antes de mexer no banco. Para desligar, volte
+para `false`.
+
+O minuto é de propósito: cada instância do servidor guarda o valor lido por 60 segundos (`READ_TTL_MS`
+em `shared/flags.ts`). O plano grátis da Vercel inclui 50 mil leituras do Global Config por mês, e uma
+página aberta passa umas 20 vezes pelo `proxy.ts` (o Next busca antes cada link da tela). Sem guardar,
+cada passagem era uma leitura. Uma leitura que falha não é guardada.
 
 Desligue só com o projeto saudável no dashboard do Supabase. Logo depois, teste o login e abrir uma
 ficha numa aba anônima.
@@ -43,7 +49,8 @@ senão, 503 (`{ "status": "unavailable" }`), sempre com `Cache-Control: no-store
 falhou; o motivo fica no log da função na Vercel. Ela é pública e fica fora do `proxy.ts`, então
 continua respondendo com a manutenção ligada (e responde 503 se o banco estiver parado). O store fora
 do ar, sem o item `flags` ou com `maintenance` em texto dá 503, porque nesses casos a flag cai em
-desligada sem avisar e não daria para ligar a manutenção. Sem store conectado (dev, CI), só o banco
+desligada sem avisar e não daria para ligar a manutenção. Uma resposta boa do store vale por até 1
+minuto também aqui. Sem store conectado (dev, CI), só o banco
 conta. Código em `app/api/health/route.ts`.
 
 Falta a dona configurar (uma vez) um monitor externo gratuito, como o UptimeRobot ou o Better Stack:
