@@ -1,27 +1,55 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useId, useState } from 'react';
 
+import { useLocale, useTranslations } from 'next-intl';
+
+import { RulesText } from '@frontend/components/content/RulesText';
 import { RollTile } from '@frontend/components/rolls/RollTile';
 import type { Roller } from '@frontend/components/rolls/roll-request';
 import { Button } from '@frontend/components/ui/button';
 import { AppIcon } from '@frontend/components/ui/icon';
+import { SelectField } from '@frontend/components/ui/select-field';
 import AppLink from '@frontend/demo/AppLink';
 import { UNKNOWN_LEVEL, listedLevel } from '@frontend/lib/spell-level';
 import type { Spell } from '@frontend/types/spells';
 
+import { parseContentKey } from '@shared/content/content-key';
 import type { Spellcasting } from '@shared/systems/dnd5e/dice/spell-roll';
 import type { MagicSystem } from '@shared/systems/dnd5e/magic-system';
+
+import type { SpellAtLevel } from './useSheetRolls';
 
 const signed = (value: number) => (value >= 0 ? `+${value}` : `−${-value}`);
 
 type Slots = Record<string, { max: number; used: number }>;
 
+/** What the spell rows need to roll a spell's damage and healing (M5 of R401). */
+export interface SpellRolls {
+  /** The slot levels a spell of this level can be cast at; none for a cantrip. */
+  castLevelsOf: (spellLevel: number) => number[];
+  /** The spell's lines at a slot level (0 for a cantrip); null without `mechanics`. */
+  spellAt: (key: string, slotLevel: number) => SpellAtLevel | null;
+  characterLevel: number;
+  /** The spells whose next damage is critical, after a critical spell attack. */
+  critical: ReadonlySet<string>;
+  onCriticalChange: (key: string, critical: boolean) => void;
+}
+
+const NO_ROLLS: SpellRolls = {
+  castLevelsOf: () => [],
+  spellAt: () => null,
+  characterLevel: 1,
+  critical: new Set(),
+  onCriticalChange: () => undefined,
+};
+
 /**
- * The sheet's spells in the Battle (#400): its spell attack and save DC, and each spell with the
- * spell attack the server rolls for it. Only what the data carries: no spell has a structured
- * attack, save or damage yet, so the person picks the attack when the spell asks for one, rolls the
- * damage in Dice and marks the slot on the sheet. Read only, like the rest of the Battle.
+ * The sheet's spells in the Battle (#400): its spell attack and save DC, and each spell with what
+ * its served `mechanics` says (R401): the attack when it makes one, the save with the DC, and its
+ * damage and healing at the slot level picked, or the character's level for a cantrip. A spell
+ * without the block keeps only the spell attack, as before, and says so. Its text is always one
+ * tap away. Read only, like the rest of the Battle: rolling never spends a slot (R400).
  */
 export function SpellCards({
   casting,
@@ -34,6 +62,7 @@ export function SpellCards({
   slots,
   roller,
   spellsHref,
+  rolls = NO_ROLLS,
 }: {
   casting: Spellcasting | null;
   spells: readonly Spell[];
@@ -50,6 +79,7 @@ export function SpellCards({
   roller: Roller;
   /** Where spells are learned, for whoever can edit the sheet. */
   spellsHref?: string;
+  rolls?: SpellRolls;
 }) {
   const t = useTranslations('rolls.battle');
   const tAttributes = useTranslations('attributes');
@@ -151,7 +181,13 @@ export function SpellCards({
             {ready.length > 0 && (
               <ul className="grid gap-2 xl:grid-cols-2">
                 {ready.map((spell) => (
-                  <SpellRow key={spell.id} spell={spell} casting={casting} roller={roller} />
+                  <SpellRow
+                    key={spell.id}
+                    spell={spell}
+                    casting={casting}
+                    roller={roller}
+                    rolls={rolls}
+                  />
                 ))}
               </ul>
             )}
@@ -168,7 +204,13 @@ export function SpellCards({
                 </summary>
                 <ul className="mt-2 grid gap-2 xl:grid-cols-2">
                   {resting.map((spell) => (
-                    <SpellRow key={spell.id} spell={spell} casting={casting} roller={roller} />
+                    <SpellRow
+                      key={spell.id}
+                      spell={spell}
+                      casting={casting}
+                      roller={roller}
+                      rolls={rolls}
+                    />
                   ))}
                 </ul>
               </details>
@@ -220,42 +262,202 @@ function SpellRow({
   spell,
   casting,
   roller,
+  rolls,
 }: {
   spell: Spell;
   casting: Spellcasting | null;
   roller: Roller;
+  rolls: SpellRolls;
 }) {
   const t = useTranslations('rolls');
   const tSpells = useTranslations('characters');
   const tHomebrew = useTranslations('homebrew');
+  const tAttributes = useTranslations('attributes');
+  const tDamage = useTranslations('spellsData.damageTypes');
+  const tSummary = useTranslations('homebrew.mechanicsSummary');
+  const locale = useLocale();
+  const slotId = useId();
   const tags = [
     spell.concentration && tSpells('concentration'),
     spell.ritual && tSpells('ritual'),
   ].filter(Boolean);
   const invalid = spell.homebrew?.invalid === true;
+  const mechanics = invalid ? undefined : spell.mechanics;
+  const level = listedLevel(spell);
+  const levels = mechanics && level !== UNKNOWN_LEVEL ? rolls.castLevelsOf(level) : [];
+  const [picked, setPicked] = useState<number | null>(null);
+  const slotLevel =
+    level === 0 ? 0 : picked !== null && levels.includes(picked) ? picked : levels[0];
+  const at = mechanics && slotLevel !== undefined ? rolls.spellAt(spell.id, slotLevel) : null;
+  // The slot only matters when something grows with it
+  const grows = (by: 'slot' | 'character') =>
+    !!mechanics &&
+    [mechanics.projectiles, ...mechanics.effects].some((part) => part?.scaling?.by === by);
+  const picksSlot = levels.length > 1 && grows('slot') && slotLevel !== undefined;
+  const critical = rolls.critical.has(spell.id);
+  const named =
+    slotLevel && slotLevel > 0
+      ? t('what.spellAtLevel', { name: spell.name, level: slotLevel })
+      : spell.name;
+  const source = spell.homebrew?.rulesSource ?? parseContentKey(spell.id)?.source ?? '';
+  const showsAttack = casting?.attack && !invalid && (!mechanics || mechanics.attack);
+  const damages = at?.lines.some((line) => line.kind === 'damage' && line.text !== null) ?? false;
 
   return (
-    <li className="border-border bg-card flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3">
-      <div className="min-w-0 flex-1">
+    <li className="border-border bg-card flex flex-col gap-2 rounded-xl border p-3">
+      <div className="min-w-0">
         <h3 className="text-body font-semibold wrap-anywhere">{spell.name}</h3>
         {tags.length > 0 && (
           <p className="text-caption text-muted-foreground">{tags.join(' · ')}</p>
         )}
-        {invalid && <p className="text-caption text-destructive">{tHomebrew('invalidData')}</p>}
+        {invalid && <p className="text-caption text-danger-flare">{tHomebrew('invalidData')}</p>}
+        {mechanics?.save && (
+          <p className="text-caption text-foreground">
+            {casting?.dc
+              ? t('battle.saveLine', {
+                  dc: casting.dc.total,
+                  save: tSummary(`save.${mechanics.save.onSuccess}`, {
+                    ability: tAttributes(mechanics.save.ability),
+                  }),
+                })
+              : tSummary(`save.${mechanics.save.onSuccess}`, {
+                  ability: tAttributes(mechanics.save.ability),
+                })}
+          </p>
+        )}
+        {at && mechanics?.projectiles && (
+          <p className="text-caption text-muted-foreground">
+            {t('battle.projectiles', { count: at.projectiles })}
+          </p>
+        )}
+        {mechanics?.repeats && (
+          <p className="text-caption text-muted-foreground">{t('battle.repeats')}</p>
+        )}
+        {mechanics?.partial && (
+          <p className="text-caption text-warning-flare">{t('battle.partial')}</p>
+        )}
+        {!mechanics && !invalid && (
+          <p className="text-caption text-muted-foreground">{t('battle.noMechanics')}</p>
+        )}
+        {level === 0 && grows('character') && (
+          <p className="text-caption text-muted-foreground">
+            {t('battle.cantripLevel', { level: rolls.characterLevel })}
+          </p>
+        )}
       </div>
-      {casting?.attack && !invalid && (
-        <div className="w-full sm:w-auto sm:min-w-[9rem]">
-          <RollTile
-            label={t('battle.spellAttack')}
-            value={signed(casting.attack.total)}
-            press={{
-              what: `spell:${spell.id}:attack`,
-              title: t('what.spellAttackOf', { name: spell.name }),
-            }}
-            roller={roller}
-            usesMode
+      {picksSlot && (
+        <div className="flex flex-wrap items-center gap-2">
+          <label htmlFor={slotId} className="text-label text-muted-foreground">
+            {t('battle.slotLevel')}
+          </label>
+          <SelectField
+            id={slotId}
+            value={String(slotLevel)}
+            onValueChange={(value) => setPicked(Number(value))}
+            options={levels.map((option) => ({
+              value: String(option),
+              label: t('battle.slotLevelOption', { level: option }),
+            }))}
+            className="min-h-11 w-auto min-w-[8rem]"
           />
         </div>
+      )}
+      {(showsAttack || (at && at.lines.length > 0)) && (
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(9rem,100%),1fr))] gap-2">
+          {showsAttack && casting?.attack && (
+            <RollTile
+              label={t('battle.spellAttack')}
+              value={signed(casting.attack.total)}
+              press={{
+                what: `spell:${spell.id}:attack`,
+                title: t('what.spellAttackOf', { name: spell.name }),
+                actionId: spell.id,
+              }}
+              roller={roller}
+              usesMode
+            />
+          )}
+          {at?.lines.map((line) => {
+            const label =
+              line.kind === 'healing'
+                ? t('battle.healing')
+                : t('battle.damageOfType', {
+                    type: tDamage(line.damageType as 'fire'),
+                    typeLower: tDamage(line.damageType as 'fire').toLocaleLowerCase(locale),
+                  });
+            if (line.text === null) {
+              return (
+                <div key={line.what} className="flex min-h-12 flex-col justify-center px-1">
+                  <span className="text-sm">
+                    {label}: {tSummary('withAbility', { formula: line.formula })}
+                  </span>
+                  <span className="text-caption text-muted-foreground">
+                    {t('battle.needsAbility')}
+                  </span>
+                </div>
+              );
+            }
+            const crit = critical && line.kind === 'damage' && !!mechanics?.attack;
+            return (
+              <RollTile
+                key={line.what}
+                label={label}
+                value={crit ? line.criticalText : line.text}
+                press={{
+                  what: line.what,
+                  title:
+                    line.kind === 'healing'
+                      ? t('what.healingOf', { name: named })
+                      : t('what.damageOf', { name: named }),
+                  mode: crit ? 'critical' : 'normal',
+                  dice: line.dice,
+                  ...(line.kind === 'damage' && { actionId: spell.id }),
+                }}
+                roller={roller}
+                highlight={crit}
+              />
+            );
+          })}
+        </div>
+      )}
+      {mechanics?.attack && damages && (
+        <label className="flex min-h-11 cursor-pointer items-center gap-2 self-start text-sm">
+          <input
+            type="checkbox"
+            checked={critical}
+            onChange={(event) => rolls.onCriticalChange(spell.id, event.target.checked)}
+            className="accent-character-flare size-4"
+          />
+          {t('battle.nextCritical')}
+        </label>
+      )}
+      {(spell.description || spell.higherLevel) && (
+        <details className="group">
+          <summary className="text-muted-foreground flex min-h-11 cursor-pointer items-center gap-1 text-sm">
+            <AppIcon
+              name="ChevronRight"
+              size={16}
+              aria-hidden="true"
+              className="transition-transform group-open:rotate-90"
+            />
+            {t('battle.spellText')}
+          </summary>
+          <div className="text-foreground/90 flex flex-col gap-2 text-sm leading-relaxed">
+            {spell.description && (
+              <p className="whitespace-pre-wrap">
+                <RulesText text={spell.description} source={source} />
+              </p>
+            )}
+            {spell.higherLevel && (
+              <p className="text-caption">
+                <strong className="text-foreground">
+                  {tSpells(level === 0 ? 'cantripUpgrade' : 'atHigherLevels')}:
+                </strong>{' '}
+                <RulesText text={spell.higherLevel} source={source} />
+              </p>
+            )}
+          </div>
+        </details>
       )}
     </li>
   );

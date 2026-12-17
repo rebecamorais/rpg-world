@@ -2270,7 +2270,7 @@
       "castingFailed": "Your class couldn't be read, so its spell numbers aren't known. Reload to try again.",
       "noSpellAttack": "The save DC was set by hand, but this sheet has no spell attack to roll. Set it under Spellcasting on the Status tab.",
       "castingLoading": "Reading the class…",
-      "spellsHint": "Press the spell attack when the spell asks for one. Roll its damage in Dice and mark the slot on the sheet: neither is done here yet.",
+      "spellsHint": "Rolling never spends a slot: mark it on the sheet. A spell with no numbers here rolls only the spell attack: roll the rest in Dice.",
       "spellsEmpty": "No spells yet. Learn them in the Spells tab.",
       "spellsEmptyLink": "Go to Spells",
       "spellsLoadError": "Your spells couldn't be loaded. Try again in a moment.",
@@ -2279,7 +2279,20 @@
       "spellLevel": "Level {level}",
       "slotsLeft": "{left} of {max, plural, one {# slot} other {# slots}} left",
       "noSlots": "No level {level} slots on the sheet",
-      "unpreparedGroup": "Not prepared ({count})"
+      "unpreparedGroup": "Not prepared ({count})",
+      "damageOfType": "{type} damage",
+      "healing": "Healing",
+      "saveLine": "DC {dc}, {save}",
+      "saveLineNoDc": "{save}",
+      "slotLevel": "Slot level",
+      "slotLevelOption": "Level {level}",
+      "cantripLevel": "At character level {level}",
+      "projectiles": "{count, plural, one {# projectile} other {# projectiles}}: each one rolls on its own",
+      "repeats": "Repeats on later turns: roll it again each time",
+      "partial": "Part of its damage or healing isn’t here: read the text",
+      "noMechanics": "No damage, healing or save in this spell’s data: read the text and roll what it asks for in Dice.",
+      "needsAbility": "Needs a spellcasting ability",
+      "spellText": "Spell text"
     },
     "what": {
       "save": "{ability} save",
@@ -2292,7 +2305,10 @@
       "free": "{formula}",
       "revealed": "Hidden roll revealed",
       "spellAttackOf": "Spell attack: {name}",
-      "spellAttack": "Spell attack"
+      "spellAttack": "Spell attack",
+      "healingOf": "Healing: {name}",
+      "healing": "Healing",
+      "spellAtLevel": "{name}, level {level}"
     },
     "result": {
       "total": "Total",

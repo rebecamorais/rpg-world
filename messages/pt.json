@@ -2270,7 +2270,7 @@
       "castingFailed": "Não deu para ler a sua classe, então os números de magia dela não são conhecidos. Recarregue para tentar de novo.",
       "noSpellAttack": "A CD foi definida à mão, mas esta ficha não tem ataque de magia para rolar. Defina em Conjuração, na aba Status.",
       "castingLoading": "Lendo a classe…",
-      "spellsHint": "Aperte o ataque de magia quando a magia pedir um. Role o dano em Dados e marque o espaço na ficha: nenhum dos dois é feito aqui ainda.",
+      "spellsHint": "Rolar nunca gasta espaço: marque na ficha. Uma magia sem números aqui rola só o ataque de magia: role o resto em Dados.",
       "spellsEmpty": "Nenhuma magia ainda. Aprenda na aba Magias.",
       "spellsEmptyLink": "Ir para Magias",
       "spellsLoadError": "Não foi possível carregar suas magias. Tente de novo em instantes.",
@@ -2279,7 +2279,20 @@
       "spellLevel": "Nível {level}",
       "slotsLeft": "{left} de {max, plural, one {# espaço} other {# espaços}} sobrando",
       "noSlots": "Nenhum espaço de nível {level} na ficha",
-      "unpreparedGroup": "Não preparadas ({count})"
+      "unpreparedGroup": "Não preparadas ({count})",
+      "damageOfType": "Dano de {typeLower}",
+      "healing": "Cura",
+      "saveLine": "CD {dc}, {save}",
+      "saveLineNoDc": "{save}",
+      "slotLevel": "Nível do espaço",
+      "slotLevelOption": "Nível {level}",
+      "cantripLevel": "No nível {level} do personagem",
+      "projectiles": "{count, plural, one {# projétil} other {# projéteis}}: cada um rola à parte",
+      "repeats": "Repete nos turnos seguintes: role de novo a cada vez",
+      "partial": "Parte do dano ou da cura não está aqui: leia o texto",
+      "noMechanics": "Os dados desta magia não têm dano, cura nem salvaguarda: leia o texto e role em Dados o que ela pedir.",
+      "needsAbility": "Pede um atributo de conjuração",
+      "spellText": "Texto da magia"
     },
     "what": {
       "save": "Salvaguarda de {ability}",
@@ -2292,7 +2305,10 @@
       "free": "{formula}",
       "revealed": "Rolagem escondida revelada",
       "spellAttackOf": "Ataque de magia: {name}",
-      "spellAttack": "Ataque de magia"
+      "spellAttack": "Ataque de magia",
+      "healingOf": "Cura: {name}",
+      "healing": "Cura",
+      "spellAtLevel": "{name}, nível {level}"
     },
     "result": {
       "total": "Total",
