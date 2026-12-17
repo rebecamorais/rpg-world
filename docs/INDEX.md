@@ -178,7 +178,7 @@ Os números das decisões são locais de cada doc e se repetem entre docs. Aqui 
 | CLASSE-3.x  | [criacao-com-classe.md](plans/2026-11-15-criacao-com-classe.md)                                     | A conferir, o plano não foi atualizado depois da 3.4: idiomas de nível (fase 4) e aviso de perícia que deixa de valer                                                                                |
 | HOMEBREW-D1 | [homebrew-gap-analysis.md](plans/homebrew-gap-analysis.md#decisões-para-a-dona)                     | O desenho do compartilhamento `party` (D2, D3, D4 e D5 aprovadas em 13/12; requisitos de versão adotada no plano)                                                                                    |
 
-Aprovadas no mapa de classes: 1, 2, 3, 7, 8, 9 e 10 (2026-11-15), 11 (2026-12-14), 5 e 12 (2026-12-16).
+Aprovadas no mapa de classes: 1, 2, 3, 7, 8, 9 e 10 (2026-11-15), 11 e 12 (2026-12-14) e 5 (2026-12-16).
 
 ## Lacunas conhecidas
 
