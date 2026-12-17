@@ -36,6 +36,16 @@ const LOW_CONTRAST_STATUS = new RegExp(
   'g',
 );
 
+// The line that shows a control's state (the empty death-save circles, an invalid field's outline)
+// needs 3:1 against the surface (WCAG 1.4.11): a see-through status color falls under it
+// (`border-danger/60` was 2.47:1 on the dark card), and `destructive` is a fill, not a line color.
+// Lines use the plain or `-flare` status color, whole; the frame of a card uses `-muted`.
+const BOUNDARY = 'border(?:-[trblxyse])?|outline|ring|ring-offset|divide';
+const LOW_CONTRAST_BOUNDARY = new RegExp(
+  `\\b(?:${BOUNDARY})-(?:(?:${STATUS})(?:-flare)?/[\\w.%[\\]]+|destructive(?![\\w-]))`,
+  'g',
+);
+
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const full = path.join(dir, entry.name);
@@ -99,6 +109,37 @@ describe('design tokens', () => {
     'bg-[var(--danger)]',
   ])('a regra do texto de estado deixa passar %s', (name) => {
     expect(`flex ${name} text-sm`.match(LOW_CONTRAST_STATUS)).toBeNull();
+  });
+
+  it('borda, contorno e anel de estado usam a cor inteira, nunca transparente nem destructive', () => {
+    expect(violations(LOW_CONTRAST_BOUNDARY)).toEqual([]);
+  });
+
+  it.each([
+    'border-danger/60',
+    'hover:border-success/50',
+    'border-t-warning/40',
+    'border-danger-flare/70',
+    'outline-destructive',
+    'focus-visible:outline-destructive',
+    'ring-destructive/20',
+    'border-destructive',
+    'ring-offset-info/30',
+  ])('a regra da borda de estado pega %s', (name) => {
+    expect(`flex ${name} rounded`.match(LOW_CONTRAST_BOUNDARY)).toHaveLength(1);
+  });
+
+  it.each([
+    'border-danger',
+    'border-danger-flare',
+    'border-danger-muted',
+    'border-warning-muted/50',
+    'outline-danger-flare',
+    'ring-success',
+    'bg-destructive/95',
+    'border-destructive-foreground',
+  ])('a regra da borda de estado deixa passar %s', (name) => {
+    expect(`flex ${name} rounded`.match(LOW_CONTRAST_BOUNDARY)).toBeNull();
   });
 
   // Tailwind v4 reads `max-h-[--x]` as the literal `--x`, an invalid value the browser drops: the
