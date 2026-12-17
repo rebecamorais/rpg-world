@@ -66,7 +66,13 @@ function plus(base: string, add: string, times: number): string {
 /** The attack, save and lines of a spell as it is cast, every line already grown. */
 export function resolveSpellMechanics(mechanics: SpellMechanics, cast: SpellCast): ResolvedSpell {
   const { spellLevel, slotLevel = spellLevel, characterLevel } = cast;
-  if (spellLevel === 0 ? slotLevel !== 0 : slotLevel < spellLevel || slotLevel > 9) {
+  if (![spellLevel, slotLevel, characterLevel].every(Number.isInteger) || characterLevel < 1) {
+    throw new RangeError(`not levels: ${spellLevel}, ${slotLevel}, ${characterLevel}`);
+  }
+  if (
+    spellLevel < 0 ||
+    (spellLevel === 0 ? slotLevel !== 0 : slotLevel < spellLevel || slotLevel > 9)
+  ) {
     throw new RangeError(
       `a level ${spellLevel} spell can't be cast with a level ${slotLevel} slot`,
     );

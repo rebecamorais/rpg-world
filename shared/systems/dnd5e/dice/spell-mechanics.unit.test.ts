@@ -165,4 +165,24 @@ describe('mecânica da magia no nível em que é conjurada', () => {
       resolveSpellMechanics({ effects: [] }, { spellLevel, slotLevel, characterLevel: 1 }),
     ).toThrow(`a level ${spellLevel} spell can't be cast with a level ${slotLevel} slot`);
   });
+
+  it.each([
+    [NaN, undefined, 1],
+    [1.5, 2, 1],
+    [-1, undefined, 1],
+    [-1, 1, 1],
+    [1, NaN, 1],
+    [1, 2.5, 1],
+    [0, undefined, NaN],
+    [0, undefined, 4.5],
+    [0, undefined, 0],
+    [0, undefined, -5],
+  ])(
+    'recusa o que não é nível: magia %s, espaço %s, personagem %s',
+    (spellLevel, slotLevel, characterLevel) => {
+      expect(() =>
+        resolveSpellMechanics({ effects: [] }, { spellLevel, slotLevel, characterLevel }),
+      ).toThrow(RangeError);
+    },
+  );
 });
