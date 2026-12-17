@@ -8,12 +8,17 @@ As sete valem sem nova pergunta. Aprovar o comportamento **não** aprova merge, 
 
 ## FICHA-5: Magia de Pacto tem reserva própria
 
-- Os espaços do bruxo ficam separados dos espaços comuns, com círculo, total e restantes.
-- Progressão e recuperação seguem o SRD da edição da ficha; aparecem onde a ficha já mostra magia e nos descansos, sem aba nova.
-- Ficha existente não perde nem muda dado nenhum sozinha.
+- **Decisão:** os espaços de Magia de Pacto do bruxo ficam numa reserva própria, separada dos espaços comuns.
 - **Por quê:** misturar as duas reservas em `spellSlots` faz a Batalha dizer "sem espaços" para um bruxo que tem, e quebra no dia da multiclasse.
-- **Fora:** multiclasse calculada e conjuração que gasta espaço (R400 continua: rolar um ataque de magia não gasta nada).
-- **Onde:** [mapa de classes](../class-sheet-map.md#decisões).
+- **Onde:** [mapa de classes](../class-sheet-map.md#decisões), decisão 5.
+
+**Como a implementação aplica** (escolhas de implementação e regras que já valiam; não são condições da decisão):
+
+- A reserva guarda círculo, total e restantes.
+- Aparece onde a ficha já mostra magia e nos descansos, sem aba nova.
+- Progressão e recuperação seguem o SRD da edição da ficha (portão por edição, decisão 9 do mapa de classes).
+- Ficha existente não perde nem muda dado nenhum sozinha (regra de compatibilidade do projeto).
+- Ficam de fora a multiclasse calculada e a conjuração que gasta espaço (R400 continua: rolar um ataque de magia não gasta nada).
 
 ## HB-W1: arma corpo a corpo ou à distância é um campo
 
@@ -26,9 +31,9 @@ As sete valem sem nova pergunta. Aprovar o comportamento **não** aprova merge, 
 ## FICHA-12: a CA é calculada, e o número manual vence
 
 - A conta sai dos itens equipados e das mecânicas que a ficha conhece.
-- **Toda CA salva hoje vira valor manual explícito.** Nenhuma ficha muda de CA no deploy.
+- **Toda CA já salva continua manual.** Nenhum dado salvo é reescrito, e nenhuma ficha muda de CA no deploy.
 - A ficha mostra qual das duas vale, de onde vem o número, e deixa voltar ao automático.
-- Sem dado para calcular, diz por quê. Nunca inventa um valor plausível.
+- Sem dado para calcular, diz por quê e nunca inventa um valor plausível. Isso decorre da AC-M (sem base conhecida, o cálculo aparece como incompleto), não é condição nova.
 - **Onde:** [armadura-homebrew-preparo.md](2026-12-14-armadura-homebrew-preparo.md) (A3 a A5).
 
 ## AC-F: fórmulas de classe
@@ -58,4 +63,4 @@ M1, M2, M3, HB-X, FICHA-11, R400 e R401: ver [homebrew-gap-analysis.md](homebrew
 
 ## English
 
-Owner decisions approved on December 16, 2026: Pact Magic gets its own slot pool (FICHA-5); weapons get an explicit melee or ranged field and saved ones keep their behaviour (HB-W1); AC is calculated, every saved AC stays a manual override, manual wins (FICHA-12); SRD class formulas, one base at a time, never stacked (AC-F); temporary effects stay manual (AC-E); magic armor uses a structured base and bonus, never the name (AC-M); Dependabot PR #410 was already superseded by newer versions on `main` and is closed (DEP-410). Approving behaviour doesn't approve a merge, a deploy or a production migration. Progress lives in each feature's plan, not here.
+Owner decisions approved on December 16, 2026: Pact Magic gets its own slot pool, separate from ordinary slots; how the sheet shows it is an implementation choice (FICHA-5); weapons get an explicit melee or ranged field and saved ones keep their behaviour (HB-W1); AC is calculated, every AC already saved stays manual with no data rewrite, manual wins (FICHA-12); SRD class formulas, one base at a time, never stacked (AC-F); temporary effects stay manual (AC-E); magic armor uses a structured base and bonus, never the name (AC-M); Dependabot PR #410 was already superseded by newer versions on `main` and is closed (DEP-410). Approving behaviour doesn't approve a merge, a deploy or a production migration. Progress lives in each feature's plan, not here.
