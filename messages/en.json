@@ -2483,6 +2483,7 @@
         "loading-alone": "Loading only applies to a weapon with Ammunition."
       }
     },
+    "weaponKindUnset": "Melee or ranged not chosen",
     "addSection": "My homebrew",
     "create": "Create homebrew item",
     "categories": {

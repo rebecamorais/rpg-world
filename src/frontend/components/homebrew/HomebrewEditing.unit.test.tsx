@@ -291,6 +291,17 @@ describe('arma salva antes da escolha entre corpo a corpo e à distância', () =
     expect(putBody()).toMatchObject({ weapon: { weaponKind: 'ranged', properties: ['F', 'T'] } });
   });
 
+  it.each([
+    ['de Arremesso sem a escolha', { properties: ['F', 'T'] }, true],
+    ['de Arremesso com a escolha', { properties: ['F', 'T'], weaponKind: 'ranged' }, false],
+    ['sem dúvida do que é', { properties: ['F'] }, false],
+  ])('na lista, a arma %s: marca que falta escolher (%s)', async (_, item, marked) => {
+    api.get.mockResolvedValue([{ ...blade, ...item }]);
+    renderWithProviders(<HomebrewItemsSection query="" />);
+    const row = (await screen.findByText('Moonblade')).closest('li')!;
+    expect(row.textContent!.includes(t.weaponKindUnset)).toBe(marked);
+  });
+
   it('sem escolher, o assumido acompanha a Munição, como sempre foi', async () => {
     const { dialog, kind } = await edit({});
     await userEvent.click(dialog.getByLabelText('Ammunition'));

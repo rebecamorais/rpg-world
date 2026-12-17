@@ -2483,6 +2483,7 @@
         "loading-alone": "Recarga só vale numa arma com Munição."
       }
     },
+    "weaponKindUnset": "Corpo a corpo ou à distância não escolhido",
     "addSection": "Meu homebrew",
     "create": "Criar item homebrew",
     "categories": {

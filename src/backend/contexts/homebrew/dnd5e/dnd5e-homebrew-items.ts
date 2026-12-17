@@ -14,6 +14,7 @@ import {
 import { toDbSystem } from '@shared/systems/registry';
 
 import { type HomebrewKind, HomebrewLibrary } from '../application/homebrew-library';
+import { HomebrewError, HomebrewErrorCodes } from '../domain/HomebrewError';
 import type { HomebrewEntry, HomebrewEntryRepo } from '../domain/homebrew-entry.repo';
 
 /*
@@ -82,14 +83,18 @@ export class HomebrewItems extends HomebrewLibrary<HomebrewItemInput, ItemDto> {
   /**
    * A tab opened before melee or ranged was a choice doesn't send it: the saved one stays, or a dart
    * would turn into a melee weapon with nobody choosing so. Properties that don't fit the saved one
-   * are then refused, like any other contradiction.
+   * are then refused, like any other contradiction. An old version is refused first, as stale: the
+   * contradiction would be with an edit the person hasn't seen.
    */
   async update(ownerId: string, id: string, input: unknown): Promise<ItemDto> {
-    const { weapon } = (input ?? {}) as { weapon?: unknown };
+    const { weapon, updatedAt } = (input ?? {}) as { weapon?: unknown; updatedAt?: unknown };
     if (typeof weapon !== 'object' || !weapon || 'weaponKind' in weapon) {
       return super.update(ownerId, id, input);
     }
-    const [saved] = await this.repo.findByIds([id]);
+    const saved = await this.findEditable(ownerId, id);
+    if (saved && updatedAt !== undefined && updatedAt !== saved.updatedAt) {
+      throw new HomebrewError(HomebrewErrorCodes.STALE);
+    }
     const weaponKind = saved && toHomebrewItemDto(saved).weaponKind;
     return super.update(ownerId, id, {
       ...(input as object),
