@@ -2,7 +2,7 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": [
     "scripts/*.ts",
-    "scripts/backup/{storage-objects,rehearsal-checks}.ts",
+    "scripts/backup/{storage-objects,rehearsal-checks,hosted-rehearsal}.ts",
     "scripts/content/tag-conditions-51.ts",
     "test/setup-*.ts",
     "test/global-setup-*.ts",

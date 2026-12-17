@@ -13,69 +13,33 @@ cd "$repo"
 
 work="$(mktemp -d)"
 cleanup() {
-  for stack in source target; do
-    [ ! -d "$work/$stack" ] || npx supabase stop --no-backup --workdir "$work/$stack" >/dev/null 2>&1 || true
-  done
+  stop_stacks
   rm -rf "$work"
 }
 trap cleanup EXIT
 
-# Ports 57400-57499 and 58400-58499: away from dev (543xx) and test (544xx).
-make_stack() { # <name> <port prefix>
-  mkdir -p "$work/$1/supabase"
-  sed -E -e "s/^project_id = .*/project_id = \"rpgw-backup-$1\"/" \
-    -e "s/^((shadow_|smtp_)?port = )544([0-9]{2})/\1$2\3/" \
-    -e 's/, "test_helpers"//' -e 's/^sql_paths = .*/sql_paths = []/' \
-    database/db-test/supabase/config.toml >"$work/$1/supabase/config.toml"
-  ! grep -Eq '^(shadow_|smtp_)?port = 54[34]' "$work/$1/supabase/config.toml" || die "a port of $1 was not moved"
-}
-start() { # <name>
-  echo "Starting the $1 stack…"
-  npx supabase start --workdir "$work/$1" \
-    -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,postgres-meta >"$work/$1.log" 2>&1 ||
-    { tail -5 "$work/$1.log" >&2; die "the $1 stack did not start"; }
-}
-with_keys() { # <name> <command...>
-  local name="$1" API_URL SERVICE_ROLE_KEY ANON_KEY
-  shift
-  eval "$(npx supabase status --workdir "$work/$name" -o env 2>/dev/null | grep -E '^(API_URL|SERVICE_ROLE_KEY|ANON_KEY)=')"
-  SUPABASE_URL="$API_URL" SUPABASE_SERVICE_ROLE_KEY="$SERVICE_ROLE_KEY" SUPABASE_ANON_KEY="$ANON_KEY" "$@"
-}
+start_source
+dump_source
 
-make_stack source 574
-make_stack target 584
-# The demo's characters, parties and backpacks: real shapes, invented people
-cp -r database/db-dev/seeds "$work/source/supabase/seeds"
-sed -i 's#^sql_paths = .*#sql_paths = ["./seeds/*.sql"]#' "$work/source/supabase/config.toml"
-cp -r database/migrations "$work/source/supabase/migrations"
-source_url=postgresql://postgres:postgres@127.0.0.1:57432/postgres
-target_url=postgresql://postgres:postgres@127.0.0.1:58432/postgres
-
-start source
-with_keys source npx tsx scripts/backup/rehearsal-checks.ts seed
-DB_URL="$source_url" scripts/backup/dump.sh "$work/before"
-with_keys source npx tsx scripts/backup/storage-objects.ts backup "$work/before"
-
-start target
-NEW_DB_URL="$target_url" scripts/backup/restore.sh "$work/before"
+make_stack target
+start_stack target
+NEW_DB_URL="$TARGET_URL" scripts/backup/restore.sh "$work/before"
 restore_images() { with_keys target npx tsx scripts/backup/storage-objects.ts restore "$work/before" "$1"; }
 refused() { # <address> <what the refusal says>
   if restore_images "$1" >"$work/refusal" 2>&1; then die "the image restore should have refused: $2"; fi
   grep -q "$2" "$work/refusal" || die "refused for another reason: $(cat "$work/refusal")"
 }
 refused production.example "the address given"
-restore_images 127.0.0.1:58421
+restore_images "$TARGET_ADDRESS"
 # The project now has files: a second run must be refused
-refused 127.0.0.1:58421 "already serves"
+refused "$TARGET_ADDRESS" "already serves"
 
 echo "Comparing the two databases…"
-for stack in source target; do
-  url="${stack}_url"
-  PSQL_URL="${!url}" run_psql "$here" --quiet --tuples-only --no-align --file managed-catalog.sql >"$work/$stack.catalog"
-done
+managed_catalog "$SOURCE_URL" >"$work/source.catalog"
+managed_catalog "$TARGET_URL" >"$work/target.catalog"
 [ -s "$work/source.catalog" ] || die "the catalog listing came out empty"
 diff -u "$work/source.catalog" "$work/target.catalog" || die "something in auth, storage or realtime differs: the dump misses it"
-DB_URL="$target_url" scripts/backup/dump.sh "$work/after" >/dev/null
+DB_URL="$TARGET_URL" scripts/backup/dump.sh "$work/after" >/dev/null
 # pg_dump writes a random token per run (\restrict).
 without_tokens() { grep -Ev '^(-- )?\\(un)?restrict ' "$1"; }
 for file in roles schema managed-objects history-schema history; do

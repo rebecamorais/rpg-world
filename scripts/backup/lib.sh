@@ -1,4 +1,4 @@
-# Shared by dump.sh, restore.sh and rehearse.sh. Not a command.
+# Shared by the scripts of this folder. Not a command.
 # psql comes from the Postgres image the local stack already uses, so nothing has to be installed.
 PSQL_IMAGE="${PSQL_IMAGE:-public.ecr.aws/supabase/postgres:17.12.0.006}"
 
@@ -18,9 +18,76 @@ check_url() { # <variable name>
 # run_psql <folder mounted as /work> <psql arguments>. The connection string goes in by environment,
 # so it shows up neither in the output nor in the docker command line. (The Supabase CLI, in dump.sh,
 # takes it as an argument: other users of this computer could see it in `ps` while it runs.)
+# PGSSLMODE goes in only when it is set.
 run_psql() {
   local folder="$1"
   shift
-  docker run --rm --network host --env PSQL_URL --volume "$folder":/work:ro --workdir /work \
+  docker run --rm --network host --env PSQL_URL --env PGSSLMODE --env PGCONNECT_TIMEOUT=20 --volume "$folder":/work:ro --workdir /work \
     --entrypoint sh "$PSQL_IMAGE" -c 'exec psql "$PSQL_URL" --no-psqlrc "$@"' psql "$@"
+}
+
+# How much a project already holds: 0 only for a new one. With row_security off, a role that can't see
+# every row gets an error instead of a smaller count.
+CONTENT_SQL="SELECT (SELECT count(*) FROM pg_catalog.pg_class WHERE relnamespace = 'public'::regnamespace AND relkind IN ('r', 'p', 'v', 'm', 'f'))
+  + (SELECT count(*) FROM auth.users) + (SELECT count(*) FROM storage.buckets) + (SELECT count(*) FROM storage.objects)"
+query() { # <sql>, against PSQL_URL
+  run_psql "$here" --quiet --tuples-only --no-align --set ON_ERROR_STOP=1 \
+    --command 'SET row_security = off' --command "$1"
+}
+
+# --- Disposable stacks of the rehearsals. They use $repo and $work (a temporary folder). ---
+
+# Ports 57400-57499 (source) and 58400-58499 (target): away from dev (543xx) and test (544xx).
+SOURCE_URL=postgresql://postgres:postgres@127.0.0.1:57432/postgres
+TARGET_URL=postgresql://postgres:postgres@127.0.0.1:58432/postgres
+TARGET_ADDRESS=127.0.0.1:58421
+
+make_stack() { # <source|target>
+  local prefix=574
+  [ "$1" = source ] || prefix=584
+  [ -z "$(docker ps --quiet --filter "name=^supabase_db_rpgw-backup-$1\$")" ] ||
+    die "another rehearsal is running, or was killed: docker ps --filter name=rpgw-backup-$1"
+  mkdir -p "$work/$1/supabase"
+  sed -E -e "s/^project_id = .*/project_id = \"rpgw-backup-$1\"/" \
+    -e "s/^((shadow_|smtp_)?port = )544([0-9]{2})/\1$prefix\3/" \
+    -e 's/, "test_helpers"//' -e 's/^sql_paths = .*/sql_paths = []/' \
+    "$repo/database/db-test/supabase/config.toml" >"$work/$1/supabase/config.toml"
+  ! grep -Eq '^(shadow_|smtp_)?port = 54[34]' "$work/$1/supabase/config.toml" || die "a port of $1 was not moved"
+}
+start_stack() { # <name>
+  echo "Starting the $1 stack…"
+  npx supabase start --workdir "$work/$1" \
+    -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,postgres-meta >"$work/$1.log" 2>&1 ||
+    { tail -5 "$work/$1.log" >&2; die "the $1 stack did not start"; }
+}
+stop_stacks() {
+  local stack
+  for stack in source target; do
+    [ ! -d "$work/$stack" ] || npx supabase stop --no-backup --workdir "$work/$stack" >/dev/null 2>&1 || true
+    rm -rf "${work:?}/$stack"
+  done
+}
+with_keys() { # <name> <command...>
+  local name="$1" API_URL SERVICE_ROLE_KEY ANON_KEY
+  shift
+  eval "$(npx supabase status --workdir "$work/$name" -o env 2>/dev/null | grep -E '^(API_URL|SERVICE_ROLE_KEY|ANON_KEY)=')"
+  SUPABASE_URL="$API_URL" SUPABASE_SERVICE_ROLE_KEY="$SERVICE_ROLE_KEY" SUPABASE_ANON_KEY="$ANON_KEY" "$@"
+}
+
+# The source of every rehearsal, dumped into $work/before: our migrations, the demo's characters,
+# parties and backpacks (real shapes, invented people) and a few accounts made on the spot.
+start_source() {
+  make_stack source
+  cp -r "$repo/database/db-dev/seeds" "$work/source/supabase/seeds"
+  sed -i 's#^sql_paths = .*#sql_paths = ["./seeds/*.sql"]#' "$work/source/supabase/config.toml"
+  cp -r "$repo/database/migrations" "$work/source/supabase/migrations"
+  start_stack source
+}
+dump_source() {
+  with_keys source npx tsx scripts/backup/rehearsal-checks.ts seed
+  DB_URL="$SOURCE_URL" scripts/backup/dump.sh "$work/before"
+  with_keys source npx tsx scripts/backup/storage-objects.ts backup "$work/before"
+}
+managed_catalog() { # <connection string>
+  PSQL_URL="$1" run_psql "$here" --quiet --tuples-only --no-align --file managed-catalog.sql
 }
