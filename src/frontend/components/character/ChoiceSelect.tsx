@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { useTranslations } from 'next-intl';
 
@@ -19,6 +19,8 @@ import {
 // Can't clash with an id: ids have no underscores
 const OTHER = '__other__';
 const LOADING = '__loading__';
+/** How long an opened list waits for the rest of its options before offering what it has. */
+const MAX_WAIT_MS = 3000;
 
 export interface ChoiceOption {
   value: string;
@@ -33,8 +35,8 @@ export interface ChoiceOption {
  * stands for, if any (an id, or free text from before the list, like "Mago").
  *
  * Opened while `loading`, the list says so instead of passing a few options off as all of them;
- * when the rest arrives, focus goes to the first one, as on any opening. Options once on screen are
- * never taken back for a later load.
+ * when the rest arrives, focus goes to the first one, as on any opening. It waits `MAX_WAIT_MS` at
+ * most: "Other…" needs no catalog. Options once on screen are never taken back for a later load.
  */
 export function ChoiceSelect({
   id,
@@ -69,6 +71,11 @@ export function ChoiceSelect({
   const [open, setOpen] = useState(false);
   const [waiting, setWaiting] = useState(false);
   if (waiting && !loading) setWaiting(false);
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setTimeout(() => setWaiting(false), MAX_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, [waiting]);
   const input = useRef<HTMLInputElement>(null);
   // Set on picking "Other…": when the list closes, focus goes to the name field, not back to it
   const focusOwnName = useRef(false);

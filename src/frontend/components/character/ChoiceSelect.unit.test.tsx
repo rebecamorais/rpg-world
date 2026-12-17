@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders } from '@tests/helpers/render';
 import { describe, expect, it, vi } from 'vitest';
@@ -101,6 +101,21 @@ describe('ChoiceSelect', () => {
       'Other…',
     ]);
     await waitFor(() => expect(screen.getByRole('option', { name: 'Elf' })).toHaveFocus());
+  });
+
+  it('um pedido que não responde não segura "Outro…" para sempre', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      renderWithProviders(<Field loading options={[]} />);
+      await user.click(screen.getByRole('combobox', { name: 'Race' }));
+      expect(screen.getByRole('option')).toHaveTextContent('Loading…');
+
+      await act(() => vi.advanceTimersByTimeAsync(3000));
+      expect(screen.getByRole('option')).toHaveTextContent('Other…');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('as opções já à vista não somem quando a lista carrega de novo', async () => {

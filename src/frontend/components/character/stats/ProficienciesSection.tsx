@@ -76,7 +76,7 @@ export default function ProficienciesSection() {
   const { content, loading: classLoading } = useClassResources(edition, classOf(className));
   // Proficiencies follow the class on 2014 and 2024 (`CLASS_AUTOMATION`)
   const defaults = classDefaults(edition, content, attributes);
-  const { list: items, isLoading: itemsLoading } = useItems();
+  const { list: items, awaiting: itemsLoading } = useItems();
 
   const shown = effectiveProficiencies(saved, {
     defaults,

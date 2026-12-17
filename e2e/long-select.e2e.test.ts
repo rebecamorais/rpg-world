@@ -176,6 +176,41 @@ for (const viewport of [
       await expectInsideViewport(page, page.getByRole('listbox'));
     });
 
+    // Typing your own weapon needs no catalog: while the app tries again, "Other…" is there
+    test('com o catálogo falhando, "Outro…" aparece sem esperar as novas tentativas', async ({
+      page,
+      user: _,
+    }) => {
+      let asked = 0;
+      await page.route('**/api/items?*', async (route) => {
+        // The first answer is an error; the retries never answer
+        if ((asked += 1) === 1) await route.fulfill({ status: 503, json: {} });
+      });
+      const trigger = await showWeaponField(page, 'top');
+      await expect.poll(() => asked).toBeGreaterThan(1);
+      await trigger.focus();
+      await page.keyboard.press('Enter');
+      await expect(page.getByRole('option').first()).toBeFocused({ timeout: 1000 });
+      await page.keyboard.press('End');
+      await focusedInView(page.getByRole('option', { name: 'Other…' }));
+      await page.keyboard.press('Enter');
+      await expect(page.getByRole('textbox', { name: 'Write it as you want it' })).toBeFocused();
+    });
+
+    test('com o catálogo sem responder, "Outro…" aparece mesmo assim', async ({
+      page,
+      user: _,
+    }) => {
+      await holdItems(page);
+      const trigger = await showWeaponField(page, 'top');
+      await trigger.focus();
+      await page.keyboard.press('Enter');
+      await expect(page.getByRole('option')).toHaveText(['Loading…']);
+      await page.keyboard.press('End');
+      await expect(page.getByRole('option', { name: 'Other…' })).toBeVisible();
+      await focusedInView(page.getByRole('option').first());
+    });
+
     // The catalog failed, so the list opened with its few fixed options; the connection comes back
     // and the 40 weapons land among them
     test('armas que chegam com a lista aberta não tiram a opção focada da vista', async ({
