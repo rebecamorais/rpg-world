@@ -67,10 +67,36 @@ describe('run_limited e end_step (lib.sh)', () => {
     const { stdout } =
       run(`trap 'status=$?; end_step; ${GONE}; printf "%s|%s" "$status" "$left"; rm -rf "$work"' EXIT
       trap 'exit 130' TERM
-      (until [ -s "$work/pid" ]; do sleep 0.05; done; kill -TERM $$) &
+      (for _ in {1..200}; do [ -s "$work/pid" ] && exec kill -TERM $$; sleep 0.05; done) &
       run_limited 30 ${STEP}
       echo "the step ended by itself"`);
     expect(stdout).toBe('130|no');
+  });
+
+  it('um sinal que chega antes de o passo ter número sai com 130 e não deixa nada do passo', () => {
+    // The TERM arrives right after run_limited starts holding signals, before step=$!
+    const { stdout } = run(`trap() {
+        builtin trap "$@"
+        [ "$1" != 'stopping=130' ] || kill -TERM $$
+      }
+      trap 'status=$?; group="$step"; end_step
+        for _ in {1..50}; do pgrep -g "$group" >/dev/null || break; sleep 0.1; done
+        pgrep -g "$group" >/dev/null && left=yes || left=no
+        printf "%s|%s" "$status" "$left"; rm -rf "$work"' EXIT
+      trap 'exit 130' TERM
+      run_limited 30 ${STEP}
+      echo "the step ended by itself"`);
+    expect(stdout).toBe('130|no');
+  });
+
+  it('devolve os sinais como estavam, mesmo o que quem chama não tratava', () => {
+    // Without INT and TERM back to default, a later TERM would only set stopping and be lost
+    const { stdout, status, signal } = run(`trap 'exit 7' INT
+      run_limited 5 true
+      [ "$(trap -p INT)" = "trap -- 'exit 7' SIGINT" ] || echo "INT changed"
+      kill -TERM $$
+      echo "TERM was lost"`);
+    expect({ stdout, status, signal }).toEqual({ stdout: '', status: null, signal: 'SIGTERM' });
   });
 });
 

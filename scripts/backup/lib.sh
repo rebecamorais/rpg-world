@@ -51,7 +51,8 @@ run_limited() { # <seconds> <command...>
   trap 'stopping=130' INT TERM # until $step is known, a signal waits: end_step must find the step
   (exec timeout --kill-after=10 "$1" "${@:2}") &
   step=$!
-  eval "${traps:-trap - INT TERM}"
+  trap - INT TERM # then the caller's own: a signal it never trapped must not keep the hold
+  eval "$traps"
   [ -z "$stopping" ] || exit "$stopping"
   wait "$step" || status=$?
   case "$status" in 124 | 137) kill_step_group ;; esac
