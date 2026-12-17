@@ -325,7 +325,8 @@ describe('a armadura de que a entrada é feita (Integration)', () => {
     it('uma unidade da pilha ganha uma base: as duas terminam', async () => {
       const stack = await put(backpack, 2, null);
       const { result } = await whileTransactionOpen(ownerLock(), async () => {
-        const add = addPlain();
+        // A Data API call is only sent once something waits on it
+        const add = Promise.resolve(addPlain());
         await untilWaitingOnAdvisoryLock(1);
         return Promise.all([add, setBase(stack, CHAIN)]);
       });
@@ -339,7 +340,8 @@ describe('a armadura de que a entrada é feita (Integration)', () => {
     it('parte da pilha vai para o baú: as duas terminam', async () => {
       const stack = await put(backpack, 2, null);
       const { result } = await whileTransactionOpen(ownerLock(), async () => {
-        const add = addPlain();
+        // A Data API call is only sent once something waits on it
+        const add = Promise.resolve(addPlain());
         await untilWaitingOnAdvisoryLock(1);
         return Promise.all([add, move(stack, chest, 1)]);
       });
