@@ -1,7 +1,7 @@
 import { attackAbility } from '../dice/attack-rules';
 import type { AttributeKey } from '../types';
 import { type ActionForm, generatedActionId } from './action-ids';
-import { RANGED_WITHOUT_AMMUNITION, WEAPONS } from './weapon-bases';
+import { WEAPONS, type WeaponKind, weaponKindOf } from './weapon-bases';
 
 /*
  * The default actions of an equipped weapon (rolls design, section 6): computed when needed, never
@@ -23,6 +23,11 @@ export interface WeaponItem {
    * proficiency covers it. Ignored for an SRD weapon, which the table already knows.
    */
   weaponCategory?: 'simple' | 'martial' | null;
+  /**
+   * Whether a homebrew weapon is melee or ranged, when its author said so. Read through
+   * `weaponKindOf`, which knows the SRD weapons and the ones saved without it.
+   */
+  weaponKind?: WeaponKind | null;
   /** Homebrew whose saved data is damaged: it shows what could be read, and nothing rolls from it. */
   homebrew?: { invalid?: true };
 }
@@ -84,10 +89,13 @@ export function isProficientWith(
   );
 }
 
-/** Ranged when the weapon uses ammunition, or is the dart; otherwise melee, plus thrown with `T`. */
-function formsOf(item: WeaponItem): ActionForm[] {
-  const base = WEAPONS[item.id]?.base ?? item.id;
-  if (item.properties.includes('A') || RANGED_WITHOUT_AMMUNITION.includes(base)) return ['ranged'];
+/**
+ * The ways a weapon attacks. A ranged one only at a distance, also when it is thrown (the dart): used
+ * in melee it is an improvised weapon (SRD 5.1, p. 65; 5.2.1, p. 90). A melee one in melee, and
+ * thrown with `T`.
+ */
+export function weaponForms(item: WeaponItem): ActionForm[] {
+  if (weaponKindOf(item) === 'ranged') return ['ranged'];
   return item.properties.includes('T') ? ['melee', 'thrown'] : ['melee'];
 }
 
@@ -114,7 +122,7 @@ export function generateActions(
   );
   const finesse = item.properties.includes('F');
 
-  return formsOf(item).map((form) => {
+  return weaponForms(item).map((form) => {
     const ability = attackAbility({ properties: item.properties, form, attributes });
     const lines: ActionDamage[] = [
       { v: 1, formula: `${damage.dice} + ${ability}`, type: damage.type },

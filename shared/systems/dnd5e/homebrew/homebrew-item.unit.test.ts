@@ -179,8 +179,9 @@ describe('propriedades que não combinam', () => {
     ['two-handed-versatile', ['2H', 'V']],
     ['heavy-light', ['H', 'L']],
     ['ammunition-thrown', ['A', 'T']],
-    ['ammunition-versatile', ['A', 'V']],
-    ['ammunition-reach', ['A', 'R']],
+    // Without the kind, Ammunition makes it ranged, as it always did
+    ['ranged-versatile', ['A', 'V']],
+    ['ranged-reach', ['A', 'R']],
     ['loading-alone', ['LD']],
   ])('%s: recusada ao salvar, e a já salva continua lida', (id, properties) => {
     const result = homebrewItemInputSchema.safeParse(weaponWith(properties));
@@ -198,12 +199,69 @@ describe('propriedades que não combinam', () => {
   it.each(['srd-5.1', 'srd-5.2'])('nenhuma arma do %s quebra uma regra', (source) => {
     const items = JSON.parse(
       readFileSync(join(process.cwd(), `content/dnd5e/${source}/items.json`), 'utf8'),
-    ) as { id: string; category: string; properties?: string[] }[];
-    const weapons = items.filter(({ category }) => category === 'weapon');
+    ) as { id: string; category: string; properties?: string[]; appliesTo?: unknown }[];
+    // A variant ("+1 Weapon", the 5.2 Oathbow) takes its properties from the weapon it is made from
+    const weapons = items.filter((item) => item.category === 'weapon' && !item.appliesTo);
     expect(weapons.length).toBeGreaterThan(30);
     expect(
-      weapons.filter(({ properties }) => weaponPropertyConflicts(properties ?? []).length > 0),
+      weapons.filter(
+        ({ id, properties }) =>
+          weaponPropertyConflicts({ id, properties: properties ?? [] }).length,
+      ),
     ).toEqual([]);
+  });
+
+  describe('pelo tipo escolhido, corpo a corpo ou à distância', () => {
+    const kindWith = (weaponKind: string, properties: string[]) => {
+      const { weapon, ...item } = weaponWith(properties);
+      return { ...item, weapon: { ...weapon, weaponKind } };
+    };
+
+    it.each([
+      ['ranged-versatile', 'ranged', ['T', 'V']],
+      ['ranged-reach', 'ranged', ['T', 'R']],
+      ['ranged-alone', 'ranged', ['F']],
+      ['melee-ammunition', 'melee', ['A']],
+    ])('%s: recusada ao salvar, e a já salva continua lida', (id, kind, properties) => {
+      const result = homebrewItemInputSchema.safeParse(kindWith(kind, properties));
+      expect(result.error?.issues).toMatchObject([{ path: ['weapon', 'properties'], message: id }]);
+      expect(homebrewItemStoredSchema.safeParse(kindWith(kind, properties)).success).toBe(true);
+    });
+
+    it.each([
+      ['ranged', ['F', 'T']],
+      ['ranged', ['T', 'S']],
+      ['ranged', ['A', '2H', 'H', 'LD']],
+      ['melee', ['F', 'L', 'T']],
+      ['melee', ['T', 'V']],
+      ['melee', ['H', 'R', '2H']],
+      ['melee', []],
+    ])('aceita %s com %j, e guarda a escolha', (kind, properties) => {
+      const parsed = homebrewItemInputSchema.safeParse(kindWith(kind, properties));
+      expect(parsed.data?.weapon?.weaponKind).toBe(kind);
+    });
+
+    it('o dardo pede o alcance, como toda arma de Arremesso', () => {
+      const { weapon, ...item } = kindWith('ranged', ['F', 'T']);
+      const result = homebrewItemInputSchema.safeParse({
+        ...item,
+        weapon: { ...weapon, range: undefined },
+      });
+      expect(result.error?.issues).toMatchObject([
+        { path: ['weapon', 'range'], message: 'range-required' },
+      ]);
+    });
+
+    it('sem o campo continua sem o campo: ler e validar não escolhem por ninguém', () => {
+      for (const schema of [homebrewItemInputSchema, homebrewItemStoredSchema]) {
+        expect(schema.parse(weaponWith(['F', 'T'])).weapon).not.toHaveProperty('weaponKind');
+      }
+    });
+
+    it('recusa um tipo que não existe', () => {
+      expect(homebrewItemInputSchema.safeParse(kindWith('thrown', ['T'])).success).toBe(false);
+      expect(homebrewItemStoredSchema.safeParse(kindWith('thrown', ['T'])).success).toBe(false);
+    });
   });
 
   it('recusa alcance normal zero', () => {

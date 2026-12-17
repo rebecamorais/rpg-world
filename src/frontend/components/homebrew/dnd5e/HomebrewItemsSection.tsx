@@ -7,6 +7,8 @@ import { useHomebrewItems } from '@frontend/hooks/useHomebrewItems';
 
 import type { ItemDto } from '@backend/contexts/items/domain/item.repo';
 
+import { weaponKindIsGuess } from '@shared/systems/dnd5e/actions/weapon-bases';
+
 import { HomebrewRow, HomebrewSection } from '../HomebrewSection';
 import { useHomebrewEditor } from '../useHomebrewEditor';
 import { HomebrewItemDialog } from './HomebrewItemDialog';
@@ -46,6 +48,12 @@ export function HomebrewItemsSection({ query }: { query: string }) {
             ]}
             summary={[
               item.weaponCategory && tWeapons(item.weaponCategory),
+              item.weaponKind && t(`form.weaponKinds.${item.weaponKind}`),
+              // An old dart may be here as a melee weapon: said, so its author can find it
+              item.category === 'weapon' &&
+                !item.weaponKind &&
+                weaponKindIsGuess(item.properties) &&
+                t('weaponKindUnset'),
               item.damage && `${item.damage.dice} ${tDamage(item.damage.type as never)}`,
               ...item.properties.map((code) => tProperties(code as never)),
             ].filter((part): part is string => Boolean(part))}

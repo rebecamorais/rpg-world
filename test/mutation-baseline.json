@@ -1,9 +1,19 @@
 {
   "date": "2026-12-17",
-  "versions": { "stryker": "10.1.1", "vitest": "5.1.2", "node": "v26.14.0" },
+  "versions": {
+    "stryker": "10.1.1",
+    "vitest": "5.1.2",
+    "node": "v26.14.0"
+  },
   "concurrency": 4,
   "durationSeconds": 254,
-  "total": { "killed": 4375, "survived": 336, "timeout": 28, "noCoverage": 60, "score": 91.75 },
+  "total": {
+    "killed": 4472,
+    "survived": 332,
+    "timeout": 28,
+    "noCoverage": 52,
+    "score": 92.14
+  },
   "modules": {
     "shared/dice/errors.ts": {
       "killed": 8,
@@ -39,6 +49,13 @@
       "timeout": 0,
       "noCoverage": 0,
       "score": 100
+    },
+    "shared/systems/dnd5e/actions/weapon-bases.ts": {
+      "killed": 98,
+      "survived": 1,
+      "timeout": 0,
+      "noCoverage": 0,
+      "score": 98.99
     },
     "shared/systems/dnd5e/armor-bases.ts": {
       "killed": 43,
@@ -83,11 +100,11 @@
       "score": 96.05
     },
     "shared/systems/dnd5e/dice/action-roll.ts": {
-      "killed": 226,
-      "survived": 33,
+      "killed": 225,
+      "survived": 28,
       "timeout": 0,
-      "noCoverage": 10,
-      "score": 84.01
+      "noCoverage": 2,
+      "score": 88.24
     },
     "shared/systems/dnd5e/dice/attack-rules.ts": {
       "killed": 40,

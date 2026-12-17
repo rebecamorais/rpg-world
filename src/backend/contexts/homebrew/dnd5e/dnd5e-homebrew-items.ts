@@ -14,6 +14,7 @@ import {
 import { toDbSystem } from '@shared/systems/registry';
 
 import { type HomebrewKind, HomebrewLibrary } from '../application/homebrew-library';
+import { HomebrewError, HomebrewErrorCodes } from '../domain/HomebrewError';
 import type { HomebrewEntry, HomebrewEntryRepo } from '../domain/homebrew-entry.repo';
 
 /*
@@ -60,8 +61,16 @@ export function toHomebrewItemDto(entry: HomebrewEntry): ItemDto {
       ...(!parsed.success && { invalid: true as const }),
     },
     ...(weapon?.weaponCategory && { weaponCategory: weapon.weaponCategory }),
+    ...(weapon?.weaponKind && { weaponKind: weapon.weaponKind }),
   };
 }
+
+/**
+ * The version check the database makes: the same instant, however it is written (`Z` or `+00:00`,
+ * with or without milliseconds), so a formatting difference is never a conflict.
+ */
+const sameInstant = (loaded: unknown, saved: string) =>
+  typeof loaded === 'string' && Date.parse(loaded) === Date.parse(saved);
 
 /** D&D 5e items, for the shared homebrew library. */
 const ITEM_KIND: HomebrewKind<HomebrewItemInput, ItemDto> = {
@@ -76,6 +85,28 @@ const ITEM_KIND: HomebrewKind<HomebrewItemInput, ItemDto> = {
 export class HomebrewItems extends HomebrewLibrary<HomebrewItemInput, ItemDto> {
   constructor(repo: HomebrewEntryRepo) {
     super(repo, ITEM_KIND);
+  }
+
+  /**
+   * A tab opened before melee or ranged was a choice doesn't send it: the saved one stays, or a dart
+   * would turn into a melee weapon with nobody choosing so. Properties that don't fit the saved one
+   * are then refused, like any other contradiction. An old version is refused first, as stale: the
+   * contradiction would be with an edit the person hasn't seen.
+   */
+  async update(ownerId: string, id: string, input: unknown): Promise<ItemDto> {
+    const { weapon, updatedAt } = (input ?? {}) as { weapon?: unknown; updatedAt?: unknown };
+    if (typeof weapon !== 'object' || !weapon || 'weaponKind' in weapon) {
+      return super.update(ownerId, id, input);
+    }
+    const saved = await this.findEditable(ownerId, id);
+    if (saved && updatedAt !== undefined && !sameInstant(updatedAt, saved.updatedAt)) {
+      throw new HomebrewError(HomebrewErrorCodes.STALE);
+    }
+    const weaponKind = saved && toHomebrewItemDto(saved).weaponKind;
+    return super.update(ownerId, id, {
+      ...(input as object),
+      weapon: { ...weapon, ...(weaponKind && { weaponKind }) },
+    });
   }
 }
 

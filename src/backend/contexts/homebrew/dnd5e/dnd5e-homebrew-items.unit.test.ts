@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import type { ItemDto } from '@backend/contexts/items/domain/item.repo';
 
+import { errorToHttp } from '@shared/http/error-response';
+
 import { HomebrewError } from '../domain/HomebrewError';
 import type {
   EntryKind,
@@ -86,7 +88,10 @@ class FakeRepo implements HomebrewEntryRepo {
     expectedUpdatedAt?: string,
   ) {
     const row = this.active(ownerId, kind, id);
-    if (!row || (expectedUpdatedAt && row.updatedAt !== expectedUpdatedAt)) return null;
+    // timestamptz: the same instant matches however it is written
+    const stale =
+      expectedUpdatedAt && Date.parse(row?.updatedAt ?? '') !== Date.parse(expectedUpdatedAt);
+    if (!row || stale) return null;
     this.clash(ownerId, changes.name, id);
     this.clock += 1;
     Object.assign(row, changes, { updatedAt: `2026-12-14T00:00:0${this.clock}Z` });
@@ -187,6 +192,38 @@ describe('itens homebrew de D&D 5e', () => {
     });
   });
 
+  it('mesmo se o banco deixasse ler o item de outra pessoa, editar responde not found', async () => {
+    // A repo that shows every entry, as if RLS let it through: only the owner check is left
+    const leaky = new FakeRepo(OTHER);
+    const library = new HomebrewItems(leaky);
+    const theirs = await library.create(OTHER, BLADE);
+    const loaded = theirs.homebrew!.updatedAt;
+    const { weaponKind: _, ...oldDart } = { ...BLADE.weapon, weaponKind: undefined };
+    for (const input of [
+      { ...BLADE, name: 'Mine now', updatedAt: loaded },
+      { ...BLADE, name: 'Mine now', updatedAt: '2026-01-01T00:00:00Z' },
+      { ...BLADE, name: 'Mine now', weapon: oldDart, updatedAt: loaded },
+      { ...BLADE, name: 'Mine now', weapon: oldDart, updatedAt: '2026-01-01T00:00:00Z' },
+    ]) {
+      await expect(library.update(OWNER, theirs.id, input)).rejects.toMatchObject({
+        code: 'homebrew_error_not_found',
+      });
+    }
+    expect(leaky.entries[0]).toMatchObject({ ownerId: OTHER, name: 'Moonblade' });
+  });
+
+  it('a mesma versão escrita de outro jeito não é conflito, com ou sem o tipo', async () => {
+    const { id, homebrew } = await items.create(OWNER, BLADE);
+    let version = homebrew!.updatedAt;
+    // The kind present goes straight to the database; absent, the saved one is read first
+    for (const weapon of [{ ...BLADE.weapon, weaponKind: 'melee' }, BLADE.weapon]) {
+      const updatedAt = version.replace('Z', '.000+00:00');
+      const edited = await items.update(OWNER, id, { ...BLADE, weapon, updatedAt });
+      expect(edited).toMatchObject({ weaponKind: 'melee' });
+      version = edited.homebrew!.updatedAt;
+    }
+  });
+
   it('nome repetido é conflito', async () => {
     await items.create(OWNER, BLADE);
     await expect(items.create(OWNER, { ...BLADE, name: 'MOONBLADE' })).rejects.toMatchObject({
@@ -213,6 +250,133 @@ describe('itens homebrew de D&D 5e', () => {
       'dnd5e:homebrew:item:not-a-uuid',
     ]);
     expect(found.map((i) => i.key)).toEqual([mine.key]);
+  });
+
+  describe('corpo a corpo ou à distância', () => {
+    const DART = {
+      name: 'Star dart',
+      edition: '2024',
+      category: 'weapon',
+      weapon: {
+        weaponCategory: 'simple',
+        weaponKind: 'ranged',
+        damage: { dice: '1d4', type: 'piercing' },
+        properties: ['F', 'T'],
+        range: '20/60',
+      },
+    };
+    /** What a tab opened before the field existed sends. */
+    const { weaponKind: _, ...OLD_WEAPON } = DART.weapon;
+
+    it('guarda a escolha e a devolve no item', async () => {
+      expect(await items.create(OWNER, DART)).toMatchObject({ weaponKind: 'ranged' });
+      expect(repo.entries[0].data).toMatchObject({ weapon: { weaponKind: 'ranged' } });
+    });
+
+    it('sem o campo, nada é gravado nem dito: quem lê decide pela regra de sempre', async () => {
+      const old = await items.create(OWNER, { ...DART, weapon: OLD_WEAPON });
+      expect(old).not.toHaveProperty('weaponKind');
+      const edited = await items.update(OWNER, old.id, { ...DART, weapon: OLD_WEAPON, weight: 1 });
+      expect(edited).not.toHaveProperty('weaponKind');
+      expect(repo.entries[0].data).not.toHaveProperty('weapon.weaponKind');
+    });
+
+    it('uma aba antiga que edita o dardo não o transforma em arma corpo a corpo', async () => {
+      const { id, homebrew } = await items.create(OWNER, DART);
+      const edited = await items.update(OWNER, id, {
+        ...DART,
+        weapon: { ...OLD_WEAPON, damage: { dice: '1d6', type: 'piercing' } },
+        updatedAt: homebrew!.updatedAt,
+      });
+      expect(edited).toMatchObject({ weaponKind: 'ranged', damage: { dice: '1d6' } });
+    });
+
+    /** What the route answers: a status the app understands, never an unexpected error (500). */
+    const answer = (saving: Promise<unknown>) =>
+      saving.then(
+        () => ({ status: 200, body: {} }),
+        (error: unknown) => errorToHttp(error),
+      );
+    const SWORD = {
+      ...DART,
+      weapon: { ...DART.weapon, weaponKind: 'melee', properties: ['F'], range: undefined },
+    };
+
+    it.each([
+      ['Munição numa arma corpo a corpo', SWORD, { properties: ['F', 'A'], range: '80/320' }],
+      ['o dardo sem Arremesso', DART, { properties: ['F'], range: undefined }],
+      ['Versátil no dardo', DART, { properties: ['T', 'V'], versatile: '1d6' }],
+    ])('aba antiga na versão atual, %s: pedido inválido (400)', async (_, saved, changed) => {
+      const { id, homebrew } = await items.create(OWNER, saved);
+      const weapon = { ...OLD_WEAPON, ...changed };
+      for (const updatedAt of [homebrew!.updatedAt, undefined]) {
+        expect(await answer(items.update(OWNER, id, { ...DART, weapon, updatedAt }))).toMatchObject(
+          {
+            status: 400,
+            body: {
+              error: 'common_error_invalid_request',
+              issues: [{ path: 'weapon.properties' }],
+            },
+          },
+        );
+      }
+      expect(repo.entries[0].data).toMatchObject({
+        weapon: { weaponKind: saved.weapon.weaponKind },
+      });
+    });
+
+    it('aba antiga com versão velha: desatualizada (409), com ou sem contradição', async () => {
+      const bow = { ...OLD_WEAPON, properties: ['A'] };
+      const created = await items.create(OWNER, { ...DART, weapon: bow });
+      const loaded = created.homebrew!.updatedAt;
+      // Another tab turns it into a melee dagger
+      await items.update(OWNER, created.id, { ...SWORD, updatedAt: loaded });
+      for (const weapon of [bow, OLD_WEAPON]) {
+        const renamed = { ...DART, name: 'Moon bow', weapon, updatedAt: loaded };
+        expect(await answer(items.update(OWNER, created.id, renamed))).toMatchObject({
+          status: 409,
+          body: { error: 'homebrew_error_stale' },
+        });
+      }
+      expect(repo.entries[0]).toMatchObject({
+        name: 'Star dart',
+        data: { weapon: { weaponKind: 'melee' } },
+      });
+    });
+
+    it('aba antiga numa arma já excluída: não encontrada, mesmo com contradição', async () => {
+      const { id, homebrew } = await items.create(OWNER, SWORD);
+      await items.archive(OWNER, id);
+      const weapon = { ...OLD_WEAPON, properties: ['A'] };
+      for (const updatedAt of [homebrew!.updatedAt, 'older']) {
+        expect(await answer(items.update(OWNER, id, { ...DART, weapon, updatedAt }))).toMatchObject(
+          { status: 404, body: { error: 'homebrew_error_not_found' } },
+        );
+      }
+    });
+
+    it('entrada que não passa no schema é pedido inválido também ao criar', async () => {
+      const bad = { ...DART, weapon: { ...DART.weapon, properties: [] } };
+      expect((await answer(items.create(OWNER, bad))).status).toBe(400);
+    });
+
+    it('o formulário de agora troca a escolha', async () => {
+      const { id } = await items.create(OWNER, DART);
+      const weapon = { ...DART.weapon, weaponKind: 'melee' };
+      expect(await items.update(OWNER, id, { ...DART, weapon })).toMatchObject({
+        weaponKind: 'melee',
+      });
+    });
+
+    it('arma que vira item comum, e o item de outra pessoa, seguem como antes', async () => {
+      const mine = await items.create(OWNER, DART);
+      const gear = { name: 'Star dart', edition: '2024', category: 'gear' };
+      expect(await items.update(OWNER, mine.id, gear)).not.toHaveProperty('weaponKind');
+      const theirs = await items.create(OTHER, DART);
+      await expect(
+        items.update(OWNER, theirs.id, { ...DART, weapon: OLD_WEAPON }),
+      ).rejects.toMatchObject({ code: 'homebrew_error_not_found' });
+    });
   });
 
   describe('dados guardados que não passam no schema', () => {
@@ -256,6 +420,13 @@ describe('itens homebrew de D&D 5e', () => {
         damage: { dice: '1d8', type: 'radiant' },
         homebrew: { invalid: true },
       });
+    });
+
+    it('tipo corpo a corpo ou à distância: fica o que dá para ler, some o que não dá', () => {
+      const broken = (weaponKind: string) =>
+        stored({ ...BLADE_DATA, weapon: { ...BLADE.weapon, weaponKind, versatile: '1d7' } });
+      expect(broken('ranged')).toMatchObject({ weaponKind: 'ranged', homebrew: { invalid: true } });
+      expect(broken('both')).not.toHaveProperty('weaponKind');
     });
 
     it('tipo de dano estragado não leva o dado junto', () => {

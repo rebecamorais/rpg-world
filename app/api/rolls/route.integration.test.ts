@@ -676,6 +676,22 @@ describe('POST /api/rolls (Integration)', () => {
       await save({ properties: ['2H', 'V'], versatile: '1d10' });
       expect((await roll()).status).toBe(200);
 
+      // Its author turns it from melee into ranged: the action a tab still shows is gone, and says so
+      await save({ properties: ['T'], range: '20/60' });
+      expect((await roll()).status).toBe(200);
+      await items.update(player.userId, id, {
+        ...weapon,
+        weapon: { ...weapon.weapon, properties: ['T'], range: '20/60', weaponKind: 'ranged' },
+      });
+      expect(await roll()).toMatchObject({
+        status: 400,
+        body: { error: 'roll_error_unknown_roll' },
+      });
+      const ranged = `action:gen:${key}:ranged:attack`;
+      expect(
+        (await rollAs(player, { characterId: heroId, target: 'self', what: ranged })).status,
+      ).toBe(200);
+
       // Written straight through the Data API, it no longer passes the schema: nothing rolls
       await save({ range: 'far' });
       expect(await roll()).toMatchObject({

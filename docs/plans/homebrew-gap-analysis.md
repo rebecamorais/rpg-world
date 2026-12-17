@@ -195,12 +195,58 @@ Três migrações, que só adicionam ou alargam: `20261213120000`, `202612131300
 
 ## Regras de salvar e dados estragados (#419, 16/12)
 
-- **Propriedades que não combinam são recusadas ao salvar:** Duas Mãos com Versátil, Pesada com Leve, Munição com Arremesso, Versátil ou Alcance, e Recarga sem Munição. Nenhuma arma dos dois SRDs quebra essas regras (um teste confere).
+- **Propriedades que não combinam são recusadas ao salvar:** Duas Mãos com Versátil, Pesada com Leve, Munição com Arremesso, Recarga sem Munição, e as que não são do tipo da arma ([corpo a corpo ou à distância](#corpo-a-corpo-ou-à-distância-419-1612)). Nenhuma arma dos dois SRDs quebra essas regras (um teste confere).
 - **Regra nova só vale ao salvar** (`homebrewItemInputSchema`); a leitura usa `homebrewItemStoredSchema`. Uma arma salva antes continua rolando, e o formulário só pede a correção quando a pessoa for editar.
 - **Um campo estragado não leva os outros:** o item aparece com os campos que ainda valem e a marca de dados estragados, o formulário abre com eles (com o padrão no que não deu para ler) e nenhuma ação gerada dos dados dele rola (`roll_error_item_data_invalid`). Uma ação que a pessoa salvou na ficha continua rolando: a fórmula é dela, não do item.
 - **Remover da mochila um item arquivado** pede confirmação, porque não volta, e só avisa que saiu depois da resposta do servidor. Cada item tem o seu aviso, e um segundo toque não manda outro pedido.
 - **Erros do formulário** não são mais um `role="alert"` cada um: o foco vai para o primeiro campo com erro, e cada campo é descrito pelo seu (item da #420).
-- **Em aberto:** uma arma à distância sem munição (tipo dardo) ainda não tem como ser descrita; pede um campo novo no dado da arma.
+
+## Corpo a corpo ou à distância (#419, 16/12)
+
+**Aprovado pela dona em 16/12.** Toda arma é corpo a corpo ou à distância, e isso não sai das propriedades: a adaga e o dardo têm as duas Acuidade e Arremesso. Antes, o app deduzia pela Munição, com o dardo do SRD como exceção fixa, e um dardo homebrew virava arma corpo a corpo.
+
+**As regras** (página do PDF):
+
+| Regra                                                                                             | SRD 5.1 (2014) | SRD 5.2.1 (2024) |
+| ------------------------------------------------------------------------------------------------- | -------------- | ---------------- |
+| Toda arma é classificada como corpo a corpo ou à distância                                        | p. 64          | p. 89            |
+| Os quatro grupos da tabela de armas (a fonte de `weapon-bases.ts`)                                | p. 65 e 66     | p. 91            |
+| O alcance vem com Munição ou Arremesso                                                            | p. 65          | p. 90            |
+| Arremesso usa o atributo do corpo a corpo só "se a arma for corpo a corpo"                        | p. 65          | p. 90            |
+| Ataque com arma à distância usa Destreza; Acuidade deixa escolher                                 | p. 64, 94      | p. 89            |
+| Arma à distância usada corpo a corpo é improvisada                                                | p. 64, 65      | p. 90            |
+| Versátil é "para um ataque corpo a corpo"                                                         | p. 65          | p. 90            |
+| Pesada: desvantagem com Força abaixo de 13 (corpo a corpo) ou Destreza abaixo de 13 (à distância) | não é por tipo | p. 89            |
+
+**Como ficou:**
+
+- **Uma resposta só:** `weaponKindOf` (`shared/systems/dnd5e/actions/weapon-bases.ts`), para o SRD e o homebrew. Vale a tabela do livro; fora dela, o que o autor escolheu (`weapon.weaponKind`: `melee` ou `ranged`); sem escolha, o que o app sempre deduziu. As formas de ataque, o atributo, a regra de Pesada de 2024 e a validação leem dali. A exceção do dardo acabou.
+- **Formas:** à distância gera uma ação só, `ranged`, mesmo com Arremesso (o dardo do SRD já era assim, e o id salvo não muda); corpo a corpo gera `melee`, e `thrown` com Arremesso.
+- **Arma à distância sem Munição nem Arremesso não é aceita** ao salvar: nos dois livros o alcance só vem com uma das duas. Um arco que faz as próprias flechas marca Munição, como o Arco de Energia (SRD 5.2.1, p. 220), feito de um arco longo ou curto; o app não conta munição.
+- **Por tipo, ao salvar:** Versátil e Alcance só em corpo a corpo, Munição só à distância.
+- **Arma salva antes** (sem o campo): continua com as mesmas ações, e nada é gravado por ela. `assumedWeaponKind` é o único lugar que deduz: com Munição, à distância; sem, corpo a corpo. Arremesso sem Munição é o único caso duvidoso (adaga ou dardo): o formulário diz o que está assumindo e que é um palpite, e só grava o que a pessoa salvar. Na lista, só esse caso leva a nota "corpo a corpo ou à distância não escolhido", para achar os dardos antigos.
+- **Aba antiga no servidor novo:** o campo é opcional na entrada. Criar por ela é como antes; editar por ela uma arma que já diz o tipo **mantém** o tipo salvo, e as propriedades que não cabem nele são recusadas como pedido inválido (400). Uma versão velha é recusada antes disso, como desatualizada (409), para a aba oferecer a versão nova.
+- **Desfazer o deploy:** o alvo seguro é o commit do [expand](#compatibilidade-antes-do-tipo-da-arma-expand-da-419-1712) (`feat/arma-tipo-compativel`), que vai para produção antes deste. Nele a arma guarda o tipo ao ser editada, rola igual quando o tipo é o que as propriedades indicam, e o dardo à distância aparece como dado estragado, sem nenhuma ação, até esta versão voltar. Voltar para qualquer SHA sem o expand (a `main` até `168e606d`, inclusive) ainda mostra essas armas como dados estragados (o schema de lá é `strict`), e salvar uma delas ali apaga a escolha: um dardo à distância volta como arma corpo a corpo com Arremesso.
+- **Trocar o tipo** muda as formas: a ação salva no lugar de uma que sumiu continua na Batalha, ao lado da nova; a forma oculta que sumiu não esconde a nova; rolar uma que sumiu, de uma aba aberta antes, diz que a rolagem não existe (antes dizia que o item não estava equipado).
+
+**O que ainda não lê o tipo porque o app ainda não aplica:** Ataque Furtivo, estilos de luta (Arqueirismo, Combate com Armas Grandes) e a escolha de maestrias do Bárbaro. Quando vierem, usam `weaponKindOf`. As proficiências de 2024 (Monge, Ladino) são por Acuidade e Leve, não por tipo.
+
+_In English: every weapon is melee or ranged, said by the SRD tables or chosen by a homebrew weapon's author, and read in one place (`weaponKindOf`). Weapons saved before the field keep the same actions; the form says what it assumes and writes it only on save. A ranged weapon needs Ammunition or Thrown, as in both books._
+
+## Compatibilidade antes do tipo da arma (expand da #419, 17/12)
+
+_Nesta branch o expand já entrou por merge; "esta versão", abaixo, é o expand sozinho, o alvo de um rollback. In this branch the expand step is merged in; "this version" below means the expand step alone, the rollback target._
+
+A #419 (PR #435) grava `weapon.weaponKind` (`melee` ou `ranged`) nas armas homebrew. Em qualquer versão sem este passo (a `main` até `168e606d`, inclusive) o schema é `strict`: uma arma salva com o campo aparece como dado estragado, e salvá-la por essa versão apagaria a escolha, e um dardo à distância voltaria como arma corpo a corpo com Arremesso (regra HB-W1 da dona: nunca reinterpretar em silêncio uma arma salva). Este passo vai para produção **antes** da #435 e vira o alvo seguro de um rollback dela.
+
+- **O campo é aceito e guardado**, sem mudar a tela: `weaponKind` opcional no schema da arma (ainda `strict`), na leitura e na entrada; o resgate de dados estragados o mantém. Nada grava o campo por conta própria.
+- **Editar por esta versão mantém o tipo salvo:** o formulário daqui não manda o campo, e `HomebrewItems.update` repõe o gravado (o mesmo código da #435). Uma versão velha é recusada antes, como desatualizada (409). Com o tipo presente, valem as regras de salvar por tipo da #435 (Versátil e Alcance só corpo a corpo, Munição só à distância, à distância precisa de Munição ou Arremesso); sem ele, as regras de antes, com os mesmos ids de erro que o formulário conhece.
+- **Rolar:** esta versão monta as ações pelas propriedades (`assumedWeaponKind`: com Munição, à distância; sem, corpo a corpo). Quando o tipo salvo é o mesmo, as ações são idênticas às de uma arma sem o campo (um teste confere as 1024 combinações de propriedades). Quando é outro (o dardo: à distância sem Munição), a arma aparece como dado estragado e não gera nenhuma ação, em vez de rolar como corpo a corpo. Volta a rolar certo com a #435.
+- **Regras do SRD:** "toda arma é classificada como corpo a corpo ou à distância" (SRD 5.1, p. 64; SRD 5.2.1, p. 89); Versátil é para ataque corpo a corpo e Munição para ataque à distância (SRD 5.1, p. 64-65; SRD 5.2.1, p. 89-90); o alcance vem com Munição ou Arremesso (SRD 5.1, p. 65; SRD 5.2.1, p. 90).
+- **Aceito, só na janela do deploy ou de um rollback, sem perder nada:** uma contradição com o tipo salvo vinda do formulário desta versão (ou de uma aba aberta antes) aparece só como o erro genérico "Dados inválidos", sem apontar o campo, porque este formulário não conhece esses ids. E o dardo salvo pela #435 mostra aqui o texto de "parte dos dados foi deixada de fora", embora nada tenha sido descartado: é o aviso de dado estragado que esta versão tem.
+- **Sem migração.** O dado já é `jsonb`.
+
+_In English: this expand step lets the version before #435 read, keep and save `weapon.weaponKind` without any screen change. Editing keeps the saved kind (a stale version is refused first, 409). A weapon whose saved kind matches what its properties imply rolls exactly as before; one that doesn't (a ranged dart) is shown as damaged and has no actions, never a melee attack. It must deploy before #435, and its SHA is the safe rollback target for #435: any SHA without this step (main up to 168e606d included) still shows such weapons as damaged, and saving one there drops the kind. Accepted for that window: a kind conflict from this version's form shows only the generic "Invalid data", and the #435 dart shows the "part of the data left out" text although nothing was dropped._
 
 ## Riscos conhecidos
 

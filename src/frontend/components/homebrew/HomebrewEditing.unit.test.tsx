@@ -255,6 +255,80 @@ describe('a entrada mudou em outro lugar', () => {
   });
 });
 
+const choose = async (dialog: ReturnType<typeof within>, kind: string) => {
+  await userEvent.click(dialog.getByRole('combobox', { name: t.form.weaponKind }));
+  await userEvent.click(screen.getByRole('option', { name: kind }));
+};
+
+describe('arma salva antes da escolha entre corpo a corpo e à distância', () => {
+  const edit = async (item: object) => {
+    api.get.mockResolvedValue([{ ...blade, ...item }]);
+    renderWithProviders(<HomebrewItemsSection query="" />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit Moonblade' }));
+    const dialog = within(screen.getByRole('dialog', { name: t.form.editTitle }));
+    return { dialog, kind: dialog.getByRole('combobox', { name: t.form.weaponKind }) };
+  };
+  const assumed = (kind: string) => t.form.weaponKindAssumed.replace('{kind}', kind);
+
+  it('diz o que o app assume, e só grava quando a pessoa salva', async () => {
+    const { dialog, kind } = await edit({});
+    expect(kind).toHaveTextContent('Melee');
+    expect(kind).toHaveAccessibleDescription(assumed('Melee'));
+    expect(api.put).not.toHaveBeenCalled();
+    api.put.mockResolvedValueOnce(blade);
+    await userEvent.click(dialog.getByText(t.form.saveChanges));
+    expect(putBody()).toMatchObject({ weapon: { weaponKind: 'melee' } });
+  });
+
+  it('de Arremesso sem Munição: diz que é um palpite, e a pessoa escolhe', async () => {
+    const { dialog, kind } = await edit({ properties: ['F', 'T'], range: '20/60' });
+    expect(kind).toHaveTextContent('Melee');
+    expect(kind).toHaveAccessibleDescription(t.form.weaponKindGuess);
+    await choose(dialog, 'Ranged');
+    expect(kind).toHaveAccessibleDescription(t.form.weaponKindHint);
+    api.put.mockResolvedValueOnce(blade);
+    await userEvent.click(dialog.getByText(t.form.saveChanges));
+    expect(putBody()).toMatchObject({ weapon: { weaponKind: 'ranged', properties: ['F', 'T'] } });
+  });
+
+  it.each([
+    ['de Arremesso sem a escolha', { properties: ['F', 'T'] }, true],
+    ['de Arremesso com a escolha', { properties: ['F', 'T'], weaponKind: 'ranged' }, false],
+    ['sem dúvida do que é', { properties: ['F'] }, false],
+  ])('na lista, a arma %s: marca que falta escolher (%s)', async (_, item, marked) => {
+    api.get.mockResolvedValue([{ ...blade, ...item }]);
+    renderWithProviders(<HomebrewItemsSection query="" />);
+    const row = (await screen.findByText('Moonblade')).closest('li')!;
+    expect(row.textContent!.includes(t.weaponKindUnset)).toBe(marked);
+  });
+
+  it('sem escolher, o assumido acompanha a Munição, como sempre foi', async () => {
+    const { dialog, kind } = await edit({});
+    await userEvent.click(dialog.getByLabelText('Ammunition'));
+    expect(kind).toHaveTextContent('Ranged');
+    expect(kind).toHaveAccessibleDescription(assumed('Ranged'));
+  });
+
+  it('a que já diz mostra a própria escolha', async () => {
+    const { kind } = await edit({ weaponKind: 'ranged', properties: ['T'], range: '20/60' });
+    expect(kind).toHaveTextContent('Ranged');
+    expect(kind).toHaveAccessibleDescription(t.form.weaponKindHint);
+  });
+
+  it('item comum que vira arma começa como uma arma nova, sem nada assumido', async () => {
+    api.get.mockResolvedValue([
+      { ...blade, category: 'gear', damage: null, properties: [], weaponCategory: undefined },
+    ]);
+    renderWithProviders(<HomebrewItemsSection query="" />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit Moonblade' }));
+    const dialog = within(screen.getByRole('dialog', { name: t.form.editTitle }));
+    await userEvent.click(dialog.getByRole('combobox', { name: t.form.category }));
+    await userEvent.click(screen.getByRole('option', { name: t.form.categories.weapon }));
+    const kind = dialog.getByRole('combobox', { name: t.form.weaponKind });
+    expect(kind).toHaveAccessibleDescription(t.form.weaponKindHint);
+  });
+});
+
 describe('erros do formulário', () => {
   it('o foco vai para o primeiro campo com erro, e o erro o descreve', async () => {
     renderWithProviders(<HomebrewItemsSection query="" />);
@@ -329,11 +403,34 @@ describe('erros do formulário', () => {
     await userEvent.type(dice, '2 D6');
     await userEvent.click(dialog.getByLabelText('Ammunition'));
     await userEvent.type(dialog.getByLabelText(t.form.range), '80 / 320');
+    await choose(dialog, 'Ranged');
     api.post.mockResolvedValueOnce(blade);
     await userEvent.click(dialog.getByText(t.form.create));
     expect(api.post.mock.calls[0][1]).toMatchObject({
-      weapon: { damage: { dice: '2d6' }, range: '80/320' },
+      weapon: { damage: { dice: '2d6' }, range: '80/320', weaponKind: 'ranged' },
     });
+  });
+
+  it('Munição numa arma corpo a corpo: o erro fica no tipo, e escolher À distância resolve', async () => {
+    renderWithProviders(<HomebrewItemsSection query="" />);
+    await userEvent.click(await screen.findByRole('button', { name: t.new }));
+    const dialog = within(screen.getByRole('dialog', { name: t.form.createTitle }));
+    await userEvent.type(dialog.getByLabelText(t.form.name), 'Star bow');
+    await userEvent.click(dialog.getByLabelText('Ammunition'));
+    await userEvent.type(dialog.getByLabelText(t.form.range), '80/320');
+    await userEvent.click(dialog.getByText(t.form.create));
+    const error = t.form.propertyConflicts['melee-ammunition'];
+    const kind = dialog.getByRole('combobox', { name: t.form.weaponKind });
+    expect(kind).toHaveFocus();
+    expect(kind).toBeInvalid();
+    expect(kind).toHaveAccessibleDescription(`${t.form.weaponKindHint} ${error}`);
+    expect(dialog.getByLabelText('Ammunition')).toHaveAccessibleDescription(error);
+    expect(dialog.getAllByText(error)).toHaveLength(1);
+    expect(api.post).not.toHaveBeenCalled();
+
+    await choose(dialog, 'Ranged');
+    expect(kind).toBeValid();
+    expect(dialog.getByLabelText('Ammunition')).toBeValid();
   });
 
   it('a magia também leva o foco ao primeiro erro', async () => {

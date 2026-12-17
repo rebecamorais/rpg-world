@@ -2496,6 +2496,14 @@
       "weapon": "Weapon",
       "weaponCategory": "Weapon category",
       "weaponCategoryHint": "Decides which proficiency adds to the attack.",
+      "weaponKind": "Melee or ranged",
+      "weaponKinds": {
+        "melee": "Melee",
+        "ranged": "Ranged"
+      },
+      "weaponKindHint": "A melee weapon can also be Thrown, like a dagger. A ranged one only attacks at a distance, like a bow or a dart, with Dexterity (or Strength too, with Finesse).",
+      "weaponKindAssumed": "This weapon doesn't say which one it is, so the app treats it as: {kind}. Saving the form records what is chosen here.",
+      "weaponKindGuess": "This weapon doesn't say which one it is. The app treats it as melee that can also be thrown, like a dagger. If it is only for throwing, like a dart, choose Ranged. Saving the form records what is chosen here.",
       "damage": "Damage",
       "damageType": "Damage type",
       "diceHint": "Dice like 1d8 or 2d6, or a fixed number. The ability modifier is added by the sheet.",
@@ -2520,11 +2528,14 @@
         "two-handed-versatile": "Two-Handed and Versatile contradict each other: keep one.",
         "heavy-light": "Heavy and Light contradict each other: keep one.",
         "ammunition-thrown": "A weapon that uses Ammunition isn't Thrown: keep one.",
-        "ammunition-versatile": "Versatile is for melee weapons: remove it or Ammunition.",
-        "ammunition-reach": "Reach is for melee weapons: remove it or Ammunition.",
+        "ranged-versatile": "Versatile is for melee weapons: remove it, or choose Melee.",
+        "ranged-reach": "Reach is for melee weapons: remove it, or choose Melee.",
+        "ranged-alone": "A ranged weapon needs Ammunition or Thrown, with its range: mark one, or choose Melee.",
+        "melee-ammunition": "Ammunition is for ranged weapons: remove it, or choose Ranged.",
         "loading-alone": "Loading only applies to a weapon with Ammunition."
       }
     },
+    "weaponKindUnset": "Melee or ranged not chosen",
     "addSection": "My homebrew",
     "create": "Create homebrew item",
     "categories": {
