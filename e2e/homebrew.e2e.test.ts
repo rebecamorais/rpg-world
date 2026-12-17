@@ -248,9 +248,11 @@ test.describe('homebrew: armas e itens próprios (#91)', () => {
     const id = await fighterWith(page, entryId);
     const expectNoAttack = async () => {
       await page.goto(characterUrl(id, '/battle'));
-      await expect(
-        page.getByRole('button', { name: /^To hit .*Roll Attack: Unarmed Strike/ }),
-      ).toBeVisible();
+      // The Battle opens on Checks only once the sheet is read and it has no action at all
+      await expect(page.getByRole('tab', { name: 'Checks' })).toHaveAttribute(
+        'aria-selected',
+        'true',
+      );
       await expect(attacksOf(page, 'Star dart')).toHaveCount(0);
     };
     await expectNoAttack();
