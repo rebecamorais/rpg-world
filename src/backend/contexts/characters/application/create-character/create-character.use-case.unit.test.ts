@@ -65,6 +65,12 @@ describe('CreateCharacterUseCase ', () => {
     });
   });
 
+  it.each(['pc', 'npc'] as const)('ficha nova (%s) nasce com a CA automática', async (kind) => {
+    await useCase.execute({ id: 'new-1', name: 'Arani', ownerUsername: 'user1', kind });
+
+    expect((await repo.findById('new-1'))!.toJSON()).toMatchObject({ ac: 10, acAutomatic: true });
+  });
+
   it('cria ficha de inimigo com kind npc; sem kind é pc', async () => {
     await useCase.execute({ id: 'npc-1', name: 'Goblin', ownerUsername: 'gm', kind: 'npc' });
     await useCase.execute({ id: 'pc-1', name: 'Arani', ownerUsername: 'gm' });

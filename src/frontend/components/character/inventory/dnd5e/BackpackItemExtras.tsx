@@ -2,11 +2,22 @@
 
 import { useTranslations } from 'next-intl';
 
+import { UntrainedArmorWarning } from '@frontend/components/character/stats/dnd5e/UntrainedArmorWarning';
+import { useArmorClass } from '@frontend/components/character/stats/dnd5e/useArmorClass';
 import { Button } from '@frontend/components/ui/button';
 import { AppIcon } from '@frontend/components/ui/icon';
+import { useLoadedCharacter } from '@frontend/context/CharacterContext';
 import { type InventoryItem, isPendingEntry } from '@frontend/hooks/useInventory';
 
 import { WeaponActions } from './WeaponActions';
+
+/** On an equipped armor or shield the character isn't trained with, what that does. */
+function EquippedArmorWarning({ entry, name }: { entry: InventoryItem; name: string }) {
+  const { edition } = useLoadedCharacter();
+  const found = useArmorClass().untrained.find(({ ref }) => ref === entry.ref);
+  if (!found) return null;
+  return <UntrainedArmorWarning name={name} type={found.type} edition={edition} />;
+}
 
 /** What can be equipped: weapons, armor and shields (rolls design, section 5). */
 const EQUIPPABLE: readonly string[] = ['weapon', 'armor', 'shield'];
@@ -42,6 +53,9 @@ export function BackpackItemExtras({
         {entry.equipped && <AppIcon name="Check" aria-hidden="true" />}
         {entry.equipped ? t('equipped') : t('equip')}
       </Button>
+      {entry.equipped && item.category !== 'weapon' && (
+        <EquippedArmorWarning entry={entry} name={name} />
+      )}
       {item.category === 'weapon' && <WeaponActions entry={entry} item={item} />}
     </div>
   );

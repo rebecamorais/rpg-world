@@ -802,6 +802,57 @@
     "adjustHpEnter": "Enter applies: {action}",
     "hitPointsHint": "At 0 you fall. Temporary HP is lost first, and healing does not restore it."
   },
+  "armorClass": {
+    "title": "Armor class",
+    "description": "Where this character's AC comes from.",
+    "automatic": "Automatic",
+    "manual": "Manual",
+    "open": "{state}: where the AC comes from",
+    "openWithWarning": "{state}: where the AC comes from. Needs your attention",
+    "unknown": "Unknown",
+    "loading": "Loading…",
+    "follow": "Use automatic ({value})",
+    "followUnknown": "Use automatic",
+    "byHand": "Set by hand",
+    "calculation": "Automatic calculation",
+    "total": "Total",
+    "parts": {
+      "unarmored": "No armor",
+      "dexterityMax": "Dexterity (at most +{max})"
+    },
+    "formulas": {
+      "barbarian": "Unarmored Defense (Barbarian)",
+      "monk": "Unarmored Defense (Monk)",
+      "draconic-2014": "Draconic Resilience",
+      "draconic-2024": "Draconic Resilience"
+    },
+    "reasons": {
+      "several-armors": "More than one armor is equipped: {items}. Only one can be worn at a time, so unequip the others in the inventory.",
+      "several-shields": "More than one shield is equipped: {items}. Only one can be used at a time, so unequip the others in the inventory.",
+      "unknown-armor": "{items} doesn't say which armor it is made from, so its AC isn't known. Set the AC by hand.",
+      "missing-item": "An equipped item is no longer in the catalog ({items}), and it could be armor. Remove it from the inventory, or set the AC by hand.",
+      "items-unknown": "The inventory couldn't be loaded, so what is equipped isn't known.",
+      "class-unknown": "The class data couldn't be loaded, so its rules aren't known. Reload the page to try again.",
+      "unreadable-ability": "One of the attributes on this sheet isn't a number. Fix it to get the AC calculated.",
+      "unreadable-sheet": "Something saved on this sheet can't be read, so the AC can't be calculated. Set it by hand."
+    },
+    "notCounted": "Not counted",
+    "gaps": {
+      "magicBonus": "{item}: the magic bonus of +{value}.",
+      "lowerFormula": "{formula}: it would give {total}.",
+      "formulaWithoutShield": "{formula}: it doesn't work while a shield is equipped.",
+      "formulaWithoutEdition": "{formula}: this sheet has no rules edition, so it doesn't follow its class. Choose the edition to count it.",
+      "severalClasses": "Class formulas such as Unarmored Defense: the class field names more than one class.",
+      "effects": "Spells such as Mage Armor, other magic items and fighting styles. If one applies, set the AC by hand.",
+      "trainingUnchecked": "Armor training: the class field names more than one class, so the sheet doesn't check it. Every armor and shield counts.",
+      "subclassUnknown": "{formula}: the subclass “{subclass}” isn't one the app knows, so it doesn't count. Write the subclass's name as the book does to count it."
+    },
+    "untrained": {
+      "proficiency2014": "Not proficient with {item}: disadvantage on checks, saving throws and attack rolls with Strength or Dexterity, and no spellcasting. The AC doesn't change. If that's wrong, add it under Proficiencies.",
+      "armor2024": "Not trained with {item}: disadvantage on every D20 Test with Strength or Dexterity, and no spellcasting. The AC doesn't change. If that's wrong, add it under Proficiencies.",
+      "shield2024": "Not trained with {item}: it adds nothing to the AC. If that's wrong, add it under Proficiencies."
+    }
+  },
   "hitDiceRemaining": {
     "label": "Hit dice remaining"
   },

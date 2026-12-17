@@ -802,6 +802,57 @@
     "adjustHpEnter": "Enter aplica: {action}",
     "hitPointsHint": "Com 0, você cai. O PV temporário é perdido primeiro, e cura não o recupera."
   },
+  "armorClass": {
+    "title": "Classe de Armadura",
+    "description": "De onde vem a CA deste personagem.",
+    "automatic": "Automática",
+    "manual": "Manual",
+    "open": "{state}: de onde vem a CA",
+    "openWithWarning": "{state}: de onde vem a CA. Precisa da sua atenção",
+    "unknown": "Desconhecida",
+    "loading": "Carregando…",
+    "follow": "Usar a automática ({value})",
+    "followUnknown": "Usar a automática",
+    "byHand": "Definir à mão",
+    "calculation": "Cálculo automático",
+    "total": "Total",
+    "parts": {
+      "unarmored": "Sem armadura",
+      "dexterityMax": "Destreza (no máximo +{max})"
+    },
+    "formulas": {
+      "barbarian": "Defesa sem Armadura (Bárbaro)",
+      "monk": "Defesa sem Armadura (Monge)",
+      "draconic-2014": "Resiliência Dracônica",
+      "draconic-2024": "Resiliência Dracônica"
+    },
+    "reasons": {
+      "several-armors": "Há mais de uma armadura equipada: {items}. Só dá para vestir uma por vez: desequipe as outras no inventário.",
+      "several-shields": "Há mais de um escudo equipado: {items}. Só dá para usar um por vez: desequipe os outros no inventário.",
+      "unknown-armor": "{items} não diz de qual armadura é feita, então a CA dela não é conhecida. Defina a CA à mão.",
+      "missing-item": "Um item equipado saiu do catálogo ({items}) e pode ser uma armadura. Remova-o do inventário ou defina a CA à mão.",
+      "items-unknown": "Não deu para carregar o inventário, então não se sabe o que está equipado.",
+      "class-unknown": "Não deu para carregar os dados da classe, então as regras dela não são conhecidas. Recarregue a página para tentar de novo.",
+      "unreadable-ability": "Um dos atributos desta ficha não é um número. Corrija para a CA ser calculada.",
+      "unreadable-sheet": "Algo salvo nesta ficha não pode ser lido, então a CA não pode ser calculada. Defina-a à mão."
+    },
+    "notCounted": "Não entra na conta",
+    "gaps": {
+      "magicBonus": "{item}: o bônus mágico de +{value}.",
+      "lowerFormula": "{formula}: daria {total}.",
+      "formulaWithoutShield": "{formula}: não vale com um escudo equipado.",
+      "formulaWithoutEdition": "{formula}: esta ficha não tem edição das regras, então não segue a classe. Escolha a edição para ela contar.",
+      "severalClasses": "Fórmulas de classe, como a Defesa sem Armadura: o campo da classe cita mais de uma.",
+      "effects": "Magias como Armadura Arcana, outros itens mágicos e estilos de luta. Se algum valer, defina a CA à mão.",
+      "trainingUnchecked": "Treino com armadura: o campo da classe cita mais de uma, então a ficha não confere. Toda armadura e escudo contam.",
+      "subclassUnknown": "{formula}: a subclasse “{subclass}” não é uma que o app conhece, então não conta. Escreva o nome da subclasse como no livro para ela contar."
+    },
+    "untrained": {
+      "proficiency2014": "Sem proficiência com {item}: desvantagem em testes, salvaguardas e ataques de Força ou Destreza, e não dá para conjurar magias. A CA não muda. Se não for o caso, adicione em Proficiências.",
+      "armor2024": "Sem treino com {item}: desvantagem em todo Teste de D20 de Força ou Destreza, e não dá para conjurar magias. A CA não muda. Se não for o caso, adicione em Proficiências.",
+      "shield2024": "Sem treino com {item}: não soma nada à CA. Se não for o caso, adicione em Proficiências."
+    }
+  },
   "hitDiceRemaining": {
     "label": "Dados de vida restantes"
   },

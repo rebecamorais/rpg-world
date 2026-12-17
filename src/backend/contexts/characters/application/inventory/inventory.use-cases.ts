@@ -112,6 +112,7 @@ export class AddInventoryItemUseCase {
       equipped,
     );
     if (!entry) throw new CharacterError(CharacterErrorCodes.CONTAINER_NOT_FOUND);
+    if (entry.equipped) await this.characters.announceEquipment(characterId);
 
     const [item] = await this.items.findByKeys([ref], locale);
     return { ...entry, item: item ?? null };
@@ -166,6 +167,7 @@ export class SetInventoryItemEquippedUseCase {
     if (!(await this.inventory.setEquipped(characterId, itemId, equipped))) {
       throw new CharacterError(CharacterErrorCodes.ITEM_NOT_FOUND);
     }
+    await this.characters.announceEquipment(characterId);
     return { equipped };
   }
 }
@@ -234,6 +236,7 @@ export class RemoveInventoryItemUseCase {
     if (!(await this.inventory.remove(characterId, itemId))) {
       throw new CharacterError(CharacterErrorCodes.ITEM_NOT_FOUND);
     }
+    await this.characters.announceEquipment(characterId);
   }
 }
 

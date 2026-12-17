@@ -30,5 +30,9 @@ export function characterChanges(
     }
   }
 
+  // To the server an `ac` on its own is a number set by hand: a sheet that went back to automatic
+  // after typing one says so
+  if ('ac' in changes && edits.acAutomatic !== undefined) changes.acAutomatic = edits.acAutomatic;
+
   return changes as Partial<DnD5eCharacter>;
 }

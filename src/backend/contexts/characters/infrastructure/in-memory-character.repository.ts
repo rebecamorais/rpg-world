@@ -68,6 +68,9 @@ export class InMemoryCharacterRepository implements CharacterRepo {
     return true;
   }
 
+  // Nobody listens to the memory
+  async announceEquipment(): Promise<void> {}
+
   private write(character: Character): void {
     const sheet = sheetFields(character);
     const stored = this.characters.get(character.id);

@@ -484,4 +484,65 @@ describe('inventory use cases', () => {
       expect(repo.find).not.toHaveBeenCalled();
     });
   });
+
+  // The tracker hears about the sheet's row, not about its items
+  describe('avisa quem mostra a CA da ficha', () => {
+    const armor = { ...dagger, category: 'armor' } as ItemDto;
+    const stack = { id: 'i1', containerId: 'bag', ref: DAGGER, quantity: 1 };
+    const add = (equipped?: boolean) =>
+      new AddInventoryItemUseCase(characters, repo, catalog).execute('char-1', 'owner-1', {
+        ref: DAGGER,
+        containerId: 'bag',
+        quantity: 1,
+        equipped,
+      });
+    let announced: ReturnType<typeof vi.spyOn>;
+
+    beforeEach(() => {
+      announced = vi.spyOn(characters, 'announceEquipment');
+      catalog.find.mockReturnValue(armor);
+      repo.find.mockResolvedValue({
+        containers: [],
+        items: [{ ...stack, equipped: false }],
+      });
+    });
+
+    it('depois de equipar e de remover', async () => {
+      await new SetInventoryItemEquippedUseCase(characters, repo, catalog).execute(
+        'char-1',
+        'owner-1',
+        'i1',
+        true,
+      );
+      expect(announced).toHaveBeenCalledExactlyOnceWith('char-1');
+      await new RemoveInventoryItemUseCase(characters, repo).execute('char-1', 'owner-1', 'i1');
+      expect(announced).toHaveBeenCalledTimes(2);
+    });
+
+    it('ao adicionar, só o que entra equipado (o desfazer)', async () => {
+      repo.addItem.mockResolvedValue(stack);
+      await add();
+      expect(announced).not.toHaveBeenCalled();
+      repo.addItem.mockResolvedValue({ ...stack, equipped: true });
+      await add(true);
+      expect(announced).toHaveBeenCalledExactlyOnceWith('char-1');
+    });
+
+    it('nada é avisado quando nada foi gravado', async () => {
+      repo.setEquipped.mockResolvedValue(false);
+      repo.remove.mockResolvedValue(false);
+      await expect(
+        new SetInventoryItemEquippedUseCase(characters, repo, catalog).execute(
+          'char-1',
+          'owner-1',
+          'i1',
+          true,
+        ),
+      ).rejects.toThrow();
+      await expect(
+        new RemoveInventoryItemUseCase(characters, repo).execute('char-1', 'owner-1', 'i1'),
+      ).rejects.toThrow();
+      expect(announced).not.toHaveBeenCalled();
+    });
+  });
 });
