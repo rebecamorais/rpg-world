@@ -3,7 +3,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { GET } from './route';
 
 const databaseCheck = vi.fn();
-const flagStoreCheck = vi.fn();
 const createAdmin = vi.fn();
 
 vi.mock('server-only', () => ({}));
@@ -18,12 +17,6 @@ vi.mock('@backend/shared/infrastructure/repositories/supabase-database-probe', (
     check = databaseCheck;
   },
 }));
-vi.mock('@backend/shared/infrastructure/services/maintenance-flag-store-probe', () => ({
-  MaintenanceFlagStoreProbe: class {
-    name = 'flag-store';
-    check = flagStoreCheck;
-  },
-}));
 
 describe('GET /api/health', () => {
   beforeEach(() => {
@@ -31,10 +24,9 @@ describe('GET /api/health', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     createAdmin.mockReturnValue({});
     databaseCheck.mockResolvedValue(undefined);
-    flagStoreCheck.mockResolvedValue(undefined);
   });
 
-  it('responde 200 sem cache quando o banco e a flag respondem', async () => {
+  it('responde 200 sem cache quando o banco responde', async () => {
     const res = await GET();
 
     expect(res.status).toBe(200);
@@ -49,15 +41,6 @@ describe('GET /api/health', () => {
 
     expect(res.status).toBe(503);
     expect(res.headers.get('cache-control')).toBe('no-store');
-    expect(await res.text()).toBe(JSON.stringify({ status: 'unavailable' }));
-  });
-
-  it('responde 503 sem detalhes quando o store da flag falha', async () => {
-    flagStoreCheck.mockRejectedValue(new Error('Global Config item "flags" not found'));
-
-    const res = await GET();
-
-    expect(res.status).toBe(503);
     expect(await res.text()).toBe(JSON.stringify({ status: 'unavailable' }));
   });
 
