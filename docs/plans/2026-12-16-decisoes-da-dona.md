@@ -1,0 +1,61 @@
+# Decisões da dona para este ciclo
+
+**Data da aprovação:** 2026-12-16, pela Rebeca
+**Issues:** [#91](https://github.com/rebecamorais/rpg-world/issues/91), [#181](https://github.com/rebecamorais/rpg-world/issues/181), [#400](https://github.com/rebecamorais/rpg-world/issues/400), [#419](https://github.com/rebecamorais/rpg-world/issues/419)
+**O que este doc é:** o registro do que foi decidido e por quê. O que já foi feito fica no plano de cada parte, no PR que a entrega; este doc não guarda andamento.
+
+As sete valem sem nova pergunta. Aprovar o comportamento **não** aprova merge, deploy nem migration em produção: isso é pedido à parte, a cada entrega.
+
+## FICHA-5: Magia de Pacto tem reserva própria
+
+- Os espaços do bruxo ficam separados dos espaços comuns, com círculo, total e restantes.
+- Progressão e recuperação seguem o SRD da edição da ficha; aparecem onde a ficha já mostra magia e nos descansos, sem aba nova.
+- Ficha existente não perde nem muda dado nenhum sozinha.
+- **Por quê:** misturar as duas reservas em `spellSlots` faz a Batalha dizer "sem espaços" para um bruxo que tem, e quebra no dia da multiclasse.
+- **Fora:** multiclasse calculada e conjuração que gasta espaço (R400 continua: rolar um ataque de magia não gasta nada).
+- **Onde:** [mapa de classes](../class-sheet-map.md#decisões).
+
+## HB-W1: arma corpo a corpo ou à distância é um campo
+
+- Uma classificação explícita, que não depende de simples ou marcial, munição, arremesso, acuidade, alcance estendido nem distância.
+- Uma arma à distância sem munição (o dardo) passa a poder ser criada.
+- Arma já salva, sem o campo, continua rolando exatamente como hoje; o app não a reinterpreta em silêncio.
+- **Por quê:** hoje o app deduz "à distância" da munição, e o dardo é uma exceção escrita no código.
+- **Onde:** [homebrew-gap-analysis.md](homebrew-gap-analysis.md).
+
+## FICHA-12: a CA é calculada, e o número manual vence
+
+- A conta sai dos itens equipados e das mecânicas que a ficha conhece.
+- **Toda CA salva hoje vira valor manual explícito.** Nenhuma ficha muda de CA no deploy.
+- A ficha mostra qual das duas vale, de onde vem o número, e deixa voltar ao automático.
+- Sem dado para calcular, diz por quê. Nunca inventa um valor plausível.
+- **Onde:** [armadura-homebrew-preparo.md](2026-12-14-armadura-homebrew-preparo.md) (A3 a A5).
+
+## AC-F: fórmulas de classe
+
+- Entram as que o SRD da edição confirma: Defesa sem Armadura do bárbaro e do monge, Resiliência Dracônica.
+- Uma fórmula base por vez; elas nunca se somam. Um bônus à parte (o escudo, onde a regra deixa) entra separado.
+- Classe, subclasse, equipamento e edição decidem quem pode usar, e a ficha diz qual está em uso.
+
+## AC-E: efeitos temporários continuam manuais
+
+- Conhecer ou preparar uma magia nunca liga efeito nenhum. Armadura Arcana e parecidas são o valor manual da CA.
+- **Por quê:** somar sozinho exigiria saber o que está ativo, e um motor de efeitos não está aprovado.
+
+## AC-M: armadura mágica
+
+- A armadura base e o bônus mágico viram dados. A conta é a mesma da armadura comum.
+- Base e bônus nunca saem do nome, traduzido ou não. Sem base conhecida, o cálculo aparece como incompleto até a pessoa escolher.
+
+## DEP-410: o PR de dependências
+
+- Fechado em 16/12: a `main` já tinha versões mais novas dos três pacotes (Next 16.5.1, next-intl 4.17.2 e react-email 6.11.20, pelo #411 e pelo #413; o PR propunha 16.5.0, 4.16.3 e 6.11.19).
+- `npm audit --omit=dev` na `main`: 0 vulnerabilidades. Nenhum alerta aberto do Dependabot. Nada foi descartado.
+
+## O que continua valendo de antes
+
+M1, M2, M3, HB-X, FICHA-11, R400 e R401: ver [homebrew-gap-analysis.md](homebrew-gap-analysis.md) e [magias-na-batalha.md](2026-12-14-magias-na-batalha.md).
+
+## English
+
+Owner decisions approved on December 16, 2026: Pact Magic gets its own slot pool (FICHA-5); weapons get an explicit melee or ranged field and saved ones keep their behaviour (HB-W1); AC is calculated, every saved AC stays a manual override, manual wins (FICHA-12); SRD class formulas, one base at a time, never stacked (AC-F); temporary effects stay manual (AC-E); magic armor uses a structured base and bonus, never the name (AC-M); Dependabot PR #410 was already superseded by newer versions on `main` and is closed (DEP-410). Approving behaviour doesn't approve a merge, a deploy or a production migration. Progress lives in each feature's plan, not here.
