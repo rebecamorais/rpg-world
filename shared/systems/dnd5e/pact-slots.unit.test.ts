@@ -388,8 +388,19 @@ describe('um toque de uma página que não sabe onde estão os espaços de pacto
     ['pontos de magia', { ...together, spellcastingSystem: 'points' }, warlock],
     ['multiclasse', { ...together, class: 'warlock / sorcerer' }, warlock],
   ])('%s: passa como veio', (_, stored, content) => {
-    const updates = { spellSlots: {}, resources: { [KEY]: { used: 1, hidden: false } } };
+    const updates = { spellSlots: {}, resources: { [KEY]: { used: 1, hidden: true } } };
     expect(guard(stored, updates, content)).toBe(updates);
+  });
+
+  it.each<[string, DnD5eCharacter, ClassResourcesContent | null]>([
+    ['outra classe agora', { ...together, class: 'wizard' }, srdClass('2014', 'wizard')],
+    ['sem o conteúdo da classe', together, null],
+  ])('%s: a resposta guardada também não muda por um toque', (_, stored, content) => {
+    const tap = { resources: { [KEY]: { used: 2, hidden: false }, 'class:wizard:x': { used: 1 } } };
+    expect(guard(stored, tap, content)).toEqual({ resources: { 'class:wizard:x': { used: 1 } } });
+    // A state with nothing stored, on a class without pact slots, isn't an answer
+    const fresh = { resources: { [KEY]: { used: 1 } } };
+    expect(guard({ ...stored, resources: {} }, fresh, content)).toBe(fresh);
   });
 });
 

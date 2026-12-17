@@ -198,6 +198,8 @@ export function useCharacter(
         setConflict(true);
         return 'conflict';
       }
+      // What changed elsewhere without moving the revision (HP, a spent slot) shows too
+      queryClient.setQueryData<Revisioned>(queryKey, base);
       const changes = characterChanges(base, resolvePatch(patch, base));
       if (Object.keys(changes).length === 0) return 'unchanged';
       sending.current = changes;

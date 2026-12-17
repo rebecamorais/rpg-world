@@ -231,13 +231,14 @@ const PACT_KEY = /^class:[^:]+:pact-slots$/;
  * `updates` from a save that doesn't say which sheet it started from (a tap during play), made
  * safe for a sheet with pact slots: the page may be older than a move of them on another device.
  * - The answer (`hidden`) is never changed this way: a pact state written with another answer
- *   than the stored one is left out. Answering goes with the sheet's revision (`saveChecked`).
- * - `spellSlots` goes whole, so it keeps exactly the levels the sheet has: one the page still
- *   shows but the sheet moved to the pact slots isn't brought back, and one the page doesn't show
- *   yet (moved back to the ordinary slots) isn't removed. No tap adds or removes a level; that is
- *   an edit, and the Save button sends its revision.
- * The page finds out from the answer (`staleWriteIgnored`). Null `content`, or a sheet whose class
- * gives no pact slots now: as it came.
+ *   than the stored one is left out, for any class's pact state, given now or not (a class changed
+ *   back would find it). Answering goes with the sheet's revision (`saveChecked`). On a sheet
+ *   whose class gives pact slots, a pact state written before any answer is left out too.
+ * - `spellSlots` goes whole, so on a sheet whose class gives pact slots it keeps exactly the levels
+ *   the sheet has: one the page still shows but the sheet moved to the pact slots isn't brought
+ *   back, and one the page doesn't show yet (moved back to the ordinary slots) isn't removed. No
+ *   tap adds or removes a level; that is an edit, and the Save button sends its revision.
+ * The page finds out from the answer (`staleWriteIgnored`). Nothing to leave out: as it came.
  */
 export function withoutStalePactWrites<T extends Patch>(
   stored: Sheet,
@@ -245,19 +246,24 @@ export function withoutStalePactWrites<T extends Patch>(
   content: ClassResourcesContent | null,
 ): T {
   const pact = pactSlotsOf(stored, content);
-  if (!pact) return updates;
   let next: T = updates;
 
-  if (updates.resources && Object.hasOwn(updates.resources, pact.key)) {
-    const now = readState(stored, pact.key);
-    const sent = readState(updates, pact.key);
-    if (!now || !sent || (sent.hidden === true) !== (now.hidden === true)) {
-      const { [pact.key]: _, ...others } = updates.resources!;
-      next = { ...next, resources: others };
-    }
+  const stale = Object.keys(updates.resources ?? {}).filter((key) => {
+    if (!PACT_KEY.test(key)) return false;
+    const now = readState(stored, key);
+    const sent = readState(updates, key);
+    // With no answer stored, only a class that gives pact slots knows the key means one
+    if (!now) return key === pact?.key;
+    return !sent || (sent.hidden === true) !== (now.hidden === true);
+  });
+  if (stale.length > 0) {
+    const resources = Object.fromEntries(
+      Object.entries(updates.resources!).filter(([key]) => !stale.includes(key)),
+    );
+    next = { ...next, resources };
   }
 
-  if (next.spellSlots) {
+  if (pact && next.spellSlots) {
     const sentSlots = next.spellSlots;
     const levels = Object.keys(stored.spellSlots ?? {}).map((level) => [
       level,

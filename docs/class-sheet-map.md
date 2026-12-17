@@ -521,6 +521,8 @@ A regra que impede espaços duplicados: **a linha de pacto só existe na ficha q
 
 A página atrasada fica sabendo pela resposta, que traz a ficha inteira: outros níveis, ou outro estado de pacto, que os mandados (`staleWriteIgnored`). Ela relê a ficha e avisa ("Esta ficha mudou em outro aparelho"). O toque feito nela não vale; quem estava jogando marca de novo.
 
+Uma aba aberta antes do deploy, ainda com o JavaScript antigo, num bruxo que não respondeu: se a pessoa acrescenta um nível nas configurações de magia e gasta um espaço dele antes de salvar, o toque vai sem revisão e o servidor deixa esse nível de fora. O nível some até recarregar a página, e aí ela o acrescenta de novo.
+
 Separar, deixar junto e juntar de volta leem a ficha do servidor antes de montar a mudança: um espaço gasto em outro aparelho não sobe a revisão, e a reserva leva os usados de agora. Se a revisão lida for outra, é edição de outro aparelho, e o aviso com "Recarregar" aparece, como no Salvar.
 
 **Se a FICHA-5 for revertida na main.** Nenhum dado é apagado, mas a tela da main pula o recurso de unidade `spell-slots` (`shared/systems/dnd5e/class-resources.ts`) e não conhece o estado de pacto:

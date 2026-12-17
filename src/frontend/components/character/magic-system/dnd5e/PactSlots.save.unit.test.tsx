@@ -547,6 +547,16 @@ describe('um segundo aparelho com a ficha velha', () => {
     await expectNextSaveLands();
   });
 
+  it('o que mudou lá sem subir a revisão aparece junto com a separação', async () => {
+    await open();
+    server.stored.hpCurrent = 12;
+    await tap('Separate pact slots');
+    await expectSlots({ spellSlots: { '1': ROWS['1'] }, pact: pact(1) });
+    expect(sheet.state.character!.hpCurrent).toBe(12);
+    await expectNextSaveLands();
+    expect(server.stored.hpCurrent).toBe(12);
+  });
+
   it('um descanso enquanto a separação lê a ficha: ela lê de novo e parte dele', async () => {
     await open();
     server.getDelay = 100;
