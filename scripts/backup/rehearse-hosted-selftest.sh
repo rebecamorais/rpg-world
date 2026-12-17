@@ -11,7 +11,8 @@ source "$here/lib.sh"
 cd "$repo"
 
 work="$(mktemp -d)"
-trap 'remove_containers; stop_stacks; rm -rf "$work"' EXIT
+storage=supabase_storage_rpgw-backup-target
+trap 'docker unpause "$storage" >/dev/null 2>&1 || true; remove_containers; stop_stacks; rm -rf "$work"' EXIT
 export BACKUP_RUN="selftest-$$" # of what this script itself leaves running; each rehearsal has its own
 output="$work/output"
 
@@ -158,6 +159,35 @@ expect passou
 cat "$work/report"
 echo "  ok  passed"
 refused "a target that was already restored" "already has" rehearse "$TARGET_ADDRESS"
+
+echo "A Storage upload that takes too long…"
+# The restore waits for the table while Storage stops answering; then the upload never ends. timeout
+# must end the whole step: a node left behind would send the files when Storage answers again.
+new_target
+hold_restore
+REHEARSAL_LIMITS="45 300" rehearse "$TARGET_ADDRESS" &
+rehearsal=$!
+wait_for "SELECT count(*) > 0 FROM pg_locks WHERE relation = 'realtime.messages'::regclass AND NOT granted"
+docker pause "$storage" >/dev/null
+on_target "SELECT pg_terminate_backend(pid) FROM pg_stat_activity
+  WHERE query LIKE '%pg_sleep(600)%' AND pid <> pg_backend_pid()" >/dev/null
+remove_containers
+uploads() { pgrep -f 'scripts/backup/storage-objects\.ts restore' || true; }
+for attempt in {1..240}; do
+  ! grep -q 'did not finish in time' "$output" || break
+  [ "$attempt" != 240 ] || { cat "$output" >&2; die "the upload did not time out"; }
+  sleep 0.5
+done
+# timeout has returned; what it ended gets 10 s to go before it is forced
+for attempt in {1..20}; do
+  [ -n "$(uploads)" ] || break
+  [ "$attempt" != 20 ] || { ps -o pid,pgid,args -p "$(uploads | paste -sd,)" >&2; die "the upload went on after its time ran out"; }
+  sleep 0.5
+done
+docker unpause "$storage" >/dev/null
+if wait "$rehearsal"; then die "an upload that never ended was reported as good"; fi
+expect FALHOU 'Imagens enviadas' 'Imagem restaurada é servida'
+echo "  ok  reported, and nothing went on uploading"
 
 echo "A restore without one policy…"
 new_target

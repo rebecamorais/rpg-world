@@ -68,13 +68,18 @@ begin() { # <stage>: the time since the last one goes to the report
 
 report=""
 restoring=""
+step="" # the process of the limited step running now
 exec 3>&1 4>&2
 finish() {
   local status=$?
   trap - EXIT
   exec >&3 2>&4    # a signal may come while hidden sends the output to a file
   trap '' INT TERM # a second Ctrl-C must not stop the cleanup
-  remove_containers # first: nothing may still be writing to the project
+  if [ -n "$step" ]; then # first: nothing may still be writing to the project
+    kill -TERM "$step" 2>/dev/null || true # timeout passes it to the whole step, and forces it after 10 s
+    wait "$step" 2>/dev/null || true
+  fi
+  remove_containers
   if [ -n "$report" ]; then
     begin ""
     [ -z "$restoring" ] || record check restore fail # it failed, or was stopped halfway
@@ -105,7 +110,17 @@ hidden() { # <command...>
   case "$status" in 124 | 137 | 143) echo "It did not finish in time." >&2 ;; esac
   return 1
 }
-limited() { on_target timeout --foreground --kill-after=10 "$step_limit" "$@"; }
+# A step that talks to the project. timeout puts it in a process group of its own and, when time runs
+# out, ends the whole group: npx, the node it started, restore.sh and its docker. (--foreground would end
+# only npx.) Out of the terminal's group, a Ctrl-C doesn't reach the step: finish ends it.
+limited() { # <command...>
+  local status=0
+  (on_target exec timeout --kill-after=10 "$step_limit" "$@") &
+  step=$!
+  wait "$step" || status=$?
+  step=""
+  return "$status"
+}
 ask() { # <sql>: the answer goes to $answer
   hidden on_target query "$1" && answer="$(cat "$work/out")"
 }
@@ -149,7 +164,7 @@ restoring=yes
 hidden limited scripts/backup/restore.sh "$work/before"
 restoring=""
 record check restore pass
-images="$(grep -c '"sha256"' "$work/before/storage-manifest.json")"
+images="$(grep -c '"sha256"' "$work/before/storage-manifest.json" || true)" # grep -c says 0, and fails
 if hidden limited npx tsx scripts/backup/storage-objects.ts restore "$work/before" "$address"; then
   record check images pass "$images"
 else

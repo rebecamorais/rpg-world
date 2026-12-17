@@ -199,7 +199,7 @@ Rode depois de uma migration que crie algo em `auth`, `storage` ou `realtime`, e
 | `SUPABASE_ANON_KEY`         | Settings → API Keys: a `sb_publishable_…` (ou a `anon` antiga)                                                  |
 | `SUPABASE_SERVICE_ROLE_KEY` | Settings → API Keys: a `sb_secret_…` (ou a `service_role` antiga)                                               |
 
-**Quanto tempo:** no teste com dois stacks locais, o comando levou cerca de 1 minuto e 10 segundos (2026-12-17). Pela internet cada passo demora mais: reserve uns 15 minutos para tudo, contando criar e apagar o projeto. Um servidor que para de responder não prende o ensaio: cada passo que fala com o projeto novo tem um limite (10 minutos no pior caso) e depois falha. Ao parar por tempo, ou com Ctrl-C, o script encerra também o que ainda estiver gravando: uma restauração interrompida não entra pela metade nem termina sozinha depois.
+**Quanto tempo:** no teste com dois stacks locais, o comando levou cerca de 1 minuto e 10 segundos (2026-12-17). Pela internet cada passo demora mais: reserve uns 15 minutos para tudo, contando criar e apagar o projeto. Um servidor que para de responder não prende o ensaio: cada passo que fala com o projeto novo tem um limite (10 minutos no pior caso) e depois falha. Ao parar por tempo, ou com Ctrl-C, o script encerra o passo inteiro, com tudo o que ele abriu, e nada continua gravando depois. A restauração do banco é uma transação só: interrompida, não entra pela metade. As imagens vão depois, uma a uma, com o banco já gravado: se o envio parar no meio, parte delas fica no projeto, e aí é apagar o projeto e criar outro.
 
 ### O comando
 
@@ -243,4 +243,4 @@ As contas de teste do projeto novo são criadas pela API de administração, já
 scripts/backup/rehearse-hosted-selftest.sh
 ```
 
-Roda tudo com um stack local no lugar do projeto hospedado: recusa de alvos errados, restaurações que param no meio (por erro, por tempo e com Ctrl-C), uma boa e duas estragadas de propósito, e procura chaves e endereços na saída e no relatório. O modo de teste só aceita o stack descartável que ele mesmo cria, e nunca um endereço hospedado. Rode depois de mudar algo em `scripts/backup/`; como o `rehearse.sh`, nunca junto com o e2e.
+Roda tudo com um stack local no lugar do projeto hospedado: recusa de alvos errados, restaurações que param no meio (por erro, por tempo e com Ctrl-C), um envio de imagens que estoura o tempo sem deixar processo gravando, uma boa e duas estragadas de propósito, e procura chaves e endereços na saída e no relatório. O modo de teste só aceita o stack descartável que ele mesmo cria, e nunca um endereço hospedado. Rode depois de mudar algo em `scripts/backup/`; como o `rehearse.sh`, nunca junto com o e2e.
