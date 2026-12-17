@@ -253,6 +253,13 @@
       "noCoverage": 0,
       "score": 100
     },
+    "src/backend/contexts/items/dnd5e": {
+      "killed": 40,
+      "survived": 0,
+      "timeout": 0,
+      "noCoverage": 0,
+      "score": 100
+    },
     "src/backend/contexts/lore/application": {
       "killed": 15,
       "survived": 0,

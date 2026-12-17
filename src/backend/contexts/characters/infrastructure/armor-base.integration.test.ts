@@ -110,7 +110,7 @@ describe('a armadura de que a armadura mágica é feita, pelo app (Integration)'
     }
     await expect(
       appOf(player).character.addItem(arani, player.userId, {
-        ref: 'dnd5e:srd-5.1:item:rope-hempen-50-feet',
+        ref: 'dnd5e:srd-5.1:item:dagger',
         containerId: backpack,
         quantity: 1,
         base: CHAIN,
