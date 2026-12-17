@@ -100,6 +100,22 @@ describe('sem como calcular: diz o motivo e não mostra número', () => {
     });
   });
 
+  it('item homebrew estragado equipado (salvo como equipamento, sem CA): nunca 10 + DES', () => {
+    const damaged: CarriedItem = {
+      ref: 'dnd5e:homebrew:item:x',
+      equipped: true,
+      item: { id: 'x', category: 'gear', ac: null, homebrew: { invalid: true } },
+    };
+    expect(read({}, [damaged, SHIELD])).toEqual({
+      automatic: true,
+      value: null,
+      calculated: { known: false, reason: 'unreadable-item', refs: ['dnd5e:homebrew:item:x'] },
+      untrained: [],
+    });
+    // In the backpack only, it changes nothing
+    expect(value({}, [{ ...damaged, equipped: false }, SHIELD])).toBe(15);
+  });
+
   it.each([NaN, 'forte', null])('atributo que não é número (%s)', (DEX) => {
     const attributes = { ...ATTRIBUTES, DEX: DEX as number };
     expect(read({ attributes })).toMatchObject(
@@ -276,7 +292,14 @@ describe('treino com armadura', () => {
         calculated: { notCounted: [{ code: 'training-unchecked' }] },
       });
     }
-    // Nothing worn, nothing to say about training
+    // A shield alone counts as worn; a weapon or nothing says nothing about training
+    expect(gaps({ edition: '2024', class: a }, [SHIELD])).toEqual([{ code: 'training-unchecked' }]);
+    const sword: CarriedItem = {
+      ref: 'sword',
+      equipped: true,
+      item: { id: 'longsword', category: 'weapon', ac: null },
+    };
+    expect(gaps({ edition: '2024', class: a }, [sword])).toEqual([]);
     expect(gaps({ edition: '2024', class: a }, [])).toEqual([]);
   });
 
@@ -303,9 +326,11 @@ describe('dados estragados', () => {
     'proficiências %j: sem número, com o motivo, sem quebrar',
     (proficiencies) => {
       const sheet = { edition: '2024', class: 'fighter', proficiencies } as never;
-      expect(read(sheet, [CHAIN_MAIL])).toMatchObject({
+      expect(read(sheet, [CHAIN_MAIL])).toEqual({
+        automatic: true,
         value: null,
-        calculated: { known: false, reason: 'unreadable-sheet' },
+        calculated: { known: false, reason: 'unreadable-sheet', refs: [] },
+        untrained: [],
       });
       // A typed AC doesn't depend on any of it
       expect(read({ ...(sheet as object), acAutomatic: undefined }, [CHAIN_MAIL]).value).toBe(12);

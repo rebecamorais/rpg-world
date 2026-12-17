@@ -834,7 +834,8 @@
       "items-unknown": "Não deu para carregar o inventário, então não se sabe o que está equipado.",
       "class-unknown": "Não deu para carregar os dados da classe, então as regras dela não são conhecidas. Recarregue a página para tentar de novo.",
       "unreadable-ability": "Um dos atributos desta ficha não é um número. Corrija para a CA ser calculada.",
-      "unreadable-sheet": "Algo salvo nesta ficha não pode ser lido, então a CA não pode ser calculada. Defina-a à mão."
+      "unreadable-sheet": "Algo salvo nesta ficha não pode ser lido, então a CA não pode ser calculada. Defina-a à mão.",
+      "unreadable-item": "{items} é um item homebrew cujos dados salvos não podem ser lidos, e pode ser uma armadura. Corrija-o em Homebrew, desequipe-o ou defina a CA à mão."
     },
     "notCounted": "Não entra na conta",
     "gaps": {

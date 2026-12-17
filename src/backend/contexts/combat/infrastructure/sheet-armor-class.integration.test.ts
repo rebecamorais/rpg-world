@@ -240,6 +240,37 @@ describe('CA da ficha no combate (Integration)', () => {
     expect(after.system_data).toEqual(before.system_data);
   });
 
+  it('equipar enquanto uma CA digitada é salva: as duas coisas ficam, e a manual vale', async () => {
+    const { id } = await appOf(player).character.create({
+      id: crypto.randomUUID(),
+      name: 'Arani',
+      ownerUsername: player.userId,
+    });
+    await toCombat(id);
+    const mail = await put(id, 'chain-mail', false);
+    const { character } = appOf(player);
+
+    // Automatic sheet: the equipment touches its row while the save is on its way
+    await Promise.all([
+      save(id, { ac: 19, name: 'Arani II' }),
+      character.setItemEquipped(id, player.userId, mail, true),
+    ]);
+    expect((await storedRow(id)).system_data).toMatchObject({ ac: 19 });
+    expect((await storedRow(id)).system_data).not.toHaveProperty('acAutomatic');
+    expect(await shown()).toEqual([19, 19]);
+
+    // Back to automatic, then several saves and equipment changes at once: nothing is lost
+    await save(id, { acAutomatic: true });
+    await Promise.all([
+      save(id, { hpCurrent: 5 }),
+      character.setItemEquipped(id, player.userId, mail, false),
+      save(id, { speed: 12 }),
+    ]);
+    const after = await storedRow(id);
+    expect(after.system_data).toMatchObject({ ac: 19, acAutomatic: true, speed: 12 });
+    expect(await shown()).toEqual([10, 10]);
+  });
+
   it('o mestre não muda a ficha do jogador, nem de automática para manual', async () => {
     const { id } = await appOf(player).character.create({
       id: crypto.randomUUID(),

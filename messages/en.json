@@ -834,7 +834,8 @@
       "items-unknown": "The inventory couldn't be loaded, so what is equipped isn't known.",
       "class-unknown": "The class data couldn't be loaded, so its rules aren't known. Reload the page to try again.",
       "unreadable-ability": "One of the attributes on this sheet isn't a number. Fix it to get the AC calculated.",
-      "unreadable-sheet": "Something saved on this sheet can't be read, so the AC can't be calculated. Set it by hand."
+      "unreadable-sheet": "Something saved on this sheet can't be read, so the AC can't be calculated. Set it by hand.",
+      "unreadable-item": "{items} is a homebrew item whose saved data can't be read, and it could be armor. Fix it in Homebrew, unequip it, or set the AC by hand."
     },
     "notCounted": "Not counted",
     "gaps": {

@@ -45,7 +45,7 @@ export interface ArmorClassSheet {
 export interface CarriedItem {
   ref: string;
   equipped: boolean;
-  item: Omit<ArmorItem, 'ref'> | null;
+  item: (Omit<ArmorItem, 'ref'> & { homebrew?: { invalid?: true } }) | null;
 }
 
 interface ArmorClassData {
@@ -76,6 +76,8 @@ type CalculatedArmorClass =
         | Extract<SuggestedArmorClass, { known: false }>['reason']
         /** An equipped item that left the catalog: it could be an armor. */
         | 'missing-item'
+        /** An equipped homebrew item whose saved data can't be read: it could be an armor. */
+        | 'unreadable-item'
         | 'items-unknown'
         | 'class-unknown'
         /** A saved ability score that isn't a number. */
@@ -111,26 +113,30 @@ const SUBCLASS_FORMULAS: Readonly<Record<string, UnarmoredFormula>> = {
 function formulaOf(
   sheet: ArmorClassSheet,
   content: ClassContent | null,
-): { formula: UnarmoredFormula | null; unmatched?: UnarmoredFormula } {
-  if (!content) return { formula: null };
+): { formula?: UnarmoredFormula; unmatched?: UnarmoredFormula } {
+  if (!content) return {};
   const reached = (features: ClassContent['features']) =>
     features.filter((feature) => feature.level <= sheet.level).map(({ id }) => id);
-  if (content.classId === 'barbarian' || content.classId === 'monk')
-    return {
-      formula: reached(content.features).includes('unarmored-defense') ? content.classId : null,
-    };
-  const [formula = null] = reached(content.subclassFeatures).flatMap((id) =>
-    Object.hasOwn(SUBCLASS_FORMULAS, id) ? [SUBCLASS_FORMULAS[id]] : [],
+  if (content.classId === 'barbarian' || content.classId === 'monk') {
+    return reached(content.features).includes('unarmored-defense')
+      ? { formula: content.classId }
+      : {};
+  }
+  const feature = reached(content.subclassFeatures).find((id) =>
+    Object.hasOwn(SUBCLASS_FORMULAS, id),
   );
+  if (!feature) return {};
+  const formula = SUBCLASS_FORMULAS[feature];
   if (matchSubclass(content, sheet.subclass)) return { formula };
   // Written, and none of the books' names: say which formula that may be leaving out
-  return formula && sheet.subclass?.trim()
-    ? { formula: null, unmatched: formula }
-    : { formula: null };
+  return sheet.subclass?.trim() ? { unmatched: formula } : {};
 }
 
 /** The sheet's armor training, as its Proficiencies card shows it (no class choice gives armor). */
-function armorTraining(sheet: ArmorClassSheet, content: ClassContent | null): Set<string> {
+function armorTraining(
+  sheet: ArmorClassSheet,
+  content: ClassContent | null,
+): Set<string | undefined> {
   const scores = Object.fromEntries(
     ATTRIBUTE_KEYS.map((key) => [key, sheet.attributes[key] ?? 10]),
   ) as Record<AttributeKey, number>;
@@ -140,7 +146,8 @@ function armorTraining(sheet: ArmorClassSheet, content: ClassContent | null): Se
     level: sheet.level,
     subclassId: content && matchSubclass(content, sheet.subclass),
   });
-  return new Set(armor.flatMap(({ id, active }) => (active && id ? [id] : [])));
+  // The player's own text has no id, and no armor of the tables is named by it
+  return new Set(armor.filter(({ active }) => active).map(({ id }) => id));
 }
 
 export function sheetArmorClass(sheet: ArmorClassSheet, data: ArmorClassData): SheetArmorClass {
@@ -180,7 +187,15 @@ function calculate(
       missing.map(({ ref }) => ref),
     );
   }
-  const worn = equipped.flatMap(({ ref, item }): ArmorItem[] => (item ? [{ ...item, ref }] : []));
+  // Damaged homebrew is salvaged as what can be read: an armor may come back as gear, with no AC
+  const unreadable = equipped.filter(({ item }) => item?.homebrew?.invalid);
+  if (unreadable.length > 0) {
+    return unknown(
+      'unreadable-item',
+      unreadable.map(({ ref }) => ref),
+    );
+  }
+  const worn = equipped.map(({ ref, item }): ArmorItem => ({ ...item!, ref }));
 
   const attributes = Object.fromEntries(
     ARMOR_CLASS_ABILITIES.map((key) => [key, sheet.attributes[key] ?? 10]),
@@ -210,7 +225,7 @@ function calculate(
       ? [{ ref, type: armorType }]
       : [],
   );
-  const { formula, unmatched } = severalClasses ? { formula: null } : formulaOf(sheet, content);
+  const { formula, unmatched } = severalClasses ? {} : formulaOf(sheet, content);
   const result = suggestArmorClass({
     equipped: worn,
     attributes,
