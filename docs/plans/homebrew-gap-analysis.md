@@ -202,6 +202,18 @@ Três migrações, que só adicionam ou alargam: `20261213120000`, `202612131300
 - **Erros do formulário** não são mais um `role="alert"` cada um: o foco vai para o primeiro campo com erro, e cada campo é descrito pelo seu (item da #420).
 - **Em aberto:** uma arma à distância sem munição (tipo dardo) ainda não tem como ser descrita; pede um campo novo no dado da arma.
 
+## Compatibilidade antes do tipo da arma (expand da #419, 17/12)
+
+A #419 (PR #435) grava `weapon.weaponKind` (`melee` ou `ranged`) nas armas homebrew. O schema da `main` até `3e3564c3` é `strict`: uma arma salva com o campo aparece como dado estragado, e salvá-la por essa versão apagaria a escolha, e um dardo à distância voltaria como arma corpo a corpo com Arremesso (regra HB-W1 da dona: nunca reinterpretar em silêncio uma arma salva). Este passo vai para produção **antes** da #435 e vira o alvo seguro de um rollback dela.
+
+- **O campo é aceito e guardado**, sem mudar a tela: `weaponKind` opcional no schema da arma (ainda `strict`), na leitura e na entrada; o resgate de dados estragados o mantém. Nada grava o campo por conta própria.
+- **Editar por esta versão mantém o tipo salvo:** o formulário daqui não manda o campo, e `HomebrewItems.update` repõe o gravado (o mesmo código da #435). Uma versão velha é recusada antes, como desatualizada (409). Com o tipo presente, valem as regras de salvar por tipo da #435 (Versátil e Alcance só corpo a corpo, Munição só à distância, à distância precisa de Munição ou Arremesso); sem ele, as regras de antes, com os mesmos ids de erro que o formulário conhece.
+- **Rolar:** esta versão monta as ações pelas propriedades (`assumedWeaponKind`: com Munição, à distância; sem, corpo a corpo). Quando o tipo salvo é o mesmo, as ações são idênticas às de uma arma sem o campo (um teste confere as 1024 combinações de propriedades). Quando é outro (o dardo: à distância sem Munição), a arma aparece como dado estragado e não gera nenhuma ação, em vez de rolar como corpo a corpo. Volta a rolar certo com a #435.
+- **Regras do SRD:** "toda arma é classificada como corpo a corpo ou à distância" (SRD 5.1, p. 64; SRD 5.2.1, p. 89); Versátil é para ataque corpo a corpo e Munição para ataque à distância (SRD 5.1, p. 64-65; SRD 5.2.1, p. 89-90); o alcance vem com Munição ou Arremesso (SRD 5.1, p. 65; SRD 5.2.1, p. 90).
+- **Sem migração.** O dado já é `jsonb`.
+
+_In English: this expand step lets the version before #435 read, keep and save `weapon.weaponKind` without any screen change. Editing keeps the saved kind (a stale version is refused first, 409). A weapon whose saved kind matches what its properties imply rolls exactly as before; one that doesn't (a ranged dart) is shown as damaged and has no actions, never a melee attack. It must deploy before #435, and its SHA is the safe rollback target for #435._
+
 ## Riscos conhecidos
 
 - **Migração em produção:** as duas migrações só adicionam (tabela, índices, funções, políticas, gatilhos). Conferidas pelo fluxo padrão do Supabase CLI no banco de teste local, descartável, em 13/12:

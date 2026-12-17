@@ -1,6 +1,8 @@
 import type { Page } from '@playwright/test';
 
 import { characterUrl, createCharacter, expect, hydrated, person, test } from './support/fixtures';
+import { equip } from './support/inventory';
+import { adminClient } from './support/supabase';
 
 /*
  * Homebrew, the first slice (docs/plans/homebrew-gap-analysis.md): Create → Save → Find → Use →
@@ -32,6 +34,37 @@ async function createWeapon(page: Page, name: string) {
   expect((await created).status()).toBe(201);
   await expect(dialog).toBeHidden();
 }
+
+/** A level 1 fighter with DEX 16 (+3) and STR 10, with this homebrew weapon equipped. */
+async function fighterWith(page: Page, entryId: string) {
+  const id = await createCharacter(page, 'Thrower');
+  const admin = adminClient();
+  const { data } = await admin
+    .from('characters')
+    .select('system_data')
+    .eq('id', id)
+    .single()
+    .throwOnError();
+  await admin
+    .from('characters')
+    .update({
+      attributes: { STR: 10, DEX: 16, CON: 12, INT: 10, WIS: 10, CHA: 10 },
+      system_data: { ...(data!.system_data as object), class: 'Fighter', edition: '2024' },
+    })
+    .eq('id', id)
+    .throwOnError();
+  const inventory = await (await page.request.get(`/api/characters/${id}/inventory`)).json();
+  const backpack = inventory.containers.find((c: { kind: string }) => c.kind === 'backpack');
+  const added = await page.request.post(`/api/characters/${id}/inventory/items`, {
+    data: { ref: `dnd5e:homebrew:item:${entryId}`, containerId: backpack.id, quantity: 1 },
+  });
+  expect(added.ok()).toBe(true);
+  await equip(page, id, entryId);
+  return id;
+}
+
+const attacksOf = (page: Page, name: string) =>
+  page.getByRole('button', { name: new RegExp(`^To hit .*Roll Attack: ${name} \\(`) });
 
 test.describe('homebrew: armas e itens próprios (#91)', () => {
   test('cria, usa na mochila e na Batalha, edita, e a ficha guarda depois de excluir', async ({
@@ -169,6 +202,82 @@ test.describe('homebrew: armas e itens próprios (#91)', () => {
     await again.getByRole('button', { name: 'Save as new' }).click();
     await expect(again).toBeHidden();
     await expect(page.getByRole('list', { name: 'Weapons and items' })).toContainText('Moonblade');
+  });
+
+  test('dardo salvo à distância pela versão que pergunta: editar aqui mantém o tipo, e ele nunca rola corpo a corpo', async ({
+    page,
+    user,
+  }) => {
+    test.slow();
+    // As the version that asks for melee or ranged (#419) saves a dart
+    const admin = adminClient();
+    const { data: inserted } = await admin
+      .from('homebrew_entries')
+      .insert({
+        owner_id: user.id,
+        system: 'dnd_5e',
+        type: 'item',
+        name: 'Star dart',
+        data: {
+          edition: '2024',
+          category: 'weapon',
+          weapon: {
+            weaponCategory: 'simple',
+            weaponKind: 'ranged',
+            damage: { dice: '1d4', type: 'piercing' },
+            properties: ['F', 'T'],
+            range: '20/60',
+          },
+        },
+      })
+      .select('id')
+      .single()
+      .throwOnError();
+    const entryId = inserted!.id as string;
+    const stored = async () => {
+      const { data } = await admin
+        .from('homebrew_entries')
+        .select('data')
+        .eq('id', entryId)
+        .single()
+        .throwOnError();
+      return data!.data as { weapon: Record<string, unknown> };
+    };
+
+    // This version builds the actions from the properties: shown as damaged, nothing to roll
+    const id = await fighterWith(page, entryId);
+    const expectNoAttack = async () => {
+      await page.goto(characterUrl(id, '/battle'));
+      await expect(
+        page.getByRole('button', { name: /^To hit .*Roll Attack: Unarmed Strike/ }),
+      ).toBeVisible();
+      await expect(attacksOf(page, 'Star dart')).toHaveCount(0);
+    };
+    await expectNoAttack();
+
+    // Edited and saved by this version's form, which doesn't know the field
+    await page.goto('/homebrew');
+    await expect(page.getByRole('list', { name: 'Weapons and items' })).toContainText(
+      "Part of this entry's saved data is damaged",
+    );
+    await (await hydrated(page.getByRole('button', { name: 'Edit Star dart' }))).click();
+    const edit = page.getByRole('dialog', { name: 'Edit homebrew item' });
+    await edit.getByLabel('Damage', { exact: true }).fill('1d6');
+    const put = page.waitForResponse(
+      (r) => r.url().includes('/api/homebrew/items/') && r.request().method() === 'PUT',
+    );
+    await edit.getByRole('button', { name: 'Save changes' }).click();
+    expect((await put).status()).toBe(200);
+    await expect(edit).toBeHidden();
+
+    expect((await stored()).weapon).toEqual({
+      weaponCategory: 'simple',
+      weaponKind: 'ranged',
+      damage: { dice: '1d6', type: 'piercing' },
+      properties: ['F', 'T'],
+      range: '20/60',
+    });
+    await expectNoAttack();
   });
 
   test('outra pessoa não lista, não edita e não usa o item de alguém', async ({
