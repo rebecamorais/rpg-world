@@ -2,7 +2,7 @@
 
 **Issue:** [#91](https://github.com/rebecamorais/rpg-world/issues/91)
 **Data:** 2026-12-14
-**Estado:** A1 e A2 feitos em 16/12 ([o que mudou do plano](#entregue-a1-e-a2-1612)); o resto é plano. **FICHA-12 aprovada pela dona em 14/12** (abaixo): a CA passa a ser calculada, num PR próprio, com valor manual explícito. Feito no código de 14/12 (`feat/homebrew-magias`); decisões do Claude a conferir.
+**Estado:** A1 a A4 e as fórmulas de classe feitos em 16/12 ([A1 e A2](#entregue-a1-e-a2-1612), [A3, A4 e fórmulas](#entregue-a3-a4-e-as-fórmulas-de-classe-1612)); A5 e o resto da A6 são plano. **FICHA-12 aprovada pela dona em 14/12** (abaixo): a CA passa a ser calculada, num PR próprio, com valor manual explícito. Feito no código de 14/12 (`feat/homebrew-magias`); decisões do Claude a conferir.
 **Liga:** [homebrew-gap-analysis.md](homebrew-gap-analysis.md) (decisão 4: sem armadura no recorte), [mapa de classes](../class-sheet-map.md#decisões) (FICHA-12: CA, preencher ou só dica?).
 
 ## Resposta curta
@@ -31,12 +31,12 @@ Ele não muda valor salvo, tela nem schema: é a base da A4.
 
 | Marco | O quê                                                                               | Depende de    | Muda a tela? |
 | ----- | ----------------------------------------------------------------------------------- | ------------- | ------------ |
-| A1    | Tabela `ARMORS` e `armorType` no item do SRD                                        | nada          | não          |
-| A2    | `suggestArmorClass` puro (base, Destreza limitada, escudo, variantes)               | A1            | não          |
-| A3    | Proficiência em armadura conferida pelo tipo (aviso, como a arma sem proficiência)  | A1            | aviso só     |
-| A4    | A CA calculada na ficha, com valor manual explícito e volta ao calculado (FICHA-12) | A2            | sim          |
+| A1 ✓  | Tabela `ARMORS` e `armorType` no item do SRD                                        | nada          | não          |
+| A2 ✓  | `suggestArmorClass` puro (base, Destreza limitada, escudo, variantes)               | A1            | não          |
+| A3 ✓  | Proficiência em armadura conferida pelo tipo (aviso, como a arma sem proficiência)  | A1            | aviso só     |
+| A4 ✓  | A CA calculada na ficha, com valor manual explícito e volta ao calculado (FICHA-12) | A2            | sim          |
 | A5    | Armadura e escudo homebrew (categoria, bloco `armor`, formulário)                   | A2, A4        | sim          |
-| A6    | Fórmulas de classe, +N mágico, Armadura Arcana                                      | A4 e decisões | sim          |
+| A6    | Fórmulas de classe (✓), +N mágico; Armadura Arcana fica manual (decisão da dona)    | A4 e decisões | sim          |
 
 ## Testes que cada marco pede
 
@@ -58,7 +58,7 @@ O que muda nos marcos: a A4 deixa de esperar decisão (é "calculado, com manual
 
 **Migração da CA existente:** toda ficha tem hoje um número digitado. Ao ligar o cálculo, esse número vira o valor manual (nada muda sozinho para ninguém); quem quiser o calculado escolhe voltar a ele. Um teste confere que nenhuma ficha existente muda de CA no deploy.
 
-**Ainda em aberto, para o PR da A4** (perguntas, não bloqueios): que fórmulas de classe entram (Defesa sem Armadura do bárbaro e do monge, Resiliência Dracônica, o estilo de luta Defesa); como fica a Armadura Arcana sem "magia ativa"; onde o +N mágico de armaduras e escudos entra nos dados (hoje só no nome).
+**Estava em aberto para a A4** (respondido em [A3, A4 e fórmulas](#entregue-a3-a4-e-as-fórmulas-de-classe-1612), menos o +N): que fórmulas de classe entram (Defesa sem Armadura do bárbaro e do monge, Resiliência Dracônica, o estilo de luta Defesa); como fica a Armadura Arcana sem "magia ativa"; onde o +N mágico de armaduras e escudos entra nos dados (hoje só no nome).
 
 ## Depois: a armadura homebrew
 
@@ -77,3 +77,70 @@ Não comecei o primeiro passo nesta noite: a prioridade era fechar a verificaç�
 - **Variante sem `ac` não usa uma base adivinhada.** As Placas Anãs de 2024 podem ser meia armadura ou placas, e a Armadura +1 pode ser qualquer uma: o item não diz qual, então a CA fica desconhecida. Perguntar a armadura base à pessoa fica para a A4 ou a A6.
 - **O que existe e não é somado sai com nome** (`notCounted`): o bônus mágico da armadura e do escudo (a maioria pede sintonização, que a ficha não guarda), a Defesa sem Armadura, a Resiliência Dracônica, o Cajado do Poder e o escudo sem treino em 2024. Ainda não aparecem (A6): o que a ficha não equipa (Anel de Proteção), o estilo de luta Defesa e a arma Defensora, que divide o bônus a cada turno.
 - **Para quem for fazer a A4:** um item equipado que saiu do catálogo não chega ao cálculo, então a tela precisa avisar.
+
+## Entregue: A3, A4 e as fórmulas de classe (16/12)
+
+A CA da ficha é calculada ou digitada, e a ficha diz qual das duas vale. Sem migração.
+
+**English summary.** A sheet's AC is either calculated (`system_data.acAutomatic: true`) or typed (`ac`). Every sheet from before this change has no mark, so it stays manual with its number. The calculated number is never stored: `sheetArmorClass` (`shared/systems/dnd5e/sheet-armor-class.ts`) is the one function that answers, on the screen and on the server. Class formulas (Unarmored Defense, Draconic Resilience) are in; untrained armor warns. What can't be calculated says why and shows as unknown, never as an old number.
+
+### A regra que não pode quebrar
+
+1. `ac` é só o último número **digitado**. O cálculo nunca escreve nele.
+2. `acAutomatic: true` é a única marca do automático. Sem ela, ou com qualquer outro valor, vale `ac`.
+3. O número calculado **não é guardado em lugar nenhum**, então não há cópia para ficar velha. Quem mostra a CA calcula na hora, com `sheetArmorClass`: o Status, a barra do alto, a Batalha, a prévia da aparência, a ficha que o mestre abre, e a linha do combate do mestre e a do jogador (no servidor, em `src/backend/contexts/combat/dnd5e/sheet-armor-classes.ts`).
+
+### Quem fica como
+
+| Ficha                                                                                                | CA                                                                                                 |
+| ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| De antes (a CA 10 que ninguém mudou também)                                                          | manual, o mesmo número                                                                             |
+| Nova, personagem ou NPC                                                                              | automática; digitar deixa manual                                                                   |
+| Salva por um app antigo, que só manda `ac`                                                           | manual                                                                                             |
+| Duplicada                                                                                            | como a original                                                                                    |
+| Da demonstração                                                                                      | manual                                                                                             |
+| Automática, e o servidor volta para antes da primeira entrega (a de [expandir](#ordem-das-entregas)) | manual, com o último número digitado (10 numa ficha nova); é preciso escolher o automático de novo |
+
+### As regras, conferidas nos PDFs
+
+| Regra                                                                                    | SRD 5.1                                                        | SRD 5.2.1                       |
+| ---------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ------------------------------- |
+| Só uma base de CA por vez; a pessoa escolhe                                              | cada característica diz a que a CA é igual; multiclasse, p. 57 | p. 7, p. 25 e glossário, p. 177 |
+| Bárbaro: 10 + DES + CON, com escudo                                                      | p. 8                                                           | p. 29                           |
+| Monge: 10 + DES + SAB, sem armadura e sem escudo                                         | p. 26                                                          | p. 50                           |
+| Feiticeiro dracônico: 13 + DES (nível 1) / 10 + DES + CAR (nível 3)                      | p. 45                                                          | p. 69                           |
+| Uma armadura e um escudo por vez                                                         | p. 62-64                                                       | p. 92                           |
+| Sem proficiência ou treino na armadura: desvantagem em FOR e DES, sem conjurar, CA igual | p. 62 (escudo também)                                          | p. 92 e glossário, p. 177       |
+| Escudo sem treino não soma                                                               | não existe                                                     | p. 92                           |
+| Cota Élfica conta como treinada                                                          | p. 220                                                         | p. 220                          |
+| Criatura ou monstro é treinado com a própria armadura                                    | p. 257 ("Assume that a creature is proficient with its armor") | p. 92                           |
+
+### Decisões
+
+- **Entre as bases possíveis vale a maior.** No empate, a da classe. A que perdeu aparece em "Não entra na conta", com o total que daria; a do monge com escudo também, com o motivo.
+- **Sem edição a ficha não segue a classe** (a mesma regra das salvaguardas e proficiências), então a fórmula não entra. A tela diz que é por isso.
+- **Duas classes no mesmo campo:** nenhuma fórmula entra, porque a ficha não sabe o nível de cada uma, e o treino com armadura não é conferido, porque a ficha não sabe qual classe dá qual: nenhum escudo deixa de somar e nada avisa "sem treino" (a ordem das classes no texto não muda a CA). A tela diz as duas coisas.
+- **Treino** é o do cartão Proficiências, com o que a pessoa ligou ou desligou. Classe que não é do SRD não dá treino: o aviso diz onde marcar. NPC é treinado com o que veste, nas duas edições (5.1 p. 257, 5.2.1 p. 92).
+- **Subclasse escrita que os livros não têm** ("Magia Selvagem", ou o nome de 2014 numa ficha de 2024): a fórmula que ela poderia deixar de fora é dita, com o nome escrito, e o cartão pede atenção. O mesmo vale para a ficha sem edição e para as duas classes, quando a fórmula fica de fora.
+- **Dado salvo que não se lê** (proficiências de outro formato): a CA automática fica desconhecida, com o motivo; a manual não muda.
+- **Sem resposta, o motivo e os itens:** duas armaduras ou escudos, armadura sem base conhecida, item equipado que saiu do catálogo (pode ser uma armadura), atributo que não é número, inventário ou classe que não carregou (a classe só quando mudaria o número). A CA fica vazia na ficha e "—" no combate.
+- **Equipar avisa o combate.** O banco só avisa quando a linha da ficha muda, então equipar, desequipar ou remover toca `updated_at` das fichas automáticas. Não muda a revisão da ficha.
+- **O nome da subclasse vale em qualquer idioma do conteúdo.** Antes só o do leitor e o inglês: a mesma ficha daria duas CAs, uma para a jogadora em português e outra para o mestre em inglês ou para o servidor. Vale também para as caixinhas da subclasse e para as rolagens.
+- **Armadura Arcana e outros efeitos são manuais.** Conhecer ou preparar a magia não muda nada; a tela diz.
+
+### Fora, e por quê
+
+- **Estilo de luta Defesa:** a ficha não guarda o estilo escolhido.
+- **+N mágico:** aparece pelo nome em "Não entra na conta". É o próximo trabalho.
+- **Nome da subclasse de 2024 em português:** "Feitiçaria Dracônica" entrou em `content/dnd5e/srd-5.2/i18n/pt/classes.json` (o arquivo segue para o Weblate pela `main`, como diz [traducoes-comunitarias.md](2026-10-15-traducoes-comunitarias.md)). As outras subclasses de 2024 sem nome em português seguem como estão.
+
+### Ordem das entregas
+
+1. **Expandir** (primeiro commit do ramo, um PR próprio, um deploy antes): o servidor passa a guardar e aceitar `acAutomatic` (schema, entidade, mapeador, caso de uso), sem tela e sem mudar ficha nenhuma. Ele vira o ponto de volta: se a entrega seguinte precisar ser desfeita, este servidor não apaga a marca ao salvar, e a ficha automática continua automática.
+2. **O resto** (fórmulas, CA na ficha e no combate, telas), depois que o primeiro estiver no ar.
+
+**O `ac` de uma ficha automática que nunca teve número digitado** continua 10. Guardar ali a CA calculada daria a quem voltasse para antes da etapa 1 um número que parece atual e não é; com a etapa 1 no ar, voltar não chega a esse ponto. Decidido pelo Claude, a conferir.
+
+### Para a A5
+
+`sheetArmorClass` recebe `{ ref, equipped, item }`: basta o item homebrew chegar com `category`, `ac` e `armorType`. O estragado (`homebrew.invalid`) precisa virar um motivo próprio. Editar uma armadura homebrew não toca a ficha, então o combate aberto só muda na próxima leitura; se isso incomodar, avise também ao salvar o item.
