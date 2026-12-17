@@ -62,13 +62,13 @@ export function PactSlotsSettings() {
         <p className="text-sm">{t('pactTogetherText')}</p>
       )}
       <div ref={actions} className="flex flex-col gap-2">
-        {conflict && <SheetChangedNotice onReload={() => (moved.current = true)} />}
+        {conflict && <SheetChangedNotice id={hintId} onReload={() => (moved.current = true)} />}
         <Button
           variant="outline"
           size="sm"
           disabled={blocked || conflict}
           loading={busy}
-          aria-describedby={blocked ? hintId : undefined}
+          aria-describedby={blocked || conflict ? hintId : undefined}
           className="self-start pointer-coarse:h-11"
           onClick={() => {
             moved.current = true;

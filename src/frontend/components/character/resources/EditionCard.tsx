@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
@@ -8,7 +8,11 @@ import { useLocale, useTranslations } from 'next-intl';
 import { SheetChangedNotice } from '@frontend/components/character/sheet/SheetChangedNotice';
 import { Button } from '@frontend/components/ui/button';
 import { Card } from '@frontend/components/ui/card';
-import { useCharacterActions, useCharacterMeta } from '@frontend/context/CharacterContext';
+import {
+  useCharacterActions,
+  useCharacterMeta,
+  useCharacterState,
+} from '@frontend/context/CharacterContext';
 import { classResourcesQuery } from '@frontend/hooks/useClassResources';
 
 import { EDITIONS, type Edition } from '@shared/systems/dnd5e/content/editions';
@@ -19,7 +23,10 @@ export function EditionCard({ classId }: { classId: string }) {
   const locale = useLocale();
   const queryClient = useQueryClient();
   const { saveChecked } = useCharacterActions();
-  const { conflict } = useCharacterMeta();
+  const { isDirty } = useCharacterState();
+  // With edits pending the save bar says it, with Reload
+  const conflict = !!useCharacterMeta().conflict && !isDirty;
+  const card = useRef<HTMLDivElement>(null);
   const [pending, setPending] = useState<Edition | null>(null);
 
   const choose = async (edition: Edition) => {
@@ -37,7 +44,11 @@ export function EditionCard({ classId }: { classId: string }) {
   };
 
   return (
-    <Card className="bg-background/60 flex flex-col gap-3 p-4 shadow-sm" aria-busy={!!pending}>
+    <Card
+      ref={card}
+      className="bg-background/60 flex flex-col gap-3 p-4 shadow-sm"
+      aria-busy={!!pending}
+    >
       <h2 className="text-label text-muted-foreground">{t('newTitle')}</h2>
       <p className="text-sm">{t('newText')}</p>
       <div className="flex gap-2">
@@ -54,7 +65,7 @@ export function EditionCard({ classId }: { classId: string }) {
           </Button>
         ))}
       </div>
-      {conflict && <SheetChangedNotice />}
+      {conflict && <SheetChangedNotice around={card} />}
     </Card>
   );
 }

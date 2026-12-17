@@ -100,11 +100,26 @@ export const CombatStatsDialog = ({
 
       {section === 'magic' && (
         // Off while the slots change rows: an edit made now would start from the old ones
-        <fieldset disabled={isChanging} className="flex min-w-0 flex-col gap-6 p-6">
+        <fieldset
+          disabled={isChanging}
+          aria-busy={isChanging}
+          aria-describedby={isChanging ? 'magic-settings-busy' : undefined}
+          className="flex min-w-0 flex-col gap-6 p-6"
+        >
           <div className="flex items-center gap-2 pb-2">
             <AppIcon name="Sparkles" size="sm" className="text-info-flare" />
             <h3 className="text-label text-muted-foreground">{tm('systemUsed')}</h3>
           </div>
+
+          {isChanging && (
+            <p
+              id="magic-settings-busy"
+              role="status"
+              className="text-caption text-muted-foreground"
+            >
+              {tm('busyHint')}
+            </p>
+          )}
 
           <Tabs
             // Nothing tracked yet: it opens on the slots, the rule most classes use

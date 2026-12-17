@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { rpgWorldApi } from '@client';
 
+import { EditionCard } from '@frontend/components/character/resources/EditionCard';
 import { RestButtons } from '@frontend/components/character/rest/RestButtons';
 import CombatStatsSection from '@frontend/components/character/stats/CombatStatsSection';
 import {
@@ -17,7 +18,11 @@ import {
 } from '@frontend/context/CharacterContext';
 
 import { createDnD5eCharacter } from '@shared/systems/dnd5e/factory';
-import { separatePactSlots, setPactUsed } from '@shared/systems/dnd5e/pact-slots';
+import {
+  separatePactSlots,
+  setPactUsed,
+  withoutOldPactRow,
+} from '@shared/systems/dnd5e/pact-slots';
 import type { DnD5eCharacter } from '@shared/systems/dnd5e/types';
 
 // The pact slots' move against the real provider and a small server that checks the revision: what
@@ -87,10 +92,12 @@ beforeEach(() => {
     return now;
   });
   api.put.mockImplementation(async (_url, body) => {
-    const { updates, revision } = structuredClone(body) as {
+    const sent = structuredClone(body) as {
       updates: Partial<DnD5eCharacter>;
       revision?: number;
     };
+    const { revision } = sent;
+    let { updates } = sent;
     const fails = server.failNext > 0;
     if (fails) server.failNext -= 1;
     if (server.held) await new Promise<void>((resolve) => server.held!.push(resolve));
@@ -99,6 +106,8 @@ beforeEach(() => {
     if (revision !== undefined && revision !== before.revision) {
       throw Object.assign(new Error('x'), { status: 409, data: { code: 'conflict' } });
     }
+    // As the use case: a save that doesn't say where it started can't bring the pact's row back
+    if (revision === undefined) updates = withoutOldPactRow(before, updates);
     const next = {
       ...before,
       ...updates,
@@ -106,7 +115,8 @@ beforeEach(() => {
     };
     const moved = draftFields(next) !== draftFields(before);
     server.stored = { ...next, revision: before.revision + (moved ? 1 : 0) };
-    return { id: 'c1', revision: server.stored.revision };
+    // The whole sheet, as the API answers
+    return structuredClone(server.stored);
   });
 });
 
@@ -115,7 +125,7 @@ const sheet = {} as {
   state: ReturnType<typeof useCharacterState>;
   meta: ReturnType<typeof useCharacterMeta>;
 };
-function Sheet() {
+function Sheet({ edition = false }: { edition?: boolean }) {
   const actions = useCharacterActions();
   const state = useCharacterState();
   const meta = useCharacterMeta();
@@ -125,6 +135,7 @@ function Sheet() {
     <>
       <RestButtons />
       <CombatStatsSection />
+      {edition && <EditionCard classId="warlock" />}
     </>
   );
 }
@@ -150,13 +161,13 @@ async function press(action: () => void) {
   await settle();
 }
 
-async function open() {
+async function open({ edition = false } = {}) {
   renderWithProviders(
     <CharacterProvider>
-      <Sheet />
+      <Sheet edition={edition} />
     </CharacterProvider>,
   );
-  await button('Separate pact slots');
+  await button(edition ? '2014' : 'Separate pact slots');
 }
 
 const slotsIn = ({ spellSlots, resources }: DnD5eCharacter) => ({
@@ -164,9 +175,12 @@ const slotsIn = ({ spellSlots, resources }: DnD5eCharacter) => ({
   pact: resources?.[KEY],
 });
 /** The server and the screen agree on both pools. */
-function expectSlots(expected: { spellSlots?: object; pact: unknown }) {
-  expect(slotsIn(server.stored)).toEqual(expected);
-  expect(slotsIn(sheet.state.character!)).toEqual(expected);
+/** Waits for it: under load the requests take longer than a settle. */
+async function expectSlots(expected: { spellSlots?: object; pact: unknown }) {
+  await waitFor(() => {
+    expect(slotsIn(server.stored)).toEqual(expected);
+    expect(slotsIn(sheet.state.character!)).toEqual(expected);
+  });
 }
 const pact = (used: number) => ({ used, overrides: { max: 3 }, hidden: false });
 const TOGETHER = { used: 0, hidden: true };
@@ -184,7 +198,7 @@ describe('separar com uma falha no meio: tudo ou nada', () => {
     await open();
     await userEvent.dblClick(await button('Separate pact slots'));
     await settle();
-    expectSlots({ spellSlots: { '1': ROWS['1'] }, pact: pact(1) });
+    await expectSlots({ spellSlots: { '1': ROWS['1'] }, pact: pact(1) });
     expect(api.put).toHaveBeenCalledTimes(1);
     expect(toast.success).toHaveBeenCalledTimes(1);
   });
@@ -194,11 +208,11 @@ describe('separar com uma falha no meio: tudo ou nada', () => {
     server.failNext = 1;
     await tap('Separate pact slots');
     await settle();
-    expectSlots({ spellSlots: ROWS, pact: undefined });
+    await expectSlots({ spellSlots: ROWS, pact: undefined });
     expect(toast.success).not.toHaveBeenCalled();
 
     await press(toastAction('error'));
-    expectSlots({ spellSlots: { '1': ROWS['1'] }, pact: pact(1) });
+    await expectSlots({ spellSlots: { '1': ROWS['1'] }, pact: pact(1) });
     // The retry is the whole operation: it says so, and offers Undo
     expect(toast.success).toHaveBeenCalledTimes(1);
     await expectNextSaveLands();
@@ -219,12 +233,15 @@ describe('separar com uma falha no meio: tudo ou nada', () => {
     expect(screen.queryByText('Pact · Lv 3')).not.toBeInTheDocument();
     await tap('Configure magic system');
     const dialog = within(screen.getByRole('dialog'));
+    expect(dialog.getByRole('group', { busy: true })).toHaveAccessibleDescription(
+      'Saving a change to the slots. The settings come back once it is saved.',
+    );
     expect(dialog.getByRole('button', { name: 'Increase: Lv 1' })).toBeDisabled();
     expect(dialog.getByRole('button', { name: 'Separate pact slots' })).toBeDisabled();
     await userEvent.keyboard('{Escape}');
 
     await release();
-    expectSlots({ spellSlots: ROWS, pact: undefined });
+    await expectSlots({ spellSlots: ROWS, pact: undefined });
     await waitFor(async () => expect(await button('Separate pact slots')).toBeEnabled());
   });
 
@@ -251,7 +268,7 @@ describe('separar com uma falha no meio: tudo ou nada', () => {
       await tap('Separate pact slots');
       act(() => void sheet.actions.saveNow(patch));
       await release();
-      expectSlots(expected);
+      await expectSlots(expected);
     },
   );
 
@@ -263,7 +280,7 @@ describe('separar com uma falha no meio: tudo ou nada', () => {
     await tap('Level 1 slot 1, available');
     await settle();
     await press(toastAction('error'));
-    expectSlots({ spellSlots: { '1': { max: 4, used: 2 } }, pact: pact(1) });
+    await expectSlots({ spellSlots: { '1': { max: 4, used: 2 } }, pact: pact(1) });
   });
 
   it('desfazer que falha, e "Tentar de novo" (I)', async () => {
@@ -272,10 +289,10 @@ describe('separar com uma falha no meio: tudo ou nada', () => {
     await settle();
     server.failNext = 1;
     await press(toastAction('success'));
-    expectSlots({ spellSlots: { '1': ROWS['1'] }, pact: pact(1) });
+    await expectSlots({ spellSlots: { '1': ROWS['1'] }, pact: pact(1) });
 
     await press(toastAction('error'));
-    expectSlots({ spellSlots: ROWS, pact: TOGETHER });
+    await expectSlots({ spellSlots: ROWS, pact: TOGETHER });
     await expectNextSaveLands();
   });
 
@@ -286,7 +303,7 @@ describe('separar com uma falha no meio: tudo ou nada', () => {
     await settle();
     expect(await button('Keep as it is')).toBeEnabled();
     await press(toastAction('error'));
-    expectSlots({ spellSlots: ROWS, pact: TOGETHER });
+    await expectSlots({ spellSlots: ROWS, pact: TOGETHER });
   });
 
   it('"Tentar de novo" com edições por salvar ainda funciona, e elas ficam', async () => {
@@ -310,7 +327,7 @@ describe('toques no meio do caminho', () => {
     await tap('Level 3 pact slot 1, available');
     await act(() => new Promise((resolve) => setTimeout(resolve, 300)));
     server.getDelay = 0;
-    expectSlots({ spellSlots: { '1': ROWS['1'] }, pact: pact(2) });
+    await expectSlots({ spellSlots: { '1': ROWS['1'] }, pact: pact(2) });
     await expectNextSaveLands();
   });
 
@@ -320,7 +337,7 @@ describe('toques no meio do caminho', () => {
     await tap('Level 3 slot 1, available');
     await tap('Separate pact slots');
     await release();
-    expectSlots({ spellSlots: { '1': ROWS['1'] }, pact: pact(2) });
+    await expectSlots({ spellSlots: { '1': ROWS['1'] }, pact: pact(2) });
   });
 
   it('Desfazer do descanso durante a separação espera por ela', async () => {
@@ -333,7 +350,7 @@ describe('toques no meio do caminho', () => {
     act(() => void toastAction('success')());
     await release();
     // The rest's slots are another row now: that part stays, the pact isn't undone with it
-    expectSlots({ spellSlots: { '1': { max: 4, used: 0 } }, pact: pact(0) });
+    await expectSlots({ spellSlots: { '1': { max: 4, used: 0 } }, pact: pact(0) });
   });
 
   it('o PV que falha durante a separação volta sozinho; o pacto fica', async () => {
@@ -344,7 +361,7 @@ describe('toques no meio do caminho', () => {
     await tap('Lose 1 HP');
     await release();
     expect(sheet.state.character?.hpCurrent).toBe(30);
-    expectSlots({ spellSlots: { '1': ROWS['1'] }, pact: pact(1) });
+    await expectSlots({ spellSlots: { '1': ROWS['1'] }, pact: pact(1) });
   });
 
   it('um espaço de pacto que falha, com o PV ainda salvando desde antes, volta ao que era', async () => {
@@ -360,8 +377,46 @@ describe('toques no meio do caminho', () => {
     server.failNext = 1;
     held[1]();
     await settle();
-    expectSlots({ spellSlots: { '1': ROWS['1'] }, pact: pact(1) });
+    await expectSlots({ spellSlots: { '1': ROWS['1'] }, pact: pact(1) });
     expect(sheet.state.character?.hpCurrent).toBe(29);
+  });
+
+  it('um toque que ainda salvava e falha não entra na linha de pacto', async () => {
+    await open();
+    server.held = [];
+    server.failNext = 1;
+    await tap('Level 3 slot 1, available');
+    await tap('Separate pact slots');
+    await release();
+    await settle();
+    await expectSlots({ spellSlots: { '1': ROWS['1'] }, pact: pact(1) });
+  });
+
+  it('uma busca lenta, do Salvar de antes, não traz a ficha velha de volta', async () => {
+    await open();
+    server.getDelay = 150;
+    act(() => sheet.actions.update({ ac: 17 }));
+    await act(() => sheet.actions.save());
+    await tap('Separate pact slots');
+    await act(() => new Promise((resolve) => setTimeout(resolve, 400)));
+    server.getDelay = 0;
+    await expectSlots({ spellSlots: { '1': ROWS['1'] }, pact: pact(1) });
+    act(() => sheet.actions.update({ ac: 18 }));
+    await act(() => sheet.actions.save());
+    expect(sheet.meta.conflict).toBe(false);
+  });
+
+  it('"Tentar de novo" de um espaço gasto antes vale se a separação falhar', async () => {
+    await open();
+    server.failNext = 1;
+    await tap('Level 1 slot 1, available');
+    await settle();
+    const retryTap = toastAction('error');
+    server.failNext = 1;
+    await tap('Separate pact slots');
+    await settle();
+    await press(retryTap);
+    await expectSlots({ spellSlots: { ...ROWS, '1': { max: 4, used: 2 } }, pact: undefined });
   });
 
   it('"Tentar de novo" de um espaço gasto antes não traz a linha de volta', async () => {
@@ -373,7 +428,7 @@ describe('toques no meio do caminho', () => {
     await tap('Separate pact slots');
     await settle();
     await press(retryTap);
-    expectSlots({ spellSlots: { '1': ROWS['1'] }, pact: pact(1) });
+    await expectSlots({ spellSlots: { '1': ROWS['1'] }, pact: pact(1) });
   });
 
   it('um espaço de um nível ainda não salvo entra no rascunho, com o nível', async () => {
@@ -390,7 +445,62 @@ describe('toques no meio do caminho', () => {
   });
 });
 
+describe('edição escolhida com um Salvar a caminho', () => {
+  it('espera por ele: nada de "mudou em outro aparelho"', async () => {
+    server.stored.edition = undefined;
+    await open({ edition: true });
+    server.held = [];
+    act(() => sheet.actions.update({ ac: 17 }));
+    act(() => void sheet.actions.save());
+    await settle();
+    await tap('2014');
+    await release();
+    await settle();
+    expect(sheet.meta.conflict).toBe(false);
+    expect(server.stored).toMatchObject({ edition: '2014', ac: 17 });
+  });
+
+  it('o aviso de outro aparelho fica com a barra quando há edições, e o foco volta ao cartão', async () => {
+    server.stored.edition = undefined;
+    await open({ edition: true });
+    server.stored = { ...server.stored, name: 'Elsewhere', revision: 1 };
+    await tap('2014');
+    await settle();
+    expect(screen.getByRole('alert')).toHaveTextContent('This sheet changed somewhere else');
+    act(() => sheet.actions.update({ ac: 17 }));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    act(() => sheet.actions.discard());
+    await settle();
+    // Discarding after a conflict reloads: the card is there again, enabled
+    await waitFor(async () => expect(await button('2014')).toBeEnabled());
+
+    server.stored = { ...server.stored, name: 'Again', revision: 2 };
+    await tap('2014');
+    await settle();
+    await tap('Reload');
+    await waitFor(async () => expect(await button('2014')).toHaveFocus());
+  });
+});
+
 describe('um segundo aparelho com a ficha velha', () => {
+  it('um toque que o servidor não guardou: a ficha é lida de novo, e diz por quê', async () => {
+    await open();
+    server.stored = {
+      ...server.stored,
+      revision: 1,
+      spellSlots: { '1': ROWS['1'] },
+      resources: { [KEY]: pact(2) },
+    };
+    await tap('Level 3 slot 1, available');
+    await settle();
+    expect(toast).toHaveBeenCalledWith(
+      'This sheet changed on another device. It now shows the current version.',
+      expect.anything(),
+    );
+    await expectSlots({ spellSlots: { '1': ROWS['1'] }, pact: pact(2) });
+    expect(screen.getByText('Pact · Lv 3')).toBeInTheDocument();
+  });
+
   /** The other device answered yes and spent: this one still shows the invitation. */
   const separatedElsewhere = (spellSlots: DnD5eCharacter['spellSlots'], state: object) => {
     server.stored = {
@@ -419,7 +529,7 @@ describe('um segundo aparelho com a ficha velha', () => {
 
       await tap('Reload');
       await settle();
-      expectSlots(there);
+      await expectSlots(there);
       expect(screen.getByText('Pact · Lv 3')).toBeInTheDocument();
       expect(screen.queryByRole('alert')).not.toBeInTheDocument();
       await expectNextSaveLands();

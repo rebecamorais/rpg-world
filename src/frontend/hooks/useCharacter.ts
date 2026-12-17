@@ -28,6 +28,9 @@ import type { DnD5eCharacter } from '@shared/systems/dnd5e';
 const QUIET_ERROR_TOAST = 'character-quiet-save-error';
 
 /** Same idea for the saves made whole: a later failure replaces the earlier one's "Try again". */
+/** Said when a tap found the sheet changed elsewhere, and it is read again. */
+const UPDATED_TOAST = 'character-updated-elsewhere';
+
 const CHECKED_ERROR_TOAST = 'character-checked-save-error';
 
 /**
@@ -61,17 +64,28 @@ export function useCharacter(
   const [conflict, setConflict] = useState(false);
 
   const [failed] = useState(() => new FailedChanges());
+  /** What a `saveChecked` is sending now; null with none, or while it waits for the taps. */
+  const sending = useRef<Partial<DnD5eCharacter> | null>(null);
 
   // One request at a time, the taps made meanwhile batched into the next (see QuietSaver)
   const saver = useMemo(() => {
     const quiet: QuietSaver = new QuietSaver({
       // keepalive: a reload or a closed tab right after a tap doesn't drop the save
-      send: (changes) =>
-        rpgWorldApi.put<SaveResult>(
+      send: async (changes) => {
+        const saved = await rpgWorldApi.put<SaveResult & Pick<DnD5eCharacter, 'spellSlots'>>(
           `/api/characters/${id}`,
           { updates: changes },
           { keepalive: true },
-        ),
+        );
+        // The server left out slot levels the sheet no longer has (its pact slots were moved on
+        // another device): this page is behind, so it reads the sheet again and says why
+        const levels = Object.keys(changes.spellSlots ?? {});
+        if (saved?.spellSlots && levels.some((level) => !(level in saved.spellSlots!))) {
+          void quiet.settled().then(() => queryClient.invalidateQueries({ queryKey }));
+          toast(t('updatedElsewhere'), { id: UPDATED_TOAST });
+        }
+        return saved;
+      },
       read: () => queryClient.getQueryData<Revisioned>(queryKey),
       write: (update) => queryClient.setQueryData<Revisioned>(queryKey, update),
       // The field is already back to the server's value; "Try again" sends what was typed
@@ -84,7 +98,9 @@ export function useCharacter(
           id: QUIET_ERROR_TOAST,
           action: {
             label: t('retry'),
-            onClick: () => {
+            onClick: async () => {
+              // After the change on its way: if it lands, it wins over these
+              await failed.ready();
               const all = failed.take();
               const now = queryClient.getQueryData<DnD5eCharacter>(queryKey);
               if (now && Object.keys(all).length > 0) {
@@ -153,9 +169,6 @@ export function useCharacter(
     },
   });
 
-  /** What a `saveChecked` is sending now; null with none, or while it waits for the taps. */
-  const sending = useRef<Partial<DnD5eCharacter> | null>(null);
-
   /**
    * Saves one change whole, against the revision the sheet has, as the Save button does: refused on
    * a stale copy, and on screen only once the server has it, with the revision it answers. `patch`
@@ -170,13 +183,13 @@ export function useCharacter(
       const changes = characterChanges(base, resolvePatch(patch, base));
       if (Object.keys(changes).length === 0) return 'unchanged';
       sending.current = changes;
-      // "Try again" of an older tap on these fields would put its value over this one
-      failed.supersede(changes);
+      const request = rpgWorldApi.put<SaveResult>(`/api/characters/${id}`, {
+        updates: changes,
+        ...(base.revision !== undefined && { revision: base.revision }),
+      });
+      failed.after(request);
       try {
-        const result = await rpgWorldApi.put<SaveResult>(`/api/characters/${id}`, {
-          updates: changes,
-          ...(base.revision !== undefined && { revision: base.revision }),
-        });
+        const result = await request;
         // A fetch that read the sheet before this save would put the old copy, and revision, back
         await queryClient.cancelQueries({ queryKey });
         // Taps on other fields may have landed meanwhile: this goes on top of the sheet as it is now
@@ -189,6 +202,8 @@ export function useCharacter(
             },
         );
         saver.adopt(changes);
+        // "Try again" of an older tap on these fields would put its value over this one
+        failed.supersede(changes);
         setConflict(false);
         return 'saved';
       } catch (err) {

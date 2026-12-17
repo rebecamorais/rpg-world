@@ -189,6 +189,17 @@ function keepRevision(next: Revisioned, now: Revisioned | undefined): Revisioned
  */
 export class FailedChanges {
   private changes: Changes = {};
+  private pending: Promise<unknown> = Promise.resolve();
+
+  /** A save of the sheet's own (with its revision) is on its way: "Try again" waits for it. */
+  after(save: Promise<unknown>): void {
+    this.pending = save.catch(() => {});
+  }
+
+  /** Once that save is over: if it landed, it has taken out what it wrote (`supersede`). */
+  ready(): Promise<unknown> {
+    return this.pending;
+  }
 
   add(changes: Changes): void {
     this.changes = mergeChanges(this.changes, changes);

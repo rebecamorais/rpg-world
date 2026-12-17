@@ -70,7 +70,7 @@ export function PactSlotsInvite() {
           : t('pactInviteNoRow', { level, max: classMax })}
       </p>
       {conflict ? (
-        <SheetChangedNotice onReload={() => (answered.current = true)} />
+        <SheetChangedNotice id={hintId} onReload={() => (answered.current = true)} />
       ) : (
         <p id={hintId} className="text-caption text-muted-foreground">
           {t(blocked ? 'pactBlocked' : 'pactInviteLater')}

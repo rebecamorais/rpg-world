@@ -56,7 +56,12 @@ for (const edition of ['2014', '2024'] as const) {
     await update(page, id, { level: 5, spellSlots: { '1': { max: 4, used: 1 } } });
     const learned = await adminClient()
       .from('character_spells')
-      .insert({ character_id: id, spell_ref: HELLISH_REBUKE, is_prepared: true });
+      .insert(
+        [
+          HELLISH_REBUKE,
+          `dnd5e:${edition === '2014' ? 'srd-5.1' : 'srd-5.2'}:spell:eldritch-blast`,
+        ].map((spell_ref) => ({ character_id: id, spell_ref, is_prepared: true })),
+      );
     expect(learned.error).toBeNull();
 
     await page.goto(characterUrl(id));
@@ -77,7 +82,19 @@ for (const edition of ['2014', '2024'] as const) {
     const spells = page.getByTestId('battle-spells');
     await expect(spells.getByText('Pact slot, cast at level 3: 1 of 2 left')).toBeVisible();
     await expect(spells.getByText('3 of 4 slots left')).toBeVisible();
-    expect(await pactUsed(page, id)).toBe(1);
+    // Rolling a spell attack spends no slot (R400)
+    const rolled = page.waitForResponse(
+      (r) => r.url().endsWith('/api/rolls') && r.request().method() === 'POST',
+    );
+    await spells
+      .getByRole('listitem')
+      .filter({ hasText: 'Eldritch Blast' })
+      .getByRole('button', { name: /^Spell attack / })
+      .click();
+    expect((await rolled).status()).toBe(200);
+    const after = await sheetOf(page, id);
+    expect(after.resources?.[KEY]).toEqual({ used: 1 });
+    expect(after.spellSlots).toEqual({ '1': { max: 4, used: 1 } });
 
     await page.goto(characterUrl(id));
     await (await hydrated(page.getByRole('button', { name: 'Short rest' }))).click();
