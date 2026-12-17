@@ -104,6 +104,26 @@ describe('CreateCharacterUseCase ', () => {
       expect(character.classChoices).toEqual({});
     });
 
+    it.each(['2014', '2024'] as const)(
+      'bruxo em %s nasce com os espaços de pacto à parte, sem nada nos comuns',
+      async (edition) => {
+        await create({ edition, class: 'warlock', level: 5 });
+
+        const character = await saved();
+        expect(character.resources).toEqual({ 'class:warlock:pact-slots': { used: 0 } });
+        expect(character.spellSlots).toBeUndefined();
+      },
+    );
+
+    it.each<[string, object]>([
+      ['bruxo sem edição', { class: 'warlock' }],
+      ['outra classe', { edition: '2014', class: 'sorcerer' }],
+      ['classe escrita com duas', { edition: '2014', class: 'Warlock/Paladin' }],
+    ])('%s: sem espaços de pacto', async (_, input) => {
+      await create(input);
+      expect((await saved()).resources).toBeUndefined();
+    });
+
     it('grava as perícias escolhidas, marcadas e sob a identidade da escolha', async () => {
       await create({
         edition: '2014',

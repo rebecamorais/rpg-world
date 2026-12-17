@@ -1,9 +1,18 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import { getClassCatalog } from '@backend/contexts/classes/infrastructure/srd-classes';
+
+import { pactSlotsOf, setPactUsed } from '@shared/systems/dnd5e/pact-slots';
+import type { DnD5eCharacter as Sheet } from '@shared/systems/dnd5e/types';
+
 import { SupabaseFactory } from '@lib/supabase';
 
 import { createSignedInClient } from '../../../../../../test/helpers/signed-in-client';
-import { UpdateCharacterUseCase } from '../../application/update-character/update-character.use-case';
+import { CreateCharacterUseCase } from '../../application/create-character/create-character.use-case';
+import {
+  type CharacterUpdates,
+  UpdateCharacterUseCase,
+} from '../../application/update-character/update-character.use-case';
 import { DnD5eCharacter } from '../../domain/entity/DnD5eCharacter';
 import { Attributes } from '../../domain/value-object/Attributes';
 import { HealthPoints } from '../../domain/value-object/HealthPoints';
@@ -96,5 +105,94 @@ describe('edição e recursos de classe (Integration)', () => {
     });
     const after = (await repo.findById(characterId)) as DnD5eCharacter;
     expect(after.resources).toEqual({ 'class:monk:ki': ki });
+  });
+
+  describe('espaços de pacto (FICHA-5)', () => {
+    const KEY = 'class:warlock:pact-slots';
+    const sheet = async (id: string) => (await repo.findById(id)) as DnD5eCharacter;
+    const update = (id: string, updates: CharacterUpdates, revision?: number) =>
+      new UpdateCharacterUseCase(repo).execute({ id, ownerUsername: ownerId, updates, revision });
+
+    it.each(['2014', '2024'] as const)(
+      'bruxo novo em %s: nasce com eles, e gastar volta do banco sem subir a revisão',
+      async (edition) => {
+        const { id } = await new CreateCharacterUseCase(repo, getClassCatalog()).execute({
+          name: 'Morrigan',
+          ownerUsername: ownerId,
+          edition,
+          class: 'warlock',
+          level: 5,
+        });
+        const born = await sheet(id);
+        expect(born.resources).toEqual({ [KEY]: { used: 0 } });
+
+        await update(id, { resources: { [KEY]: { used: 1 } } });
+        const spent = await sheet(id);
+        expect(spent.resources).toEqual({ [KEY]: { used: 1 } });
+        expect(spent.spellSlots).toBeUndefined();
+        // Play, like any other slot: a draft open elsewhere still saves
+        expect(spent.revision).toBe(born.revision);
+      },
+    );
+
+    it('as duas reservas gastas ao mesmo tempo, uma em cada aparelho: nenhuma se perde', async () => {
+      await update(characterId, {
+        class: 'warlock',
+        spellSlots: { '1': { max: 4, used: 0 } },
+        resources: { [KEY]: { used: 0 } },
+      });
+      await Promise.all([
+        update(characterId, { resources: { [KEY]: { used: 1 } } }),
+        update(characterId, { spellSlots: { '1': { max: 4, used: 1 } } }),
+      ]);
+      const after = await sheet(characterId);
+      expect(after.resources?.[KEY]).toEqual({ used: 1 });
+      expect(after.spellSlots).toEqual({ '1': { max: 4, used: 1 } });
+    });
+
+    it('separar e voltar, como a ficha manda: um salvamento só, e sobe a revisão', async () => {
+      await update(characterId, { class: 'warlock', spellSlots: { '3': { max: 2, used: 1 } } });
+      const before = await sheet(characterId);
+
+      await update(characterId, { spellSlots: {}, resources: { [KEY]: { used: 1 } } });
+      const separated = await sheet(characterId);
+      expect(separated.spellSlots).toEqual({});
+      expect(separated.resources).toEqual({ 'class:monk:ki': { used: 2 }, [KEY]: { used: 1 } });
+      expect(separated.revision).toBeGreaterThan(before.revision);
+
+      await update(characterId, {
+        spellSlots: { '3': { max: 2, used: 2 } },
+        resources: { [KEY]: { used: 0, hidden: true } },
+      });
+      const back = await sheet(characterId);
+      expect(back.spellSlots).toEqual({ '3': { max: 2, used: 2 } });
+      expect(back.resources?.[KEY]).toEqual({ used: 0, hidden: true });
+    });
+
+    it('estado estragado no banco: a ficha abre, e gastar deixa um estado são', async () => {
+      const { data } = await SupabaseFactory.createAdmin()
+        .from('characters')
+        .select('system_data')
+        .eq('id', characterId)
+        .single();
+      const { error } = await SupabaseFactory.createAdmin()
+        .from('characters')
+        .update({
+          system_data: {
+            ...(data!.system_data as object),
+            class: 'warlock',
+            resources: { [KEY]: { used: 'muitos', overrides: 3 } },
+          },
+        })
+        .eq('id', characterId);
+      expect(error).toBeNull();
+
+      const content = getClassCatalog().resources('2024', 'warlock');
+      const broken = (await sheet(characterId)).toJSON() as unknown as Sheet;
+      expect(pactSlotsOf(broken, content)).toMatchObject({ used: 0, max: 2, separate: true });
+
+      await update(characterId, setPactUsed(content, (used) => used + 1)(broken));
+      expect((await sheet(characterId)).resources).toEqual({ [KEY]: { used: 1 } });
+    });
   });
 });

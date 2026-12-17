@@ -52,6 +52,8 @@ export const CLASS_AUTOMATION = {
   proficiencies: ['2014', '2024'],
   skillChoices: ['2014', '2024'],
   spellProgression: ['2014'],
+  // Pact Magic's slots, levels 1 to 20: SRD 5.1 pp. 46-47, SRD 5.2.1 p. 71 (FICHA-5)
+  pactSlots: ['2014', '2024'],
 } as const satisfies Record<string, readonly Edition[]>;
 
 export type ClassAutomation = keyof typeof CLASS_AUTOMATION;

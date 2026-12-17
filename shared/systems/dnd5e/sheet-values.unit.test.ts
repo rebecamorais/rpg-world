@@ -100,6 +100,11 @@ describe('o que a classe preenche, por edição', () => {
     },
   );
 
+  it('espaços de pacto valem em 2014 e em 2024 (SRD 5.2.1 p. 71)', () => {
+    expect(followsClass('pactSlots', '2014')).toBe(true);
+    expect(followsClass('pactSlots', '2024')).toBe(true);
+  });
+
   it('progressão de magia só em 2014: 2024 não herda regra de 2014', () => {
     expect(followsClass('spellProgression', '2014')).toBe(true);
     expect(followsClass('spellProgression', '2024')).toBe(false);
