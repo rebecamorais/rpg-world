@@ -1,5 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { getClassCatalog } from '@backend/contexts/classes/infrastructure/srd-classes';
+import { sheetArmorClasses } from '@backend/contexts/combat';
+import { createHomebrewContext } from '@backend/contexts/homebrew';
+import { HomebrewItems } from '@backend/contexts/homebrew/dnd5e/dnd5e-homebrew-items';
+import { SupabaseHomebrewEntryRepository } from '@backend/contexts/homebrew/infrastructure/supabase-homebrew-entry.repository';
+import { getItemCatalog } from '@backend/contexts/items';
+import { getSpellCatalog } from '@backend/contexts/spells';
 import { Contexts } from '@backend/shared/providers/contexts';
 
 import { SupabaseFactory } from '@lib/supabase';
@@ -15,6 +22,8 @@ import {
 } from '../../../../../test/helpers/parties';
 import { listenAsMember, untilNotified } from '../../../../../test/helpers/realtime';
 import { createSignedInClient } from '../../../../../test/helpers/signed-in-client';
+import { GetEncounterUseCase } from '../application/get-encounter.use-case';
+import { SupabaseCombatRepository } from './supabase-combat.repository';
 
 type Session = Awaited<ReturnType<typeof createSignedInClient>>;
 
@@ -66,15 +75,15 @@ describe('CA da ficha no combate (Integration)', () => {
       asOwner?.role === 'player' && asOwner.turns.find((turn) => turn.vitals)?.vitals?.ac,
     ];
   };
-  const put = async (characterId: string, item: string, equipped = true) => {
-    const { character } = appOf(player);
-    const { containers } = await character.getInventory(characterId, player.userId);
-    const added = await character.addItem(characterId, player.userId, {
-      ref: srd(item),
+  const put = async (characterId: string, item: string, equipped = true, owner = player) => {
+    const { character } = appOf(owner);
+    const { containers } = await character.getInventory(characterId, owner.userId);
+    const added = await character.addItem(characterId, owner.userId, {
+      ref: item.includes(':') ? item : srd(item),
       containerId: containers.find(({ kind }) => kind === 'backpack')!.id,
       quantity: 1,
     });
-    if (equipped) await character.setItemEquipped(characterId, player.userId, added.id, true);
+    if (equipped) await character.setItemEquipped(characterId, owner.userId, added.id, true);
     return added.id;
   };
   const save = (id: string, updates: Parameters<Contexts['character']['update']>[0]['updates']) =>
@@ -286,5 +295,115 @@ describe('CA da ficha no combate (Integration)', () => {
       }),
     ).rejects.toThrow();
     expect((await storedRow(id)).system_data).toMatchObject({ ac: 10, acAutomatic: true });
+  });
+
+  it('o jogador só calcula a CA das próprias fichas, mesmo com a de outro automática no combate', async () => {
+    const colleague = await createSignedInClient('colleague');
+    await addMember(partyId, colleague.userId, 'active');
+    const newSheet = async (owner: Session, name: string) => {
+      const { id } = await appOf(owner).character.create({
+        id: crypto.randomUUID(),
+        name,
+        ownerUsername: owner.userId,
+      });
+      await put(id, 'chain-mail', true, owner);
+      await bring(owner, partyId, id);
+      await addParticipant(gm, partyId, id, 'player');
+      return id;
+    };
+    const mine = await newSheet(player, 'Arani');
+    const theirs = await newSheet(colleague, 'Bruna');
+
+    /** The encounter as `session` reads it, with the sheets each AC calculation got. */
+    const read = async (session: Session) => {
+      const { itemLookup } = createHomebrewContext(
+        session.client,
+        getItemCatalog(),
+        getSpellCatalog(),
+      );
+      const real = sheetArmorClasses(session.client, {
+        classes: getClassCatalog(),
+        items: itemLookup,
+      });
+      const calculated: string[][] = [];
+      const repository = new SupabaseCombatRepository(session.client, (rows) => {
+        calculated.push(rows.map(({ id }) => id));
+        return real(rows);
+      });
+      const view = await new GetEncounterUseCase(repository).execute(partyId, session.userId);
+      return { view, calculated };
+    };
+
+    const asPlayer = await read(player);
+    expect(asPlayer.calculated).toEqual([[mine]]);
+    expect(
+      asPlayer.view?.role === 'player' && asPlayer.view.turns.map((turn) => turn.vitals?.ac),
+    ).toEqual([16, undefined]);
+
+    // The GM sees both rows, so both are calculated
+    const asGm = await read(gm);
+    expect(asGm.calculated.map((ids) => [...ids].sort())).toEqual([[mine, theirs].sort()]);
+    expect(asGm.view?.role === 'gm' && asGm.view.rows.map((row) => row.ac)).toEqual([16, 16]);
+    await colleague.client.removeAllChannels();
+  });
+
+  it('item homebrew equipado pelo jogador: o mestre lê e vê a mesma CA; sem o item, ninguém vê número', async () => {
+    const { id } = await appOf(player).character.create({
+      id: crypto.randomUUID(),
+      name: 'Arani',
+      ownerUsername: player.userId,
+    });
+    await toCombat(id);
+    const blade = await new HomebrewItems(
+      new SupabaseHomebrewEntryRepository(player.client),
+    ).create(player.userId, {
+      name: 'Moonblade',
+      edition: '2024',
+      category: 'weapon',
+      weapon: {
+        weaponCategory: 'martial',
+        damage: { dice: '1d8', type: 'radiant' },
+        properties: ['F'],
+      },
+    });
+    await put(id, blade.key);
+    await put(id, 'chain-mail');
+    // The GM reads the homebrew through the sheet (RLS): a weapon doesn't change the AC
+    expect(await shown()).toEqual([16, 16]);
+
+    // An equipped item nobody can read anymore: no number at all, not 16 without it
+    const { error } = await SupabaseFactory.createAdmin()
+      .from('homebrew_entries')
+      .delete()
+      .eq('id', blade.id);
+    if (error) throw error;
+    expect(await shown()).toEqual([null, null]);
+  });
+
+  it('só o dono mexe no inventário da ficha: o mestre não equipa nem tira nada dela', async () => {
+    const { id } = await appOf(player).character.create({
+      id: crypto.randomUUID(),
+      name: 'Arani',
+      ownerUsername: player.userId,
+    });
+    await toCombat(id);
+    const mail = await put(id, 'chain-mail');
+
+    await expect(appOf(gm).character.setItemEquipped(id, gm.userId, mail, false)).rejects.toThrow();
+    await expect(appOf(gm).character.removeItem(id, gm.userId, mail)).rejects.toThrow();
+    // Nor straight to the database (RLS): no row changes, so there is nothing to announce
+    const { data: changed } = await gm.client
+      .from('inventory_items')
+      .update({ equipped: false })
+      .eq('id', mail)
+      .select('id');
+    expect(changed).toEqual([]);
+    const { data: removed } = await gm.client
+      .from('inventory_items')
+      .delete()
+      .eq('id', mail)
+      .select('id');
+    expect(removed).toEqual([]);
+    expect(await shown()).toEqual([16, 16]);
   });
 });

@@ -128,6 +128,10 @@ A CA da ficha é calculada ou digitada, e a ficha diz qual das duas vale. Sem mi
 - **Sem resposta, o motivo e os itens:** duas armaduras ou escudos, armadura sem base conhecida, item equipado que saiu do catálogo (pode ser uma armadura), atributo que não é número, inventário ou classe que não carregou (a classe só quando mudaria o número). A CA fica vazia na ficha e "—" no combate.
 - **Equipar avisa o combate.** O banco só avisa quando a linha da ficha muda, então equipar, desequipar ou remover toca `updated_at` das fichas automáticas. Não muda a revisão da ficha.
 - **O nome da subclasse vale em qualquer idioma do conteúdo.** Antes só o do leitor e o inglês: a mesma ficha daria duas CAs, uma para a jogadora em português e outra para o mestre em inglês ou para o servidor. Vale também para as caixinhas da subclasse e para as rolagens.
+- **CA digitada 0 é "sem CA digitada"** e vale 10, na ficha e no combate (`storedArmorClass`). A ficha já abria assim; o combate mostrava 0. Nenhuma ficha muda o que mostra ao abrir.
+- **O jogador só calcula as próprias fichas.** O combate dele lê só as linhas que são dele (`isMine`); a CA de outra ficha automática não é calculada nem vai para ele. O mestre calcula todas as que vê.
+- **O mestre lê o homebrew equipado pelo jogador** pela ficha (`character_homebrew_entries`, RLS), e vê a mesma CA que o dono. Item equipado que ninguém mais consegue ler deixa a CA sem número para os dois, nunca o número sem ele.
+- **Só o dono mexe no inventário da ficha** (casos de uso e RLS). O baú da mesa é da mesa e não se equipa; o que sai dele para a ficha passa pelo dono, que avisa o combate. Não há outro caminho que mude o que a ficha veste sem aviso.
 - **Armadura Arcana e outros efeitos são manuais.** Conhecer ou preparar a magia não muda nada; a tela diz.
 
 ### Fora, e por quê
