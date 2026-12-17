@@ -136,6 +136,26 @@ describe('ChoiceSelect', () => {
     }
   });
 
+  it('fechar a lista antes de 3 s e reabrir não recomeça a espera', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      renderWithProviders(<Field loading options={[]} />);
+      await user.click(screen.getByRole('combobox', { name: 'Race' }));
+      await act(() => vi.advanceTimersByTimeAsync(2000));
+      expect(screen.getByRole('option')).toHaveTextContent('Loading');
+
+      await user.keyboard('{Escape}');
+      await user.click(screen.getByRole('combobox', { name: 'Race' }));
+      expect(screen.getByRole('option')).toHaveTextContent('Loading');
+      // 3 s after the first opening, not after this one
+      await act(() => vi.advanceTimersByTimeAsync(1000));
+      expect(screen.getByRole('option')).toHaveTextContent('Other…');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('as opções já à vista não somem quando a lista carrega de novo', async () => {
     const { rerender } = renderWithProviders(<Field />);
     await userEvent.click(screen.getByRole('combobox', { name: 'Race' }));

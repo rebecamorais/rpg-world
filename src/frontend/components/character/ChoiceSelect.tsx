@@ -35,10 +35,10 @@ export interface ChoiceOption {
  * stands for, if any (an id, or free text from before the list, like "Mago").
  *
  * Opened while `loading`, the list says so instead of passing a few options off as all of them;
- * when the rest arrives, focus goes to the first one, as on any opening. It waits `MAX_WAIT_MS` at
- * most, once per load: "Other…" needs no catalog, so after the wait runs out, later openings of
- * the same load show what there is at once. Options once on screen are never taken back for a
- * later load.
+ * when the rest arrives, focus goes to the first one, as on any opening. Each load gets one wait of
+ * `MAX_WAIT_MS`, counted from its first opening, however often the list is closed and opened again:
+ * "Other…" needs no catalog, so once that time has passed, every opening of the same load shows
+ * what there is at once. Options once on screen are never taken back for a later load.
  */
 export function ChoiceSelect({
   id,
@@ -72,18 +72,16 @@ export function ChoiceSelect({
   const tCommon = useTranslations('common');
   const [open, setOpen] = useState(false);
   const [waiting, setWaiting] = useState(false);
-  // The wait ran out on this load: a hanging catalog doesn't cost another wait on every opening
-  const [gaveUp, setGaveUp] = useState(false);
+  // When this load's one wait ends, counted from its first opening: closing the list and opening it
+  // again doesn't start the wait over, so a hanging catalog costs `MAX_WAIT_MS` at most in all
+  const [waitEndsAt, setWaitEndsAt] = useState<number | null>(null);
   if (waiting && !loading) setWaiting(false);
-  if (gaveUp && !loading) setGaveUp(false);
+  if (waitEndsAt !== null && !loading) setWaitEndsAt(null);
   useEffect(() => {
-    if (!waiting) return;
-    const timer = setTimeout(() => {
-      setWaiting(false);
-      setGaveUp(true);
-    }, MAX_WAIT_MS);
+    if (!waiting || waitEndsAt === null) return;
+    const timer = setTimeout(() => setWaiting(false), Math.max(0, waitEndsAt - Date.now()));
     return () => clearTimeout(timer);
-  }, [waiting]);
+  }, [waiting, waitEndsAt]);
   const input = useRef<HTMLInputElement>(null);
   // Set on picking "Other…": when the list closes, focus goes to the name field, not back to it
   const focusOwnName = useRef(false);
@@ -96,7 +94,14 @@ export function ChoiceSelect({
         onOpenChange={(next) => {
           setOpen(next);
           // With a choice already made, its option stays: the field shows the option's own text
-          setWaiting(next && loading && !gaveUp && !isOther && !matched);
+          if (!next || !loading || isOther || matched) {
+            setWaiting(false);
+            return;
+          }
+          const now = Date.now();
+          const endsAt = waitEndsAt ?? now + MAX_WAIT_MS;
+          setWaitEndsAt(endsAt);
+          setWaiting(now < endsAt);
         }}
         value={isOther ? OTHER : (matched ?? '')}
         onValueChange={(next) => {
