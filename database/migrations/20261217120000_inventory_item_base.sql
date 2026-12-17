@@ -30,7 +30,12 @@
 -- 5. New: add_inventory_item_once with p_base_item_ref (undo and add with a base) and
 --    set_inventory_item_base (choose the base of one unit of a stack, atomically). A key replay of
 --    set_inventory_item_base returns the row it answered the first time
---    (private.write_operations.result_id, a new nullable column).
+--    (private.write_operations.result_id, a new nullable column). p_base_item_ref NULL means "no
+--    base"; the generated TypeScript types can't mark a function argument nullable, so callers
+--    pass null through a cast.
+-- 6. Lock order. move_inventory_item and set_inventory_item_base lock the entry and the stack it
+--    would join in one statement, ordered by id, then read the entry again: two calls that cross
+--    (A into B's stack while B goes into A's) wait for each other instead of deadlocking (40P01).
 
 -- 1. The column and its checks
 
@@ -321,15 +326,42 @@ DECLARE
   v_same_character boolean;
   v_target public.inventory_items;
   v_row public.inventory_items;
+  v_locked public.inventory_items;
+  v_found boolean;
 BEGIN
   SELECT i.* INTO v_source
   FROM public.inventory_items AS i
   JOIN public.containers AS c ON c.id = i.container_id
-  WHERE i.id = p_item_id AND p_owner_id IN (c.character_id, c.party_id)
-  FOR UPDATE OF i;
+  WHERE i.id = p_item_id AND p_owner_id IN (c.character_id, c.party_id);
   IF NOT FOUND THEN
     RETURN NULL;
   END IF;
+
+  -- The entry and the stack it would join, locked in one statement by id: two moves that cross
+  -- (A into B's stack while B goes into A's) wait for each other instead of deadlocking. Read
+  -- again once locked; if its base changed meanwhile, the stack it would join is another one
+  LOOP
+    PERFORM 1
+    FROM public.inventory_items AS i
+    WHERE i.id = v_source.id
+      OR (i.container_id = p_container_id
+        AND i.item_ref = v_source.item_ref
+        AND i.base_item_ref IS NOT DISTINCT FROM v_source.base_item_ref)
+    ORDER BY i.id
+    FOR UPDATE OF i;
+    SELECT i.* INTO v_locked
+    FROM public.inventory_items AS i
+    JOIN public.containers AS c ON c.id = i.container_id
+    WHERE i.id = p_item_id AND p_owner_id IN (c.character_id, c.party_id);
+    v_found := FOUND;
+    EXIT WHEN NOT v_found
+      OR v_locked.base_item_ref IS NOT DISTINCT FROM v_source.base_item_ref;
+    v_source := v_locked;
+  END LOOP;
+  IF NOT v_found THEN
+    RETURN NULL;
+  END IF;
+  v_source := v_locked;
 
   SELECT character_id INTO v_source_character
   FROM public.containers WHERE id = v_source.container_id;
@@ -534,6 +566,8 @@ DECLARE
   v_source public.inventory_items;
   v_target public.inventory_items;
   v_row public.inventory_items;
+  v_locked public.inventory_items;
+  v_found boolean;
 BEGIN
   -- A replay: the row the first call answered
   IF p_key IS NOT NULL AND v_uid IS NOT NULL THEN
@@ -549,9 +583,30 @@ BEGIN
   SELECT i.* INTO v_source
   FROM public.inventory_items AS i
   JOIN public.containers AS c ON c.id = i.container_id
-  WHERE i.id = p_item_id AND p_owner_id IN (c.character_id, c.party_id)
-  FOR UPDATE OF i;
-  IF NOT FOUND THEN
+  WHERE i.id = p_item_id AND p_owner_id IN (c.character_id, c.party_id);
+  v_found := FOUND;
+  -- The entry and the stack it would join, locked in one statement by id: two calls that cross
+  -- (A to B's base while B goes to A's, in one container) wait for each other instead of
+  -- deadlocking. Read again once locked; if it moved meanwhile, the stack is another one
+  WHILE v_found LOOP
+    PERFORM 1
+    FROM public.inventory_items AS i
+    WHERE i.id = v_source.id
+      OR (i.container_id = v_source.container_id
+        AND i.item_ref = v_source.item_ref
+        AND i.base_item_ref IS NOT DISTINCT FROM p_base_item_ref)
+    ORDER BY i.id
+    FOR UPDATE OF i;
+    SELECT i.* INTO v_locked
+    FROM public.inventory_items AS i
+    JOIN public.containers AS c ON c.id = i.container_id
+    WHERE i.id = p_item_id AND p_owner_id IN (c.character_id, c.party_id);
+    v_found := FOUND;
+    EXIT WHEN v_found AND v_locked.container_id = v_source.container_id;
+    v_source := v_locked;
+  END LOOP;
+  v_source := v_locked;
+  IF NOT v_found THEN
     -- The same key, running at the same time, may have just merged this entry away
     IF p_key IS NOT NULL AND v_uid IS NOT NULL THEN
       SELECT result_id INTO v_done

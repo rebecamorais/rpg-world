@@ -218,7 +218,7 @@ describe('a armadura de que a entrada é feita (Integration)', () => {
                 AND p.prosrc NOT ILIKE '%base_item_ref%'
               ORDER BY 1;
               SELECT 'old-target:' || p.proname FROM pg_proc p
-              WHERE p.prosrc ~* 'ON CONFLICT \\(\\s*container_id\\s*,\\s*item_ref\\s*\\)';`,
+              WHERE p.prosrc ~* 'ON\\s+CONFLICT\\s*\\(\\s*"?container_id"?\\s*,\\s*"?item_ref"?\\s*\\)';`,
           encoding: 'utf8',
         },
       );
@@ -291,13 +291,13 @@ describe('a armadura de que a entrada é feita (Integration)', () => {
   describe('mover e duplicar', () => {
     it('inteira e parte, na mochila e no baú: a base vai junto e só junta na mesma base', async () => {
       const chain = await put(backpack, 3, CHAIN, true);
-      await put(chest, 1, CHAIN);
+      // Only stacks of other bases there: a move that ignored the base would join one of them
       await put(chest, 1, LEATHER);
       await put(chest, 1, null);
 
       expect((await move(chain, chest, 2)).error).toBeNull();
       expect(await shape(chest)).toEqual([
-        [PLUS1, CHAIN, 3, true],
+        [PLUS1, CHAIN, 2, true],
         [PLUS1, LEATHER, 1, false],
         [PLUS1, null, 1, false],
       ]);
@@ -305,7 +305,25 @@ describe('a armadura de que a entrada é feita (Integration)', () => {
 
       expect((await move(chain, chest, 1)).error).toBeNull();
       expect(await shape(backpack)).toEqual([]);
-      expect((await shape(chest))[0]).toEqual([PLUS1, CHAIN, 4, true]);
+      expect(await shape(chest)).toEqual([
+        [PLUS1, CHAIN, 3, true],
+        [PLUS1, LEATHER, 1, false],
+        [PLUS1, null, 1, false],
+      ]);
+    });
+
+    it('duas mudanças que se cruzam (cada uma para a pilha da outra) terminam as duas', async () => {
+      for (let round = 0; round < 10; round++) {
+        await admin().from('inventory_items').delete().in('container_id', [backpack, chest]);
+        const there = await put(backpack, 1, CHAIN);
+        const here = await put(chest, 1, CHAIN);
+        const [a, b] = await Promise.all([move(there, chest, 1), move(here, backpack, 1)]);
+        expect([a.error, b.error]).toEqual([null, null]);
+        expect([await shape(backpack), await shape(chest)]).toEqual([
+          [[PLUS1, CHAIN, 1, false]],
+          [[PLUS1, CHAIN, 1, false]],
+        ]);
+      }
     });
 
     it('para o baú da mesa e de volta: a base vai junto, sem ficar equipada', async () => {
@@ -408,6 +426,32 @@ describe('a armadura de que a entrada é feita (Integration)', () => {
       const otherOwner = await setBase(id, LEATHER, crypto.randomUUID(), player, partyId);
       expect(otherOwner.data?.id ?? null).toBeNull();
       expect(await shape(backpack)).toEqual([[PLUS1, null, 1, false]]);
+    });
+
+    it('duas escolhas que se cruzam na mesma mochila terminam as duas, sem impasse', async () => {
+      for (let round = 0; round < 10; round++) {
+        await admin().from('inventory_items').delete().eq('container_id', backpack);
+        // A to chain while the chain one goes to none: each wants the other's stack
+        const none = await put(backpack, 1, null);
+        const chain = await put(backpack, 1, CHAIN);
+        const [a, b] = await Promise.all([setBase(none, CHAIN), setBase(chain, null)]);
+        expect([a.error, b.error]).toEqual([null, null]);
+        expect(await shape(backpack)).toEqual([
+          [PLUS1, CHAIN, 1, false],
+          [PLUS1, null, 1, false],
+        ]);
+
+        // Two tabs, chain to leather and leather to chain, on two stacks
+        await admin().from('inventory_items').delete().eq('container_id', backpack);
+        const mail = await put(backpack, 1, CHAIN);
+        const hide = await put(backpack, 1, LEATHER);
+        const [c, d] = await Promise.all([setBase(mail, LEATHER), setBase(hide, CHAIN)]);
+        expect([c.error, d.error]).toEqual([null, null]);
+        expect(await shape(backpack)).toEqual([
+          [PLUS1, CHAIN, 1, false],
+          [PLUS1, LEATHER, 1, false],
+        ]);
+      }
     });
 
     it('com 500 entradas, adicionar enquanto a base da pilha muda não cria a 501ª', async () => {
