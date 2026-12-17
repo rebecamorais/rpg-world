@@ -5,9 +5,10 @@ import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 
+import { SheetChangedNotice } from '@frontend/components/character/sheet/SheetChangedNotice';
 import { Button } from '@frontend/components/ui/button';
 import { Card } from '@frontend/components/ui/card';
-import { useCharacterActions } from '@frontend/context/CharacterContext';
+import { useCharacterActions, useCharacterMeta } from '@frontend/context/CharacterContext';
 import { classResourcesQuery } from '@frontend/hooks/useClassResources';
 
 import { EDITIONS, type Edition } from '@shared/systems/dnd5e/content/editions';
@@ -17,7 +18,8 @@ export function EditionCard({ classId }: { classId: string }) {
   const t = useTranslations('classResources');
   const locale = useLocale();
   const queryClient = useQueryClient();
-  const { saveNow } = useCharacterActions();
+  const { saveChecked } = useCharacterActions();
+  const { conflict } = useCharacterMeta();
   const [pending, setPending] = useState<Edition | null>(null);
 
   const choose = async (edition: Edition) => {
@@ -25,9 +27,10 @@ export function EditionCard({ classId }: { classId: string }) {
     try {
       // The boxes load first: saved before them, the row would vanish until the catalog arrived
       await queryClient.prefetchQuery(classResourcesQuery(edition, classId, locale));
-      await saveNow({ edition });
+      // The edition is the sheet, not play: it moves the revision, which the next Save must have
+      await saveChecked({ edition }, () => void choose(edition));
     } catch {
-      // saveNow already showed the error; the card stays to try again
+      // The card stays to try again
     } finally {
       setPending(null);
     }
@@ -43,7 +46,7 @@ export function EditionCard({ classId }: { classId: string }) {
             key={edition}
             variant="outline"
             size="sm"
-            disabled={pending !== null}
+            disabled={pending !== null || conflict}
             loading={pending === edition}
             onClick={() => choose(edition)}
           >
@@ -51,6 +54,7 @@ export function EditionCard({ classId }: { classId: string }) {
           </Button>
         ))}
       </div>
+      {conflict && <SheetChangedNotice />}
     </Card>
   );
 }

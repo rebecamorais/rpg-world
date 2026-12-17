@@ -155,6 +155,36 @@ describe('CharacterContext', () => {
     await waitFor(() => expect(result.current.meta.conflict).toBe(false));
   });
 
+  it('saveChecked manda a revisão e guarda a nova: o Salvar seguinte não acusa outro aparelho', async () => {
+    let stored = { ...character, revision: 4 };
+    api.get.mockImplementation(async () => stored);
+    api.put.mockImplementation(async (_url, body) => {
+      const { updates, revision } = body as { updates: object; revision?: number };
+      if (revision !== stored.revision) {
+        throw Object.assign(new Error('x'), { status: 409, data: { code: 'conflict' } });
+      }
+      stored = { ...stored, ...updates, revision: stored.revision + 1 };
+      return { revision: stored.revision };
+    });
+    const { result } = await renderLoaded();
+    act(() => result.current.actions.update({ ac: 18 }));
+
+    let saving!: Promise<unknown>;
+    act(() => void (saving = result.current.actions.saveChecked({ edition: '2024' })));
+    // Not on screen before the server has it, and the pending edit's Save waits
+    expect(result.current.state.character?.edition).toBeUndefined();
+    expect(result.current.meta).toMatchObject({ isChanging: true, isSaving: true });
+    await act(async () => expect(await saving).toBe('saved'));
+
+    expect(result.current.state).toMatchObject({
+      isDirty: true,
+      character: { edition: '2024', ac: 18 },
+    });
+    await act(() => result.current.actions.save());
+    expect(result.current.meta).toMatchObject({ conflict: false, isChanging: false });
+    expect(stored).toMatchObject({ edition: '2024', ac: 18 });
+  });
+
   it('traduz o erro de carregamento', async () => {
     api.get.mockRejectedValue(new Error('character_error_not_found'));
     const { result } = renderContext();

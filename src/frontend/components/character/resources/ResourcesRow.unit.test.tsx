@@ -157,12 +157,16 @@ describe('ResourcesRow', () => {
   });
 
   it('sem edição mostra o cartão da edição e escolher salva a edição', async () => {
-    const { saveNow } = renderWithCharacter(<ResourcesRow />, sheet({ class: 'monk', level: 5 }));
+    const { sentChecked, saveChecked } = renderWithCharacter(
+      <ResourcesRow />,
+      sheet({ class: 'monk', level: 5 }),
+    );
 
     expect(screen.getByText(tRes.newTitle)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: '2024' }));
 
-    await waitFor(() => expect(saveNow).toHaveBeenCalledWith({ edition: '2024' }));
+    await waitFor(() => expect(saveChecked).toHaveBeenCalledTimes(1));
+    expect(sentChecked()).toEqual({ edition: '2024' });
   });
 
   describe('só leitura', () => {
