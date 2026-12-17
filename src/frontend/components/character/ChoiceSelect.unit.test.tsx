@@ -118,6 +118,24 @@ describe('ChoiceSelect', () => {
     }
   });
 
+  it('depois de esperar uma vez o pedido que não responde, reabrir mostra "Outro…" na hora', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      renderWithProviders(<Field loading options={[]} />);
+      await user.click(screen.getByRole('combobox', { name: 'Race' }));
+      await act(() => vi.advanceTimersByTimeAsync(3000));
+      expect(screen.getByRole('option')).toHaveTextContent('Other…');
+
+      await user.keyboard('{Escape}');
+      expect(screen.queryByRole('option')).not.toBeInTheDocument();
+      await user.click(screen.getByRole('combobox', { name: 'Race' }));
+      expect(screen.getByRole('option')).toHaveTextContent('Other…');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('as opções já à vista não somem quando a lista carrega de novo', async () => {
     const { rerender } = renderWithProviders(<Field />);
     await userEvent.click(screen.getByRole('combobox', { name: 'Race' }));

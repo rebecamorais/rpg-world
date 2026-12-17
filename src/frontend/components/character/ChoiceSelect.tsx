@@ -36,7 +36,9 @@ export interface ChoiceOption {
  *
  * Opened while `loading`, the list says so instead of passing a few options off as all of them;
  * when the rest arrives, focus goes to the first one, as on any opening. It waits `MAX_WAIT_MS` at
- * most: "Other…" needs no catalog. Options once on screen are never taken back for a later load.
+ * most, once per load: "Other…" needs no catalog, so after the wait runs out, later openings of
+ * the same load show what there is at once. Options once on screen are never taken back for a
+ * later load.
  */
 export function ChoiceSelect({
   id,
@@ -70,10 +72,16 @@ export function ChoiceSelect({
   const tCommon = useTranslations('common');
   const [open, setOpen] = useState(false);
   const [waiting, setWaiting] = useState(false);
+  // The wait ran out on this load: a hanging catalog doesn't cost another wait on every opening
+  const [gaveUp, setGaveUp] = useState(false);
   if (waiting && !loading) setWaiting(false);
+  if (gaveUp && !loading) setGaveUp(false);
   useEffect(() => {
     if (!waiting) return;
-    const timer = setTimeout(() => setWaiting(false), MAX_WAIT_MS);
+    const timer = setTimeout(() => {
+      setWaiting(false);
+      setGaveUp(true);
+    }, MAX_WAIT_MS);
     return () => clearTimeout(timer);
   }, [waiting]);
   const input = useRef<HTMLInputElement>(null);
@@ -88,7 +96,7 @@ export function ChoiceSelect({
         onOpenChange={(next) => {
           setOpen(next);
           // With a choice already made, its option stays: the field shows the option's own text
-          setWaiting(next && loading && !isOther && !matched);
+          setWaiting(next && loading && !gaveUp && !isOther && !matched);
         }}
         value={isOther ? OTHER : (matched ?? '')}
         onValueChange={(next) => {
