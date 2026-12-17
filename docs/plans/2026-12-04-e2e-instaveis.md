@@ -105,3 +105,22 @@ Duas rodadas da suíte inteira falharam em um teste cada, e as mesmas falhas apa
 - As 40 armas vêm de um pedido próprio. Se a lista abre antes da resposta, ela tem só as poucas opções fixas, e as armas entram depois no meio delas: a opção focada sai da vista, ou "a segunda opção" passa a ser outra.
 - Com a resposta atrasada, o teste antigo falhou dos dois jeitos vistos na suíte (4 de 90) e, com 4 s de atraso, passava conferindo a lista curta. O teste novo espera as armas estarem na lista: 0 falhas em 90 com atraso, 480 de 480 sem.
 - **No app:** quem abre a lista pelo teclado antes de o catálogo chegar pode ver a opção focada sair da vista. Raro e pequeno; fica junto da #414.
+
+## `hydrated()` respondia antes da hidratação (17/12)
+
+Visto como uma falha de `language.e2e.test.ts:30` na #414: o "15" digitado no campo CA sumiu, sem rascunho e sem a pergunta de sair da página.
+
+- **Causa:** `hydrated()` esperava a chave `__reactProps` no elemento. O React a põe enquanto **renderiza** a página, e numa página grande essa renderização leva várias voltas do navegador antes de **aplicar** o resultado. O que se digita nesse meio é apagado.
+- **Medido** (uma sonda digita no mesmo instante em que o sinal diz "pronto", 40 vezes em cada caso):
+
+| Processador   | Sinal antigo: edição perdida | Sinal novo: edição perdida | Espera a mais do sinal novo (mediana / máx.) |
+| ------------- | ---------------------------- | -------------------------- | -------------------------------------------- |
+| normal        | 40 de 40                     | 0 de 40                    | 49 / 176 ms                                  |
+| 4× mais lento | 40 de 40                     | 0 de 40                    | 220 / 1062 ms                                |
+| 8× mais lento | 40 de 40                     | 0 de 40                    | 457 / 2564 ms                                |
+
+- **Correção:** `isHydrated` (`e2e/support/fixtures.ts`) só responde sim quando o elemento já pende da árvore que está na tela: segue o caminho do elemento a partir da raiz atual do React. Os mais de 200 usos de `hydrated()` não mudaram. `e2e/hydration.e2e.test.ts` digita no instante em que o sinal responde, com o processador 4× mais lento.
+- **O custo** é a espera da última coluna, uma vez por `hydrated()`.
+- **Observação, sem correção:** uma pessoa num celular lento pode viver o mesmo. O campo aparece pronto (HTML do servidor), e o que ela digita antes de o React terminar some, por até uns 2 s com o processador 8× mais lento. Raro, e não medido em aparelho de verdade.
+
+**EN:** `hydrated()` waited for `__reactProps`, which React sets while rendering, before it commits; typing in between was wiped (40/40 lost at every CPU speed). It now waits until the element's fiber hangs from the committed tree (0/120 lost), costing 49 ms median at normal speed. A real user on a slow phone can lose early typing the same way: noted, not fixed.
