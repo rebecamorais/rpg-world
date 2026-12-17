@@ -199,12 +199,12 @@ describe('itens homebrew de D&D 5e', () => {
     const library = new HomebrewItems(leaky);
     const theirs = await library.create(OTHER, BLADE);
     const loaded = theirs.homebrew!.updatedAt;
-    const { weaponKind: _, ...oldDart } = { ...BLADE.weapon, weaponKind: undefined };
+    const { weaponKind: _, ...bladeWithoutKind } = { ...BLADE.weapon, weaponKind: undefined };
     for (const input of [
       { ...BLADE, name: 'Mine now', updatedAt: loaded },
       { ...BLADE, name: 'Mine now', updatedAt: '2026-01-01T00:00:00Z' },
-      { ...BLADE, name: 'Mine now', weapon: oldDart, updatedAt: loaded },
-      { ...BLADE, name: 'Mine now', weapon: oldDart, updatedAt: '2026-01-01T00:00:00Z' },
+      { ...BLADE, name: 'Mine now', weapon: bladeWithoutKind, updatedAt: loaded },
+      { ...BLADE, name: 'Mine now', weapon: bladeWithoutKind, updatedAt: '2026-01-01T00:00:00Z' },
     ]) {
       await expect(library.update(OWNER, theirs.id, input)).rejects.toMatchObject({
         code: 'homebrew_error_not_found',
