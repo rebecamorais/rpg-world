@@ -402,9 +402,11 @@ describe('a armadura de que a entrada é feita (Integration)', () => {
       const id = await put(backpack, 1, CHAIN);
       expect((await setBase(id, null)).data).toMatchObject({ id, base_item_ref: null });
       const theirs = await setBase(id, LEATHER, crypto.randomUUID(), gm);
-      expect(theirs.data).toBeNull();
+      // A null row comes through the Data API as a row of nulls
+      expect(theirs.error).toBeNull();
+      expect(theirs.data?.id ?? null).toBeNull();
       const otherOwner = await setBase(id, LEATHER, crypto.randomUUID(), player, partyId);
-      expect(otherOwner.data).toBeNull();
+      expect(otherOwner.data?.id ?? null).toBeNull();
       expect(await shape(backpack)).toEqual([[PLUS1, null, 1, false]]);
     });
 
