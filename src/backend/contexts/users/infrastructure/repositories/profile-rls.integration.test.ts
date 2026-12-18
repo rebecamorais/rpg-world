@@ -54,9 +54,13 @@ describe('profile com client do usuário (Integration)', () => {
     const repo = new SupabaseProfileRepository(user.client);
 
     await expect(repo.create({ id: user.userId, fullName: 'Recreated' })).resolves.toBeUndefined();
-    await expect(repo.create({ id: other.userId, fullName: 'Forged' })).rejects.toThrow();
+    await expect(repo.create({ id: other.userId, fullName: 'Forged' })).rejects.toThrow(
+      'row-level security',
+    );
 
     expect((await repo.getById(user.userId))?.fullName).toBe('Recreated');
+    const forged = await admin.from('profile').select('id').eq('id', other.userId);
+    expect(forged.data).toEqual([]);
   });
 
   it('criar um perfil que já existe (primeiro login em duas abas) não é erro', async () => {

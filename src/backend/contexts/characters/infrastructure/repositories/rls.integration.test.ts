@@ -13,6 +13,9 @@ import { HealthPoints } from '../../domain/value-object/HealthPoints';
 import { SupabaseCharacterSpellRepository } from './supabase-character-spell.repository';
 import { SupabaseCharacterRepository } from './supabase-character.repository';
 
+/** The message Postgres and Storage give when a policy refuses a write. */
+const RLS = 'row-level security';
+
 // Defense in depth: even calling repositories directly (skipping the use-case ownership check),
 // a user-scoped client must not reach another user's data.
 describe('RLS com client do usuário (Integration)', () => {
@@ -134,7 +137,7 @@ describe('RLS com client do usuário (Integration)', () => {
 
       const intruderRepo = new SupabaseLoreRepository(intruder.client);
       expect(await intruderRepo.findByCharacterId(characterId)).toBeNull();
-      await expect(intruderRepo.save(characterId, new Lore('99'))).rejects.toThrow();
+      await expect(intruderRepo.save(characterId, new Lore('99'))).rejects.toThrow(RLS);
 
       const lore = await new SupabaseLoreRepository(owner.client).findByCharacterId(characterId);
       expect(lore?.age).toBe('30');
@@ -147,7 +150,11 @@ describe('RLS com client do usuário (Integration)', () => {
     it('o intruso não aprende magias no personagem de outro', async () => {
       await expect(
         new SupabaseCharacterSpellRepository(intruder.client).learn(characterId, fireball),
-      ).rejects.toThrow();
+      ).rejects.toThrow(RLS);
+
+      expect(
+        await new SupabaseCharacterSpellRepository(owner.client).findByCharacterId(characterId),
+      ).toEqual([]);
     });
 
     it('o dono aprende, prepara e esquece pela chave da magia', async () => {
@@ -183,13 +190,15 @@ describe('RLS com client do usuário (Integration)', () => {
     });
 
     it('o usuário não envia para a pasta de outro', async () => {
+      const path = `${owner.userId}/avatar`;
       await expect(
-        new SupabaseStorageRepository(intruder.client).upload(
-          'avatars',
-          `${owner.userId}/avatar`,
-          image(),
-        ),
-      ).rejects.toThrow();
+        new SupabaseStorageRepository(intruder.client).upload('avatars', path, image()),
+      ).rejects.toThrow(RLS);
+
+      // Nothing was stored there: the public URL serves no file
+      const avatars = SupabaseFactory.createAnon().storage.from('avatars');
+      const response = await fetch(avatars.getPublicUrl(path).data.publicUrl);
+      expect(response.status).not.toBe(200);
     });
 
     it('o bucket recusa tipos fora da lista, mesmo na pasta do próprio usuário', async () => {
