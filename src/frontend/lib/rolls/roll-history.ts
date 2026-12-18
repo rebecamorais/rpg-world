@@ -1,5 +1,7 @@
 import type { RollMode, RollResult, RollType } from '@shared/dice/roll';
 
+import { PENDING_PREFIX, tabStorage } from './pending-roll';
+
 /*
  * The roll history of the Battle tab (rolls design, section 10; plan of #366, decision 8): only in
  * this browser, per account, the newest 100 of the last 7 days. Nothing here is a record: the
@@ -172,4 +174,13 @@ export function clearRollStorage(
   } catch {
     // Nothing to clear in a storage the browser refuses
   }
+}
+
+/**
+ * Sign out and account deletion: every roll history, saved target and hidden choice in this
+ * browser, and the tab's rolls still waiting for an answer.
+ */
+export function clearAllRollStorage() {
+  clearRollStorage();
+  clearRollStorage(tabStorage, [PENDING_PREFIX]);
 }

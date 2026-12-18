@@ -87,6 +87,44 @@ describe('ConfirmAccountDeletion', () => {
     await vi.waitFor(() => expect(assign).toHaveBeenCalledWith('/?accountDeleted=1'));
   });
 
+  it('a conta excluída não deixa rolagens neste navegador, como ao sair', async () => {
+    localStorage.setItem('rpgworld:rolls:u1', '[]');
+    localStorage.setItem('rpgworld:roll-target:u1:c1', 'p1');
+    localStorage.setItem('rpgworld:roll-hidden:u1', 'true');
+    sessionStorage.setItem('rpgworld:roll-pending:u1:c1', '{}');
+    localStorage.setItem('other', 'kept');
+    api.post.mockResolvedValue({});
+    const user = userEvent.setup();
+    renderWithProviders(
+      <ConfirmAccountDeletion account={{ username: 'thorin' }} token="tok" signedIn />,
+    );
+
+    await user.click(screen.getByRole('button', { name: t.button }));
+
+    await vi.waitFor(() => expect(assign).toHaveBeenCalled());
+    expect(localStorage.getItem('rpgworld:rolls:u1')).toBeNull();
+    expect(localStorage.getItem('rpgworld:roll-target:u1:c1')).toBeNull();
+    expect(localStorage.getItem('rpgworld:roll-hidden:u1')).toBeNull();
+    expect(sessionStorage.getItem('rpgworld:roll-pending:u1:c1')).toBeNull();
+    expect(localStorage.getItem('other')).toBe('kept');
+    localStorage.clear();
+  });
+
+  it('se a exclusão falha, as rolagens ficam', async () => {
+    localStorage.setItem('rpgworld:rolls:u1', '[]');
+    api.post.mockRejectedValue(new APIError('account_deletion_error_link_invalid', 400));
+    const user = userEvent.setup();
+    renderWithProviders(
+      <ConfirmAccountDeletion account={{ username: 'thorin' }} token="tok" signedIn />,
+    );
+
+    await user.click(screen.getByRole('button', { name: t.button }));
+
+    await screen.findByRole('alert');
+    expect(localStorage.getItem('rpgworld:rolls:u1')).toBe('[]');
+    localStorage.clear();
+  });
+
   it('link que valeu até abrir a página mas não vale mais: mostra o erro e não sai da página', async () => {
     api.post.mockRejectedValue(new APIError('account_deletion_error_link_invalid', 400));
     const user = userEvent.setup();
