@@ -25,6 +25,8 @@ const state = vi.hoisted(() => ({
   isDemo: false,
   targets: [] as RollTargetView[],
   onPartyRoll: null as null | ((roll: unknown) => void),
+  /** Another sheet in place of Mirela, for one test. */
+  sheet: null as null | Record<string, unknown>,
 }));
 
 vi.mock('next/navigation', () => ({
@@ -34,7 +36,7 @@ vi.mock('next/navigation', () => ({
 }));
 vi.mock('@frontend/demo/DemoContext', () => ({ useDemo: () => ({ isDemo: state.isDemo }) }));
 vi.mock('@frontend/context/CharacterContext', () => ({
-  useLoadedCharacter: () => mirela,
+  useLoadedCharacter: () => state.sheet ?? mirela,
   useCharacterMeta: () => ({ id: 'mirela' }),
 }));
 vi.mock('@frontend/hooks/useInventory', () => ({
@@ -168,6 +170,7 @@ describe('BattleView', () => {
   beforeEach(() => {
     state.isDemo = false;
     state.targets = [];
+    state.sheet = null;
     vi.mocked(rpgWorldApi.post).mockReset();
     // Nobody holds the lost answer, unless a test says so
     vi.mocked(rpgWorldApi.get)
@@ -420,6 +423,15 @@ describe('BattleView', () => {
         what: `spell:${PRODUCE_FLAME}:damage:0:0`,
         mode: 'critical',
       });
+    });
+
+    it('truque numa ficha estragada abaixo do nível 1: diz o nível 1, o mesmo com que rola', async () => {
+      state.sheet = { ...mirela, level: 0 };
+      renderBattle();
+      await openGroup('spells');
+      const row = (await screen.findByText('Produce Flame')).closest('li')!;
+      expect(within(row).getByText('At character level 1')).toBeInTheDocument();
+      expect(within(row).getByRole('button', { name: /^Fire damage 1d8/ })).toBeInTheDocument();
     });
 
     it('salvaguarda sem dano: a CD, o atributo e o que o sucesso faz; nada a rolar, e o texto à mão', async () => {

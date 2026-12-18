@@ -116,6 +116,8 @@ export function useSheetRolls(
       ...(pactLevel ? [pactLevel] : []),
     ];
 
+    // A damaged sheet below level 1 casts as level 1; the screen says the same level it rolls
+    const castingLevel = Math.max(1, Math.trunc(sheet.level) || 1);
     const spellAt = (key: string, slotLevel: number): SpellAtLevel | null => {
       const spell = spellOf(key);
       if (!spell?.mechanics || spell.invalid) return null;
@@ -124,7 +126,7 @@ export function useSheetRolls(
         resolved = resolveSpellMechanics(spell.mechanics, {
           spellLevel: spell.level,
           slotLevel,
-          characterLevel: Math.max(1, Math.trunc(sheet.level) || 1),
+          characterLevel: castingLevel,
         });
       } catch (error) {
         if (error instanceof RangeError) return null;
@@ -194,7 +196,7 @@ export function useSheetRolls(
       /** A spell's damage and healing at a slot level; null without `mechanics` (or a bad level). */
       spellAt,
       /** The character's level: a cantrip grows with it. */
-      characterLevel: sheet.level,
+      characterLevel: castingLevel,
       /** The class data is still on its way: no spellcasting can be told apart from not yet known. */
       castingLoading: classLoading,
       castingFailed: classFailed,
