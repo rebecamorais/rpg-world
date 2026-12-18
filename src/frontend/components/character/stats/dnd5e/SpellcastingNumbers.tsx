@@ -50,9 +50,9 @@ export function SpellcastingNumbers() {
 
   return (
     <div role="group" aria-labelledby="sheet-spellcasting" className="mt-6 flex flex-col gap-2">
-      <h3 id="sheet-spellcasting" className="text-label text-muted-foreground">
+      <h2 id="sheet-spellcasting" className="text-label text-muted-foreground">
         {t('title')}
-      </h3>
+      </h2>
       <div className="grid grid-cols-2 gap-3">
         <CastingNumber
           label={t('attack')}
