@@ -219,3 +219,68 @@ describe('proficiência na arma', () => {
     expect(forms(blade, NIMBLE, ['simple'])[0].attack.formula).toBe('1d20 + DEX');
   });
 });
+
+// SRD 5.1 Monk "Martial Arts": shortswords and simple melee weapons without Two-Handed or Heavy.
+// SRD 5.2.1 Monk "Martial Arts": Simple melee weapons and Martial melee weapons with Light.
+describe('Artes Marciais do monge: armas de monge usam o maior de FOR e DES', () => {
+  const MONK = { ...ATTRIBUTES, STR: 10, DEX: 18 };
+  const STRONG_MONK = { ...ATTRIBUTES, STR: 18, DEX: 10 };
+  const QUARTERSTAFF = weapon('quarterstaff', { versatile: '1d8', properties: ['V'] });
+  const SPEAR = weapon('spear', { versatile: '1d8', properties: ['T', 'V'] });
+  const GREATCLUB = weapon('greatclub', { properties: ['2H'] });
+  const FLAIL = weapon('flail');
+  const homebrewLight = weapon('3f1c2b9a-4d5e-4f60-8a7b-1c2d3e4f5a6b', {
+    key: 'dnd5e:homebrew:item:3f1c2b9a-4d5e-4f60-8a7b-1c2d3e4f5a6b',
+    weaponCategory: 'martial',
+    properties: ['L'],
+  });
+  const monk = (item: WeaponItem, edition: '2014' | '2024' | null, attributes = MONK) =>
+    generateActions(item, {
+      attributes,
+      weaponProficiencies: ['simple', 'martial'],
+      martialArts: edition,
+    });
+
+  it.each(['2014', '2024'] as const)('%s: o bordão ataca e causa dano com DES', (edition) => {
+    const [melee] = monk(QUARTERSTAFF, edition);
+    expect(melee.attack).toEqual({ v: 1, formula: '1d20 + PROF + DEX', ability: 'auto' });
+    expect(melee.damage.map((line) => line.formula)).toEqual(['1d8 + DEX', '1d8 + DEX']);
+  });
+
+  it.each(['2014', '2024'] as const)(
+    '%s: a lança, corpo a corpo e arremessada, com DES',
+    (edition) => {
+      expect(monk(SPEAR, edition).map((a) => a.attack.formula)).toEqual([
+        '1d20 + PROF + DEX',
+        '1d20 + PROF + DEX',
+      ]);
+    },
+  );
+
+  it('um monge mais forte que ágil continua com FOR', () => {
+    expect(monk(QUARTERSTAFF, '2024', STRONG_MONK)[0].attack.formula).toBe('1d20 + PROF + STR');
+  });
+
+  it.each([
+    // Two-Handed is not a monk weapon in 2014; every simple melee weapon is one in 2024
+    ['greatclub', '2014', 'STR'],
+    ['greatclub', '2024', 'DEX'],
+    // A martial melee weapon without Light is not a monk weapon
+    ['flail', '2014', 'STR'],
+    ['flail', '2024', 'STR'],
+    // A martial melee weapon with Light is one only in 2024
+    ['homebrew-light', '2014', 'STR'],
+    ['homebrew-light', '2024', 'DEX'],
+  ] as const)('%s em %s usa %s', (id, edition, ability) => {
+    const item = { greatclub: GREATCLUB, flail: FLAIL, 'homebrew-light': homebrewLight }[id];
+    expect(monk(item, edition)[0].attack.formula).toBe(`1d20 + PROF + ${ability}`);
+  });
+
+  it('sem Artes Marciais (outra classe), o bordão usa FOR', () => {
+    expect(monk(QUARTERSTAFF, null)[0].attack).toEqual({
+      v: 1,
+      formula: '1d20 + PROF + STR',
+      ability: 'STR',
+    });
+  });
+});

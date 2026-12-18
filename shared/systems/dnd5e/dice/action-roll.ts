@@ -52,6 +52,7 @@ export function battleActions(
     hidden: sheet.hiddenActions,
     attributes: context.attributes,
     weaponProficiencies: weaponProficienciesOf(sheet, context),
+    martialArts: sheet.classId === 'monk' ? (sheet.edition ?? '2014') : null,
   }).battle;
 }
 

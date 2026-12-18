@@ -42,8 +42,18 @@ const LONGBOW: WeaponItem = {
   versatile: null,
   properties: ['A', 'H', '2H'],
 };
+const QUARTERSTAFF: WeaponItem = {
+  key: 'dnd5e:srd-5.2:item:quarterstaff',
+  id: 'quarterstaff',
+  damage: { dice: '1d6', type: 'bludgeoning' },
+  versatile: '1d8',
+  properties: ['V'],
+};
 const CATALOG = new Map(
-  [DAGGER, LONGSWORD, GREATSWORD_2014, GREATSWORD, LONGBOW].map((item) => [item.key, item]),
+  [DAGGER, LONGSWORD, GREATSWORD_2014, GREATSWORD, LONGBOW, QUARTERSTAFF].map((item) => [
+    item.key,
+    item,
+  ]),
 );
 const items = (ref: string) => CATALOG.get(ref) ?? null;
 
@@ -114,6 +124,18 @@ describe('sheetRoll: ações', () => {
     expect(tags(result)).toEqual(['PROF 2', 'DEX 3']);
     expect(prepared.warnings).toEqual([]);
   });
+
+  it.each(['2014', '2024'] as const)(
+    'monge %s: o bordão rola com DES (Artes Marciais); outra classe, com FOR',
+    (edition) => {
+      const staff = `action:gen:${QUARTERSTAFF.key}:melee:attack`;
+      const stacks = equipped(QUARTERSTAFF.key);
+      const monk = roll(sheet({ edition, class: 'Monge' }), staff, { stacks });
+      expect(tags(monk.result)).toEqual(['PROF 2', 'DEX 3']);
+      const other = roll(sheet({ edition, class: 'fighter' }), staff, { stacks });
+      expect(tags(other.result)).toEqual(['PROF 2', 'STR 0']);
+    },
+  );
 
   it('sem proficiência: sem PROF e com o aviso', () => {
     const { prepared, result } = roll(sheet(), `${dagger}:attack`);

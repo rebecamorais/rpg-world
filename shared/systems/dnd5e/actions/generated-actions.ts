@@ -1,3 +1,4 @@
+import type { Edition } from '../content/editions';
 import { attackAbility } from '../dice/attack-rules';
 import type { AttributeKey } from '../types';
 import { type ActionForm, generatedActionId } from './action-ids';
@@ -84,6 +85,21 @@ export function isProficientWith(
   );
 }
 
+/**
+ * Whether the Monk's Martial Arts covers this melee weapon. 2014 (SRD 5.1): shortswords and
+ * simple melee weapons without Two-Handed or Heavy. 2024 (SRD 5.2.1): simple melee weapons and
+ * martial melee weapons with Light. A weapon outside the table goes by its own category.
+ */
+export function isMonkWeapon(item: WeaponItem, edition: Edition): boolean {
+  const entry: { category: string; base?: string } | undefined =
+    WEAPONS[item.id] ?? (item.weaponCategory ? { category: item.weaponCategory } : undefined);
+  if (!entry || formsOf(item).includes('ranged')) return false;
+  const has = (code: string) => item.properties.includes(code);
+  if (edition === '2024') return entry.category === 'simple' || has('L');
+  if ((entry.base ?? item.id) === 'shortsword') return true;
+  return entry.category === 'simple' && !has('2H') && !has('H');
+}
+
 /** Ranged when the weapon uses ammunition, or is the dart; otherwise melee, plus thrown with `T`. */
 function formsOf(item: WeaponItem): ActionForm[] {
   const base = WEAPONS[item.id]?.base ?? item.id;
@@ -102,7 +118,13 @@ export function generateActions(
   {
     attributes,
     weaponProficiencies,
-  }: { attributes: Record<AttributeKey, number>; weaponProficiencies: readonly string[] },
+    martialArts = null,
+  }: {
+    attributes: Record<AttributeKey, number>;
+    weaponProficiencies: readonly string[];
+    /** The edition of the Monk's Martial Arts when the sheet's class is Monk; null otherwise. */
+    martialArts?: Edition | null;
+  },
 ): GeneratedAction[] {
   if (!item.damage || item.homebrew?.invalid) return [];
   const { damage } = item;
@@ -112,10 +134,13 @@ export function generateActions(
     weaponProficiencies,
     item.weaponCategory,
   );
-  const finesse = item.properties.includes('F');
+  // A monk weapon picks the higher of STR and DEX, like finesse (Martial Arts)
+  const finesse =
+    item.properties.includes('F') || (martialArts !== null && isMonkWeapon(item, martialArts));
+  const properties = finesse ? ['F'] : item.properties;
 
   return formsOf(item).map((form) => {
-    const ability = attackAbility({ properties: item.properties, form, attributes });
+    const ability = attackAbility({ properties, form, attributes });
     const lines: ActionDamage[] = [
       { v: 1, formula: `${damage.dice} + ${ability}`, type: damage.type },
     ];
