@@ -95,6 +95,34 @@ describe('run_limited e end_step (lib.sh)', () => {
     });
   });
 
+  it('um TERM para o grupo inteiro (um job cancelado) não roda a limpeza também no passo', () => {
+    // setsid: this shell leads its own group, as a script run by a CI job or by `timeout` does. The
+    // TERM goes to the whole group while the step is being forked: a subshell that is still bash then
+    // must not run the caller's EXIT trap (in rehearse-hosted.sh, finish would run twice at once)
+    const { stdout, status } = spawnSync(
+      'setsid',
+      [
+        'bash',
+        '-c',
+        `set -euo pipefail; source "${join(folder, 'lib.sh')}"; export work="$(mktemp -d)"
+         trap() {
+           builtin trap "$@"
+           [ "$1" != 'stopping=130' ] || { kill -TERM -- -$$ & }
+         }
+         trap 'status=$?; group="$step"; end_step
+           for _ in {1..50}; do pgrep -g "\${group:-0}" >/dev/null 2>&1 || break; sleep 0.1; done
+           pgrep -g "\${group:-0}" >/dev/null 2>&1 && left=yes || left=no
+           printf "%s|%s;" "$status" "$left"; rm -rf "$work"' EXIT
+         trap 'exit 130' TERM
+         run_limited 5 ${STEP}
+         echo "the step ended by itself"`,
+      ],
+      { encoding: 'utf8', timeout: 30_000 },
+    );
+    // Printed once, by this shell only, and nothing of the step left
+    expect({ stdout, status }).toEqual({ stdout: '130|no;', status: 130 });
+  });
+
   it('devolve os sinais como estavam, mesmo o que quem chama não tratava', () => {
     // Without INT and TERM back to default, a later TERM would only set stopping and be lost
     const { stdout, status, signal } = run(`trap 'exit 7' INT

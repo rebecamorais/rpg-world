@@ -46,11 +46,16 @@ remove_containers() { # every container run_psql started with this BACKUP_RUN
 # after a step that ran out of time, and in end_step, what is left of the group gets SIGKILL.
 step=""
 run_limited() { # <seconds> <command...>
-  local status=0 int term stopping=""
-  int="$(trap -p INT)" term="$(trap -p TERM)"
+  local status=0 int term exit_trap stopping=""
+  int="$(trap -p INT)" term="$(trap -p TERM)" exit_trap="$(trap -p EXIT)"
   trap 'stopping=130' INT TERM # until $step is known, a signal waits: end_step must find the step
+  # The step's subshell must never run the caller's EXIT trap: a TERM to the whole group (a job
+  # cancelled, `timeout` around the script) can land in it before its exec. Meanwhile INT and TERM are
+  # only held, so nothing can exit while the EXIT trap is off.
+  trap - EXIT
   (exec timeout --kill-after=10 "$1" "${@:2}") &
   step=$!
+  eval "$exit_trap"
   # Then the caller's own, each straight from the hold: a signal it never trapped goes back to default
   if [ -n "$int" ]; then eval "$int"; else trap - INT; fi
   if [ -n "$term" ]; then eval "$term"; else trap - TERM; fi
@@ -69,7 +74,7 @@ end_step() { # the running step, if any, and everything it started
   # Once it is timeout, a TERM always counts: it kills timeout before its handler is in place, and
   # kill_step_group takes what timeout had started by then.
   local shell
-  shell="$(ps -o comm= -p "$BASHPID")"
+  shell="$(ps -o comm= -p "$$")" # the forked step has the script's name; $BASHPID here could be ps itself
   for _ in {1..100}; do # gone, a zombie ("bash <defunct>") or timeout ends the wait; 5 s at most
     [ "$(ps -o comm= -p "$step" 2>/dev/null || true)" = "$shell" ] || break
     sleep 0.05
