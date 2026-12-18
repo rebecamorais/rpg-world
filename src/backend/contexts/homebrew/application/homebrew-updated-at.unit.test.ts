@@ -62,4 +62,21 @@ describe('updatedAt of an edit', () => {
     ).rejects.toThrow();
     expect(update).not.toHaveBeenCalled();
   });
+
+  it('the library passes a timestamp with an offset on to the database', async () => {
+    const update = vi.fn().mockResolvedValue(null);
+    const findByIds = vi.fn().mockResolvedValue([]);
+    const items = new HomebrewItems({ update, findByIds } as unknown as HomebrewEntryRepo);
+
+    await expect(
+      items.update('00000000-0000-4000-8000-0000000000aa', 'id', { ...ITEM, updatedAt: LOADED }),
+    ).rejects.toThrow();
+    expect(update).toHaveBeenCalledWith(
+      '00000000-0000-4000-8000-0000000000aa',
+      expect.anything(),
+      'id',
+      expect.anything(),
+      LOADED,
+    );
+  });
 });

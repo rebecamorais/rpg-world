@@ -1,8 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
   HISTORY_LIMIT,
   type HistoryEntry,
+  clearAllRollStorage,
   clearRollStorage,
   historyKey,
   rollHistory,
@@ -191,5 +192,28 @@ describe('clearRollStorage', () => {
         throw new Error('blocked');
       }),
     ).not.toThrow();
+  });
+});
+
+describe('clearAllRollStorage', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('apaga o histórico, os destinos e as rolagens pendentes da aba, e só eles', () => {
+    const local = memoryStorage();
+    const session = memoryStorage();
+    vi.stubGlobal('window', { localStorage: local, sessionStorage: session });
+    local.setItem('rpgworld:rolls:user-1', '{}');
+    local.setItem('rpgworld:roll-target:user-1:c1', 'p');
+    local.setItem('rpgworld:roll-hidden:user-1:p1', '1');
+    local.setItem('rpgworld:theme', 'dark');
+    session.setItem('rpgworld:roll-pending:user-1:c1', '{}');
+    session.setItem('rpgworld:other', 'x');
+
+    clearAllRollStorage();
+
+    expect(local.length).toBe(1);
+    expect(local.getItem('rpgworld:theme')).toBe('dark');
+    expect(session.length).toBe(1);
+    expect(session.getItem('rpgworld:other')).toBe('x');
   });
 });
