@@ -126,6 +126,7 @@ export function RestChecklist({ rest, onClose }: { rest: 'short' | 'long'; onClo
   const items = buildRestChecklist({
     rest,
     level,
+    edition: character.edition,
     // The same die the sheet shows: the player's own first, else the class's
     hitDie: Number(
       effectiveHitDie(character.hitDice, classBasics(character.edition, content)).die.slice(1),

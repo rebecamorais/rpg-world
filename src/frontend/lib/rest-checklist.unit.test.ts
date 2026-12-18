@@ -118,6 +118,24 @@ describe('buildRestChecklist', () => {
     expect(items[1].values).toEqual({ count: 1 });
   });
 
+  it.each([
+    // SRD 5.1: half the level, minimum one; a sheet without edition is 2014
+    [undefined, 4],
+    ['2014', 4],
+    // SRD 5.2.1: all of them
+    ['2024', 8],
+  ] as const)('descanso longo, edição %s, nível 8: recupera %i dados', (edition, count) => {
+    const items = buildRestChecklist({
+      ...base,
+      rest: 'long',
+      level: 8,
+      hitDie: 10,
+      boxes: [],
+      edition,
+    });
+    expect(items.find((i) => i.id === 'hit-dice-back')?.values).toEqual({ count });
+  });
+
   it('bardo 4 não recupera Inspiração no curto, bardo 5 sim', () => {
     const at = (level: number) =>
       buildRestChecklist({
