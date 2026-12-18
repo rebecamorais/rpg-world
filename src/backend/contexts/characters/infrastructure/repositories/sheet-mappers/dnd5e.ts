@@ -14,6 +14,9 @@ import {
 } from '../../../domain/entity/DnD5eCharacter';
 import type { SheetMapper } from './types';
 
+const numberOr = (value: unknown, fallback: number): number =>
+  typeof value === 'number' ? value : fallback;
+
 export const dnd5eSheetMapper: SheetMapper = {
   fromRow(row, { attributes, hp, lore }) {
     const dndData = (row.system_data as Record<string, unknown>) || {};
@@ -26,14 +29,15 @@ export const dnd5eSheetMapper: SheetMapper = {
       level: row.level,
       classStr: (dndData.class as string) || '',
       race: (dndData.race as string) || '',
-      ac: (dndData.ac as number) || 10,
+      // Only a missing value takes the default: 0 is a valid saved value (a Shrieker's speed)
+      ac: numberOr(dndData.ac, 10),
       // A sheet saved without a speed keeps the old default: only new sheets start at 9 m
-      speed: (dndData.speed as number) || 30,
+      speed: numberOr(dndData.speed, 30),
       initiative: (dndData.initiative as number) || 0,
       skills: (dndData.skills as Partial<Record<SkillKey, CharacterSkill>>) || {},
       savingThrowProficiencies:
         (dndData.savingThrowProficiencies as Partial<Record<AttributeKey, boolean>>) || {},
-      passivePerception: (dndData.passivePerception as number) || 10,
+      passivePerception: numberOr(dndData.passivePerception, 10),
       proficiencies: dndData.proficiencies as SavedProficiencies | undefined,
       subclass: dndData.subclass as string | undefined,
       background: dndData.background as string | undefined,
