@@ -16,6 +16,8 @@ import { ResourceCardHeader } from '../ResourceCardHeader';
 export interface HealthPointsCardProps extends React.ComponentProps<'div'> {
   currentHp: number;
   maxHp: number;
+  /** The most "+" heals to, when it isn't `maxHp` (a raised max not saved yet). */
+  hpCeiling?: number;
   tempHp: number;
   onHpChange: (field: 'hpCurrent' | 'hpMax' | 'hpTemp', value: number) => void;
   /** Shown in the top-right corner, e.g. the settings button. */
@@ -43,11 +45,12 @@ const HealthHeader = ({ action }: { action?: React.ReactNode }) => {
 interface HealthValuesProps {
   currentHp: number;
   maxHp: number;
+  hpCeiling: number;
   tempHp: number;
   onHpChange: (field: 'hpCurrent' | 'hpMax' | 'hpTemp', value: number) => void;
 }
 
-const HealthValues = ({ currentHp, maxHp, tempHp, onHpChange }: HealthValuesProps) => {
+const HealthValues = ({ currentHp, maxHp, hpCeiling, tempHp, onHpChange }: HealthValuesProps) => {
   const t = useTranslations('combatStats');
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-2 py-4">
@@ -88,8 +91,8 @@ const HealthValues = ({ currentHp, maxHp, tempHp, onHpChange }: HealthValuesProp
           variant="outline"
           size="icon"
           aria-label={t('gainHp')}
-          onClick={() => onHpChange('hpCurrent', Math.min(maxHp, currentHp + 1))}
-          disabled={currentHp >= maxHp}
+          onClick={() => onHpChange('hpCurrent', Math.min(hpCeiling, currentHp + 1))}
+          disabled={currentHp >= hpCeiling}
           className="h-9 w-9 rounded-full pointer-coarse:size-11"
         >
           <AppIcon name="Plus" size={16} />
@@ -126,6 +129,7 @@ const HealthValues = ({ currentHp, maxHp, tempHp, onHpChange }: HealthValuesProp
 export function HealthPointsCard({
   currentHp,
   maxHp,
+  hpCeiling = maxHp,
   tempHp,
   onHpChange,
   action,
@@ -145,7 +149,13 @@ export function HealthPointsCard({
       <div className="bg-danger-surface absolute -right-10 -bottom-10 h-32 w-32 rounded-full blur-3xl" />
 
       <HealthHeader action={action} />
-      <HealthValues currentHp={currentHp} maxHp={maxHp} tempHp={tempHp} onHpChange={onHpChange} />
+      <HealthValues
+        currentHp={currentHp}
+        maxHp={maxHp}
+        hpCeiling={hpCeiling}
+        tempHp={tempHp}
+        onHpChange={onHpChange}
+      />
       {footer && <div className="relative flex justify-center">{footer}</div>}
     </Card>
   );
