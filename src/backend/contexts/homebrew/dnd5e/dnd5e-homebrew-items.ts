@@ -130,5 +130,6 @@ export { homebrewItemInputSchema };
  * overwrites a newer edit without the check (review of 13/12, B9).
  */
 export const homebrewItemUpdateRouteSchema = homebrewItemInputSchema.extend({
-  updatedAt: z.string().min(1).max(40),
+  // A timestamp, as the database sent it: compared there as one, so anything else is a 400
+  updatedAt: z.iso.datetime({ offset: true }),
 });
