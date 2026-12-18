@@ -332,29 +332,21 @@ describe('ida e volta da ficha pelo repositório (Integration)', () => {
   describe('casos de borda', () => {
     const base = HIT_DICE_AND_RESOURCES.systemData;
 
-    // The API accepts 0 for all three (characters.schemas.ts), so a person can save it
-    it('CA 0', async () => {
-      // Finding: `|| 10` in the dnd5e mapper reads AC 0 as 10 and the save writes 10
-      // (issue to open: zero read as the default)
-      await expectRoundTrip({ name: 'Borda - CA 0', systemData: { ...base, ac: 0 } }, { ac: 10 });
+    // The API accepts 0 for all three (characters.schemas.ts), so a person can save it. The
+    // mapper used `||` defaults and read them back as 10 / 30 / 10 (audit of 18/12, A2-03)
+    it('CA 0 fica 0', async () => {
+      await expectRoundTrip({ name: 'Borda - CA 0', systemData: { ...base, ac: 0 } });
     });
 
-    it('deslocamento 0', async () => {
-      // Finding: `|| 30` reads speed 0 as 30 (feet) and the save writes 30
-      // (issue to open: zero read as the default)
-      await expectRoundTrip(
-        { name: 'Borda - deslocamento 0', systemData: { ...base, speed: 0 } },
-        { speed: 30 },
-      );
+    it('deslocamento 0 fica 0', async () => {
+      await expectRoundTrip({ name: 'Borda - deslocamento 0', systemData: { ...base, speed: 0 } });
     });
 
-    it('percepção passiva 0', async () => {
-      // Finding: `|| 10` reads passive perception 0 as 10 and the save writes 10
-      // (issue to open: zero read as the default)
-      await expectRoundTrip(
-        { name: 'Borda - percepção 0', systemData: { ...base, passivePerception: 0 } },
-        { passivePerception: 10 },
-      );
+    it('percepção passiva 0 fica 0', async () => {
+      await expectRoundTrip({
+        name: 'Borda - percepção 0',
+        systemData: { ...base, passivePerception: 0 },
+      });
     });
 
     it('iniciativa, PV temporário e XP 0 ficam 0', async () => {
