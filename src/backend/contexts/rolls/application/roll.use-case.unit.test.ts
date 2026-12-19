@@ -363,6 +363,139 @@ describe('RollUseCase', () => {
     );
   });
 
+  describe('dano e cura de magia (M5 da R401)', () => {
+    // A homebrew spell: few dice, so the test's four faces are enough
+    const EMBER = 'dnd5e:homebrew:spell:00000000-0000-4000-8000-000000000009';
+    const CURE = 'dnd5e:srd-5.2:spell:cure-wounds';
+    const caster = (
+      over: {
+        kind?: 'npc';
+        ownerUsername?: string;
+        spellSlots?: Record<string, { max: number; used: number }>;
+      } = {},
+    ) =>
+      new DnD5eCharacter({
+        id: CHARACTER,
+        name: 'Arquimago',
+        ownerUsername: OWNER,
+        classStr: 'Cleric',
+        edition: '2024',
+        attributes: new Attributes({ WIS: 16 }),
+        hp: new HealthPoints(10, 10),
+        level: 5,
+        ...over,
+      });
+    const ember = {
+      key: EMBER,
+      name: 'Ember',
+      level: 1,
+      prepared: true,
+      mechanics: {
+        save: { ability: 'DEX' as const, onSuccess: 'half' as const },
+        effects: [
+          {
+            kind: 'damage' as const,
+            damageType: 'fire' as const,
+            formula: '1d6',
+            scaling: { by: 'slot' as const, every: 1 as const, add: '1d6' },
+          },
+        ],
+      },
+    };
+    const cure = {
+      key: CURE,
+      name: 'Cure Wounds',
+      level: 1,
+      prepared: true,
+      mechanics: {
+        effects: [{ kind: 'healing' as const, formula: '2d8', addAbility: true as const }],
+      },
+    };
+
+    it('o dano lê a magia que nomeia e rola os dados do espaço escolhido', async () => {
+      const what = `spell:${EMBER}:damage:0:3`;
+      const { useCase, deps } = setup({ character: caster(), spell: ember });
+
+      const result = await useCase.execute(request({ what }));
+
+      expect(deps.facts.load).toHaveBeenCalledWith({
+        actorId: OWNER,
+        characterId: CHARACTER,
+        spellKey: EMBER,
+      });
+      expect(result).toMatchObject({ what, type: 'damage', label: 'Ember' });
+      expect(result.parts).toEqual([expect.objectContaining({ kind: 'dice', count: 3, faces: 6 })]);
+    });
+
+    it('a cura soma o atributo de conjuração; crítico na cura é recusado', async () => {
+      const what = `spell:${CURE}:healing:0:1`;
+      const { useCase } = setup({ character: caster(), spell: cure });
+      const result = await useCase.execute(request({ what }));
+      expect(result.parts.at(-1)).toMatchObject({ kind: 'tag', tag: 'WIS', value: 3 });
+      expect(await codeOf(useCase.execute(request({ what, mode: 'critical' })))).toBe(
+        RollErrorCodes.INVALID_ROLL,
+      );
+    });
+
+    it('sem a linha nos dados, ou no espaço errado: cada um com o seu erro', async () => {
+      const { useCase } = setup({
+        character: caster(),
+        spell: { ...ember, mechanics: undefined },
+      });
+      expect(await codeOf(useCase.execute(request({ what: `spell:${EMBER}:damage:0:3` })))).toBe(
+        RollErrorCodes.SPELL_NO_MECHANICS,
+      );
+      const low = setup({ character: caster(), spell: ember });
+      expect(
+        await codeOf(low.useCase.execute(request({ what: `spell:${EMBER}:damage:0:0` }))),
+      ).toBe(RollErrorCodes.SPELL_SLOT_INVALID);
+    });
+
+    it('o espaço tem de ser um que a ficha oferece: o mesmo que a tela mostra, com erro tipado', async () => {
+      const spellSlots = { '1': { max: 4, used: 0 }, '3': { max: 2, used: 1 } };
+      const { useCase } = setup({ character: caster({ spellSlots }), spell: ember });
+      // 3 is on the sheet, 1 too; 2 and 4 are not
+      for (const slot of [1, 3]) {
+        const result = await useCase.execute(request({ what: `spell:${EMBER}:damage:0:${slot}` }));
+        expect(result.type).toBe('damage');
+      }
+      for (const slot of [2, 4, 9]) {
+        expect(
+          await codeOf(useCase.execute(request({ what: `spell:${EMBER}:damage:0:${slot}` }))),
+        ).toBe(RollErrorCodes.SPELL_SLOT_INVALID);
+      }
+    });
+
+    it('um crítico com mais dados do que o motor rola: erro tipado, não 500', async () => {
+      const big = {
+        ...ember,
+        mechanics: {
+          attack: 'ranged' as const,
+          effects: [{ kind: 'damage' as const, damageType: 'fire' as const, formula: '51d6' }],
+        },
+      };
+      const { useCase } = setup({ character: caster(), spell: big });
+      const what = `spell:${EMBER}:damage:0:1`;
+      expect(await codeOf(useCase.execute(request({ what, mode: 'critical' })))).toBe(
+        RollErrorCodes.INVALID_ROLL,
+      );
+    });
+
+    it('NPC do mestre: a mesa ouve só "cura" e um número, sem a magia nem o atributo', async () => {
+      const { useCase, deps } = setup({
+        character: caster({ kind: 'npc', ownerUsername: GM }),
+        party: { gmId: GM, actorIsActiveMember: false, characterBrought: false },
+        spell: cure,
+      });
+
+      await useCase.execute({ ...toParty, actorId: GM, what: `spell:${CURE}:healing:0:1` });
+
+      const [, event] = deps.publisher.publish.mock.calls[0] as unknown as [string, object];
+      expect(event).toMatchObject({ what: 'action:undisclosed:healing', type: 'damage' });
+      expect(JSON.stringify(event)).not.toMatch(/cure|spell|arquimago|"WIS"|attributes\./i);
+    });
+  });
+
   it('sem personagem: fórmula livre genérica, sem tags; testes da ficha pedem personagem', async () => {
     const { useCase, deps } = setup({ character: null });
     const free = await useCase.execute(

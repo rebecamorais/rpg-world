@@ -207,6 +207,13 @@ export function BattleView() {
               slots={character.spellSlots ?? {}}
               roller={roller}
               spellsHref={readOnly ? undefined : spellsHref}
+              rolls={{
+                castLevelsOf: sheet.castLevelsOf,
+                spellAt: sheet.spellAt,
+                characterLevel: sheet.characterLevel,
+                critical: marks.marked,
+                onCriticalChange: marks.set,
+              }}
             />
           </TabsContent>
           <TabsContent value="saves" className="mt-0">

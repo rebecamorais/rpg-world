@@ -1,4 +1,5 @@
 import type { Edition } from '@shared/systems/dnd5e/content/editions';
+import type { SpellMechanics } from '@shared/systems/dnd5e/content/spell-mechanics.schema';
 
 export interface SpellDto {
   /** Stable content key, e.g. `dnd5e:srd-5.1:spell:fireball`. */
@@ -31,6 +32,8 @@ export interface SpellDto {
   damageType?: 'fire' | 'lightning' | 'acid' | 'cold' | 'necrotic' | 'radiant' | 'force' | string;
   spellCategory?: string;
   bgStyleId?: string | null;
+  /** Attack or save, damage and healing as data (R401): an SRD spell's, or a valid homebrew one's. */
+  mechanics?: SpellMechanics;
   /** Conditions the text mentions, as content keys of the spell's own book. */
   conditions: string[];
   /**
@@ -49,6 +52,13 @@ export interface SpellDto {
     invalid?: true;
     /** Part of the damage: the saved level can't be read, and `level: 0` is only a placeholder. */
     levelUnknown?: true;
+    /**
+     * Damaged entry only: the parts of its saved mechanics that still check, for the edit form.
+     * Never rolled nor summarized: the spell's own `mechanics` is left out.
+     */
+    salvagedMechanics?: SpellMechanics;
+    /** Damaged entry only: part of the saved mechanics couldn't be read at all. */
+    mechanicsLost?: true;
   };
 }
 

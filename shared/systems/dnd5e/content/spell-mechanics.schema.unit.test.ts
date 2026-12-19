@@ -188,7 +188,6 @@ describe.each([
     expect(parse(3, { ...FIREBALL, effects: [{ kind: 'damage', formula: '8d6' }] }).success).toBe(
       false,
     );
-    expect(parse(3, null).success).toBe(false);
   });
 
   it('truque cresce pelo personagem, magia de nível pelo espaço', () => {

@@ -11,12 +11,14 @@ import { parseHomebrewSpellKey } from '@shared/systems/dnd5e/homebrew/homebrew-s
 import { HomebrewRow, HomebrewSection } from '../HomebrewSection';
 import { useHomebrewEditor } from '../useHomebrewEditor';
 import { HomebrewSpellDialog } from './HomebrewSpellDialog';
+import { useMechanicsSummary } from './useMechanicsSummary';
 
 /** The person's spells: created here, learned from a character's spell search ("My homebrew"). */
 export function HomebrewSpellsSection({ query }: { query: string }) {
   const t = useTranslations('homebrew');
   const tCharacters = useTranslations('characters');
   const tData = useTranslations('spellsData');
+  const mechanicsOf = useMechanicsSummary();
   const { list, isLoading, isError } = useHomebrewList('spells');
   const editor = useHomebrewEditor<Spell>('spells', {
     archiveDescription: t('spells.archiveDescription'),
@@ -60,6 +62,7 @@ export function HomebrewSpellsSection({ query }: { query: string }) {
                 ? spell.classes.map((id) => tData(`classes.${id}` as never))
                 : [t('spells.noClasses')]
             }
+            details={mechanicsOf(spell)}
             updatedAt={spell.homebrew?.updatedAt}
             invalid={spell.homebrew?.invalid}
             onEdit={() => editor.open(spell)}

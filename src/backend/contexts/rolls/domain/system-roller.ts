@@ -1,5 +1,6 @@
 import type { Character } from '@backend/contexts/characters/domain/entity/Character';
 import type { ItemDto } from '@backend/contexts/items/domain/item.repo';
+import type { SpellDto } from '@backend/contexts/spells/domain/repository/spells.repo';
 
 import type { RandomSource } from '@shared/dice/random';
 import type { RollMode, RollResult } from '@shared/dice/roll';
@@ -25,6 +26,8 @@ export interface SheetSpell {
   prepared: boolean;
   /** A homebrew spell whose saved data no longer passes the schema. */
   invalid?: boolean;
+  /** Its damage and healing as served (a validated block); never a damaged entry's leftovers. */
+  mechanics?: SpellDto['mechanics'];
 }
 
 /** A condition of a combat participant, as `encounter_participants.conditions` keeps it. */

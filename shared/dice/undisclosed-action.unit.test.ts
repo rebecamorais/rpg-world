@@ -15,6 +15,16 @@ describe('undisclosedWhat', () => {
       'spell:dnd5e:homebrew:spell:00000000-0000-4000-8000-000000000001:attack',
       'action:undisclosed:attack',
     ],
+    // A spell's damage and healing too: the line and the slot level would hint at the spell
+    ['spell:dnd5e:srd-5.1:spell:fireball:damage:0:5', 'action:undisclosed:damage:0'],
+    [
+      'spell:dnd5e:homebrew:spell:00000000-0000-4000-8000-000000000001:damage:2:3',
+      'action:undisclosed:damage:0',
+    ],
+    ['spell:dnd5e:srd-5.2:spell:cure-wounds:healing:0:1', 'action:undisclosed:healing'],
+    // Numbers of more than one digit too: the route checks them, this only hides them
+    ['spell:x:damage:12:3', 'action:undisclosed:damage:0'],
+    ['spell:x:healing:1:10', 'action:undisclosed:healing'],
   ])('%s vira %s', (what, expected) => {
     expect(undisclosedWhat(what)).toBe(expected);
   });
@@ -28,6 +38,11 @@ describe('undisclosedWhat', () => {
     'free:action:x:attack',
     'action:x:attack:more',
     'free:spell:x:attack',
+    'free:spell:x:damage:0:1',
+    // A spell line without its line and slot, or with more, is no spell roll
+    'spell:x:damage',
+    'spell:x:healing:0',
+    'spell:x:damage:0:1:2',
   ])('%s não nomeia ação nenhuma: fica igual', (what) => {
     expect(undisclosedWhat(what)).toBe(what);
   });
@@ -57,6 +72,13 @@ describe('undisclosedParts', () => {
       value: 7,
     } as const;
     expect(JSON.stringify(undisclosedParts(SPELL, [d20, fixed]))).not.toMatch(/spell/i);
+  });
+
+  it('cura de magia: o atributo somado também vira um número só', () => {
+    const d8 = { kind: 'dice', sign: 1, count: 2, faces: 8, rolls: [3, 5], subtotal: 8 } as const;
+    const wis = { kind: 'tag', sign: 1, tag: 'WIS', label: 'attributes.WIS', value: 3 } as const;
+    const shown = undisclosedParts('spell:dnd5e:srd-5.2:spell:cure-wounds:healing:0:1', [d8, wis]);
+    expect(shown).toEqual([d8, { kind: 'number', sign: 1, value: 3 }]);
   });
 
   it('modificador negativo e zero', () => {

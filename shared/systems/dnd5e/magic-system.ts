@@ -1,5 +1,3 @@
-import type { DnD5eCharacter } from './types';
-
 export type MagicSystem = 'slots' | 'points';
 
 /**
@@ -10,8 +8,12 @@ export function magicSystemOf({
   spellcastingSystem,
   spellPoints,
   spellSlots,
-}: Pick<DnD5eCharacter, 'spellcastingSystem' | 'spellPoints' | 'spellSlots'>): MagicSystem | null {
+}: {
+  spellcastingSystem?: MagicSystem;
+  spellPoints?: { max: number; current: number };
+  spellSlots?: Record<string, { max?: number } | undefined>;
+}): MagicSystem | null {
   if (spellcastingSystem) return spellcastingSystem;
   if ((spellPoints?.max ?? 0) > 0 || (spellPoints?.current ?? 0) > 0) return 'points';
-  return Object.values(spellSlots ?? {}).some((slot) => slot?.max > 0) ? 'slots' : null;
+  return Object.values(spellSlots ?? {}).some((slot) => (slot?.max ?? 0) > 0) ? 'slots' : null;
 }

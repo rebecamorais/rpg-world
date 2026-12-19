@@ -144,6 +144,18 @@ describe('rollSheetOf: a classe por uma função só', () => {
       rollSheetOf(entity.toJSON() as unknown as Parameters<typeof rollSheetOf>[0]),
     );
   });
+
+  it('pontos de magia chegam à rota: os espaços antigos salvos não limitam', () => {
+    const entity = character({
+      classStr: 'sorcerer',
+      spellcastingSystem: 'points',
+      spellSlots: { '1': { max: 4, used: 0 } },
+    });
+    expect(rollSheetOfCharacter(entity).castsWithPoints).toBe(true);
+    expect(rollSheetOfCharacter(entity)).toEqual(
+      rollSheetOf(entity.toJSON() as unknown as Parameters<typeof rollSheetOf>[0]),
+    );
+  });
 });
 
 describe('checkDisplay', () => {
