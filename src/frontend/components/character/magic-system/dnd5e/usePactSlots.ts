@@ -9,9 +9,9 @@ import {
   useCharacterState,
   useLoadedCharacter,
 } from '@frontend/context/CharacterContext';
-import { useCharacterChoices } from '@frontend/hooks/useCharacterChoices';
 import { useClassResources } from '@frontend/hooks/useClassResources';
 
+import { mainClassOf } from '@shared/systems/dnd5e/class-levels';
 import {
   keepPactTogether,
   pactRowOf,
@@ -23,8 +23,7 @@ import {
 /** The loaded sheet's pact slots, and the class content they come from. */
 export function usePactSlots() {
   const character = useLoadedCharacter();
-  const { classOf } = useCharacterChoices();
-  const { content, loading } = useClassResources(character.edition, classOf(character.class));
+  const { content, loading } = useClassResources(character.edition, mainClassOf(character).classId);
   const pact = useMemo(() => pactSlotsOf(character, content), [character, content]);
   return { pact, content, loading };
 }

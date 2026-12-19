@@ -14,13 +14,13 @@ import {
   useCharacterMeta,
   useLoadedCharacter,
 } from '@frontend/context/CharacterContext';
-import { useCharacterChoices } from '@frontend/hooks/useCharacterChoices';
 import { useClassResources } from '@frontend/hooks/useClassResources';
 import { useItems } from '@frontend/hooks/useItems';
 import { useSheetSource } from '@frontend/hooks/useSheetSource';
 import { cn } from '@frontend/lib/utils';
 
 import { classDefaults } from '@shared/systems/dnd5e/class-defaults';
+import { mainClassOf } from '@shared/systems/dnd5e/class-levels';
 import { matchSubclass } from '@shared/systems/dnd5e/class-resources';
 import { LANGUAGE_IDS, isLanguageId } from '@shared/systems/dnd5e/languages';
 import {
@@ -58,22 +58,14 @@ const GRANTED = new Set(['class', 'subclass', 'feature', 'classChoice']);
  */
 export default function ProficienciesSection() {
   const character = useLoadedCharacter();
-  const {
-    edition,
-    class: className,
-    subclass,
-    level,
-    attributes,
-    proficiencies: saved,
-    classChoices,
-    system,
-  } = character;
+  const { edition, attributes, proficiencies: saved, classChoices, system } = character;
   const { id } = useCharacterMeta();
   const { readOnly } = useSheetSource(id, system);
   const { update } = useCharacterActions();
   const t = useTranslations('proficiencies');
-  const { classOf } = useCharacterChoices();
-  const { content, loading: classLoading } = useClassResources(edition, classOf(className));
+  // With the levels apart, the initial class gives them; the others' come by hand for now
+  const { classId, level, subclass } = mainClassOf(character);
+  const { content, loading: classLoading } = useClassResources(edition, classId);
   // Proficiencies follow the class on 2014 and 2024 (`CLASS_AUTOMATION`)
   const defaults = classDefaults(edition, content, attributes);
   const { list: items, awaiting: itemsLoading } = useItems();

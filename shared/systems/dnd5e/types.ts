@@ -2,6 +2,7 @@ import type { CharacterBase } from '@shared/types/character';
 
 import type { SavedAction } from './actions/saved-actions';
 import type { ClassChoiceSelections } from './class-choices';
+import type { ClassLevel } from './class-levels';
 import type { ResourceState } from './class-resources';
 import type { SkillKey } from './constants';
 import type { Edition } from './content/editions';
@@ -63,6 +64,11 @@ interface DnD5eCharacterData {
   classChoices?: ClassChoiceSelections;
   /** The class's choices the player chose to leave open, by the choice's identity. */
   dismissedChoices?: string[];
+  /**
+   * The level in each class, the initial one first: only once the player sets them apart. `level` is
+   * their sum and `class` their text, for whoever doesn't read this (see `class-levels`).
+   */
+  classLevels?: ClassLevel[];
   /** Actions the person saved; the generated ones (from equipped weapons) are not stored. */
   actions?: SavedAction[];
   /** Generated actions (`gen:` ids) the person hid. */

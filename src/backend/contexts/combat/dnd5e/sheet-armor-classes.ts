@@ -43,6 +43,7 @@ function toSheet(row: ArmorClassRow): ArmorClassSheet {
     level: row.level,
     class: data.class ?? '',
     subclass: data.subclass,
+    classLevels: data.classLevels,
     attributes: (row.attributes ?? {}) as ArmorClassSheet['attributes'],
     proficiencies: data.proficiencies,
   };

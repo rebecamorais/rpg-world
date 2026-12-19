@@ -2,6 +2,7 @@ import { Lore } from '@backend/contexts/lore/domain/Lore';
 
 import type { SavedAction } from '@shared/systems/dnd5e/actions/saved-actions';
 import type { ClassChoiceSelections } from '@shared/systems/dnd5e/class-choices';
+import type { ClassLevel } from '@shared/systems/dnd5e/class-levels';
 import type { ResourceState } from '@shared/systems/dnd5e/class-resources';
 import type { SkillKey } from '@shared/systems/dnd5e/constants/skill';
 import type { Edition } from '@shared/systems/dnd5e/content/editions';
@@ -57,6 +58,7 @@ export interface DnD5eCharacterOptions {
   resources?: Record<string, ResourceState>;
   classChoices?: ClassChoiceSelections;
   dismissedChoices?: string[];
+  classLevels?: ClassLevel[];
   actions?: SavedAction[];
   hiddenActions?: string[];
   settings?: Record<string, unknown>;
@@ -107,6 +109,8 @@ export class DnD5eCharacter extends Character {
   public classChoices?: ClassChoiceSelections;
   /** The class's choices the player left open on purpose, by the choice's identity. */
   public dismissedChoices?: string[];
+  /** The level in each class, once the player set them apart; `level` is their sum. */
+  public classLevels?: ClassLevel[];
   /** The actions the person saved (rolls design, section 6); the generated ones are not stored. */
   public actions?: SavedAction[];
   /** Generated actions (`gen:` ids) the person hid. */
@@ -157,6 +161,7 @@ export class DnD5eCharacter extends Character {
     this.resources = options.resources;
     this.classChoices = options.classChoices;
     this.dismissedChoices = options.dismissedChoices;
+    this.classLevels = options.classLevels;
     this.actions = options.actions;
     this.hiddenActions = options.hiddenActions;
     this.settings = options.settings;
@@ -211,6 +216,7 @@ export class DnD5eCharacter extends Character {
       resources: this.resources,
       classChoices: this.classChoices,
       dismissedChoices: this.dismissedChoices,
+      classLevels: this.classLevels,
       actions: this.actions,
       hiddenActions: this.hiddenActions,
       settings: this.settings,

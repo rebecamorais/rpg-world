@@ -9,6 +9,12 @@ import {
 } from '@shared/systems/dnd5e/actions/saved-actions';
 import { acceptedSelections, tracksPicksIn } from '@shared/systems/dnd5e/class-choices';
 import { classDefaults } from '@shared/systems/dnd5e/class-defaults';
+import {
+  type ClassLevel,
+  mainClassOf,
+  separateLevels,
+  totalLevel,
+} from '@shared/systems/dnd5e/class-levels';
 import { matchClassIds } from '@shared/systems/dnd5e/class-match';
 import type { ResourceState } from '@shared/systems/dnd5e/class-resources';
 import { ATTRIBUTE_KEYS, SKILL_KEYS } from '@shared/systems/dnd5e/constants';
@@ -71,6 +77,8 @@ export interface CharacterUpdates {
   resources?: Record<string, ResourceState>;
   /** Picks for the sheet's class's choices, by the choice's identity; merged choice by choice. */
   classChoices?: Record<string, string[]>;
+  /** The level in each class, as a whole; `null` goes back to one level for everything. */
+  classLevels?: ClassLevel[] | null;
   /** The whole list of dismissed choices, as the sheet has it. */
   dismissedChoices?: string[];
   /** The whole list of saved actions, as the sheet has it; every formula is checked. */
@@ -245,6 +253,7 @@ export class UpdateCharacterUseCase {
       savingThrowProficiencies,
       resources,
       classChoices,
+      classLevels,
       dismissedChoices,
       actions,
       hiddenActions,
@@ -266,6 +275,11 @@ export class UpdateCharacterUseCase {
     }
 
     if (level !== undefined) character.level = Math.max(1, level);
+    if (classLevels !== undefined) {
+      character.classLevels = classLevels ?? undefined;
+      // The total is never a number of its own: it follows the classes saved with it
+      if (classLevels) character.level = totalLevel(classLevels);
+    }
 
     // A client from before 2026-11 still sends the dice left: the sheet only keeps what was spent,
     // counted at the level being saved
@@ -343,9 +357,11 @@ export class UpdateCharacterUseCase {
     if (!character.classChoices) return;
     // Picks of another edition only: the sheet follows none of this one's, as on the sheet
     if (!character.edition || !tracksPicksIn(character.classChoices, character.edition)) return;
+    // The picks are the initial class's. One class is read as saved, by its id, as before
+    const classId = separateLevels(character) ? mainClassOf(character).classId : character.class;
     const content =
-      character.edition && character.class
-        ? (this.classes?.resources(character.edition, character.class) ?? null)
+      character.edition && classId
+        ? (this.classes?.resources(character.edition, classId) ?? null)
         : null;
     const scores = Object.fromEntries(
       ATTRIBUTE_KEYS.map((key) => [key, character.attributes.get(key)]),

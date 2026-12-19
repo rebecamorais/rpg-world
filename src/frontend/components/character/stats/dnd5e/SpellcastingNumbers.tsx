@@ -9,7 +9,8 @@ import { Hint } from '@frontend/components/ui/hint';
 import { AppIcon } from '@frontend/components/ui/icon';
 import { NumberInput } from '@frontend/components/ui/number-input';
 import { useCharacterActions, useLoadedCharacter } from '@frontend/context/CharacterContext';
-import { useClassResources } from '@frontend/hooks/useClassResources';
+import { useClassContents } from '@frontend/hooks/useClassResources';
+import { loadedClasses, rollClassIds } from '@frontend/lib/dnd5e/class-contents';
 
 import { rollSheetOf, sheetRules } from '@shared/systems/dnd5e/dice/sheet-roll';
 import { type Spellcasting, spellcastingOf } from '@shared/systems/dnd5e/dice/spell-roll';
@@ -33,13 +34,13 @@ export function SpellcastingNumbers() {
   const character = useLoadedCharacter();
   const { update } = useCharacterActions();
   const sheet = useMemo(() => rollSheetOf(character), [character]);
-  const { content, loading, failed } = useClassResources(
+  const { contents, loading, failed } = useClassContents(
     character.edition ?? '2014',
-    sheet.classId,
+    rollClassIds(sheet),
   );
   const casting = useMemo(
-    () => spellcastingOf(sheet, sheetRules(sheet, { resources: () => content })),
-    [sheet, content],
+    () => spellcastingOf(sheet, sheetRules(sheet, loadedClasses(contents))),
+    [sheet, contents],
   );
   // Removing the last number by hand doesn't make the group vanish under the person's hands
   const [startedWithNumbers] = useState(casting !== null);

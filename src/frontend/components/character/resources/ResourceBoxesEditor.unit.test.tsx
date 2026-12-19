@@ -20,10 +20,12 @@ vi.mock('next/navigation', () => ({
 }));
 
 const catalog = vi.hoisted(() => ({ classes: {} as Record<string, unknown> }));
-vi.mock('@frontend/hooks/useClassResources', () => ({
-  useClassResources: (edition: unknown, classId: string | null) => ({
-    content: edition && classId ? (catalog.classes[classId] ?? null) : null,
-  }),
+vi.mock('@frontend/hooks/useClassResources', async () => ({
+  ...(await import('@tests/helpers/class-hooks')).classHooks(
+    (edition: unknown, classId: string | null) => ({
+      content: edition && classId ? (catalog.classes[classId] ?? null) : null,
+    }),
+  ),
 }));
 
 const t = messages.resourceEditor;

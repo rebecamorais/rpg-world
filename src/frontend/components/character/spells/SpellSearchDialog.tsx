@@ -29,7 +29,6 @@ import { useConditions } from '@frontend/hooks/useConditions';
 import { useDebouncedValue } from '@frontend/hooks/useDebouncedValue';
 import { useHomebrewList } from '@frontend/hooks/useHomebrew';
 import { useSpells } from '@frontend/hooks/useSpells';
-import { matchCharacterClass } from '@frontend/lib/character-choices';
 import { characterTheme } from '@frontend/lib/color-utils';
 import { inferEdition } from '@frontend/lib/spell-edition';
 import { listedLevel } from '@frontend/lib/spell-level';
@@ -37,6 +36,7 @@ import { cn } from '@frontend/lib/utils';
 import { CharacterClass, type Spell, SpellSchool } from '@frontend/types/spells';
 
 import { normalizeSearch } from '@shared/content/normalize-search';
+import { mainClassOf } from '@shared/systems/dnd5e/class-levels';
 import { EDITIONS, type Edition } from '@shared/systems/dnd5e/content/editions';
 
 interface Props {
@@ -100,7 +100,7 @@ export default function SpellSearchDialog({
     // The sheet's own edition first: homebrew keys don't name one, so counting keys alone could
     // open a 2014 sheet whose spells are all homebrew on the 2024 SRD
     edition: character?.edition ?? inferEdition(learnedSpells),
-    class: matchCharacterClass(character?.class),
+    class: character ? (mainClassOf(character).classId as CharacterClass | null) : null,
   }));
   const [filters, setFilters] = useState<Filters>(sheetFilters);
   // A class that casts no spells (a Fighter, a Rogue) has no list: starting on it would show

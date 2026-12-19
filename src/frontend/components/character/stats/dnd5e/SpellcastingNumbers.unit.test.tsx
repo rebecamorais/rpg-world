@@ -11,8 +11,8 @@ import type { DnD5eCharacter } from '@shared/systems/dnd5e/types';
 import { SpellcastingNumbers } from './SpellcastingNumbers';
 
 const loaded = vi.hoisted(() => ({ content: null as unknown, loading: false, failed: false }));
-vi.mock('@frontend/hooks/useClassResources', () => ({
-  useClassResources: () => loaded,
+vi.mock('@frontend/hooks/useClassResources', async () => ({
+  ...(await import('@tests/helpers/class-hooks')).classHooks(() => loaded),
 }));
 
 const classContent = (classId: string, spellcasting?: object) => ({

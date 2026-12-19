@@ -10,6 +10,7 @@ import {
   suggestArmorClass,
 } from './armor-class';
 import { classDefaults } from './class-defaults';
+import { type ClassLevel, classesOf, isMulticlass, separateLevels } from './class-levels';
 import { type ClassId, matchClassId, matchClassIds } from './class-match';
 import { type ClassContent, matchSubclass } from './class-resources';
 import { ATTRIBUTE_KEYS } from './constants';
@@ -37,6 +38,7 @@ export interface ArmorClassSheet {
   level: number;
   class: string;
   subclass?: string;
+  classLevels?: ClassLevel[];
   attributes: Partial<Record<AttributeKey, number>>;
   proficiencies?: SavedProficiencies;
 }
@@ -222,8 +224,10 @@ function calculate(
   if (!Object.values(attributes).every(Number.isFinite)) return unknown('unreadable-ability');
 
   const { edition } = sheet;
-  const classIds = matchClassIds(sheet.class);
-  const severalClasses = classIds.length > 1;
+  const classIds = separateLevels(sheet)
+    ? classesOf(sheet).flatMap(({ classId }) => classId ?? [])
+    : matchClassIds(sheet.class);
+  const severalClasses = isMulticlass(sheet);
   const mayHaveFormula = classIds.some((id) => FORMULA_CLASSES.includes(id));
   const noArmor = !worn.some(({ category }) => category === 'armor');
   // "A monster has training with any armor in its stat block" (5.2.1 p. 92)

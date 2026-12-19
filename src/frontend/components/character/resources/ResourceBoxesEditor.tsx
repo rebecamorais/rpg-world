@@ -29,6 +29,7 @@ import { cn } from '@frontend/lib/utils';
 import { CharacterClass } from '@frontend/types/spells';
 
 import { stripTags } from '@shared/content/tags';
+import { classesOf } from '@shared/systems/dnd5e/class-levels';
 import {
   type CustomResource,
   type EditableResourceBox,
@@ -470,10 +471,14 @@ function CopyFromClass({
   boxes: EditableResourceBox[];
 }) {
   const t = useTranslations('resourceEditor');
-  const { edition, level, attributes } = useLoadedCharacter();
+  const character = useLoadedCharacter();
+  const { edition, attributes } = character;
   const { classLabelOf } = useCharacterChoices();
   const id = useId();
   const [classId, setClassId] = useState('');
+  // One of the sheet's classes is copied at its own level; any other, at the sheet's
+  const level =
+    classesOf(character).find((own) => own.classId === classId)?.level ?? character.level;
   const [picked, setPicked] = useState('');
   const { content } = useClassResources(edition, classId || null);
 

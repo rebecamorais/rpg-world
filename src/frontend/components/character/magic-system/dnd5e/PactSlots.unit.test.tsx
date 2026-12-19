@@ -27,11 +27,13 @@ vi.mock('@frontend/hooks/useSheetSource', async (original) => ({
   ...(await original<object>()),
   useSheetSource: () => ({ readOnly: source.readOnly, embedded: false, pagesPath: '/x' }),
 }));
-vi.mock('@frontend/hooks/useClassResources', () => ({
-  useClassResources: (edition: Edition | undefined, classId: string | null) => ({
-    content: edition && classId && !source.loading ? srdClass(edition, classId) : null,
-    loading: source.loading,
-  }),
+vi.mock('@frontend/hooks/useClassResources', async () => ({
+  ...(await import('@tests/helpers/class-hooks')).classHooks(
+    (edition: Edition | undefined, classId: string | null) => ({
+      content: edition && classId && !source.loading ? srdClass(edition, classId) : null,
+      loading: source.loading,
+    }),
+  ),
 }));
 
 const KEY = 'class:warlock:pact-slots';
