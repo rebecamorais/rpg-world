@@ -39,10 +39,25 @@ split_url() { # <connection string>
 run_psql() {
   local folder="$1"
   shift
-  docker run --rm --init ${BACKUP_RUN:+--label "rpgw-backup-run=$BACKUP_RUN"} --network host \
-    --env PSQL_URL --env PGSSLMODE --env PGCONNECT_TIMEOUT=20 --volume "$folder":/work:ro --workdir /work \
+  # The password goes to the container apart from the string: `sh -c` expands $PSQL_URL into psql's
+  # arguments, which `ps` shows to every user of this computer. Both are only prefixes of docker run.
+  split_url "$PSQL_URL"
+  PSQL_URL="$URL_WITHOUT_PASSWORD" PGPASSWORD="$URL_PASSWORD" \
+    docker run --rm --init ${BACKUP_RUN:+--label "rpgw-backup-run=$BACKUP_RUN"} --network host \
+    --env PSQL_URL --env PGPASSWORD --env PGSSLMODE --env PGCONNECT_TIMEOUT=20 --volume "$folder":/work:ro --workdir /work \
     --entrypoint sh "$PSQL_IMAGE" -c 'exec $0 psql "$PSQL_URL" --no-psqlrc "$@"' \
     "${PSQL_LIMIT:+timeout -k 10 $PSQL_LIMIT}" "$@"
+}
+
+# Asks for the last 6 characters of the target's ref, read from the terminal and not from stdin, when this
+# computer doesn't know the production project and so can't tell the target is not it. Dies without a
+# terminal. confirm_target <ref> [terminal, only for the tests]
+confirm_target() {
+  local ref="$1" tty="${2:-/dev/tty}" typed=""
+  { : <"$tty"; } 2>/dev/null || die "this computer doesn't know the production project, so the target can't be told apart from it: run this from a terminal and confirm the project"
+  read -r -p "This computer doesn't know the production project. Type the last 6 characters of the NEW project's ref (copy them from its panel): " typed <"$tty" >&2 ||
+    die "no confirmation: nothing was sent"
+  [ "$typed" = "${ref: -6}" ] || die "that is not the end of the ref of the address given: nothing was sent"
 }
 
 remove_containers() { # every container run_psql started with this BACKUP_RUN

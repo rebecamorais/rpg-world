@@ -98,6 +98,22 @@ export function linkedRef(content: string): string | null {
   return /(?:"ref"\s*:\s*"|^)([a-z0-9]{20})(?:"|\s*$)/.exec(content)?.[1] ?? null;
 }
 
+/**
+ * The project ref in the NEXT_PUBLIC_SUPABASE_URL lines of an .env file, and nothing else of it: the
+ * rest of the file is never kept, so it can't reach a message.
+ */
+export function envFileRefs(content: string): string[] {
+  const refs: string[] = [];
+  for (const line of content.split('\n')) {
+    const ref =
+      /^\s*(?:export\s+)?NEXT_PUBLIC_SUPABASE_URL\s*=\s*["']?https:\/\/([a-z0-9]{20})\.supabase\.co/.exec(
+        line,
+      )?.[1];
+    if (ref) refs.push(ref);
+  }
+  return refs;
+}
+
 const SECRET_SHAPES = [
   /postgres(?:ql)?:\/\/\S+/g,
   /\beyJ[\w-]+\.[\w-]+\.[\w-]*/g,

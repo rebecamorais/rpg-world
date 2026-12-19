@@ -27,7 +27,10 @@ dump() {
   echo "· $file"
   (cd "$repo" && PGPASSWORD="$URL_PASSWORD" npx supabase db dump --db-url "$URL_WITHOUT_PASSWORD" -f "$out/$file" "$@" >/dev/null 2>"$out/.error") || {
     # The CLI may repeat the connection string in an error: never print it.
-    sed -E 's#postgres(ql)?://[^[:space:]"]+#<connection string>#g' "$out/.error" >&2
+    error="$(sed -E 's#postgres(ql)?://[^[:space:]"]+#<connection string>#g' "$out/.error")"
+    # ...nor the password, which it may print apart from the string
+    [ -z "$URL_PASSWORD" ] || error="${error//"$URL_PASSWORD"/<hidden>}"
+    echo "$error" >&2
     rm -f "$out/.error"
     die "$file failed"
   }

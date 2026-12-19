@@ -44,6 +44,8 @@ on_target() {
 helper() { on_target npx tsx scripts/backup/hosted-rehearsal.ts "$@"; }
 
 helper guard "$address" || exit 1
+# Without a known production project the guard can't tell this target from it: a person confirms it
+[ "${REHEARSAL_LOCAL_STAND_IN:-}" = yes ] || helper known || confirm_target "${address%%.*}"
 unset SUPABASE_PROJECT_ID
 [ -z "${REHEARSAL_TAMPER_SQL:-}${REHEARSAL_LIMITS:-}" ] || [ "${REHEARSAL_LOCAL_STAND_IN:-}" = yes ] ||
   die "REHEARSAL_TAMPER_SQL and REHEARSAL_LIMITS are only for the self-test"

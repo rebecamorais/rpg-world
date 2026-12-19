@@ -214,7 +214,7 @@ Ele pede os quatro valores, sem mostrar o que você cola, e nada fica no histór
 Antes de enviar qualquer coisa, ele para se:
 
 - o endereço do comando, a `SUPABASE_URL`, a `NEW_DB_URL` ou uma chave antiga (a nova não diz de que projeto é) não forem do mesmo projeto;
-- o projeto for um que este computador já usa: o que a CLI tiver ligado neste repositório (`supabase link`, guardado em `supabase/.temp/`) ou o das variáveis `NEXT_PUBLIC_SUPABASE_URL` e `SUPABASE_PROJECT_ID` do terminal. O repositório não guarda o ref da produção e o script não abre arquivos `.env`: se ele avisar que não conhece a produção, o que protege é a conferência abaixo;
+- o projeto for um que este computador já usa: o que a CLI tiver ligado neste repositório (`supabase link`, guardado em `supabase/.temp/`) ou o das variáveis `NEXT_PUBLIC_SUPABASE_URL` e `SUPABASE_PROJECT_ID` do terminal, o ref que aparecer em `NEXT_PUBLIC_SUPABASE_URL` nos arquivos `.env*` da raiz do repositório (só o ref é lido, o resto do arquivo não). O repositório não guarda o ref da produção: se, mesmo assim, o script não a conhecer, ele pede, no terminal, os 6 últimos caracteres do ref do projeto novo antes de enviar qualquer coisa, e para sem terminal (a conferência abaixo continua valendo);
 - o projeto já tiver qualquer tabela que não seja do próprio Supabase (em `public` ou noutro schema), conta, bucket, arquivo ou migration aplicada (é o que sempre barra a produção); a restauração confere de novo na própria transação;
 - o Postgres for mais antigo, ou o projeto recusar as chaves.
 

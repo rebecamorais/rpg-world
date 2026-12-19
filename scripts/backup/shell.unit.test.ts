@@ -200,3 +200,76 @@ while [ $# -gt 0 ]; do [ "$1" = -f ] && { echo "-- dump" >"$2"; }; shift; done`,
     }
   });
 });
+
+describe('run_psql (lib.sh)', () => {
+  it('a senha vai pelo ambiente do docker, não pelos argumentos', () => {
+    const bin = mkdtempSync(join(tmpdir(), 'psql-stub-'));
+    writeFileSync(
+      join(bin, 'docker'),
+      `#!/usr/bin/env bash
+printf '%s\\n' "$*" >"${bin}/args"
+printf '%s|%s\\n' "\${PSQL_URL-unset}" "\${PGPASSWORD-unset}" >"${bin}/env"`,
+      { mode: 0o755 },
+    );
+    try {
+      const { status } = spawnSync(
+        'bash',
+        [
+          '-c',
+          `set -euo pipefail; source "${join(folder, 'lib.sh')}"
+           PSQL_URL='postgresql://postgres.abc:p%40ss%2Fw0rd@db.example.test:5432/postgres' run_psql /tmp --quiet`,
+        ],
+        {
+          encoding: 'utf8',
+          env: { ...withoutGit(process.env), PATH: `${bin}:${process.env.PATH}` },
+        },
+      );
+      expect(status).toBe(0);
+      expect(readFileSync(join(bin, 'args'), 'utf8')).not.toMatch(/p%40ss|p@ss|w0rd/);
+      expect(readFileSync(join(bin, 'env'), 'utf8').trim()).toBe(
+        'postgresql://postgres.abc@db.example.test:5432/postgres|p@ss/w0rd',
+      );
+    } finally {
+      rmSync(bin, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('confirm_target (lib.sh)', () => {
+  const ref = 'abcdefghij0123456789';
+  const confirm = (tty: string | null) => {
+    const dir = mkdtempSync(join(tmpdir(), 'tty-'));
+    const file = join(dir, 'tty');
+    if (tty !== null) writeFileSync(file, tty);
+    try {
+      const { status, stderr } = spawnSync(
+        'bash',
+        [
+          '-c',
+          `set -euo pipefail; source "${join(folder, 'lib.sh')}"; confirm_target ${ref} "${file}"`,
+        ],
+        { encoding: 'utf8' },
+      );
+      return { status, stderr };
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  };
+
+  it('passa com os 6 últimos caracteres do ref', () => {
+    expect(confirm('456789\n').status).toBe(0);
+  });
+
+  it.each([['outra coisa\n'], ['\n'], [ref + '\n'], ['']])('recusa %j', (typed) => {
+    const { status, stderr } = confirm(typed);
+    expect(status).toBe(1);
+    expect(stderr).toContain('nothing was sent');
+    expect(stderr).not.toContain(ref);
+  });
+
+  it('sem terminal, recusa sem perguntar', () => {
+    const { status, stderr } = confirm(null);
+    expect(status).toBe(1);
+    expect(stderr).toContain('run this from a terminal');
+  });
+});

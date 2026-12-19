@@ -1,12 +1,13 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
-import { type TargetInput, linkedRef } from './hosted-target';
+import { type TargetInput, envFileRefs, linkedRef } from './hosted-target';
 
 /**
  * Projects this computer already uses: the ones a checkout of this repository was linked to with the
- * Supabase CLI, and the ones the app's own variables point to. No .env file is read.
+ * Supabase CLI, the ones the app's own variables point to, and the ones in the NEXT_PUBLIC_SUPABASE_URL
+ * lines of the .env* files at the checkout's roots (only the ref is read from them).
  */
 function knownRefs(): string[] {
   const git = (...args: string[]) =>
@@ -24,10 +25,22 @@ function knownRefs(): string[] {
     ),
   );
   const refs = files.filter(existsSync).map((file) => linkedRef(readFileSync(file, 'utf8')));
+  const envFiles = [...roots].flatMap((root) =>
+    readdirSync(root)
+      .filter((name) => name.startsWith('.env'))
+      .map((name) => join(root, name)),
+  );
+  const fromFiles = envFiles.flatMap((file) => {
+    try {
+      return envFileRefs(readFileSync(file, 'utf8'));
+    } catch {
+      return [];
+    }
+  });
   const fromUrl = /^https:\/\/([a-z0-9]{20})\.supabase\.co/.exec(
     process.env.NEXT_PUBLIC_SUPABASE_URL ?? '',
   );
-  return [...refs, process.env.SUPABASE_PROJECT_ID, fromUrl?.[1]].filter(
+  return [...refs, ...fromFiles, process.env.SUPABASE_PROJECT_ID, fromUrl?.[1]].filter(
     (ref) => !!ref,
   ) as string[];
 }

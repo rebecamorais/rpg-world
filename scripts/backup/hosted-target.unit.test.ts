@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { type TargetInput, linkedRef, redact, refusal } from './hosted-target';
+import { type TargetInput, envFileRefs, linkedRef, redact, refusal } from './hosted-target';
 
 const REF = 'abcdefghijklmnopqrst';
 const OTHER = 'zzzzzzzzzzzzzzzzzzzz';
@@ -153,6 +153,27 @@ describe('redact', () => {
   it('deixa legível uma mensagem sem segredo', () => {
     expect(redact('role "postgres" must be owner of table messages', standIn)).toBe(
       'role "postgres" must be owner of table messages',
+    );
+  });
+});
+
+describe('envFileRefs', () => {
+  const ref = 'abcdefghij0123456789';
+
+  it('lê só o ref das linhas de NEXT_PUBLIC_SUPABASE_URL', () => {
+    const content = [
+      'SUPABASE_SERVICE_ROLE_KEY=sb_secret_hidden',
+      `NEXT_PUBLIC_SUPABASE_URL=https://${ref}.supabase.co`,
+      `export NEXT_PUBLIC_SUPABASE_URL="https://${'k'.repeat(20)}.supabase.co/"`,
+      'NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321',
+      `# NEXT_PUBLIC_SUPABASE_URL=https://${'z'.repeat(20)}.supabase.co`,
+    ].join('\n');
+    expect(envFileRefs(content)).toEqual([ref, 'k'.repeat(20)]);
+  });
+
+  it('não devolve nada de uma linha que não seja essa', () => {
+    expect(envFileRefs(`OTHER=https://${ref}.supabase.co\nDB=postgresql://u:p@h/postgres`)).toEqual(
+      [],
     );
   });
 });

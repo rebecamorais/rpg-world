@@ -2,6 +2,7 @@
  * The steps of rehearse-hosted.sh that are easier here than in bash. Not a command of its own.
  *
  *   guard <address>              refuses a target that isn't the new project (hosted-target.ts)
+ *   known                        exits 0 when this computer knows a project it already uses (production)
  *   redact                       copies stdin to stdout without secrets
  *   compare <folder>             compares before/ and after/ in it, and the two catalogs
  *   report <file>                writes the report; exits 1 when the rehearsal did not pass
@@ -89,6 +90,7 @@ function report() {
 }
 
 if (command === 'guard') guard();
+else if (command === 'known') process.exitCode = readTarget('').knownRefs.length > 0 ? 0 : 1;
 else if (command === 'redact')
   process.stdout.write(redact(await text(process.stdin), readTarget('')));
 else if (command === 'compare') compare();
