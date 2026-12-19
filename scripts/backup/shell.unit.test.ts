@@ -1,4 +1,6 @@
 import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -151,5 +153,50 @@ describe('drop-empty-copies.awk', () => {
     ['no meio das linhas', 'COPY "public"."a" ("id") FROM stdin;\n1\n'],
   ])('falha com um arquivo cortado %s', (_, input) => {
     expect(run(full + input).status).toBe(1);
+  });
+});
+
+// Run by a git hook, the folder would look like part of a repository: no GIT_* in what dump.sh sees
+const withoutGit = (env: NodeJS.ProcessEnv): NodeJS.ProcessEnv =>
+  Object.fromEntries(
+    Object.entries(env).filter(([key]) => !key.startsWith('GIT_')),
+  ) as NodeJS.ProcessEnv;
+
+describe('dump.sh', () => {
+  it('a senha vai pelo ambiente, não pelos argumentos que o ps mostra', () => {
+    const bin = mkdtempSync(join(tmpdir(), 'dump-stub-'));
+    const out = join(bin, 'out');
+    // npx records what it was given and writes the file asked with -f; docker answers the last query
+    writeFileSync(
+      join(bin, 'npx'),
+      `#!/usr/bin/env bash
+printf '%s\\n' "$*" >>"${bin}/args"
+printf '%s\\n' "\${PGPASSWORD-unset}" >>"${bin}/env"
+while [ $# -gt 0 ]; do [ "$1" = -f ] && { echo "-- dump" >"$2"; }; shift; done`,
+      { mode: 0o755 },
+    );
+    writeFileSync(join(bin, 'docker'), '#!/usr/bin/env bash\necho "CREATE TRIGGER t"\n', {
+      mode: 0o755,
+    });
+    try {
+      const { status, stderr } = spawnSync('bash', [join(folder, 'dump.sh'), out], {
+        encoding: 'utf8',
+        env: {
+          ...withoutGit(process.env),
+          PATH: `${bin}:${process.env.PATH}`,
+          // %40 and %2F are decoded for PGPASSWORD; the URL keeps no password
+          DB_URL: 'postgresql://postgres.abc:p%40ss%2Fw0rd@db.example.test:5432/postgres',
+        },
+      });
+      expect({ status, stderr }).toEqual({ status: 0, stderr: '' });
+      const args = readFileSync(join(bin, 'args'), 'utf8');
+      expect(args).not.toMatch(/p%40ss|p@ss|w0rd/);
+      expect(args).toContain('postgresql://postgres.abc@db.example.test:5432/postgres');
+      expect(new Set(readFileSync(join(bin, 'env'), 'utf8').trim().split('\n'))).toEqual(
+        new Set(['p@ss/w0rd']),
+      );
+    } finally {
+      rmSync(bin, { recursive: true, force: true });
+    }
   });
 });

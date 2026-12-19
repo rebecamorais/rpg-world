@@ -10,6 +10,7 @@ source "$here/lib.sh"
 
 [ $# -eq 1 ] || die "usage: $0 <new folder outside the repository>"
 check_url DB_URL
+split_url "$DB_URL"
 [ ! -e "$1" ] || die "$1 already exists; a dump never overwrites another one"
 mkdir -p "$1"
 out="$(cd "$1" && pwd -P)"
@@ -24,7 +25,7 @@ dump() {
   local file="$1"
   shift
   echo "· $file"
-  (cd "$repo" && npx supabase db dump --db-url "$DB_URL" -f "$out/$file" "$@" >/dev/null 2>"$out/.error") || {
+  (cd "$repo" && PGPASSWORD="$URL_PASSWORD" npx supabase db dump --db-url "$URL_WITHOUT_PASSWORD" -f "$out/$file" "$@" >/dev/null 2>"$out/.error") || {
     # The CLI may repeat the connection string in an error: never print it.
     sed -E 's#postgres(ql)?://[^[:space:]"]+#<connection string>#g' "$out/.error" >&2
     rm -f "$out/.error"

@@ -15,9 +15,23 @@ check_url() { # <variable name>
     die "$1 is not a valid connection string (a special character in the password must be percent-encoded)"
 }
 
+# The Supabase CLI takes the connection string as an argument, and the arguments of a running command
+# show in `ps` to every user of this computer. Splits it: URL_WITHOUT_PASSWORD goes in the argument and
+# the decoded password goes to the CLI in PGPASSWORD, which it reads when the string has none.
+split_url() { # <connection string>
+  local encoded
+  if [[ "$1" =~ ^(postgres(ql)?://[^:@/]+):([^@]*)@(.*)$ ]]; then
+    URL_WITHOUT_PASSWORD="${BASH_REMATCH[1]}@${BASH_REMATCH[4]}"
+    encoded="${BASH_REMATCH[3]//\\/\\\\}"
+    URL_PASSWORD="$(printf '%b' "${encoded//%/\\x}")"
+  else
+    URL_WITHOUT_PASSWORD="$1"
+    URL_PASSWORD=""
+  fi
+}
+
 # run_psql <folder mounted as /work> <psql arguments>. The connection string goes in by environment,
-# so it shows up neither in the output nor in the docker command line. (The Supabase CLI, in dump.sh,
-# takes it as an argument: other users of this computer could see it in `ps` while it runs.)
+# so it shows up neither in the output nor in the docker command line.
 # PGSSLMODE goes in only when it is set.
 # PSQL_LIMIT (seconds) counts inside the container, where psql really runs: ending `docker run` from here
 # would leave it working, and even committing. --init, or psql would be process 1, which ignores the

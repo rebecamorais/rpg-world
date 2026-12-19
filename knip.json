@@ -9,7 +9,7 @@
     "test/vitest.config.mutation.ts"
   ],
   "ignore": ["lib/types/database.ts"],
-  "ignoreBinaries": ["taskset"],
+  "ignoreBinaries": ["taskset", "setsid"],
   "ignoreDependencies": ["@stryker-mutator/api"],
   "ignoreIssues": {
     "src/frontend/components/ui/**": ["exports", "types"]
