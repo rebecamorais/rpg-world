@@ -9,8 +9,10 @@ import { GetAccountDeletionUseCase } from './application/get-account-deletion.us
 import { GetProfileUseCase } from './application/get-profile.use-case';
 import { GetSessionUserUseCase } from './application/get-session-user.use-case';
 import { HasPasswordUseCase } from './application/has-password.use-case';
+import { HasRecoveryProofUseCase } from './application/has-recovery-proof.use-case';
 import { RequestAccountDeletionUseCase } from './application/request-account-deletion.use-case';
 import { RequestPasswordResetUseCase } from './application/request-password-reset.use-case';
+import { ResetPasswordUseCase } from './application/reset-password.use-case';
 import { SignInWithMagicLinkUseCase } from './application/sign-in-with-magic-link.use-case';
 import { SignInWithPasswordUseCase } from './application/sign-in-with-password.use-case';
 import { SignOutUseCase } from './application/sign-out.use-case';
@@ -19,6 +21,7 @@ import { UpdatePasswordUseCase } from './application/update-password.use-case';
 import { UpdateProfileUseCase } from './application/update-profile.use-case';
 import { UploadAvatarUseCase } from './application/upload-avatar.use-case';
 import { VerifyEmailLinkUseCase } from './application/verify-email-link.use-case';
+import { RecoveryProofs } from './domain/recovery-proof';
 import { SupabaseAccountDeletionRepository } from './infrastructure/repositories/supabase-account-deletion.repository';
 import { SupabaseAuthEmailThrottleRepository } from './infrastructure/repositories/supabase-auth-email-throttle.repository';
 import { SupabaseAuthLoginThrottleRepository } from './infrastructure/repositories/supabase-auth-login-throttle.repository';
@@ -30,6 +33,8 @@ export interface AuthContextConfig {
   // Service role, required by auth admin APIs (generateLink, listUsers)
   adminClient: SupabaseClient;
   emailService: EmailService;
+  /** A server secret the deployment already has (the service role key): the proofs' key comes from it. */
+  recoverySecret: string | undefined;
 }
 
 export interface UserProfileContextConfig {
@@ -45,6 +50,8 @@ export interface AuthContext {
   updatePassword: UpdatePasswordUseCase;
   callbackExchange: CallbackExchangeUseCase;
   verifyEmailLink: VerifyEmailLinkUseCase;
+  resetPassword: ResetPasswordUseCase;
+  hasRecoveryProof: HasRecoveryProofUseCase;
   signOut: SignOutUseCase;
   requestAccountDeletion: RequestAccountDeletionUseCase;
   getAccountDeletion: GetAccountDeletionUseCase;
@@ -62,6 +69,7 @@ export const createAuthContext = (config: AuthContextConfig): AuthContext => {
   const authRepository = new SupabaseAuthRepository(config.userClient, config.adminClient);
   const profileRepository = new SupabaseProfileRepository(config.userClient);
   const accountDeletionRepo = new SupabaseAccountDeletionRepository(config.adminClient);
+  const recoveryProofs = new RecoveryProofs(config.recoverySecret);
   const emailThrottle = new SupabaseAuthEmailThrottleRepository(config.adminClient);
 
   return {
@@ -87,7 +95,9 @@ export const createAuthContext = (config: AuthContextConfig): AuthContext => {
       config.emailService,
     ),
     callbackExchange: new CallbackExchangeUseCase(authRepository, profileRepository),
-    verifyEmailLink: new VerifyEmailLinkUseCase(authRepository),
+    verifyEmailLink: new VerifyEmailLinkUseCase(authRepository, recoveryProofs),
+    resetPassword: new ResetPasswordUseCase(authRepository, recoveryProofs, config.emailService),
+    hasRecoveryProof: new HasRecoveryProofUseCase(authRepository, recoveryProofs),
     signOut: new SignOutUseCase(authRepository),
     requestAccountDeletion: new RequestAccountDeletionUseCase(
       accountDeletionRepo,

@@ -15,6 +15,9 @@ test('esqueci a senha: link por e-mail, nova senha e login com ela', async ({ pa
   await expect(page.getByRole('heading', { name: 'Email sent' })).toBeFocused();
 
   await page.goto(linkIn(await waitForEmail(user.email), '/api/auth/confirm'));
+  // What the link left in the browser: the proof the new-password step asks for
+  const proof = (await page.context().cookies()).find((c) => c.name === 'rpgworld-recovery');
+  expect(proof?.httpOnly).toBe(true);
 
   await (await hydrated(page.getByLabel('New password', { exact: true }))).fill(NEW_PASSWORD);
   await page.getByLabel('Confirm new password').fill(NEW_PASSWORD);
@@ -23,8 +26,40 @@ test('esqueci a senha: link por e-mail, nova senha e login com ela', async ({ pa
   await expect(page).toHaveURL(/\/characters$/);
   await expect(page.getByText('Password changed', { exact: true })).toBeVisible();
 
+  // The same notice the profile's change sends
+  await expect.poll(() => waitForEmail(user.email)).toContain('Sua senha foi alterada');
+  expect((await page.context().cookies()).some((c) => c.name === 'rpgworld-recovery')).toBe(false);
+
   const login = await page.request.post('/api/auth/login', {
     data: { email: user.email, password: NEW_PASSWORD },
+  });
+  expect(login.ok()).toBe(true);
+
+  // The proof does not work a second time, even put back in the browser
+  await page.context().addCookies([proof!]);
+  const again = await page.request.post('/api/auth/reset-password', {
+    data: { newPassword: 'AnotherPass789!' },
+  });
+  expect(again.status()).toBe(400);
+  const stillNew = await page.request.post('/api/auth/login', {
+    data: { email: user.email, password: NEW_PASSWORD },
+  });
+  expect(stillNew.ok()).toBe(true);
+});
+
+test('uma sessão comum não troca a senha pela tela de recuperação', async ({ page, user }) => {
+  await page.goto('/reset-password');
+  await expect(page.getByRole('heading', { name: 'This link no longer works' })).toBeVisible();
+  await expect(page.getByLabel('New password', { exact: true })).toHaveCount(0);
+
+  const direct = await page.request.post('/api/auth/reset-password', {
+    data: { newPassword: NEW_PASSWORD },
+  });
+  expect(direct.status()).toBe(400);
+
+  // Not changed: the old password still signs in
+  const login = await page.request.post('/api/auth/login', {
+    data: { email: user.email, password: PASSWORD },
   });
   expect(login.ok()).toBe(true);
 });
