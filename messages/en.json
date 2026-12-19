@@ -2822,5 +2822,57 @@
       "goneDescription": "What you typed is still in the form. You can save it as a new entry.",
       "saveAsNew": "Save as new"
     }
+  },
+  "emails": {
+    "footer": "RPG World App | Brazil",
+    "confirmation": {
+      "subject": "Confirm your email - RPG World",
+      "title": "Welcome to RPG World!",
+      "intro": "One step left: confirm your email to activate your account and create your first character sheet.",
+      "button": "Confirm email",
+      "note": "If you didn't create this account, ignore this email and don't click the button."
+    },
+    "passwordReset": {
+      "subject": "Reset your password - RPG World",
+      "title": "Reset your password",
+      "intro": "We got a request to reset your account's password. Click the button below to choose a new one.",
+      "button": "Choose a new password",
+      "note": "This link expires soon, for your security. If you didn't ask for it, ignore this email: your password stays the same."
+    },
+    "magicLink": {
+      "subject": "Your sign-in link - RPG World",
+      "title": "Quick sign-in",
+      "intro": "Click the button below to sign in to your account, no password needed.",
+      "button": "Sign in to RPG World",
+      "note": "The link works once and expires soon. If you didn't ask for it, ignore this email."
+    },
+    "accountExists": {
+      "subject": "You already have an account - RPG World",
+      "title": "You already have an account",
+      "intro": "Someone tried to create an RPG World account with this email, but it is already registered. If it was you, just sign in with your password. If you don't remember it, choose a new one:",
+      "button": "Reset password",
+      "note": "If it wasn't you, ignore this email. Nothing changed in your account."
+    },
+    "accountDeletion": {
+      "subject": "Confirm deleting your account - RPG World",
+      "title": "Delete your account",
+      "intro": "We got a request to delete your RPG World account. The button below opens a page with the final confirmation; nothing is deleted before that.",
+      "button": "Continue to deletion",
+      "note": "This link works for 1 hour and only once. If you didn't ask for this, ignore this email and change your password: someone may have access to your account."
+    },
+    "passwordChanged": {
+      "subject": "Your password was changed - RPG World",
+      "title": "Your password was changed",
+      "intro": "The password of your RPG World account was just changed. If it was you, there is nothing to do. If it wasn't, choose a new password now:",
+      "button": "Reset password",
+      "note": "You get this notice every time your account's password changes."
+    },
+    "finishSignUp": {
+      "subject": "Finish signing up - RPG World",
+      "title": "Finish signing up",
+      "intro": "Someone started signing up for RPG World with this email, and it hasn't been confirmed yet. If it was you, confirm your email and choose your password with the button below:",
+      "button": "Confirm and choose a password",
+      "note": "The password you choose here is the one that counts: no other opens your account. The link expires soon. If it wasn't you, ignore this email."
+    }
   }
 }

@@ -43,7 +43,7 @@ describe('SignUpUseCase', () => {
   it('cria a conta, manda a confirmação e começa o intervalo do cadastro', async () => {
     const { repository, emailService, throttle, useCase } = setup();
 
-    await useCase.execute('test@example.com', 'Password123!', REDIRECT);
+    await useCase.execute('test@example.com', 'Password123!', REDIRECT, 'pt');
 
     expect(repository.existsByEmail).toHaveBeenCalledWith('test@example.com');
     expect(repository.generateSignUpLink).toHaveBeenCalledWith(
@@ -55,16 +55,17 @@ describe('SignUpUseCase', () => {
     expect(emailService.sendConfirmationEmail).toHaveBeenCalledWith(
       'test@example.com',
       'http://mock-link',
+      'pt',
     );
   });
 
   it('should throw error if email or password are not provided', async () => {
     const { repository, useCase } = setup();
 
-    await expect(useCase.execute('', 'Password123!', REDIRECT)).rejects.toThrow(
+    await expect(useCase.execute('', 'Password123!', REDIRECT, 'pt')).rejects.toThrow(
       UserErrorCodes.SIGNUP_REQUIRED_FIELDS,
     );
-    await expect(useCase.execute('test@example.com', '', REDIRECT)).rejects.toThrow(
+    await expect(useCase.execute('test@example.com', '', REDIRECT, 'pt')).rejects.toThrow(
       UserErrorCodes.SIGNUP_REQUIRED_FIELDS,
     );
     expect(repository.generateSignUpLink).not.toHaveBeenCalled();
@@ -74,13 +75,14 @@ describe('SignUpUseCase', () => {
     const { repository, emailService, useCase } = setup({ exists: true });
 
     await expect(
-      useCase.execute('existing@example.com', 'Password123!', REDIRECT),
+      useCase.execute('existing@example.com', 'Password123!', REDIRECT, 'pt'),
     ).resolves.toBeUndefined();
     expect(repository.generateSignUpLink).not.toHaveBeenCalled();
     expect(emailService.sendConfirmationEmail).not.toHaveBeenCalled();
     expect(emailService.sendAccountExistsEmail).toHaveBeenCalledWith(
       'existing@example.com',
       'https://app.test/forgot-password',
+      'pt',
     );
   });
 
@@ -89,7 +91,7 @@ describe('SignUpUseCase', () => {
     const { repository, emailService, useCase } = setup({ exists: true, confirmed: false });
 
     await expect(
-      useCase.execute('pending@example.com', 'Password123!', REDIRECT),
+      useCase.execute('pending@example.com', 'Password123!', REDIRECT, 'pt'),
     ).resolves.toBeUndefined();
 
     expect(repository.generateFinishSignUpLink).toHaveBeenCalledWith(
@@ -100,6 +102,7 @@ describe('SignUpUseCase', () => {
     expect(emailService.sendFinishSignUpEmail).toHaveBeenCalledWith(
       'pending@example.com',
       'http://recovery-link',
+      'pt',
     );
     expect(emailService.sendConfirmationEmail).not.toHaveBeenCalled();
     expect(emailService.sendAccountExistsEmail).not.toHaveBeenCalled();
@@ -112,7 +115,7 @@ describe('SignUpUseCase', () => {
     );
 
     await expect(
-      useCase.execute('pending@example.com', 'Password123!', REDIRECT),
+      useCase.execute('pending@example.com', 'Password123!', REDIRECT, 'pt'),
     ).resolves.toBeUndefined();
 
     expect(emailService.sendFinishSignUpEmail).not.toHaveBeenCalled();
@@ -123,7 +126,7 @@ describe('SignUpUseCase', () => {
     const { emailService, useCase } = setup({ claimed: false });
 
     await expect(
-      useCase.execute('new@example.com', 'Password123!', REDIRECT),
+      useCase.execute('new@example.com', 'Password123!', REDIRECT, 'pt'),
     ).resolves.toBeUndefined();
 
     expect(emailService.sendConfirmationEmail).not.toHaveBeenCalled();
@@ -142,7 +145,7 @@ describe('SignUpUseCase', () => {
       });
 
       await expect(
-        useCase.execute('existing@example.com', 'Password123!', REDIRECT),
+        useCase.execute('existing@example.com', 'Password123!', REDIRECT, 'pt'),
       ).resolves.toBeUndefined();
 
       expect(throttle.claim).toHaveBeenCalledWith('existing@example.com', 'signup');
@@ -158,7 +161,7 @@ describe('SignUpUseCase', () => {
     });
 
     await expect(
-      useCase.execute('racer@example.com', 'Password123!', REDIRECT),
+      useCase.execute('racer@example.com', 'Password123!', REDIRECT, 'pt'),
     ).resolves.toBeUndefined();
     expect(emailService.sendAccountExistsEmail).toHaveBeenCalled();
     expect(emailService.sendConfirmationEmail).not.toHaveBeenCalled();
@@ -173,7 +176,7 @@ describe('SignUpUseCase', () => {
         signUpLink: vi.fn().mockRejectedValue(failure),
       });
 
-      await expect(useCase.execute('new@example.com', 'Password123!', REDIRECT)).rejects.toBe(
+      await expect(useCase.execute('new@example.com', 'Password123!', REDIRECT, 'pt')).rejects.toBe(
         failure,
       );
       expect(emailService.sendAccountExistsEmail).not.toHaveBeenCalled();

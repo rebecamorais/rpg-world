@@ -2822,5 +2822,57 @@
       "goneDescription": "O que você escreveu continua no formulário. Dá para salvar como uma entrada nova.",
       "saveAsNew": "Salvar como nova"
     }
+  },
+  "emails": {
+    "footer": "RPG World App | Brasil",
+    "confirmation": {
+      "subject": "Confirme seu e-mail - RPG World",
+      "title": "Boas-vindas ao RPG World!",
+      "intro": "Falta um passo: confirme seu e-mail para ativar a conta e criar sua primeira ficha.",
+      "button": "Confirmar e-mail",
+      "note": "Se você não criou esta conta, ignore este e-mail e não clique no botão."
+    },
+    "passwordReset": {
+      "subject": "Redefinição de senha - RPG World",
+      "title": "Redefinir sua senha",
+      "intro": "Recebemos um pedido para redefinir a senha da sua conta. Clique no botão abaixo para escolher uma nova.",
+      "button": "Escolher nova senha",
+      "note": "Este link expira em breve por segurança. Se você não fez este pedido, ignore este e-mail: sua senha continua a mesma."
+    },
+    "magicLink": {
+      "subject": "Seu link de acesso - RPG World",
+      "title": "Acesso rápido",
+      "intro": "Clique no botão abaixo para entrar na sua conta, sem precisar de senha.",
+      "button": "Entrar no RPG World",
+      "note": "O link vale para um único acesso e expira em breve. Se você não pediu este link, ignore este e-mail."
+    },
+    "accountExists": {
+      "subject": "Você já tem uma conta - RPG World",
+      "title": "Você já tem uma conta",
+      "intro": "Alguém tentou criar uma conta no RPG World com este e-mail, mas ele já está cadastrado. Se foi você, é só entrar com a sua senha. Se não lembra dela, escolha uma nova:",
+      "button": "Redefinir a senha",
+      "note": "Se não foi você, ignore este e-mail. Nada mudou na sua conta."
+    },
+    "accountDeletion": {
+      "subject": "Confirme a exclusão da sua conta - RPG World",
+      "title": "Excluir sua conta",
+      "intro": "Recebemos um pedido para excluir sua conta no RPG World. O botão abaixo abre uma página com a confirmação final; nada é apagado antes disso.",
+      "button": "Continuar a exclusão",
+      "note": "Este link vale por 1 hora e só pode ser usado uma vez. Se você não fez este pedido, ignore este e-mail e troque sua senha: alguém pode ter acesso à sua conta."
+    },
+    "passwordChanged": {
+      "subject": "Sua senha foi alterada - RPG World",
+      "title": "Sua senha foi alterada",
+      "intro": "A senha da sua conta no RPG World acabou de ser trocada. Se foi você, não precisa fazer nada. Se não foi você, escolha uma senha nova agora:",
+      "button": "Redefinir a senha",
+      "note": "Você recebe este aviso sempre que a senha da sua conta muda."
+    },
+    "finishSignUp": {
+      "subject": "Termine seu cadastro - RPG World",
+      "title": "Termine seu cadastro",
+      "intro": "Alguém começou um cadastro no RPG World com este e-mail, e ele ainda não foi confirmado. Se foi você, confirme o e-mail e escolha a sua senha no botão abaixo:",
+      "button": "Confirmar e escolher a senha",
+      "note": "A senha que você escolher aqui é a que vale: nenhuma outra entra na sua conta. O link expira em breve. Se não foi você, ignore este e-mail."
+    }
   }
 }

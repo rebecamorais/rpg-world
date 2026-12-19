@@ -9,8 +9,8 @@ export const makeAuthApi = (authContext: AuthContext) => ({
     return authContext.getSession.execute();
   },
 
-  signInWithMagicLink: async (email: string, confirmUrl: string) => {
-    await authContext.signInWithMagicLink.execute(email, confirmUrl);
+  signInWithMagicLink: async (email: string, confirmUrl: string, locale: string) => {
+    await authContext.signInWithMagicLink.execute(email, confirmUrl, locale);
     return { success: true };
   },
 
@@ -19,23 +19,31 @@ export const makeAuthApi = (authContext: AuthContext) => ({
     return { success: true };
   },
 
-  signUp: async (email: string, password: string, redirectTo: string) => {
-    await authContext.signUp.execute(email, password, redirectTo);
+  signUp: async (email: string, password: string, redirectTo: string, locale: string) => {
+    await authContext.signUp.execute(email, password, redirectTo, locale);
     return { success: true };
   },
 
-  requestPasswordReset: async (email: string, redirectTo: string) => {
-    await authContext.requestPasswordReset.execute(email, redirectTo);
+  requestPasswordReset: async (email: string, redirectTo: string, locale: string) => {
+    await authContext.requestPasswordReset.execute(email, redirectTo, locale);
     return { success: true };
   },
 
-  updatePassword: async (input: UpdatePasswordInput, forgotPasswordLink: string) => {
-    await authContext.updatePassword.execute(input, forgotPasswordLink);
+  updatePassword: async (
+    input: UpdatePasswordInput,
+    forgotPasswordLink: string,
+    locale: string,
+  ) => {
+    await authContext.updatePassword.execute(input, forgotPasswordLink, locale);
     return { success: true };
   },
 
-  completeRecovery: async (input: ResetPasswordInput, forgotPasswordLink: string) => {
-    return authContext.completeRecovery.execute(input, forgotPasswordLink);
+  completeRecovery: async (
+    input: ResetPasswordInput,
+    forgotPasswordLink: string,
+    locale: string,
+  ) => {
+    return authContext.completeRecovery.execute(input, forgotPasswordLink, locale);
   },
 
   hasRecoveryProof: async (proof: string | undefined) => {
@@ -56,8 +64,12 @@ export const makeAuthApi = (authContext: AuthContext) => ({
     return { success: true };
   },
 
-  requestAccountDeletion: async (input: RequestAccountDeletionInput, confirmUrl: string) => {
-    await authContext.requestAccountDeletion.execute(input, confirmUrl);
+  requestAccountDeletion: async (
+    input: RequestAccountDeletionInput,
+    confirmUrl: string,
+    locale: string,
+  ) => {
+    await authContext.requestAccountDeletion.execute(input, confirmUrl, locale);
   },
 
   getAccountDeletion: async (token: string) => {

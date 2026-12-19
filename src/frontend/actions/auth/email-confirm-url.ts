@@ -1,4 +1,3 @@
-import { getLocale } from 'next-intl/server';
 import 'server-only';
 
 import { siteUrl } from '@backend/shared/infrastructure/helpers/site-url';
@@ -8,7 +7,7 @@ import { siteUrl } from '@backend/shared/infrastructure/helpers/site-url';
  * in, so the page it opens is in that language even on a browser without the language cookie.
  * The route only accepts one of ours (`routing.locales`).
  */
-export async function emailConfirmUrl(): Promise<string> {
+export function emailConfirmUrl(locale: string): string {
   // Plain concatenation, as before: the auth repository adds the token with URL.searchParams
-  return `${siteUrl()}/api/auth/confirm?locale=${encodeURIComponent(await getLocale())}`;
+  return `${siteUrl()}/api/auth/confirm?locale=${encodeURIComponent(locale)}`;
 }

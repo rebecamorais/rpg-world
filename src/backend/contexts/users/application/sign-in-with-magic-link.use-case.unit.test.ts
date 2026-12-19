@@ -34,12 +34,13 @@ describe('SignInWithMagicLinkUseCase', () => {
   it('manda o link de acesso para uma conta existente', async () => {
     const { repository, emailService, useCase } = setup(true);
 
-    await useCase.execute('hero@example.com', CONFIRM_URL);
+    await useCase.execute('hero@example.com', CONFIRM_URL, 'pt');
 
     expect(repository.generateMagicLink).toHaveBeenCalledWith('hero@example.com', CONFIRM_URL);
     expect(emailService.sendMagicLinkEmail).toHaveBeenCalledWith(
       'hero@example.com',
       'https://app.test/api/auth/confirm?token_hash=t',
+      'pt',
     );
   });
 
@@ -47,7 +48,7 @@ describe('SignInWithMagicLinkUseCase', () => {
   it('conta que não confirmou recebe o link para confirmar e escolher a senha, não o de acesso', async () => {
     const { repository, emailService, useCase } = setup(true, false);
 
-    await useCase.execute('pending@example.com', CONFIRM_URL);
+    await useCase.execute('pending@example.com', CONFIRM_URL, 'pt');
 
     expect(repository.generateMagicLink).not.toHaveBeenCalled();
     expect(repository.generateFinishSignUpLink).toHaveBeenCalledWith(
@@ -57,6 +58,7 @@ describe('SignInWithMagicLinkUseCase', () => {
     expect(emailService.sendFinishSignUpEmail).toHaveBeenCalledWith(
       'pending@example.com',
       'https://app.test/api/auth/confirm?token_hash=r',
+      'pt',
     );
     expect(emailService.sendMagicLinkEmail).not.toHaveBeenCalled();
   });
@@ -67,7 +69,7 @@ describe('SignInWithMagicLinkUseCase', () => {
       new UserError(UserErrorCodes.SIGNUP_DUPLICATE_EMAIL),
     );
 
-    await useCase.execute('pending@example.com', CONFIRM_URL);
+    await useCase.execute('pending@example.com', CONFIRM_URL, 'pt');
 
     expect(emailService.sendFinishSignUpEmail).not.toHaveBeenCalled();
     expect(emailService.sendMagicLinkEmail).toHaveBeenCalled();
@@ -76,7 +78,7 @@ describe('SignInWithMagicLinkUseCase', () => {
   it('responde igual para e-mail desconhecido ou dentro do intervalo, sem gerar link nem mandar e-mail', async () => {
     const { repository, emailService, throttle, useCase } = setup(false);
 
-    await expect(useCase.execute('ghost@example.com', CONFIRM_URL)).resolves.toBeUndefined();
+    await expect(useCase.execute('ghost@example.com', CONFIRM_URL, 'pt')).resolves.toBeUndefined();
 
     expect(throttle.claim).toHaveBeenCalledWith('ghost@example.com', 'magiclink');
     expect(repository.generateMagicLink).not.toHaveBeenCalled();
@@ -86,7 +88,7 @@ describe('SignInWithMagicLinkUseCase', () => {
   it('deve lançar erro se o email não for fornecido', async () => {
     const { throttle, useCase } = setup(true);
 
-    await expect(useCase.execute('', CONFIRM_URL)).rejects.toThrow(
+    await expect(useCase.execute('', CONFIRM_URL, 'pt')).rejects.toThrow(
       'auth_error_signin_magic_link_email_required',
     );
     expect(throttle.claim).not.toHaveBeenCalled();

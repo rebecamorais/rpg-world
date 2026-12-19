@@ -59,6 +59,7 @@ describe('signUpAction', () => {
       'user@example.com',
       'longpassword',
       'https://rpg.test/api/auth/confirm?locale=pt',
+      'pt',
     );
   });
 

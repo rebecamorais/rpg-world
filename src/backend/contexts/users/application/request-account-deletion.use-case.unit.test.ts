@@ -51,7 +51,7 @@ describe('RequestAccountDeletionUseCase', () => {
     'username "%s" não bate exatamente: recusa sem enviar e-mail',
     async (username) => {
       await expect(
-        useCase.execute({ ...INPUT, username, password: 'secret' }, CONFIRM_URL),
+        useCase.execute({ ...INPUT, username, password: 'secret' }, CONFIRM_URL, 'pt'),
       ).rejects.toMatchObject({ code: UserErrorCodes.DELETION_USERNAME_MISMATCH });
 
       expect(verifyPassword).not.toHaveBeenCalled();
@@ -64,7 +64,7 @@ describe('RequestAccountDeletionUseCase', () => {
     verifyPassword.mockResolvedValue(false);
 
     await expect(
-      useCase.execute({ ...INPUT, password: 'wrong' }, CONFIRM_URL),
+      useCase.execute({ ...INPUT, password: 'wrong' }, CONFIRM_URL, 'pt'),
     ).rejects.toMatchObject({ code: UserErrorCodes.DELETION_PASSWORD_INVALID });
 
     expect(verifyPassword).toHaveBeenCalledWith(INPUT.email, 'wrong');
@@ -75,7 +75,9 @@ describe('RequestAccountDeletionUseCase', () => {
   it.each([[undefined], ['']])(
     'conta com senha não pula a conferência mandando password=%j',
     async (password) => {
-      await expect(useCase.execute({ ...INPUT, password }, CONFIRM_URL)).rejects.toMatchObject({
+      await expect(
+        useCase.execute({ ...INPUT, password }, CONFIRM_URL, 'pt'),
+      ).rejects.toMatchObject({
         code: UserErrorCodes.DELETION_PASSWORD_INVALID,
       });
 
@@ -87,7 +89,7 @@ describe('RequestAccountDeletionUseCase', () => {
   it('conta sem senha manda o e-mail sem conferir senha', async () => {
     hasPassword.mockResolvedValue(false);
 
-    await useCase.execute({ ...INPUT, password: 'ignored' }, CONFIRM_URL);
+    await useCase.execute({ ...INPUT, password: 'ignored' }, CONFIRM_URL, 'pt');
 
     expect(hasPassword).toHaveBeenCalledWith(INPUT.userId);
     expect(verifyPassword).not.toHaveBeenCalled();
@@ -95,7 +97,7 @@ describe('RequestAccountDeletionUseCase', () => {
   });
 
   it('o token tem 32 bytes aleatórios, só o sha256 vai para o repositório, com validade de 1 hora', async () => {
-    await useCase.execute({ ...INPUT, password: 'secret' }, CONFIRM_URL);
+    await useCase.execute({ ...INPUT, password: 'secret' }, CONFIRM_URL, 'pt');
 
     const link = sentLink();
     const token = link.searchParams.get('token')!;
@@ -111,7 +113,7 @@ describe('RequestAccountDeletionUseCase', () => {
   });
 
   it('o link leva à página da confirmação, para o e-mail da conta', async () => {
-    await useCase.execute({ ...INPUT, password: 'secret' }, CONFIRM_URL);
+    await useCase.execute({ ...INPUT, password: 'secret' }, CONFIRM_URL, 'pt');
 
     expect(sendAccountDeletionEmail.mock.calls[0][0]).toBe(INPUT.email);
     const link = sentLink();
@@ -119,14 +121,14 @@ describe('RequestAccountDeletionUseCase', () => {
   });
 
   it('cada pedido gera um token novo', async () => {
-    await useCase.execute({ ...INPUT, password: 'secret' }, CONFIRM_URL);
-    await useCase.execute({ ...INPUT, password: 'secret' }, CONFIRM_URL);
+    await useCase.execute({ ...INPUT, password: 'secret' }, CONFIRM_URL, 'pt');
+    await useCase.execute({ ...INPUT, password: 'secret' }, CONFIRM_URL, 'pt');
 
     expect(save.mock.calls[0][1]).not.toBe(save.mock.calls[1][1]);
   });
 
   it('grava o token antes de enviar: o link do e-mail nunca nasce inválido', async () => {
-    await useCase.execute({ ...INPUT, password: 'secret' }, CONFIRM_URL);
+    await useCase.execute({ ...INPUT, password: 'secret' }, CONFIRM_URL, 'pt');
 
     expect(save.mock.invocationCallOrder[0]).toBeLessThan(
       sendAccountDeletionEmail.mock.invocationCallOrder[0],
@@ -138,7 +140,7 @@ describe('RequestAccountDeletionUseCase', () => {
       claimEmailSlot.mockResolvedValue(false);
 
       await expect(
-        useCase.execute({ ...INPUT, password: 'secret' }, CONFIRM_URL),
+        useCase.execute({ ...INPUT, password: 'secret' }, CONFIRM_URL, 'pt'),
       ).rejects.toMatchObject({ code: UserErrorCodes.DELETION_TOO_SOON });
 
       expect(claimEmailSlot).toHaveBeenCalledWith(INPUT.userId);
@@ -150,7 +152,7 @@ describe('RequestAccountDeletionUseCase', () => {
       hasPassword.mockResolvedValue(false);
       claimEmailSlot.mockResolvedValue(false);
 
-      await expect(useCase.execute(INPUT, CONFIRM_URL)).rejects.toMatchObject({
+      await expect(useCase.execute(INPUT, CONFIRM_URL, 'pt')).rejects.toMatchObject({
         code: UserErrorCodes.DELETION_TOO_SOON,
       });
 
@@ -160,7 +162,9 @@ describe('RequestAccountDeletionUseCase', () => {
     it('senha errada não gasta a vez do e-mail', async () => {
       verifyPassword.mockResolvedValue(false);
 
-      await expect(useCase.execute({ ...INPUT, password: 'wrong' }, CONFIRM_URL)).rejects.toThrow();
+      await expect(
+        useCase.execute({ ...INPUT, password: 'wrong' }, CONFIRM_URL, 'pt'),
+      ).rejects.toThrow();
 
       expect(claimEmailSlot).not.toHaveBeenCalled();
     });
@@ -171,7 +175,7 @@ describe('RequestAccountDeletionUseCase', () => {
       claimPasswordAttempt.mockResolvedValue(false);
 
       await expect(
-        useCase.execute({ ...INPUT, password: 'secret' }, CONFIRM_URL),
+        useCase.execute({ ...INPUT, password: 'secret' }, CONFIRM_URL, 'pt'),
       ).rejects.toMatchObject({ code: UserErrorCodes.DELETION_TOO_MANY_ATTEMPTS });
 
       expect(claimPasswordAttempt).toHaveBeenCalledWith(INPUT.userId);
@@ -180,7 +184,7 @@ describe('RequestAccountDeletionUseCase', () => {
     });
 
     it('reserva a tentativa antes de chamar o Auth: tentativas simultâneas não passam juntas', async () => {
-      await useCase.execute({ ...INPUT, password: 'secret' }, CONFIRM_URL);
+      await useCase.execute({ ...INPUT, password: 'secret' }, CONFIRM_URL, 'pt');
 
       expect(claimPasswordAttempt.mock.invocationCallOrder[0]).toBeLessThan(
         verifyPassword.mock.invocationCallOrder[0],
@@ -190,7 +194,9 @@ describe('RequestAccountDeletionUseCase', () => {
     it('senha errada fica contada', async () => {
       verifyPassword.mockResolvedValue(false);
 
-      await expect(useCase.execute({ ...INPUT, password: 'wrong' }, CONFIRM_URL)).rejects.toThrow();
+      await expect(
+        useCase.execute({ ...INPUT, password: 'wrong' }, CONFIRM_URL, 'pt'),
+      ).rejects.toThrow();
 
       expect(releasePasswordAttempt).not.toHaveBeenCalled();
       expect(clearPasswordAttempts).not.toHaveBeenCalled();
@@ -200,7 +206,7 @@ describe('RequestAccountDeletionUseCase', () => {
       claimEmailSlot.mockResolvedValue(false);
 
       await expect(
-        useCase.execute({ ...INPUT, password: 'secret' }, CONFIRM_URL),
+        useCase.execute({ ...INPUT, password: 'secret' }, CONFIRM_URL, 'pt'),
       ).rejects.toMatchObject({ code: UserErrorCodes.DELETION_TOO_SOON });
 
       expect(releasePasswordAttempt).toHaveBeenCalledExactlyOnceWith(INPUT.userId);
@@ -210,15 +216,15 @@ describe('RequestAccountDeletionUseCase', () => {
     it('e-mail que falhou não limpa a janela', async () => {
       sendAccountDeletionEmail.mockRejectedValue(new Error('provider down'));
 
-      await expect(useCase.execute({ ...INPUT, password: 'secret' }, CONFIRM_URL)).rejects.toThrow(
-        'provider down',
-      );
+      await expect(
+        useCase.execute({ ...INPUT, password: 'secret' }, CONFIRM_URL, 'pt'),
+      ).rejects.toThrow('provider down');
 
       expect(clearPasswordAttempts).not.toHaveBeenCalled();
     });
 
     it('e-mail enviado limpa a janela', async () => {
-      await useCase.execute({ ...INPUT, password: 'secret' }, CONFIRM_URL);
+      await useCase.execute({ ...INPUT, password: 'secret' }, CONFIRM_URL, 'pt');
 
       expect(clearPasswordAttempts).toHaveBeenCalledExactlyOnceWith(INPUT.userId);
       expect(sendAccountDeletionEmail.mock.invocationCallOrder[0]).toBeLessThan(
@@ -230,15 +236,17 @@ describe('RequestAccountDeletionUseCase', () => {
       const failure = new Error('auth down');
       verifyPassword.mockRejectedValue(failure);
 
-      await expect(useCase.execute({ ...INPUT, password: 'secret' }, CONFIRM_URL)).rejects.toBe(
-        failure,
-      );
+      await expect(
+        useCase.execute({ ...INPUT, password: 'secret' }, CONFIRM_URL, 'pt'),
+      ).rejects.toBe(failure);
 
       expect(releasePasswordAttempt).toHaveBeenCalledExactlyOnceWith(INPUT.userId);
     });
 
     it('senha vazia não é um palpite: não reserva tentativa nem chama o Auth', async () => {
-      await expect(useCase.execute({ ...INPUT, password: '' }, CONFIRM_URL)).rejects.toMatchObject({
+      await expect(
+        useCase.execute({ ...INPUT, password: '' }, CONFIRM_URL, 'pt'),
+      ).rejects.toMatchObject({
         code: UserErrorCodes.DELETION_PASSWORD_INVALID,
       });
 
@@ -248,7 +256,7 @@ describe('RequestAccountDeletionUseCase', () => {
     it('conta sem senha não reserva tentativa', async () => {
       hasPassword.mockResolvedValue(false);
 
-      await useCase.execute(INPUT, CONFIRM_URL);
+      await useCase.execute(INPUT, CONFIRM_URL, 'pt');
 
       expect(claimPasswordAttempt).not.toHaveBeenCalled();
     });

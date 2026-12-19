@@ -14,6 +14,9 @@ export const routing = defineRouting({
   localeCookie: { name: 'NEXT_LOCALE', maxAge: 60 * 60 * 24 * 365 },
 });
 
+/** A language the app serves. */
+export type AppLocale = (typeof routing.locales)[number];
+
 /**
  * Public pages search engines index in each language: English at the plain path, the others
  * prefixed (/pt/features), with hreflang between them. The signed-in app keeps a single address

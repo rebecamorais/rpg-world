@@ -46,6 +46,7 @@ describe('POST /api/profile/deletion-request', () => {
     expect(api.authApi.requestAccountDeletion).toHaveBeenCalledWith(
       { userId: SESSION_USER.id, email: SESSION_USER.email, username: 'Hero', password: 'secret' },
       'https://rpg.test/en/delete-account',
+      'en',
     );
   });
 

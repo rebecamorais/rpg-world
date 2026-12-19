@@ -1,3 +1,4 @@
+import pt from '../messages/pt.json' with { type: 'json' };
 import { expect, hydrated, test } from './support/fixtures';
 import { linkIn, waitForEmail } from './support/mailbox';
 import { PASSWORD, createUser } from './support/supabase';
@@ -27,7 +28,7 @@ test('esqueci a senha: link por e-mail, nova senha e login com ela', async ({ pa
   await expect(page.getByText('Password changed', { exact: true })).toBeVisible();
 
   // The same notice the profile's change sends
-  await expect.poll(() => waitForEmail(user.email)).toContain('Sua senha foi alterada');
+  await expect.poll(() => waitForEmail(user.email)).toContain('Your password was changed');
   expect((await page.context().cookies()).some((c) => c.name === 'rpgworld-recovery')).toBe(false);
 
   const login = await page.request.post('/api/auth/login', {
@@ -72,7 +73,7 @@ test('esqueci a senha: digitar a senha atual avisa e a próxima tentativa ainda 
   await page.getByLabel('Confirm new password').fill(NEW_PASSWORD);
   await page.getByRole('button', { name: 'Update password' }).click();
   await expect(page).toHaveURL(/\/characters$/);
-  await expect.poll(() => waitForEmail(user.email)).toContain('Sua senha foi alterada');
+  await expect.poll(() => waitForEmail(user.email)).toContain('Your password was changed');
 
   const login = await page.request.post('/api/auth/login', {
     data: { email: user.email, password: NEW_PASSWORD },
@@ -133,10 +134,37 @@ test('trocar a senha pelo perfil pede a atual, avisa por e-mail e mostra o retor
   // (shown once: a reload or a shared link doesn't say it again)
   await expect(page.getByRole('status').filter({ hasText: 'Password changed.' })).toBeVisible();
   await expect(page).toHaveURL(/\/settings\/profile$/);
-  expect(await waitForEmail(user.email)).toContain('Sua senha foi alterada');
+  expect(await waitForEmail(user.email)).toContain('Your password was changed');
 
   const login = await page.request.post('/api/auth/login', {
     data: { email: user.email, password: NEW_PASSWORD },
   });
   expect(login.ok()).toBe(true);
+});
+
+test.describe('com o navegador em português', () => {
+  test.use({ locale: 'pt-BR' });
+
+  test('o link para a nova senha e o aviso da troca chegam em português', async ({ page }) => {
+    const user = await createUser('recovery-pt');
+    await page.goto('/forgot-password');
+    await (await hydrated(page.getByLabel(pt.forgotPassword.emailLabel))).fill(user.email);
+    const submit = page.getByRole('button', { name: pt.forgotPassword.submit });
+    await expect(submit).toBeEnabled({ timeout: 15_000 });
+    await submit.click();
+
+    const recovery = await waitForEmail(user.email);
+    expect(recovery).toContain(pt.emails.passwordReset.title);
+    await page.goto(linkIn(recovery, '/api/auth/confirm'));
+
+    await (
+      await hydrated(page.getByLabel(pt.resetPassword.newPasswordLabel, { exact: true }))
+    ).fill(NEW_PASSWORD);
+    await page.getByLabel(pt.resetPassword.confirmPasswordLabel).fill(NEW_PASSWORD);
+    await page.getByRole('button', { name: pt.resetPassword.submit }).click();
+    await expect(page).toHaveURL(/\/characters$/);
+
+    // Sent by an API route, which has no language in its address
+    await expect.poll(() => waitForEmail(user.email)).toContain(pt.emails.passwordChanged.title);
+  });
 });

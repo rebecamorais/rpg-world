@@ -30,6 +30,7 @@ export class ResetPasswordUseCase {
   async execute(
     input: ResetPasswordInput,
     forgotPasswordLink: string,
+    locale: string,
   ): Promise<ResetPasswordResult> {
     if (!input.newPassword) {
       throw new UserError(UserErrorCodes.UPDATE_PASSWORD_REQUIRED);
@@ -69,7 +70,7 @@ export class ResetPasswordUseCase {
 
     // The password already changed: a failed e-mail must not report the change as failed
     try {
-      await this.emailService.sendPasswordChangedEmail(user.email, forgotPasswordLink);
+      await this.emailService.sendPasswordChangedEmail(user.email, forgotPasswordLink, locale);
     } catch (error) {
       console.error('Failed to send the password changed e-mail:', (error as Error).name);
     }

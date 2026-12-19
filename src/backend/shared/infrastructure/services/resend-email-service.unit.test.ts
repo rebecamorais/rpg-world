@@ -15,77 +15,47 @@ const LINK = 'https://rpg.test/en/delete-account?token=the-secret-token';
 
 type Method = keyof Omit<ResendEmailService, 'resend'>;
 
-// Each e-mail: the template prop that carries the link, and which field of the provider's error
-// goes into the thrown message. The newer ones keep only the name, which never repeats the address.
-const EMAILS: [Method, string, string, 'message' | 'name'][] = [
-  ['sendConfirmationEmail', 'confirmationLink', 'Confirme seu e-mail - RPG World', 'message'],
-  ['sendPasswordResetEmail', 'resetLink', 'Redefinição de senha - RPG World', 'message'],
-  ['sendMagicLinkEmail', 'signInLink', 'Seu link de acesso - RPG World', 'message'],
-  ['sendAccountExistsEmail', 'forgotPasswordLink', 'Você já tem uma conta - RPG World', 'message'],
-  [
-    'sendAccountDeletionEmail',
-    'confirmLink',
-    'Confirme a exclusão da sua conta - RPG World',
-    'name',
-  ],
-  ['sendPasswordChangedEmail', 'forgotPasswordLink', 'Sua senha foi alterada - RPG World', 'name'],
-  ['sendFinishSignUpEmail', 'finishLink', 'Termine seu cadastro - RPG World', 'name'],
+const EMAILS: [Method, string][] = [
+  ['sendConfirmationEmail', 'Confirme seu e-mail - RPG World'],
+  ['sendPasswordResetEmail', 'Redefinição de senha - RPG World'],
+  ['sendMagicLinkEmail', 'Seu link de acesso - RPG World'],
+  ['sendAccountExistsEmail', 'Você já tem uma conta - RPG World'],
+  ['sendAccountDeletionEmail', 'Confirme a exclusão da sua conta - RPG World'],
+  ['sendPasswordChangedEmail', 'Sua senha foi alterada - RPG World'],
+  ['sendFinishSignUpEmail', 'Termine seu cadastro - RPG World'],
 ];
 
-describe.each(EMAILS)('ResendEmailService.%s', (method, linkProp, subject, errorField) => {
+describe.each(EMAILS)('ResendEmailService.%s', (method, subject) => {
   beforeEach(() => {
     send.mockReset();
   });
 
-  it('envia do remetente configurado, com o assunto e o link no modelo', async () => {
+  it('envia do remetente configurado, com o assunto no idioma e o link no modelo', async () => {
     send.mockResolvedValue({ error: null });
 
-    await new ResendEmailService('key', 'from@rpg.test')[method](EMAIL, LINK);
+    await new ResendEmailService('key', 'from@rpg.test')[method](EMAIL, LINK, 'pt');
 
     expect(send).toHaveBeenCalledTimes(1);
     const mail = send.mock.calls[0][0];
     expect(mail.from).toBe('from@rpg.test');
     expect(mail.to).toEqual([EMAIL]);
     expect(mail.subject).toBe(subject);
-    expect(mail.react.props[linkProp]).toBe(LINK);
+    expect(mail.react.props).toMatchObject({ link: LINK, locale: 'pt' });
   });
 
-  it(`falha quando o provedor devolve erro, com o ${errorField} do erro`, async () => {
-    send.mockResolvedValue({ error: { name: 'validation_error', message: 'bad request' } });
-
-    const sending = new ResendEmailService('key', 'from@rpg.test')[method](EMAIL, LINK);
-
-    await expect(sending).rejects.toThrow(
-      errorField === 'name' ? 'validation_error' : 'bad request',
-    );
-  });
-});
-
-describe('ResendEmailService.sendAccountDeletionEmail', () => {
-  beforeEach(() => {
-    send.mockReset();
-  });
-
-  it('envia para a conta, com o link no modelo', async () => {
-    send.mockResolvedValue({ error: null });
-
-    await new ResendEmailService('key', 'from@rpg.test').sendAccountDeletionEmail(EMAIL, LINK);
-
-    const mail = send.mock.calls[0][0];
-    expect(mail.to).toEqual([EMAIL]);
-    expect(mail.react.props.confirmLink).toBe(LINK);
-  });
-
-  it('o erro do provedor não leva o endereço para o log', async () => {
+  it('falha quando o provedor devolve erro, sem levar o endereço para o log', async () => {
     send.mockResolvedValue({
       error: { name: 'validation_error', message: `Invalid to: ${EMAIL}` },
     });
 
-    const error = await new ResendEmailService('key', 'from@rpg.test')
-      .sendAccountDeletionEmail(EMAIL, LINK)
-      .catch((e: Error) => e);
+    const error: Error = await new ResendEmailService('key', 'from@rpg.test')
+      [method](EMAIL, LINK, 'pt')
+      .then(
+        () => expect.fail('sent'),
+        (e) => e,
+      );
 
-    expect((error as Error).message).toContain('validation_error');
-    expect((error as Error).message).not.toContain(EMAIL);
+    expect(error.message).toContain('validation_error');
+    expect(error.message).not.toContain(EMAIL);
   });
 });

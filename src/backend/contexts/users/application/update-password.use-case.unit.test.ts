@@ -42,16 +42,16 @@ describe('UpdatePasswordUseCase', () => {
   });
 
   it('confere a senha atual, troca e avisa por e-mail', async () => {
-    await useCase.execute(INPUT, FORGOT);
+    await useCase.execute(INPUT, FORGOT, 'pt');
 
     expect(verifyPassword).toHaveBeenCalledWith('hero@example.com', 'old-secret');
     expect(updatePassword).toHaveBeenCalledWith('user-1', 'new-secret');
-    expect(sendPasswordChangedEmail).toHaveBeenCalledWith('hero@example.com', FORGOT);
+    expect(sendPasswordChangedEmail).toHaveBeenCalledWith('hero@example.com', FORGOT, 'pt');
   });
 
   it('a nova igual à atual é recusada (a API de administrador não recusa sozinha)', async () => {
     await expect(
-      useCase.execute({ ...INPUT, newPassword: INPUT.currentPassword }, FORGOT),
+      useCase.execute({ ...INPUT, newPassword: INPUT.currentPassword }, FORGOT, 'pt'),
     ).rejects.toThrow(UserErrorCodes.UPDATE_PASSWORD_SAME);
 
     expect(updatePassword).not.toHaveBeenCalled();
@@ -60,7 +60,7 @@ describe('UpdatePasswordUseCase', () => {
   it('senha atual errada: não troca nem manda e-mail', async () => {
     verifyPassword.mockResolvedValue(false);
 
-    await expect(useCase.execute(INPUT, FORGOT)).rejects.toMatchObject({
+    await expect(useCase.execute(INPUT, FORGOT, 'pt')).rejects.toMatchObject({
       code: UserErrorCodes.UPDATE_PASSWORD_CURRENT_INVALID,
     });
     expect(updatePassword).not.toHaveBeenCalled();
@@ -69,7 +69,7 @@ describe('UpdatePasswordUseCase', () => {
 
   it('sem a senha atual, a conta que tem senha é recusada', async () => {
     await expect(
-      useCase.execute({ ...INPUT, currentPassword: undefined }, FORGOT),
+      useCase.execute({ ...INPUT, currentPassword: undefined }, FORGOT, 'pt'),
     ).rejects.toMatchObject({ code: UserErrorCodes.UPDATE_PASSWORD_CURRENT_INVALID });
     expect(verifyPassword).not.toHaveBeenCalled();
     expect(updatePassword).not.toHaveBeenCalled();
@@ -78,7 +78,7 @@ describe('UpdatePasswordUseCase', () => {
   it('tentativas esgotadas: recusa sem perguntar ao Auth', async () => {
     claimPasswordAttempt.mockResolvedValue(false);
 
-    await expect(useCase.execute(INPUT, FORGOT)).rejects.toMatchObject({
+    await expect(useCase.execute(INPUT, FORGOT, 'pt')).rejects.toMatchObject({
       code: UserErrorCodes.DELETION_TOO_MANY_ATTEMPTS,
     });
     expect(verifyPassword).not.toHaveBeenCalled();
@@ -88,9 +88,9 @@ describe('UpdatePasswordUseCase', () => {
   it('conta sem senha (só Google) não cria senha só com a sessão: vai pelo e-mail', async () => {
     hasPassword.mockResolvedValue(false);
 
-    await expect(useCase.execute({ ...INPUT, currentPassword: undefined }, FORGOT)).rejects.toThrow(
-      UserErrorCodes.UPDATE_PASSWORD_NO_PASSWORD,
-    );
+    await expect(
+      useCase.execute({ ...INPUT, currentPassword: undefined }, FORGOT, 'pt'),
+    ).rejects.toThrow(UserErrorCodes.UPDATE_PASSWORD_NO_PASSWORD);
 
     expect(updatePassword).not.toHaveBeenCalled();
     expect(sendPasswordChangedEmail).not.toHaveBeenCalled();
@@ -100,12 +100,12 @@ describe('UpdatePasswordUseCase', () => {
     sendPasswordChangedEmail.mockRejectedValue(new Error('smtp down'));
     vi.spyOn(console, 'error').mockImplementation(() => {});
 
-    await expect(useCase.execute(INPUT, FORGOT)).resolves.toBeUndefined();
+    await expect(useCase.execute(INPUT, FORGOT, 'pt')).resolves.toBeUndefined();
     expect(updatePassword).toHaveBeenCalled();
   });
 
   it('deve lançar erro se a nova senha não for fornecida', async () => {
-    await expect(useCase.execute({ ...INPUT, newPassword: '' }, FORGOT)).rejects.toThrow(
+    await expect(useCase.execute({ ...INPUT, newPassword: '' }, FORGOT, 'pt')).rejects.toThrow(
       'auth_error_update_password_required',
     );
     expect(updatePassword).not.toHaveBeenCalled();

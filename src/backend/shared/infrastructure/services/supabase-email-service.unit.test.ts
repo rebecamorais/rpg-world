@@ -35,7 +35,7 @@ describe.each(METHODS)('SupabaseEmailService.%s', (method) => {
   });
 
   it('envia o HTML com o link para a conta', async () => {
-    await new SupabaseEmailService('from@rpg.test')[method](EMAIL, LINK);
+    await new SupabaseEmailService('from@rpg.test')[method](EMAIL, LINK, 'pt');
 
     const mail = sendMail.mock.calls[0][0];
     expect(mail.from).toBe('from@rpg.test');
@@ -48,7 +48,7 @@ describe.each(METHODS)('SupabaseEmailService.%s', (method) => {
     sendMail.mockRejectedValue(new Error('ECONNREFUSED'));
 
     await expect(
-      new SupabaseEmailService('from@rpg.test')[method](EMAIL, LINK),
+      new SupabaseEmailService('from@rpg.test')[method](EMAIL, LINK, 'pt'),
     ).resolves.toBeUndefined();
     expect(console.warn).toHaveBeenCalled();
   });
@@ -60,7 +60,7 @@ describe('SupabaseEmailService.sendAccountDeletionEmail', () => {
   });
 
   it('envia o link no e-mail', async () => {
-    await new SupabaseEmailService('from@rpg.test').sendAccountDeletionEmail(EMAIL, LINK);
+    await new SupabaseEmailService('from@rpg.test').sendAccountDeletionEmail(EMAIL, LINK, 'pt');
 
     const mail = sendMail.mock.calls[0][0];
     expect(mail.to).toBe(EMAIL);
@@ -78,7 +78,7 @@ describe('SupabaseEmailService.sendAccountDeletionEmail', () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {});
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
-    await new SupabaseEmailService('from@rpg.test').sendAccountDeletionEmail(EMAIL, LINK);
+    await new SupabaseEmailService('from@rpg.test').sendAccountDeletionEmail(EMAIL, LINK, 'pt');
 
     const printed = JSON.stringify([log.mock.calls, warn.mock.calls]);
     expect(printed).not.toContain(EMAIL);
@@ -96,6 +96,7 @@ describe('SupabaseEmailService.sendPasswordChangedEmail', () => {
     await new SupabaseEmailService('from@rpg.test').sendPasswordChangedEmail(
       EMAIL,
       'https://rpg.test/forgot-password',
+      'pt',
     );
 
     const mail = sendMail.mock.calls[0][0];

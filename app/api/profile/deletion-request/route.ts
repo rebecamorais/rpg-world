@@ -1,5 +1,4 @@
-import { routing } from '@/i18n/routing';
-import { hasLocale } from 'next-intl';
+import { requestLocale } from '@/i18n/request-locale';
 
 import { getApi } from '@api';
 
@@ -14,13 +13,13 @@ export const POST = withAuth(
       throw new Error('Session without e-mail cannot request account deletion');
     }
 
-    const cookieLocale = req.cookies.get('NEXT_LOCALE')?.value;
-    const locale = hasLocale(routing.locales, cookieLocale) ? cookieLocale : routing.defaultLocale;
+    const locale = requestLocale(req);
 
     const { authApi } = await getApi();
     await authApi.requestAccountDeletion(
       { userId: user.id, email: user.email, ...body },
       `${siteUrl()}/${locale}/delete-account`,
+      locale,
     );
   },
   { body: accountDeletionRequestSchema },

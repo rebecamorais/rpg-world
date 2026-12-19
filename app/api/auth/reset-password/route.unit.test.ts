@@ -41,6 +41,7 @@ describe('POST /api/auth/reset-password', () => {
     expect(api.authApi.completeRecovery).toHaveBeenCalledWith(
       { proof: 'the-proof', newPassword: 'new-secret' },
       'https://rpg.test/forgot-password',
+      'en',
     );
     expect(cookieStore.set).toHaveBeenCalledWith(
       'rpgworld-recovery',
@@ -80,6 +81,7 @@ describe('POST /api/auth/reset-password', () => {
     expect(api.authApi.completeRecovery).toHaveBeenCalledWith(
       { proof: undefined, newPassword: 'new-secret' },
       expect.any(String),
+      'en',
     );
     expect(cookieStore.set).not.toHaveBeenCalled();
   });
@@ -95,6 +97,7 @@ describe('POST /api/auth/reset-password', () => {
     expect(api.authApi.completeRecovery).toHaveBeenCalledWith(
       { proof: undefined, newPassword: 'new-secret' },
       expect.any(String),
+      'en',
     );
   });
 

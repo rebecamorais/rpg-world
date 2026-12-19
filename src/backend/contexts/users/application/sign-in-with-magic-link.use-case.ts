@@ -10,7 +10,7 @@ export class SignInWithMagicLinkUseCase {
     private readonly emailThrottle: AuthEmailThrottleRepo,
   ) {}
 
-  async execute(email: string, confirmUrl: string): Promise<void> {
+  async execute(email: string, confirmUrl: string, locale: string): Promise<void> {
     if (!email) {
       throw new UserError(UserErrorCodes.SIGNIN_MAGIC_LINK_EMAIL_REQUIRED);
     }
@@ -26,7 +26,7 @@ export class SignInWithMagicLinkUseCase {
     if (!(await this.authRepository.isEmailConfirmed(email))) {
       try {
         const link = await this.authRepository.generateFinishSignUpLink(email, confirmUrl);
-        await this.emailService.sendFinishSignUpEmail(email, link);
+        await this.emailService.sendFinishSignUpEmail(email, link, locale);
         return;
       } catch (error) {
         // Confirmed in the meantime: nothing was changed, and it gets the usual magic link
@@ -37,6 +37,6 @@ export class SignInWithMagicLinkUseCase {
     }
 
     const link = await this.authRepository.generateMagicLink(email, confirmUrl);
-    await this.emailService.sendMagicLinkEmail(email, link);
+    await this.emailService.sendMagicLinkEmail(email, link, locale);
   }
 }
