@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { render } from 'react-email';
 import { describe, expect, it } from 'vitest';
 
@@ -36,4 +37,13 @@ it('idioma que o app não serve sai em inglês', async () => {
   const { subject, react } = await authEmail('magicLink', LINK, 'xx');
   expect(subject).toBe(en.emails.magicLink.subject);
   expect(await render(react)).toMatch(/<html[^>]* lang="en"/);
+});
+
+it('o logo do topo é um arquivo que o site serve, com o nome no lugar se a imagem não abrir', async () => {
+  const html = await render((await authEmail('magicLink', LINK, 'en')).react);
+  const [logo] = html.match(/<img[^>]*>/) ?? [];
+
+  expect(logo).toContain('alt="RPG World"');
+  const path = logo?.match(/src="https:\/\/www\.rpgworldapp\.com(\/[^"]+)"/)?.[1];
+  expect(path && existsSync(`public${path}`)).toBe(true);
 });

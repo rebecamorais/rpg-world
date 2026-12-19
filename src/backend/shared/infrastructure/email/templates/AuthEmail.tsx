@@ -1,6 +1,17 @@
 import * as React from 'react';
 
-import { Body, Button, Container, Head, Heading, Html, Preview, Section, Text } from 'react-email';
+import {
+  Body,
+  Button,
+  Container,
+  Head,
+  Heading,
+  Html,
+  Img,
+  Preview,
+  Section,
+  Text,
+} from 'react-email';
 
 /** What one e-mail says, in one language. */
 interface AuthEmailText {
@@ -11,6 +22,13 @@ interface AuthEmailText {
   note: string;
   footer: string;
 }
+
+/**
+ * The site's header, dice and name in Cinzel, as one image: mail apps load no web fonts. Always
+ * production's address (a mail app can't reach a local one, and the bare domain redirects). Sent
+ * e-mails keep asking for it: never remove or rename the file.
+ */
+const LOGO_URL = 'https://www.rpgworldapp.com/logo/email-header.png';
 
 interface AuthEmailProps {
   locale: string;
@@ -32,7 +50,7 @@ export function AuthEmail({ locale, subject, text, link }: AuthEmailProps) {
       <Body style={main}>
         {/* Outlook ignores max-width and reads the attribute; the others follow the style */}
         <Container width={500} style={card}>
-          <Text style={brand}>RPG WORLD</Text>
+          <Img src={LOGO_URL} alt="RPG World" width={233} height={52} style={brand} />
           <Section style={content}>
             <Heading style={title}>{text.title}</Heading>
             <Text style={paragraph}>{text.intro}</Text>
@@ -65,13 +83,14 @@ const card = {
   width: '100%',
 };
 
+// The style is also the name's when the mail app blocks images and shows the alt text
 const brand = {
   color: '#663399',
-  fontSize: '20px',
-  fontWeight: '800',
-  letterSpacing: '1px',
-  margin: '0',
-  padding: '25px 0 0',
+  fontFamily: 'Georgia, serif',
+  fontSize: '24px',
+  fontWeight: '700',
+  lineHeight: '52px',
+  margin: '25px auto 0',
   textAlign: 'center' as const,
 };
 
@@ -79,6 +98,8 @@ const content = { padding: '24px 30px 30px', textAlign: 'center' as const };
 
 const title = {
   color: '#18181b',
+  // Mail apps don't load the site's Cinzel: the same fallback the site has
+  fontFamily: 'Cinzel, Georgia, serif',
   fontSize: '22px',
   fontWeight: '600',
   lineHeight: '28px',
