@@ -1,6 +1,7 @@
 import { useId } from 'react';
 
-import { ART, type ArtName } from './art';
+import type { ArtName } from './art';
+import { useArt } from './art-loader';
 import styles from './effects.module.css';
 
 /**
@@ -37,7 +38,9 @@ const FIT: Partial<Record<ArtName, string>> = {
  */
 export function EffectArt({ name }: { name: ArtName }) {
   const prefix = useId().replace(/[^\w-]/g, '');
-  const { viewBox, markup } = ART[name];
+  const art = useArt();
+  if (!art) return null;
+  const { viewBox, markup } = art[name];
   return (
     <svg
       className={styles.art}
@@ -57,7 +60,9 @@ export function EffectArt({ name }: { name: ArtName }) {
  */
 export function EffectEmblem({ name }: { name: ArtName }) {
   const prefix = useId().replace(/[^\w-]/g, '');
-  const { viewBox, markup } = ART[name];
+  const art = useArt();
+  if (!art) return null;
+  const { viewBox, markup } = art[name];
   return (
     <svg
       className={styles.emblem}
