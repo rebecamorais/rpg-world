@@ -166,6 +166,8 @@ describe('RollUseCase', () => {
     expect(partyId).toBe(PARTY);
     expect(event).not.toHaveProperty('warnings');
     expect(event).toMatchObject({ rollId: 'roll-1', total: result.total, parts: result.parts });
+    // Only an NPC's public roll hides who and what
+    expect(event).toMatchObject({ characterId: CHARACTER, what: 'skill:stealth' });
   });
 
   it('NPC do mestre na mesa: publica sem NPC, ação nem arma; a resposta vem completa', async () => {
@@ -403,7 +405,11 @@ describe('RollUseCase', () => {
     }
     const refused = useCase.execute(request());
     await expect(refused).rejects.toMatchObject({ code: RollErrorCodes.RATE_LIMITED });
-    await expect(refused).rejects.toHaveProperty('details.retryAfter');
+    // In whole seconds, up to the 60 s window
+    const { retryAfter } = (await refused.catch((error: RollError) => error.details)) as {
+      retryAfter: number;
+    };
+    expect(Number.isInteger(retryAfter) && retryAfter > 0 && retryAfter <= 60).toBe(true);
     expect(deps.facts.load).toHaveBeenCalledTimes(60);
   });
 

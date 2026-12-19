@@ -91,13 +91,21 @@ describe('Exclusão de conta (Integration)', () => {
       const storage = new SupabaseStorageRepository(client);
       const image = () => new Blob([new Uint8Array(8)], { type: 'image/png' });
       const avatar = await storage.upload('avatars', `${userId}/avatar-a.png`, image());
-      const sheet = await storage.upload('avatars', `${userId}/characters/c.png`, image());
+      const heroId = crypto.randomUUID();
+      const sheetPath = `${userId}/characters/${heroId}-v1.png`;
+      const sheet = await storage.upload('avatars', sheetPath, image());
       await client.from('profile').update({ avatar_url: avatar }).eq('id', userId);
       const { data: characters, error } = await client
         .from('characters')
         .insert([
-          { name: 'Hero', owner_id: userId, kind: 'pc', avatar_url: sheet },
-          { name: 'Goblin', owner_id: userId, kind: 'npc', avatar_url: null },
+          { id: heroId, name: 'Hero', owner_id: userId, kind: 'pc', avatar_url: sheet },
+          {
+            id: crypto.randomUUID(),
+            name: 'Goblin',
+            owner_id: userId,
+            kind: 'npc',
+            avatar_url: null,
+          },
         ])
         .select('id');
       expect(error).toBeNull();
@@ -120,9 +128,7 @@ describe('Exclusão de conta (Integration)', () => {
       const { data: orphans } = await admin.rpc('orphan_avatar_objects', {
         min_age: '0 seconds',
       });
-      expect(orphans).toEqual(
-        expect.arrayContaining([`${userId}/avatar-a.png`, `${userId}/characters/c.png`]),
-      );
+      expect(orphans).toEqual(expect.arrayContaining([`${userId}/avatar-a.png`, sheetPath]));
     });
 
     it('o homebrew sai junto com a conta, arquivado inclusive', async () => {

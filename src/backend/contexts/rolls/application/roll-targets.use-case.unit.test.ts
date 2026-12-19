@@ -95,6 +95,15 @@ describe('RollTargetsUseCase', () => {
     ]);
   });
 
+  it("another member of the same table is never offered the owner's character", async () => {
+    const memberOf = { [OWNER]: ['a', 'b'], other: ['a'] };
+    expect(await list('other', HERO, { memberOf })).toEqual([]);
+  });
+
+  it("someone else's NPC: no parties, even where the person is the GM", async () => {
+    expect(await list(OWNER, GOBLIN)).toEqual([]);
+  });
+
   it('ficha que a pessoa não lê: 404 como a rota de rolagem', async () => {
     await expect(list('stranger', 'nope')).rejects.toMatchObject({
       code: RollErrorCodes.CHARACTER_NOT_FOUND,

@@ -89,6 +89,42 @@ Registrada a pedido da dona, fora do escopo da #396. **A causa não está provad
 
 **Próximo passo, quando virar tarefa:** repetir `parties:26` e `resource-boxes:4` com 12 processos até falhar, ler o trace e o log do servidor e só então decidir entre corrigir a corrida e limitar os processos locais. Não mudar `retries` nem `failOnFlakyTests` para esconder a falha.
 
+## Duas causas provadas (16/12)
+
+Duas rodadas da suíte inteira falharam em um teste cada, e as mesmas falhas apareciam na `main`. As duas causas são dos testes, não do app em produção. Nenhum `retry`, espera fixa ou asserção mudou.
+
+**Conexão parada por 6 s (`ECONNRESET`)**
+
+- O Node fecha uma conexão parada depois de 6 s (5 s do `keepAliveTimeout` mais 1 s de folga). Um teste que passa esse tempo exato só na tela reusa a conexão na próxima chamada por `page.request` e ela cai.
+- Nos dois traces guardados, a chamada anterior na mesma conexão tinha sido 6010 e 6023 ms antes. Numa sonda só disso: 9 quedas em 1230 com o padrão, todas com 5999 ou 6000 ms de espera, e 0 em 1230 com `--keepAliveTimeout 70000`.
+- **Correção:** o servidor dos testes guarda a conexão por 70 s (`playwright.config.ts`). O teste do mestre que lê a magia homebrew, 2 falhas em 100 antes, passou 100 de 100.
+- A falha de 30 s esgotados na última chamada desse mesmo teste, vista uma vez, não foi reproduzida: não está provado que seja a mesma causa.
+
+**Lista longa antes de as armas chegarem (`long-select`)**
+
+- As 40 armas vêm de um pedido próprio. Se a lista abre antes da resposta, ela tem só as poucas opções fixas, e as armas entram depois no meio delas: a opção focada sai da vista, ou "a segunda opção" passa a ser outra.
+- Com a resposta atrasada, o teste antigo falhou dos dois jeitos vistos na suíte (4 de 90) e, com 4 s de atraso, passava conferindo a lista curta. O teste novo espera as armas estarem na lista: 0 falhas em 90 com atraso, 480 de 480 sem.
+- **No app:** quem abre a lista pelo teclado antes de o catálogo chegar pode ver a opção focada sair da vista. Raro e pequeno; fica junto da #414.
+
+## `hydrated()` respondia antes da hidratação (17/12)
+
+Visto como uma falha de `language.e2e.test.ts:30` na #414: o "15" digitado no campo CA sumiu, sem rascunho e sem a pergunta de sair da página.
+
+- **Causa:** `hydrated()` esperava a chave `__reactProps` no elemento. O React a põe enquanto **renderiza** a página, e numa página grande essa renderização leva várias voltas do navegador antes de **aplicar** o resultado. O que se digita nesse meio é apagado.
+- **Medido** (uma sonda digita no mesmo instante em que o sinal diz "pronto", 40 vezes em cada caso):
+
+| Processador   | Sinal antigo: edição perdida | Sinal novo: edição perdida | Espera a mais do sinal novo (mediana / máx.) |
+| ------------- | ---------------------------- | -------------------------- | -------------------------------------------- |
+| normal        | 40 de 40                     | 0 de 40                    | 49 / 176 ms                                  |
+| 4× mais lento | 40 de 40                     | 0 de 40                    | 220 / 1062 ms                                |
+| 8× mais lento | 40 de 40                     | 0 de 40                    | 457 / 2564 ms                                |
+
+- **Correção:** `isHydrated` (`e2e/support/fixtures.ts`) só responde sim quando o elemento já pende da árvore que está na tela: segue o caminho do elemento a partir da raiz atual do React. Os mais de 200 usos de `hydrated()` não mudaram. `e2e/hydration.e2e.test.ts` digita no instante em que o sinal responde, com o processador 4× mais lento.
+- **O custo** é a espera da última coluna, uma vez por `hydrated()`.
+- **Observação, sem correção:** uma pessoa num celular lento pode viver o mesmo. O campo aparece pronto (HTML do servidor), e o que ela digita antes de o React terminar some, por até uns 2 s com o processador 8× mais lento. Raro, e não medido em aparelho de verdade. Acompanhado na [#441](https://github.com/rebecamorais/rpg-world/issues/441).
+
+**EN:** `hydrated()` waited for `__reactProps`, which React sets while rendering, before it commits; typing in between was wiped (40/40 lost at every CPU speed). It now waits until the element's fiber hangs from the committed tree (0/120 lost), costing 49 ms median at normal speed. A real user on a slow phone can lose early typing the same way: noted, not fixed, tracked in [#441](https://github.com/rebecamorais/rpg-world/issues/441).
+
 ## O popover da condição no toque (19/12)
 
 `conditions.mobile.e2e.test.ts` ("o toque na condição de uma magia abre o popover…") falhou na primeira tentativa do CI do #452 (job e2e 3/3) e passou na segunda. A mudança do #452 não tem relação.

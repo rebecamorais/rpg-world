@@ -42,8 +42,26 @@ const LONGBOW: WeaponItem = {
   versatile: null,
   properties: ['A', 'H', '2H'],
 };
+const QUARTERSTAFF: WeaponItem = {
+  key: 'dnd5e:srd-5.2:item:quarterstaff',
+  id: 'quarterstaff',
+  damage: { dice: '1d6', type: 'bludgeoning' },
+  versatile: '1d8',
+  properties: ['V'],
+};
+/** An equipped item that is not a weapon (no damage), e.g. a trinket a saved action names. */
+const TRINKET: WeaponItem = {
+  key: 'dnd5e:srd-5.2:item:trinket',
+  id: 'trinket',
+  damage: null,
+  versatile: null,
+  properties: [],
+};
 const CATALOG = new Map(
-  [DAGGER, LONGSWORD, GREATSWORD_2014, GREATSWORD, LONGBOW].map((item) => [item.key, item]),
+  [DAGGER, LONGSWORD, GREATSWORD_2014, GREATSWORD, LONGBOW, QUARTERSTAFF, TRINKET].map((item) => [
+    item.key,
+    item,
+  ]),
 );
 const items = (ref: string) => CATALOG.get(ref) ?? null;
 
@@ -114,6 +132,18 @@ describe('sheetRoll: ações', () => {
     expect(tags(result)).toEqual(['PROF 2', 'DEX 3']);
     expect(prepared.warnings).toEqual([]);
   });
+
+  it.each(['2014', '2024'] as const)(
+    'monge %s: o bordão rola com DES (Artes Marciais); outra classe, com FOR',
+    (edition) => {
+      const staff = `action:gen:${QUARTERSTAFF.key}:melee:attack`;
+      const stacks = equipped(QUARTERSTAFF.key);
+      const monk = roll(sheet({ edition, class: 'Monge' }), staff, { stacks });
+      expect(tags(monk.result)).toEqual(['PROF 2', 'DEX 3']);
+      const other = roll(sheet({ edition, class: 'fighter' }), staff, { stacks });
+      expect(tags(other.result)).toEqual(['PROF 2', 'STR 0']);
+    },
+  );
 
   it('sem proficiência: sem PROF e com o aviso', () => {
     const { prepared, result } = roll(sheet(), `${dagger}:attack`);
@@ -356,5 +386,141 @@ describe('rollSheetOf', () => {
     expect(partial.attributes).toEqual({ STR: 10, DEX: 16, CON: 10, INT: 10, WIS: 10, CHA: 10 });
     expect(roll(partial, 'check:STR').result.total).toBe(10);
     expect(roll(partial, 'skill:stealth').result.total).toBe(13);
+  });
+});
+
+const HEAVY = [{ code: 'weapon-property-not-applied', property: 'H' }];
+const hasProf = (prepared: ReturnType<typeof prepare>) =>
+  prepared.formula.terms.some((t) => t.kind === 'tag' && t.tag === 'PROF');
+
+// SRD 5.1 p. 147, Heavy: "Small creatures have disadvantage on attack rolls with heavy weapons"
+describe('sheetRoll: Heavy in 2014', () => {
+  const what = `action:gen:${GREATSWORD_2014.key}:melee:attack`;
+  const stacks = equipped(GREATSWORD_2014.key);
+
+  it.each(['Gnome', 'Gnoma', 'Halfling', 'Rock Gnome', 'Halfling Pés-Leves'])(
+    '%s is Small: warning',
+    (race) => {
+      const small = sheet({ ...fighter, edition: '2014', race });
+      expect(prepare(small, what, stacks).warnings).toEqual(HEAVY);
+    },
+  );
+
+  // docs/INDEX.md: a sheet without edition follows 2014
+  it('a sheet without edition follows the 2014 rule', () => {
+    const { edition: _, ...noEdition } = sheet({ ...fighter, race: 'Halfling' });
+    const strong = { ...noEdition, attributes: { ...noEdition.attributes, STR: 18 } };
+    expect(prepare(strong as RollSheet, what, stacks).warnings).toContainEqual(HEAVY[0]);
+  });
+});
+
+describe('sheetRoll: Heavy in 2024 on a saved action linked to its weapon', () => {
+  const longbowShot: SavedAction = {
+    id: '00000000-0000-4000-8000-0000000000a1',
+    name: 'Tiro',
+    itemRef: LONGBOW.key,
+    attack: { v: 1, formula: '1d20 + DEX' },
+  };
+  const greatswordSwing: SavedAction = {
+    id: '00000000-0000-4000-8000-0000000000a2',
+    name: 'Golpe',
+    itemRef: GREATSWORD.key,
+    attack: { v: 1, formula: '1d20 + STR' },
+  };
+  const stacks = equipped(LONGBOW.key, GREATSWORD.key);
+  const at = (STR: number, DEX: number) =>
+    sheet({
+      ...fighter,
+      actions: [longbowShot, greatswordSwing],
+      attributes: { STR, DEX, CON: 10, INT: 10, WIS: 10, CHA: 10 },
+    });
+
+  it('a ranged weapon (ammunition) reads DEX, a melee weapon reads STR', () => {
+    expect(prepare(at(16, 12), `action:${longbowShot.id}:attack`, stacks).warnings).toEqual(HEAVY);
+    expect(prepare(at(16, 12), `action:${greatswordSwing.id}:attack`, stacks).warnings).toEqual([]);
+    expect(prepare(at(12, 16), `action:${longbowShot.id}:attack`, stacks).warnings).toEqual([]);
+    expect(prepare(at(12, 16), `action:${greatswordSwing.id}:attack`, stacks).warnings).toEqual(
+      HEAVY,
+    );
+  });
+});
+
+describe('sheetRoll: critical range only for Champions and only on weapon attacks', () => {
+  it('a non-Champion weapon attack has no critThreshold and no critRange', () => {
+    const prepared = prepare(sheet(fighter), `${dagger}:attack`);
+    expect(prepared).not.toHaveProperty('critThreshold');
+    expect(prepared).not.toHaveProperty('critRange');
+  });
+
+  it('a non-Champion saved action without a weapon: no warning', () => {
+    const punch: SavedAction = {
+      id: '00000000-0000-4000-8000-0000000000b1',
+      name: 'Soco',
+      attack: { v: 1, formula: '1d20 + STR' },
+    };
+    const prepared = prepare(sheet({ ...fighter, actions: [punch] }), `action:${punch.id}:attack`);
+    expect(prepared.warnings).toEqual([]);
+  });
+
+  it('a Champion saved action linked to an equipped non-weapon item: range 20 and the warning', () => {
+    const wave: SavedAction = {
+      id: '00000000-0000-4000-8000-0000000000b2',
+      name: 'Bugiganga',
+      itemRef: TRINKET.key,
+      attack: { v: 1, formula: '1d20 + 2' },
+    };
+    const champion = sheet({ ...fighter, subclass: 'Champion', actions: [wave] });
+    const prepared = prepare(champion, `action:${wave.id}:attack`, equipped(TRINKET.key));
+    expect(prepared.critThreshold).toBeUndefined();
+    expect(prepared.warnings).toEqual([{ code: 'crit-range-not-applied', from: 19 }]);
+  });
+});
+
+describe('sheetRoll: weapon proficiency the player changed', () => {
+  it('a fighter with "simple" turned off: the dagger attack has no PROF and warns', () => {
+    const off = sheet({
+      class: 'fighter',
+      level: 1,
+      proficiencies: { weapons: { off: ['simple'] } },
+    });
+    const prepared = prepare(off, `${dagger}:attack`);
+    expect(hasProf(prepared)).toBe(false);
+    expect(prepared.warnings).toContainEqual({ code: 'weapon-not-proficient' });
+  });
+
+  it('a wizard who added "martial": the greatsword attack adds PROF', () => {
+    const added = sheet({
+      class: 'wizard',
+      level: 1,
+      attributes: { STR: 16, DEX: 10, CON: 10, INT: 10, WIS: 10, CHA: 10 },
+      proficiencies: { weapons: { added: ['martial'] } },
+    });
+    const what = `action:gen:${GREATSWORD.key}:melee:attack`;
+    expect(hasProf(prepare(added, what, equipped(GREATSWORD.key)))).toBe(true);
+  });
+});
+
+describe('sheetRoll: the route input `what` is matched whole', () => {
+  it.each([
+    'save:STRX',
+    'xsave:STR',
+    'check:DEX ',
+    'skill:stealth!',
+    'my-skill:stealth',
+    `${dagger}:attackX`,
+    `x${dagger}:attack`,
+  ])('%j is unknown-roll', (what) => {
+    expect(codeOf(() => prepare(sheet(), what))).toBe('unknown-roll');
+  });
+
+  it('the damage line of a saved action with only an attack is unknown-roll', () => {
+    const onlyAttack: SavedAction = {
+      id: '00000000-0000-4000-8000-0000000000c1',
+      name: 'Só acerto',
+      attack: { v: 1, formula: '1d20 + 3' },
+    };
+    expect(
+      codeOf(() => prepare(sheet({ actions: [onlyAttack] }), `action:${onlyAttack.id}:damage:0`)),
+    ).toBe('unknown-roll');
   });
 });

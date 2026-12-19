@@ -54,9 +54,13 @@ describe('profile com client do usuário (Integration)', () => {
     const repo = new SupabaseProfileRepository(user.client);
 
     await expect(repo.create({ id: user.userId, fullName: 'Recreated' })).resolves.toBeUndefined();
-    await expect(repo.create({ id: other.userId, fullName: 'Forged' })).rejects.toThrow();
+    await expect(repo.create({ id: other.userId, fullName: 'Forged' })).rejects.toThrow(
+      'row-level security',
+    );
 
     expect((await repo.getById(user.userId))?.fullName).toBe('Recreated');
+    const forged = await admin.from('profile').select('id').eq('id', other.userId);
+    expect(forged.data).toEqual([]);
   });
 
   it('criar um perfil que já existe (primeiro login em duas abas) não é erro', async () => {
@@ -87,11 +91,16 @@ describe('profile com client do usuário (Integration)', () => {
   });
 
   it('dois usernames que só diferem por maiúsculas não convivem', async () => {
+    // The mixed-case name is one saved before the lowercase-only rule (the database refuses a new
+    // one), so it is set through the service role
     const name = `bia_${crypto.randomUUID().slice(0, 6)}`;
-    await new SupabaseProfileRepository(other.client).update({ id: other.userId, username: name });
+    await SupabaseFactory.createAdmin()
+      .from('profile')
+      .update({ username: name.toUpperCase() })
+      .eq('id', other.userId);
 
     const error = await new SupabaseProfileRepository(user.client)
-      .update({ id: user.userId, username: name.toUpperCase() })
+      .update({ id: user.userId, username: name })
       .catch((e) => e);
 
     expect(error).toBeInstanceOf(UserError);

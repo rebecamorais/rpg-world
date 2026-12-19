@@ -82,6 +82,10 @@ describe('RollReceipts', () => {
     (token) => expect(readAs(token)).toBe('roll_error_receipt_invalid'),
   );
 
+  it('a known kid with a signature of the wrong length is invalid, not a crypto error', () => {
+    expect(readAs(`${encode({ kid: 'a' })}.abc`)).toBe('roll_error_receipt_invalid');
+  });
+
   it('avisa quando uma escondida sai sem recibo, e só então', () => {
     const onKeyless = vi.fn();
     const none = new RollReceipts([], Date.now, onKeyless);
