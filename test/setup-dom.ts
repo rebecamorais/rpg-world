@@ -4,14 +4,16 @@ import { afterEach } from 'vitest';
 
 afterEach(() => cleanup());
 
-// jsdom lacks the pointer-capture and scrolling APIs Radix Select calls when it opens
-Element.prototype.hasPointerCapture ??= () => false;
-Element.prototype.releasePointerCapture ??= () => {};
-Element.prototype.scrollIntoView ??= () => {};
+// What Radix Select and Sonner call, always replaced, even where jsdom has its own. jsdom (31.1+)
+// throws on `setPointerCapture` for a pointer it isn't simulating, such as `fireEvent.pointerDown`
+Element.prototype.setPointerCapture = () => {};
+Element.prototype.hasPointerCapture = () => false;
+Element.prototype.releasePointerCapture = () => {};
+Element.prototype.scrollIntoView = () => {};
 
-// jsdom has no media queries: every query answers "doesn't match" (a phone-sized, touch-free
-// screen), unless a test stubs matchMedia itself
-window.matchMedia ??= (query: string) =>
+// Every media query answers "doesn't match" (a phone-sized, touch-free screen), unless a test stubs
+// matchMedia itself. Always replaced: jsdom's own (31.1+) answers for a 1024px desktop
+window.matchMedia = (query: string) =>
   ({
     matches: false,
     media: query,

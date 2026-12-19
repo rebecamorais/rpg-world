@@ -7,9 +7,6 @@ import { Dialog, DialogContent, DialogTitle } from '@frontend/components/ui/dial
 
 import { AppToasterClient } from './AppToasterClient';
 
-// Sonner captures the pointer to follow a swipe; jsdom has no pointer capture
-Element.prototype.setPointerCapture ??= () => {};
-
 function stubPhone(phone: boolean) {
   vi.spyOn(window, 'matchMedia').mockImplementation(
     (query: string) =>

@@ -11,9 +11,6 @@ vi.mock('next-intl/server', () => ({
     pt[namespace][key],
 }));
 
-// Sonner captures the pointer to follow a swipe; jsdom has no pointer capture
-Element.prototype.setPointerCapture ??= () => {};
-
 describe('AppToaster', () => {
   it('a região dos avisos tem o nome no idioma da página, não o "Notifications" do Sonner', async () => {
     renderWithProviders(await AppToaster());
