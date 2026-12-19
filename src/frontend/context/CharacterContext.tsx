@@ -192,7 +192,10 @@ export function CharacterProvider({
       await saveFields(patch, async (character, fields, base) => {
         // Key by key for the merged maps: a tap on one resource box doesn't resend the others
         // A tap that only spends sends the count, not the maximum around it (see splitPlay)
-        const changes = splitPlay(base, characterChanges(base, fields), options);
+        const changed = characterChanges(base, fields);
+        // A rest sends the slots even when they all look unspent here (see `everySlot`)
+        if (options?.everySlot && fields.spellSlots) changed.spellSlots = fields.spellSlots;
+        const changes = splitPlay(base, changed, options);
         if (Object.keys(changes).length > 0) await saveQuietly({ character, changes });
       });
     },
