@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SheetFieldset } from '@frontend/components/character/sheet/SheetFieldset';
 import { SheetSourceContext } from '@frontend/hooks/useSheetSource';
+import { characterChanges } from '@frontend/lib/character-changes';
 
 import { createDnD5eCharacter } from '@shared/systems/dnd5e/factory';
 import type { DnD5eCharacter } from '@shared/systems/dnd5e/types';
@@ -140,6 +141,36 @@ describe('CA da ficha', () => {
     expect(opener()).toHaveTextContent(t.automatic);
     expect(draft().acAutomatic).toBe(true);
     expect(isDirty()).toBe(false);
+  });
+
+  it('digitar um número na automática e esvaziar o campo volta para a automática, sem nada a salvar', async () => {
+    equip(MAIL);
+    const { draft } = renderBlock(automatic);
+    await userEvent.clear(field());
+    await userEvent.type(field(), '1');
+    expect(draft()).toMatchObject({ ac: 1, acAutomatic: false });
+    await userEvent.clear(field());
+    await userEvent.tab();
+    expect(field()).toHaveValue('16');
+    expect(opener()).toHaveTextContent(t.automatic);
+    expect(draft()).toMatchObject({ ac: 14, acAutomatic: true });
+    // The draft still holds the two fields, equal to what is saved: a save sends nothing
+    expect(characterChanges({ ...character, ...automatic } as DnD5eCharacter, draft())).toEqual({});
+  });
+
+  it('digitar um número e sair o deixa manual, e esvaziar depois mostra o erro como antes', async () => {
+    equip(MAIL);
+    const { draft } = renderBlock(automatic);
+    await userEvent.clear(field());
+    await userEvent.type(field(), '12');
+    await userEvent.tab();
+    expect(draft()).toMatchObject({ ac: 12, acAutomatic: false });
+    await userEvent.click(field());
+    await userEvent.clear(field());
+    await userEvent.tab();
+    expect(field()).toHaveValue('');
+    expect(opener()).toHaveTextContent(t.manual);
+    expect(draft()).toMatchObject({ ac: 12, acAutomatic: false });
   });
 
   it('esvaziar o campo da manual mostra o erro, como antes', async () => {
