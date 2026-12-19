@@ -383,17 +383,22 @@ function BoxRow({
   return (
     <li>
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 py-2">
-        <div className={cn('flex min-w-0 items-center gap-2', box.hidden && 'opacity-60')}>
+        {/* A hidden box dims its swatch and name; the muted line under it, which says "hidden", stays
+            whole: dimmed too, it fell under 4.5:1 */}
+        <div className="flex min-w-0 items-center gap-2">
           <span
             aria-hidden="true"
             style={box.color ? theme.style : undefined}
             className={cn(
               'bg-character-flare size-3 shrink-0 rounded-[2px]',
               box.color && theme.className,
+              box.hidden && 'opacity-60',
             )}
           />
           <div className="flex min-w-0 flex-col">
-            <span className="truncate text-sm font-semibold">{name}</span>
+            <span className={cn('truncate text-sm font-semibold', box.hidden && 'opacity-60')}>
+              {name}
+            </span>
             <span className="text-caption text-muted-foreground">
               {[
                 ...(own ? [t('own')] : []),
