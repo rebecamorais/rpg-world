@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { WEAPON_KINDS, type WeaponKind } from '../actions/weapon-bases';
 import { DAMAGE_TYPES } from '../content/creature.schema';
 import { EDITIONS } from '../content/editions';
 import { homebrewKey, parseHomebrewKey } from './homebrew-key';
@@ -55,6 +56,39 @@ export function weaponPropertyConflicts(properties: readonly string[]) {
   ];
 }
 
+/**
+ * Properties that only one kind of weapon has. Versatile is "to make a melee attack" and Reach adds
+ * to the reach of melee attacks, which a ranged weapon doesn't make; Ammunition is for a ranged
+ * attack, and in melee the weapon is an improvised one (SRD 5.1, pp. 64-65; 5.2.1, pp. 89-90).
+ */
+const KIND_CONFLICTS = [
+  { id: 'ranged-versatile', kind: 'ranged', codes: ['V'] },
+  { id: 'ranged-reach', kind: 'ranged', codes: ['R'] },
+  { id: 'melee-ammunition', kind: 'melee', codes: ['A'] },
+] as const satisfies readonly { id: string; kind: WeaponKind; codes: readonly WeaponProperty[] }[];
+
+/**
+ * A weapon makes a ranged attack by its Ammunition or by being Thrown, and its range comes with
+ * either (SRD 5.1, p. 65; 5.2.1, p. 90): a ranged weapon has one of them.
+ */
+const RANGED_ALONE = { id: 'ranged-alone', kind: 'ranged', codes: [] } as const;
+
+/**
+ * What is wrong with a weapon's properties for the kind saved with it. Only when it has one: this
+ * version's form never sends it, but a weapon saved by the version that asks for it (#419) keeps
+ * it when edited here, and must stay one that version would save. Without it, nothing: the
+ * properties rules above already cover what the kind assumed from them allows.
+ */
+function weaponKindConflicts(weapon: { properties: readonly string[]; weaponKind?: WeaponKind }) {
+  const { weaponKind: kind } = weapon;
+  if (!kind) return [];
+  const has = (code: string) => weapon.properties.includes(code);
+  return [
+    ...KIND_CONFLICTS.filter((rule) => rule.kind === kind && rule.codes.every(has)),
+    ...(kind === 'ranged' && !has('A') && !has('T') ? [RANGED_ALONE] : []),
+  ];
+}
+
 export const WEAPON_CATEGORIES = ['simple', 'martial'] as const;
 
 /** `1d8`, `2d6`, up to 99 dice of a real die, or a fixed number (the blowgun's `1`). */
@@ -66,6 +100,11 @@ const RANGE = /^(\d{1,4})\/(\d{1,4})$/;
 const weaponSchema = z
   .object({
     weaponCategory: z.enum(WEAPON_CATEGORIES),
+    /**
+     * Saved by the version that asks for it (#419); missing in every other weapon, and in what this
+     * version's form sends. Kept, never filled in here: see `assumedWeaponKind`.
+     */
+    weaponKind: z.enum(WEAPON_KINDS).optional(),
     damage: z.object({ dice, type: z.enum(DAMAGE_TYPES) }).strict(),
     versatile: dice.optional(),
     properties: z
@@ -120,7 +159,10 @@ export type HomebrewItemInput = z.infer<typeof homebrewItemStoredSchema>;
 /** What the form and the routes accept. */
 export const homebrewItemInputSchema = homebrewItemStoredSchema.superRefine(({ weapon }, ctx) => {
   if (!weapon) return;
-  for (const { id } of weaponPropertyConflicts(weapon.properties)) {
+  for (const { id } of [
+    ...weaponPropertyConflicts(weapon.properties),
+    ...weaponKindConflicts(weapon),
+  ]) {
     ctx.addIssue({ code: 'custom', path: ['weapon', 'properties'], message: id });
   }
   if (weapon.range && Number(RANGE.exec(weapon.range)?.[1]) === 0) {
