@@ -12,9 +12,13 @@ import type { MyParties } from '@backend/contexts/parties/domain/Party';
 import type { PartyView, RolePlayCard } from '@backend/contexts/parties/domain/PartyView';
 import { getSpellCatalog } from '@backend/contexts/spells';
 
+import {
+  calculatePassiveInsight,
+  calculatePassivePerception,
+  getModifier,
+} from '@shared/systems/dnd5e/calculations';
 import { matchClassId } from '@shared/systems/dnd5e/class-match';
 import type { ClassContent } from '@shared/systems/dnd5e/class-resources';
-import { SKILLS_CATALOG } from '@shared/systems/dnd5e/constants/skill';
 import type { SkillKey } from '@shared/systems/dnd5e/constants/skill';
 import type { AttributeKey, DnD5eCharacter } from '@shared/systems/dnd5e/types';
 import type { CharacterSummary } from '@shared/types/character';
@@ -34,21 +38,16 @@ const ATTRIBUTES: AttributeKey[] = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'];
 /** The XP that reaches each level the demo uses. */
 const XP_AT_LEVEL: Record<number, number> = { 3: 900, 4: 2700, 5: 6500 };
 
-const mod = (score: number) => Math.floor((score - 10) / 2);
-const proficiency = (level: number) => 2 + Math.floor((level - 1) / 4);
 const imageOf = (hero: Hero) => `/demo/pioneers/${hero.image}`;
 
 function buildCharacter(hero: Hero, sheet: Sheet, locale: DemoLocale): DnD5eCharacter {
   const attributes = Object.fromEntries(
     ATTRIBUTES.map((key, i) => [key, sheet.scores[i]]),
   ) as Record<AttributeKey, number>;
-  const bonus = proficiency(sheet.level);
   const skills: Partial<Record<SkillKey, { isProficient: boolean }>> = Object.fromEntries(
     sheet.skills.map((skill) => [skill, { isProficient: true }]),
   );
-  const passive = (skill: SkillKey) =>
-    10 + mod(attributes[SKILLS_CATALOG[skill].attribute]) + (skills[skill] ? bonus : 0);
-  const conMod = mod(attributes.CON);
+  const conMod = getModifier(attributes.CON);
   const hpMax = sheet.hitDie + conMod + (sheet.level - 1) * (sheet.hitDie / 2 + 1 + conMod);
   const character: DnD5eCharacter = {
     id: hero.slug,
@@ -70,7 +69,7 @@ function buildCharacter(hero: Hero, sheet: Sheet, locale: DemoLocale): DnD5eChar
     hpTemp: 0,
     ac: sheet.ac,
     speed: sheet.speed,
-    initiative: mod(attributes.DEX),
+    initiative: getModifier(attributes.DEX),
     hitDice: { die: `d${sheet.hitDie}`, spent: 0 },
     deathSaves: { successes: 0, failures: 0 },
     attributes,
@@ -78,7 +77,11 @@ function buildCharacter(hero: Hero, sheet: Sheet, locale: DemoLocale): DnD5eChar
     savingThrowProficiencies: Object.fromEntries(
       ATTRIBUTES.map((key) => [key, sheet.saves.includes(key)]),
     ) as Record<AttributeKey, boolean>,
-    passivePerception: passive('PERCEPTION'),
+    passivePerception: calculatePassivePerception(
+      attributes.WIS,
+      sheet.level,
+      Boolean(skills.PERCEPTION?.isProficient),
+    ),
     personalityTraits: hero.personality[locale],
     ideals: hero.ideals[locale],
     bonds: hero.bonds[locale],
@@ -219,7 +222,12 @@ export function buildDemoData(locale: DemoLocale): DemoData {
       bonds: c.bonds ?? null,
       flaws: c.flaws ?? null,
       passivePerception: c.passivePerception ?? 10,
-      passiveInsight: 10 + mod(c.attributes.WIS) + (c.skills.INSIGHT ? proficiency(c.level) : 0),
+      passiveInsight: calculatePassiveInsight(
+        c.attributes.WIS,
+        c.level,
+        Boolean(c.skills.INSIGHT?.isProficient),
+        Boolean(c.skills.INSIGHT?.expertise),
+      ),
     };
   });
 
