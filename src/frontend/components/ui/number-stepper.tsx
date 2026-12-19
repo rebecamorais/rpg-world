@@ -73,7 +73,8 @@ export function NumberStepper({
           max={max}
           onValueChange={onChange}
           className={cn(
-            'no-spinner h-6 w-10 border-none bg-transparent p-0 text-center font-mono text-sm font-bold tabular-nums shadow-none focus-visible:outline-none',
+            // pointer-coarse:text-base — iOS zooms the page on focusing a field under 16px
+            'no-spinner h-6 w-10 border-none bg-transparent p-0 text-center font-mono text-sm font-bold tabular-nums shadow-none focus-visible:outline-none pointer-coarse:text-base pointer-coarse:leading-none',
             isSm && 'h-5 w-8 text-xs',
           )}
         />
