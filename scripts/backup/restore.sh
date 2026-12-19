@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Restores a dump.sh folder into a NEW, empty Supabase project. Reads NEW_DB_URL from the environment.
-# Refuses a project that already has tables or users. Usage: scripts/backup/restore.sh <dump folder>
+# Refuses a project that already has tables, users or files. Usage: scripts/backup/restore.sh <dump folder>
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=scripts/backup/lib.sh
@@ -15,9 +15,8 @@ done
 (cd "$dump" && sha256sum --check --quiet SHA256SUMS) || die "the dump changed since it was made"
 
 export PSQL_URL="$NEW_DB_URL"
-used="$(run_psql "$dump" --quiet --tuples-only --no-align --set ON_ERROR_STOP=1 --command \
-  "SELECT (SELECT count(*) FROM pg_catalog.pg_tables WHERE schemaname = 'public') + (SELECT count(*) FROM auth.users)")"
-[ "$used" = "0" ] || die "the target already has tables or users: restore only into a new project"
+used="$(query "$CONTENT_SQL")"
+[ "$used" = "0" ] || die "the target already has tables, users, files or migrations: restore only into a new project"
 
 # One transaction: it restores everything or nothing. The order matters:
 #   1. no default privileges before the schema: a new project gives anon and authenticated full access to
@@ -32,7 +31,12 @@ for kind in TABLES FUNCTIONS SEQUENCES; do
   no_default_privileges+="ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public REVOKE ALL ON $kind FROM anon, authenticated, service_role;"
 done
 # terse: a COPY that fails would print the row, with someone's e-mail in it
+# The first command asks again if the project is empty, now inside the transaction: somebody may have
+# started to use it since.
+still_empty="SET LOCAL row_security = off; DO \$check\$ BEGIN IF ($CONTENT_SQL) <> 0 THEN
+  RAISE 'the target is no longer empty'; END IF; END \$check\$;"
 run_psql "$dump" --quiet --single-transaction --set ON_ERROR_STOP=1 --set VERBOSITY=terse --output /dev/null \
+  --command "$still_empty" \
   --file roles.sql \
   --command "$no_default_privileges" --file schema.sql \
   --command 'SET session_replication_role = replica' --file data.sql \
