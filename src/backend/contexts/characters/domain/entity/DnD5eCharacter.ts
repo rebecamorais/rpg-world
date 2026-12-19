@@ -34,6 +34,7 @@ export interface DnD5eCharacterOptions {
   classStr?: string;
   race?: string;
   ac?: number;
+  acAutomatic?: boolean;
   speed?: number;
   initiative?: number;
   skills?: Partial<Record<SkillKey, CharacterSkill>>;
@@ -69,7 +70,13 @@ export interface DnD5eCharacterOptions {
 export class DnD5eCharacter extends Character {
   public class: string;
   public race: string;
+  /** The AC typed by hand; never the calculated one. */
   public ac: number;
+  /**
+   * The sheet follows the calculated AC (`sheetArmorClass`), which is never stored. Absent on every
+   * sheet from before FICHA-12 and whenever a number is set by hand: then `ac` is the AC.
+   */
+  public acAutomatic?: true;
   public speed: number;
   public initiative: number;
   public hpTemp: number;
@@ -125,6 +132,7 @@ export class DnD5eCharacter extends Character {
     this.class = options.classStr ?? '';
     this.race = options.race ?? '';
     this.ac = options.ac ?? 10;
+    this.acAutomatic = options.acAutomatic === true ? true : undefined;
     this.speed = options.speed ?? 9; // metres: the SRD's 30 ft
     this.initiative = options.initiative ?? 0;
     this.hpTemp = options.hpTemp ?? 0;
@@ -173,6 +181,8 @@ export class DnD5eCharacter extends Character {
       class: this.class,
       race: this.race,
       ac: this.ac,
+      // Undefined leaves the key out of the row: a sheet with a typed AC never gets the mark
+      acAutomatic: this.acAutomatic,
       speed: this.speed,
       initiative: this.initiative,
       passivePerception: this.passivePerception,

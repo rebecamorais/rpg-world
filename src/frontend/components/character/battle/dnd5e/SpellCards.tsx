@@ -72,7 +72,7 @@ export function SpellCards({
 
   if (failed && spells.length === 0) {
     return (
-      <p role="alert" className="text-destructive text-sm">
+      <p role="alert" className="text-danger-flare text-sm">
         {t('spellsLoadError')}
       </p>
     );
@@ -126,7 +126,7 @@ export function SpellCards({
             {t('castingLoading')}
           </p>
         ) : castingFailed ? (
-          <p role="alert" className="text-destructive text-sm">
+          <p role="alert" className="text-danger-flare text-sm">
             {t('castingFailed')}
           </p>
         ) : (
@@ -323,7 +323,7 @@ function SpellRow({
         {tags.length > 0 && (
           <p className="text-caption text-muted-foreground">{tags.join(' · ')}</p>
         )}
-        {invalid && <p className="text-caption text-destructive">{tHomebrew('invalidData')}</p>}
+        {invalid && <p className="text-caption text-danger-flare">{tHomebrew('invalidData')}</p>}
       </div>
       {casting?.attack && !invalid && (
         <div className="w-full sm:w-auto sm:min-w-[9rem]">

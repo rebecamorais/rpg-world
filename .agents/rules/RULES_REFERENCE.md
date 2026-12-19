@@ -66,6 +66,7 @@ Só dois casos usam letra maiúscula: o que é **um componente React** (inclusiv
 - **Stack**: Uso mandatório de `next-intl` (ou similar compatível com Server Components) utilizando o hook `useTranslations`.
 - **Idiomas Suportados**: Inglês (`en`) e Português (`pt`), definidos em `src/i18n/routing.ts`. `en` é a fonte e `pt` está completo.
 - **Localização de Dicionários**: `messages/{en,pt,es,sv}.json`. `es` e `sv` vêm do Weblate e ainda não estão ativos; o que falta em uma língua é completado com o inglês (`src/i18n/messages.ts`). Não edite `es`/`sv` à mão.
+- **Componentes de cliente não importam `messages/*.json`**: o navegador receberia os arquivos inteiros em toda página. A exceção é a página de erro global (`app/global-error.tsx`), que fica fora do `next-intl` e lê uma cópia dos textos que usa (`errorPage` e `common.retry`, em `en` e `pt`) gerada em `src/frontend/constants/global-error-messages.generated.ts`. Depois de mudar esses textos em `en.json` ou `pt.json` (à mão ou pelo Weblate), rode `npm run messages:global-error`; o `global-error-messages.unit.test.ts` falha se a cópia ficar diferente.
 - **Convenção de Chaves**: Uso de `camelCase` para chaves de tradução, seguindo a hierarquia do componente (ex: `Common.buttons.save`).
 
 ### Exemplo Prático de Implementação (Padronizado)
