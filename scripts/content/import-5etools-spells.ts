@@ -28,6 +28,7 @@ import { VERSION, fetchJson } from './5etools-source';
 import {
   type FiveToolsSpell,
   extrasOf,
+  mainDamageType,
   toSpellData,
   toSpellId,
   toSpellMechanics,
@@ -59,7 +60,11 @@ async function complete51(phb: FiveToolsSpell[], srd51: SpellData[]) {
   );
 
   const spells = srd51.map(({ extraCastingTimes: _, mechanics: _old, ...kept }): SpellData => {
-    const data = { ...kept, ...mechanics.get(kept.id) };
+    const withMechanics = { ...kept, ...mechanics.get(kept.id) };
+    const data = {
+      ...withMechanics,
+      damageType: mainDamageType('srd-5.1', kept.id, kept.damageType, withMechanics.mechanics),
+    };
     const { extraCastingTimes } = extras.get(data.id) ?? {};
     if (!extraCastingTimes) return data;
     // In the schema's order, next to the first casting time
@@ -102,9 +107,12 @@ async function main() {
     const classes = Object.keys(byBook)
       .map((c) => c.toLowerCase())
       .sort();
+    const data = toSpellData(s, classes, previous.get(toSpellId(s)));
+    const mechanics = toSpellMechanics('srd-5.2', s, coverage['srd-5.2']);
     return spellDataSchema.parse({
-      ...toSpellData(s, classes, previous.get(toSpellId(s))),
-      ...toSpellMechanics('srd-5.2', s, coverage['srd-5.2']),
+      ...data,
+      damageType: mainDamageType('srd-5.2', data.id, data.damageType, mechanics.mechanics),
+      ...mechanics,
     });
   });
   const texts = Object.fromEntries(

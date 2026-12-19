@@ -1,6 +1,10 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { type FiveToolsSpell, toSpellMechanics } from './5etools-spells';
+import type { SpellData } from '@shared/systems/dnd5e/content/spell.schema';
+
+import { type FiveToolsSpell, mainDamageType, toSpellMechanics } from './5etools-spells';
 import { diceLeftOut, hasRollSigns, mechanicsFromText } from './spell-mechanics';
 import { pdfSpells } from './srd-pdf-spells';
 
@@ -182,6 +186,59 @@ describe('magias no texto do PDF do SRD', () => {
         text: expect.stringContaining('It takes 1d10 Fire damage.'),
       },
       'Flame Strike': { page: 132, level: 5, text: expect.stringContaining('It burns.') },
+    });
+  });
+});
+
+describe('o tipo de dano da magia concorda com a mecânica', () => {
+  const fire = { kind: 'damage', damageType: 'fire', formula: '1d6' } as const;
+  const cold = { kind: 'damage', damageType: 'cold', formula: '1d6' } as const;
+
+  it('o tipo curado fica quando é de uma linha de dano; senão, o da primeira linha', () => {
+    expect(mainDamageType('srd-5.2', 'x', 'cold', { effects: [fire, cold] })).toBe('cold');
+    expect(mainDamageType('srd-5.2', 'x', null, { effects: [fire, cold] })).toBe('fire');
+    expect(mainDamageType('srd-5.2', 'x', 'acid', { effects: [fire] })).toBe('fire');
+  });
+
+  it('sem linha de dano (dano só depois, ou condicional), o tipo curado fica', () => {
+    expect(
+      mainDamageType('srd-5.2', 'x', 'psychic', { effects: [], partial: ['later-effect'] }),
+    ).toBe('psychic');
+    expect(mainDamageType('srd-5.2', 'x', 'psychic', undefined)).toBe('psychic');
+  });
+
+  it('Raio do Enfraquecimento do 5.1 não causa dano: sem tipo', () => {
+    expect(mainDamageType('srd-5.1', 'ray-of-enfeeblement', 'force', undefined)).toBeNull();
+  });
+
+  describe.each(['srd-5.1', 'srd-5.2'] as const)('nos arquivos de %s', (source) => {
+    const spells = JSON.parse(
+      readFileSync(
+        path.join(import.meta.dirname, `../../content/dnd5e/${source}/spells.json`),
+        'utf8',
+      ),
+    ) as SpellData[];
+
+    it('com dano na mecânica, o tipo da magia é um dos das linhas de dano', () => {
+      const wrong = spells.filter(({ mechanics, damageType }) => {
+        const types = (mechanics?.effects ?? []).flatMap((e) =>
+          e.kind === 'damage' ? [e.damageType] : [],
+        );
+        return types.length > 0 && !(damageType && (types as string[]).includes(damageType));
+      });
+      expect(wrong.map(({ id }) => id)).toEqual([]);
+    });
+
+    it('com tipo e sem linha de dano, a mecânica diz por que (dano depois ou condicional)', () => {
+      const wrong = spells.filter(({ mechanics, damageType }) => {
+        if (!damageType || !mechanics) return false;
+        const hasDamage = mechanics.effects.some((e) => e.kind === 'damage');
+        const explained = mechanics.partial?.some(
+          (r) => r === 'later-effect' || r === 'conditional-effect',
+        );
+        return !hasDamage && !explained;
+      });
+      expect(wrong.map(({ id }) => id)).toEqual([]);
     });
   });
 });

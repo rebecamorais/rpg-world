@@ -359,3 +359,29 @@ export function toSpellMechanics(
   if (wrong.length) throw new Error(`${source} ${id}: ${wrong.join(', ')}`);
   return { mechanics };
 }
+
+/**
+ * Spells whose curated damage type (carried over from the 5.1 files) names damage the SRD text
+ * doesn't have: Ray of Enfeeblement only halves the target's weapon damage.
+ */
+const NO_DAMAGE_TYPE: readonly string[] = ['srd-5.1:ray-of-enfeeblement'];
+
+/**
+ * The spell's main damage type, kept in step with its `mechanics`: the type of the first damage
+ * line when the block has one and the curated type isn't any of them, none for a spell in
+ * `NO_DAMAGE_TYPE`, and the curated one otherwise (a spell whose damage is only later or
+ * conditional has no damage line, and keeps its type).
+ */
+export function mainDamageType(
+  source: SpellSourceId,
+  id: string,
+  current: SpellData['damageType'],
+  mechanics: SpellMechanics | undefined,
+): SpellData['damageType'] {
+  if (NO_DAMAGE_TYPE.includes(`${source}:${id}`)) return null;
+  const types = (mechanics?.effects ?? []).flatMap((effect) =>
+    effect.kind === 'damage' ? [effect.damageType] : [],
+  );
+  if (types.length === 0 || (current && (types as string[]).includes(current))) return current;
+  return types[0];
+}
