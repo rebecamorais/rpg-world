@@ -85,6 +85,22 @@ describe('dnd5eSheetMapper', () => {
     });
     expect(json.system).toBe('dnd5e');
   });
+
+  // The PUT schema accepts 0 for all three; a Shrieker sheet has speed 0
+  it.each(['speed', 'ac', 'passivePerception'])('%s saved as 0 reads back as 0', (key) => {
+    const json = dnd5eSheetMapper.fromRow(row({ system_data: { [key]: 0 } }), common()).toJSON();
+    expect((json as Record<string, unknown>)[key]).toBe(0);
+  });
+
+  it('a null value still reads as the default', () => {
+    const system_data = { speed: null, ac: null, passivePerception: null };
+    const json = dnd5eSheetMapper.fromRow(row({ system_data }), common()).toJSON();
+    expect(json as Record<string, unknown>).toMatchObject({
+      speed: 30,
+      ac: 10,
+      passivePerception: 10,
+    });
+  });
 });
 
 describe('sheetMapperFor', () => {
@@ -111,7 +127,7 @@ describe('CA automática na linha do banco', () => {
   });
 
   it.each([
-    [0, 10],
+    [0, 0],
     [undefined, 10],
     [17, 17],
   ])('CA digitada salva %s abre como %s, o mesmo que o combate mostra', (ac, shown) => {

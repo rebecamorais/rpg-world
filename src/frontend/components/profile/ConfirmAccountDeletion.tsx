@@ -18,6 +18,7 @@ import {
   CardTitle,
 } from '@frontend/components/ui/card';
 import { useErrorMessage } from '@frontend/hooks/useErrorMessage';
+import { clearAllRollStorage } from '@frontend/lib/rolls/roll-history';
 
 interface ConfirmAccountDeletionProps {
   /** What the link points at; null when it expired, was used or was replaced. */
@@ -44,8 +45,9 @@ export function ConfirmAccountDeletion({ account, token, signedIn }: ConfirmAcco
     try {
       await rpgWorldApi.post('/api/account/delete', { token });
       // A full page load, like useAuth: the session cookie changed, so the layout and the query
-      // cache of whoever is signed in on this browser must not survive
-
+      // cache of whoever is signed in on this browser must not survive. Nor do the rolls kept in
+      // this browser, as on sign out: nothing would ever read (and expire) them again
+      clearAllRollStorage();
       window.location.assign(localizedHref('/?accountDeleted=1', locale));
     } catch (err) {
       setError(getErrorMessage(err));

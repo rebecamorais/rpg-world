@@ -22,6 +22,7 @@ import { StatBlock } from '@frontend/components/ui/stat-block';
 import {
   useCharacterActions,
   useCharacterMeta,
+  useHpCeiling,
   useLoadedCharacter,
 } from '@frontend/context/CharacterContext';
 import { useClassBasics } from '@frontend/hooks/useClassBasics';
@@ -240,6 +241,7 @@ const ResourceGrid = ({
   const tm = useTranslations('magicSystem');
   const character = useLoadedCharacter();
   const { saveNow } = useCharacterActions();
+  const hpCeiling = useHpCeiling();
   const { id } = useCharacterMeta();
   const { readOnly } = useSheetSource(id);
   // Kept out of the cards: switching the magic system swaps the card, which would close it
@@ -256,9 +258,15 @@ const ResourceGrid = ({
       id="sheet-hp"
       currentHp={character.hpCurrent ?? 0}
       maxHp={character.hpMax || 1}
+      hpCeiling={hpCeiling}
       tempHp={character.hpTemp ?? 0}
-      // Play, not editing: saved at once like the Adjust HP, never left in the draft
-      onHpChange={(field, value) => saveNow({ [field]: value }).catch(ignore)}
+      // Play, not editing: saved at once like the Adjust HP, never left in the draft. Up to the
+      // saved max, where the server caps it
+      onHpChange={(field, value) =>
+        saveNow({ [field]: field === 'hpCurrent' ? Math.min(value, hpCeiling) : value }).catch(
+          ignore,
+        )
+      }
       action={<CardConfigButton label={t('configureHp')} onClick={() => setConfig('hp')} />}
       footer={
         !readOnly && (

@@ -21,7 +21,9 @@ export interface HomebrewKind<Input extends { name: string }, Dto> {
   toDto(entry: HomebrewEntry): Dto;
 }
 
-const updatedAtSchema = z.string().min(1).max(40).optional();
+// The version the form loaded, as the database sent it: compared there as a timestamp, so
+// anything else is refused here, not by the database (a 500). The edit routes check the same
+const updatedAtSchema = z.iso.datetime({ offset: true }).optional();
 
 /**
  * A person's homebrew of one kind (plan 2026-10-15-conteudo-e-homebrew, step 4): private to them

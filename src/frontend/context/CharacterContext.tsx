@@ -35,6 +35,8 @@ export interface CharacterState {
   character: DnD5eCharacter | null;
   /** Edits not saved yet. */
   isDirty: boolean;
+  /** The server copy, without the edits: what a play save (`saveNow`) is checked against. */
+  saved?: DnD5eCharacter | null;
 }
 
 export interface CharacterActions {
@@ -162,7 +164,10 @@ export function CharacterProvider({
     if (conflictRef.current) void reload();
   }, [discard, reload]);
 
-  const state = useMemo(() => ({ character: draft, isDirty }), [draft, isDirty]);
+  const state = useMemo(
+    () => ({ character: draft, isDirty, saved: fetched ?? null }),
+    [draft, isDirty, fetched],
+  );
   const actions = useMemo(
     () => ({ update, save, saveNow, discard: discardEdits, reload }),
     [update, save, saveNow, discardEdits, reload],
@@ -194,4 +199,14 @@ export function useLoadedCharacter(): DnD5eCharacter {
   const { character } = useCharacterState();
   if (!character) throw new Error('The character has not loaded yet');
   return character;
+}
+
+/**
+ * The most hit points play can set. The server caps the HP at its saved max, so a raised max still
+ * waiting in the draft doesn't count until it is saved; a lowered one counts at once.
+ */
+export function useHpCeiling(): number {
+  const { character, saved } = useCharacterState();
+  const draftMax = character?.hpMax || 1;
+  return Math.min(draftMax, saved?.hpMax || draftMax);
 }
