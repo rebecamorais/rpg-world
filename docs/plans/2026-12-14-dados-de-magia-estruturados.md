@@ -164,3 +164,7 @@ Nenhum número do 5etools diferia do PDF, então não houve `SRD_FIXES` de mecâ
 ### Achado fora do escopo
 
 O texto em inglês **servido** de algumas magias de 2014 não é o do PDF (a primeira fonte do 5.1 era outra). Duas atrapalham a leitura da mecânica: Imobilizar Monstro ("make a saving throw of Wisdom") e Despedaçar ("for each level of higher spell slot 2"). Os blocos delas vêm do PDF. Uma comparação simples aponta umas 59 magias com alguma diferença, muitas só de uma palavra. Corrigir mexe nas traduções e pede um PR próprio.
+
+### O tipo de dano da magia concorda com a mecânica
+
+O `damageType` de cima de cada magia (o filtro de dano usa) vem do 5.1 curado e não era conferido com o bloco. Sete discordavam do texto do SRD: Tempestade de Vingança e Muralha de Vento nas duas edições (tinham `null` e causam dano de trovão e de concussão), Invocar Feérico e Contágio de 2024 (psíquico e necrótico) e Raio do Enfraquecimento de 2014 (tinha `force`, mas a magia não causa dano). O importador agora fixa o tipo pela primeira linha de dano do bloco quando o tipo curado não é de nenhuma delas (`mainDamageType`, em `scripts/content/5etools-spells.ts`) e tem uma lista curta de magias sem tipo; o `spell-mechanics.unit.test.ts` falha se um arquivo voltar a discordar. Magia com dano só depois ou condicional (sem linha de dano, com `partial`) mantém o tipo curado.
