@@ -158,6 +158,23 @@ describe('rollSheetOf: a classe por uma função só', () => {
   });
 });
 
+describe('o estado do pacto chega à rota', () => {
+  it('os recursos salvos vão para a ficha de rolagem, igual ao retrato do DTO', () => {
+    const entity = character({
+      classStr: 'warlock',
+      level: 5,
+      edition: '2014',
+      resources: { 'class:warlock:pact-slots': { used: 1 } },
+    });
+    expect(rollSheetOfCharacter(entity).resources).toEqual({
+      'class:warlock:pact-slots': { used: 1 },
+    });
+    expect(rollSheetOfCharacter(entity)).toEqual(
+      rollSheetOf(entity.toJSON() as unknown as Parameters<typeof rollSheetOf>[0]),
+    );
+  });
+});
+
 describe('checkDisplay', () => {
   it('o total sem o d20, com a meia proficiência à parte', () => {
     const bard = rollSheetOfCharacter(character({ classStr: 'bard', level: 2, edition: '2014' }));

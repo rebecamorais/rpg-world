@@ -102,11 +102,11 @@ function rowOf(sheet: Pick<Sheet, 'spellSlots'>, spellLevel: number) {
  * character's slots stay by hand, in `spellSlots`.
  */
 function pactRule(
-  { class: className, edition, level }: Pick<Sheet, 'class' | 'edition' | 'level'>,
+  { edition, level, multiclass }: Pick<Sheet, 'edition' | 'level'> & { multiclass: boolean },
   content: ClassResourcesContent | null,
 ) {
   if (!content || content.edition !== edition || !followsClass('pactSlots', edition)) return null;
-  if (matchClassIds(className).length > 1) return null;
+  if (multiclass) return null;
   const resource = content.resources.find(({ unit }) => unit === 'spell-slots');
   const pact = pactMagic(content.resources, level);
   if (!resource || !pact) return null;
@@ -120,7 +120,7 @@ function pactRule(
 
 /** The sheet's pact slots; null when its class gives none, or when it tracks spell points instead. */
 export function pactSlotsOf(sheet: Sheet, content: ClassResourcesContent | null): PactSlots | null {
-  const rule = pactRule(sheet, content);
+  const rule = pactRule({ ...sheet, multiclass: matchClassIds(sheet.class).length > 1 }, content);
   if (!rule || magicSystemOf(sheet) === 'points') return null;
   const saved = readState(sheet, rule.key);
   const max = saved?.max ?? rule.classMax;
@@ -134,6 +134,27 @@ export function pactSlotsOf(sheet: Sheet, content: ClassResourcesContent | null)
   };
 }
 
+/**
+ * The level the roll offers for the sheet's separate pact slots, as the roll sheet knows the sheet
+ * (no class text): `null` when they aren't separate (no pact state, or kept together), or nothing
+ * for a sheet on spell points; `{ level: null }` when they are separate and the maximum is 0.
+ * What was used doesn't matter: rolling spends nothing, and people mark the slot before rolling.
+ */
+export function separatePactLevel(
+  sheet: Pick<Sheet, 'edition' | 'level' | 'resources'> & {
+    multiclass?: boolean;
+    castsWithPoints?: boolean;
+  },
+  content: ClassResourcesContent | null,
+): { level: number | null } | null {
+  if (sheet.castsWithPoints) return null;
+  const rule = pactRule({ ...sheet, multiclass: sheet.multiclass === true }, content);
+  if (!rule) return null;
+  const saved = readState(sheet, rule.key);
+  if (!saved || saved.hidden) return null;
+  return { level: (saved.max ?? rule.classMax) > 0 ? rule.spellLevel : null };
+}
+
 /** The magic the sheet tracks, as `magicSystemOf`, with pact slots of their own counting as slots. */
 export const sheetMagicSystem = (sheet: Sheet, pact: PactSlots | null): MagicSystem | null =>
   magicSystemOf(sheet) ?? (pact?.separate ? 'slots' : null);
@@ -143,7 +164,7 @@ export function initialPactState(
   sheet: Pick<Sheet, 'class' | 'edition' | 'level'>,
   content: ClassResourcesContent | null,
 ): Record<string, ResourceState> | undefined {
-  const rule = pactRule(sheet, content);
+  const rule = pactRule({ ...sheet, multiclass: matchClassIds(sheet.class).length > 1 }, content);
   return rule ? { [rule.key]: { used: 0 } } : undefined;
 }
 
