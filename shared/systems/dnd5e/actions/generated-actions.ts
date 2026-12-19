@@ -24,6 +24,10 @@ export interface WeaponItem {
    * proficiency covers it. Ignored for an SRD weapon, which the table already knows.
    */
   weaponCategory?: 'simple' | 'martial' | null;
+  /** A magic weapon's bonus to its attack and damage rolls. */
+  weaponBonus?: number;
+  /** The weapon's magic, its bonus included, only works for someone attuned to it. */
+  attunement?: true;
   /** Homebrew whose saved data is damaged: it shows what could be read, and nothing rolls from it. */
   homebrew?: { invalid?: true };
 }
@@ -56,6 +60,8 @@ export interface GeneratedAction {
   /** The item's property codes, shown as reminders where they don't change the formula. */
   properties: string[];
   mastery?: string;
+  /** The weapon's bonus left out of the formulas: it needs attunement, which no sheet tracks. */
+  attunementBonus?: number;
 }
 
 const isMartialWith = (properties: readonly string[], wanted: readonly string[]) =>
@@ -110,7 +116,8 @@ function formsOf(item: WeaponItem): ActionForm[] {
 /**
  * One action per way of using the weapon (melee, ranged, thrown), each with the default attack
  * (`1d20 + [PROF] + <ability>`) and damage (`<item dice> + <ability>`, the versatile dice as a
- * second line of the melee one). An item without damage, or with damaged data, generates
+ * second line of the melee one). A magic weapon's bonus is added to both, unless it needs
+ * attunement: the sheet doesn't track it, so the action says the number instead. An item without damage, or with damaged data, generates
  * nothing.
  */
 export function generateActions(
@@ -138,16 +145,17 @@ export function generateActions(
   const finesse =
     item.properties.includes('F') || (martialArts !== null && isMonkWeapon(item, martialArts));
   const properties = finesse ? ['F'] : item.properties;
+  const bonus = item.weaponBonus && !item.attunement ? ` + ${item.weaponBonus}` : '';
 
   return formsOf(item).map((form) => {
     const ability = attackAbility({ properties, form, attributes });
     const lines: ActionDamage[] = [
-      { v: 1, formula: `${damage.dice} + ${ability}`, type: damage.type },
+      { v: 1, formula: `${damage.dice} + ${ability}${bonus}`, type: damage.type },
     ];
     if (form === 'melee' && item.versatile && item.properties.includes('V')) {
       lines.push({
         v: 1,
-        formula: `${item.versatile} + ${ability}`,
+        formula: `${item.versatile} + ${ability}${bonus}`,
         type: damage.type,
         versatile: true,
       });
@@ -159,12 +167,13 @@ export function generateActions(
       proficient,
       attack: {
         v: 1,
-        formula: proficient ? `1d20 + PROF + ${ability}` : `1d20 + ${ability}`,
+        formula: `1d20 + ${proficient ? 'PROF + ' : ''}${ability}${bonus}`,
         ability: finesse ? 'auto' : ability,
       },
       damage: lines,
       properties: item.properties,
       ...(item.mastery && { mastery: item.mastery }),
+      ...(item.weaponBonus && item.attunement && { attunementBonus: item.weaponBonus }),
     };
   });
 }

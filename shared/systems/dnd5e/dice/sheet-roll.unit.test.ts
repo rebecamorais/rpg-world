@@ -143,6 +143,30 @@ describe('sheetRoll: ações', () => {
     expect(prepared.warnings).toEqual([{ code: 'weapon-not-proficient' }]);
   });
 
+  it('arma mágica: o bônus soma sem sintonização e vira aviso com ela, no acerto e no dano', () => {
+    const magic = (fields: Partial<WeaponItem>) => {
+      const item = { ...DAGGER, ...fields };
+      const sources = { stacks: equipped(item.key), items: () => item };
+      const rules = sheetRules(sheet(fighter), classes);
+      const [action] = battleActions(sheet(fighter), rules, sources);
+      return {
+        attack: attackBonus(sheet(fighter), action, rules, sources),
+        damage: damageText(sheet(fighter), `${dagger}:damage:0`, rules, sources),
+        warnings: ['attack', 'damage:0'].map(
+          (rolled) =>
+            sheetRoll(sheet(fighter), `${dagger}:${rolled}`, { classes, ...sources }).warnings,
+        ),
+      };
+    };
+    expect(magic({ weaponBonus: 1 })).toEqual({ attack: 6, damage: '1d4+4', warnings: [[], []] });
+    const warning = { code: 'weapon-bonus-not-applied', bonus: 2 };
+    expect(magic({ weaponBonus: 2, attunement: true })).toEqual({
+      attack: 5,
+      damage: '1d4+3',
+      warnings: [[warning], [warning]],
+    });
+  });
+
   it('attackBonus é o que a rolagem soma ao dado', () => {
     const sources = { stacks: equipped(DAGGER.key), items };
     for (const s of [sheet(fighter), sheet()]) {

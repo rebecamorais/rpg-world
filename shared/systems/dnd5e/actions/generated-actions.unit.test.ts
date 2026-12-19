@@ -283,4 +283,36 @@ describe('Artes Marciais do monge: armas de monge usam o maior de FOR e DES', ()
       ability: 'STR',
     });
   });
+
+  it('arma de monge mágica: DES e o bônus juntos', () => {
+    const [melee] = monk(
+      weapon('mace-of-smiting', { versatile: '1d10', properties: ['V'], weaponBonus: 1 }),
+      '2024',
+    );
+    expect(melee.attack.formula).toBe('1d20 + PROF + DEX + 1');
+    expect(melee.damage.map((line) => line.formula)).toEqual(['1d8 + DEX + 1', '1d10 + DEX + 1']);
+  });
+});
+
+describe('bônus de arma mágica', () => {
+  it('sem sintonização, entra no ataque e em cada linha de dano', () => {
+    const [melee] = forms(
+      weapon('mace-of-smiting', { versatile: '1d10', properties: ['V'], weaponBonus: 1 }),
+    );
+    expect(melee.attack.formula).toBe('1d20 + PROF + STR + 1');
+    expect(melee.damage.map((line) => line.formula)).toEqual(['1d8 + STR + 1', '1d10 + STR + 1']);
+    expect(melee).not.toHaveProperty('attunementBonus');
+  });
+
+  it('com sintonização, fica fora da conta e a ação diz qual é', () => {
+    const [melee] = forms(weapon('sun-blade', { weaponBonus: 2, attunement: true }));
+    expect(melee.attack.formula).not.toContain('+ 2');
+    expect(melee.damage[0].formula).toBe('1d8 + STR');
+    expect(melee.attunementBonus).toBe(2);
+  });
+
+  it('sintonização sem bônus não diz nada', () => {
+    const [melee] = forms(weapon('mace-of-terror', { attunement: true }));
+    expect(melee).not.toHaveProperty('attunementBonus');
+  });
 });
