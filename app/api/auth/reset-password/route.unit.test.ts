@@ -30,7 +30,7 @@ describe('POST /api/auth/reset-password', () => {
   });
 
   it('repassa o cookie da prova e a nova senha, e apaga o cookie', async () => {
-    api.authApi.resetPassword.mockResolvedValue({ success: true });
+    api.authApi.resetPassword.mockResolvedValue({ changed: true });
 
     const res = await POST(
       post({ newPassword: 'new-secret' }, 'rpgworld-recovery=the-proof'),
@@ -46,6 +46,27 @@ describe('POST /api/auth/reset-password', () => {
       'rpgworld-recovery',
       '',
       expect.objectContaining({ maxAge: 0, httpOnly: true, path: '/' }),
+    );
+  });
+
+  it('na mesma senha, devolve o erro e renova o cookie com a validade que sobrava', async () => {
+    api.authApi.resetPassword.mockResolvedValue({
+      changed: false,
+      proof: 'renewed',
+      maxAgeSeconds: 420,
+    });
+
+    const res = await POST(
+      post({ newPassword: 'same-secret' }, 'rpgworld-recovery=old'),
+      routeContext(),
+    );
+
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({ error: UserErrorCodes.UPDATE_PASSWORD_SAME });
+    expect(cookieStore.set).toHaveBeenCalledWith(
+      'rpgworld-recovery',
+      'renewed',
+      expect.objectContaining({ maxAge: 420, httpOnly: true }),
     );
   });
 

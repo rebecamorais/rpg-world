@@ -3,6 +3,10 @@ import { UserError, UserErrorCodes } from '../domain/UserError';
 import { AuthRepository } from '../domain/auth.repo';
 import { RecoveryProofs } from '../domain/recovery-proof';
 
+/** The password was already the account's: nothing changed, and the proof moves on with it. */
+export type ResetPasswordResult =
+  { changed: true } | { changed: false; proof: string; maxAgeSeconds: number };
+
 export interface ResetPasswordInput {
   /** The recovery cookie's value, as the browser sent it. */
   proof: string | undefined;
@@ -23,7 +27,10 @@ export class ResetPasswordUseCase {
     private readonly emailService: EmailService,
   ) {}
 
-  async execute(input: ResetPasswordInput, forgotPasswordLink: string): Promise<void> {
+  async execute(
+    input: ResetPasswordInput,
+    forgotPasswordLink: string,
+  ): Promise<ResetPasswordResult> {
     if (!input.newPassword) {
       throw new UserError(UserErrorCodes.UPDATE_PASSWORD_REQUIRED);
     }
@@ -45,7 +52,17 @@ export class ResetPasswordUseCase {
 
     // The admin API doesn't refuse the same password, as the session did
     if (await this.authRepository.verifyPassword(user.email, input.newPassword)) {
-      throw new UserError(UserErrorCodes.UPDATE_PASSWORD_SAME);
+      // That sign-in touched the account, which would kill the proof: the person's next, valid
+      // attempt must still work, within the same 15 minutes
+      const renewed = this.recoveryProofs.renew(
+        input.proof,
+        user.id,
+        sessionId,
+        version,
+        await this.authRepository.getAccountVersion(user.id),
+      );
+      if (!renewed) throw new UserError(UserErrorCodes.AUTH_LINK_EXPIRED);
+      return { changed: false, ...renewed };
     }
 
     await this.authRepository.updatePassword(user.id, input.newPassword);
@@ -56,5 +73,6 @@ export class ResetPasswordUseCase {
     } catch (error) {
       console.error('Failed to send the password changed e-mail:', (error as Error).name);
     }
+    return { changed: true };
   }
 }

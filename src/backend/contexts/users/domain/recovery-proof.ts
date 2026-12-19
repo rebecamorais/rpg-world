@@ -52,6 +52,27 @@ export class RecoveryProofs {
     return `${exp}.${this.sign(userId, sessionId, version, exp)}`;
   }
 
+  /**
+   * The same proof moved to the account's new state, with the ORIGINAL expiry (it never extends
+   * the window). For an answer that changes the state without changing the password (the same-
+   * password check signs in, which touches the account). Null unless `proof` is valid for the old
+   * state.
+   */
+  renew(
+    proof: string | undefined,
+    userId: string,
+    sessionId: string,
+    version: string,
+    newVersion: string,
+  ): { proof: string; maxAgeSeconds: number } | null {
+    if (!this.verify(proof, userId, sessionId, version)) return null;
+    const exp = Number(proof!.split('.')[0]);
+    return {
+      proof: `${exp}.${this.sign(userId, sessionId, newVersion, exp)}`,
+      maxAgeSeconds: Math.max(1, Math.ceil((exp - this.now()) / 1000)),
+    };
+  }
+
   /** Whether `proof` was issued here for exactly this account, session and account state, and hasn't expired. */
   verify(proof: string | undefined, userId: string, sessionId: string, version: string): boolean {
     if (!proof || proof.length > 200) return false;

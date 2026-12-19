@@ -47,6 +47,39 @@ test('esqueci a senha: link por e-mail, nova senha e login com ela', async ({ pa
   expect(stillNew.ok()).toBe(true);
 });
 
+test('esqueci a senha: digitar a senha atual avisa e a próxima tentativa ainda vale', async ({
+  page,
+}) => {
+  const user = await createUser('recovery-same');
+  await page.goto('/forgot-password');
+  await (await hydrated(page.getByLabel('Email'))).fill(user.email);
+  const submit = page.getByRole('button', { name: 'Send recovery email' });
+  await expect(submit).toBeEnabled({ timeout: 15_000 });
+  await submit.click();
+  await expect(page.getByRole('heading', { name: 'Email sent' })).toBeFocused();
+  await page.goto(linkIn(await waitForEmail(user.email), '/api/auth/confirm'));
+
+  // The password it already has: refused, on its field, nothing changes
+  const field = await hydrated(page.getByLabel('New password', { exact: true }));
+  await field.fill(PASSWORD);
+  await page.getByLabel('Confirm new password').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Update password' }).click();
+  await expect(field).toHaveAttribute('aria-invalid', 'true');
+  await expect(page).toHaveURL(/\/reset-password$/);
+
+  // Then a new one: the link is still good (it did not "expire" with the first try)
+  await field.fill(NEW_PASSWORD);
+  await page.getByLabel('Confirm new password').fill(NEW_PASSWORD);
+  await page.getByRole('button', { name: 'Update password' }).click();
+  await expect(page).toHaveURL(/\/characters$/);
+  await expect.poll(() => waitForEmail(user.email)).toContain('Sua senha foi alterada');
+
+  const login = await page.request.post('/api/auth/login', {
+    data: { email: user.email, password: NEW_PASSWORD },
+  });
+  expect(login.ok()).toBe(true);
+});
+
 test('uma sessão comum não troca a senha pela tela de recuperação', async ({ page, user }) => {
   await page.goto('/reset-password');
   await expect(page.getByRole('heading', { name: 'This link no longer works' })).toBeVisible();

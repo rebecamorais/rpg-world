@@ -37,6 +37,30 @@ describe('RecoveryProofs', () => {
     expect(proofs.verify(proof, 'user-1', 'session-1', 'v1')).toBe(false);
   });
 
+  it('renova a prova para o estado novo sem estender a validade', () => {
+    clock = 1_000_000;
+    const proof = proofs.issue('user-1', 'session-1', 'v1');
+    clock += 5 * 60 * 1000;
+
+    const renewed = proofs.renew(proof, 'user-1', 'session-1', 'v1', 'v2')!;
+
+    expect(proofs.verify(renewed.proof, 'user-1', 'session-1', 'v2')).toBe(true);
+    expect(proofs.verify(renewed.proof, 'user-1', 'session-1', 'v1')).toBe(false);
+    expect(renewed.maxAgeSeconds).toBe(10 * 60);
+    // Same expiry: it dies when the original would have
+    clock = 1_000_000 + RECOVERY_PROOF_TTL_MS;
+    expect(proofs.verify(renewed.proof, 'user-1', 'session-1', 'v2')).toBe(false);
+  });
+
+  it('não renova uma prova que já não vale', () => {
+    clock = 1_000_000;
+    const proof = proofs.issue('user-1', 'session-1', 'v1');
+
+    expect(proofs.renew(proof, 'user-1', 'session-1', 'v0', 'v2')).toBeNull();
+    expect(proofs.renew(proof, 'user-2', 'session-1', 'v1', 'v2')).toBeNull();
+    expect(proofs.renew(undefined, 'user-1', 'session-1', 'v1', 'v2')).toBeNull();
+  });
+
   it('recusa a validade estendida à mão e a assinatura adulterada', () => {
     clock = 1_000_000;
     const [exp, mac] = proofs.issue('user-1', 'session-1', 'v1').split('.');

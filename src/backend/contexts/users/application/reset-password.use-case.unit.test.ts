@@ -95,12 +95,22 @@ describe('ResetPasswordUseCase', () => {
     const proof = proofs.issue('user-1', 'session-1', 'v1');
     verifyPassword.mockResolvedValue(true);
 
-    await expect(
-      useCase.execute({ proof, newPassword: 'same-secret' }, FORGOT),
-    ).rejects.toMatchObject({
-      code: UserErrorCodes.UPDATE_PASSWORD_SAME,
-    });
+    // The sign-in of the check touches the account: its state moves on
+    getAccountVersion.mockResolvedValueOnce('v1').mockResolvedValueOnce('v2');
+
+    const result = await useCase.execute({ proof, newPassword: 'same-secret' }, FORGOT);
+
+    expect(result).toMatchObject({ changed: false });
     expect(updatePassword).not.toHaveBeenCalled();
+    expect(sendPasswordChangedEmail).not.toHaveBeenCalled();
+    // The renewed proof opens the next attempt, which is not the same password
+    const renewed = (result as { proof: string }).proof;
+    getAccountVersion.mockResolvedValue('v2');
+    verifyPassword.mockResolvedValue(false);
+    await expect(
+      useCase.execute({ proof: renewed, newPassword: 'other-secret' }, FORGOT),
+    ).resolves.toEqual({ changed: true });
+    expect(updatePassword).toHaveBeenCalledWith('user-1', 'other-secret');
   });
 
   it('repassa a senha fraca que o Auth recusa, sem avisar por e-mail', async () => {
@@ -118,8 +128,8 @@ describe('ResetPasswordUseCase', () => {
     sendPasswordChangedEmail.mockRejectedValue(new Error('smtp down'));
     vi.spyOn(console, 'error').mockImplementation(() => {});
 
-    await expect(
-      useCase.execute({ proof, newPassword: 'new-secret' }, FORGOT),
-    ).resolves.toBeUndefined();
+    await expect(useCase.execute({ proof, newPassword: 'new-secret' }, FORGOT)).resolves.toEqual({
+      changed: true,
+    });
   });
 });

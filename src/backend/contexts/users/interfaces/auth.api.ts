@@ -35,8 +35,7 @@ export const makeAuthApi = (authContext: AuthContext) => ({
   },
 
   resetPassword: async (input: ResetPasswordInput, forgotPasswordLink: string) => {
-    await authContext.resetPassword.execute(input, forgotPasswordLink);
-    return { success: true };
+    return authContext.resetPassword.execute(input, forgotPasswordLink);
   },
 
   hasRecoveryProof: async (proof: string | undefined) => {

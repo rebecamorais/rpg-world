@@ -2,6 +2,7 @@ import { cookies } from 'next/headers';
 
 import { getApi } from '@api';
 
+import { UserError, UserErrorCodes } from '@backend/contexts/users/domain/UserError';
 import {
   RECOVERY_COOKIE,
   recoveryCookieOptions,
@@ -25,9 +26,19 @@ export const POST = withHandler(
       `${siteUrl()}/forgot-password`,
     );
 
+    const jar = await cookies();
+    if (!result.changed) {
+      // Same password: nothing changed, and the proof follows the account, its expiry untouched
+      jar.set(RECOVERY_COOKIE, result.proof, {
+        ...recoveryCookieOptions,
+        maxAge: result.maxAgeSeconds,
+      });
+      throw new UserError(UserErrorCodes.UPDATE_PASSWORD_SAME);
+    }
+
     // Done with: the new password is set, the proof must not open the step again
-    (await cookies()).set(RECOVERY_COOKIE, '', { ...recoveryCookieOptions, maxAge: 0 });
-    return result;
+    jar.set(RECOVERY_COOKIE, '', { ...recoveryCookieOptions, maxAge: 0 });
+    return { success: true };
   },
   { body: resetPasswordSchema },
 );
