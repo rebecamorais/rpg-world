@@ -12,12 +12,13 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: 'bg-primary text-primary-on hover:bg-primary/90 shadow',
-        destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-sm',
+        // White on it is 4.8:1; on hover the light page shows through, and at /90 it fell to 4.35:1
+        destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive/95 shadow-sm',
         /** Red text, no fill: removing one row of a list. A whole-thing delete uses `destructive`. */
         'destructive-ghost': 'text-danger-flare hover:bg-danger-surface hover:text-danger-flare',
         /**
-         * Red text on a red tint: the irreversible step of a flow (deleting the account). Not
-         * `destructive`, whose white on red is 3.8:1, under the 4.5:1 of 14px text (WCAG AA).
+         * Red text on a red tint: the irreversible step of a flow (deleting the account), quieter
+         * than `destructive`.
          */
         danger:
           'border-danger-muted bg-danger-surface text-danger-flare hover:bg-danger-muted hover:text-foreground border shadow-sm',

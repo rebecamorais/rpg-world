@@ -881,7 +881,8 @@
     "recover": "Recover",
     "recoverHint": "Applies at once what comes back by itself. The rest stays on the list.",
     "recovered": "{title}: recovered",
-    "undo": "Undo"
+    "undo": "Undo",
+    "needsHp": "You are at 0 HP. The rules require at least 1 HP to start a long rest, so check that it can happen. You can still use this list and Recover."
   },
   "spellsDrawer": {
     "searchPlaceholder": "Search spells…",

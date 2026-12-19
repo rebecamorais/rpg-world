@@ -18,6 +18,7 @@ import type {
   GeneratedAction,
 } from '@shared/systems/dnd5e/actions/generated-actions';
 import type { SavedAction } from '@shared/systems/dnd5e/actions/saved-actions';
+import { matchClassId } from '@shared/systems/dnd5e/class-match';
 import { toLocalized } from '@shared/systems/dnd5e/dice/tag-aliases';
 
 import { ActionDialog, type ActionDraft } from './ActionDialog';
@@ -103,6 +104,8 @@ export function WeaponActions({ entry, item }: { entry: InventoryItem; item: Ite
     hidden: edits.hidden,
     attributes: character.attributes,
     weaponProficiencies,
+    // The same rule the Battle applies (`battleActions`)
+    martialArts: matchClassId(character.class) === 'monk' ? (character.edition ?? '2014') : null,
   });
   const generatedName = (action: GeneratedAction) =>
     t('generatedName', { item: item.name, form: t(`forms.${action.form}`) });

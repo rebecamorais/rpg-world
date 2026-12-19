@@ -375,6 +375,49 @@ describe('RestChecklist', () => {
     expect(screen.queryByRole('button', { name: 'Long rest' })).toBeNull();
   });
 
+  describe('0 PV no descanso longo', () => {
+    const warning = /at least 1 HP to start a long rest/;
+
+    it('avisa, sem bloquear a lista nem o Recuperar', async () => {
+      const user = userEvent.setup();
+      const { sentNow } = renderWithCharacter(<RestButtons />, {
+        ...monk(),
+        hpCurrent: 0,
+        hpMax: 30,
+      });
+      await user.click(screen.getByRole('button', { name: 'Long rest' }));
+
+      expect(screen.getByRole('note')).toHaveTextContent(warning);
+      expect(screen.getByRole('button', { name: 'Recover' })).toHaveAccessibleDescription(
+        expect.stringContaining('at least 1 HP'),
+      );
+      expect(screen.getByRole('button', { name: 'Recover' })).toBeEnabled();
+      await user.click(screen.getByRole('button', { name: 'Recover' }));
+      expect(sentNow()).toMatchObject({ hpCurrent: 30 });
+    });
+
+    it('não avisa com 1 PV ou mais, no descanso curto, nem sem PV máximo', async () => {
+      const user = userEvent.setup();
+      const { unmount } = renderWithCharacter(<RestButtons />, {
+        ...monk(),
+        hpCurrent: 1,
+        hpMax: 30,
+      });
+      await user.click(screen.getByRole('button', { name: 'Long rest' }));
+      expect(screen.queryByRole('note')).toBeNull();
+      unmount();
+
+      const short = renderWithCharacter(<RestButtons />, { ...monk(), hpCurrent: 0, hpMax: 30 });
+      await user.click(screen.getByRole('button', { name: 'Short rest' }));
+      expect(screen.queryByRole('note')).toBeNull();
+      short.unmount();
+
+      renderWithCharacter(<RestButtons />, { ...monk(), hpCurrent: 0, hpMax: 0 });
+      await user.click(screen.getByRole('button', { name: 'Long rest' }));
+      expect(screen.queryByRole('note')).toBeNull();
+    });
+  });
+
   describe('Recuperar', () => {
     it('no longo, salva numa operação só o que volta sozinho e marca esses itens', async () => {
       const user = userEvent.setup();
