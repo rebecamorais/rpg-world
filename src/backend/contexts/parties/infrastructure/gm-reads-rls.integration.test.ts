@@ -87,13 +87,13 @@ describe('Leitura do mestre (Integration)', () => {
 
     await expect(
       new SupabaseLoreRepository(gm.client).save(characterId, new Lore('1')),
-    ).rejects.toThrow();
+    ).rejects.toThrow('row-level security');
     await expect(
       new SupabaseCharacterSpellRepository(gm.client).learn(
         characterId,
         'dnd5e:srd-5.1:spell:shield',
       ),
-    ).rejects.toThrow();
+    ).rejects.toThrow('row-level security');
     // Update and delete denied by RLS are no-ops, not errors
     await new SupabaseCharacterSpellRepository(gm.client).togglePrepared(
       characterId,

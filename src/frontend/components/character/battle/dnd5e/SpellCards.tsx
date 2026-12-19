@@ -87,7 +87,7 @@ export function SpellCards({
 
   if (failed && spells.length === 0) {
     return (
-      <p role="alert" className="text-destructive text-sm">
+      <p role="alert" className="text-danger-flare text-sm">
         {t('spellsLoadError')}
       </p>
     );
@@ -141,7 +141,7 @@ export function SpellCards({
             {t('castingLoading')}
           </p>
         ) : castingFailed ? (
-          <p role="alert" className="text-destructive text-sm">
+          <p role="alert" className="text-danger-flare text-sm">
             {t('castingFailed')}
           </p>
         ) : (

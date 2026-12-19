@@ -654,13 +654,17 @@ describe('Inventário (Integration)', () => {
         .insert({ container_id: pouchId, item_ref: rope, quantity: 1 });
       expect(fiveHundredFirst.error?.message).toContain('item_limit');
 
-      // No limite, somar a uma entrada que já existe continua valendo
+      // No limite, somar a uma entrada que já existe continua valendo. A pilha é o lugar, o item
+      // e a armadura de que é feito (20261217120000_inventory_item_base.sql): o alvo antigo, sem a
+      // base, não tem mais índice que o sirva (a exceção à §9, aceita no merge)
+      const row = { container_id: backpackId, item_ref: 'dnd5e:srd-5.2:item:thing-0', quantity: 3 };
+      const oldTarget = await player.client
+        .from('inventory_items')
+        .upsert(row, { onConflict: 'container_id,item_ref' });
+      expect(oldTarget.error?.code).toBe('42P10');
       const upsert = await player.client
         .from('inventory_items')
-        .upsert(
-          { container_id: backpackId, item_ref: 'dnd5e:srd-5.2:item:thing-0', quantity: 3 },
-          { onConflict: 'container_id,item_ref' },
-        );
+        .upsert(row, { onConflict: 'container_id,item_ref,base_item_ref' });
       expect(upsert.error).toBeNull();
 
       // Mudar de lugar dentro do mesmo dono não cria entrada
@@ -713,7 +717,7 @@ describe('Inventário (Integration)', () => {
         ]) {
           const item = await session.client
             .from('inventory_items')
-            .upsert(row, { onConflict: 'container_id,item_ref' });
+            .upsert(row, { onConflict: 'container_id,item_ref,base_item_ref' });
           expect(item.error?.message, JSON.stringify(row)).toContain(RLS);
         }
         const chest = await session.client

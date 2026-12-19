@@ -4,8 +4,6 @@
     "scripts/*.ts",
     "scripts/backup/{storage-objects,rehearsal-checks}.ts",
     "scripts/content/tag-conditions-51.ts",
-    "test/setup-*.ts",
-    "test/global-setup-*.ts",
     "test/vitest.config.mutation.ts"
   ],
   "ignore": ["lib/types/database.ts"],

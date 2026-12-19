@@ -109,6 +109,26 @@ describe('UpdateCharacterUseCase — campos e dono', () => {
     expect(await saved()).toEqual([undefined, undefined]);
   });
 
+  it('CA: digitar deixa manual (também o app antigo, que só manda `ac`), e só o pedido explícito volta ao automático (FICHA-12)', async () => {
+    const save = async (updates: CharacterUpdates) => {
+      await useCase.execute({ id: 'char-1', ownerUsername: 'owner-1', updates });
+      const sheet = (await repo.findById('char-1')) as DnD5eCharacter;
+      return [sheet.ac, sheet.acAutomatic];
+    };
+
+    // A sheet from before FICHA-12 is manual, and no other edit changes that
+    expect(await save({ name: 'Other edit', level: 3 })).toEqual([10, undefined]);
+    expect(await save({ acAutomatic: true })).toEqual([10, true]);
+    expect(await save({ name: 'Another edit' })).toEqual([10, true]);
+
+    expect(await save({ ac: 17 })).toEqual([17, undefined]);
+    // The typed number is kept, out of use, for whoever goes back to manual
+    expect(await save({ acAutomatic: true })).toEqual([17, true]);
+    expect(await save({ ac: 15, acAutomatic: true })).toEqual([15, true]);
+    expect(await save({ acAutomatic: false })).toEqual([15, undefined]);
+    expect(await save({ ac: 0, acAutomatic: false })).toEqual([0, undefined]);
+  });
+
   it('deve atualizar múltiplos campos de uma só vez', async () => {
     await useCase.execute({
       id: 'char-1',
