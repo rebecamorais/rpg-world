@@ -133,7 +133,7 @@ export class SupabaseCombatRepository implements CombatRepo {
         class: sheet.class ?? '',
         ac: sheet.ac ?? 10,
         // The sheet's own default
-        speed: sheet.speed || 30,
+        speed: sheet.speed ?? 30,
         level: row.level,
         attributes: (row.attributes as Record<string, number>) ?? {},
         skills: sheet.skills ?? {},

@@ -209,5 +209,6 @@ export { homebrewSpellInputSchema };
 
 /** The edit route's body: the spell, and the `updatedAt` of the version the form loaded. */
 export const homebrewSpellUpdateSchema = homebrewSpellInputSchema.extend({
-  updatedAt: z.string().min(1).max(40),
+  // A timestamp, as the database sent it: compared there as one, so anything else is a 400
+  updatedAt: z.iso.datetime({ offset: true }),
 });
