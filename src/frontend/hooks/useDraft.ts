@@ -18,7 +18,7 @@ interface DraftEdits<T> {
 }
 
 type DraftAction<T> =
-  | { type: 'update'; patch: DraftPatch<T>; base: T }
+  | { type: 'update'; patch: DraftPatch<T>; base: T; saving: boolean }
   | { type: 'commit'; saved: Edits<T>; base: T }
   | { type: 'saved'; patch: DraftPatch<T>; saved: Partial<T>; base: T }
   | { type: 'discard' };
@@ -73,7 +73,17 @@ function reducer<T>(state: DraftEdits<T>, action: DraftAction<T>): DraftEdits<T>
   switch (action.type) {
     case 'update': {
       const patch = resolvePatch(action.patch, { ...base, ...edits });
-      return { edits: { ...edits, ...patch }, base };
+      const next = { ...edits, ...patch };
+      // Back to the saved value: nothing to save, and a refetch must show through. Not with a save
+      // in flight: then this edit is what puts the old value back once that save lands
+      if (!action.saving) {
+        for (const key of Object.keys(next) as (keyof T)[]) {
+          if (same(next[key], base[key])) delete next[key];
+        }
+      }
+      return Object.keys(next).length > 0
+        ? { edits: next, base }
+        : { edits: null, base: undefined };
     }
     case 'commit': {
       if (edits === action.saved || !edits) return { edits: null, base: undefined };
@@ -122,6 +132,7 @@ export function useDraft<T extends object>(server: T | undefined, latest?: () =>
   // Read by the stable callbacks below; refs are only written after render
   const serverRef = useRef(server);
   const editsRef = useRef(edits);
+  const savesInFlight = useRef(0);
   useEffect(() => {
     serverRef.current = server;
     editsRef.current = edits;
@@ -131,7 +142,8 @@ export function useDraft<T extends object>(server: T | undefined, latest?: () =>
 
   /** Ignored until the server data arrives. */
   const update = useCallback((patch: DraftPatch<T>) => {
-    if (serverRef.current) dispatch({ type: 'update', patch, base: serverRef.current });
+    const base = serverRef.current;
+    if (base) dispatch({ type: 'update', patch, base, saving: savesInFlight.current > 0 });
   }, []);
 
   /**
@@ -144,7 +156,12 @@ export function useDraft<T extends object>(server: T | undefined, latest?: () =>
       const base = readBase();
       const saved = editsRef.current;
       if (!base) return;
-      await persist({ ...base, ...saved } as T, saved ?? {}, base);
+      savesInFlight.current += 1;
+      try {
+        await persist({ ...base, ...saved } as T, saved ?? {}, base);
+      } finally {
+        savesInFlight.current -= 1;
+      }
       dispatch({ type: 'commit', saved, base });
     },
     [readBase],
@@ -164,7 +181,12 @@ export function useDraft<T extends object>(server: T | undefined, latest?: () =>
       const base = readBase();
       if (!base) return;
       const fields = resolvePatch(patch, base);
-      await persist({ ...base, ...fields } as T, fields, base);
+      savesInFlight.current += 1;
+      try {
+        await persist({ ...base, ...fields } as T, fields, base);
+      } finally {
+        savesInFlight.current -= 1;
+      }
       dispatch({ type: 'saved', patch, saved: fields, base });
     },
     [readBase],

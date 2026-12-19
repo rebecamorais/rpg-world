@@ -127,6 +127,7 @@ export function RestChecklist({ rest, onClose }: { rest: 'short' | 'long'; onClo
   const items = buildRestChecklist({
     rest,
     level,
+    edition: character.edition,
     // The same die the sheet shows: the player's own first, else the class's
     hitDie: Number(
       effectiveHitDie(character.hitDice, classBasics(character.edition, content)).die.slice(1),
@@ -182,6 +183,9 @@ export function RestChecklist({ rest, onClose }: { rest: 'short' | 'long'; onClo
 
   const title = rest === 'short' ? t('shortTitle') : t('longTitle');
   const recoverable = restRecovery(rest, character, boxes, content);
+  // Both SRDs: a long rest starts only with at least 1 HP. A warning, never a block: the list is
+  // bookkeeping and the table decides
+  const needsHp = rest === 'long' && character.hpCurrent <= 0 && character.hpMax > 0;
 
   const recover = async () => {
     const { items: done } = recoverable;
@@ -274,6 +278,18 @@ export function RestChecklist({ rest, onClose }: { rest: 'short' | 'long'; onClo
           {t('done')}
         </Button>
       </div>
+      {needsHp && (
+        <p
+          id={`${titleId}-hp`}
+          role="note"
+          className={cn(
+            'text-caption text-warning-flare px-3 pb-2',
+            collapsed ? 'hidden md:block' : 'block',
+          )}
+        >
+          {t('needsHp')}
+        </p>
+      )}
       {recoverable.items.length > 0 && (
         <div
           className={cn('flex items-center gap-3 px-3 pb-2', collapsed ? 'hidden md:flex' : 'flex')}
@@ -284,7 +300,7 @@ export function RestChecklist({ rest, onClose }: { rest: 'short' | 'long'; onClo
             onClick={recover}
             loading={recovering}
             disabled={recovered}
-            aria-describedby={`${titleId}-recover`}
+            aria-describedby={needsHp ? `${titleId}-recover ${titleId}-hp` : `${titleId}-recover`}
           >
             {t('recover')}
           </Button>

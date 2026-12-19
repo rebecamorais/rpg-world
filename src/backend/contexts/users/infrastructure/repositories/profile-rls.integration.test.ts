@@ -91,11 +91,16 @@ describe('profile com client do usuário (Integration)', () => {
   });
 
   it('dois usernames que só diferem por maiúsculas não convivem', async () => {
+    // The mixed-case name is one saved before the lowercase-only rule (the database refuses a new
+    // one), so it is set through the service role
     const name = `bia_${crypto.randomUUID().slice(0, 6)}`;
-    await new SupabaseProfileRepository(other.client).update({ id: other.userId, username: name });
+    await SupabaseFactory.createAdmin()
+      .from('profile')
+      .update({ username: name.toUpperCase() })
+      .eq('id', other.userId);
 
     const error = await new SupabaseProfileRepository(user.client)
-      .update({ id: user.userId, username: name.toUpperCase() })
+      .update({ id: user.userId, username: name })
       .catch((e) => e);
 
     expect(error).toBeInstanceOf(UserError);

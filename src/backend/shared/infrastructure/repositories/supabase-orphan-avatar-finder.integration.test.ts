@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { SupabaseFactory } from '@lib/supabase';
 
+import { createParty } from '../../../../../test/helpers/parties';
 import { createSignedInClient } from '../../../../../test/helpers/signed-in-client';
 import { SupabaseOrphanAvatarFinder } from './supabase-orphan-avatar-finder';
 import { SupabaseStorageRepository } from './supabase-storage-repository';
@@ -14,14 +15,11 @@ describe('orphan_avatar_objects (Integration)', () => {
     const { client, userId } = await createSignedInClient('orphans');
     const storage = new SupabaseStorageRepository(client);
     const profileUrl = await storage.upload('avatars', `${userId}/avatar-saved.png`, image());
-    const characterUrl = await storage.upload(
-      'avatars',
-      `${userId}/characters/char-saved.png`,
-      image(),
-    );
+    const characterId = crypto.randomUUID();
+    const characterPath = `${userId}/characters/${characterId}-saved.png`;
+    const characterUrl = await storage.upload('avatars', characterPath, image());
     await storage.upload('avatars', `${userId}/avatar-never-saved.png`, image());
 
-    const characterId = crypto.randomUUID();
     await client.from('profile').update({ avatar_url: profileUrl }).eq('id', userId);
     await client
       .from('characters')
@@ -35,7 +33,7 @@ describe('orphan_avatar_objects (Integration)', () => {
 
     expect(orphans).toContain(`${userId}/avatar-never-saved.png`);
     expect(orphans).not.toContain(`${userId}/avatar-saved.png`);
-    expect(orphans).not.toContain(`${userId}/characters/char-saved.png`);
+    expect(orphans).not.toContain(characterPath);
   });
 
   it('poupa o fundo de ficha em uso e lista o que foi trocado', async () => {
@@ -104,11 +102,12 @@ describe('orphan_avatar_objects (Integration)', () => {
 
     it('não lista a imagem completa de um avatar em uso', async () => {
       const { client, userId, upload } = await setup('full-used');
-      const avatarUrl = await upload('used-avatar.webp');
-      await upload('used.webp');
+      const id = crypto.randomUUID();
+      const avatarUrl = await upload(`${id}-used-avatar.webp`);
+      await upload(`${id}-used.webp`);
       await client
         .from('characters')
-        .insert({ id: crypto.randomUUID(), name: 'Hero', owner_id: userId, avatar_url: avatarUrl });
+        .insert({ id, name: 'Hero', owner_id: userId, avatar_url: avatarUrl });
 
       expect(await list(userId)).toEqual([]);
     });
@@ -142,6 +141,80 @@ describe('orphan_avatar_objects (Integration)', () => {
       await upload('pair-avatar.webp');
 
       expect(await list(userId, '2 seconds')).toEqual([]);
+    });
+  });
+
+  describe('a linha que cita o arquivo é de outra pessoa', () => {
+    const list = async (userId: string) =>
+      (
+        await new SupabaseOrphanAvatarFinder(
+          SupabaseFactory.createAdmin(),
+          '0 seconds',
+        ).findOrphans()
+      )
+        .filter((path) => path.startsWith(`${userId}/`))
+        .sort();
+
+    it('lista o arquivo que só a linha de outro dono cita, e poupa o que o próprio dono cita', async () => {
+      const admin = SupabaseFactory.createAdmin();
+      const sender = await createSignedInClient('sender');
+      const other = await createSignedInClient('other-owner');
+      const storage = new SupabaseStorageRepository(sender.client);
+      const image = () => new Blob([new Uint8Array(8)], { type: 'image/png' });
+      const profileFile = `${sender.userId}/avatar-held.png`;
+      const characterId = crypto.randomUUID();
+      const characterFile = `${sender.userId}/characters/${characterId}-held.png`;
+      const ownFile = `${sender.userId}/avatar-own.png`;
+      const profileUrl = await storage.upload('avatars', profileFile, image());
+      const characterUrl = await storage.upload('avatars', characterFile, image());
+      const ownUrl = await storage.upload('avatars', ownFile, image());
+      // Rows saved before the database checked the origin: the other account points at the
+      // sender's files (setup through the service role, which the trigger does not limit)
+      await admin.from('profile').update({ avatar_url: profileUrl }).eq('id', other.userId);
+      await admin.from('characters').insert({
+        id: crypto.randomUUID(),
+        name: 'Pointer',
+        owner_id: other.userId,
+        avatar_url: characterUrl,
+      });
+      await sender.client.from('profile').update({ avatar_url: ownUrl }).eq('id', sender.userId);
+
+      expect(await list(sender.userId)).toEqual([characterFile, profileFile].sort());
+    });
+
+    it('poupa a imagem da mesa, que é da pasta do mestre', async () => {
+      const gm = await createSignedInClient('gm-image');
+      const partyId = await createParty(gm);
+      const path = `${gm.userId}/parties/${partyId}-v1.webp`;
+      const url = await new SupabaseStorageRepository(gm.client).upload('avatars', path, webp());
+      const { error } = await gm.client
+        .from('parties')
+        .update({ image_url: url })
+        .eq('id', partyId);
+      expect(error).toBeNull();
+
+      expect(await list(gm.userId)).toEqual([]);
+
+      // The GM leaves: the image is cleared and the file is collected
+      await SupabaseFactory.createAdmin().from('parties').update({ gm_id: null }).eq('id', partyId);
+      expect(await list(gm.userId)).toEqual([path]);
+    });
+
+    it('poupa o que a ficha duplicada não leva: o arquivo continua do original', async () => {
+      const owner = await createSignedInClient('dup-owner');
+      const id = crypto.randomUUID();
+      const path = `${owner.userId}/characters/${id}-v1.webp`;
+      const url = await new SupabaseStorageRepository(owner.client).upload('avatars', path, webp());
+      await owner.client
+        .from('characters')
+        .insert({ id, name: 'Original', owner_id: owner.userId, avatar_url: url });
+      const copy = await owner.client.rpc('duplicate_character', {
+        p_character_id: id,
+        p_name: 'Copy',
+      });
+      expect(copy.error).toBeNull();
+
+      expect(await list(owner.userId)).toEqual([]);
     });
   });
 });

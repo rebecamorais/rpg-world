@@ -1,5 +1,7 @@
 import { recoveryOn } from '@shared/systems/dnd5e/class-resources';
 import type { ResourceBox } from '@shared/systems/dnd5e/class-resources';
+import type { Edition } from '@shared/systems/dnd5e/content/editions';
+import { longRestHitDice } from '@shared/systems/dnd5e/hit-dice';
 
 type RestTarget = 'sheet-hp' | 'sheet-hit-dice' | 'sheet-spell-slots' | 'sheet-resources';
 
@@ -25,6 +27,8 @@ const signed = (n: number) => (n < 0 ? `−${-n}` : `+${n}`);
 export function buildRestChecklist(input: {
   rest: 'short' | 'long';
   level: number;
+  /** The sheet's rules edition: how many hit dice a long rest gives back. None follows 2014. */
+  edition?: Edition;
   hitDie: number | null;
   conMod: number;
   hitDiceAvailable: number;
@@ -106,7 +110,7 @@ export function buildRestChecklist(input: {
       id: 'hit-dice-back',
       target: 'sheet-hit-dice',
       message: 'hitDiceBack',
-      values: { count: Math.max(1, Math.floor(input.level / 2)) },
+      values: { count: longRestHitDice(input.level, input.edition) },
     },
     ...(input.magic === 'slots'
       ? [{ id: 'spell-slots', target: 'sheet-spell-slots' as const, message: 'spellSlotsBack' }]

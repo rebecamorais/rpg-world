@@ -127,6 +127,24 @@ describe('restRecovery', () => {
     expect(items).toContain('spell-points');
   });
 
+  it.each([
+    // SRD 5.1 "Resting": up to half the total, minimum one; a sheet without edition is 2014
+    [undefined, 4],
+    ['2014', 4],
+    // SRD 5.2.1 "Long Rest": "all spent Hit Point Dice"
+    ['2024', 0],
+  ] as const)(
+    'descanso longo, edição %s: nível 8 com 8 dados gastos fica com %i gastos',
+    (edition, spent) => {
+      const { fields } = restRecovery(
+        'long',
+        hero({ edition, level: 8, hitDice: { die: 'd10', spent: 8 } }),
+        [],
+      );
+      expect(fields.hitDice).toEqual({ die: 'd10', spent });
+    },
+  );
+
   it('caixa sem limite não muda', () => {
     const free = box('custom:free', null, [{ rest: 'short', amount: 'all' }]);
     expect(restRecovery('short', hero(), [free])).toEqual({ fields: {}, items: [] });

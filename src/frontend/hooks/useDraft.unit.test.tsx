@@ -237,6 +237,56 @@ describe('useDraft', () => {
     expect(result.current.draft?.stats).toEqual({ str: 18, dex: 14 });
   });
 
+  it('voltar ao valor salvo não deixa nada para salvar, e o refetch seguinte aparece', () => {
+    const { result, rerender } = renderDraft(server);
+
+    act(() => result.current.update({ hp: 3, name: 'Loki' }));
+    act(() => result.current.update({ hp: 12 }));
+    expect(result.current.isDirty).toBe(true);
+    act(() => result.current.update({ name: 'Thor' }));
+    expect(result.current.isDirty).toBe(false);
+
+    rerender({ server: { ...server, hp: 30 } });
+    expect(result.current.draft?.hp).toBe(30);
+    expect(result.current.isDirty).toBe(false);
+  });
+
+  it('voltar o campo de um mapa ao valor salvo também', () => {
+    const { result } = renderDraft(server);
+
+    act(() => result.current.update((d) => ({ stats: { ...d.stats, str: 18 } })));
+    act(() => result.current.update((d) => ({ stats: { ...d.stats, str: 10 } })));
+
+    expect(result.current.isDirty).toBe(false);
+  });
+
+  it('voltar ao valor antigo durante o salvamento continua sendo uma edição', async () => {
+    const { result, rerender } = renderDraft(server);
+    act(() => result.current.update({ hp: 3 }));
+
+    await act(() =>
+      result.current.commit(async () => {
+        act(() => result.current.update({ hp: 12 }));
+      }),
+    );
+    rerender({ server: { ...server, hp: 3 } });
+
+    expect(result.current.draft?.hp).toBe(12);
+    expect(result.current.isDirty).toBe(true);
+  });
+
+  it('salvamento que falha não deixa o rascunho preso ao modo de envio', async () => {
+    const { result } = renderDraft(server);
+    act(() => result.current.update({ hp: 3 }));
+
+    await act(() =>
+      result.current.commit(() => Promise.reject(new Error('offline'))).catch(() => undefined),
+    );
+    act(() => result.current.update({ hp: 12 }));
+
+    expect(result.current.isDirty).toBe(false);
+  });
+
   it('update, commit e discard mantêm a identidade entre renders', () => {
     const { result } = renderDraft(server);
     const before = result.current;
