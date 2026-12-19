@@ -182,8 +182,24 @@ export const characterUpdatesSchema = z.object({
   hiddenActions: optional(hiddenActionsSchema),
 });
 
+/**
+ * What a tap during play spends, as final counts with the limits of the fields they live in: the
+ * server puts them on the stored sheet, whatever its maximum is now (see `applyPlay`).
+ */
+const playChangesSchema = z.object({
+  spellSlotsUsed: optional(z.record(z.string().regex(/^[1-9]$/), int(0, 100))),
+  hitDiceSpent: optional(int(0, 1_000)),
+  resourcesUsed: optional(
+    z
+      .record(z.string().max(200).regex(RESOURCE_KEY), int(0, 1_000))
+      .refine((boxes) => Object.keys(boxes).length <= 100),
+  ),
+  spellPointsCurrent: optional(int(0, 10_000)),
+});
+
 export const updateCharacterSchema = z.object({
   updates: characterUpdatesSchema,
+  play: playChangesSchema.optional(),
   /** The revision the client last saw; without it the save goes on top of what is there. */
   revision: z.number().int().min(0).optional(),
 });

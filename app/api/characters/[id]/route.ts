@@ -21,6 +21,7 @@ export const PUT = withAuth(
       id: params.id,
       ownerUsername: user.id,
       updates: body.updates,
+      ...(body.play && { play: body.play }),
       revision: body.revision,
     });
   },

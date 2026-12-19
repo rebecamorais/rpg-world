@@ -1,4 +1,11 @@
+import type { PlayChanges } from '@shared/systems/dnd5e/play-changes';
 import type { DnD5eCharacter } from '@shared/systems/dnd5e/types';
+
+/**
+ * What one save carries: fields of the sheet, and in `play` the counts a tap changed alone (see
+ * `splitPlay`). Only the background saves have `play`; Save sends fields, with the revision.
+ */
+export type SheetChanges = Partial<DnD5eCharacter> & { play?: PlayChanges };
 
 // The server merges these key by key, so only the keys that changed go: STR edited on one device
 // and DEX on another both survive

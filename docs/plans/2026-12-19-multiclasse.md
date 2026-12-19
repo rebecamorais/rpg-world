@@ -1,6 +1,6 @@
 # Multiclasse na ficha
 
-**Estado:** proposta, 19/12/2026. Nada implementado. Precisa das decisões da Rebeca no fim.
+**Estado:** MULTI-D1 a D4 aprovadas pela Rebeca em 19/12/2026. Começa pelas fases 1 e 2; nada implementado ainda.
 
 ## O problema
 
@@ -78,6 +78,8 @@ Uma ficha com duas classes no texto continua recebendo as características da pr
 - Servidor e tela pela mesma função, como as rolagens já fazem.
 
 ## Decisões para a Rebeca
+
+Aprovadas em 19/12/2026, com as recomendações. A Magia de Pacto já entrou (#445), então a MULTI-D4 está cumprida e as fases 1 e 2 são a próxima coisa da ficha: por isso o aviso da MULTI-D3 não entra.
 
 | ID       | Pergunta                                                                   | Recomendação                                              |
 | -------- | -------------------------------------------------------------------------- | --------------------------------------------------------- |

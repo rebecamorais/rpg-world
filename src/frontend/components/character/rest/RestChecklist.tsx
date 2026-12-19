@@ -196,13 +196,16 @@ export function RestChecklist({ rest, onClose }: { rest: 'short' | 'long'; onClo
     setRecovering(true);
     try {
       // Read on the server copy, like every tap during play: a pending sheet edit stays pending
-      await saveNow((server) => {
-        applied = restRecovery(rest, server, boxes, content).fields;
-        before = Object.fromEntries(
-          Object.keys(applied).map((key) => [key, server[key as keyof DnD5eCharacter]]),
-        ) as Partial<DnD5eCharacter>;
-        return applied;
-      });
+      await saveNow(
+        (server) => {
+          applied = restRecovery(rest, server, boxes, content).fields;
+          before = Object.fromEntries(
+            Object.keys(applied).map((key) => [key, server[key as keyof DnD5eCharacter]]),
+          ) as Partial<DnD5eCharacter>;
+          return applied;
+        },
+        { everySlot: true },
+      );
     } catch {
       // saveNow already showed the error, with "Try again"
       return;
