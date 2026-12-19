@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
@@ -6,23 +6,39 @@ import { toast } from 'sonner';
 
 import { type APIError, rpgWorldApi } from '@client';
 
+import { type DraftPatch, resolvePatch } from '@frontend/hooks/useDraft';
 import { useErrorMessage } from '@frontend/hooks/useErrorMessage';
 import { useSheetSource } from '@frontend/hooks/useSheetSource';
+import { characterChanges } from '@frontend/lib/character-changes';
 import {
   FailedChanges,
   QuietSaver,
   type Revisioned,
   type SaveResult,
   applyChanges,
+  overlaps,
 } from '@frontend/lib/quiet-save';
 
 import type { DnD5eCharacter } from '@shared/systems/dnd5e';
+import { staleWriteIgnored } from '@shared/systems/dnd5e/pact-slots';
 
 /**
  * One toast for every failed background save: a burst of failed taps shows one error, not ten.
  * Its "Try again" sends what all of them carried (see `retry` below).
  */
 const QUIET_ERROR_TOAST = 'character-quiet-save-error';
+
+/** Said when a tap found the sheet changed elsewhere, and it is read again. */
+const UPDATED_TOAST = 'character-updated-elsewhere';
+
+/** Same idea for the saves made whole: a later failure replaces the earlier one's "Try again". */
+const CHECKED_ERROR_TOAST = 'character-checked-save-error';
+
+/**
+ * How `saveChecked` ended: `unchanged` when there was nothing to save, `conflict` when another
+ * device saved in between (the sheet says so, with Reload), `failed` with its error already shown.
+ */
+export type CheckedSave = 'saved' | 'unchanged' | 'conflict' | 'failed';
 
 /** The 409 of a save that started from an older revision. By shape: tests mock the API client. */
 function isConflict(err: unknown): boolean {
@@ -49,17 +65,25 @@ export function useCharacter(
   const [conflict, setConflict] = useState(false);
 
   const [failed] = useState(() => new FailedChanges());
+  /** What a `saveChecked` is sending now; null with none, or while it waits for the taps. */
+  const sending = useRef<Partial<DnD5eCharacter> | null>(null);
 
   // One request at a time, the taps made meanwhile batched into the next (see QuietSaver)
   const saver = useMemo(() => {
     const quiet: QuietSaver = new QuietSaver({
       // keepalive: a reload or a closed tab right after a tap doesn't drop the save
-      send: (changes) =>
-        rpgWorldApi.put<SaveResult>(
-          `/api/characters/${id}`,
-          { updates: changes },
-          { keepalive: true },
-        ),
+      send: async (changes) => {
+        const saved = await rpgWorldApi.put<
+          SaveResult & Pick<DnD5eCharacter, 'spellSlots' | 'resources'>
+        >(`/api/characters/${id}`, { updates: changes }, { keepalive: true });
+        // The server left part of it out (the pact slots were moved on another device): this page
+        // is behind, so it reads the sheet again and says why
+        if (staleWriteIgnored(changes, saved)) {
+          void quiet.settled().then(() => queryClient.invalidateQueries({ queryKey }));
+          toast(t('updatedElsewhere'), { id: UPDATED_TOAST });
+        }
+        return saved;
+      },
       read: () => queryClient.getQueryData<Revisioned>(queryKey),
       write: (update) => queryClient.setQueryData<Revisioned>(queryKey, update),
       // The field is already back to the server's value; "Try again" sends what was typed
@@ -72,7 +96,9 @@ export function useCharacter(
           id: QUIET_ERROR_TOAST,
           action: {
             label: t('retry'),
-            onClick: () => {
+            onClick: async () => {
+              // After the change on its way: if it lands, it wins over these
+              await failed.ready();
               const all = failed.take();
               const now = queryClient.getQueryData<DnD5eCharacter>(queryKey);
               if (now && Object.keys(all).length > 0) {
@@ -141,6 +167,98 @@ export function useCharacter(
     },
   });
 
+  /**
+   * Saves one change whole, against the revision the sheet has, as the Save button does: refused on
+   * a stale copy, and on screen only once the server has it, with the revision it answers. `patch`
+   * reads the server copy after the taps on their way landed. On failure nothing changed, on screen
+   * or in the server, and `retry` is offered: it should do the whole operation again.
+   */
+  const saveChecked = useCallback(
+    async (patch: DraftPatch<DnD5eCharacter>, retry?: () => void): Promise<CheckedSave> => {
+      if (!queryClient.getQueryData<Revisioned>(queryKey)) return 'unchanged';
+      // Read again: a slot spent on another device doesn't move the revision, and the change must
+      // start from it. Read once more if a tap of this page went meanwhile (a rest, say)
+      let base: Revisioned;
+      try {
+        let taps: number;
+        do {
+          await saver.settled();
+          taps = saver.pushed;
+          base = await rpgWorldApi.get<Revisioned>(apiPath);
+        } while (saver.pushed !== taps);
+      } catch (err) {
+        toast.error(getErrorMessage(err), {
+          id: CHECKED_ERROR_TOAST,
+          ...(retry && { action: { label: t('retry'), onClick: retry } }),
+        });
+        return 'failed';
+      }
+      // A newer revision is another device's edit: a conflict, as for Save
+      if (base.revision !== queryClient.getQueryData<Revisioned>(queryKey)?.revision) {
+        setConflict(true);
+        return 'conflict';
+      }
+      // What changed elsewhere without moving the revision (HP, a spent slot) shows too
+      queryClient.setQueryData<Revisioned>(queryKey, base);
+      const changes = characterChanges(base, resolvePatch(patch, base));
+      if (Object.keys(changes).length === 0) return 'unchanged';
+      sending.current = changes;
+      const request = rpgWorldApi.put<SaveResult>(`/api/characters/${id}`, {
+        updates: changes,
+        ...(base.revision !== undefined && { revision: base.revision }),
+      });
+      failed.after(request);
+      try {
+        const result = await request;
+        // A fetch that read the sheet before this save would put the old copy, and revision, back
+        await queryClient.cancelQueries({ queryKey });
+        // Taps on other fields may have landed meanwhile: this goes on top of the sheet as it is now
+        queryClient.setQueryData<Revisioned>(
+          queryKey,
+          (now) =>
+            now && {
+              ...applyChanges(now, changes),
+              ...(typeof result?.revision === 'number' && { revision: result.revision }),
+            },
+        );
+        saver.adopt(changes);
+        // "Try again" of an older tap on these fields would put its value over this one
+        failed.supersede(changes);
+        setConflict(false);
+        return 'saved';
+      } catch (err) {
+        if (isConflict(err)) {
+          setConflict(true);
+          return 'conflict';
+        }
+        toast.error(getErrorMessage(err), {
+          id: CHECKED_ERROR_TOAST,
+          ...(retry && { action: { label: t('retry'), onClick: retry } }),
+        });
+        return 'failed';
+      } finally {
+        sending.current = null;
+      }
+    },
+    [id, apiPath, queryClient, queryKey, saver, failed, getErrorMessage, t],
+  );
+
+  /** Whether `patch` writes something the `saveChecked` in flight is writing too. */
+  const collides = useCallback(
+    (patch: DraftPatch<DnD5eCharacter>) => {
+      const base = sending.current && queryClient.getQueryData<DnD5eCharacter>(queryKey);
+      if (!base || !sending.current) return false;
+      return overlaps(characterChanges(base, resolvePatch(patch, base)), sending.current);
+    },
+    [queryClient, queryKey],
+  );
+
+  /** The sheet as shown now: newer than the last render's right after a save. */
+  const latest = useCallback(
+    () => queryClient.getQueryData<DnD5eCharacter>(queryKey),
+    [queryClient, queryKey],
+  );
+
   // A page going away sends what is still waiting at once, instead of after the request in flight
   useEffect(() => {
     const flush = () => saver.flush();
@@ -184,6 +302,9 @@ export function useCharacter(
     error: query.error,
     updateCharacter: updateMutation.mutateAsync,
     saveQuietly,
+    saveChecked,
+    collides,
+    latest,
     isSaving: updateMutation.isPending,
     conflict,
     reload,

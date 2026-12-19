@@ -5,6 +5,7 @@ import type { TagResolver } from '@shared/dice/roll';
 import { getModifier, getProficiencyBonus } from '../calculations';
 import { castsAtLevel, pactMagic } from '../class-progression';
 import type { SpellMechanics } from '../content/spell-mechanics.schema';
+import { separatePactLevel } from '../pact-slots';
 import { followsClassDefaults } from '../sheet-values';
 import type { AttributeKey } from '../types';
 import type { PreparedRoll, RollSheet, RuleWarning, SheetRules } from './sheet-roll';
@@ -285,15 +286,15 @@ export function castLevels(spellLevel: number, available: readonly number[]): nu
  * through `castLevels`. A sheet on spell points ignores both and takes every level from the
  * spell's to 9. Empty for a cantrip (`slotLevel` 0 is its only one).
  *
- * Pact Magic here is the class table's level (`pactSlotLevel`), because the sheet keeps no pact
- * slots of its own yet. Once separate pact slots exist (`pact-slots.ts`, feat/magia-de-pacto), the
- * only change is here: take the level from the sheet's pact state (`pactSlotsOf`) when it is
- * separate, and from the table otherwise, and carry that state in `RollSheet` (`rollSheetOf`) so
- * the route reads the same thing as the screen.
+ * Pact Magic: the level of the sheet's separate pact slots (`separatePactLevel`) whenever their
+ * maximum is above 0, used or not; kept together with the ordinary slots (or not yet separated),
+ * the class table's level (`pactSlotLevel`), as before. The roll sheet carries the saved resource
+ * state, so the server and the screen read the same thing.
  */
 export function castLevelsOf(sheet: RollSheet, context: SheetRules, spellLevel: number): number[] {
   if (sheet.castsWithPoints) return castLevels(spellLevel, []);
-  const pact = pactSlotLevel(sheet, context);
+  const separate = separatePactLevel(sheet, context.content);
+  const pact = separate ? separate.level : pactSlotLevel(sheet, context);
   return castLevels(spellLevel, [...sheet.spellSlotLevels, ...(pact ? [pact] : [])]);
 }
 

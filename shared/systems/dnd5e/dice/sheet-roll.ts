@@ -13,7 +13,7 @@ import type { SavedAction } from '../actions/saved-actions';
 import { type ClassChoiceSelections } from '../class-choices';
 import { classDefaults, effectiveSavingThrows } from '../class-defaults';
 import { type ClassId, matchClassId, matchClassIds } from '../class-match';
-import { type ClassContent, matchSubclass } from '../class-resources';
+import { type ClassContent, type ResourceState, matchSubclass } from '../class-resources';
 import { ATTRIBUTE_KEYS } from '../constants';
 import { SKILLS_CATALOG, type SkillKey } from '../constants/skill';
 import type { Edition } from '../content/editions';
@@ -69,6 +69,8 @@ export interface RollSheet {
   spellSlotLevels: number[];
   /** The sheet casts with spell points: no slot level limits it, not even the ones it kept saved. */
   castsWithPoints?: true;
+  /** The saved class resource states: where the separate Pact Magic slots are kept. */
+  resources?: Record<string, ResourceState>;
 }
 
 /** The fields of a sheet `rollSheetOf` reads: the entity and the client's copy both have them. */
@@ -94,6 +96,7 @@ export interface RollSheetSource {
   /** Switching to points keeps the old slots saved, so they can't be read on their own. */
   spellcastingSystem?: MagicSystem;
   spellPoints?: { max: number; current: number };
+  resources?: Record<string, ResourceState>;
 }
 
 /** The roll sheet of a sheet's fields, with the class resolved once, by the system's matcher. */
@@ -125,6 +128,7 @@ export function rollSheetOf(source: RollSheetSource): RollSheet {
       .flatMap(([level, slot]) => ((slot?.max ?? 0) > 0 ? [Number(level)] : []))
       .sort((a, b) => a - b),
     ...(magicSystemOf(source) === 'points' && { castsWithPoints: true as const }),
+    ...(source.resources && { resources: source.resources }),
   };
 }
 

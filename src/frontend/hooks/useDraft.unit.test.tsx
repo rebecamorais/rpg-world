@@ -51,6 +51,33 @@ describe('useDraft', () => {
     expect(result.current.draft).toMatchObject({ name: 'Local edit', hp: 30 });
   });
 
+  it('um toque calado depois de um refetch ainda não desenhado parte da ficha de agora e mantém a mudança do outro aparelho', async () => {
+    const fresh = { ...server, stats: { str: 10, dex: 14 }, hp: 12 };
+    let now: Hero = server;
+    const { result, rerender } = renderHook(
+      (props: { server: Hero }) => useDraft(props.server, () => now),
+      { initialProps: { server } },
+    );
+    act(() => result.current.update((d) => ({ stats: { ...d.stats, str: 18 } })));
+    // The other device saved dex; the refetch landed but the render hasn't shown it yet
+    now = fresh;
+    let based: Hero | undefined;
+    await act(() =>
+      result.current.saveFields(
+        (d) => ({ hp: d.hp - 1 }),
+        async (saved, _fields, base) => {
+          based = base;
+          expect(saved).toMatchObject({ hp: 11, stats: { dex: 14 } });
+        },
+      ),
+    );
+    expect(based).toBe(fresh);
+    rerender({ server: { ...fresh, hp: 11 } });
+    // The tap is saved, my own edit is still pending, and the other device's change is kept
+    expect(result.current.draft).toMatchObject({ hp: 11, stats: { str: 18, dex: 14 } });
+    expect(result.current.isDirty).toBe(true);
+  });
+
   it('commit salva o rascunho e volta a acompanhar o servidor', async () => {
     const { result, rerender } = renderDraft(server);
     act(() => result.current.update({ name: 'Saved' }));

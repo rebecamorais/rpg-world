@@ -9,10 +9,12 @@ import {
 } from '@shared/systems/dnd5e/actions/saved-actions';
 import { acceptedSelections, tracksPicksIn } from '@shared/systems/dnd5e/class-choices';
 import { classDefaults } from '@shared/systems/dnd5e/class-defaults';
+import { matchClassIds } from '@shared/systems/dnd5e/class-match';
 import type { ResourceState } from '@shared/systems/dnd5e/class-resources';
 import { ATTRIBUTE_KEYS, SKILL_KEYS } from '@shared/systems/dnd5e/constants';
 import type { Edition } from '@shared/systems/dnd5e/content/editions';
 import { type HitDice, type LegacyHitDice, readHitDice } from '@shared/systems/dnd5e/hit-dice';
+import { withoutStalePactWrites } from '@shared/systems/dnd5e/pact-slots';
 import type { SavedProficiencies } from '@shared/systems/dnd5e/proficiencies';
 
 import { CharacterError, CharacterErrorCodes } from '../../domain/CharacterError';
@@ -161,7 +163,11 @@ export class UpdateCharacterUseCase {
 
       const previous = { avatarUrl: character.avatarUrl, background: character.sheetBackgroundUrl };
       this.assertOwnImages(character, updates, ownerUsername);
-      this.apply(character, updates);
+      // Only a save with a revision is known to have started from this sheet
+      this.apply(
+        character,
+        revision === undefined ? this.withoutStaleWrites(character, updates) : updates,
+      );
 
       let saved = await this.repository.saveIfUnchanged(character);
       if (!saved && attempt >= MAX_ATTEMPTS) {
@@ -304,6 +310,16 @@ export class UpdateCharacterUseCase {
     // The whole lists, as the sheet has them (checked in execute)
     if (actions) character.actions = actions.map((action) => ({ ...action }));
     if (hiddenActions) character.hiddenActions = [...new Set(hiddenActions)];
+  }
+
+  /** See `withoutStalePactWrites`: the D&D rule lives with the pact slots, the class comes from here. */
+  private withoutStaleWrites(character: DnD5eCharacter, updates: CharacterUpdates) {
+    const [classId] = matchClassIds(character.class);
+    const content =
+      character.edition && classId
+        ? (this.classes?.resources(character.edition, classId) ?? null)
+        : null;
+    return withoutStalePactWrites(character, updates, content);
   }
 
   /**

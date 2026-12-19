@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
+import { PactSlotsLine } from '@frontend/components/character/magic-system/dnd5e/PactSlotsLine';
 import SpellSearchDialog from '@frontend/components/character/spells/SpellSearchDialog';
 import SpellsSection from '@frontend/components/character/spells/SpellsSection';
 import { SpellCardSkeleton } from '@frontend/components/character/spells/spell-card/SpellCardSkeleton';
@@ -161,6 +162,7 @@ export function SpellsTab() {
       ) : (
         // `contents`: only a root to find the cards in, the layout stays the section's own
         <div ref={listRef} className="contents">
+          <PactSlotsLine />
           <SpellsSection
             characterId={id}
             characterSpells={spells}

@@ -8,11 +8,11 @@
   "concurrency": 4,
   "durationSeconds": 235,
   "total": {
-    "killed": 4614,
-    "survived": 337,
+    "killed": 4839,
+    "survived": 342,
     "timeout": 28,
     "noCoverage": 52,
-    "score": 92.27
+    "score": 92.51
   },
   "modules": {
     "shared/dice/errors.ts": {
@@ -196,6 +196,13 @@
       "timeout": 0,
       "noCoverage": 0,
       "score": 93.55
+    },
+    "shared/systems/dnd5e/pact-slots.ts": {
+      "killed": 225,
+      "survived": 5,
+      "timeout": 0,
+      "noCoverage": 0,
+      "score": 97.83
     },
     "shared/systems/dnd5e/sheet-armor-class.ts": {
       "killed": 185,

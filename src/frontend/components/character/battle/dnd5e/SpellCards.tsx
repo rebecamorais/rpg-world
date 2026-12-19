@@ -12,17 +12,26 @@ import { AppIcon } from '@frontend/components/ui/icon';
 import { SelectField } from '@frontend/components/ui/select-field';
 import AppLink from '@frontend/demo/AppLink';
 import { UNKNOWN_LEVEL, listedLevel } from '@frontend/lib/spell-level';
+import { cn } from '@frontend/lib/utils';
 import type { Spell } from '@frontend/types/spells';
 
 import { parseContentKey } from '@shared/content/content-key';
 import type { Spellcasting } from '@shared/systems/dnd5e/dice/spell-roll';
 import type { MagicSystem } from '@shared/systems/dnd5e/magic-system';
+import type { PactSlots } from '@shared/systems/dnd5e/pact-slots';
 
 import type { SpellAtLevel } from './useSheetRolls';
 
 const signed = (value: number) => (value >= 0 ? `+${value}` : `−${-value}`);
 
 type Slots = Record<string, { max: number; used: number }>;
+interface Arcanum {
+  name: string;
+  fromLevel: number;
+  max: number;
+  /** Null before the class level that gives it. */
+  left: number | null;
+}
 
 /** What the spell rows need to roll a spell's damage and healing (M5 of R401). */
 export interface SpellRolls {
@@ -60,6 +69,8 @@ export function SpellCards({
   castingFailed = false,
   system,
   slots,
+  pact = null,
+  arcanumOf = () => null,
   roller,
   spellsHref,
   rolls = NO_ROLLS,
@@ -76,6 +87,10 @@ export function SpellCards({
   castingFailed?: boolean;
   system: MagicSystem | null;
   slots: Slots;
+  /** The class's pact slots, separate from `slots` or not. */
+  pact?: PactSlots | null;
+  /** What a Warlock casts a spell of level 6 to 9 with: no slot. */
+  arcanumOf?: (level: number) => Arcanum | null;
   roller: Roller;
   /** Where spells are learned, for whoever can edit the sheet. */
   spellsHref?: string;
@@ -176,7 +191,16 @@ export function SpellCards({
                     ? t('cantrips')
                     : t('spellLevel', { level })}
               </h2>
-              {withSlots && <SlotLine level={level} slots={slots} />}
+              {withSlots && (
+                <SlotLines
+                  level={level}
+                  slots={slots}
+                  pact={pact?.separate ? pact : null}
+                  arcanum={arcanumOf(level)}
+                  // Without the class, "no slots" may only mean the pact ones aren't known yet
+                  classUnknown={castingLoading || castingFailed}
+                />
+              )}
             </div>
             {ready.length > 0 && (
               <ul className="grid items-start gap-2 xl:grid-cols-2">
@@ -240,21 +264,79 @@ function Stat({
   );
 }
 
-function SlotLine({ level, slots }: { level: number; slots: Slots }) {
+/**
+ * What a spell of this level can be cast with, pool by pool: a pact slot (always at its own level),
+ * the Mystic Arcanum, the ordinary slots of the level. Read only: nothing here spends one. "No
+ * slots" only when there is truly none, since a slot of a higher level casts the spell too
+ * (SRD 5.1 p. 100, SRD 5.2.1 p. 104).
+ */
+function SlotLines({
+  level,
+  slots,
+  pact,
+  arcanum,
+  classUnknown,
+}: {
+  level: number;
+  slots: Slots;
+  pact: PactSlots | null;
+  arcanum: Arcanum | null;
+  classUnknown: boolean;
+}) {
   const t = useTranslations('rolls.battle');
-  const slot = slots[String(level)];
-  if (!slot || slot.max <= 0) {
-    return <p className="text-caption text-warning-flare">{t('noSlots', { level })}</p>;
+  const lines: { text: string; none: boolean }[] = [];
+
+  if (arcanum) {
+    const { name, fromLevel, left, max } = arcanum;
+    lines.push(
+      left === null
+        ? { text: t('arcanumFrom', { name, level: fromLevel }), none: true }
+        : { text: t('arcanumLeft', { name, left, max }), none: left === 0 },
+    );
+  } else if (pact) {
+    const { spellLevel, max } = pact;
+    const left = max - pact.used;
+    lines.push(
+      level > spellLevel
+        ? { text: t('pactTooLow', { level: spellLevel }), none: true }
+        : { text: t('pactSlotsLeft', { level: spellLevel, left, max }), none: left === 0 },
+    );
   }
-  const left = Math.max(0, slot.max - slot.used);
+
+  const leftAt = (at: number) => Math.max(0, (slots[at]?.max ?? 0) - (slots[at]?.used ?? 0));
+  const own = slots[level];
+  if (own && own.max > 0) {
+    const left = leftAt(level);
+    lines.push({ text: t('slotsLeft', { left, max: own.max }), none: left === 0 });
+  } else if (lines.every(({ none }) => none)) {
+    // Nothing above casts it now: a higher slot does. One with none left is worth a line only when
+    // there is no other
+    const higher = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(
+      (at) => at > level && (slots[at]?.max ?? 0) > 0,
+    );
+    const at = higher.find((candidate) => leftAt(candidate) > 0) ?? higher[0];
+    if (at !== undefined && (leftAt(at) > 0 || lines.length === 0)) {
+      const left = leftAt(at);
+      lines.push({
+        text: t('higherSlots', { level: at, left, max: slots[at].max }),
+        none: left === 0,
+      });
+    } else if (lines.length === 0 && !classUnknown) {
+      lines.push({ text: t('noSlots', { level }), none: true });
+    }
+  }
+
   return (
-    <p
-      className={
-        left === 0 ? 'text-caption text-warning-flare' : 'text-caption text-muted-foreground'
-      }
-    >
-      {t('slotsLeft', { left, max: slot.max })}
-    </p>
+    <div className="flex flex-col sm:items-end">
+      {lines.map(({ text, none }) => (
+        <p
+          key={text}
+          className={cn('text-caption', none ? 'text-warning-flare' : 'text-muted-foreground')}
+        >
+          {text}
+        </p>
+      ))}
+    </div>
   );
 }
 

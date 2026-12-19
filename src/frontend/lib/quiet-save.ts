@@ -70,6 +70,10 @@ export function withoutLaterKeys(changes: Changes, later: Changes): Changes {
   return kept as Changes;
 }
 
+/** Whether both write a same field, or a same key of a merged map. */
+export const overlaps = (changes: Changes, others: Changes): boolean =>
+  JSON.stringify(withoutLaterKeys(changes, others)) !== JSON.stringify(changes);
+
 /**
  * The sheet as the API sends it. `revision` goes up only when the sheet's draft fields are saved
  * (the Save button); the background saves of play don't move it.
@@ -105,6 +109,8 @@ export class QuietSaver {
   private inFlight: Changes[] = [];
   private queued: Changes | null = null;
   private readonly batcher: SaveBatcher;
+  /** How many changes were pushed so far: a reader can tell whether one came in meanwhile. */
+  private count = 0;
 
   constructor(private readonly options: QuietSaverOptions) {
     // Errors are handled in deliver, with the changes at hand
@@ -119,6 +125,7 @@ export class QuietSaver {
     // With nothing else on its way, what is shown is what the server has
     if (this.pending === 0) this.confirmed = this.options.read();
     this.pending += 1;
+    this.count += 1;
     // Mirrors the batcher's waiting batch; set before push, which may start sending at once
     this.queued = this.queued ? mergeChanges(this.queued, changes) : changes;
     // `next` may come from a render before a Save landed: keep the newer revision of the cache
@@ -128,8 +135,20 @@ export class QuietSaver {
     });
   }
 
+  /**
+   * `changes` were saved another way (with the sheet's revision) while taps may be on their way: a
+   * tap that fails puts its fields back as that save left them.
+   */
+  adopt(changes: Changes): void {
+    if (this.confirmed) this.confirmed = applyChanges(this.confirmed, changes);
+  }
+
   settled(): Promise<void> {
     return this.batcher.settled();
+  }
+
+  get pushed(): number {
+    return this.count;
   }
 
   flush(): void {
@@ -177,6 +196,17 @@ function keepRevision(next: Revisioned, now: Revisioned | undefined): Revisioned
  */
 export class FailedChanges {
   private changes: Changes = {};
+  private pending: Promise<unknown> = Promise.resolve();
+
+  /** A save of the sheet's own (with its revision) is on its way: "Try again" waits for it. */
+  after(save: Promise<unknown>): void {
+    this.pending = save.catch(() => {});
+  }
+
+  /** Once that save is over: if it landed, it has taken out what it wrote (`supersede`). */
+  ready(): Promise<unknown> {
+    return this.pending;
+  }
 
   add(changes: Changes): void {
     this.changes = mergeChanges(this.changes, changes);

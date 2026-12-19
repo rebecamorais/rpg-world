@@ -22,6 +22,7 @@ const BARBARIAN = {
   classId: 'barbarian',
   edition: '2014',
   hitDie: 12,
+  resources: [],
   features: [],
   proficiencies: {
     savingThrows: ['STR', 'CON'],

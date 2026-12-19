@@ -6,6 +6,7 @@ import { classDefaults } from '@shared/systems/dnd5e/class-defaults';
 import type { ClassContent } from '@shared/systems/dnd5e/class-resources';
 import { ATTRIBUTE_KEYS, SKILL_KEYS } from '@shared/systems/dnd5e/constants';
 import type { Edition } from '@shared/systems/dnd5e/content/editions';
+import { initialPactState } from '@shared/systems/dnd5e/pact-slots';
 import type { SystemId } from '@shared/systems/registry';
 
 import { CharacterError, CharacterErrorCodes } from '../../domain/CharacterError';
@@ -97,6 +98,9 @@ export class CreateCharacterUseCase {
       // Stored even when empty: the key marks a sheet born with class picks, the only kind that
       // shows the picks left open. Sheets from before it keep what the player filled in, untouched
       ...(defaults && { classChoices }),
+      // A Warlock is born with its pact slots apart from the ordinary ones; an existing sheet only
+      // gets there by the player's choice
+      resources: initialPactState({ class: classStr, edition: input.edition, level }, content),
     });
 
     await this.repository.save(character);

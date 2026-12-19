@@ -17,29 +17,35 @@ const thor = () => ({ ...createDnD5eCharacter('owner', 'Thor'), id: 'c1', class:
 describe('EditionCard', () => {
   it('escolher uma edição carrega os recursos e então salva só a edição', async () => {
     api.get.mockResolvedValue(MONK);
-    const { saveNow } = renderWithCharacter(<EditionCard classId="monk" />, thor());
+    const { saveChecked } = renderWithCharacter(<EditionCard classId="monk" />, thor());
 
     expect(screen.getByText(messages.classResources.newTitle)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: '2024' }));
 
-    await waitFor(() => expect(saveNow).toHaveBeenCalledWith({ edition: '2024' }));
+    await waitFor(() =>
+      expect(saveChecked).toHaveBeenCalledWith({ edition: '2024' }, expect.any(Function)),
+    );
     expect(api.get).toHaveBeenCalledWith(expect.stringContaining('edition=2024&class=monk'));
-    expect(api.get.mock.invocationCallOrder[0]).toBeLessThan(saveNow.mock.invocationCallOrder[0]);
+    expect(api.get.mock.invocationCallOrder[0]).toBeLessThan(
+      saveChecked.mock.invocationCallOrder[0],
+    );
   });
 
   it('enquanto salva, os dois botões ficam desabilitados; uma falha libera de novo', async () => {
     api.get.mockResolvedValue(MONK);
-    let fail = (_error: Error) => {};
-    const { saveNow } = renderWithCharacter(<EditionCard classId="monk" />, thor());
-    saveNow.mockImplementationOnce(() => new Promise<void>((_, reject) => (fail = reject)));
+    let fail = () => {};
+    const { saveChecked } = renderWithCharacter(<EditionCard classId="monk" />, thor());
+    saveChecked.mockImplementationOnce(
+      () => new Promise((resolve) => (fail = () => resolve('failed'))),
+    );
 
     await userEvent.click(screen.getByRole('button', { name: '2014' }));
 
-    await waitFor(() => expect(saveNow).toHaveBeenCalled());
+    await waitFor(() => expect(saveChecked).toHaveBeenCalled());
     expect(screen.getByRole('button', { name: '2014' })).toBeDisabled();
     expect(screen.getByRole('button', { name: '2024' })).toBeDisabled();
 
-    fail(new Error('offline'));
+    fail();
     await waitFor(() => expect(screen.getByRole('button', { name: '2024' })).toBeEnabled());
     expect(screen.getByRole('button', { name: '2014' })).toBeEnabled();
   });

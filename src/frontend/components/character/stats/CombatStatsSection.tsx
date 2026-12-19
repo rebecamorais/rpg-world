@@ -5,6 +5,8 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { MagicSystemCard } from '@frontend/components/character/MagicSystemCard';
+import { PactSlotsInvite } from '@frontend/components/character/magic-system/dnd5e/PactSlotsInvite';
+import { usePactSlots } from '@frontend/components/character/magic-system/dnd5e/usePactSlots';
 import { HealthPointsCard } from '@frontend/components/character/stats/HealthPointsCard';
 import { Button } from '@frontend/components/ui/button';
 import { Card, CardContent, CardHeader } from '@frontend/components/ui/card';
@@ -34,6 +36,7 @@ import {
   setHitDiceSpent,
   setHitDie,
   setSpellPoints,
+  setSpellSlots,
 } from '@frontend/lib/character-sheet-updates';
 import { cn } from '@frontend/lib/utils';
 
@@ -41,6 +44,7 @@ import { calculatePassivePerception } from '@shared/systems/dnd5e/calculations';
 import { effectiveHitDie } from '@shared/systems/dnd5e/class-defaults';
 import { HIT_DIE_OPTIONS } from '@shared/systems/dnd5e/hit-dice';
 import { magicSystemOf } from '@shared/systems/dnd5e/magic-system';
+import { setPactUsed, sheetMagicSystem } from '@shared/systems/dnd5e/pact-slots';
 import type { DnD5eCharacter } from '@shared/systems/dnd5e/types';
 
 import { AdjustHitPoints } from './AdjustHitPoints';
@@ -205,13 +209,15 @@ const CombatHeader = ({ className }: { className?: string }) => {
 
 /**
  * Spends or gets back a slot, read on the server copy: the level's capacity is a sheet edit
- * (the card's settings) and stays in the draft until the sheet is saved.
+ * (the card's settings) and stays in the draft until the sheet is saved. A level that is only in
+ * the draft has nothing to spend on the server yet: no change (see `spend`).
  */
 const setSlotUsed =
-  (level: string, max: number, used: number) =>
-  (c: DnD5eCharacter): Partial<DnD5eCharacter> => ({
-    spellSlots: { ...c.spellSlots, [level]: { max: c.spellSlots?.[level]?.max ?? max, used } },
-  });
+  (level: string, used: number) =>
+  (c: DnD5eCharacter): Partial<DnD5eCharacter> => {
+    const slot = c.spellSlots?.[level];
+    return slot ? { spellSlots: { ...c.spellSlots, [level]: { ...slot, used } } } : {};
+  };
 
 // saveNow already showed the error and put the server's value back on screen
 const ignore = () => {};
@@ -240,17 +246,29 @@ const ResourceGrid = ({
   const t = useTranslations('combatStats');
   const tm = useTranslations('magicSystem');
   const character = useLoadedCharacter();
-  const { saveNow } = useCharacterActions();
+  const { update, saveNow } = useCharacterActions();
   const hpCeiling = useHpCeiling();
-  const { id } = useCharacterMeta();
+  const { id, isChanging } = useCharacterMeta();
   const { readOnly } = useSheetSource(id);
   // Kept out of the cards: switching the magic system swaps the card, which would close it
   const [config, setConfig] = useState<CombatConfigSection | null>(null);
   // A character with no magic gets no empty card, only the way to set it up
-  const chosenSystem = magicSystemOf(character);
-  const nothingSaved = magicSystemOf({ ...character, spellcastingSystem: undefined }) === null;
+  const { pact, content, loading } = usePactSlots();
+  const chosenSystem = sheetMagicSystem(character, pact);
+  const nothingSaved =
+    !pact?.separate && magicSystemOf({ ...character, spellcastingSystem: undefined }) === null;
   // Chosen but still empty: only who can fill it needs to see it
   const magicSystem = readOnly && nothingSaved ? null : chosenSystem;
+
+  /** A tap on an ordinary slot. On a level not saved yet it joins that edit, in the draft. */
+  const spend = async (level: string, max: number, used: number) => {
+    let saved: boolean | undefined;
+    await saveNow((sheet) => {
+      saved ??= !!sheet.spellSlots?.[level];
+      return setSlotUsed(level, used)(sheet);
+    });
+    if (saved === false) update(setSpellSlots(level, max, used));
+  };
 
   const hitPoints = (
     <HealthPointsCard
@@ -286,11 +304,16 @@ const ResourceGrid = ({
       id="sheet-spell-slots"
       character={character}
       onPointsChange={(field, value) => saveNow(setSpellPoints(field, value)).catch(ignore)}
-      onSlotsChange={(level, max, used) => saveNow(setSlotUsed(level, max, used)).catch(ignore)}
+      onSlotsChange={(level, max, used) => spend(level, max, used).catch(ignore)}
+      pact={pact}
+      busy={isChanging}
+      onPactChange={(used) => saveNow(setPactUsed(content, () => used)).catch(ignore)}
       action={<CardConfigButton label={tm('configure')} onClick={() => setConfig('magic')} />}
     />
   ) : (
-    !readOnly && (
+    // Not while the class is on its way: it may bring pact slots, and the card with them
+    !readOnly &&
+    !loading && (
       <div key="magic" id="sheet-spell-slots" className="flex items-center justify-center">
         <Button variant="ghost" size="sm" onClick={() => setConfig('magic')}>
           <AppIcon name="Sparkles" size="sm" aria-hidden="true" />
@@ -307,6 +330,7 @@ const ResourceGrid = ({
       <div className={cn('grid grid-cols-1 gap-6', magicSystem && '@xl:grid-cols-2')}>
         {magicFirst && magicSystem ? [magic, hitPoints] : [hitPoints, magic]}
       </div>
+      {!readOnly && <PactSlotsInvite />}
       <SpellcastingNumbers />
 
       <Dialog open={config !== null} onOpenChange={(open) => !open && setConfig(null)}>

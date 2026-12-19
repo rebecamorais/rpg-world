@@ -399,6 +399,63 @@ describe('o espaço de Pacto do bruxo (SRD 5.1 p. 47, SRD 5.2.1 p. 71)', () => {
   });
 });
 
+describe('espaços de pacto separados na lista de espaços (a tela e a rota)', () => {
+  const KEY = 'class:warlock:pact-slots';
+  const warlock = (over: Partial<Parameters<typeof rollSheetOf>[0]> = {}) =>
+    sheet({ class: 'Warlock', level: 5, ...over });
+  const levelsOf = (over: Partial<Parameters<typeof rollSheetOf>[0]>, spellLevel: number) => {
+    const rollSheet = warlock(over);
+    return castLevelsOf(rollSheet, sheetRules(rollSheet, classes), spellLevel);
+  };
+
+  it.each(['2014', '2024'] as const)(
+    '%s: separados, o nível do pacto entra, gastos ou não (rolar não gasta)',
+    (edition) => {
+      for (const used of [0, 1, 2]) {
+        const resources = { [KEY]: { used } };
+        expect(levelsOf({ edition, resources }, 1)).toEqual([3]);
+        // With ordinary slots too, both are offered
+        expect(levelsOf({ edition, resources, spellSlots: { 1: { max: 4 } } }, 1)).toEqual([1, 3]);
+      }
+    },
+  );
+
+  it('separados com o máximo do jogador em 0: nenhum nível de pacto', () => {
+    const resources = { [KEY]: { used: 0, overrides: { max: 0 } } };
+    expect(levelsOf({ resources, spellSlots: { 1: { max: 4 } } }, 1)).toEqual([1]);
+  });
+
+  it('juntos com os comuns, ou ainda sem separar: o nível da tabela, como antes', () => {
+    expect(levelsOf({ resources: { [KEY]: { used: 0, hidden: true } } }, 1)).toEqual([3]);
+    expect(levelsOf({}, 1)).toEqual([3]);
+  });
+
+  it('pontos de magia: o pacto separado não limita', () => {
+    const resources = { [KEY]: { used: 0 } };
+    expect(levelsOf({ resources, spellcastingSystem: 'points' }, 1)).toHaveLength(9);
+  });
+
+  it('classe com mais de um nome no texto: o estado do pacto não vale', () => {
+    const resources = { [KEY]: { used: 0 } };
+    expect(levelsOf({ class: 'Bruxo/Mago', resources, spellSlots: { 1: { max: 4 } } }, 1)).toEqual([
+      1,
+    ]);
+  });
+
+  it('a rota aceita o espaço do pacto com todos gastos e recusa o que a tela não oferece', async () => {
+    const spell = await srd(FIREBALL_2014);
+    const rollSheet = warlock({ resources: { [KEY]: { used: 2 } } });
+    expect(() =>
+      prepare(rollSheet, spellLineWhat(FIREBALL_2014, 'damage', 0, 3), spell),
+    ).not.toThrow();
+    for (const slot of [4, 5, 9]) {
+      expect(
+        refused(() => prepare(rollSheet, spellLineWhat(FIREBALL_2014, 'damage', 0, slot), spell)),
+      ).toBe('spell-slot-invalid');
+    }
+  });
+});
+
 // One list of cast levels for the picker and the route: the route refuses what the picker doesn't offer.
 describe('espaço que a ficha oferece: o mesmo para a tela e para a rota', () => {
   const slots = (levels: Record<number, number>) =>

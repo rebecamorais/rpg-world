@@ -27,6 +27,7 @@ const config = {
     'shared/systems/dnd5e/coins.ts',
     'shared/systems/dnd5e/hit-dice.ts',
     'shared/systems/dnd5e/hit-points.ts',
+    'shared/systems/dnd5e/pact-slots.ts',
     'shared/systems/dnd5e/sheet-armor-class.ts',
     // The dice engine and the D&D roll rules (#363)
     'shared/dice/**/*.ts',

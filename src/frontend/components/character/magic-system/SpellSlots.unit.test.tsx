@@ -67,4 +67,44 @@ describe('SpellSlots', () => {
     expect(screen.getByText('Lv 3')).toBeInTheDocument();
     expect(screen.queryByText('3º')).not.toBeInTheDocument();
   });
+
+  describe('espaços de pacto', () => {
+    const PACT = { spellLevel: 3, max: 2, used: 1 };
+    function renderPact(slots = {}) {
+      const onPactChange = vi.fn();
+      const onSlotsChange = vi.fn();
+      renderWithProviders(
+        <SpellSlots
+          slots={slots}
+          onSlotsChange={onSlotsChange}
+          pact={PACT}
+          onPactChange={onPactChange}
+          systemLabel="Spell slots"
+        />,
+      );
+      return { onPactChange, onSlotsChange };
+    }
+
+    it('têm linha própria, com o nível e quantos restam, sem "nenhum espaço"', () => {
+      renderPact();
+      expect(screen.getByText('Pact · Lv 3').parentElement).toHaveTextContent(
+        'Pact · Lv 3 · 1 of 2',
+      );
+      expect(screen.queryByText(/No slots yet/)).not.toBeInTheDocument();
+    });
+
+    it('ao lado de espaços comuns do mesmo nível, cada toque vai para a sua reserva', async () => {
+      const { onPactChange, onSlotsChange } = renderPact({ '3': { max: 1, used: 0 } });
+
+      await userEvent.click(screen.getByRole('button', { name: 'Level 3 pact slot 1, available' }));
+      expect(onPactChange).toHaveBeenLastCalledWith(2);
+      await userEvent.click(screen.getByRole('button', { name: 'Level 3 pact slot 2, spent' }));
+      expect(onPactChange).toHaveBeenLastCalledWith(0);
+      expect(onSlotsChange).not.toHaveBeenCalled();
+
+      await userEvent.click(screen.getByRole('button', { name: 'Level 3 slot 1, available' }));
+      expect(onSlotsChange).toHaveBeenCalledExactlyOnceWith('3', 1, 1);
+      expect(onPactChange).toHaveBeenCalledTimes(2);
+    });
+  });
 });

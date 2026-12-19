@@ -11,8 +11,8 @@ import type { AttributeKey } from './types';
 
 /*
  * What a class gives at a level, from its content: spell slots, spell counts and the numbers of
- * its table. Pure rules: nothing here reads or writes a sheet. Only sheets on the 2014 edition
- * follow them (`CLASS_AUTOMATION`).
+ * its table. Pure rules: nothing here reads or writes a sheet. Which editions' sheets follow each
+ * one is in `CLASS_AUTOMATION`.
  */
 
 /**

@@ -44,6 +44,8 @@ const sheet = {
   isSaving: false,
   updateCharacter: vi.fn().mockResolvedValue(undefined),
   saveQuietly: vi.fn().mockResolvedValue(undefined),
+  collides: () => false,
+  latest: () => undefined,
 };
 vi.mock('@frontend/hooks/useCharacter', () => ({ useCharacter: () => sheet }));
 vi.mock('@frontend/hooks/useConditions', () => ({

@@ -8,6 +8,7 @@ import {
   useEffect,
   useMemo,
   useRef,
+  useState,
 } from 'react';
 
 import { useParams } from 'next/navigation';
@@ -16,7 +17,7 @@ import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
 import { FieldValidityProvider } from '@frontend/context/FieldValidityContext';
-import { useCharacter } from '@frontend/hooks/useCharacter';
+import { type CheckedSave, useCharacter } from '@frontend/hooks/useCharacter';
 import { type DraftPatch, useDraft } from '@frontend/hooks/useDraft';
 import { useErrorMessage } from '@frontend/hooks/useErrorMessage';
 import { characterChanges } from '@frontend/lib/character-changes';
@@ -52,6 +53,13 @@ export interface CharacterActions {
    * what the server has. Offline it fails at once; nothing waits to be sent later.
    */
   saveNow: (patch: DraftPatch<DnD5eCharacter>) => Promise<void>;
+  /**
+   * Saves one change whole, at once and against the sheet's revision, as `save` does: for what edits
+   * the sheet rather than plays it, in fields that must change together. Not optimistic (see
+   * `isChanging`); the other edits stay pending. Never rejects: a failure shows its error, with
+   * "Try again" when there is a `retry`, and a conflict sets `conflict`.
+   */
+  saveChecked: (patch: DraftPatch<DnD5eCharacter>, retry?: () => void) => Promise<CheckedSave>;
   /** Drops the unsaved edits. */
   discard: () => void;
   /** After a conflict: fetches what the other device saved, keeping the draft on top of it. */
@@ -62,6 +70,8 @@ export interface CharacterMeta {
   id: string;
   isLoading: boolean;
   isSaving: boolean;
+  /** A `saveChecked` is on its way: what it may change waits for it. */
+  isChanging?: boolean;
   /** Translated load error, if any. */
   error: string | null;
   /** The last save was refused: the sheet changed elsewhere since it loaded. */
@@ -121,11 +131,22 @@ export function CharacterProvider({
     error,
     updateCharacter,
     saveQuietly,
+    saveChecked: sendChecked,
+    collides,
+    latest,
     isSaving,
     conflict,
     reload,
   } = useCharacter(id, { initial: initialCharacter });
-  const { draft, isDirty, update, commit, saveFields, discard } = useDraft(fetched);
+  const { draft, isDirty, update, commit, saveFields, discard } = useDraft(fetched, latest);
+
+  // The saves that carry the sheet's revision go one at a time: each needs the one before's
+  const turn = useRef<Promise<unknown>>(Promise.resolve());
+  const inTurn = useCallback(<R,>(work: () => Promise<R>): Promise<R> => {
+    const done = turn.current.then(work);
+    turn.current = done.catch(() => {});
+    return done;
+  }, []);
 
   // A double click lands before the button shows it's saving: the second one is ignored here
   const saving = useRef(false);
@@ -133,8 +154,10 @@ export function CharacterProvider({
     if (saving.current) return;
     saving.current = true;
     try {
-      await commit((character, edits, base) =>
-        updateCharacter({ character, changes: characterChanges(base, edits) }),
+      await inTurn(() =>
+        commit((character, edits, base) =>
+          updateCharacter({ character, changes: characterChanges(base, edits) }),
+        ),
       );
       toast.success(t('saveSuccess'));
     } catch {
@@ -142,16 +165,32 @@ export function CharacterProvider({
     } finally {
       saving.current = false;
     }
-  }, [commit, updateCharacter, t]);
+  }, [commit, updateCharacter, t, inTurn]);
+
+  const [changing, setChanging] = useState(0);
+  const saveChecked = useCallback(
+    async (patch: DraftPatch<DnD5eCharacter>, retry?: () => void) => {
+      setChanging((count) => count + 1);
+      try {
+        return await inTurn(() => sendChecked(patch, retry));
+      } finally {
+        setChanging((count) => count - 1);
+      }
+    },
+    [inTurn, sendChecked],
+  );
 
   const saveNow = useCallback(
-    (patch: DraftPatch<DnD5eCharacter>) =>
-      saveFields(patch, async (character, fields, base) => {
+    async (patch: DraftPatch<DnD5eCharacter>) => {
+      // An Undo of a rest, say, while the pact slots are being moved: it reads the sheet after that
+      if (collides(patch)) await turn.current;
+      await saveFields(patch, async (character, fields, base) => {
         // Key by key for the merged maps: a tap on one resource box doesn't resend the others
         const changes = characterChanges(base, fields);
         if (Object.keys(changes).length > 0) await saveQuietly({ character, changes });
-      }),
-    [saveFields, saveQuietly],
+      });
+    },
+    [saveFields, saveQuietly, collides],
   );
 
   // Dropping the edits after a conflict also brings what the other device saved
@@ -169,12 +208,20 @@ export function CharacterProvider({
     [draft, isDirty, fetched],
   );
   const actions = useMemo(
-    () => ({ update, save, saveNow, discard: discardEdits, reload }),
-    [update, save, saveNow, discardEdits, reload],
+    () => ({ update, save, saveNow, saveChecked, discard: discardEdits, reload }),
+    [update, save, saveNow, saveChecked, discardEdits, reload],
   );
   const meta = useMemo(
-    () => ({ id, isLoading, isSaving, error: error ? getErrorMessage(error) : null, conflict }),
-    [id, isLoading, isSaving, error, getErrorMessage, conflict],
+    () => ({
+      id,
+      isLoading,
+      // With edits pending, their Save waits for the change on its way
+      isSaving: isSaving || (isDirty && changing > 0),
+      isChanging: changing > 0,
+      error: error ? getErrorMessage(error) : null,
+      conflict,
+    }),
+    [id, isLoading, isSaving, isDirty, changing, error, getErrorMessage, conflict],
   );
 
   return (

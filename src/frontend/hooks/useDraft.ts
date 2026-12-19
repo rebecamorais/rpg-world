@@ -120,8 +120,10 @@ function reducer<T>(state: DraftEdits<T>, action: DraftAction<T>): DraftEdits<T>
  * shows up right away without overwriting what the user changed, and `update` / `commit` /
  * `discard` keep the same identity across renders. In an edited map only what was changed is kept
  * over a refetch (see `mergeEdit`).
+ * `latest` (stable) reads the server data now, for a save made right after another one landed and
+ * before the render that shows it.
  */
-export function useDraft<T extends object>(server: T | undefined) {
+export function useDraft<T extends object>(server: T | undefined, latest?: () => T | undefined) {
   const [state, dispatch] = useReducer(reducer<T>, { edits: null, base: undefined });
   const edits = useMemo(() => rebase(state, server), [state, server]);
 
@@ -136,6 +138,8 @@ export function useDraft<T extends object>(server: T | undefined) {
     editsRef.current = edits;
   });
 
+  const readBase = useCallback(() => latest?.() ?? serverRef.current, [latest]);
+
   /** Ignored until the server data arrives. */
   const update = useCallback((patch: DraftPatch<T>) => {
     const base = serverRef.current;
@@ -149,7 +153,7 @@ export function useDraft<T extends object>(server: T | undefined) {
    */
   const commit = useCallback(
     async (persist: (draft: T, edits: Partial<T>, base: T) => Promise<unknown>) => {
-      const base = serverRef.current;
+      const base = readBase();
       const saved = editsRef.current;
       if (!base) return;
       savesInFlight.current += 1;
@@ -160,7 +164,7 @@ export function useDraft<T extends object>(server: T | undefined) {
       }
       dispatch({ type: 'commit', saved, base });
     },
-    [],
+    [readBase],
   );
 
   /**
@@ -174,7 +178,7 @@ export function useDraft<T extends object>(server: T | undefined) {
       patch: DraftPatch<T>,
       persist: (saved: T, fields: Partial<T>, base: T) => Promise<unknown>,
     ) => {
-      const base = serverRef.current;
+      const base = readBase();
       if (!base) return;
       const fields = resolvePatch(patch, base);
       savesInFlight.current += 1;
@@ -185,7 +189,7 @@ export function useDraft<T extends object>(server: T | undefined) {
       }
       dispatch({ type: 'saved', patch, saved: fields, base });
     },
-    [],
+    [readBase],
   );
 
   const discard = useCallback(() => dispatch({ type: 'discard' }), []);

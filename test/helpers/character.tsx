@@ -4,6 +4,7 @@ import { vi } from 'vitest';
 
 import { CharacterContextProvider } from '@frontend/context/CharacterContext';
 import { FileUploaderProvider } from '@frontend/context/FileUploaderContext';
+import type { CheckedSave } from '@frontend/hooks/useCharacter';
 import { type DraftPatch, resolvePatch, useDraft } from '@frontend/hooks/useDraft';
 import { characterChanges } from '@frontend/lib/character-changes';
 
@@ -14,14 +15,21 @@ import { renderWithProviders } from './render';
 /**
  * Renders a sheet component with a real draft of `character`, as CharacterProvider would but
  * without fetching. `draft()` returns the character as edited so far; `sentNow(i)` is what the
- * i-th `saveNow` call (the last by default) would send to the server, as CharacterProvider does.
+ * i-th `saveNow` call (the last by default) would send to the server, as CharacterProvider does;
+ * `sentChecked(i)`, the same for `saveChecked`.
  * `character` stays the server copy; `update` edits the draft on top of it, as the sheet does.
  */
 export function renderWithCharacter(ui: ReactElement, character: DnD5eCharacter) {
   const save = vi.fn(async () => {});
   const saveNow = vi.fn(async (_patch: DraftPatch<DnD5eCharacter>) => {});
-  const sentNow = (index = -1) =>
-    characterChanges(character, resolvePatch(saveNow.mock.calls.at(index)![0], character));
+  const saveChecked = vi.fn(
+    async (_patch: DraftPatch<DnD5eCharacter>, _retry?: () => void): Promise<CheckedSave> =>
+      'saved',
+  );
+  const sent = (patch: DraftPatch<DnD5eCharacter>) =>
+    characterChanges(character, resolvePatch(patch, character));
+  const sentNow = (index = -1) => sent(saveNow.mock.calls.at(index)![0]);
+  const sentChecked = (index = -1) => sent(saveChecked.mock.calls.at(index)![0]);
   const latest: {
     draft: DnD5eCharacter | null;
     isDirty: boolean;
@@ -39,7 +47,7 @@ export function renderWithCharacter(ui: ReactElement, character: DnD5eCharacter)
     return (
       <CharacterContextProvider
         state={{ character: draft, isDirty, saved: character }}
-        actions={{ update, save, saveNow, discard }}
+        actions={{ update, save, saveNow, saveChecked, discard }}
         meta={{ id: character.id, isLoading: false, isSaving: false, error: null }}
       >
         {children}
@@ -56,7 +64,9 @@ export function renderWithCharacter(ui: ReactElement, character: DnD5eCharacter)
     ...result,
     save,
     saveNow,
+    saveChecked,
     sentNow,
+    sentChecked,
     draft: () => latest.draft!,
     isDirty: () => latest.isDirty,
     update: (patch: DraftPatch<DnD5eCharacter>) => latest.update!(patch),

@@ -1,3 +1,4 @@
+import { srdClass } from '@tests/helpers/class-content';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { storagePathFromAssetUrl } from '@backend/shared/application/remove-replaced-asset';
@@ -726,6 +727,115 @@ describe('UpdateCharacterUseCase — campos e dono', () => {
       const stored = await repo.findById('char-1');
       expect(stored?.name).toBe('Test');
       expect((stored as DnD5eCharacter).actions).toBeUndefined();
+    });
+  });
+});
+
+describe('UpdateCharacterUseCase — espaços de pacto e uma página que não sabe onde eles estão (FICHA-5)', () => {
+  const PACT = 'class:warlock:pact-slots';
+  const ROW = { max: 2, used: 1 };
+  let repo: InMemoryCharacterRepository;
+  let useCase: UpdateCharacterUseCase;
+
+  const save = (updates: CharacterUpdates, revision?: number) =>
+    useCase.execute({ id: 'w', ownerUsername: 'owner-1', updates, revision });
+  const stored = async () => (await repo.findById('w')) as DnD5eCharacter;
+  const slots = async () => {
+    const { spellSlots, resources } = await stored();
+    return { spellSlots, pact: resources?.[PACT] };
+  };
+
+  beforeEach(async () => {
+    repo = new InMemoryCharacterRepository();
+    useCase = new UpdateCharacterUseCase(repo, undefined, {
+      resources: (edition, classId) => srdClass(edition, classId),
+    });
+    await repo.save(
+      new DnD5eCharacter({
+        id: 'w',
+        name: 'Morrigan',
+        ownerUsername: 'owner-1',
+        attributes: new Attributes({ CHA: 16 }),
+        hp: new HealthPoints(30, 30),
+        level: 5,
+        classStr: 'warlock',
+        edition: '2014',
+        spellSlots: { '1': { max: 4, used: 0 }, '3': ROW },
+      }),
+    );
+  });
+
+  /** Separated on this device, then moved back to the ordinary slots on another one. */
+  async function rejoinedElsewhere() {
+    await save(
+      {
+        spellSlots: { '1': { max: 4, used: 0 } },
+        resources: { [PACT]: { used: 1, hidden: false } },
+      },
+      (await stored()).revision,
+    );
+    await save(
+      {
+        spellSlots: { '1': { max: 4, used: 0 }, '3': ROW },
+        resources: { [PACT]: { used: 0, hidden: true } },
+      },
+      (await stored()).revision,
+    );
+  }
+  const BACK = {
+    spellSlots: { '1': { max: 4, used: 0 }, '3': ROW },
+    pact: { used: 0, hidden: true },
+  };
+
+  it('separados aqui: um toque de uma página antiga não traz a linha velha', async () => {
+    await save(
+      {
+        spellSlots: { '1': { max: 4, used: 0 } },
+        resources: { [PACT]: { used: 1, hidden: false } },
+      },
+      (await stored()).revision,
+    );
+    await save({ spellSlots: { '1': { max: 4, used: 2 }, '3': ROW } });
+    expect(await slots()).toEqual({
+      spellSlots: { '1': { max: 4, used: 2 } },
+      pact: { used: 1, hidden: false },
+    });
+
+    // The Save button says which sheet it started from: a level added there is an edit
+    await save({ spellSlots: { '1': { max: 4, used: 2 }, '3': ROW } }, (await stored()).revision);
+    expect((await slots()).spellSlots).toEqual({ '1': { max: 4, used: 2 }, '3': ROW });
+  });
+
+  it('juntos lá: um espaço de pacto gasto não os separa de novo (a)', async () => {
+    await rejoinedElsewhere();
+    await save({ resources: { [PACT]: { used: 2, hidden: false } } });
+    expect(await slots()).toEqual(BACK);
+  });
+
+  it('juntos lá: o descanso curto não os separa de novo (b)', async () => {
+    await rejoinedElsewhere();
+    await save({ resources: { [PACT]: { used: 0, hidden: false } } });
+    expect(await slots()).toEqual(BACK);
+  });
+
+  it('juntos lá: um espaço comum gasto não apaga a linha que voltou (c)', async () => {
+    await rejoinedElsewhere();
+    await save({ spellSlots: { '1': { max: 4, used: 1 } } });
+    expect(await slots()).toEqual({ ...BACK, spellSlots: { '1': { max: 4, used: 1 }, '3': ROW } });
+  });
+
+  it('com a revisão, quem salvou sabia de tudo: vale como veio', async () => {
+    await rejoinedElsewhere();
+    await save(
+      {
+        spellSlots: { '1': { max: 4, used: 1 } },
+        resources: { [PACT]: { used: 0, hidden: false } },
+      },
+      (await stored()).revision,
+    );
+    expect(await slots()).toEqual({
+      spellSlots: { '1': { max: 4, used: 1 } },
+      pact: { used: 0, hidden: false },
     });
   });
 });
