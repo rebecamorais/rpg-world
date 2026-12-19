@@ -1,8 +1,41 @@
-import type { DnD5eCharacter } from '@shared/systems/dnd5e/types';
+import type { PlayChanges } from '@shared/systems/dnd5e/play-changes';
 
-import { MERGED_BY_KEY } from './character-changes';
+import { type SheetChanges as Changes, MERGED_BY_KEY } from './character-changes';
 
-type Changes = Partial<DnD5eCharacter>;
+/** `play` without the counts `later` also writes, alone or with their whole field. */
+export function withoutLaterPlay(play: PlayChanges, later: Changes): PlayChanges | undefined {
+  const { spellSlotsUsed, resourcesUsed, hitDiceSpent, spellPointsCurrent } = play;
+  const left: PlayChanges = {};
+  const slots = later.spellSlots ? {} : without(spellSlotsUsed, later.play?.spellSlotsUsed);
+  if (Object.keys(slots).length > 0) left.spellSlotsUsed = slots;
+  const boxes = without(without(resourcesUsed, later.resources), later.play?.resourcesUsed);
+  if (Object.keys(boxes).length > 0) left.resourcesUsed = boxes;
+  if (hitDiceSpent !== undefined && !later.hitDice && later.play?.hitDiceSpent === undefined) {
+    left.hitDiceSpent = hitDiceSpent;
+  }
+  if (
+    spellPointsCurrent !== undefined &&
+    !later.spellPoints &&
+    later.play?.spellPointsCurrent === undefined
+  ) {
+    left.spellPointsCurrent = spellPointsCurrent;
+  }
+  return Object.keys(left).length > 0 ? left : undefined;
+}
+
+const without = (counts: Record<string, number> = {}, later: object = {}) =>
+  Object.fromEntries(Object.entries(counts).filter(([key]) => !Object.hasOwn(later, key)));
+
+/** Both, each count from the later one that has it. A whole field sent later takes its counts. */
+function mergePlay(earlier: Changes, later: Changes): PlayChanges | undefined {
+  const kept = earlier.play && withoutLaterPlay(earlier.play, later);
+  if (!kept || !later.play) return kept ?? later.play;
+  const merged: PlayChanges = { ...kept, ...later.play };
+  for (const key of ['spellSlotsUsed', 'resourcesUsed'] as const) {
+    if (kept[key] && later.play[key]) merged[key] = { ...kept[key], ...later.play[key] };
+  }
+  return merged;
+}
 
 /** `later` on top of `earlier`; the maps the server merges key by key are merged the same way. */
 export function mergeChanges(earlier: Changes, later: Changes): Changes {
@@ -10,6 +43,9 @@ export function mergeChanges(earlier: Changes, later: Changes): Changes {
   for (const key of MERGED_BY_KEY) {
     if (earlier[key] && later[key]) merged[key] = { ...earlier[key], ...later[key] };
   }
+  const play = mergePlay(earlier, later);
+  if (play) merged.play = play;
+  else delete merged.play;
   return merged as Changes;
 }
 

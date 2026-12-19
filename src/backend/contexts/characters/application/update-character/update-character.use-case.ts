@@ -15,6 +15,7 @@ import { ATTRIBUTE_KEYS, SKILL_KEYS } from '@shared/systems/dnd5e/constants';
 import type { Edition } from '@shared/systems/dnd5e/content/editions';
 import { type HitDice, type LegacyHitDice, readHitDice } from '@shared/systems/dnd5e/hit-dice';
 import { withoutStalePactWrites } from '@shared/systems/dnd5e/pact-slots';
+import { type PlayChanges, applyPlay } from '@shared/systems/dnd5e/play-changes';
 import type { SavedProficiencies } from '@shared/systems/dnd5e/proficiencies';
 
 import { CharacterError, CharacterErrorCodes } from '../../domain/CharacterError';
@@ -134,16 +135,20 @@ export class UpdateCharacterUseCase {
    * and nothing is written; game state (HP, spent slots...) does not move the revision, so it
    * never conflicts. Without it (the app published before revisions), the changes go on top of
    * whatever is there now.
+   * `play` is what a tap during play spends (CONC-D1): only its counts change, on the sheet as it
+   * is stored, after `updates`.
    */
   async execute({
     id,
     ownerUsername,
     updates,
+    play,
     revision,
   }: {
     id: string;
     ownerUsername: string;
     updates: CharacterUpdates;
+    play?: PlayChanges;
     revision?: number;
   }): Promise<DnD5eCharacter> {
     // Before anything is applied: a formula the dice engine would refuse is never saved
@@ -168,6 +173,9 @@ export class UpdateCharacterUseCase {
         character,
         revision === undefined ? this.withoutStaleWrites(character, updates) : updates,
       );
+
+      // Read on each attempt: the write that landed in between may have changed what is around it
+      if (play) this.apply(character, applyPlay(character, play) as CharacterUpdates);
 
       let saved = await this.repository.saveIfUnchanged(character);
       if (!saved && attempt >= MAX_ATTEMPTS) {

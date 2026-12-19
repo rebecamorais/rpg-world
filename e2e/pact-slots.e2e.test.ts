@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Browser, Page } from '@playwright/test';
 
 import { characterUrl, createCharacter, expect, hydrated, test } from './support/fixtures';
 import { adminClient } from './support/supabase';
@@ -205,11 +205,8 @@ test('o primeiro pedido falha: nada muda, e "Tentar de novo" separa tudo de uma 
   expect(after.resources?.[KEY]).toEqual({ used: 2, hidden: false });
 });
 
-test('segundo aparelho com a ficha velha: não traz a linha de volta nem troca a resposta', async ({
-  page,
-  browser,
-  user: _,
-}) => {
+/** Two devices on the same sheet; the first separates the pact slots, the second still shows them together. */
+async function separatedElsewhere(page: Page, browser: Browser) {
   const id = await oldWarlock(page);
   const context = await browser.newContext({ storageState: await page.context().storageState() });
   const phone = await context.newPage();
@@ -221,12 +218,33 @@ test('segundo aparelho com a ficha velha: não traz a linha de volta nem troca a
   await page.getByRole('button', { name: 'Level 3 pact slot 1, available' }).click();
   await expect.poll(() => pactUsed(page, id)).toBe(2);
 
-  // The old page still shows everything together, and spends an ordinary slot
+  return { id, phone, context };
+}
+
+test('segundo aparelho com a ficha velha: um espaço comum gasto entra, e a tela se atualiza com aviso', async ({
+  page,
+  browser,
+  user: _,
+}) => {
+  const { id, phone, context } = await separatedElsewhere(page, browser);
   await phone.getByRole('button', { name: 'Level 1 slot 1, available' }).click();
   await expect
     .poll(async () => (await sheetOf(page, id)).spellSlots)
     .toEqual({ '1': { max: 4, used: 2 } });
 
+  await expect(phone.getByText(/^This sheet changed on another device/)).toBeVisible();
+  await expect(slots(phone).getByText('Pact · Lv 3')).toBeVisible();
+  await expect(invite(phone)).toHaveCount(0);
+  expect((await sheetOf(page, id)).resources?.[KEY]).toEqual({ used: 2, hidden: false });
+  await context.close();
+});
+
+test('segundo aparelho com a ficha velha: responder ao convite não troca a resposta já dada', async ({
+  page,
+  browser,
+  user: _,
+}) => {
+  const { id, phone, context } = await separatedElsewhere(page, browser);
   await phone.getByRole('button', { name: 'Keep as it is' }).click();
   await expect(phone.getByRole('alert').filter({ hasText: 'This sheet changed' })).toBeVisible();
   const reload = phone.getByRole('button', { name: 'Reload' });

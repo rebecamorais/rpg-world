@@ -22,6 +22,7 @@ import { type DraftPatch, useDraft } from '@frontend/hooks/useDraft';
 import { useErrorMessage } from '@frontend/hooks/useErrorMessage';
 import { characterChanges } from '@frontend/lib/character-changes';
 
+import { splitPlay } from '@shared/systems/dnd5e/play-changes';
 import type { DnD5eCharacter } from '@shared/systems/dnd5e/types';
 
 /*
@@ -52,7 +53,11 @@ export interface CharacterActions {
    * Rejects when the save fails: the error is shown with "Try again" and the fields go back to
    * what the server has. Offline it fails at once; nothing waits to be sent later.
    */
-  saveNow: (patch: DraftPatch<DnD5eCharacter>) => Promise<void>;
+  saveNow: (
+    patch: DraftPatch<DnD5eCharacter>,
+    /** `everySlot`: a rest gives back every spell level, also the ones that look unspent here. */
+    options?: { everySlot?: boolean },
+  ) => Promise<void>;
   /**
    * Saves one change whole, at once and against the sheet's revision, as `save` does: for what edits
    * the sheet rather than plays it, in fields that must change together. Not optimistic (see
@@ -181,12 +186,16 @@ export function CharacterProvider({
   );
 
   const saveNow = useCallback(
-    async (patch: DraftPatch<DnD5eCharacter>) => {
+    async (patch: DraftPatch<DnD5eCharacter>, options?: { everySlot?: boolean }) => {
       // An Undo of a rest, say, while the pact slots are being moved: it reads the sheet after that
       if (collides(patch)) await turn.current;
       await saveFields(patch, async (character, fields, base) => {
         // Key by key for the merged maps: a tap on one resource box doesn't resend the others
-        const changes = characterChanges(base, fields);
+        // A tap that only spends sends the count, not the maximum around it (see splitPlay)
+        const changed = characterChanges(base, fields);
+        // A rest sends the slots even when they all look unspent here (see `everySlot`)
+        if (options?.everySlot && fields.spellSlots) changed.spellSlots = fields.spellSlots;
+        const changes = splitPlay(base, changed, options);
         if (Object.keys(changes).length > 0) await saveQuietly({ character, changes });
       });
     },

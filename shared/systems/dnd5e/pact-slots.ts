@@ -246,7 +246,13 @@ export const rejoinPactSlots =
     return { resources, spellSlots: { ...sheet.spellSlots, [pact.spellLevel]: joined } };
   };
 
-const PACT_KEY = /^class:[^:]+:pact-slots$/;
+export const PACT_KEY = /^class:[^:]+:pact-slots$/;
+
+/** Whether the sheet keeps that pact state on a row of its own: saved, and not kept together. */
+export const isSeparatePactState = (sheet: Pick<Sheet, 'resources'>, key: string): boolean => {
+  const state = readState(sheet, key);
+  return state !== null && state.hidden !== true;
+};
 
 /**
  * `updates` from a save that doesn't say which sheet it started from (a tap during play), made
