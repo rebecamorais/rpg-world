@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { SheetPreview } from '@frontend/components/character/sheet/SheetPreview';
+import { ArmorClassValue } from '@frontend/components/character/stats/dnd5e/ArmorClassValue';
 import { Button } from '@frontend/components/ui/button';
 import { AppIcon } from '@frontend/components/ui/icon';
 import { StatBlock } from '@frontend/components/ui/stat-block';
@@ -123,7 +124,7 @@ export function CombatRowDetails({
             </>
           )}
           <StatBlock icon="shoulder-armor" label={tStats('armorClass')}>
-            {row.ac}
+            <ArmorClassValue value={row.ac} />
           </StatBlock>
           <StatBlock icon="Eye" iconVariant="system" label={t('passivePerception')}>
             {row.passivePerception}

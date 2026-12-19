@@ -138,6 +138,7 @@ function buildInventory(
       id: `${ownerId}-${id}`,
       containerId: container.id,
       ref: itemKey(id),
+      base: null,
       quantity,
       equipped: equipped.includes(id),
       item: resolved.get(itemKey(id)) ?? null,

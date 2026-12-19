@@ -3,6 +3,7 @@ import 'server-only';
 
 import { Database, Json } from '@database-types';
 
+import type { ArmorClassReader } from '../dnd5e/sheet-armor-classes';
 import { CombatError, CombatErrorCode, CombatErrorCodes } from '../domain/CombatError';
 import { ActiveCondition, Life, NpcFate, Side, Visibility } from '../domain/Encounter';
 import {
@@ -44,7 +45,6 @@ function toConditions(value: unknown): ActiveCondition[] {
 type SheetData = {
   race?: string;
   class?: string;
-  ac?: number;
   speed?: number;
   hpTemp?: number;
   skills?: CombatSheet['skills'];
@@ -52,7 +52,10 @@ type SheetData = {
 };
 
 export class SupabaseCombatRepository implements CombatRepo {
-  constructor(private readonly client: SupabaseClient<Database>) {}
+  constructor(
+    private readonly client: SupabaseClient<Database>,
+    private readonly armorClasses: ArmorClassReader,
+  ) {}
 
   async findPartyGm(partyId: string): Promise<{ gmId: string | null } | null> {
     const { data, error } = await this.client
@@ -112,12 +115,13 @@ export class SupabaseCombatRepository implements CombatRepo {
     const { data, error } = await this.client
       .from('characters')
       .select(
-        'id, owner_id, name, hp_current, hp_max, level, attributes, system_data, avatar_url, theme_color',
+        'id, owner_id, kind, name, hp_current, hp_max, level, attributes, system_data, avatar_url, theme_color',
       )
       .in('id', characterIds)
       .is('deleted_at', null);
     if (error) fail('read combat sheets', error);
 
+    const armorClasses = await this.armorClasses(data);
     return data.map((row) => {
       const sheet = (row.system_data as SheetData) ?? {};
       return {
@@ -131,7 +135,7 @@ export class SupabaseCombatRepository implements CombatRepo {
         accentColor: row.theme_color,
         race: sheet.race ?? '',
         class: sheet.class ?? '',
-        ac: sheet.ac ?? 10,
+        ac: armorClasses.get(row.id) ?? null,
         // The sheet's own default
         speed: sheet.speed ?? 30,
         level: row.level,

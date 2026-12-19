@@ -8,6 +8,8 @@ import {
   ItemLookup,
   QuantityChange,
   applyCoinsChange,
+  assertArmorBase,
+  itemOfEntry,
   loadInventory,
 } from './inventory.use-cases';
 
@@ -41,16 +43,26 @@ export class AddPartyChestItemUseCase {
   /** Adding what is already in the chest sums the quantity (in the database). */
   async execute(
     partyId: string,
-    { ref, containerId, quantity, key }: AddInventoryItemInput,
+    { ref, containerId, quantity, key, base }: AddInventoryItemInput,
     locale?: string,
   ): Promise<InventoryItem> {
-    if (!(await this.items.find(ref))) throw new CharacterError(CharacterErrorCodes.ITEM_NOT_FOUND);
+    const found = await this.items.find(ref);
+    if (!found) throw new CharacterError(CharacterErrorCodes.ITEM_NOT_FOUND);
+    assertArmorBase(found, base);
 
-    const entry = await this.chest.addItem(partyId, containerId, ref, quantity, key);
+    // Never equipped in the chest; the base (an undo) comes back with the stack
+    const entry = await this.chest.addItem(
+      partyId,
+      containerId,
+      ref,
+      quantity,
+      key,
+      base === undefined ? undefined : false,
+      base,
+    );
     if (!entry) throw new CharacterError(CharacterErrorCodes.CONTAINER_NOT_FOUND);
 
-    const [item] = await this.items.findByKeys([ref], locale);
-    return { ...entry, item: item ?? null };
+    return { ...entry, item: await itemOfEntry(this.items, entry, locale) };
   }
 }
 

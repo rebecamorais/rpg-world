@@ -88,6 +88,7 @@
       "character_error_item_not_found": "This item was not found.",
       "character_error_container_not_found": "This container was not found.",
       "character_error_item_not_equippable": "Only weapons, armor and shields can be equipped.",
+      "character_error_item_base_not_allowed": "This armor can't be made from that one.",
       "character_error_action_invalid": "An action has a formula that can't be rolled. Check it before saving.",
       "character_error_item_limit": "The backpack is full: a character holds at most 500 entries.",
       "character_error_chest_item_limit": "The chest is full: a party keeps at most 500 entries.",
@@ -131,7 +132,8 @@
       "homebrew_error_not_found": "This homebrew item no longer exists.",
       "homebrew_error_duplicate_name": "You already have a homebrew item with this name.",
       "homebrew_error_limit_reached": "You reached the homebrew limit: 200 active entries, or 1000 counting the archived ones.",
-      "homebrew_error_stale": "This entry changed after you opened it."
+      "homebrew_error_stale": "This entry changed after you opened it.",
+      "homebrew_error_armor_category": "Armor and shields can't be turned into another type of item. Reload the page to edit it."
     },
     "save": "Save",
     "saving": "Saving…",
@@ -477,6 +479,7 @@
         "price": "Price",
         "weight": "Weight",
         "ac": "Armor Class",
+        "magicBonus": "Magic bonus",
         "strength": "Minimum Strength",
         "stealth": "Stealth",
         "stealthDisadvantage": "Disadvantage",
@@ -562,7 +565,14 @@
       "equip": "Equip",
       "equipped": "Equipped",
       "equipNamed": "Equip {name}",
-      "tileEquipped": "{name}, {quantity}, equipped"
+      "tileEquipped": "{name}, {quantity}, equipped",
+      "armorBase": {
+        "label": "Made from",
+        "choose": "Choose the armor",
+        "ac": "AC {value}",
+        "hint": "Saved right away. Which armor this is decides its AC.",
+        "hintOne": "Saved right away, for one of the {count}: it joins the stack of that armor, and the others stay as they are."
+      }
     },
     "untranslatedNotice": "Description in English for now.",
     "untranslatedHelp": "Help translate",
@@ -804,6 +814,61 @@
     "passivePerceptionAbbr": "Pass. Perc.",
     "adjustHpEnter": "Enter applies: {action}",
     "hitPointsHint": "At 0 you fall. Temporary HP is lost first, and healing does not restore it."
+  },
+  "armorClass": {
+    "title": "Armor class",
+    "description": "Where this character's AC comes from.",
+    "automatic": "Automatic",
+    "manual": "Manual",
+    "open": "{state}: where the AC comes from",
+    "openWithWarning": "{state}: where the AC comes from. Needs your attention",
+    "unknown": "Unknown",
+    "loading": "Loading…",
+    "follow": "Use automatic ({value})",
+    "followUnknown": "Use automatic",
+    "byHand": "Set by hand",
+    "calculation": "Automatic calculation",
+    "total": "Total",
+    "parts": {
+      "unarmored": "No armor",
+      "dexterityMax": "Dexterity (at most +{max})",
+      "magic": "Magic bonus of {item}"
+    },
+    "formulas": {
+      "barbarian": "Unarmored Defense (Barbarian)",
+      "monk": "Unarmored Defense (Monk)",
+      "draconic-2014": "Draconic Resilience",
+      "draconic-2024": "Draconic Resilience"
+    },
+    "reasons": {
+      "several-armors": "More than one armor is equipped: {items}. Only one can be worn at a time, so unequip the others in the inventory.",
+      "several-shields": "More than one shield is equipped: {items}. Only one can be used at a time, so unequip the others in the inventory.",
+      "choose-base": "{items} can be made from more than one armor, and it doesn't say which yet. Choose it below.",
+      "unknown-armor": "{items} doesn't say which armor it is made from, so its AC isn't known. Set the AC by hand.",
+      "damaged-item": "The saved data of {items} is damaged, so it isn't counted and the AC isn't known. Fix it on the Homebrew page, unequip it, or set the AC by hand.",
+      "missing-item": "An equipped item is no longer in the catalog ({items}), and it could be armor. Remove it from the inventory, or set the AC by hand.",
+      "items-unknown": "The inventory couldn't be loaded, so what is equipped isn't known.",
+      "class-unknown": "The class data couldn't be loaded, so its rules aren't known. Reload the page to try again.",
+      "unreadable-ability": "One of the attributes on this sheet isn't a number. Fix it to get the AC calculated.",
+      "unreadable-sheet": "Something saved on this sheet can't be read, so the AC can't be calculated. Set it by hand.",
+      "unreadable-item": "{items} is a homebrew item whose saved data can't be read, and it could be armor. Fix it in Homebrew, unequip it, or set the AC by hand."
+    },
+    "notCounted": "Not counted",
+    "gaps": {
+      "magicAttunement": "{item}: +{value} only while attuned to it. The sheet doesn't keep attunement: if it is attuned, set the AC by hand.",
+      "lowerFormula": "{formula}: it would give {total}.",
+      "formulaWithoutShield": "{formula}: it doesn't work while a shield is equipped.",
+      "formulaWithoutEdition": "{formula}: this sheet has no rules edition, so it doesn't follow its class. Choose the edition to count it.",
+      "severalClasses": "Class formulas such as Unarmored Defense: the class field names more than one class.",
+      "effects": "Spells such as Mage Armor, other magic items and fighting styles. If one applies, set the AC by hand.",
+      "trainingUnchecked": "Armor training: the class field names more than one class, so the sheet doesn't check it. Every armor and shield counts.",
+      "subclassUnknown": "{formula}: the subclass “{subclass}” isn't one the app knows, so it doesn't count. Write the subclass's name as the book does to count it."
+    },
+    "untrained": {
+      "proficiency2014": "Not proficient with {item}: disadvantage on checks, saving throws and attack rolls with Strength or Dexterity, and no spellcasting. The AC doesn't change. If that's wrong, add it under Proficiencies.",
+      "armor2024": "Not trained with {item}: disadvantage on every D20 Test with Strength or Dexterity, and no spellcasting. The AC doesn't change. If that's wrong, add it under Proficiencies.",
+      "shield2024": "Not trained with {item}: it adds nothing to the AC. If that's wrong, add it under Proficiencies."
+    }
   },
   "hitDiceRemaining": {
     "label": "Hit dice remaining"
@@ -2419,14 +2484,14 @@
   },
   "homebrew": {
     "title": "Homebrew",
-    "subtitle": "Your own weapons, items and spells. Only you see them, and you can add them to your characters.",
+    "subtitle": "Your own weapons, armor, items and spells. Only you see them, and you can add them to your characters.",
     "itemsTitle": "Weapons and items",
     "new": "New item",
     "loading": "Loading your items",
     "loadError": "Your items could not be loaded. Try again in a moment.",
     "empty": {
       "title": "No homebrew items yet",
-      "description": "Create a weapon or item of your own, then add it from a character's backpack."
+      "description": "Create a weapon, armor or item of your own, then add it from a character's backpack."
     },
     "created": "{name} created.",
     "saved": "{name} saved.",
@@ -2454,6 +2519,8 @@
       "category": "Type",
       "categories": {
         "weapon": "Weapon",
+        "armor": "Armor",
+        "shield": "Shield",
         "gear": "Other item"
       },
       "edition": "Rules",
@@ -2465,6 +2532,14 @@
       "weapon": "Weapon",
       "weaponCategory": "Weapon category",
       "weaponCategoryHint": "Decides which proficiency adds to the attack.",
+      "weaponKind": "Melee or ranged",
+      "weaponKinds": {
+        "melee": "Melee",
+        "ranged": "Ranged"
+      },
+      "weaponKindHint": "A melee weapon can also be Thrown, like a dagger. A ranged one only attacks at a distance, like a bow or a dart, with Dexterity (or Strength too, with Finesse).",
+      "weaponKindAssumed": "This weapon doesn't say which one it is, so the app treats it as: {kind}. Saving the form records what is chosen here.",
+      "weaponKindGuess": "This weapon doesn't say which one it is. The app treats it as melee that can also be thrown, like a dagger. If it is only for throwing, like a dart, choose Ranged. Saving the form records what is chosen here.",
       "damage": "Damage",
       "damageType": "Damage type",
       "diceHint": "Dice like 1d8 or 2d6, or a fixed number. The ability modifier is added by the sheet.",
@@ -2472,6 +2547,23 @@
       "versatile": "Two-handed damage",
       "range": "Range (feet)",
       "rangeHint": "Normal and long range, like 80/320.",
+      "armorType": "Armor category",
+      "armorTypeChoose": "Choose…",
+      "armorTypes": {
+        "light": "Light",
+        "medium": "Medium",
+        "heavy": "Heavy"
+      },
+      "armorTypeHint": "Decides the training it needs and the Dexterity it lets in: all of it with light armor, up to +2 with medium, none with heavy.",
+      "armorAc": "Base AC",
+      "armorAcHint": "Without Dexterity or magic, like 14.",
+      "magicBonus": "Magic bonus",
+      "magicBonusHint": "Always added while equipped. Empty if there is none.",
+      "strength": "Minimum Strength",
+      "strengthHint": "Optional reminder: with less Strength, the character's speed drops by 10 feet.",
+      "stealthDisadvantage": "Disadvantage on Stealth",
+      "shieldBonus": "AC bonus",
+      "shieldBonusHint": "A common shield gives +2.",
       "weight": "Weight (lb)",
       "notes": "Description",
       "cancel": "Cancel",
@@ -2482,6 +2574,11 @@
         "dice": "Use dice like 1d8 or 2d6 (d4, d6, d8, d10, d12 or d20), or a number.",
         "versatile": "Write the two-handed dice, like 1d10.",
         "range": "Write the range as normal/long, like 80/320: both above 0, normal not above long.",
+        "armorType": "Choose the armor category.",
+        "armorAc": "Write a whole number from 1 to 30.",
+        "strength": "Write a whole number from 1 to 30.",
+        "shieldBonus": "Write a whole number from 1 to 10.",
+        "magicBonus": "Write a whole number from 1 to 10, or leave it empty.",
         "weight": "Write the weight as a number, like 2 or 0.5.",
         "description": "Keep the description under {max} characters."
       },
@@ -2489,11 +2586,15 @@
         "two-handed-versatile": "Two-Handed and Versatile contradict each other: keep one.",
         "heavy-light": "Heavy and Light contradict each other: keep one.",
         "ammunition-thrown": "A weapon that uses Ammunition isn't Thrown: keep one.",
-        "ammunition-versatile": "Versatile is for melee weapons: remove it or Ammunition.",
-        "ammunition-reach": "Reach is for melee weapons: remove it or Ammunition.",
+        "ranged-versatile": "Versatile is for melee weapons: remove it, or choose Melee.",
+        "ranged-reach": "Reach is for melee weapons: remove it, or choose Melee.",
+        "ranged-alone": "A ranged weapon needs Ammunition or Thrown, with its range: mark one, or choose Melee.",
+        "melee-ammunition": "Ammunition is for ranged weapons: remove it, or choose Ranged.",
         "loading-alone": "Loading only applies to a weapon with Ammunition."
       }
     },
+    "weaponKindUnset": "Melee or ranged not chosen",
+    "magicBonus": "+{value} magic bonus",
     "addSection": "My homebrew",
     "create": "Create homebrew item",
     "categories": {

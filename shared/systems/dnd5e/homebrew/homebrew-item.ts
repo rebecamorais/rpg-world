@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { WEAPON_KINDS, type WeaponKind } from '../actions/weapon-bases';
+import { WEAPON_KINDS, type WeaponKind, weaponKindOf } from '../actions/weapon-bases';
 import { DAMAGE_TYPES } from '../content/creature.schema';
 import { EDITIONS } from '../content/editions';
 import { homebrewKey, parseHomebrewKey } from './homebrew-key';
@@ -19,8 +19,20 @@ export const parseHomebrewItemKey = (key: string): string | null => parseHomebre
 export const HOMEBREW_ITEM_NAME_MAX = 80;
 export const HOMEBREW_ITEM_DESCRIPTION_MAX = 2000;
 
-/** What a homebrew item can be, for now. Armor waits for the AC on the sheet (FICHA-12). */
-export const HOMEBREW_ITEM_CATEGORIES = ['weapon', 'gear'] as const;
+/** What a homebrew item can be, for now. */
+export const HOMEBREW_ITEM_CATEGORIES = ['weapon', 'armor', 'shield', 'gear'] as const;
+
+/** Armor and shields: what the sheet's AC is made of. */
+export const isArmorCategory = (category: string): category is 'armor' | 'shield' =>
+  category === 'armor' || category === 'shield';
+
+/** The armor categories; each sets how much Dexterity counts, as in the books. */
+export const HOMEBREW_ARMOR_TYPES = ['light', 'medium', 'heavy'] as const;
+/** The books go from 11 to 18. Wide enough for anyone's armor, and still an armor class. */
+const ARMOR_AC = { min: 1, max: 30 } as const;
+/** A shield's own bonus, and the magic one of an armor or shield. */
+const ARMOR_BONUS = { min: 1, max: 10 } as const;
+const ARMOR_STRENGTH = { min: 1, max: 30 } as const;
 
 /**
  * The SRD's weapon property codes the app knows: finesse, light, heavy, thrown, versatile, reach,
@@ -31,30 +43,18 @@ export const WEAPON_PROPERTIES = ['F', 'L', 'H', 'T', 'V', 'R', '2H', 'A', 'LD',
 type WeaponProperty = (typeof WEAPON_PROPERTIES)[number];
 
 /**
- * Properties that contradict each other, or that the sheet would silently ignore together: the
- * Battle treats a weapon with Ammunition as ranged only, so Thrown, Versatile and Reach never
- * count on it. Every weapon of both SRDs passes (a test checks). Checked when someone saves, never
- * when reading: a weapon saved before these rules keeps working.
+ * Properties that contradict each other, or that the sheet would silently ignore together. Every
+ * weapon of both SRDs passes these rules and the ones by kind (a test checks). Checked when someone
+ * saves, never when reading: a weapon saved before these rules keeps working.
  */
 const PROPERTY_CONFLICTS = [
   { id: 'two-handed-versatile', codes: ['2H', 'V'] },
   { id: 'heavy-light', codes: ['H', 'L'] },
   { id: 'ammunition-thrown', codes: ['A', 'T'] },
-  { id: 'ammunition-versatile', codes: ['A', 'V'] },
-  { id: 'ammunition-reach', codes: ['A', 'R'] },
 ] as const satisfies readonly { id: string; codes: readonly WeaponProperty[] }[];
 
 /** Loading limits the ammunition fired: without Ammunition it says nothing. */
 const LOADING_ALONE = { id: 'loading-alone', codes: ['LD'] } as const;
-
-/** What is wrong with a weapon's set of properties: which rule, and the codes that break it. */
-export function weaponPropertyConflicts(properties: readonly string[]) {
-  const has = (code: string) => properties.includes(code);
-  return [
-    ...PROPERTY_CONFLICTS.filter(({ codes }) => codes.every(has)),
-    ...(has('LD') && !has('A') ? [LOADING_ALONE] : []),
-  ];
-}
 
 /**
  * Properties that only one kind of weapon has. Versatile is "to make a melee attack" and Reach adds
@@ -74,16 +74,19 @@ const KIND_CONFLICTS = [
 const RANGED_ALONE = { id: 'ranged-alone', kind: 'ranged', codes: [] } as const;
 
 /**
- * What is wrong with a weapon's properties for the kind saved with it. Only when it has one: this
- * version's form never sends it, but a weapon saved by the version that asks for it (#419) keeps
- * it when edited here, and must stay one that version would save. Without it, nothing: the
- * properties rules above already cover what the kind assumed from them allows.
+ * What is wrong with a weapon's set of properties: which rule, and the codes that break it. With a
+ * `kind`, it is wrong for that kind of weapon, and choosing the other may also solve it.
  */
-function weaponKindConflicts(weapon: { properties: readonly string[]; weaponKind?: WeaponKind }) {
-  const { weaponKind: kind } = weapon;
-  if (!kind) return [];
+export function weaponPropertyConflicts(weapon: {
+  id?: string;
+  properties: readonly string[];
+  weaponKind?: WeaponKind;
+}) {
   const has = (code: string) => weapon.properties.includes(code);
+  const kind = weaponKindOf(weapon);
   return [
+    ...PROPERTY_CONFLICTS.filter(({ codes }) => codes.every(has)),
+    ...(has('LD') && !has('A') ? [LOADING_ALONE] : []),
     ...KIND_CONFLICTS.filter((rule) => rule.kind === kind && rule.codes.every(has)),
     ...(kind === 'ranged' && !has('A') && !has('T') ? [RANGED_ALONE] : []),
   ];
@@ -101,8 +104,8 @@ const weaponSchema = z
   .object({
     weaponCategory: z.enum(WEAPON_CATEGORIES),
     /**
-     * Saved by the version that asks for it (#419); missing in every other weapon, and in what this
-     * version's form sends. Kept, never filled in here: see `assumedWeaponKind`.
+     * Missing in a weapon saved before 2026-12-16, and in what a tab opened before then sends:
+     * `weaponKindOf` says what it counts as. Never filled in on its own, only when someone saves.
      */
     weaponKind: z.enum(WEAPON_KINDS).optional(),
     damage: z.object({ dice, type: z.enum(DAMAGE_TYPES) }).strict(),
@@ -133,6 +136,28 @@ const weaponSchema = z
     }
   });
 
+const within = ({ min, max }: { min: number; max: number }) => z.number().int().min(min).max(max);
+
+/** An armor: every value is one the AC adds, or a reminder the item's details show. */
+const armorSchema = z
+  .object({
+    type: z.enum(HOMEBREW_ARMOR_TYPES),
+    ac: within(ARMOR_AC),
+    /** On top of `ac`, while it is worn. Left out when there is none. */
+    magicBonus: within(ARMOR_BONUS).optional(),
+    strength: within(ARMOR_STRENGTH).optional(),
+    stealthDisadvantage: z.boolean().optional(),
+  })
+  .strict();
+
+/** A shield: what it adds to the AC. The books' shields ask for nothing else. */
+const shieldSchema = z
+  .object({ bonus: within(ARMOR_BONUS), magicBonus: within(ARMOR_BONUS).optional() })
+  .strict();
+
+/** The part of the item each category has, under its own name, and no other. */
+const CATEGORY_PARTS = ['weapon', 'armor', 'shield'] as const;
+
 /**
  * An item as it may already be saved. Looser than what can be saved now (`homebrewItemInputSchema`):
  * a rule added later must not turn a weapon someone is using into damaged data.
@@ -146,11 +171,15 @@ export const homebrewItemStoredSchema = z
     /** Pounds. */
     weight: z.number().min(0).max(10_000).optional(),
     weapon: weaponSchema.optional(),
+    armor: armorSchema.optional(),
+    shield: shieldSchema.optional(),
   })
   .strict()
   .superRefine((item, ctx) => {
-    if ((item.category === 'weapon') !== Boolean(item.weapon)) {
-      ctx.addIssue({ code: 'custom', path: ['weapon'], message: 'weapon' });
+    for (const part of CATEGORY_PARTS) {
+      if ((item.category === part) !== Boolean(item[part])) {
+        ctx.addIssue({ code: 'custom', path: [part], message: part });
+      }
     }
   });
 
@@ -159,10 +188,7 @@ export type HomebrewItemInput = z.infer<typeof homebrewItemStoredSchema>;
 /** What the form and the routes accept. */
 export const homebrewItemInputSchema = homebrewItemStoredSchema.superRefine(({ weapon }, ctx) => {
   if (!weapon) return;
-  for (const { id } of [
-    ...weaponPropertyConflicts(weapon.properties),
-    ...weaponKindConflicts(weapon),
-  ]) {
+  for (const { id } of weaponPropertyConflicts(weapon)) {
     ctx.addIssue({ code: 'custom', path: ['weapon', 'properties'], message: id });
   }
   if (weapon.range && Number(RANGE.exec(weapon.range)?.[1]) === 0) {
@@ -175,18 +201,29 @@ export const homebrewItemInputSchema = homebrewItemStoredSchema.superRefine(({ w
  * field that is valid by itself, the rest left out. Never thrown away in silence: the entry is
  * marked `invalid`, nothing rolls from it, and the form opens with what is here.
  */
-export function salvageHomebrewItem(raw: Record<string, unknown>): Partial<
-  Omit<HomebrewItemInput, 'weapon'>
-> & {
-  weapon?: Partial<NonNullable<HomebrewItemInput['weapon']>>;
-} {
-  const { weapon: _, ...shape } = homebrewItemStoredSchema.shape;
-  const item = validFields(shape, raw) as Partial<Omit<HomebrewItemInput, 'weapon'>>;
-  if (item.category === 'gear' || !isRecord(raw.weapon)) return item;
+export function salvageHomebrewItem(raw: Record<string, unknown>): SalvagedItem {
+  const {
+    weapon: _weapon,
+    armor: _armor,
+    shield: _shield,
+    ...shape
+  } = homebrewItemStoredSchema.shape;
+  const item = validFields(shape, raw) as SalvagedItem;
+  const { category } = item;
+  // The part says what the item is when the category can't be read: as gear, saving the form would
+  // drop it, and a damaged armor would leave the AC as if nothing were worn
+  if (category !== 'gear' && category !== 'weapon') {
+    if (category !== 'shield' && isRecord(raw.armor)) {
+      return { ...item, category: 'armor', armor: validFields(armorSchema.shape, raw.armor) };
+    }
+    if (category !== 'armor' && isRecord(raw.shield)) {
+      return { ...item, category: 'shield', shield: validFields(shieldSchema.shape, raw.shield) };
+    }
+  }
+  if ((category && category !== 'weapon') || !isRecord(raw.weapon)) return item;
   const { properties, damage } = raw.weapon;
   return {
     ...item,
-    // A weapon part with a category that can't be read: as gear, saving the form would drop it
     category: 'weapon',
     weapon: {
       ...(validFields(weaponSchema.shape, raw.weapon) as Partial<
@@ -207,6 +244,12 @@ export function salvageHomebrewItem(raw: Record<string, unknown>): Partial<
     },
   };
 }
+
+type Salvaged<Part extends (typeof CATEGORY_PARTS)[number]> = {
+  [K in Part]?: Partial<NonNullable<HomebrewItemInput[K]>>;
+};
+type SalvagedItem = Partial<Omit<HomebrewItemInput, (typeof CATEGORY_PARTS)[number]>> &
+  Salvaged<(typeof CATEGORY_PARTS)[number]>;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);

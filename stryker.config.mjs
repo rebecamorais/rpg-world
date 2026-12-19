@@ -16,6 +16,9 @@ const config = {
   mutate: [
     'src/backend/contexts/*/domain/**/*.ts',
     'src/backend/contexts/*/application/**/*.ts',
+    // The armor a generic magic armor is made of, composed per inventory entry (AC-M)
+    'src/backend/contexts/items/dnd5e/armor-base.ts',
+    'shared/systems/dnd5e/actions/weapon-bases.ts',
     'shared/systems/dnd5e/armor-bases.ts',
     'shared/systems/dnd5e/armor-class.ts',
     'shared/systems/dnd5e/calculations.ts',
@@ -24,6 +27,7 @@ const config = {
     'shared/systems/dnd5e/coins.ts',
     'shared/systems/dnd5e/hit-dice.ts',
     'shared/systems/dnd5e/hit-points.ts',
+    'shared/systems/dnd5e/sheet-armor-class.ts',
     // The dice engine and the D&D roll rules (#363)
     'shared/dice/**/*.ts',
     'shared/systems/dnd5e/dice/**/*.ts',

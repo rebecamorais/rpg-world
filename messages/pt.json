@@ -88,6 +88,7 @@
       "character_error_item_not_found": "Item não encontrado.",
       "character_error_container_not_found": "Lugar não encontrado.",
       "character_error_item_not_equippable": "Só armas, armaduras e escudos podem ser equipados.",
+      "character_error_item_base_not_allowed": "Esta armadura não pode ser feita daquela.",
       "character_error_action_invalid": "Uma ação tem uma fórmula que não dá para rolar. Confira antes de salvar.",
       "character_error_item_limit": "A mochila está cheia: um personagem guarda no máximo 500 itens diferentes.",
       "character_error_chest_item_limit": "O baú está cheio: uma mesa guarda no máximo 500 itens diferentes.",
@@ -131,7 +132,8 @@
       "homebrew_error_not_found": "Este item homebrew não existe mais.",
       "homebrew_error_duplicate_name": "Você já tem um item homebrew com esse nome.",
       "homebrew_error_limit_reached": "Você chegou ao limite do homebrew: 200 criações ativas, ou 1000 contando as arquivadas.",
-      "homebrew_error_stale": "Esta entrada mudou depois que você a abriu."
+      "homebrew_error_stale": "Esta entrada mudou depois que você a abriu.",
+      "homebrew_error_armor_category": "Uma armadura ou um escudo não vira outro tipo de item. Recarregue a página para editar."
     },
     "save": "Salvar",
     "saving": "Salvando…",
@@ -477,6 +479,7 @@
         "price": "Preço",
         "weight": "Peso",
         "ac": "Classe de Armadura",
+        "magicBonus": "Bônus mágico",
         "strength": "Força mínima",
         "stealth": "Furtividade",
         "stealthDisadvantage": "Desvantagem",
@@ -562,7 +565,14 @@
       "equip": "Equipar",
       "equipped": "Equipado",
       "equipNamed": "Equipar {name}",
-      "tileEquipped": "{name}, {quantity} un., equipado"
+      "tileEquipped": "{name}, {quantity} un., equipado",
+      "armorBase": {
+        "label": "Feita de",
+        "choose": "Escolha a armadura",
+        "ac": "CA {value}",
+        "hint": "Salva na hora. A armadura de que é feita decide a CA.",
+        "hintOne": "Salva na hora, para uma das {count}: ela vai para a pilha daquela armadura, e as outras ficam como estão."
+      }
     },
     "untranslatedNotice": "Descrição em inglês por enquanto.",
     "untranslatedHelp": "Ajude a traduzir",
@@ -804,6 +814,61 @@
     "passivePerceptionAbbr": "Perc. passiva",
     "adjustHpEnter": "Enter aplica: {action}",
     "hitPointsHint": "Com 0, você cai. O PV temporário é perdido primeiro, e cura não o recupera."
+  },
+  "armorClass": {
+    "title": "Classe de Armadura",
+    "description": "De onde vem a CA deste personagem.",
+    "automatic": "Automática",
+    "manual": "Manual",
+    "open": "{state}: de onde vem a CA",
+    "openWithWarning": "{state}: de onde vem a CA. Precisa da sua atenção",
+    "unknown": "Desconhecida",
+    "loading": "Carregando…",
+    "follow": "Usar a automática ({value})",
+    "followUnknown": "Usar a automática",
+    "byHand": "Definir à mão",
+    "calculation": "Cálculo automático",
+    "total": "Total",
+    "parts": {
+      "unarmored": "Sem armadura",
+      "dexterityMax": "Destreza (no máximo +{max})",
+      "magic": "Bônus mágico de {item}"
+    },
+    "formulas": {
+      "barbarian": "Defesa sem Armadura (Bárbaro)",
+      "monk": "Defesa sem Armadura (Monge)",
+      "draconic-2014": "Resiliência Dracônica",
+      "draconic-2024": "Resiliência Dracônica"
+    },
+    "reasons": {
+      "several-armors": "Há mais de uma armadura equipada: {items}. Só dá para vestir uma por vez: desequipe as outras no inventário.",
+      "several-shields": "Há mais de um escudo equipado: {items}. Só dá para usar um por vez: desequipe os outros no inventário.",
+      "choose-base": "{items} pode ser feita de mais de uma armadura, e ainda não diz de qual. Escolha abaixo.",
+      "unknown-armor": "{items} não diz de qual armadura é feita, então a CA dela não é conhecida. Defina a CA à mão.",
+      "damaged-item": "Os dados salvos de {items} estão estragados, então o item não entra na conta e a CA não é conhecida. Corrija na página Homebrew, desequipe ou defina a CA à mão.",
+      "missing-item": "Um item equipado saiu do catálogo ({items}) e pode ser uma armadura. Remova-o do inventário ou defina a CA à mão.",
+      "items-unknown": "Não deu para carregar o inventário, então não se sabe o que está equipado.",
+      "class-unknown": "Não deu para carregar os dados da classe, então as regras dela não são conhecidas. Recarregue a página para tentar de novo.",
+      "unreadable-ability": "Um dos atributos desta ficha não é um número. Corrija para a CA ser calculada.",
+      "unreadable-sheet": "Algo salvo nesta ficha não pode ser lido, então a CA não pode ser calculada. Defina-a à mão.",
+      "unreadable-item": "{items} é um item homebrew cujos dados salvos não podem ser lidos, e pode ser uma armadura. Corrija-o em Homebrew, desequipe-o ou defina a CA à mão."
+    },
+    "notCounted": "Não entra na conta",
+    "gaps": {
+      "magicAttunement": "{item}: +{value} só com sintonização. A ficha não guarda a sintonização: se estiver sintonizado, defina a CA à mão.",
+      "lowerFormula": "{formula}: daria {total}.",
+      "formulaWithoutShield": "{formula}: não vale com um escudo equipado.",
+      "formulaWithoutEdition": "{formula}: esta ficha não tem edição das regras, então não segue a classe. Escolha a edição para ela contar.",
+      "severalClasses": "Fórmulas de classe, como a Defesa sem Armadura: o campo da classe cita mais de uma.",
+      "effects": "Magias como Armadura Arcana, outros itens mágicos e estilos de luta. Se algum valer, defina a CA à mão.",
+      "trainingUnchecked": "Treino com armadura: o campo da classe cita mais de uma, então a ficha não confere. Toda armadura e escudo contam.",
+      "subclassUnknown": "{formula}: a subclasse “{subclass}” não é uma que o app conhece, então não conta. Escreva o nome da subclasse como no livro para ela contar."
+    },
+    "untrained": {
+      "proficiency2014": "Sem proficiência com {item}: desvantagem em testes, salvaguardas e ataques de Força ou Destreza, e não dá para conjurar magias. A CA não muda. Se não for o caso, adicione em Proficiências.",
+      "armor2024": "Sem treino com {item}: desvantagem em todo Teste de D20 de Força ou Destreza, e não dá para conjurar magias. A CA não muda. Se não for o caso, adicione em Proficiências.",
+      "shield2024": "Sem treino com {item}: não soma nada à CA. Se não for o caso, adicione em Proficiências."
+    }
   },
   "hitDiceRemaining": {
     "label": "Dados de vida restantes"
@@ -2419,14 +2484,14 @@
   },
   "homebrew": {
     "title": "Homebrew",
-    "subtitle": "Suas próprias armas, itens e magias. Só você vê, e pode colocá-los nos seus personagens.",
+    "subtitle": "Suas próprias armas, armaduras, itens e magias. Só você vê, e pode colocá-los nos seus personagens.",
     "itemsTitle": "Armas e itens",
     "new": "Novo item",
     "loading": "Carregando seus itens",
     "loadError": "Não deu para carregar seus itens. Tente de novo daqui a pouco.",
     "empty": {
       "title": "Nenhum item homebrew ainda",
-      "description": "Crie uma arma ou um item seu e depois adicione pela mochila de um personagem."
+      "description": "Crie uma arma, uma armadura ou um item seu e depois adicione pela mochila de um personagem."
     },
     "created": "{name} criado.",
     "saved": "{name} salvo.",
@@ -2454,6 +2519,8 @@
       "category": "Tipo",
       "categories": {
         "weapon": "Arma",
+        "armor": "Armadura",
+        "shield": "Escudo",
         "gear": "Outro item"
       },
       "edition": "Regras",
@@ -2465,6 +2532,14 @@
       "weapon": "Arma",
       "weaponCategory": "Categoria da arma",
       "weaponCategoryHint": "Decide qual proficiência soma no ataque.",
+      "weaponKind": "Corpo a corpo ou à distância",
+      "weaponKinds": {
+        "melee": "Corpo a corpo",
+        "ranged": "À distância"
+      },
+      "weaponKindHint": "Uma arma corpo a corpo também pode ser de Arremesso, como a adaga. Uma à distância só ataca de longe, como o arco ou o dardo, com Destreza (ou também Força, com Acuidade).",
+      "weaponKindAssumed": "Esta arma não diz qual das duas é, então o app a trata como: {kind}. Salvar o formulário grava o que está escolhido aqui.",
+      "weaponKindGuess": "Esta arma não diz qual das duas é. O app a trata como corpo a corpo que também pode ser arremessada, como a adaga. Se ela for só de arremessar, como o dardo, escolha À distância. Salvar o formulário grava o que está escolhido aqui.",
       "damage": "Dano",
       "damageType": "Tipo de dano",
       "diceHint": "Dados como 1d8 ou 2d6, ou um número fixo. A ficha soma o modificador do atributo.",
@@ -2472,6 +2547,23 @@
       "versatile": "Dano com duas mãos",
       "range": "Alcance (pés)",
       "rangeHint": "Alcance normal e longo, como 80/320.",
+      "armorType": "Categoria da armadura",
+      "armorTypeChoose": "Escolha…",
+      "armorTypes": {
+        "light": "Leve",
+        "medium": "Média",
+        "heavy": "Pesada"
+      },
+      "armorTypeHint": "Decide o treino que ela pede e quanto da Destreza conta: toda na leve, até +2 na média, nada na pesada.",
+      "armorAc": "CA base",
+      "armorAcHint": "Sem a Destreza nem a magia, como 14.",
+      "magicBonus": "Bônus mágico",
+      "magicBonusHint": "Sempre somado enquanto está equipado. Vazio se não houver.",
+      "strength": "Força mínima",
+      "strengthHint": "Lembrete opcional: com menos Força, o deslocamento do personagem cai 10 pés (3 m).",
+      "stealthDisadvantage": "Desvantagem em Furtividade",
+      "shieldBonus": "Bônus na CA",
+      "shieldBonusHint": "Um escudo comum dá +2.",
       "weight": "Peso (lb)",
       "notes": "Descrição",
       "cancel": "Cancelar",
@@ -2482,6 +2574,11 @@
         "dice": "Use dados como 1d8 ou 2d6 (d4, d6, d8, d10, d12 ou d20), ou um número.",
         "versatile": "Escreva os dados com duas mãos, como 1d10.",
         "range": "Escreva o alcance como normal/longo, como 80/320: os dois acima de 0, o normal até o longo.",
+        "armorType": "Escolha a categoria da armadura.",
+        "armorAc": "Escreva um número inteiro de 1 a 30.",
+        "strength": "Escreva um número inteiro de 1 a 30.",
+        "shieldBonus": "Escreva um número inteiro de 1 a 10.",
+        "magicBonus": "Escreva um número inteiro de 1 a 10, ou deixe vazio.",
         "weight": "Escreva o peso como número, como 2 ou 0,5.",
         "description": "Deixe a descrição com menos de {max} caracteres."
       },
@@ -2489,11 +2586,15 @@
         "two-handed-versatile": "Duas Mãos e Versátil se contradizem: deixe só uma.",
         "heavy-light": "Pesada e Leve se contradizem: deixe só uma.",
         "ammunition-thrown": "Uma arma que usa Munição não é de Arremesso: deixe só uma.",
-        "ammunition-versatile": "Versátil é de arma corpo a corpo: tire ela ou a Munição.",
-        "ammunition-reach": "Alcance é de arma corpo a corpo: tire ele ou a Munição.",
+        "ranged-versatile": "Versátil é de arma corpo a corpo: desmarque, ou escolha Corpo a corpo.",
+        "ranged-reach": "Alcance é de arma corpo a corpo: desmarque, ou escolha Corpo a corpo.",
+        "ranged-alone": "Uma arma à distância precisa de Munição ou Arremesso, com o alcance: marque uma, ou escolha Corpo a corpo.",
+        "melee-ammunition": "Munição é de arma à distância: desmarque, ou escolha À distância.",
         "loading-alone": "Recarga só vale numa arma com Munição."
       }
     },
+    "weaponKindUnset": "Corpo a corpo ou à distância não escolhido",
+    "magicBonus": "Bônus mágico de +{value}",
     "addSection": "Meu homebrew",
     "create": "Criar item homebrew",
     "categories": {

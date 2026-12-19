@@ -16,6 +16,8 @@ interface StatBlockProps extends Omit<React.ComponentProps<'div'>, 'children'> {
   hint?: string;
   /** Shown after the value, e.g. "m" for speed. */
   unit?: string;
+  /** A line under the value, e.g. where the number comes from. */
+  footer?: React.ReactNode;
   /** The value, usually an editable control (GhostInput, Select). */
   children: React.ReactNode;
 }
@@ -32,6 +34,7 @@ function StatBlock({
   shortLabel,
   hint,
   unit,
+  footer,
   children,
   className,
   ...props
@@ -72,6 +75,7 @@ function StatBlock({
             {unit && <span className="text-caption text-muted-foreground font-sans">{unit}</span>}
           </div>
         </div>
+        {footer}
       </div>
     </div>
   );

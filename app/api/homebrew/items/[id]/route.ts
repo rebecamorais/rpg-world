@@ -7,8 +7,11 @@ import { uuidParamsSchema } from '@shared/http/validation';
 
 export const PUT = withAuth(
   async ({ user, params, body }) => {
-    const { homebrewApi } = await getApi();
-    return homebrewApi.updateItem(user.id, params.id, body);
+    const { homebrewApi, charactersApi } = await getApi();
+    const item = await homebrewApi.updateItem(user.id, params.id, body);
+    // An open combat reads the AC again: an edited armor would otherwise wait for its next read
+    await charactersApi.announceItemChange(item.key);
+    return item;
   },
   { params: uuidParamsSchema, body: homebrewItemUpdateRouteSchema },
 );

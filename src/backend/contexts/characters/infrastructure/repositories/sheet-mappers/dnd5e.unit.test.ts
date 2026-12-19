@@ -126,6 +126,14 @@ describe('CA automática na linha do banco', () => {
     expect(sheet.acAutomatic).toBeUndefined();
   });
 
+  it.each([
+    [0, 0],
+    [undefined, 10],
+    [17, 17],
+  ])('CA digitada salva %s abre como %s, o mesmo que o combate mostra', (ac, shown) => {
+    expect(read({ ac }).ac).toBe(shown);
+  });
+
   it('`true` volta como estava, com o número digitado ao lado', () => {
     expect(read({ ac: 15, acAutomatic: true })).toMatchObject({ ac: 15, acAutomatic: true });
   });

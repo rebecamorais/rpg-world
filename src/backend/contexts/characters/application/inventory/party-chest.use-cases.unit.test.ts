@@ -32,6 +32,7 @@ const makeRepo = () =>
     addItem: vi.fn(),
     setQuantity: vi.fn().mockResolvedValue(true),
     setEquipped: vi.fn().mockResolvedValue(true),
+    setBase: vi.fn(),
     remove: vi.fn().mockResolvedValue(true),
     setCoins: vi.fn().mockResolvedValue(true),
     changeQuantity: vi.fn<InventoryRepo['changeQuantity']>().mockResolvedValue(3),
@@ -78,8 +79,29 @@ describe('party chest use cases', () => {
       quantity: 1,
     });
 
-    expect(repo.addItem).toHaveBeenCalledWith(PARTY, 'chest', ROPE, 1, undefined);
+    expect(repo.addItem).toHaveBeenCalledWith(
+      PARTY,
+      'chest',
+      ROPE,
+      1,
+      undefined,
+      undefined,
+      undefined,
+    );
     expect(entry.item).toBe(rope);
+  });
+
+  it('uma base que o item não aceita é recusada no baú também', async () => {
+    const add = new AddPartyChestItemUseCase(repo, catalog);
+    await expect(
+      add.execute(PARTY, {
+        ref: ROPE,
+        containerId: 'chest',
+        quantity: 1,
+        base: 'dnd5e:srd-5.2:item:chain-mail',
+      }),
+    ).rejects.toMatchObject({ message: CharacterErrorCodes.ITEM_BASE_NOT_ALLOWED });
+    expect(repo.addItem).not.toHaveBeenCalled();
   });
 
   it('recusa item fora do catálogo e baú que não é da mesa', async () => {

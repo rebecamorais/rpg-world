@@ -8,6 +8,7 @@ import {
 import { Attributes } from '@backend/contexts/characters/domain/value-object/Attributes';
 import { HealthPoints } from '@backend/contexts/characters/domain/value-object/HealthPoints';
 import { getClassCatalog } from '@backend/contexts/classes/infrastructure/srd-classes';
+import { toHomebrewItemDto } from '@backend/contexts/homebrew/dnd5e/dnd5e-homebrew-items';
 import { getItemCatalog } from '@backend/contexts/items/infrastructure/srd-items';
 
 import { DiceError } from '@shared/dice/errors';
@@ -371,6 +372,60 @@ describe('Dnd5eRoller: ações (#366)', () => {
         );
       }
     });
+  });
+
+  // The whole way, from the file and from a saved entry: kind, proficiency, ability and dice
+  it.each(['srd-5.1', 'srd-5.2'])('o dardo homebrew rola igual ao dardo do %s', (source) => {
+    const book = items.find(`dnd5e:${source}:item:dart`)!;
+    const mine = toHomebrewItemDto({
+      id: '3f1c2b9a-4d5e-4f60-8a7b-1c2d3e4f5a6b',
+      ownerId: 'u1',
+      system: 'dnd_5e',
+      type: 'item',
+      name: 'Star dart',
+      data: {
+        edition: book.edition,
+        category: 'weapon',
+        weapon: {
+          weaponCategory: 'simple',
+          weaponKind: 'ranged',
+          damage: book.damage,
+          properties: book.properties,
+          range: book.range,
+        },
+      },
+      schemaVersion: 1,
+      createdAt: '',
+      updatedAt: '',
+      archivedAt: null,
+    });
+    const rollDart = (item: typeof book, rolled: string, STR: number, classStr: string) => {
+      const { what, ...outcome } = armed.roll({
+        character: sheet({
+          edition: book.edition,
+          classStr,
+          attributes: new Attributes({ STR, DEX: 16, CON: 10, INT: 10, WIS: 10, CHA: 10 }),
+        }),
+        what: `action:gen:${item.key}:ranged:${rolled}`,
+        mode: 'normal',
+        conditions: [],
+        stacks: [{ ref: item.key, equipped: true, item }],
+        random: faceSource(3),
+      });
+      expect(what).toContain(item.key);
+      return outcome;
+    };
+    for (const STR of [8, 18]) {
+      for (const classStr of ['fighter', '']) {
+        for (const rolled of ['attack', 'damage:0']) {
+          const ofBook = rollDart(book, rolled, STR, classStr);
+          expect(rollDart(mine, rolled, STR, classStr)).toEqual(ofBook);
+          const ability = STR === 18 ? 4 : 3;
+          const prof = rolled === 'attack' && classStr ? 2 : 0;
+          expect(ofBook.result.total).toBe(3 + ability + prof);
+        }
+      }
+    }
   });
 
   it('o maior id gerado das duas fontes cabe no limite do what (140)', () => {

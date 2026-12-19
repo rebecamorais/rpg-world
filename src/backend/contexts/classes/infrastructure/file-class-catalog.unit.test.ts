@@ -153,6 +153,16 @@ describe('FileClassCatalog (textos traduzidos)', () => {
     expect(en?.subclass.resources[0].untranslated).toBeUndefined();
   });
 
+  it('os nomes da subclasse vêm em todos os idiomas, seja qual for o pedido', () => {
+    const catalog = catalogWith({ subclasses: { berserker: { name: 'Berserker pt' } } });
+    for (const locale of [undefined, 'en', 'pt']) {
+      expect(catalog.resources('2014', 'barbarian', locale)?.subclass.names).toEqual([
+        'Berserker',
+        'Berserker pt',
+      ]);
+    }
+  });
+
   it('nome da subclasse igual nos dois idiomas não duplica', () => {
     const content = catalogWith({
       subclasses: { berserker: { name: 'Berserker' } },

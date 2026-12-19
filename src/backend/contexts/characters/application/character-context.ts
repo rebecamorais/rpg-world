@@ -7,6 +7,7 @@ import { InventoryDto, InventoryItem } from '../domain/repository/inventory.repo
 import { CreateCharacterInput } from './create-character/create-character.use-case';
 import {
   AddInventoryItemInput,
+  ArmorBaseChoice,
   CoinsChange,
   QuantityChange,
 } from './inventory/inventory.use-cases';
@@ -67,6 +68,19 @@ export interface CharacterContext {
     equipped: boolean,
   ): Promise<{ equipped: boolean }>;
   removeItem(id: string, requesterId: string, itemId: string): Promise<void>;
+  /** Which armor one of the entry's generic magic armors is made of; answers its new entry. */
+  setItemArmorBase(
+    id: string,
+    requesterId: string,
+    itemId: string,
+    choice: ArmorBaseChoice,
+    locale?: string,
+  ): Promise<InventoryItem>;
+  /**
+   * The rules of the item `ref` changed (its author edited it): the combats where one of the
+   * person's characters wears it read the AC again. Best effort.
+   */
+  announceItemChange(ref: string): Promise<void>;
   setCoins(id: string, requesterId: string, containerId: string, coins: Coins): Promise<void>;
   changeCoins(
     id: string,

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { MAGIC_ARMOR_BONUS, armorTypeOf } from './armor-bases';
+import { MAGIC_ARMOR_BONUS, acceptsArmorBase, armorBonusOf, armorTypeOf } from './armor-bases';
 
 interface BookItem {
   id: string;
@@ -97,9 +97,8 @@ describe.each(['srd-5.1', 'srd-5.2'])('armaduras do %s', (source) => {
       );
       return match ? [[id, Number(match[1])]] : [];
     });
-    // Only against ranged attacks; split by the wielder each turn; and the armors that don't say
-    // their base, which never reach the sum
-    const apart = ['arrow-catching-shield', 'defender', '1-armor', '2-armor', '3-armor'];
+    // Only against ranged attacks; split by the wielder each turn
+    const apart = ['arrow-catching-shield', 'defender'];
     for (const [id, bonus] of bonusInText) {
       if (apart.includes(id as string)) expect(MAGIC_ARMOR_BONUS).not.toHaveProperty(id as string);
       else expect([id, MAGIC_ARMOR_BONUS[id as string]]).toEqual([id, bonus]);
@@ -117,4 +116,52 @@ it.each([
   ['um equipamento com o id de uma armadura', { id: 'chain-mail', category: 'gear', ac: 16 }],
 ])('%s não tem tipo de armadura', (_, item) => {
   expect(armorTypeOf(item)).toBeNull();
+});
+
+describe('a armadura de que uma armadura mágica genérica pode ser feita', () => {
+  const MAIL = { id: 'chain-mail', category: 'armor', ac: 16 };
+  const HIDE = { id: 'hide-armor', category: 'armor', ac: 12 };
+  const plus1 = { id: '1-armor', category: 'armor', appliesTo: { kind: 'armor' } };
+
+  it('qualquer armadura comum com CA, quando o item não restringe', () => {
+    expect(acceptsArmorBase(plus1, MAIL)).toBe(true);
+    expect(acceptsArmorBase(plus1, HIDE)).toBe(true);
+  });
+
+  it.each([
+    ['um escudo', { id: 'shield', category: 'shield', ac: 2 }],
+    ['uma armadura mágica', { ...MAIL, id: 'elven-chain', rarity: 'rare' }],
+    ['outra variante', { ...MAIL, id: 'barding', appliesTo: { kind: 'armor' } }],
+    ['uma armadura sem CA', { id: '2-armor', category: 'armor' }],
+  ])('nunca %s', (_, base) => {
+    expect(acceptsArmorBase(plus1, base)).toBe(false);
+  });
+
+  it('só as que o item lista (`only`), nunca as que ele exclui (`except`)', () => {
+    const only = { ...plus1, appliesTo: { kind: 'armor', only: ['chain-mail'] } };
+    const except = { ...plus1, appliesTo: { kind: 'armor', except: ['hide-armor'] } };
+    expect([acceptsArmorBase(only, MAIL), acceptsArmorBase(only, HIDE)]).toEqual([true, false]);
+    expect([acceptsArmorBase(except, MAIL), acceptsArmorBase(except, HIDE)]).toEqual([true, false]);
+  });
+
+  it.each([
+    ['um escudo mágico', { id: '1-shield', category: 'shield', appliesTo: { kind: 'shield' } }],
+    ['uma arma mágica', { id: 'defender', category: 'weapon', appliesTo: { kind: 'weapon' } }],
+    ['uma armadura que não é variante', { id: 'dwarven-plate', category: 'armor', ac: 18 }],
+    ['uma armadura com regra de arma', { ...plus1, appliesTo: { kind: 'weapon' } }],
+  ])('%s não é feito de armadura', (_, variant) => {
+    expect(acceptsArmorBase(variant, MAIL)).toBe(false);
+  });
+});
+
+describe('o bônus de CA de um item', () => {
+  it('com e sem sintonização, pelo id e pelo dado do item', () => {
+    expect(armorBonusOf({ id: '2-armor' })).toEqual({ value: 2 });
+    expect(armorBonusOf({ id: 'red-dragon-scale-mail', attunement: true })).toEqual({
+      value: 1,
+      attunement: true,
+    });
+    expect(armorBonusOf({ id: 'chain-mail' })).toBeNull();
+    expect(armorBonusOf({ id: 'constructor' })).toBeNull();
+  });
 });

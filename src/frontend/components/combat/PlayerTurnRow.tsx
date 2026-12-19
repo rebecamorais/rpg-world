@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { CharacterPortrait } from '@frontend/components/character/CharacterPortrait';
 import { SheetPreview } from '@frontend/components/character/sheet/SheetPreview';
+import { ArmorClassValue } from '@frontend/components/character/stats/dnd5e/ArmorClassValue';
 import { ConditionBadge } from '@frontend/components/content/ConditionBadge';
 import { Button } from '@frontend/components/ui/button';
 import { AppIcon } from '@frontend/components/ui/icon';
@@ -156,7 +157,7 @@ export function PlayerTurnRow({
           </div>
           <div className="grid grid-cols-2 gap-2">
             <StatBlock icon="shoulder-armor" label={tStats('armorClass')}>
-              {vitals.ac}
+              <ArmorClassValue value={vitals.ac} />
             </StatBlock>
             <StatBlock icon="boot-prints" label={tStats('speed')} unit={tStats('speedUnit')}>
               {vitals.speed}

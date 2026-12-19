@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-16",
+  "date": "2026-12-17",
   "versions": {
     "stryker": "10.1.1",
     "vitest": "5.1.2",
@@ -8,11 +8,11 @@
   "concurrency": 4,
   "durationSeconds": 235,
   "total": {
-    "killed": 4205,
-    "survived": 338,
+    "killed": 4614,
+    "survived": 337,
     "timeout": 28,
-    "noCoverage": 59,
-    "score": 91.43
+    "noCoverage": 52,
+    "score": 92.27
   },
   "modules": {
     "shared/dice/errors.ts": {
@@ -50,15 +50,22 @@
       "noCoverage": 0,
       "score": 100
     },
+    "shared/systems/dnd5e/actions/weapon-bases.ts": {
+      "killed": 98,
+      "survived": 1,
+      "timeout": 0,
+      "noCoverage": 0,
+      "score": 98.99
+    },
     "shared/systems/dnd5e/armor-bases.ts": {
-      "killed": 41,
+      "killed": 43,
       "survived": 0,
       "timeout": 0,
       "noCoverage": 0,
       "score": 100
     },
     "shared/systems/dnd5e/armor-class.ts": {
-      "killed": 106,
+      "killed": 146,
       "survived": 0,
       "timeout": 0,
       "noCoverage": 0,
@@ -72,11 +79,11 @@
       "score": 100
     },
     "shared/systems/dnd5e/class-progression.ts": {
-      "killed": 134,
+      "killed": 135,
       "survived": 6,
       "timeout": 0,
       "noCoverage": 0,
-      "score": 95.71
+      "score": 95.74
     },
     "shared/systems/dnd5e/class-resources.ts": {
       "killed": 275,
@@ -93,11 +100,11 @@
       "score": 96.05
     },
     "shared/systems/dnd5e/dice/action-roll.ts": {
-      "killed": 210,
-      "survived": 30,
+      "killed": 225,
+      "survived": 28,
       "timeout": 0,
-      "noCoverage": 10,
-      "score": 84
+      "noCoverage": 2,
+      "score": 88.24
     },
     "shared/systems/dnd5e/dice/attack-rules.ts": {
       "killed": 40,
@@ -190,19 +197,26 @@
       "noCoverage": 0,
       "score": 93.55
     },
+    "shared/systems/dnd5e/sheet-armor-class.ts": {
+      "killed": 185,
+      "survived": 1,
+      "timeout": 0,
+      "noCoverage": 1,
+      "score": 98.93
+    },
     "src/backend/contexts/characters/application": {
-      "killed": 512,
+      "killed": 534,
       "survived": 52,
       "timeout": 8,
       "noCoverage": 3,
-      "score": 90.43
+      "score": 90.79
     },
     "src/backend/contexts/characters/domain": {
-      "killed": 61,
-      "survived": 13,
+      "killed": 67,
+      "survived": 12,
       "timeout": 0,
       "noCoverage": 6,
-      "score": 76.25
+      "score": 78.82
     },
     "src/backend/contexts/combat/application": {
       "killed": 202,
@@ -241,6 +255,13 @@
     },
     "src/backend/contexts/homebrew/domain": {
       "killed": 7,
+      "survived": 0,
+      "timeout": 0,
+      "noCoverage": 0,
+      "score": 100
+    },
+    "src/backend/contexts/items/dnd5e": {
+      "killed": 40,
       "survived": 0,
       "timeout": 0,
       "noCoverage": 0,

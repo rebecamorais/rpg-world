@@ -16,6 +16,10 @@ vi.mock('next/navigation', () => ({
 }));
 
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
+// The preview's AC reads what is equipped; the image tests stub fetch
+vi.mock('@frontend/hooks/useInventory', () => ({
+  useInventory: () => ({ inventory: { containers: [], items: [] }, failed: false }),
+}));
 // jsdom has no canvas: the crop itself is covered in crop-image.unit.test.ts
 vi.mock('@frontend/lib/crop-image', () => ({
   cropImage: vi.fn(async () => new File(['small'], 'image.webp', { type: 'image/webp' })),

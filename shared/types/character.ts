@@ -9,6 +9,7 @@ export interface CharacterBase {
   name: string;
   level: number;
   avatarUrl?: string;
+  kind?: CharacterKind;
 
   // Lore & Identity (Common to all systems)
   age?: string;

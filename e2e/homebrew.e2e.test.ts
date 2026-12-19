@@ -204,12 +204,55 @@ test.describe('homebrew: armas e itens próprios (#91)', () => {
     await expect(page.getByRole('list', { name: 'Weapons and items' })).toContainText('Moonblade');
   });
 
-  test('dardo salvo à distância pela versão que pergunta: editar aqui mantém o tipo, e ele nunca rola corpo a corpo', async ({
+  test('um dardo próprio: à distância sem Munição, com uma ação só e os números do dardo', async ({
+    page,
+    user: _,
+  }) => {
+    await page.goto('/homebrew');
+    await (await hydrated(page.getByRole('button', { name: 'New item' }).first())).click();
+    const dialog = page.getByRole('dialog', { name: 'New homebrew item' });
+    const kind = dialog.getByRole('combobox', { name: 'Melee or ranged' });
+    await dialog.getByLabel('Name').fill('Star dart');
+    await kind.click();
+    await page.getByRole('option', { name: 'Ranged' }).click();
+    await dialog.getByLabel('Damage', { exact: true }).fill('1d4');
+    await dialog.getByLabel('Finesse').check();
+    // Ranged needs a way to attack from afar: the form says which
+    await dialog.getByRole('button', { name: 'Create item' }).click();
+    await expect(dialog.getByText('A ranged weapon needs Ammunition or Thrown')).toBeVisible();
+    await expect(kind).toBeFocused();
+    await dialog.getByLabel('Thrown').check();
+    await dialog.getByLabel('Range (feet)').fill('20/60');
+    await dialog.getByRole('button', { name: 'Create item' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByRole('list', { name: 'Weapons and items' })).toContainText('Ranged');
+
+    const [{ id: entryId }] = await (await page.request.get('/api/homebrew/items')).json();
+    const id = await fighterWith(page, entryId);
+    await page.goto(characterUrl(id, '/battle'));
+    // +3 from DEX by Finesse, +2 from the fighter's proficiency with simple weapons
+    await expect(attacksOf(page, 'Star dart')).toHaveAccessibleName(
+      /^To hit \+5.*Star dart \(ranged\)$/,
+    );
+    const damage = page.getByRole('button', {
+      name: /^Damage 1d4\+3.*Roll Damage: Star dart \(ranged\)$/,
+    });
+    const rolled = page.waitForResponse(
+      (r) => r.url().endsWith('/api/rolls') && r.request().method() === 'POST',
+    );
+    await (await hydrated(damage)).click();
+    const response = await rolled;
+    expect(response.status()).toBe(200);
+    const { displayTotal } = await response.json();
+    expect(displayTotal).toBeGreaterThanOrEqual(4);
+    expect(displayTotal).toBeLessThanOrEqual(7);
+  });
+
+  test('arma salva antes da escolha: nada muda até salvar, e o formulário diz o que assume', async ({
     page,
     user,
   }) => {
     test.slow();
-    // As the version that asks for melee or ranged (#419) saves a dart
     const admin = adminClient();
     const { data: inserted } = await admin
       .from('homebrew_entries')
@@ -217,13 +260,12 @@ test.describe('homebrew: armas e itens próprios (#91)', () => {
         owner_id: user.id,
         system: 'dnd_5e',
         type: 'item',
-        name: 'Star dart',
+        name: 'Old dart',
         data: {
           edition: '2024',
           category: 'weapon',
           weapon: {
             weaponCategory: 'simple',
-            weaponKind: 'ranged',
             damage: { dice: '1d4', type: 'piercing' },
             properties: ['F', 'T'],
             range: '20/60',
@@ -237,49 +279,54 @@ test.describe('homebrew: armas e itens próprios (#91)', () => {
     const stored = async () => {
       const { data } = await admin
         .from('homebrew_entries')
-        .select('data')
+        .select('data, updated_at')
         .eq('id', entryId)
         .single()
         .throwOnError();
-      return data!.data as { weapon: Record<string, unknown> };
+      return data!;
     };
+    const asSaved = await stored();
 
-    // This version builds the actions from the properties: shown as damaged, nothing to roll
     const id = await fighterWith(page, entryId);
-    const expectNoAttack = async () => {
+    const expectBattle = async (...forms: string[]) => {
       await page.goto(characterUrl(id, '/battle'));
-      // The Battle opens on Checks only once the sheet is read and it has no action at all
-      await expect(page.getByRole('tab', { name: 'Checks' })).toHaveAttribute(
-        'aria-selected',
-        'true',
-      );
-      await expect(attacksOf(page, 'Star dart')).toHaveCount(0);
+      await expect(attacksOf(page, 'Old dart')).toHaveCount(forms.length);
+      for (const form of forms) {
+        await expect(
+          page.getByRole('button', {
+            name: new RegExp(`^To hit \\+5.*Roll Attack: Old dart \\(${form}\\)$`),
+          }),
+        ).toBeVisible();
+      }
     };
-    await expectNoAttack();
+    await expectBattle('melee', 'thrown');
 
-    // Edited and saved by this version's form, which doesn't know the field
-    await page.goto('/homebrew');
-    await expect(page.getByRole('list', { name: 'Weapons and items' })).toContainText(
-      "Part of this entry's saved data is damaged",
-    );
-    await (await hydrated(page.getByRole('button', { name: 'Edit Star dart' }))).click();
-    const edit = page.getByRole('dialog', { name: 'Edit homebrew item' });
-    await edit.getByLabel('Damage', { exact: true }).fill('1d6');
-    const put = page.waitForResponse(
-      (r) => r.url().includes('/api/homebrew/items/') && r.request().method() === 'PUT',
-    );
-    await edit.getByRole('button', { name: 'Save changes' }).click();
-    expect((await put).status()).toBe(200);
-    await expect(edit).toBeHidden();
+    /** Opens the form, checks what it says is assumed, and chooses Ranged. */
+    const chooseRanged = async () => {
+      await page.goto('/homebrew');
+      await (await hydrated(page.getByRole('button', { name: 'Edit Old dart' }))).click();
+      const edit = page.getByRole('dialog', { name: 'Edit homebrew item' });
+      const kind = edit.getByRole('combobox', { name: 'Melee or ranged' });
+      await expect(kind).toHaveText('Melee');
+      await expect(edit.getByText("This weapon doesn't say which one it is.")).toBeVisible();
+      await kind.click();
+      await page.getByRole('option', { name: 'Ranged' }).click();
+      return edit;
+    };
+    const cancelled = await chooseRanged();
+    await cancelled.getByRole('button', { name: 'Cancel' }).click();
+    await expect(cancelled).toBeHidden();
+    expect(await stored()).toEqual(asSaved);
+    await expectBattle('melee', 'thrown');
 
-    expect((await stored()).weapon).toEqual({
-      weaponCategory: 'simple',
-      weaponKind: 'ranged',
-      damage: { dice: '1d6', type: 'piercing' },
-      properties: ['F', 'T'],
-      range: '20/60',
+    const saved = await chooseRanged();
+    await saved.getByRole('button', { name: 'Save changes' }).click();
+    await expect(saved).toBeHidden();
+    expect((await stored()).data).toEqual({
+      ...asSaved.data,
+      weapon: { ...asSaved.data.weapon, weaponKind: 'ranged' },
     });
-    await expectNoAttack();
+    await expectBattle('ranged');
   });
 
   test('outra pessoa não lista, não edita e não usa o item de alguém', async ({

@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { CharacterPortrait } from '@frontend/components/character/CharacterPortrait';
 import { SheetBackdrop } from '@frontend/components/character/sheet/SheetBackdrop';
+import { SheetArmorClassValue } from '@frontend/components/character/stats/dnd5e/ArmorClassValue';
 import { Progress } from '@frontend/components/ui/progress';
 import { useLoadedCharacter } from '@frontend/context/CharacterContext';
 import { useCharacterChoices } from '@frontend/hooks/useCharacterChoices';
@@ -22,7 +23,6 @@ export function AppearancePreview() {
     sheetBackgroundUrl,
     hpCurrent,
     hpMax,
-    ac,
     initiative,
   } = useLoadedCharacter();
 
@@ -58,11 +58,14 @@ export function AppearancePreview() {
         {/* Phones: the preview stays on screen over the controls, so it's kept short */}
         <dl className="hidden grid-cols-3 gap-2 text-center lg:grid">
           {[
-            [tCombat('armorClass'), ac],
+            [tCombat('armorClass'), <SheetArmorClassValue key="ac" />],
             [tCombat('hitPointsShort'), `${hpCurrent}/${hpMax}`],
             [tCombat('initiative'), initiative],
           ].map(([label, value]) => (
-            <div key={label} className="border-border flex flex-col-reverse rounded-md border p-2">
+            <div
+              key={String(label)}
+              className="border-border flex flex-col-reverse rounded-md border p-2"
+            >
               <dt className="text-caption text-muted-foreground">{label}</dt>
               <dd className="text-character-flare font-mono text-sm font-bold">{value}</dd>
             </div>

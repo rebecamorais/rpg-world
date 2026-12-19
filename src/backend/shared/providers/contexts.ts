@@ -1,6 +1,6 @@
 import { createCharacterContext } from '@backend/contexts/characters';
 import { createClassesContext } from '@backend/contexts/classes';
-import { createCombatContext } from '@backend/contexts/combat';
+import { createCombatContext, sheetArmorClasses } from '@backend/contexts/combat';
 import { createConditionsContext } from '@backend/contexts/conditions';
 import { createFeedbackContext } from '@backend/contexts/feedback';
 import { createHomebrewContext } from '@backend/contexts/homebrew';
@@ -113,7 +113,16 @@ export class Contexts {
 
   get combat() {
     if (!this._combat) {
-      this._combat = createCombatContext(this.container.get('userClient'), this.conditions.catalog);
+      const userClient = this.container.get('userClient');
+      this._combat = createCombatContext(
+        userClient,
+        this.conditions.catalog,
+        // The sheets' AC, calculated from what they have equipped now
+        sheetArmorClasses(userClient, {
+          classes: this.classes.catalog,
+          items: this.homebrew.itemLookup,
+        }),
+      );
     }
     return this._combat;
   }

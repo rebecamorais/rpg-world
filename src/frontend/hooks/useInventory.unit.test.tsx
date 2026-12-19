@@ -625,3 +625,75 @@ describe('coinsDelta', () => {
     });
   });
 });
+
+describe('escolher a armadura de que a armadura mágica é feita (AC-M)', () => {
+  const PLUS1 = 'dnd5e:srd-5.1:item:1-armor';
+  const CHAIN = 'dnd5e:srd-5.1:item:chain-mail';
+  const stack = (id: string, base: string | null, quantity: number, equipped = false) => ({
+    id,
+    containerId: 'bag1',
+    ref: PLUS1,
+    base,
+    quantity,
+    equipped,
+    item: null,
+  });
+
+  /** The list after choosing chain mail for one of `itemId`, the server answering `saved`. */
+  async function choose(items: object[], itemId: string, saved: ReturnType<typeof stack>) {
+    vi.clearAllMocks();
+    api.get.mockResolvedValueOnce({ ...inventory(), items });
+    const hook = renderHookWithProviders(() => useInventory('c1'));
+    await waitFor(() => expect(hook.result.current.inventory).toBeDefined());
+    // The refetch after saving never answers: the list is what the answer made of it
+    api.get.mockReturnValue(new Promise(() => {}));
+    api.patch.mockResolvedValueOnce(saved);
+    act(() => hook.result.current.setArmorBase(itemId, CHAIN));
+    await waitFor(() => expect(api.patch).toHaveBeenCalled());
+    await waitFor(() => expect(hook.result.current.inventory?.items).toContainEqual(saved));
+    return hook.result.current.inventory!.items.map(({ id, base, quantity, equipped }) => [
+      id,
+      base,
+      quantity,
+      equipped,
+    ]);
+  }
+
+  it('a única muda no lugar, na mesma posição', async () => {
+    const list = await choose(
+      [rope, stack('a', null, 1, true), { ...rope, id: 'i9' }],
+      'a',
+      stack('a', CHAIN, 1, true),
+    );
+    expect(list).toEqual([
+      ['i1', undefined, 2, undefined],
+      ['a', CHAIN, 1, true],
+      ['i9', undefined, 2, undefined],
+    ]);
+    expect(api.patch).toHaveBeenCalledWith('/api/characters/c1/inventory/items/a?locale=en', {
+      armorBase: CHAIN,
+      key: expect.any(String),
+    });
+  });
+
+  it('juntar numa pilha que já está: ela fica onde estava, e a de onde saiu some', async () => {
+    const list = await choose(
+      [stack('chain', CHAIN, 1), rope, stack('a', null, 1)],
+      'a',
+      stack('chain', CHAIN, 2),
+    );
+    expect(list).toEqual([
+      ['chain', CHAIN, 2, false],
+      ['i1', undefined, 2, undefined],
+    ]);
+  });
+
+  it('uma de uma pilha: a pilha nova vem logo depois, e a velha perde uma e não fica vestida', async () => {
+    const list = await choose([stack('a', null, 3, true), rope], 'a', stack('new', CHAIN, 1, true));
+    expect(list).toEqual([
+      ['a', null, 2, false],
+      ['new', CHAIN, 1, true],
+      ['i1', undefined, 2, undefined],
+    ]);
+  });
+});

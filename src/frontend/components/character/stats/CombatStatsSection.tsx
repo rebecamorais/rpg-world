@@ -45,6 +45,7 @@ import type { DnD5eCharacter } from '@shared/systems/dnd5e/types';
 
 import { AdjustHitPoints } from './AdjustHitPoints';
 import { CombatConfigSection, CombatStatsDialog } from './CombatStatsDialog';
+import { ArmorClassBlock } from './dnd5e/ArmorClassBlock';
 import { SpellcastingNumbers } from './dnd5e/SpellcastingNumbers';
 
 // Sized to its content, so a unit (speed's "m") sits right after the number
@@ -95,18 +96,7 @@ const CombatHeader = ({ className }: { className?: string }) => {
         data-testid="combat-stats"
         className="grid grid-cols-3 gap-3 @min-[34rem]:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,1.5fr)_minmax(0,1fr)]"
       >
-        <StatBlock icon="shoulder-armor" label={t('armorClass')} hint={t('hints.armorClass')}>
-          <NumberInput
-            ghost
-            aria-label={t('armorClass')}
-            value={character.ac ?? 0}
-            min={0}
-            max={1_000}
-            onValueChange={(ac) => update({ ac })}
-            showIcon={false}
-            className={STAT_INPUT}
-          />
-        </StatBlock>
+        <ArmorClassBlock inputClassName={STAT_INPUT} />
 
         <StatBlock icon="stopwatch" label={t('initiative')} hint={t('hints.initiative')}>
           <NumberInput

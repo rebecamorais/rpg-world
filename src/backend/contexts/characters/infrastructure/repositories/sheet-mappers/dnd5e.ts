@@ -4,6 +4,7 @@ import type { ResourceState } from '@shared/systems/dnd5e/class-resources';
 import type { Edition } from '@shared/systems/dnd5e/content/editions';
 import { type HitDice, type LegacyHitDice, readHitDice } from '@shared/systems/dnd5e/hit-dice';
 import type { SavedProficiencies } from '@shared/systems/dnd5e/proficiencies';
+import { storedArmorClass } from '@shared/systems/dnd5e/sheet-armor-class';
 
 import type { CharacterKind } from '../../../domain/entity/Character';
 import {
@@ -30,7 +31,7 @@ export const dnd5eSheetMapper: SheetMapper = {
       classStr: (dndData.class as string) || '',
       race: (dndData.race as string) || '',
       // Only a missing value takes the default: 0 is a valid saved value (a Shrieker's speed)
-      ac: numberOr(dndData.ac, 10),
+      ac: storedArmorClass(dndData.ac),
       acAutomatic: dndData.acAutomatic === true,
       // A sheet saved without a speed keeps the old default: only new sheets start at 9 m
       speed: numberOr(dndData.speed, 30),

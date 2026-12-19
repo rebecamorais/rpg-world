@@ -122,6 +122,8 @@ export function SheetViewer({
   // Opened again later: show what changed meanwhile (HP in the combat, a spell learned)
   useEffect(() => {
     void queryClient.invalidateQueries({ queryKey: ['character', characterId] });
+    // What is equipped decides an automatic AC
+    void queryClient.invalidateQueries({ queryKey: ['inventory', characterId] });
   }, [queryClient, characterId]);
 
   const sheetSource = useMemo(

@@ -4,7 +4,7 @@ import { type PressedDice, diceIn } from '@frontend/components/rolls/roll-reques
 import { useLoadedCharacter } from '@frontend/context/CharacterContext';
 import { useCharacterSpells } from '@frontend/hooks/useCharacterSpells';
 import { useClassResources } from '@frontend/hooks/useClassResources';
-import { useInventory } from '@frontend/hooks/useInventory';
+import { type InventoryItem, useInventory } from '@frontend/hooks/useInventory';
 import { rollLocally } from '@frontend/lib/rolls/dnd5e/local-roll';
 
 import type { RollMode } from '@shared/dice/roll';
@@ -63,6 +63,18 @@ export interface SpellAtLevel {
 }
 
 /**
+ * The backpack as the actions see it. Actions name an item by its key alone (`gen:<key>:…`), so
+ * only stacks with no base take part: a stack whose base was chosen (an armor, today) never stands
+ * in for another.
+ */
+export function actionStacks(entries: readonly InventoryItem[]) {
+  const plain = entries.filter((e) => e.base === null);
+  const stacks: CarriedStack[] = plain.map((e) => ({ ref: e.ref, equipped: e.equipped }));
+  const byRef = new Map(plain.flatMap((e) => (e.item ? [[e.ref, e.item] as const] : [])));
+  return { stacks, byRef };
+}
+
+/**
  * The sheet on screen as the rolls read it (plan of #366, decision 4): the same `rollSheetOf`,
  * `checkDisplay` and `battleActions` the server uses, with the class content the Status already
  * loads and the character's own containers. The numbers shown are the ones the route adds, and a
@@ -93,8 +105,7 @@ export function useSheetRolls(
     // The rules only ever ask for the sheet's own class, in its rule edition: the one loaded here
     const classes: ClassLookup = { resources: () => content };
     const entries = inventory?.items ?? [];
-    const stacks: CarriedStack[] = entries.map((e) => ({ ref: e.ref, equipped: e.equipped }));
-    const byRef = new Map(entries.flatMap((e) => (e.item ? [[e.ref, e.item] as const] : [])));
+    const { stacks, byRef } = actionStacks(entries);
     const items = (ref: string): WeaponItem | null => byRef.get(ref) ?? null;
     const rules = sheetRules(sheet, classes);
     const actions: SheetAction[] = battleActions(sheet, rules, { stacks, items });

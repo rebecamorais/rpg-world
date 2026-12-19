@@ -12,16 +12,16 @@ import {
   InventoryRepo,
 } from '../../domain/repository/inventory.repo';
 
-// What the app reads of an entry; `base_item_ref` (20261217120000) is read once the app uses it
 type ItemRow = Pick<
   Database['public']['Tables']['inventory_items']['Row'],
-  'id' | 'container_id' | 'item_ref' | 'quantity' | 'equipped'
+  'id' | 'container_id' | 'item_ref' | 'base_item_ref' | 'quantity' | 'equipped'
 >;
 
 const toEntry = (row: ItemRow): InventoryEntry => ({
   id: row.id,
   containerId: row.container_id,
   ref: row.item_ref,
+  base: row.base_item_ref,
   quantity: row.quantity,
   equipped: row.equipped,
 });
@@ -45,6 +45,9 @@ function limitError(
   }
   if (error.message === 'not_enough_coins') {
     return new CharacterError(CharacterErrorCodes.NOT_ENOUGH_COINS);
+  }
+  if (error.message === 'item_quantity_limit') {
+    return new CharacterError(CharacterErrorCodes.ITEM_QUANTITY_CONFLICT);
   }
   if (error.message === 'item_quantity_conflict') {
     return new CharacterError(CharacterErrorCodes.ITEM_QUANTITY_CONFLICT);
@@ -79,7 +82,7 @@ export class SupabaseInventoryRepository implements InventoryRepo {
     const { data, error } = await this.client
       .from('containers')
       .select(
-        'id, kind, name, position, coins, inventory_items(id, container_id, item_ref, quantity, equipped, created_at)',
+        'id, kind, name, position, coins, inventory_items(id, container_id, item_ref, base_item_ref, quantity, equipped, created_at)',
       )
       .eq(this.owner, ownerId)
       .order('position')
@@ -108,21 +111,29 @@ export class SupabaseInventoryRepository implements InventoryRepo {
     quantity: number,
     key?: string,
     equipped?: boolean,
+    base?: string,
   ) {
     if (!(await this.ownsContainer(ownerId, containerId))) return null;
 
     const args = { p_container_id: containerId, p_item_ref: ref, p_quantity: quantity };
-    // An undo brings the stack back as it was, equipped included (the version with p_equipped)
+    // An undo brings the stack back as it was, equipped and base included (20261217120000)
     const { data, error } =
-      equipped !== undefined
+      base !== undefined
         ? await this.client.rpc('add_inventory_item_once', {
             ...args,
             p_key: key ?? crypto.randomUUID(),
-            p_equipped: equipped,
+            p_equipped: equipped ?? false,
+            p_base_item_ref: base,
           })
-        : key
-          ? await this.client.rpc('add_inventory_item_once', { ...args, p_key: key })
-          : await this.client.rpc('add_inventory_item', args);
+        : equipped !== undefined
+          ? await this.client.rpc('add_inventory_item_once', {
+              ...args,
+              p_key: key ?? crypto.randomUUID(),
+              p_equipped: equipped,
+            })
+          : key
+            ? await this.client.rpc('add_inventory_item_once', { ...args, p_key: key })
+            : await this.client.rpc('add_inventory_item', args);
     if (error)
       throw limitError(error, this.owner) ?? new Error(`Failed to add item: ${error.message}`);
     return toEntry(data);
@@ -164,6 +175,19 @@ export class SupabaseInventoryRepository implements InventoryRepo {
       .select('id');
     if (error) throw new Error(`Failed to set equipped: ${error.message}`);
     return data.length > 0;
+  }
+
+  async setBase(ownerId: string, itemId: string, base: string | null, key: string) {
+    const { data, error } = await this.client.rpc('set_inventory_item_base', {
+      p_owner_id: ownerId,
+      p_item_id: itemId,
+      p_base_item_ref: base as string,
+      p_key: key,
+    });
+    if (error)
+      throw limitError(error, this.owner) ?? new Error(`Failed to set the base: ${error.message}`);
+    // A row of nulls: the entry isn't this owner's (or the caller can't write it)
+    return data?.id ? toEntry(data) : null;
   }
 
   async remove(ownerId: string, itemId: string) {

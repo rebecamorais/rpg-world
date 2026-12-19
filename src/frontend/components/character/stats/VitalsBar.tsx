@@ -10,6 +10,7 @@ import { useSheetSource } from '@frontend/hooks/useSheetSource';
 import { calculatePassivePerception } from '@shared/systems/dnd5e/calculations';
 
 import { AdjustHitPoints } from './AdjustHitPoints';
+import { SheetArmorClassValue } from './dnd5e/ArmorClassValue';
 
 const signed = (n: number) => (n >= 0 ? `+${n}` : `${n}`);
 
@@ -28,7 +29,7 @@ export function VitalsBar() {
   const temp = character.hpTemp ?? 0;
 
   const stats = [
-    { label: t('armorClass'), title: t('armorClass'), value: String(character.ac ?? 0) },
+    { label: t('armorClass'), title: t('armorClass'), value: <SheetArmorClassValue /> },
     { label: t('initiative'), title: t('initiative'), value: signed(character.initiative ?? 0) },
     {
       label: t('speedShort'),

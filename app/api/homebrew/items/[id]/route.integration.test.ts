@@ -74,14 +74,30 @@ describe('PUT /api/homebrew/items/:id de uma aba antiga (Integration)', () => {
       body: { error: 'homebrew_error_stale' },
     });
   });
+
+  it('a armadura: a aba de antes dela, que a vê como item comum, não a estraga', async () => {
+    const mail = {
+      name: 'Star mail',
+      edition: '2014',
+      category: 'armor',
+      armor: { type: 'medium', ac: 14 },
+    };
+    const saved = await create(mail);
+    expect(
+      await put(saved.id, saved.version, { name: 'Star mail', edition: '2014', category: 'gear' }),
+    ).toMatchObject({ status: 400, body: { error: 'homebrew_error_armor_category' } });
+    expect(
+      await put(saved.id, saved.version, { ...mail, armor: { type: 'medium', ac: 15 } }),
+    ).toMatchObject({ status: 200, body: { category: 'armor', ac: 15, armorType: 'medium' } });
+  });
 });
 
 /*
- * A weapon saved by the version that asks for melee or ranged (#419), written straight into the
- * table, then edited by this version's form, which doesn't know the field.
+ * A weapon saved with melee or ranged, written straight into the table, then edited by a tab opened
+ * before the field existed (or by the expand version a rollback would land on), which doesn't send it.
  */
-describe('PUT /api/homebrew/items/:id desta versão numa arma com o tipo salvo (Integration)', () => {
-  it('a edição mantém o tipo gravado, e o dardo segue como dado estragado', async () => {
+describe('PUT /api/homebrew/items/:id sem o campo numa arma com o tipo gravado (Integration)', () => {
+  it('a edição mantém o tipo gravado no banco, e o dardo continua à distância', async () => {
     const author = await createSignedInClient('homebrew-weapon-kind');
     vi.mocked(cookies).mockResolvedValue(author.cookies as never);
     const admin = SupabaseFactory.createAdmin();
@@ -101,9 +117,10 @@ describe('PUT /api/homebrew/items/:id desta versão numa arma com o tipo salvo (
 
     const listed = await (await GET(jsonRequest('/api/homebrew/items'), routeContext())).json();
     const [dart] = listed as { id: string; homebrew: { updatedAt: string; invalid?: true } }[];
-    expect(dart).toMatchObject({ id, weaponKind: 'ranged', homebrew: { invalid: true } });
+    expect(dart).toMatchObject({ id, weaponKind: 'ranged' });
+    expect(dart.homebrew.invalid).toBeUndefined();
 
-    // What this version's form sends: every field it knows, without `weaponKind`
+    // What the older form sends: every field it knows, without `weaponKind`
     const res = await PUT(
       jsonRequest(`/api/homebrew/items/${id}`, 'PUT', {
         ...item(['F', 'T'], { damage: { dice: '1d6', type: 'piercing' } }),

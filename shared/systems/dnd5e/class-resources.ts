@@ -329,7 +329,7 @@ export function recoveryOn(box: ResourceBox, rest: 'short' | 'long'): 'all' | nu
 
 const normalize = (text: string) => normalizeSearch(text).trim();
 
-/** The SRD subclass if the free-text subclass names it (English or locale name; case, accents and surrounding spaces ignored). */
+/** The SRD subclass if the free-text subclass names it (in any language of the content; case, accents and surrounding spaces ignored). */
 export function matchSubclass(
   content: ClassResourcesContent,
   text: string | undefined,

@@ -2,6 +2,7 @@
 
 import { useFormatter, useTranslations } from 'next-intl';
 
+import { SheetArmorClassValue } from '@frontend/components/character/stats/dnd5e/ArmorClassValue';
 import { RollTile } from '@frontend/components/rolls/RollTile';
 import type { Roller } from '@frontend/components/rolls/roll-request';
 import { HealthBar } from '@frontend/components/ui/health-bar';
@@ -31,7 +32,7 @@ export function BattleVitals({ roller }: { roller: Roller }) {
         </>
       ),
     },
-    { name: t('armorClass'), value: character.ac ?? 0 },
+    { name: t('armorClass'), value: <SheetArmorClassValue /> },
     {
       name: t('speed'),
       value: `${format.number(character.speed ?? 9)} ${t('speedUnit')}`,

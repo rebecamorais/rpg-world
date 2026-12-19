@@ -89,6 +89,45 @@ export class SupabaseCharacterRepository implements CharacterRepo {
     return true;
   }
 
+  async announceEquipment(id: string): Promise<void> {
+    // Any update of the row makes the database notify the combats the character is in
+    // (trg_characters_notify_encounters); `updated_at` is not part of the sheet's revision
+    const { error } = await this.client
+      .from('characters')
+      .update({ updated_at: new Date().toISOString() })
+      .eq('id', id)
+      .eq('system_data->>acAutomatic', 'true')
+      .is('deleted_at', null);
+    if (error) console.error('Failed to announce the equipment change:', error.message);
+  }
+
+  async announceItemChange(ref: string): Promise<void> {
+    // RLS: only the entries of containers the person may write (their own characters)
+    const { data, error } = await this.client
+      .from('inventory_items')
+      .select('containers!inner(character_id)')
+      .eq('item_ref', ref)
+      .eq('equipped', true);
+    const ids = [
+      ...new Set(
+        (data ?? []).flatMap(({ containers }) =>
+          containers.character_id ? [containers.character_id] : [],
+        ),
+      ),
+    ];
+    if (error || ids.length === 0) {
+      if (error) console.error('Failed to find who wears an item:', error.message);
+      return;
+    }
+    const { error: touched } = await this.client
+      .from('characters')
+      .update({ updated_at: new Date().toISOString() })
+      .in('id', ids)
+      .eq('system_data->>acAutomatic', 'true')
+      .is('deleted_at', null);
+    if (touched) console.error('Failed to announce the item change:', touched.message);
+  }
+
   private toRow(character: Character): DbCharacterInsert {
     const json = character.toJSON();
     const {

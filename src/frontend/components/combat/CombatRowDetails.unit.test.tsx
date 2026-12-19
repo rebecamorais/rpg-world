@@ -47,6 +47,12 @@ describe('CombatRowDetails', () => {
     expect([...order].sort((a, b) => a - b)).toEqual(order);
   });
 
+  it('a CA que não dá para calcular aparece como desconhecida, não como número', () => {
+    renderDetails({ row: gmRow({ ac: null }) });
+    const block = screen.getByText(messages.combatStats.armorClass).parentElement!;
+    expect(block).toHaveTextContent(`—${messages.armorClass.unknown}`);
+  });
+
   it('a iniciativa salva ao sair do campo', async () => {
     const onChange = vi.fn();
     renderDetails({ onChange });

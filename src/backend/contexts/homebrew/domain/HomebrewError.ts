@@ -9,6 +9,8 @@ export const HomebrewErrorCodes = {
   LIMIT_REACHED: 'homebrew_error_limit_reached',
   /** The entry changed after the form loaded it: saving would undo that change unseen. */
   STALE: 'homebrew_error_stale',
+  /** An armor or shield sent as something else, as a tab from before armor existed does. */
+  ARMOR_CATEGORY: 'homebrew_error_armor_category',
 } as const;
 
 export type HomebrewErrorCode = (typeof HomebrewErrorCodes)[keyof typeof HomebrewErrorCodes];
@@ -18,6 +20,7 @@ const KIND: Record<HomebrewErrorCode, AppErrorKind> = {
   homebrew_error_duplicate_name: 'conflict',
   homebrew_error_limit_reached: 'conflict',
   homebrew_error_stale: 'conflict',
+  homebrew_error_armor_category: 'validation',
 };
 
 export class HomebrewError extends AppError {

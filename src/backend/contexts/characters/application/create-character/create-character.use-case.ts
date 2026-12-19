@@ -91,6 +91,8 @@ export class CreateCharacterUseCase {
       race: input.race || '',
       kind: input.kind ?? 'pc',
       edition: input.edition,
+      // Only a new sheet starts with the calculated AC (FICHA-12); typing a number makes it manual
+      acAutomatic: true,
       skills: pickedSkills(classChoices),
       // Stored even when empty: the key marks a sheet born with class picks, the only kind that
       // shows the picks left open. Sheets from before it keep what the player filled in, untouched

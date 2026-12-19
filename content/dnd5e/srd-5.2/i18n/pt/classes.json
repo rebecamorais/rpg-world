@@ -1358,10 +1358,10 @@
     },
     "subclasses": {
       "draconic": {
-        "name": "",
+        "name": "Feitiçaria Dracônica",
         "features": {
           "draconic-sorcery": {
-            "name": "",
+            "name": "Feitiçaria Dracônica",
             "description": ""
           },
           "elemental-affinity": {
