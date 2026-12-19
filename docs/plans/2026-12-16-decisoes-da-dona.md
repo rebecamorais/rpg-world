@@ -24,7 +24,7 @@ As sete valem sem nova pergunta. Aprovar o comportamento **não** aprova merge, 
 
 - **Decisão:** corpo a corpo ou à distância é uma classificação explícita da arma, que não depende de simples ou marcial, munição, arremesso, acuidade, alcance estendido nem distância.
 - **Por quê:** hoje o app deduz "à distância" da munição, e o dardo é uma exceção escrita no código.
-- **Onde:** [homebrew-gap-analysis.md](homebrew-gap-analysis.md).
+- **Onde:** a pendência está em [homebrew-gap-analysis.md](homebrew-gap-analysis.md) (em aberto: "uma arma à distância sem munição"); a decisão está registrada só aqui.
 
 **Como a implementação aplica** (consequências e regras que já valiam; não são condições da decisão):
 
@@ -33,6 +33,7 @@ As sete valem sem nova pergunta. Aprovar o comportamento **não** aprova merge, 
 
 ## FICHA-12: a CA é calculada, e o número manual vence
 
+- **Data:** aprovada pela dona em 14/12 ([armadura-homebrew-preparo.md](2026-12-14-armadura-homebrew-preparo.md#ficha-12-o-que-a-dona-decidiu-1412)); entra neste registro porque as três decisões da CA abaixo (AC-F, AC-E, AC-M) respondem ao que aquele plano deixava em aberto para a A4.
 - A conta sai dos itens equipados e das mecânicas que a ficha conhece.
 - **Toda CA já salva continua manual.** Nenhum dado salvo é reescrito, e nenhuma ficha muda de CA no deploy.
 - A ficha mostra qual das duas vale, de onde vem o número, e deixa voltar ao automático.
@@ -70,4 +71,4 @@ M1, M2, M3, HB-X, FICHA-11, R400 e R401: ver [homebrew-gap-analysis.md](homebrew
 
 ## English
 
-Owner decisions approved on December 16, 2026: Pact Magic gets its own slot pool, separate from ordinary slots; how the sheet shows it is an implementation choice (FICHA-5); weapons get an explicit melee or ranged field and saved ones keep their behaviour (HB-W1); AC is calculated, every AC already saved stays manual with no data rewrite, manual wins (FICHA-12); SRD class formulas, one base at a time, never stacked (AC-F); temporary effects stay manual (AC-E); magic armor uses a structured base and bonus, never the name (AC-M); Dependabot PR #410 was already superseded by newer versions on `main` and is closed (DEP-410). Approving behaviour doesn't approve a merge, a deploy or a production migration. Progress lives in each feature's plan, not here.
+Owner decisions approved on December 16, 2026 (FICHA-12 itself was approved on December 14; its three AC follow-ups answer what the armor plan left open): Pact Magic gets its own slot pool, separate from ordinary slots; how the sheet shows it is an implementation choice (FICHA-5); weapons get an explicit melee or ranged field and saved ones keep their behaviour (HB-W1); AC is calculated, every AC already saved stays manual with no data rewrite, manual wins (FICHA-12); SRD class formulas, one base at a time, never stacked (AC-F); temporary effects stay manual (AC-E); magic armor uses a structured base and bonus, never the name (AC-M); Dependabot PR #410 was already superseded by newer versions on `main` and is closed (DEP-410). Approving behaviour doesn't approve a merge, a deploy or a production migration. Progress lives in each feature's plan, not here.
