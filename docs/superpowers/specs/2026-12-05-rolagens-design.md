@@ -158,7 +158,7 @@ Conferidas no texto do SRD em `content/dnd5e/srd-5.1/i18n/en/classes.json` e `sr
 ### Ataque
 
 - **Atributo (dona):** o ataque com acuidade usa o maior entre FOR e DES por padrão, e a ação permite escolher FOR ou DES. Arma à distância usa DES. Arma de arremesso sem acuidade usa FOR, também quando arremessada.
-- **Artes Marciais (correção da auditoria de 18/12):** na ficha de Monge, a arma de monge usa o maior entre FOR e DES, como a acuidade (SRD 5.1: espada curta e armas simples corpo a corpo sem duas mãos nem pesada; SRD 5.2.1: armas simples corpo a corpo e marciais corpo a corpo leves). A armadura e o escudo, que tiram o benefício, ainda não são conferidos.
+- **Artes Marciais:** na ficha de Monge, a arma de monge usa o maior entre FOR e DES, como a acuidade (SRD 5.1: espada curta e armas simples corpo a corpo sem duas mãos nem pesada; SRD 5.2.1: armas simples corpo a corpo e marciais corpo a corpo leves). A armadura e o escudo, que tiram o benefício, ainda não são conferidos.
 - **Proficiência (revisão, M1):** a fórmula padrão só inclui `PROF` quando a ficha tem proficiência na arma, pelas proficiências calculadas (`effectiveProficiencies`), não pelo item. Sem proficiência, a soma mostra "sem proficiência nesta arma".
 - **Faixa de crítico (revisão do PR #371):** o sistema calcula a faixa pela ficha e pela edição e a entrega ao motor (seção 1). Conferido no texto do Campeão nas duas fontes:
 
