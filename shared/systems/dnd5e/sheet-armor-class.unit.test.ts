@@ -118,6 +118,18 @@ describe('sem como calcular: diz o motivo e não mostra número', () => {
     expect(value({}, [{ ...damaged, equipped: false }, SHIELD])).toBe(15);
   });
 
+  it('arma homebrew estragada equipada não muda a CA: só o que pode ser armadura a deixa desconhecida', () => {
+    const blade: CarriedItem = {
+      ref: 'dnd5e:homebrew:item:blade',
+      equipped: true,
+      item: { id: 'blade', category: 'weapon', ac: null, homebrew: { invalid: true } },
+    };
+    expect(read({}, [blade, SHIELD])).toMatchObject({ value: 15 });
+    // The same damage on anything that could be armor still says so
+    const gear = { ...blade, item: { ...blade.item!, category: 'gear' } };
+    expect(read({}, [gear, SHIELD]).calculated).toMatchObject({ reason: 'unreadable-item' });
+  });
+
   it.each([NaN, 'forte', null])('atributo que não é número (%s)', (DEX) => {
     const attributes = { ...ATTRIBUTES, DEX: DEX as number };
     expect(read({ attributes })).toMatchObject(

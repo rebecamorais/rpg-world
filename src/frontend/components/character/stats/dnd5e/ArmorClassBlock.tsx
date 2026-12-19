@@ -8,7 +8,7 @@ import { Dialog } from '@frontend/components/ui/dialog';
 import { AppIcon } from '@frontend/components/ui/icon';
 import { NumberInput } from '@frontend/components/ui/number-input';
 import { StatBlock } from '@frontend/components/ui/stat-block';
-import { useCharacterActions } from '@frontend/context/CharacterContext';
+import { useCharacterActions, useLoadedCharacter } from '@frontend/context/CharacterContext';
 
 import { ArmorClassDialog } from './ArmorClassDialog';
 import { useArmorClass } from './useArmorClass';
@@ -29,6 +29,7 @@ export function ArmorClassBlock({ inputClassName }: { inputClassName: string }) 
   const t = useTranslations('armorClass');
   const tStats = useTranslations('combatStats');
   const { update } = useCharacterActions();
+  const { ac: typedAc } = useLoadedCharacter();
   const armorClass = useArmorClass();
   const { automatic, value, calculated, untrained, loading } = armorClass;
   const [open, setOpen] = useState(false);
@@ -37,6 +38,9 @@ export function ArmorClassBlock({ inputClassName }: { inputClassName: string }) 
   const field = useRef<HTMLDivElement>(null);
   // "Set by hand" in the dialog: the focus lands in the field, ready to type
   const toType = useRef(false);
+  // The number the sheet had when a digit made it manual in this stretch of typing: emptying the
+  // field and leaving gives the sheet back to the automatic AC, as it was
+  const wasAutomatic = useRef<{ ac: number } | null>(null);
   const stateId = useId();
 
   const state = t(automatic ? 'automatic' : 'manual');
@@ -93,14 +97,20 @@ export function ArmorClassBlock({ inputClassName }: { inputClassName: string }) 
           max={1_000}
           // Typing the automatic number makes it manual too: it stops following the sheet
           reportSame={automatic}
-          onValueChange={(ac) => update({ ac, acAutomatic: false })}
+          onValueChange={(ac) => {
+            if (automatic) wasAutomatic.current = { ac: typedAc };
+            update({ ac, acAutomatic: false });
+          }}
           onBlur={(e) => {
-            // Emptied and left, on an automatic sheet: it stays automatic, as the spell numbers do.
             // Switching windows doesn't count as leaving
-            const { value: typed } = e.currentTarget;
-            if (automatic && !typed.trim() && document.activeElement !== e.currentTarget) {
+            if (document.activeElement === e.currentTarget) return;
+            // Emptied and left, on a sheet that was automatic when the typing began: it stays
+            // automatic, as the spell numbers do. A manual AC that was already there is left alone
+            if (!e.currentTarget.value.trim() && (automatic || wasAutomatic.current)) {
+              if (wasAutomatic.current) update({ ...wasAutomatic.current, acAutomatic: true });
               setResets((count) => count + 1);
             }
+            wasAutomatic.current = null;
           }}
           showIcon={false}
           className={inputClassName}

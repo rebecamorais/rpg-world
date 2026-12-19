@@ -201,8 +201,11 @@ function calculate(
       missing.map(({ ref }) => ref),
     );
   }
-  // Damaged homebrew is salvaged as what can be read: an armor may come back as gear, with no AC
-  const unreadable = equipped.filter(({ item }) => item?.homebrew?.invalid);
+  // Damaged homebrew is salvaged as what can be read: an armor may come back as gear, with no AC.
+  // A weapon stays a weapon (its category is the one thing read from it), and never changes the AC
+  const unreadable = equipped.filter(
+    ({ item }) => item?.homebrew?.invalid && item.category !== 'weapon',
+  );
   if (unreadable.length > 0) {
     return unknown(
       'unreadable-item',
