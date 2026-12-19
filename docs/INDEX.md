@@ -117,6 +117,8 @@ Estado tirado do cabeçalho de cada plano e do histórico do git, em 2026-12-08.
 
 **Só ideia ou planejamento, nada implementado:**
 
+- [multiclasse.md](plans/2026-12-19-multiclasse.md): níveis por classe num campo opcional da ficha, sem converter nenhuma, e as regras por parte; espera MULTI-D1 a MULTI-D4
+- [edicao-concorrente.md](plans/2026-12-19-edicao-concorrente.md): a mesma ficha em dois aparelhos. Feito: o rascunho junta em três vias depois do "Recarregar" (`mergeEdit`, em `useDraft.ts`); em proposta: os toques de jogo mandarem só o que mudam (CONC-D1)
 - [dnd-2024-novo-sistema.md](plans/2026-10-15-dnd-2024-novo-sistema.md)
 - [feiticeiros-e-maldicoes.md](plans/2026-10-15-feiticeiros-e-maldicoes.md) (perguntas em aberto no fim)
 - [sessoes-calendario-discord.md](plans/2026-10-15-sessoes-calendario-discord.md)
@@ -177,6 +179,8 @@ Os números das decisões são locais de cada doc e se repetem entre docs. Aqui 
 | FOUNDRY-C   | [traducoes-do-foundry-classes](superpowers/specs/2026-11-14-traducoes-do-foundry-classes-design.md) | "Decisões tomadas por mim (Claude) — conferir", só as que ainda valem depois do Weblate (#218): pasta de saída fora do `content/`, reuso do pt 5.1 no 5.2 só com nome idêntico, na dúvida não traduz |
 | CLASSE-3.x  | [criacao-com-classe.md](plans/2026-11-15-criacao-com-classe.md)                                     | A conferir, o plano não foi atualizado depois da 3.4: idiomas de nível (fase 4) e aviso de perícia que deixa de valer                                                                                |
 | HOMEBREW-D1 | [homebrew-gap-analysis.md](plans/homebrew-gap-analysis.md#decisões-para-a-dona)                     | O desenho do compartilhamento `party` (D2, D3, D4 e D5 aprovadas em 13/12; requisitos de versão adotada no plano)                                                                                    |
+| MULTI-D1–D4 | [multiclasse.md](plans/2026-12-19-multiclasse.md#decisões-para-a-rebeca)                            | Onde moram os níveis por classe, pré-requisitos, aviso na Batalha e ordem                                                                                                                            |
+| CONC-D1     | [edicao-concorrente.md](plans/2026-12-19-edicao-concorrente.md#decisão-para-a-rebeca)               | Os toques de jogo mandarem só o que mudam                                                                                                                                                            |
 
 Aprovadas no mapa de classes: 1, 2, 3, 7, 8, 9 e 10 (2026-11-15).
 

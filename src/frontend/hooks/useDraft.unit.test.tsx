@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { useDraft } from './useDraft';
+import { mergeEdit, useDraft } from './useDraft';
 
 type Hero = { name: string; stats: { str: number; dex: number }; hp: number };
 
@@ -219,5 +219,112 @@ describe('useDraft', () => {
     expect(result.current.update).toBe(before.update);
     expect(result.current.commit).toBe(before.commit);
     expect(result.current.discard).toBe(before.discard);
+  });
+
+  it('um refetch depois de editar um mapa traz o que o outro aparelho mudou nele', () => {
+    const { result, rerender } = renderDraft(server);
+
+    act(() => result.current.update((d) => ({ stats: { ...d.stats, str: 18 } })));
+    rerender({ server: { ...server, stats: { str: 10, dex: 16 } } });
+
+    expect(result.current.draft?.stats).toEqual({ str: 18, dex: 16 });
+  });
+
+  it('o commit depois do refetch não manda de volta o valor antigo do outro aparelho', async () => {
+    const { result, rerender } = renderDraft(server);
+    act(() => result.current.update((d) => ({ stats: { ...d.stats, str: 18 } })));
+    rerender({ server: { ...server, stats: { str: 10, dex: 16 } } });
+    let sent: Partial<Hero> | undefined;
+
+    await act(() =>
+      result.current.commit(async (_draft, edits) => {
+        sent = edits;
+      }),
+    );
+
+    expect(sent).toEqual({ stats: { str: 18, dex: 16 } });
+  });
+
+  it('depois do refetch, o commit limpa o rascunho e guarda só o digitado durante o envio', async () => {
+    const { result, rerender } = renderDraft(server);
+    act(() => result.current.update((d) => ({ stats: { ...d.stats, str: 18 } })));
+    rerender({ server: { ...server, stats: { str: 10, dex: 16 } } });
+
+    await act(() => result.current.commit(async () => {}));
+    rerender({ server: { ...server, stats: { str: 18, dex: 16 } } });
+
+    expect(result.current.isDirty).toBe(false);
+    expect(result.current.draft?.stats).toEqual({ str: 18, dex: 16 });
+  });
+
+  it('depois do refetch, um toque salvo na hora não leva de volta o resto do mapa', async () => {
+    const { result, rerender } = renderDraft(server);
+    act(() => result.current.update((d) => ({ stats: { ...d.stats, str: 18 } })));
+    rerender({ server: { ...server, stats: { str: 10, dex: 16 } } });
+
+    await act(() =>
+      result.current.saveFields(
+        (d) => ({ stats: { ...d.stats, dex: 15 } }),
+        async () => {},
+      ),
+    );
+    rerender({ server: { ...server, stats: { str: 10, dex: 15 } } });
+
+    expect(result.current.draft?.stats).toEqual({ str: 18, dex: 15 });
+  });
+
+  it('na mesma chave mudada nos dois lados, vale a edição pendente', () => {
+    const { result, rerender } = renderDraft(server);
+
+    act(() => result.current.update((d) => ({ stats: { ...d.stats, str: 18 } })));
+    rerender({ server: { ...server, stats: { str: 8, dex: 10 } } });
+
+    expect(result.current.draft?.stats).toEqual({ str: 18, dex: 10 });
+  });
+
+  it('continua certo com outra edição e outro refetch depois do primeiro', () => {
+    const { result, rerender } = renderDraft(server);
+
+    act(() => result.current.update((d) => ({ stats: { ...d.stats, str: 18 } })));
+    rerender({ server: { ...server, stats: { str: 10, dex: 16 } } });
+    act(() => result.current.update({ hp: 5 }));
+    rerender({ server: { ...server, stats: { str: 10, dex: 17 } } });
+
+    expect(result.current.draft).toMatchObject({ stats: { str: 18, dex: 17 }, hp: 5 });
+  });
+});
+
+describe('mergeEdit', () => {
+  it('junta os campos de uma mesma entrada (máximo editado aqui, gasto lá)', () => {
+    expect(
+      mergeEdit(
+        { 1: { max: 4, used: 0 } },
+        { 1: { max: 3, used: 0 } },
+        { 1: { max: 4, used: 2 }, 2: { max: 2, used: 0 } },
+      ),
+    ).toEqual({ 1: { max: 3, used: 2 }, 2: { max: 2, used: 0 } });
+  });
+
+  it('a chave tirada na edição continua fora, e a tirada no servidor sai', () => {
+    expect(mergeEdit({ STR: true, DEX: true }, { DEX: true }, { STR: true })).toEqual({});
+  });
+
+  it('a chave criada na edição fica', () => {
+    expect(mergeEdit(undefined, { STR: true }, { DEX: true })).toEqual({ STR: true, DEX: true });
+  });
+
+  it('listas e valores simples não se juntam: vale a edição', () => {
+    expect(mergeEdit(['a'], ['a', 'b'], ['c'])).toEqual(['a', 'b']);
+    expect(mergeEdit(1, 2, 3)).toBe(2);
+  });
+
+  it('dentro de uma entrada, um objeto não se mistura', () => {
+    expect(
+      mergeEdit(
+        { a: { custom: { name: 'x', max: 1 } } },
+        { a: { custom: { name: 'y', max: 1 } } },
+        { a: { custom: { name: 'x', max: 9 } } },
+      ),
+    ).toEqual({ a: { custom: { name: 'y', max: 1 } } });
   });
 });
