@@ -387,14 +387,21 @@
   }
 }
 
-/* On touch screens, grows the hit area to at least 44x44px without changing the layout */
+/*
+ * Grows the hit area without changing the layout: to at least 44x44px on touch screens and, on a
+ * mouse, to at least 24x24px (WCAG 2.5.8)
+ */
 @utility touch-target {
   position: relative;
 
+  &::after {
+    content: '';
+    position: absolute;
+    inset: min(0px, calc((100% - 24px) / 2));
+  }
+
   @media (pointer: coarse) {
     &::after {
-      content: '';
-      position: absolute;
       inset: min(0px, calc((100% - 44px) / 2));
     }
   }

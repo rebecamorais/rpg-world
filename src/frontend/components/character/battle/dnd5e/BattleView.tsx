@@ -163,7 +163,12 @@ export function BattleView() {
         >
           <TabsList className="grid h-12 w-full grid-cols-5" aria-label={t('battle.groups')}>
             {GROUPS.map((value) => (
-              <TabsTrigger key={value} value={value} className="h-10 min-w-0 px-1">
+              <TabsTrigger
+                key={value}
+                value={value}
+                // Five tabs share the width: under 360px the labels are 12px, or "Attacks" and "Ataques" are cut
+                className="h-10 min-w-0 px-0.5 max-[359px]:text-xs sm:px-1"
+              >
                 <span className="truncate">{t(`battle.groupNames.${value}`)}</span>
               </TabsTrigger>
             ))}

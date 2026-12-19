@@ -331,7 +331,7 @@ export default function CharacterHeader() {
                           max={10_000_000}
                           value={xp}
                           onValueChange={(next) => update({ xp: next })}
-                          className="text-character-flare h-5 w-16 text-right font-mono text-xs md:text-xs pointer-coarse:h-11"
+                          className="text-character-flare h-5 w-16 text-right font-mono text-xs md:text-xs pointer-coarse:h-11 pointer-coarse:w-24 pointer-coarse:text-base"
                         />
                         <span className="text-muted-foreground">
                           / {format.number(nextLevelXp)}
