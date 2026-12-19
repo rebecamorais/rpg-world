@@ -171,6 +171,21 @@ describe('perfil: nome e foto', () => {
     expect((await create({ full_name: 'x'.repeat(500) }))?.full_name).toHaveLength(100);
   });
 
+  it('primeiro login com nome do provedor acima de 100 entra com o nome cortado', async () => {
+    const user = await createSignedInClient('name-fallback');
+    await admin().from('profile').delete().eq('id', user.userId);
+
+    const { error } = await user.client
+      .from('profile')
+      .upsert(
+        { id: user.userId, full_name: 'p'.repeat(150) },
+        { onConflict: 'id', ignoreDuplicates: true },
+      );
+    expect(error).toBeNull();
+    const { data } = await user.client.from('profile').select('full_name').single();
+    expect(data?.full_name).toBe('p'.repeat(100));
+  });
+
   it('perfil criado no primeiro login com foto que não é nossa entra sem foto', async () => {
     const user = await createSignedInClient('avatar-fallback');
     await admin().from('profile').delete().eq('id', user.userId);
@@ -334,5 +349,34 @@ describe('lore', () => {
     expect(other.error).toBeNull();
     expect(upsert.error).toBeNull();
     expect(grow.error?.code).toBe(CHECK_VIOLATION);
+  });
+
+  it('duplicar uma ficha cuja lore antiga passa do limite não falha, mas escrever direto sim', async () => {
+    const owner = await createSignedInClient('lore-duplicate');
+    const { id } = await newCharacter(owner);
+    const huge = 'x'.repeat(25_000);
+    await admin()
+      .from('character_lore')
+      .insert({ character_id: id, backstory: huge, age: 'y'.repeat(300) });
+
+    const copy = await owner.client.rpc('duplicate_character', {
+      p_character_id: id,
+      p_name: 'Copy',
+    });
+    expect(copy.error).toBeNull();
+    const { data } = await owner.client
+      .from('character_lore')
+      .select('backstory, age')
+      .eq('character_id', copy.data as string)
+      .single();
+    expect(data).toEqual({ backstory: huge, age: 'y'.repeat(300) });
+
+    // A new oversized value is still refused, also next to an old one
+    const direct = await lore(copy.data as string, owner, { backstory: huge + 'z' });
+    expect(direct.error?.code).toBe(CHECK_VIOLATION);
+    const other = await newCharacter(owner);
+    expect((await lore(other.id, owner, { backstory: 'q'.repeat(25_000) })).error?.code).toBe(
+      CHECK_VIOLATION,
+    );
   });
 });

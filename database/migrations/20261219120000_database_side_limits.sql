@@ -1,5 +1,9 @@
 -- Limites no banco para o que o app já limita na API.
 --
+-- Ordem de deploy: esta migration tem de ser aplicada depois de 20261217120000_inventory_item_base.sql
+-- (#447) e de 20261218090000 (#458); o `supabase db push` recusa uma migration mais antiga que a
+-- última aplicada, por isso o timestamp fica 20261219.
+--
 -- Quem está logado fala com o PostgREST direto (a chave publicável e o JWT são públicos) e pulava
 -- as checagens da API: um username com caracteres parecidos com outros, uma foto que aponta para
 -- qualquer endereço (um rastreador, o arquivo de outra pessoa) e textos de qualquer tamanho. Esta
@@ -106,8 +110,14 @@ BEGIN
   END IF;
 
   IF NEW.full_name IS DISTINCT FROM prior.full_name AND char_length(NEW.full_name) > 100 THEN
-    RAISE EXCEPTION 'profile.full_name is longer than 100 characters'
-      USING ERRCODE = '23514', CONSTRAINT = 'profile_full_name_length';
+    -- The first login creates the profile with the name the provider sent: cut it, as
+    -- handle_new_user does, instead of blocking the entry
+    IF TG_OP = 'INSERT' THEN
+      NEW.full_name := left(NEW.full_name, 100);
+    ELSE
+      RAISE EXCEPTION 'profile.full_name is longer than 100 characters'
+        USING ERRCODE = '23514', CONSTRAINT = 'profile_full_name_length';
+    END IF;
   END IF;
 
   IF NEW.avatar_url IS DISTINCT FROM prior.avatar_url AND NEW.avatar_url IS NOT NULL
@@ -244,8 +254,17 @@ BEGIN
   ] LOOP
     max_length := CASE WHEN column_name IN ('age', 'height', 'weight', 'eyes', 'skin', 'hair')
                        THEN 200 ELSE 20000 END;
+    -- A copy of a value this person already stores (duplicate_character copies the lore with an
+    -- INSERT ... SELECT, and an old row may be over the limit) is not a new oversized value: it
+    -- can only be a value the owner's own rows, which RLS shows, already have
     IF to_jsonb(NEW) ->> column_name IS DISTINCT FROM prior ->> column_name
-       AND char_length(to_jsonb(NEW) ->> column_name) > max_length THEN
+       AND char_length(to_jsonb(NEW) ->> column_name) > max_length
+       AND NOT (
+         TG_OP = 'INSERT' AND EXISTS (
+           SELECT 1 FROM public.character_lore AS l
+           WHERE to_jsonb(l) ->> column_name = to_jsonb(NEW) ->> column_name
+         )
+       ) THEN
       RAISE EXCEPTION 'character_lore.% is longer than % characters', column_name, max_length
         USING ERRCODE = '23514', CONSTRAINT = 'character_lore_length';
     END IF;
