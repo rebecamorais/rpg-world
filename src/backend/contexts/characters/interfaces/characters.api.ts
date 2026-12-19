@@ -1,4 +1,5 @@
 import type { Coins } from '@shared/systems/dnd5e/coins';
+import type { PlayChanges } from '@shared/systems/dnd5e/play-changes';
 
 import type {
   AddInventoryItemInput,
@@ -29,21 +30,29 @@ export const makeCharactersApi = (characterContext: CharacterContext) => ({
     id,
     ownerUsername,
     updates,
+    play,
     revision,
   }: {
     id: string;
     ownerUsername: string;
     updates: CharacterUpdates;
+    play?: PlayChanges;
     revision?: number;
   }) => {
     const character = await characterContext.update({
       id,
       ownerUsername,
       updates,
+      play,
       revision,
     });
     // The new revision: the client sends it with its next save
-    return { id: character.id, revision: character.revision };
+    const result = { id: character.id, revision: character.revision };
+    if (revision !== undefined) return result;
+    // A tap doesn't say which sheet it started from: with what is stored now, the page finds out
+    // that part of it was left out (`playIgnored`, `staleWriteIgnored`)
+    const { level, spellSlots = {}, spellPoints, hitDice, resources = {} } = character;
+    return { ...result, level, spellSlots, spellPoints, hitDice, resources };
   },
 
   duplicate: (id: string, name: string) => characterContext.duplicate(id, name),

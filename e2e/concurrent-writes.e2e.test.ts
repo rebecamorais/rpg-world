@@ -106,6 +106,41 @@ test.describe('escritas concorrentes', () => {
     expect((data?.system_data as { ac: number }).ac).toBe(20);
   });
 
+  test('um espaço gasto numa página antiga não desfaz o máximo mudado no outro aparelho, e Recarregar junta os dois (CONC-D1)', async ({
+    page,
+    user: _,
+  }) => {
+    const id = await createCharacter(page, 'Two Screens');
+    const url = `/api/characters/${id}`;
+    const stored = async () => (await page.request.get(url)).json();
+    const spellSlots = { '1': { max: 4, used: 0 }, '2': { max: 2, used: 0 } };
+    expect((await page.request.put(url, { data: { updates: { spellSlots } } })).ok()).toBe(true);
+    await page.goto(characterUrl(id));
+    const slot = await hydrated(page.getByRole('button', { name: 'Level 1 slot 1, available' }));
+
+    // The other device: one slot fewer, while this page still shows four
+    const { revision } = await stored();
+    const fewer = { ...spellSlots, '1': { max: 3, used: 0 } };
+    const other = await page.request.put(url, {
+      data: { updates: { spellSlots: fewer }, revision },
+    });
+    expect(other.ok()).toBe(true);
+
+    await written(page, url, 'PUT', () => slot.click());
+    expect((await stored()).spellSlots).toEqual({ ...fewer, '1': { max: 3, used: 1 } });
+
+    // Save says the sheet changed; after Reload it keeps what both devices did
+    await page.getByLabel('AC', { exact: true }).fill('18');
+    await page.keyboard.press('ControlOrMeta+s');
+    await page.getByRole('button', { name: 'Reload' }).click();
+    await expect(page.getByText(/^Changed somewhere else/)).toBeHidden();
+    await written(page, url, 'PUT', () => page.keyboard.press('ControlOrMeta+s'));
+    expect(await stored()).toMatchObject({
+      ac: 18,
+      spellSlots: { ...fewer, '1': { max: 3, used: 1 } },
+    });
+  });
+
   test('mestre e jogadora com Condições do mesmo participante abertas: cada um liga uma, ficam as duas', async ({
     page,
     browser,

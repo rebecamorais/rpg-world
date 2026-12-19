@@ -9,7 +9,7 @@ import { type APIError, rpgWorldApi } from '@client';
 import { type DraftPatch, resolvePatch } from '@frontend/hooks/useDraft';
 import { useErrorMessage } from '@frontend/hooks/useErrorMessage';
 import { useSheetSource } from '@frontend/hooks/useSheetSource';
-import { characterChanges } from '@frontend/lib/character-changes';
+import { type SheetChanges, characterChanges } from '@frontend/lib/character-changes';
 import {
   FailedChanges,
   QuietSaver,
@@ -21,6 +21,7 @@ import {
 
 import type { DnD5eCharacter } from '@shared/systems/dnd5e';
 import { staleWriteIgnored } from '@shared/systems/dnd5e/pact-slots';
+import { type PlayState, applyPlay, playIgnored } from '@shared/systems/dnd5e/play-changes';
 
 /**
  * One toast for every failed background save: a burst of failed taps shows one error, not ten.
@@ -73,12 +74,18 @@ export function useCharacter(
     const quiet: QuietSaver = new QuietSaver({
       // keepalive: a reload or a closed tab right after a tap doesn't drop the save
       send: async (changes) => {
-        const saved = await rpgWorldApi.put<
-          SaveResult & Pick<DnD5eCharacter, 'spellSlots' | 'resources'>
-        >(`/api/characters/${id}`, { updates: changes }, { keepalive: true });
-        // The server left part of it out (the pact slots were moved on another device): this page
-        // is behind, so it reads the sheet again and says why
-        if (staleWriteIgnored(changes, saved)) {
+        const { play, ...updates } = changes;
+        // The fields as this page has them, with the counts: what the answer is compared with
+        const shown = queryClient.getQueryData<DnD5eCharacter>(queryKey);
+        const meant = { ...updates, ...(play && shown && applyPlay(shown, play)) };
+        const saved = await rpgWorldApi.put<SaveResult & Partial<PlayState>>(
+          `/api/characters/${id}`,
+          { updates, ...(play && { play }) },
+          { keepalive: true },
+        );
+        // The server left part of it out (the pact slots were moved, or a box deleted, on another
+        // device): this page is behind, so it reads the sheet again and says why
+        if (staleWriteIgnored(meant, saved) || (play && playIgnored(play, saved))) {
           void quiet.settled().then(() => queryClient.invalidateQueries({ queryKey }));
           toast(t('updatedElsewhere'), { id: UPDATED_TOAST });
         }
@@ -273,7 +280,7 @@ export function useCharacter(
    * the server has them and showing the error with "Try again".
    */
   const saveQuietly = useCallback(
-    ({ character, changes }: { character: DnD5eCharacter; changes: Partial<DnD5eCharacter> }) => {
+    ({ character, changes }: { character: DnD5eCharacter; changes: SheetChanges }) => {
       // A refetch still in flight would bring back the copy from before this change
       void queryClient.cancelQueries({ queryKey });
       failed.supersede(changes);

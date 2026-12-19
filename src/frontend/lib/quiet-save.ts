@@ -1,14 +1,16 @@
+import { applyPlay } from '@shared/systems/dnd5e/play-changes';
 import type { DnD5eCharacter } from '@shared/systems/dnd5e/types';
 
-import { MERGED_BY_KEY } from './character-changes';
-import { SaveBatcher, mergeChanges } from './save-batcher';
-
-type Changes = Partial<DnD5eCharacter>;
+import { type SheetChanges as Changes, MERGED_BY_KEY } from './character-changes';
+import { SaveBatcher, mergeChanges, withoutLaterPlay } from './save-batcher';
 
 const mergedByKey = (key: string) => (MERGED_BY_KEY as readonly string[]).includes(key);
 
 /** `character` with `changes` on top, the maps the server merges key by key merged the same way. */
-export function applyChanges(character: DnD5eCharacter, changes: Changes): DnD5eCharacter {
+export function applyChanges(
+  character: DnD5eCharacter,
+  { play, ...changes }: Changes,
+): DnD5eCharacter {
   const next: Record<string, unknown> = { ...character };
   for (const [key, value] of Object.entries(changes)) {
     const before = next[key];
@@ -17,7 +19,9 @@ export function applyChanges(character: DnD5eCharacter, changes: Changes): DnD5e
         ? { ...(before as object | undefined), ...value }
         : value;
   }
-  return next as unknown as DnD5eCharacter;
+  const applied = next as unknown as DnD5eCharacter;
+  // As the server does: the counts go on top of the fields
+  return play ? applyChanges(applied, applyPlay(applied, play)) : applied;
 }
 
 /**
@@ -28,8 +32,20 @@ export function applyChanges(character: DnD5eCharacter, changes: Changes): DnD5e
 export function revertChanges(
   current: DnD5eCharacter,
   saved: DnD5eCharacter,
-  changes: Changes,
+  { play, ...fields }: Changes,
 ): DnD5eCharacter {
+  // A count goes back with the field it is in; of the spell slots, only the levels sent
+  const changes: Changes = {
+    ...fields,
+    ...(play?.hitDiceSpent !== undefined && { hitDice: saved.hitDice }),
+    ...(play?.spellPointsCurrent !== undefined && { spellPoints: saved.spellPoints }),
+    ...(play?.resourcesUsed && {
+      resources: {
+        ...fields.resources,
+        ...Object.fromEntries(Object.keys(play.resourcesUsed).map((key) => [key, { used: 0 }])),
+      },
+    }),
+  };
   const next: Record<string, unknown> = { ...current };
   const before = saved as unknown as Record<string, unknown>;
   for (const [key, value] of Object.entries(changes)) {
@@ -47,6 +63,15 @@ export function revertChanges(
       delete next[key];
     }
   }
+  if (play?.spellSlotsUsed && !fields.spellSlots) {
+    const slots = { ...current.spellSlots };
+    for (const level of Object.keys(play.spellSlotsUsed)) {
+      const was = saved.spellSlots?.[level];
+      if (was) slots[level] = was;
+      else delete slots[level];
+    }
+    next.spellSlots = slots;
+  }
   return next as unknown as DnD5eCharacter;
 }
 
@@ -55,7 +80,7 @@ export function revertChanges(
  * A failed save must not put back a field a later save still on its way is writing: if that one
  * succeeds, the screen would end on the older value.
  */
-export function withoutLaterKeys(changes: Changes, later: Changes): Changes {
+export function withoutLaterKeys({ play, ...changes }: Changes, later: Changes): Changes {
   const kept: Record<string, unknown> = {};
   const after = later as Record<string, unknown>;
   for (const [key, value] of Object.entries(changes)) {
@@ -67,7 +92,8 @@ export function withoutLaterKeys(changes: Changes, later: Changes): Changes {
       if (rest.length > 0) kept[key] = Object.fromEntries(rest);
     }
   }
-  return kept as Changes;
+  const playLeft = play && withoutLaterPlay(play, later);
+  return { ...kept, ...(playLeft && { play: playLeft }) } as Changes;
 }
 
 /** Whether both write a same field, or a same key of a merged map. */

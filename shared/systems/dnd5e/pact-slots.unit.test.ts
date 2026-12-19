@@ -10,6 +10,7 @@ import { createDnD5eCharacter } from './factory';
 import {
   arcanumFor,
   initialPactState,
+  isSeparatePactState,
   keepPactTogether,
   pactRowOf,
   pactSlotsBackFrom,
@@ -591,5 +592,18 @@ describe('Arcana Mística', () => {
 
   it('sem conteúdo, nenhuma', () => {
     expect(arcanumFor(null, 6)).toBeNull();
+  });
+});
+
+describe('isSeparatePactState', () => {
+  const key = 'class:warlock:pact-slots';
+  it.each([
+    ['sem estado', undefined, false],
+    ['numa linha própria', { used: 1 }, true],
+    ['separado pela pessoa', { used: 1, hidden: false }, true],
+    ['junto com os comuns', { used: 0, hidden: true }, false],
+  ])('%s', (_, state, separate) => {
+    const resources = state && { [key]: state };
+    expect(isSeparatePactState({ resources }, key)).toBe(separate);
   });
 });

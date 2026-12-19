@@ -113,6 +113,33 @@ describe('/api/characters/[id]', () => {
     });
   });
 
+  it('PUT de um toque de jogo repassa só os gastos', async () => {
+    api.charactersApi.update.mockResolvedValue({ id: ID });
+    const play = { spellSlotsUsed: { '1': 2 }, hitDiceSpent: 0 };
+
+    const res = await PUT(jsonRequest(url, 'PUT', { updates: {}, play }), routeContext({ id: ID }));
+
+    expect(res.status).toBe(200);
+    expect(api.charactersApi.update).toHaveBeenCalledWith({
+      id: ID,
+      ownerUsername: SESSION_USER.id,
+      updates: {},
+      play,
+    });
+  });
+
+  it.each([
+    ['círculo fora de 1 a 9', { spellSlotsUsed: { '10': 1 } }],
+    ['gasto negativo', { hitDiceSpent: -1 }],
+    ['recurso fora do formato', { resourcesUsed: { rage: 1 } }],
+    ['pontos quebrados', { spellPointsCurrent: 1.5 }],
+  ])('PUT responde 400 a um toque com %s', async (_case, play) => {
+    const res = await PUT(jsonRequest(url, 'PUT', { updates: {}, play }), routeContext({ id: ID }));
+
+    expect(res.status).toBe(400);
+    expect(api.charactersApi.update).not.toHaveBeenCalled();
+  });
+
   it('PUT com revisão antiga responde 409 com code conflict e a revisão de agora', async () => {
     api.charactersApi.update.mockRejectedValue(
       new AppError('character_error_conflict', 'conflict', { code: 'conflict', revision: 9 }),

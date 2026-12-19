@@ -1,4 +1,5 @@
 import type { Coins } from '@shared/systems/dnd5e/coins';
+import type { PlayChanges } from '@shared/systems/dnd5e/play-changes';
 
 import { Character, CharacterKind } from '../domain/entity/Character';
 import { DnD5eCharacter } from '../domain/entity/DnD5eCharacter';
@@ -25,6 +26,8 @@ export interface CharacterContext {
     id: string;
     ownerUsername: string;
     updates: CharacterUpdates;
+    /** What a tap during play spends: only counts, on the sheet as stored. */
+    play?: PlayChanges;
     /** The revision the client last saw; a different one is a conflict (409). */
     revision?: number;
   }): Promise<DnD5eCharacter>;

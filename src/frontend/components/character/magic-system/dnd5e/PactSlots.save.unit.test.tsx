@@ -23,6 +23,7 @@ import {
   setPactUsed,
   withoutStalePactWrites,
 } from '@shared/systems/dnd5e/pact-slots';
+import { type PlayChanges, applyPlay } from '@shared/systems/dnd5e/play-changes';
 import type { DnD5eCharacter } from '@shared/systems/dnd5e/types';
 
 // The pact slots' move against the real provider and a small server that checks the revision: what
@@ -96,9 +97,10 @@ beforeEach(() => {
   api.put.mockImplementation(async (_url, body) => {
     const sent = structuredClone(body) as {
       updates: Partial<DnD5eCharacter>;
+      play?: PlayChanges;
       revision?: number;
     };
-    const { revision } = sent;
+    const { revision, play } = sent;
     let { updates } = sent;
     const fails = server.failNext > 0;
     if (fails) server.failNext -= 1;
@@ -112,15 +114,26 @@ beforeEach(() => {
     if (revision === undefined) {
       updates = withoutStalePactWrites(before, updates, srdClass('2014', 'warlock'));
     }
-    const next = {
+    const updated = {
       ...before,
       ...updates,
       resources: { ...before.resources, ...updates.resources },
     };
+    const spent = play ? applyPlay(updated, play) : {};
+    const next = {
+      ...updated,
+      ...spent,
+      resources: { ...updated.resources, ...spent.resources },
+    };
     const moved = draftFields(next) !== draftFields(before);
     server.stored = { ...next, revision: before.revision + (moved ? 1 : 0) };
-    // The whole sheet, as the API answers
-    return structuredClone(server.stored);
+    // As the API answers (characters.api.ts): the spent state only to a save with no revision
+    const { revision: now, level, spellSlots, spellPoints, hitDice, resources } = server.stored;
+    if (revision !== undefined) return { id: 'c1', revision: now };
+    return structuredClone({
+      ...{ id: 'c1', revision: now, level },
+      ...{ spellSlots, spellPoints, hitDice, resources },
+    });
   });
 });
 
@@ -568,6 +581,16 @@ describe('um segundo aparelho com a ficha velha', () => {
     await act(() => new Promise((resolve) => setTimeout(resolve, 400)));
     server.getDelay = 0;
     await expectSlots({ spellSlots: { '1': { max: 4, used: 0 } }, pact: pact(0) });
+  });
+
+  it('descanso longo com tudo inteiro aqui devolve também o espaço gasto no outro aparelho', async () => {
+    const full = { '1': { max: 4, used: 0 }, '3': { max: 3, used: 0 } };
+    server.stored.spellSlots = structuredClone(full);
+    await open();
+    server.stored.spellSlots = { ...full, '1': { max: 4, used: 2 } };
+    await tap('Long rest');
+    await tap('Recover');
+    await waitFor(() => expect(server.stored.spellSlots).toEqual(full));
   });
 
   describe('a página ainda mostra o pacto separado, e lá eles voltaram para os comuns', () => {

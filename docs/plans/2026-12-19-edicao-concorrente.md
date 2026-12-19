@@ -1,6 +1,6 @@
 # Edição da mesma ficha em dois aparelhos
 
-**Estado:** proposta, 19/12/2026. A primeira correção (rascunho depois do conflito) está feita; o resto espera a decisão da Rebeca.
+**Estado:** CONC-D1 aprovada pela Rebeca em 19/12/2026. Feitos: o rascunho depois do conflito (#455) e os toques que mandam só o que mudam. Detectar antes de salvar continua só ideia.
 
 ## Como é hoje
 
@@ -12,9 +12,9 @@
 ## O que estava errado
 
 1. **Rascunho depois do "Recarregar" (corrigido).** A edição de um mapa guardava o mapa inteiro da cópia antiga. Comparada com a cópia nova, parecia que a pessoa tinha mudado também o que o outro aparelho salvou, e o Salvar seguinte desfazia isso, sem novo conflito. Agora o `useDraft` guarda a cópia em que a edição foi feita e junta em três vias (`mergeEdit`): o que a pessoa não mudou vem do servidor. Mudado dos dois lados, vale a edição que está na tela, que a pessoa vê antes de salvar.
-2. **Toques levam junto valores digitados à mão (em aberto).** Gastar um espaço manda `spellSlots` inteiro, com o `max` de todos os círculos; gastar um dado manda `hitDice` com o `die`; gastar um recurso manda a entrada toda, com `overrides` e `custom`. Se o outro aparelho mudou o máximo e esta tela não recarregou, o toque volta o máximo antigo, sem conflito.
+2. **Toques levavam junto valores digitados à mão (corrigido).** Gastar um espaço manda `spellSlots` inteiro, com o `max` de todos os círculos; gastar um dado manda `hitDice` com o `die`; gastar um recurso manda a entrada toda, com `overrides` e `custom`. Se o outro aparelho mudou o máximo e esta tela não recarregou, o toque volta o máximo antigo, sem conflito.
 
-## Proposta para os toques
+## Os toques
 
 Um pedido de jogo diz **só o que o toque muda**, e o servidor aplica na cópia salva:
 
@@ -57,4 +57,13 @@ Opcional, depois: mandar `revision` também na resposta dos toques (já vem) e, 
 
 ## Decisão para a Rebeca
 
-**CONC-D1:** implementar `play` depois da Magia de Pacto. Recomendação: sim; é pequeno, sem migration, e fecha o único caminho conhecido em que um toque desfaz um valor digitado à mão.
+**CONC-D1 (aprovada em 19/12):** implementar `play` depois da Magia de Pacto.
+
+## Como ficou (decisões do Claude)
+
+- **Quem decide o que é toque:** `splitPlay` (`shared/systems/dnd5e/play-changes.ts`) compara a mudança com a cópia da tela. Só o gasto mudou, vai em `play`; mudou mais alguma coisa no campo, vai inteiro em `updates`, como antes. Nenhum botão precisou mudar. O servidor aplica com `applyPlay`, a mesma função que a tela usa para mostrar na hora.
+- **Descanso longo** manda todos os círculos, também os que parecem inteiros nesta tela: senão um espaço gasto no outro aparelho continuaria gasto depois do descanso.
+- **Limite conhecido:** pontos de magia, dados de vida e recursos de um descanso são calculados com o máximo e o nível que a tela tem. Se o outro aparelho aumentou o máximo e esta tela não recarregou, o descanso devolve até o máximo antigo. Antes, ele também desfazia o máximo novo.
+- **Espaço de Pacto** que voltou para os comuns no outro aparelho fica de fora, como o recurso próprio apagado.
+- **A resposta de um toque traz os gastos e os máximos salvos.** A tela já esperava isso para dizer "a ficha mudou em outro aparelho" quando um toque nos espaços de Pacto era ignorado (#445), mas a API só respondia a revisão, então o aviso nunca aparecia fora dos testes. Agora aparece.
+- **Se a versão do app no servidor não conhecer `play`** (volta de versão com a página aberta), a resposta vem sem esses campos: a tela lê a ficha de novo e avisa, em vez de mostrar um gasto que não foi salvo.
