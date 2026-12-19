@@ -1,9 +1,19 @@
 {
   "date": "2026-12-17",
-  "versions": { "stryker": "10.1.1", "vitest": "5.1.2", "node": "v26.14.0" },
+  "versions": {
+    "stryker": "10.1.1",
+    "vitest": "5.1.2",
+    "node": "v26.14.0"
+  },
   "concurrency": 4,
-  "durationSeconds": 254,
-  "total": { "killed": 4375, "survived": 336, "timeout": 28, "noCoverage": 60, "score": 91.75 },
+  "durationSeconds": 235,
+  "total": {
+    "killed": 4477,
+    "survived": 341,
+    "timeout": 28,
+    "noCoverage": 60,
+    "score": 91.83
+  },
   "modules": {
     "shared/dice/errors.ts": {
       "killed": 8,
@@ -138,12 +148,19 @@
       "noCoverage": 3,
       "score": 86.72
     },
+    "shared/systems/dnd5e/dice/spell-mechanics.ts": {
+      "killed": 132,
+      "survived": 7,
+      "timeout": 0,
+      "noCoverage": 0,
+      "score": 94.96
+    },
     "shared/systems/dnd5e/dice/spell-roll.ts": {
-      "killed": 129,
-      "survived": 5,
+      "killed": 99,
+      "survived": 3,
       "timeout": 0,
       "noCoverage": 1,
-      "score": 95.56
+      "score": 96.12
     },
     "shared/systems/dnd5e/dice/tag-aliases.ts": {
       "killed": 45,

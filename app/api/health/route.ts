@@ -7,7 +7,6 @@ import {
   HealthFailure,
 } from '@backend/shared/application/check-health.use-case';
 import { SupabaseDatabaseProbe } from '@backend/shared/infrastructure/repositories/supabase-database-probe';
-import { MaintenanceFlagStoreProbe } from '@backend/shared/infrastructure/services/maintenance-flag-store-probe';
 
 import { SupabaseFactory } from '@lib/supabase';
 
@@ -17,7 +16,6 @@ async function check(): Promise<HealthFailure[]> {
   try {
     const { failures } = await new CheckHealthUseCase([
       new SupabaseDatabaseProbe(SupabaseFactory.createAdmin()),
-      new MaintenanceFlagStoreProbe(),
     ]).execute();
     return failures;
   } catch (error) {
@@ -27,8 +25,8 @@ async function check(): Promise<HealthFailure[]> {
 }
 
 /**
- * For an uptime monitor (docs/suporte/manutencao.md): 200 when the database and the maintenance
- * flag's store answer, 503 otherwise. Public, and outside the proxy (its matcher skips /api), so
+ * For an uptime monitor (docs/suporte/manutencao.md): 200 when the database answers, 503
+ * otherwise. Public, and outside the proxy (its matcher skips /api), so
  * maintenance mode doesn't hide it. The body never says what failed; the server log does.
  */
 export async function GET() {

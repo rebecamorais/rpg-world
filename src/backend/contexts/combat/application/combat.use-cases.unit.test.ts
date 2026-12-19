@@ -4,6 +4,7 @@ import { getConditionCatalog } from '@backend/contexts/conditions';
 
 import { CombatErrorCodes } from '../domain/CombatError';
 import { toGmRow } from '../domain/gm-row';
+import { ownCharacterIds, withOwnVitals } from '../domain/player-view';
 import {
   CombatRepo,
   CombatSheet,
@@ -254,6 +255,17 @@ describe('SetConditionsUseCase', () => {
     );
   });
 
+  // SRD 5.1 Appendix PH-A (level 6: death) and SRD 5.2.1 Rules Glossary ("If your Exhaustion
+  // level is 6, you die"): the GM can set the last level
+  it.each(['dnd5e:srd-5.1:condition:exhaustion', EXHAUSTION])(
+    '%s level 6 is saved',
+    async (key) => {
+      const { repo, result } = run([{ key, level: 6 }]);
+      expect(await result).toBeNull();
+      expect(repo.setConditions).toHaveBeenCalledWith('party-1', 'p-hero', [{ key, level: 6 }]);
+    },
+  );
+
   it('exaustão sem nível vira nível 1', async () => {
     const { repo, result } = run([{ key: EXHAUSTION, level: null }]);
     expect(await result).toBeNull();
@@ -438,6 +450,13 @@ describe('GetEncounterUseCase', () => {
     const view = await new GetEncounterUseCase(repo).execute('party-1', 'player-1');
 
     expect(view?.role === 'player' && view.turns[0].vitals).toBeNull();
+  });
+
+  // Privacy boundary: a row needs isMine AND an owned sheet
+  it('a row not marked as mine gets no sheet read and no vitals, even if the sheet is mine', () => {
+    const notMine = turn({ isMine: false });
+    expect(ownCharacterIds([notMine])).toEqual([]);
+    expect(withOwnVitals([notMine], [sheet()], 'player-1')[0].vitals).toBeNull();
   });
 
   it('sem personagem seu no combate, nenhuma ficha é lida', async () => {
