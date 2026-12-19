@@ -27,6 +27,9 @@ async function openWeaponPicker(page: Page, at: 'as-is' | 'top' | 'bottom') {
   await page.keyboard.press('Enter');
   const listbox = page.getByRole('listbox');
   await expect(listbox).toBeVisible();
+  // The weapons come from a request of their own: until it answers, the list has only its few fixed
+  // options, and the 40 weapons then land between them, under the focused one
+  await expect(page.getByRole('option', { name: 'Whip' })).toBeAttached();
   // Radix moves focus into the list once it is placed
   await expect(page.getByRole('option').first()).toBeFocused();
   return { trigger, listbox };
