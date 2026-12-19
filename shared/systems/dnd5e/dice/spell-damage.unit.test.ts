@@ -437,6 +437,20 @@ describe('espaço que a ficha oferece: o mesmo para a tela e para a rota', () =>
     }
   });
 
+  it('ficha em pontos de magia: os espaços antigos, e os do pacto, não limitam', async () => {
+    const spell = await srd(FIREBALL_2014);
+    const old = { spellSlots: slots({ 1: 4, 2: 2, 3: 1 }) };
+    const points = { ...old, spellcastingSystem: 'points' as const };
+    expect(levelsOf({ ...old, spellcastingSystem: 'slots' }, 1)).toEqual([1, 2, 3]);
+    expect(levelsOf(points, 1)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    expect(levelsOf({ ...points, class: 'Warlock', level: 5 }, 4)).toEqual([4, 5, 6, 7, 8, 9]);
+    expect(levelsOf({ ...old, spellPoints: { max: 14, current: 14 } }, 1)).toHaveLength(9);
+    expect(levelsOf(points, 0)).toEqual([]);
+    expect(() =>
+      prepare(sheet(points), spellLineWhat(FIREBALL_2014, 'damage', 0, 6), spell),
+    ).not.toThrow();
+  });
+
   it('espaços só abaixo do nível da magia: o mesmo recurso, do nível da magia ao 9', () => {
     expect(levelsOf({ spellSlots: slots({ 1: 4, 2: 3 }) }, 3)).toEqual([3, 4, 5, 6, 7, 8, 9]);
   });

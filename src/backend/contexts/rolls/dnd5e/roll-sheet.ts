@@ -26,5 +26,7 @@ export function rollSheetOfCharacter(character: DnD5eCharacter): RollSheet {
     spellAttackBonus: character.spellAttackBonus,
     spellSaveDc: character.spellSaveDc,
     spellSlots: character.spellSlots,
+    spellcastingSystem: character.spellcastingSystem,
+    spellPoints: character.spellPoints,
   });
 }

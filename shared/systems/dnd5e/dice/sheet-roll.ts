@@ -17,6 +17,7 @@ import { type ClassContent, matchSubclass } from '../class-resources';
 import { ATTRIBUTE_KEYS } from '../constants';
 import { SKILLS_CATALOG, type SkillKey } from '../constants/skill';
 import type { Edition } from '../content/editions';
+import { type MagicSystem, magicSystemOf } from '../magic-system';
 import type { SavedProficiencies } from '../proficiencies';
 import type { AttributeKey, CharacterSkill } from '../types';
 import { type ActionSources, prepareActionRoll } from './action-roll';
@@ -66,6 +67,8 @@ export interface RollSheet {
    * none (it may keep its slots elsewhere); see `castLevelsOf` in `spell-roll.ts`.
    */
   spellSlotLevels: number[];
+  /** The sheet casts with spell points: no slot level limits it, not even the ones it kept saved. */
+  castsWithPoints?: true;
 }
 
 /** The fields of a sheet `rollSheetOf` reads: the entity and the client's copy both have them. */
@@ -88,6 +91,9 @@ export interface RollSheetSource {
   spellSaveDc?: number;
   /** The saved slots per spell level; only the maxima are read. */
   spellSlots?: Record<string, { max?: number } | undefined>;
+  /** Switching to points keeps the old slots saved, so they can't be read on their own. */
+  spellcastingSystem?: MagicSystem;
+  spellPoints?: { max: number; current: number };
 }
 
 /** The roll sheet of a sheet's fields, with the class resolved once, by the system's matcher. */
@@ -118,6 +124,7 @@ export function rollSheetOf(source: RollSheetSource): RollSheet {
     spellSlotLevels: Object.entries(source.spellSlots ?? {})
       .flatMap(([level, slot]) => ((slot?.max ?? 0) > 0 ? [Number(level)] : []))
       .sort((a, b) => a - b),
+    ...(magicSystemOf(source) === 'points' && { castsWithPoints: true as const }),
   };
 }
 

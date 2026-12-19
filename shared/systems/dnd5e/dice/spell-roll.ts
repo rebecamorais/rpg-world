@@ -282,7 +282,8 @@ export function castLevels(spellLevel: number, available: readonly number[]): nu
 /**
  * The ONE list of slot levels a levelled spell can be cast at on this sheet, for the picker on
  * screen and for the route alike: the sheet's own slot levels and its Pact Magic slots' level,
- * through `castLevels`. Empty for a cantrip (`slotLevel` 0 is its only one).
+ * through `castLevels`. A sheet on spell points ignores both and takes every level from the
+ * spell's to 9. Empty for a cantrip (`slotLevel` 0 is its only one).
  *
  * Pact Magic here is the class table's level (`pactSlotLevel`), because the sheet keeps no pact
  * slots of its own yet. Once separate pact slots exist (`pact-slots.ts`, feat/magia-de-pacto), the
@@ -291,6 +292,7 @@ export function castLevels(spellLevel: number, available: readonly number[]): nu
  * the route reads the same thing as the screen.
  */
 export function castLevelsOf(sheet: RollSheet, context: SheetRules, spellLevel: number): number[] {
+  if (sheet.castsWithPoints) return castLevels(spellLevel, []);
   const pact = pactSlotLevel(sheet, context);
   return castLevels(spellLevel, [...sheet.spellSlotLevels, ...(pact ? [pact] : [])]);
 }
