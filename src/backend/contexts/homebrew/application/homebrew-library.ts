@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { parseInput } from '@shared/http/validation';
+
 import { HomebrewError, HomebrewErrorCodes } from '../domain/HomebrewError';
 import type { HomebrewEntry, HomebrewEntryRepo } from '../domain/homebrew-entry.repo';
 
@@ -26,7 +28,8 @@ const updatedAtSchema = z.iso.datetime({ offset: true }).optional();
 /**
  * A person's homebrew of one kind (plan 2026-10-15-conteudo-e-homebrew, step 4): private to them
  * (RLS), archived instead of deleted, one live version for the author's own sheets (D5), and read
- * through a sheet by whoever may read that sheet, never as a whole library.
+ * through a sheet by whoever may read that sheet, never as a whole library. Input that fails the
+ * schema is an invalid request (400), also when a kind completed it after the route checked it.
  */
 export class HomebrewLibrary<Input extends { name: string }, Dto> {
   constructor(
@@ -43,7 +46,7 @@ export class HomebrewLibrary<Input extends { name: string }, Dto> {
   }
 
   async create(ownerId: string, input: unknown): Promise<Dto> {
-    const valid = this.kind.input.parse(input);
+    const valid = parseInput(this.kind.input, input);
     const entry = await this.repo.create(ownerId, {
       system: this.kind.system,
       type: this.kind.type,
@@ -59,17 +62,20 @@ export class HomebrewLibrary<Input extends { name: string }, Dto> {
    */
   async update(ownerId: string, id: string, input: unknown): Promise<Dto> {
     const { updatedAt: rawUpdatedAt, ...rest } = (input ?? {}) as { updatedAt?: unknown };
-    const updatedAt = updatedAtSchema.parse(rawUpdatedAt);
-    const valid = this.kind.input.parse(rest);
+    const updatedAt = parseInput(updatedAtSchema, rawUpdatedAt);
+    const valid = parseInput(this.kind.input, rest);
     const entry = await this.repo.update(ownerId, this.kind, id, toStored(valid), updatedAt);
     if (entry && this.isOwnKind(entry)) return this.kind.toDto(entry);
-    const [current] = updatedAt ? await this.repo.findByIds([id]) : [];
-    const stale =
-      current &&
-      current.ownerId === ownerId &&
-      current.archivedAt === null &&
-      this.isOwnKind(current);
+    const stale = updatedAt && (await this.findEditable(ownerId, id));
     throw new HomebrewError(stale ? HomebrewErrorCodes.STALE : HomebrewErrorCodes.NOT_FOUND);
+  }
+
+  /** The entry as it is now, if this person can edit it: theirs, of this kind and not archived. */
+  protected async findEditable(ownerId: string, id: string): Promise<HomebrewEntry | null> {
+    const [entry] = await this.repo.findByIds([id]);
+    const editable =
+      entry && entry.ownerId === ownerId && entry.archivedAt === null && this.isOwnKind(entry);
+    return editable ? entry : null;
   }
 
   /** "Delete": the sheets that already use it keep it, it leaves the lists. */

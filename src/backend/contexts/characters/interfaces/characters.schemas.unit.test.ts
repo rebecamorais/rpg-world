@@ -36,6 +36,12 @@ const sheetPayload = () =>
   ) as Record<string, unknown>;
 
 describe('characterUpdatesSchema', () => {
+  it('takes whether the AC is calculated, only as a boolean', () => {
+    expect(characterUpdatesSchema.parse({ acAutomatic: false }).acAutomatic).toBe(false);
+    expect(characterUpdatesSchema.parse({ ac: 15 }).acAutomatic).toBeUndefined();
+    expect(characterUpdatesSchema.safeParse({ acAutomatic: 'true' }).success).toBe(false);
+  });
+
   it('keeps the null that clears a manual spell number, and leaves an absent one out', () => {
     expect(characterUpdatesSchema.parse({ spellAttackBonus: null, spellSaveDc: 15 })).toMatchObject(
       {

@@ -31,6 +31,7 @@ export const dnd5eSheetMapper: SheetMapper = {
       race: (dndData.race as string) || '',
       // Only a missing value takes the default: 0 is a valid saved value (a Shrieker's speed)
       ac: numberOr(dndData.ac, 10),
+      acAutomatic: dndData.acAutomatic === true,
       // A sheet saved without a speed keeps the old default: only new sheets start at 9 m
       speed: numberOr(dndData.speed, 30),
       initiative: (dndData.initiative as number) || 0,

@@ -8,6 +8,10 @@ import { conditionIdsOf } from '@shared/content/tags';
 import { DAMAGE_TYPES } from '@shared/systems/dnd5e/content/creature.schema';
 import { EDITIONS, editionSource } from '@shared/systems/dnd5e/content/editions';
 import {
+  mechanicsFitLevel,
+  spellMechanicsSchema,
+} from '@shared/systems/dnd5e/content/spell-mechanics.schema';
+import {
   HOMEBREW_SPELL_DESCRIPTION_MAX,
   HOMEBREW_SPELL_HIGHER_LEVEL_MAX,
   HOMEBREW_SPELL_SHORT_TEXT_MAX,
@@ -30,7 +34,8 @@ import type { HomebrewEntry, HomebrewEntryRepo } from '../domain/homebrew-entry.
 /*
  * Homebrew spells of D&D 5e (docs/plans/2026-12-13-homebrew-magias.md): the person's own spells,
  * kept in `homebrew_entries` and served in the same shape as an SRD spell, so the spellbook, the
- * search and the Grimoire treat them alike. No casting engine: rolling a spell waits for #400 (M1).
+ * search and the Grimoire treat them alike. The saved `mechanics` (R401) is not served: nothing on
+ * screen uses it yet.
  */
 
 const SYSTEM = toDbSystem('dnd5e');
@@ -140,6 +145,22 @@ const SPELL_KIND: HomebrewKind<HomebrewSpellInput, SpellDto> = {
 export class HomebrewSpells extends HomebrewLibrary<HomebrewSpellInput, SpellDto> {
   constructor(repo: HomebrewEntryRepo) {
     super(repo, SPELL_KIND);
+  }
+
+  /**
+   * The form doesn't have `mechanics` yet (M6), and a tab opened before it does never will: an edit
+   * that doesn't mention it keeps the one saved, unless the spell's new level no longer fits it.
+   */
+  override async update(ownerId: string, id: string, input: unknown): Promise<SpellDto> {
+    const sent = (input ?? {}) as Partial<HomebrewSpellInput>;
+    if ('mechanics' in sent) return super.update(ownerId, id, input);
+    const [current] = await this.repo.findByIds([id]);
+    const saved = spellMechanicsSchema.safeParse(
+      (current?.data as { mechanics?: unknown } | undefined)?.mechanics,
+    );
+    const keeps = saved.success && mechanicsFitLevel(saved.data, Number(sent.level));
+    // Can't make a valid edit fail: `mechanicsFitLevel` is the only rule between it and other fields
+    return super.update(ownerId, id, keeps ? { ...sent, mechanics: saved.data } : input);
   }
 }
 

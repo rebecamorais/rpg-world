@@ -301,6 +301,31 @@ describe('ida e volta da ficha pelo repositório (Integration)', () => {
       await expectRoundTrip(ACTIONS_AND_SETTINGS);
     });
 
+    it('CA automática (FICHA-12): a marca e o número digitado passam por ler e salvar', async () => {
+      await expectRoundTrip({
+        name: 'Era 4 - CA automática',
+        systemData: { ...HIT_DICE_AND_RESOURCES.systemData, ac: 15, acAutomatic: true },
+      });
+    });
+
+    it('CA automática pelo caso de uso: outra edição não tira a marca; só `ac` deixa manual', async () => {
+      const id = await insert({
+        name: 'Era 4 - CA pelo caso de uso',
+        systemData: { ...HIT_DICE_AND_RESOURCES.systemData, ac: 15, acAutomatic: true },
+      });
+      const save = (updates: Record<string, unknown>) =>
+        new UpdateCharacterUseCase(repo).execute({ id, ownerUsername: ownerId, updates });
+
+      await save({ name: 'Outro nome', level: 4 });
+      expect((await rawRow(id)).system_data).toMatchObject({ ac: 15, acAutomatic: true });
+      // An app that only knows `ac`
+      await save({ ac: 17 });
+      expect((await rawRow(id)).system_data).toMatchObject({ ac: 17 });
+      expect((await rawRow(id)).system_data).not.toHaveProperty('acAutomatic');
+      await save({ acAutomatic: true });
+      expect((await rawRow(id)).system_data).toMatchObject({ ac: 17, acAutomatic: true });
+    });
+
     it('ações salvas pelo caso de uso, salvando só o nome depois', async () => {
       const id = await insert(ACTIONS_AND_SETTINGS);
       const before = await rawRow(id);

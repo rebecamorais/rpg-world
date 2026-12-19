@@ -66,6 +66,7 @@ function ActionCard({
     .map((type) => (tDamage.has(type as never) ? tDamage(type as never) : type))
     .join(', ');
   const notProficient = action.kind === 'generated' && !action.proficient;
+  const attunementBonus = action.kind === 'generated' ? action.attunementBonus : undefined;
 
   return (
     <li className="border-border bg-card flex flex-col gap-2 rounded-xl border p-3">
@@ -78,6 +79,11 @@ function ActionCard({
         )}
         {notProficient && (
           <p className="text-caption text-warning-flare">{tActions('notProficient')}</p>
+        )}
+        {attunementBonus !== undefined && (
+          <p className="text-caption text-muted-foreground">
+            {tActions('attunementBonus', { bonus: attunementBonus })}
+          </p>
         )}
       </div>
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(8.5rem,100%),1fr))] gap-2">

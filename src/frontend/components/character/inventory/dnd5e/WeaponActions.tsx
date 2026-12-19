@@ -176,6 +176,11 @@ export function WeaponActions({ entry, item }: { entry: InventoryItem; item: Ite
                 {!action.proficient && (
                   <p className="text-muted-foreground text-caption">{t('notProficient')}</p>
                 )}
+                {action.attunementBonus !== undefined && (
+                  <p className="text-muted-foreground text-caption">
+                    {t('attunementBonus', { bonus: action.attunementBonus })}
+                  </p>
+                )}
               </div>
               <div className="flex items-center gap-1">
                 {!replacedBy && (

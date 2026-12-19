@@ -13,9 +13,16 @@ export async function violations(
 ): Promise<{ theme: Theme; id: string; impact: string; nodes: string[] }[]> {
   const before = await page.evaluate(() => document.documentElement.dataset.theme);
   const found: { theme: Theme; id: string; impact: string; nodes: string[] }[] = [];
-  // Switching tokens re-runs every transition-colors; axe must read the final colors, not a blend
+  // Switching tokens re-runs every transition-colors; axe must read the final colors, not a blend.
+  // axe can't read a color over a gradient and leaves it "incomplete", so every text inside a Card
+  // (its faint top light, `ui/card.tsx`) went unchecked: the card is painted as a solid at the
+  // gradient's strongest point, the hardest place to read text that is lighter (dark theme) or darker
+  // (light theme) than the card, as all of it is.
   const still = await page.addStyleTag({
-    content: '*, *::before, *::after { transition: none !important; animation: none !important; }',
+    content:
+      '*, *::before, *::after { transition: none !important; animation: none !important; }' +
+      '.bg-card.bg-linear-to-b { background-image: none !important;' +
+      ' background-color: color-mix(in srgb, var(--foreground) 3.5%, var(--card)) !important; }',
   });
   try {
     for (const theme of THEMES) {

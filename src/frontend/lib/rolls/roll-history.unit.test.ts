@@ -93,6 +93,21 @@ describe('roll-history', () => {
     expect(second.history.read().entries).toEqual([own]);
   });
 
+  it('an older roll arriving late is listed after the newer one', () => {
+    const { history } = setup();
+    history.add(entry('new', T));
+    history.add(entry('old', T - 1000, { origin: 'party' }));
+    expect(history.read().entries.map((e) => e.id)).toEqual(['new', 'old']);
+  });
+
+  it('a revealed hidden roll saved again stays revealed (no second reveal offered)', () => {
+    const { history } = setup();
+    const hidden = entry('r1', T, { hidden: true, receipt: { token: 't', until: T + DAY } });
+    history.add(hidden);
+    history.add({ ...hidden, revealed: true });
+    expect(history.read().entries[0].revealed).toBe(true);
+  });
+
   it('cada conta tem a sua chave; o demo também', () => {
     const storage = memoryStorage();
     rollHistory(() => storage, historyKey('user-1')).add(entry('a', Date.now()));

@@ -131,8 +131,8 @@ export function DeathSavesCard({
                 className={cn(
                   'focus-ring touch-target h-5 w-5 rounded-full border-2 transition-colors',
                   successes > i
-                    ? 'border-success bg-success shadow-[0_0_12px_var(--success-muted)]'
-                    : 'border-success/60 hover:border-success',
+                    ? 'border-success-flare bg-success shadow-[0_0_12px_var(--success-muted)]'
+                    : 'border-success-flare hover:bg-success-surface',
                 )}
               />
             ))}
@@ -151,8 +151,8 @@ export function DeathSavesCard({
                 className={cn(
                   'focus-ring touch-target h-5 w-5 rounded-full border-2 transition-colors',
                   failures > i
-                    ? 'border-danger bg-danger shadow-[0_0_12px_var(--danger-muted)]'
-                    : 'border-danger/60 hover:border-danger',
+                    ? 'border-danger-flare bg-danger shadow-[0_0_12px_var(--danger-muted)]'
+                    : 'border-danger-flare hover:bg-danger-surface',
                 )}
               />
             ))}

@@ -10,9 +10,10 @@ import { SheetRollError } from './sheet-roll-error';
 
 /*
  * Spells in the Battle (#400), the part the data can carry today: the spell attack and the save DC
- * of the sheet, rolled or shown for one of its spells. Neither the SRD files nor the homebrew have a
- * structured attack, save or damage per spell (only the text), so nothing here reads the spell's
- * text: the person says what the spell asks for, as at the table, and the numbers are the sheet's.
+ * of the sheet, rolled or shown for one of its spells. Nothing here reads the spell's text: the
+ * person says what the spell asks for, as at the table, and the numbers are the sheet's. What each
+ * spell asks for is now data for most of them (`mechanics`, R401; `resolveSpellMechanics`), and this
+ * file doesn't use it yet (M5).
  */
 
 /** A spell of the sheet, as the roll reads it: read from the sheet's own list, never the client's. */

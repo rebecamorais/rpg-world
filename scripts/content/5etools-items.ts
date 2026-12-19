@@ -714,7 +714,6 @@ const NOT_MODELED = [
   'bonusAc',
   'bonusSavingThrow',
   'bonusSpellAttack',
-  'bonusWeapon',
   'classFeatures',
   'detail1',
   'grantsLanguage',
@@ -755,6 +754,8 @@ const MAGIC_READ = new Set([
   'property',
   'range',
   'mastery',
+  // Read by toItemData
+  'bonusWeapon',
   // Set by toVariantItem
   'appliesTo',
 ]);
@@ -943,6 +944,11 @@ export function toItemData(item: FiveToolsItem): ItemData {
     data.mastery = contentIdFromName(withoutSource(item.mastery[0]));
   }
   if (!isMundane(item)) Object.assign(data, toMagic(item));
+  // `+2`: the schema checks the number when the import writes the file. An oil that sharpens another
+  // weapon has the field too, but the bonus isn't its own
+  if (item.bonusWeapon && (data.category === 'weapon' || data.category === 'ammunition')) {
+    data.weaponBonus = Number(item.bonusWeapon);
+  }
   if (item.appliesTo) data.appliesTo = item.appliesTo;
   if (item.poisonTypes?.length) {
     if (item.poisonTypes.length > 1) throw new Error(`${item.name}: more than one poison type`);

@@ -1,3 +1,5 @@
+import type { Locator } from '@playwright/test';
+
 import { violations } from './support/axe';
 import {
   bring,
@@ -12,6 +14,7 @@ import {
   signIn,
   test,
 } from './support/fixtures';
+import { damagedHomebrew } from './support/homebrew';
 import { adminClient, createUser } from './support/supabase';
 
 /** Every page has one main landmark and one h1, so screen readers can jump straight to it. */
@@ -45,8 +48,7 @@ test.describe('acessibilidade (axe)', () => {
   ]) {
     test(`página pública ${path}`, async ({ page }) => {
       await page.goto(path);
-      await page.getByRole('main').waitFor();
-      await page.waitForTimeout(300);
+      await hydrated(page.getByRole('main'));
       expect(await violations(page)).toEqual([]);
       expect(await landmarks(page)).toEqual({ main: 1, h1: 1 });
     });
@@ -75,8 +77,7 @@ test.describe('acessibilidade (axe)', () => {
     await trigger.click();
     // The same name from the button to the dialog's title
     const dialog = page.getByRole('dialog', { name: 'Contact us' });
-    await dialog.getByLabel('Message', { exact: true }).waitFor();
-    await page.waitForTimeout(300);
+    await expect(dialog.getByLabel('Message', { exact: true })).toBeVisible();
     expect(await violations(page)).toEqual([]);
 
     await page.keyboard.press('Escape');
@@ -123,6 +124,65 @@ test.describe('acessibilidade (axe)', () => {
       await page.waitForTimeout(500);
     }
     expect(await landmarks(page)).toEqual({ main: 1, h1: 1 });
+  });
+
+  // The red of a message must read on the surface it is on, in both themes: damaged homebrew, in
+  // every place that says so, and what the Battle tab couldn't load
+  test('avisos de erro: homebrew estragado e o que a aba Batalha não conseguiu ler', async ({
+    page,
+    user,
+  }) => {
+    test.setTimeout(90_000);
+    const id = await createCharacter(page, 'Careful Hero');
+    await damagedHomebrew(page, user.id, id);
+    // axe runs once the message is on screen; it turns transitions off and waits for animations
+    const read = async (label: string, message: Locator) => {
+      await expect(message).toBeVisible();
+      expect.soft(await violations(page), label).toEqual([]);
+    };
+    const leftOut = "Part of this entry's saved data is damaged and was left out";
+    const main = page.getByRole('main');
+
+    for (const [tab, name] of [
+      ['items', 'Cracked Blade'],
+      ['spells', 'Cracked Ribbon'],
+    ]) {
+      await page.goto(`/homebrew?category=${tab}`);
+      await read(`homebrew: ${tab}`, main.getByText(leftOut));
+      await (await hydrated(page.getByRole('button', { name: `Edit ${name}` }))).click();
+      const alert = page.getByRole('dialog').getByRole('alert');
+      await expect(alert).toContainText("Part of this entry's saved data is damaged.");
+      await read(`homebrew: editar ${tab}`, alert);
+    }
+
+    await page.goto(characterUrl(id, '/inventory'));
+    await (await hydrated(page.getByRole('button', { name: 'Details for Cracked Blade' }))).click();
+    await read('mochila', main.getByText(leftOut));
+
+    await page.goto(characterUrl(id, '/spells'));
+    const ribbon = page.getByRole('article', { name: 'Cracked Ribbon' });
+    await read('grimório, carta fechada', ribbon.getByText('Damaged data', { exact: true }));
+    await (await hydrated(page.getByRole('button', { name: 'Expand Cracked Ribbon' }))).click();
+    await read('grimório, carta aberta', ribbon.getByText(leftOut));
+
+    const spellsOfBattle = async () => {
+      await page.goto(characterUrl(id, '/battle'));
+      await (await hydrated(page.getByRole('tab', { name: 'Spells', exact: true }))).click();
+    };
+    await spellsOfBattle();
+    await read('Batalha: magia', main.getByText(leftOut));
+
+    await page.route('**/api/content/classes?*', (route) =>
+      route.fulfill({ status: 404, json: {} }),
+    );
+    await spellsOfBattle();
+    await read('Batalha: classe não lida', main.getByText("Your class couldn't be read"));
+
+    await page.route(`**/api/characters/${id}/spells*`, (route) =>
+      route.fulfill({ status: 404, json: {} }),
+    );
+    await spellsOfBattle();
+    await read('Batalha: magias não lidas', main.getByText("Your spells couldn't be loaded"));
   });
 
   // The player picks any color, a preset or their own; text in that color is adjusted until it

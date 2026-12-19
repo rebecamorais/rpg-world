@@ -43,7 +43,10 @@ export const SpellDetails = React.memo(({ spell, castingTime }: SpellDetailsProp
           </p>
         )}
         {spell.homebrew?.invalid && (
-          <p className="text-destructive text-caption">{tHomebrew('invalidData')}</p>
+          // Solid, as the badge in the header: the effect behind the text can be any color
+          <p className="text-danger-flare text-caption bg-card w-fit rounded-md px-2 py-1">
+            {tHomebrew('invalidData')}
+          </p>
         )}
         {spell.trigger && (
           <p>

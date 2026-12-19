@@ -114,3 +114,19 @@ describe('sheetMapperFor', () => {
     );
   });
 });
+
+describe('CA automática na linha do banco', () => {
+  const read = (system_data: Record<string, unknown>) =>
+    dnd5eSheetMapper.fromRow(row({ system_data } as Partial<DbCharacterRow>), common()).toJSON();
+
+  it.each([undefined, false, 'true', 1, null])('só `true` liga: %s é manual', (acAutomatic) => {
+    const sheet = read({ ac: 15, acAutomatic });
+    expect(sheet).toMatchObject({ ac: 15 });
+    // Undefined: the key doesn't get into the row of a sheet that never had it
+    expect(sheet.acAutomatic).toBeUndefined();
+  });
+
+  it('`true` volta como estava, com o número digitado ao lado', () => {
+    expect(read({ ac: 15, acAutomatic: true })).toMatchObject({ ac: 15, acAutomatic: true });
+  });
+});

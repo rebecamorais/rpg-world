@@ -58,6 +58,14 @@ const names = async (params: Parameters<FileSpellCatalog['findAll']>[0]) =>
   (await catalog.findAll(params)).data.map((s) => s.name);
 
 describe('FileSpellCatalog', () => {
+  it('não serve a mecânica (R401): nada na tela a usa, e a lista não cresce', async () => {
+    const mechanics: SpellData['mechanics'] = { attack: 'ranged', effects: [] };
+    const withMechanics = new FileSpellCatalog([
+      { ...source, data: source.data.map((spell) => ({ ...spell, mechanics })) },
+    ]);
+    expect(await withMechanics.findAll()).toEqual(await catalog.findAll());
+  });
+
   it.each(['bola de fogo', 'BOLA', 'fogo'])('acha "Bola de Fogo" buscando %s', async (search) => {
     expect(await names({ locale: 'pt', search })).toEqual(['Bola de Fogo']);
   });
