@@ -27,6 +27,10 @@ vi.mock('@frontend/hooks/useClassResources', () => ({
   useClassResources: () => ({ content: null, isLoading: false }),
 }));
 
+// The AC reads what is equipped; the image tests stub fetch
+vi.mock('@frontend/hooks/useInventory', () => ({
+  useInventory: () => ({ inventory: { containers: [], items: [] }, failed: false }),
+}));
 // The proficiencies card names weapons and tools from the items; the image tests stub fetch
 vi.mock('@frontend/hooks/useItems', () => ({
   useItems: () => ({ list: [], byKey: new Map(), isLoading: false }),

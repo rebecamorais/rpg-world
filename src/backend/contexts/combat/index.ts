@@ -9,15 +9,18 @@ import { EncounterCommands } from './application/encounter-commands';
 import { GetEncounterUseCase } from './application/get-encounter.use-case';
 import { SetConditionsUseCase } from './application/set-conditions.use-case';
 import { UpdateParticipantUseCase } from './application/update-participant.use-case';
+import type { ArmorClassReader } from './dnd5e/sheet-armor-classes';
 import { SupabaseCombatRepository } from './infrastructure/supabase-combat.repository';
 
 export type { CombatContext };
+export { sheetArmorClasses } from './dnd5e/sheet-armor-classes';
 
 export const createCombatContext = (
   dbClient: SupabaseClient,
   catalog: ConditionCatalog,
+  armorClasses: ArmorClassReader,
 ): CombatContext => {
-  const repository = new SupabaseCombatRepository(dbClient);
+  const repository = new SupabaseCombatRepository(dbClient, armorClasses);
 
   const getEncounter = new GetEncounterUseCase(repository);
   const addParticipant = new AddParticipantUseCase(repository);

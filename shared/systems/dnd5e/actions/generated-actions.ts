@@ -2,7 +2,7 @@ import type { Edition } from '../content/editions';
 import { attackAbility } from '../dice/attack-rules';
 import type { AttributeKey } from '../types';
 import { type ActionForm, generatedActionId } from './action-ids';
-import { RANGED_WITHOUT_AMMUNITION, WEAPONS } from './weapon-bases';
+import { WEAPONS, type WeaponKind, weaponKindOf } from './weapon-bases';
 
 /*
  * The default actions of an equipped weapon (rolls design, section 6): computed when needed, never
@@ -24,6 +24,11 @@ export interface WeaponItem {
    * proficiency covers it. Ignored for an SRD weapon, which the table already knows.
    */
   weaponCategory?: 'simple' | 'martial' | null;
+  /**
+   * Whether a homebrew weapon is melee or ranged, when its author said so. Read through
+   * `weaponKindOf`, which knows the SRD weapons and the ones saved without it.
+   */
+  weaponKind?: WeaponKind | null;
   /** A magic weapon's bonus to its attack and damage rolls. */
   weaponBonus?: number;
   /** The weapon's magic, its bonus included, only works for someone attuned to it. */
@@ -99,17 +104,20 @@ export function isProficientWith(
 function isMonkWeapon(item: WeaponItem, edition: Edition): boolean {
   const entry: { category: string; base?: string } | undefined =
     WEAPONS[item.id] ?? (item.weaponCategory ? { category: item.weaponCategory } : undefined);
-  if (!entry || formsOf(item).includes('ranged')) return false;
+  if (!entry || weaponForms(item).includes('ranged')) return false;
   const has = (code: string) => item.properties.includes(code);
   if (edition === '2024') return entry.category === 'simple' || has('L');
   if ((entry.base ?? item.id) === 'shortsword') return true;
   return entry.category === 'simple' && !has('2H') && !has('H');
 }
 
-/** Ranged when the weapon uses ammunition, or is the dart; otherwise melee, plus thrown with `T`. */
-function formsOf(item: WeaponItem): ActionForm[] {
-  const base = WEAPONS[item.id]?.base ?? item.id;
-  if (item.properties.includes('A') || RANGED_WITHOUT_AMMUNITION.includes(base)) return ['ranged'];
+/**
+ * The ways a weapon attacks. A ranged one only at a distance, also when it is thrown (the dart): used
+ * in melee it is an improvised weapon (SRD 5.1, p. 65; 5.2.1, p. 90). A melee one in melee, and
+ * thrown with `T`.
+ */
+export function weaponForms(item: WeaponItem): ActionForm[] {
+  if (weaponKindOf(item) === 'ranged') return ['ranged'];
   return item.properties.includes('T') ? ['melee', 'thrown'] : ['melee'];
 }
 
@@ -147,7 +155,7 @@ export function generateActions(
   const properties = finesse ? ['F'] : item.properties;
   const bonus = item.weaponBonus && !item.attunement ? ` + ${item.weaponBonus}` : '';
 
-  return formsOf(item).map((form) => {
+  return weaponForms(item).map((form) => {
     const ability = attackAbility({ properties, form, attributes });
     const lines: ActionDamage[] = [
       { v: 1, formula: `${damage.dice} + ${ability}${bonus}`, type: damage.type },

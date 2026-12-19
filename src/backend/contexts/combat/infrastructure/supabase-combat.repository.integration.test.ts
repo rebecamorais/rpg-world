@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import { combatRepository } from '../../../../../test/helpers/combat';
 import {
   addMember,
   bring,
@@ -11,7 +12,7 @@ import {
 import { createSignedInClient } from '../../../../../test/helpers/signed-in-client';
 import { GetEncounterUseCase } from '../application/get-encounter.use-case';
 import { CombatErrorCodes } from '../domain/CombatError';
-import { SupabaseCombatRepository } from './supabase-combat.repository';
+import type { SupabaseCombatRepository } from './supabase-combat.repository';
 
 type Session = Awaited<ReturnType<typeof createSignedInClient>>;
 
@@ -40,7 +41,7 @@ describe('SupabaseCombatRepository (Integration)', () => {
     });
     await bring(player, partyId, heroId);
     goblinId = await createNpc(gm.userId, 'Goblin', 7);
-    repo = new SupabaseCombatRepository(gm.client);
+    repo = combatRepository(gm.client);
   });
 
   it('fluxo do mestre: preparar, pôr 1 jogador e 3 goblins, ordenar, começar e passar 2 turnos', async () => {
@@ -71,7 +72,7 @@ describe('SupabaseCombatRepository (Integration)', () => {
     await repo.setOrder(partyId, [g1, hero, g2, g3]);
     await repo.start(partyId);
     await repo.endTurn(partyId, g1);
-    await new SupabaseCombatRepository(player.client).endTurn(partyId, hero);
+    await combatRepository(player.client).endTurn(partyId, hero);
 
     const running = (await repo.findEncounter(partyId))!;
     expect(running.round).toBe(1);
@@ -102,7 +103,7 @@ describe('SupabaseCombatRepository (Integration)', () => {
 
   it('a visão do jogador pelo repositório: ordem, nomes e de quem é a vez', async () => {
     await repo.create(partyId);
-    const playerRepo = new SupabaseCombatRepository(player.client);
+    const playerRepo = combatRepository(player.client);
     expect(await playerRepo.turns(partyId)).toEqual({ round: 0, hiddenTurn: false, turns: [] });
 
     await repo.addParticipants(partyId, [{ characterId: heroId, side: 'player', label: null }]);
@@ -179,7 +180,7 @@ describe('SupabaseCombatRepository (Integration)', () => {
       .neq('side', 'player');
     await repo.start(partyId);
 
-    const playerRepo = new SupabaseCombatRepository(player.client);
+    const playerRepo = combatRepository(player.client);
     const view = await new GetEncounterUseCase(playerRepo).execute(partyId, player.userId);
 
     expect(view?.role).toBe('player');
@@ -196,7 +197,7 @@ describe('SupabaseCombatRepository (Integration)', () => {
   it('iniciativa do jogador e voltar turno pelo repositório', async () => {
     await repo.create(partyId);
     await repo.addParticipants(partyId, [{ characterId: heroId, side: 'player', label: null }]);
-    const playerRepo = new SupabaseCombatRepository(player.client);
+    const playerRepo = combatRepository(player.client);
     const [mine] = (await repo.findEncounter(partyId))!.participants;
 
     expect(await playerRepo.setMyInitiative(partyId, mine.id, 15)).toBe(true);
@@ -258,8 +259,8 @@ describe('SupabaseCombatRepository (Integration)', () => {
   it('condições: setConditions grava, turns e findEncounter devolvem, e quem não pode recebe false', async () => {
     await repo.create(partyId);
     await repo.addParticipants(partyId, [{ characterId: heroId, side: 'player', label: null }]);
-    const playerRepo = new SupabaseCombatRepository(player.client);
-    const stranger = new SupabaseCombatRepository((await createSignedInClient('stranger')).client);
+    const playerRepo = combatRepository(player.client);
+    const stranger = combatRepository((await createSignedInClient('stranger')).client);
     const [{ id }] = (await repo.findEncounter(partyId))!.participants;
     expect((await repo.findEncounter(partyId))!.participants[0].conditions).toEqual([]);
 
@@ -276,7 +277,7 @@ describe('SupabaseCombatRepository (Integration)', () => {
   });
 
   it('cada erro do banco vira o CombatError certo', async () => {
-    const playerRepo = new SupabaseCombatRepository(player.client);
+    const playerRepo = combatRepository(player.client);
 
     expect(await error(repo.start(partyId))).toBe(CombatErrorCodes.NOT_FOUND);
     await repo.create(partyId);

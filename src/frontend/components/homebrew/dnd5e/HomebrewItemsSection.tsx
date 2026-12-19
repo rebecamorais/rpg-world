@@ -3,20 +3,41 @@
 import { useTranslations } from 'next-intl';
 
 import { Dialog } from '@frontend/components/ui/dialog';
+import type { IconName } from '@frontend/components/ui/icon';
 import { useHomebrewItems } from '@frontend/hooks/useHomebrewItems';
 
 import type { ItemDto } from '@backend/contexts/items/domain/item.repo';
+
+import { weaponKindIsGuess } from '@shared/systems/dnd5e/actions/weapon-bases';
+import { HOMEBREW_ITEM_CATEGORIES } from '@shared/systems/dnd5e/homebrew/homebrew-item';
 
 import { HomebrewRow, HomebrewSection } from '../HomebrewSection';
 import { useHomebrewEditor } from '../useHomebrewEditor';
 import { HomebrewItemDialog } from './HomebrewItemDialog';
 
-/** The person's weapons and items (Create → Save → Find → Edit; "Use" is the backpack's Add item). */
+const ICONS: Partial<Record<ItemDto['category'], IconName>> = {
+  weapon: 'Sword',
+  armor: 'Shield',
+  shield: 'Shield',
+};
+
+const categoryOf = (item: ItemDto) =>
+  HOMEBREW_ITEM_CATEGORIES.find((category) => category === item.category) ?? 'gear';
+
+/** The person's weapons, armor and items (Create → Save → Find → Edit; "Use" is the backpack's Add item). */
 export function HomebrewItemsSection({ query }: { query: string }) {
   const t = useTranslations('homebrew');
   const tProperties = useTranslations('characters.inventory.properties');
   const tDamage = useTranslations('spellsData.damageTypes');
   const tWeapons = useTranslations('proficiencies.weapons');
+  const tArmor = useTranslations('proficiencies.armor');
+  const tStats = useTranslations('combatStats');
+  const armorSummary = ({ category, armorType, ac, acBonus }: ItemDto) => [
+    category === 'armor' && armorType && tArmor(armorType),
+    category === 'armor' && ac !== null && `${tStats('armorClass')} ${ac}`,
+    category === 'shield' && ac !== null && `${tStats('armorClass')} +${ac}`,
+    acBonus && t('magicBonus', { value: acBonus.value }),
+  ];
   const { list, isLoading, isError } = useHomebrewItems();
   const editor = useHomebrewEditor<ItemDto>('items', {
     archiveDescription: t('archive.description'),
@@ -38,16 +59,20 @@ export function HomebrewItemsSection({ query }: { query: string }) {
         row={(item) => (
           <HomebrewRow
             key={item.id}
-            icon={item.category === 'weapon' ? 'Sword' : 'Backpack'}
+            icon={ICONS[item.category] ?? 'Backpack'}
             name={item.name}
-            badges={[
-              t(`form.categories.${item.category === 'weapon' ? 'weapon' : 'gear'}`),
-              t(`form.editions.${item.edition}`),
-            ]}
+            badges={[t(`form.categories.${categoryOf(item)}`), t(`form.editions.${item.edition}`)]}
             summary={[
               item.weaponCategory && tWeapons(item.weaponCategory),
+              item.weaponKind && t(`form.weaponKinds.${item.weaponKind}`),
+              // An old dart may be here as a melee weapon: said, so its author can find it
+              item.category === 'weapon' &&
+                !item.weaponKind &&
+                weaponKindIsGuess(item.properties) &&
+                t('weaponKindUnset'),
               item.damage && `${item.damage.dice} ${tDamage(item.damage.type as never)}`,
               ...item.properties.map((code) => tProperties(code as never)),
+              ...armorSummary(item),
             ].filter((part): part is string => Boolean(part))}
             updatedAt={item.homebrew?.updatedAt}
             invalid={item.homebrew?.invalid}

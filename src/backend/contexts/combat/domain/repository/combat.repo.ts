@@ -37,7 +37,8 @@ export interface CombatSheet {
   accentColor: string | null;
   race: string;
   class: string;
-  ac: number;
+  /** The AC in force on the sheet; null when it follows the calculation and can't be known. */
+  ac: number | null;
   speed: number;
   level: number;
   attributes: Record<string, number>;

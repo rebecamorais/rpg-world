@@ -79,16 +79,16 @@ test.describe('escritas concorrentes', () => {
     const ac = (tab: Page) => tab.getByLabel('AC', { exact: true });
     const other = await page.context().newPage();
     for (const tab of [page, other]) await tab.goto(characterUrl(id));
-    // Twice, on a cold server, the label matched two fields for a moment (during hydration?);
-    // hydrated() polls through that, so the unretried inputValue() reads a single field
-    const before = await (await hydrated(ac(other))).inputValue();
+    // A new sheet calculates its AC, which waits for the equipped items: B is ready when it shows it
+    await hydrated(ac(other));
+    await expect(ac(other)).toHaveValue('10');
 
     await (await hydrated(ac(page))).fill('20');
     await page.keyboard.press('ControlOrMeta+s');
     await expect(page.getByText('Character saved successfully!')).toBeVisible();
 
     // B still shows the old value and saves on top of it
-    await expect(ac(other)).toHaveValue(before);
+    await expect(ac(other)).toHaveValue('10');
     await (await hydrated(ac(other))).fill('18');
     const conflict = other.waitForResponse(
       (r) => r.url().endsWith(`/api/characters/${id}`) && r.request().method() === 'PUT',

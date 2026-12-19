@@ -16,7 +16,8 @@ export type Life = 'normal' | 'down' | 'dead';
 /** A player's own character in their view: what the sheet says, to play without opening it. */
 export interface OwnVitals {
   hp: { current: number; max: number; temp: number };
-  ac: number;
+  /** Null: the sheet calculates it and can't right now (two armors on, an unknown item...). */
+  ac: number | null;
   speed: number;
 }
 
@@ -70,7 +71,8 @@ export interface GmRow {
   race: string;
   class: string;
   level: number;
-  ac: number;
+  /** Null: the sheet calculates it and can't right now (two armors on, an unknown item...). */
+  ac: number | null;
   passivePerception: number;
   speed: number;
   /** Scores by key (STR, DEX...), as on the sheet. */

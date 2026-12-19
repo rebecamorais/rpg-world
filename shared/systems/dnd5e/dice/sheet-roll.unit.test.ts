@@ -334,6 +334,41 @@ describe('sheetRoll: ações', () => {
     ]);
   });
 
+  it('pesada em 2024: uma homebrew vale pelo tipo que diz ser, na ação gerada e na salva', () => {
+    const key = 'dnd5e:homebrew:item:3f1c2b9a-4d5e-4f60-8a7b-1c2d3e4f5a6b';
+    const strong = sheet({ ...fighter, attributes: { ...sheet().attributes, STR: 16, DEX: 10 } });
+    const saved: SavedAction = {
+      id: '00000000-0000-4000-8000-000000000006',
+      name: 'Pedrada',
+      itemRef: key,
+      attack: { v: 1, formula: '1d20 + STR' },
+    };
+    const warned = (weaponKind: 'melee' | 'ranged' | undefined, id: string) => {
+      const boulder: WeaponItem = {
+        key,
+        id: key.split(':')[3],
+        damage: { dice: '2d8', type: 'bludgeoning' },
+        versatile: null,
+        properties: ['H', 'T'],
+        weaponCategory: 'martial',
+        weaponKind,
+      };
+      return (
+        sheetRoll({ ...strong, actions: [saved] }, `action:${id}:attack`, {
+          classes,
+          stacks: equipped(key),
+          items: () => boulder,
+        }).warnings.length > 0
+      );
+    };
+    expect(warned('ranged', `gen:${key}:ranged`)).toBe(true);
+    expect(warned('ranged', saved.id)).toBe(true);
+    for (const id of [`gen:${key}:melee`, `gen:${key}:thrown`, saved.id]) {
+      expect(warned('melee', id), id).toBe(false);
+      expect(warned(undefined, id), id).toBe(false);
+    }
+  });
+
   it('o dano não tem aviso de propriedade nem de proficiência', () => {
     const weak = sheet({ attributes: { ...sheet().attributes, STR: 8 } });
     const what = `action:gen:${GREATSWORD.key}:melee:damage:0`;
@@ -365,6 +400,10 @@ describe('sheetRoll: ações', () => {
       'unknown-roll',
     );
     expect(codeOf(() => prepare(sheet(), `${dagger}:swing`))).toBe('unknown-roll');
+    // Equipped, but the weapon doesn't attack that way (anymore): equipping it wouldn't help
+    const lost = `action:gen:${DAGGER.key}:ranged:attack`;
+    expect(codeOf(() => prepare(sheet(), lost))).toBe('unknown-roll');
+    expect(codeOf(() => prepare(sheet(), lost, notEquipped))).toBe('item-not-equipped');
   });
 
   it('ação sem acerto: rolar o acerto é desconhecido', () => {

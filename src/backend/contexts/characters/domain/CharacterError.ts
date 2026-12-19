@@ -21,6 +21,8 @@ export const CharacterErrorCodes = {
   CONTAINER_NOT_FOUND: 'character_error_container_not_found',
   /** Only weapons, armor and shields are equipped (rolls design, section 5). */
   ITEM_NOT_EQUIPPABLE: 'character_error_item_not_equippable',
+  /** A base the generic magic armor doesn't accept ("Armor (medium or heavy, but not hide)"). */
+  ITEM_BASE_NOT_ALLOWED: 'character_error_item_base_not_allowed',
   /** A saved action the engine refuses (details: which action, which field, the dice code). */
   ACTION_INVALID: 'character_error_action_invalid',
   ITEM_LIMIT: 'character_error_item_limit',

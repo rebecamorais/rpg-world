@@ -144,6 +144,47 @@ describe('ciclo de vida das ações', () => {
   });
 });
 
+describe('arma homebrew que o autor troca de corpo a corpo para à distância', () => {
+  const KEY = 'dnd5e:homebrew:item:3f1c2b9a-4d5e-4f60-8a7b-1c2d3e4f5a6b';
+  const battle = (
+    weaponKind: 'melee' | 'ranged',
+    saved: SavedAction[] = [],
+    hidden: string[] = [],
+  ) => {
+    const item: WeaponItem = {
+      key: KEY,
+      id: '3f1c2b9a-4d5e-4f60-8a7b-1c2d3e4f5a6b',
+      damage: { dice: '1d4', type: 'piercing' },
+      versatile: null,
+      properties: ['F', 'T'],
+      weaponCategory: 'simple',
+      weaponKind,
+    };
+    return actionsOnSheet({
+      stacks: [stack(KEY, true)],
+      catalog: () => item,
+      saved,
+      hidden,
+      attributes: ATTRIBUTES,
+      weaponProficiencies: ['simple'],
+    });
+  };
+  const adjusted = { ...poisoned, itemRef: KEY, replaces: `gen:${KEY}:melee` };
+
+  it('a ação salva no lugar de uma forma que sumiu continua na Batalha, ao lado da nova', () => {
+    expect(battleIds(battle('melee', [adjusted]))).toEqual([`gen:${KEY}:thrown`, adjusted.id]);
+    const after = battle('ranged', [adjusted]);
+    expect(battleIds(after)).toEqual([`gen:${KEY}:ranged`, adjusted.id]);
+    expect(after.orphans).toEqual([]);
+  });
+
+  it('a forma oculta que sumiu não esconde a nova, e continua oculta se o autor voltar atrás', () => {
+    const hidden = [`gen:${KEY}:thrown`];
+    expect(battleIds(battle('ranged', [], hidden))).toEqual([`gen:${KEY}:ranged`]);
+    expect(battleIds(battle('melee', [], hidden))).toEqual([`gen:${KEY}:melee`]);
+  });
+});
+
 describe('ações de um item na Mochila', () => {
   it('lista as geradas (com oculta e substituída marcadas) e as salvas ligadas', () => {
     const { generated, saved } = itemActions(DAGGER, {

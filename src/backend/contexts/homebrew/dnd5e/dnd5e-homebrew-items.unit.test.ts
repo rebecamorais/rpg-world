@@ -1,9 +1,14 @@
+import fc from 'fast-check';
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import { getClassCatalog } from '@backend/contexts/classes/infrastructure/srd-classes';
 import type { ItemDto } from '@backend/contexts/items/domain/item.repo';
+import { getItemCatalog } from '@backend/contexts/items/infrastructure/srd-items';
 
 import { errorToHttp } from '@shared/http/error-response';
-import { generateActions } from '@shared/systems/dnd5e/actions/generated-actions';
+import { CLASS_IDS, matchClassId } from '@shared/systems/dnd5e/class-match';
+import { EDITIONS } from '@shared/systems/dnd5e/content/editions';
+import { type ArmorClassSheet, sheetArmorClass } from '@shared/systems/dnd5e/sheet-armor-class';
 
 import { HomebrewError } from '../domain/HomebrewError';
 import type {
@@ -380,71 +385,6 @@ describe('itens homebrew de D&D 5e', () => {
     });
   });
 
-  /*
-   * This version builds the actions from the properties alone (a dart is ranged only by its SRD
-   * id). A weapon saved with a kind its properties don't tell would roll as the other one: shown as
-   * damaged instead, until the version that reads the kind (#419) is back.
-   */
-  describe('tipo salvo pela versão que pergunta (#419), lido por esta', () => {
-    const entry = (data: object): HomebrewEntry => ({
-      id: '00000000-0000-4000-8000-000000000010',
-      ownerId: OWNER,
-      system: 'dnd_5e',
-      type: 'item',
-      name: 'Star dart',
-      data,
-      schemaVersion: 1,
-      createdAt: '',
-      updatedAt: '',
-      archivedAt: null,
-    });
-    const weaponData = (properties: string[], weaponKind?: string) => ({
-      edition: '2024',
-      category: 'weapon',
-      weapon: {
-        weaponCategory: 'martial',
-        ...(weaponKind && { weaponKind }),
-        damage: { dice: '1d8', type: 'slashing' },
-        properties,
-        ...(properties.includes('V') && { versatile: '1d10' }),
-        ...((properties.includes('A') || properties.includes('T')) && { range: '20/60' }),
-      },
-    });
-    const actionsOf = (dto: ItemDto, attributes: Record<string, number>, profs: string[]) =>
-      generateActions(dto, { attributes, weaponProficiencies: profs });
-    const STRONG = { STR: 16, DEX: 12, CON: 10, INT: 10, WIS: 10, CHA: 10 };
-    const NIMBLE = { ...STRONG, STR: 10, DEX: 18 };
-
-    it('dardo à distância sem Munição: dado estragado, sem nenhuma ação, e o tipo continua lá', () => {
-      const dto = toHomebrewItemDto(entry(weaponData(['F', 'T'], 'ranged')));
-      expect(dto).toMatchObject({ weaponKind: 'ranged', homebrew: { invalid: true } });
-      expect(actionsOf(dto, NIMBLE, ['simple', 'martial'])).toEqual([]);
-    });
-
-    it('as 1024 combinações de propriedades: com o tipo de sempre, as mesmas ações de antes', () => {
-      const CODES = ['F', 'L', 'H', 'T', 'V', 'R', '2H', 'A', 'LD', 'S'];
-      for (let mask = 0; mask < 2 ** CODES.length; mask += 1) {
-        const properties = CODES.filter((_, i) => mask & (1 << i));
-        const assumed = properties.includes('A') ? 'ranged' : 'melee';
-        const other = assumed === 'ranged' ? 'melee' : 'ranged';
-        const without = toHomebrewItemDto(entry(weaponData(properties)));
-        const same = toHomebrewItemDto(entry(weaponData(properties, assumed)));
-        const differs = toHomebrewItemDto(entry(weaponData(properties, other)));
-        expect(without.homebrew?.invalid, properties.join()).toBeUndefined();
-        expect(same.homebrew?.invalid, properties.join()).toBeUndefined();
-        expect(differs.homebrew?.invalid, properties.join()).toBe(true);
-        for (const attributes of [STRONG, NIMBLE]) {
-          for (const profs of [['martial'], ['simple']]) {
-            const before = actionsOf(without, attributes, profs);
-            expect(before.length, properties.join()).toBeGreaterThan(0);
-            expect(actionsOf(same, attributes, profs), properties.join()).toEqual(before);
-            expect(actionsOf(differs, attributes, profs), properties.join()).toEqual([]);
-          }
-        }
-      }
-    });
-  });
-
   describe('dados guardados que não passam no schema', () => {
     const stored = (data: unknown) =>
       toHomebrewItemDto({
@@ -589,5 +529,228 @@ describe('SRD e homebrew numa busca só', () => {
     ]);
     expect((await sheet.find(blade.key))?.name).toBe('Moonblade');
     expect(await library.onCharacter('char-2').findByKeys([blade.key])).toEqual([]);
+  });
+});
+
+describe('armadura e escudo homebrew', () => {
+  const MAIL = {
+    name: 'Star mail',
+    edition: '2014',
+    category: 'armor',
+    weight: 40,
+    armor: { type: 'heavy', ac: 16, magicBonus: 1, strength: 13, stealthDisadvantage: true },
+  } as const;
+  const BUCKLER = {
+    name: 'Buckler',
+    edition: '2024',
+    category: 'shield',
+    shield: { bonus: 1, magicBonus: 2 },
+  } as const;
+  const answer = (saving: Promise<unknown>) =>
+    saving.then(
+      () => ({ status: 200, body: {} }),
+      (error: unknown) => errorToHttp(error),
+    );
+
+  let repo: FakeRepo;
+  let items: HomebrewItems;
+  beforeEach(() => {
+    repo = new FakeRepo();
+    items = new HomebrewItems(repo);
+  });
+
+  it('chega como uma armadura do SRD: CA, tipo, Força, furtividade e o bônus à parte', async () => {
+    expect(await items.create(OWNER, MAIL)).toMatchObject({
+      category: 'armor',
+      ac: 16,
+      armorType: 'heavy',
+      strength: 13,
+      stealthDisadvantage: true,
+      acBonus: { value: 1 },
+      weight: 40,
+      damage: null,
+      magic: false,
+    });
+    expect(await items.create(OWNER, BUCKLER)).toMatchObject({
+      category: 'shield',
+      ac: 1,
+      armorType: 'shield',
+      strength: null,
+      stealthDisadvantage: false,
+      acBonus: { value: 2 },
+    });
+  });
+
+  it('sem bônus mágico, nada de bônus no item', async () => {
+    const plain = await items.create(OWNER, { ...MAIL, armor: { type: 'light', ac: 12 } });
+    expect(plain).not.toHaveProperty('acBonus');
+    expect(plain).toMatchObject({ strength: null, stealthDisadvantage: false });
+  });
+
+  it('a armadura vira escudo e volta, pelo formulário de agora', async () => {
+    const { id } = await items.create(OWNER, MAIL);
+    expect(await items.update(OWNER, id, BUCKLER)).toMatchObject({ category: 'shield', ac: 1 });
+    expect(await items.update(OWNER, id, MAIL)).toMatchObject({ category: 'armor', ac: 16 });
+  });
+
+  it.each([
+    ['item comum', { name: 'Star mail', edition: '2014', category: 'gear' }],
+    ['arma', BLADE],
+  ])(
+    'aba de antes das armaduras, que a mostra como item comum: salvar como %s é recusado',
+    async (_, input) => {
+      const { id, homebrew } = await items.create(OWNER, MAIL);
+      for (const updatedAt of [homebrew!.updatedAt, undefined]) {
+        expect(await answer(items.update(OWNER, id, { ...input, updatedAt }))).toEqual({
+          status: 400,
+          body: { error: 'homebrew_error_armor_category' },
+        });
+      }
+      expect(repo.entries[0].data).toMatchObject({ category: 'armor', armor: MAIL.armor });
+    },
+  );
+
+  it('essa aba numa versão velha ouve "desatualizada" primeiro', async () => {
+    const created = await items.create(OWNER, MAIL);
+    await items.update(OWNER, created.id, { ...MAIL, name: 'Sun mail' });
+    const gear = { name: 'Star mail', edition: '2014', category: 'gear' };
+    expect(
+      await answer(
+        items.update(OWNER, created.id, { ...gear, updatedAt: created.homebrew!.updatedAt }),
+      ),
+    ).toMatchObject({ status: 409, body: { error: 'homebrew_error_stale' } });
+  });
+
+  it('item comum e arma viram armadura', async () => {
+    const coin = await items.create(OWNER, { name: 'Coin', edition: '2014', category: 'gear' });
+    expect(await items.update(OWNER, coin.id, { ...MAIL, name: 'Coin' })).toMatchObject({
+      category: 'armor',
+    });
+  });
+
+  describe('estragada', () => {
+    const stored = (data: unknown) =>
+      toHomebrewItemDto({
+        id: '00000000-0000-4000-8000-000000000010',
+        ownerId: OWNER,
+        system: 'dnd_5e',
+        type: 'item',
+        name: 'Star mail',
+        data,
+        schemaVersion: 1,
+        createdAt: '',
+        updatedAt: '',
+        archivedAt: null,
+      });
+    const { name: _, ...DATA } = MAIL;
+
+    it('continua armadura, sem inventar a CA que não dá para ler', () => {
+      const dto = stored({ ...DATA, armor: { ...MAIL.armor, ac: 'dezesseis' } });
+      expect(dto).toMatchObject({
+        category: 'armor',
+        armorType: 'heavy',
+        ac: null,
+        acBonus: { value: 1 },
+        homebrew: { invalid: true },
+      });
+    });
+
+    it('categoria ilegível com a parte de escudo: continua escudo', () => {
+      expect(stored({ edition: '2024', category: 'buckler', shield: { bonus: 1 } })).toMatchObject({
+        category: 'shield',
+        armorType: 'shield',
+        ac: 1,
+        homebrew: { invalid: true },
+      });
+    });
+
+    it('a categoria armadura sem a parte: armadura sem nada, marcada', () => {
+      const dto = stored({ edition: '2014', category: 'armor' });
+      expect(dto).toMatchObject({ category: 'armor', ac: null, homebrew: { invalid: true } });
+      expect(dto).not.toHaveProperty('armorType');
+    });
+  });
+});
+
+describe('a armadura homebrew segue o mesmo cálculo que a do SRD', () => {
+  const catalog = getItemCatalog();
+  const books = (['srd-5.1', 'srd-5.2'] as const).flatMap((source) =>
+    catalog
+      .list('en')
+      .filter((item) => item.key.startsWith(`dnd5e:${source}:`) && !item.magic && item.armorType),
+  );
+  /** The homebrew made with the same numbers as `book`. */
+  const twin = (book: ItemDto): ItemDto =>
+    toHomebrewItemDto({
+      id: '00000000-0000-4000-8000-000000000011',
+      ownerId: OWNER,
+      system: 'dnd_5e',
+      type: 'item',
+      name: book.name,
+      data:
+        book.armorType === 'shield'
+          ? { edition: book.edition, category: 'shield', shield: { bonus: book.ac } }
+          : {
+              edition: book.edition,
+              category: 'armor',
+              armor: {
+                type: book.armorType,
+                ac: book.ac,
+                ...(book.strength && { strength: book.strength }),
+                ...(book.stealthDisadvantage && { stealthDisadvantage: true }),
+              },
+            },
+      schemaVersion: 1,
+      createdAt: '',
+      updatedAt: '',
+      archivedAt: null,
+    });
+
+  it('as armaduras e o escudo dos dois livros têm gêmeas válidas', () => {
+    // 12 armors and the shield, in each book
+    expect(books).toHaveLength(26);
+    for (const book of books) expect(twin(book).homebrew).not.toHaveProperty('invalid');
+  });
+
+  it('com qualquer classe, edição, nível, treino e atributos, a CA é a mesma', () => {
+    const score = fc.integer({ min: 1, max: 30 });
+    const armor = fc.constantFrom(...books.filter(({ category }) => category === 'armor'));
+    const shield = fc.constantFrom(...books.filter(({ category }) => category === 'shield'));
+    const sheet = fc.record({
+      ac: fc.integer({ min: 0, max: 40 }),
+      acAutomatic: fc.boolean(),
+      kind: fc.constantFrom('pc' as const, 'npc' as const),
+      edition: fc.constantFrom(undefined, ...EDITIONS),
+      level: fc.integer({ min: 1, max: 20 }),
+      class: fc.constantFrom('', 'Monk/Wizard', ...CLASS_IDS),
+      subclass: fc.constantFrom(undefined, 'draconic', 'Draconic Sorcery'),
+      attributes: fc.record({ DEX: score, CON: score, WIS: score, CHA: score }),
+      proficiencies: fc.constantFrom(
+        undefined,
+        { armor: { off: ['light', 'shield'] } },
+        { armor: { added: ['light', 'medium', 'heavy', 'shield'] } },
+      ),
+    });
+    const worn = fc.record({
+      armor: fc.option(armor, { nil: undefined }),
+      shield: fc.option(shield, { nil: undefined }),
+    });
+    fc.assert(
+      fc.property(sheet, worn, (fields, { armor: a, shield: s }) => {
+        const classId = matchClassId(fields.class);
+        const content = classId
+          ? getClassCatalog().resources(fields.edition ?? '2014', classId)
+          : null;
+        const acOf = (make: (item: ItemDto) => ItemDto) =>
+          sheetArmorClass(fields as ArmorClassSheet, {
+            items: [a, s].flatMap((item) =>
+              item ? [{ ref: item.id, equipped: true, item: make(item) }] : [],
+            ),
+            content,
+          });
+        expect(acOf(twin)).toEqual(acOf((item) => item));
+      }),
+      { numRuns: 300 },
+    );
   });
 });

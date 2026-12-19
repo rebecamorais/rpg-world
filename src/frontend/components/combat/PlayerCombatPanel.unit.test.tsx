@@ -420,6 +420,13 @@ describe('PlayerCombatPanel: PV dos próprios personagens', () => {
     ).toBeInTheDocument();
   });
 
+  it('CA automática que não dá para saber vira "—", com o texto para o leitor de tela', () => {
+    render('mine', { vitals: { ...vitals, ac: null } });
+    const block = within(rows()[0]).getByText(statsT.armorClass).parentElement!;
+    expect(block).toHaveTextContent(`—${messages.armorClass.unknown}`);
+    expect(block).not.toHaveTextContent(/\d/);
+  });
+
   it('a barra de turno mostra o PV ao lado de "Encerrar turno"', () => {
     render('mine');
     const bar = screen

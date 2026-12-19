@@ -64,4 +64,18 @@ describe('characterChanges', () => {
       classChoices: { '2014/bard/skills': ['ARCANA', 'HISTORY'] },
     });
   });
+
+  it('a CA digitada vai sempre com a marca: sozinha, o servidor a leria como manual', () => {
+    const automatic = { ...base, ac: 10, acAutomatic: true } as DnD5eCharacter;
+
+    // Typed 16, then back to automatic: the mark is the one the server already has
+    expect(characterChanges(automatic, { ac: 16, acAutomatic: true })).toEqual({
+      ac: 16,
+      acAutomatic: true,
+    });
+    expect(characterChanges(automatic, { ac: 10, acAutomatic: false })).toEqual({
+      acAutomatic: false,
+    });
+    expect(characterChanges(automatic, { ac: 10, acAutomatic: true })).toEqual({});
+  });
 });

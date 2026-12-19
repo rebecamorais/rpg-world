@@ -11,6 +11,7 @@ import {
   homebrewItemKey,
   homebrewItemStoredSchema,
   parseHomebrewItemKey,
+  salvageHomebrewItem,
   weaponPropertyConflicts,
 } from './homebrew-item';
 
@@ -179,8 +180,9 @@ describe('propriedades que não combinam', () => {
     ['two-handed-versatile', ['2H', 'V']],
     ['heavy-light', ['H', 'L']],
     ['ammunition-thrown', ['A', 'T']],
-    ['ammunition-versatile', ['A', 'V']],
-    ['ammunition-reach', ['A', 'R']],
+    // Without the kind, Ammunition makes it ranged, as it always did
+    ['ranged-versatile', ['A', 'V']],
+    ['ranged-reach', ['A', 'R']],
     ['loading-alone', ['LD']],
   ])('%s: recusada ao salvar, e a já salva continua lida', (id, properties) => {
     const result = homebrewItemInputSchema.safeParse(weaponWith(properties));
@@ -198,11 +200,15 @@ describe('propriedades que não combinam', () => {
   it.each(['srd-5.1', 'srd-5.2'])('nenhuma arma do %s quebra uma regra', (source) => {
     const items = JSON.parse(
       readFileSync(join(process.cwd(), `content/dnd5e/${source}/items.json`), 'utf8'),
-    ) as { id: string; category: string; properties?: string[] }[];
-    const weapons = items.filter(({ category }) => category === 'weapon');
+    ) as { id: string; category: string; properties?: string[]; appliesTo?: unknown }[];
+    // A variant ("+1 Weapon", the 5.2 Oathbow) takes its properties from the weapon it is made from
+    const weapons = items.filter((item) => item.category === 'weapon' && !item.appliesTo);
     expect(weapons.length).toBeGreaterThan(30);
     expect(
-      weapons.filter(({ properties }) => weaponPropertyConflicts(properties ?? []).length > 0),
+      weapons.filter(
+        ({ id, properties }) =>
+          weaponPropertyConflicts({ id, properties: properties ?? [] }).length,
+      ),
     ).toEqual([]);
   });
 
@@ -276,5 +282,103 @@ describe('a fonte `homebrew` da chave', () => {
       .map((entry) => entry.name);
     expect(sources.length).toBeGreaterThan(0);
     expect(sources).not.toContain('homebrew');
+  });
+});
+
+describe('armadura e escudo homebrew', () => {
+  const mail = {
+    name: 'Star mail',
+    edition: '2014',
+    category: 'armor',
+    armor: { type: 'medium', ac: 14 },
+  } as const;
+  const buckler = {
+    name: 'Buckler',
+    edition: '2024',
+    category: 'shield',
+    shield: { bonus: 1 },
+  } as const;
+  const valid = (input: unknown) => homebrewItemInputSchema.safeParse(input).success;
+  const withArmor = (armor: object) => ({ ...mail, armor: { ...mail.armor, ...armor } });
+
+  it('aceita a armadura com o mínimo e com tudo', () => {
+    expect(valid(mail)).toBe(true);
+    const full = withArmor({ magicBonus: 2, strength: 15, stealthDisadvantage: true });
+    expect(homebrewItemInputSchema.parse(full).armor).toEqual(full.armor);
+    expect(valid(buckler)).toBe(true);
+    expect(valid({ ...buckler, shield: { bonus: 2, magicBonus: 1 } })).toBe(true);
+  });
+
+  it.each([
+    ['tipo inventado', { type: 'mithral' }],
+    ['escudo como tipo', { type: 'shield' }],
+    ['CA zero', { ac: 0 }],
+    ['CA acima de 30', { ac: 31 }],
+    ['CA quebrada', { ac: 14.5 }],
+    ['CA como texto', { ac: '14' }],
+    ['bônus mágico zero', { magicBonus: 0 }],
+    ['bônus mágico acima de 10', { magicBonus: 11 }],
+    ['bônus mágico negativo', { magicBonus: -1 }],
+    ['Força zero', { strength: 0 }],
+    ['Força acima de 30', { strength: 31 }],
+    ['limite de Destreza próprio', { dexterityMax: 3 }],
+    ['campo que não existe', { formula: '10 + DEX' }],
+  ])('recusa armadura com %s', (_, armor) => {
+    expect(valid(withArmor(armor))).toBe(false);
+    expect(homebrewItemStoredSchema.safeParse(withArmor(armor)).success).toBe(false);
+  });
+
+  it.each([
+    ['bônus zero', { bonus: 0 }],
+    ['bônus acima de 10', { bonus: 11 }],
+    ['sem bônus', {}],
+    ['Força, que escudo não tem', { bonus: 2, strength: 13 }],
+    ['furtividade, que escudo não tem', { bonus: 2, stealthDisadvantage: true }],
+    ['tipo de armadura', { bonus: 2, type: 'light' }],
+  ])('recusa escudo com %s', (_, shield) => {
+    expect(valid({ ...buckler, shield })).toBe(false);
+  });
+
+  it('cada categoria tem a sua parte e nenhuma outra', () => {
+    const { armor: _, ...bare } = mail;
+    expect(homebrewItemInputSchema.safeParse(bare).error?.issues).toMatchObject([
+      { path: ['armor'] },
+    ]);
+    expect(valid({ ...mail, category: 'shield' })).toBe(false);
+    expect(valid({ ...mail, category: 'gear' })).toBe(false);
+    expect(valid({ ...mail, shield: { bonus: 2 } })).toBe(false);
+    expect(valid({ ...buckler, armor: mail.armor })).toBe(false);
+    expect(valid({ ...longsword, armor: mail.armor })).toBe(false);
+    expect(valid({ name: 'Coin', edition: '2014', category: 'gear', shield: { bonus: 1 } })).toBe(
+      false,
+    );
+  });
+
+  describe('dado estragado (gravado sem passar pelo app)', () => {
+    it('a armadura continua armadura, com o que dá para ler', () => {
+      const raw = { ...mail, category: 'armour', armor: { type: 'medium', ac: 'catorze' } };
+      expect(salvageHomebrewItem(raw)).toEqual({
+        name: 'Star mail',
+        edition: '2014',
+        category: 'armor',
+        armor: { type: 'medium' },
+      });
+    });
+
+    it('o escudo continua escudo, e a categoria legível vence a parte que sobra', () => {
+      expect(salvageHomebrewItem({ ...buckler, category: 7 })).toMatchObject({
+        category: 'shield',
+        shield: { bonus: 1 },
+      });
+      expect(
+        salvageHomebrewItem({ ...buckler, shield: 'x', armor: { type: 'heavy', ac: 18 } }),
+      ).toEqual({ name: 'Buckler', edition: '2024', category: 'shield' });
+    });
+
+    it('item comum com uma parte de armadura perdida continua item comum', () => {
+      expect(
+        salvageHomebrewItem({ name: 'Coin', edition: '2014', category: 'gear', armor: {} }),
+      ).toEqual({ name: 'Coin', edition: '2014', category: 'gear' });
+    });
   });
 });

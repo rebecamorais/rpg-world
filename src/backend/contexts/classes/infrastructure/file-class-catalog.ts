@@ -83,9 +83,13 @@ export class FileClassCatalog implements ClassCatalog {
         name: pick(local?.[feature.id]?.name, texts[feature.id]?.name) ?? feature.id,
       }));
 
-    const subclassNames = [subclassText.name];
-    const localName = subTranslation?.name;
-    if (localName && localName !== subclassText.name) subclassNames.push(localName);
+    // In every language, not only the reader's: the sheet has the name its owner typed, and what it
+    // gives can't change with who looks (a GM in English, the combat on the server)
+    const subclassNames = new Set([subclassText.name]);
+    for (const classes of Object.values(source.translations)) {
+      const name = classes[classId]?.subclasses?.[subclass.id]?.name;
+      if (name) subclassNames.add(name);
+    }
 
     return {
       classId,
@@ -110,7 +114,7 @@ export class FileClassCatalog implements ClassCatalog {
       ),
       subclass: {
         id: subclass.id,
-        names: subclassNames,
+        names: [...subclassNames],
         resources: build(
           subclass.resources,
           subclassText.features,
