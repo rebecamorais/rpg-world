@@ -190,15 +190,20 @@ describe('RLS com client do usuário (Integration)', () => {
     });
 
     it('o usuário não envia para a pasta de outro', async () => {
-      const path = `${owner.userId}/avatar`;
       await expect(
-        new SupabaseStorageRepository(intruder.client).upload('avatars', path, image()),
+        new SupabaseStorageRepository(intruder.client).upload(
+          'avatars',
+          `${owner.userId}/denied-avatar`,
+          image(),
+        ),
       ).rejects.toThrow(RLS);
 
-      // Nothing was stored there: the public URL serves no file
-      const avatars = SupabaseFactory.createAnon().storage.from('avatars');
-      const response = await fetch(avatars.getPublicUrl(path).data.publicUrl);
-      expect(response.status).not.toBe(200);
+      // Nothing was stored: the bucket (read with the service role) has no such object
+      const { data, error } = await SupabaseFactory.createAdmin()
+        .storage.from('avatars')
+        .list(owner.userId);
+      expect(error).toBeNull();
+      expect(data?.map((file) => file.name)).not.toContain('denied-avatar');
     });
 
     it('o bucket recusa tipos fora da lista, mesmo na pasta do próprio usuário', async () => {
