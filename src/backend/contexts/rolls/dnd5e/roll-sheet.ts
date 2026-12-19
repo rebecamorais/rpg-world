@@ -25,5 +25,8 @@ export function rollSheetOfCharacter(character: DnD5eCharacter): RollSheet {
     spellcastingAbility: character.spellcastingAbility,
     spellAttackBonus: character.spellAttackBonus,
     spellSaveDc: character.spellSaveDc,
+    spellSlots: character.spellSlots,
+    spellcastingSystem: character.spellcastingSystem,
+    spellPoints: character.spellPoints,
   });
 }

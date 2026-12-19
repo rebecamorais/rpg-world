@@ -17,6 +17,7 @@ describe('SupabaseAuthRepository', () => {
     mockAuthClient = {
       auth: {
         getClaims: vi.fn(),
+        verifyOtp: vi.fn(),
         signInWithPassword: vi.fn(),
         exchangeCodeForSession: vi.fn(),
         signOut: vi.fn(),
@@ -31,6 +32,7 @@ describe('SupabaseAuthRepository', () => {
           generateLink: vi.fn(),
           deleteUser: vi.fn(),
           updateUserById: vi.fn(),
+          getUserById: vi.fn(),
         },
       },
     } as unknown as InstanceType<typeof SupabaseClient>;
@@ -107,6 +109,95 @@ describe('SupabaseAuthRepository', () => {
 
       const result = await repository.getSessionUser();
       expect(result).toBeNull();
+    });
+  });
+
+  describe('getAccountVersion', () => {
+    it('devolve o updated_at da conta', async () => {
+      vi.mocked(mockDbClient.auth.admin.getUserById).mockResolvedValueOnce({
+        data: { user: { updated_at: '2026-12-19T10:00:00Z' } as User },
+        error: null,
+      });
+
+      expect(await repository.getAccountVersion('user-1')).toBe('2026-12-19T10:00:00Z');
+    });
+
+    it('falha se a conta não existe', async () => {
+      vi.mocked(mockDbClient.auth.admin.getUserById).mockResolvedValueOnce({
+        data: { user: null },
+        error: null,
+      } as never);
+
+      await expect(repository.getAccountVersion('user-1')).rejects.toThrow();
+    });
+  });
+
+  describe('getSessionId', () => {
+    const claimsResult = (claims: Partial<JwtPayload>) =>
+      ({ data: { claims, header: {}, signature: new Uint8Array() }, error: null }) as Awaited<
+        ReturnType<SupabaseClient['auth']['getClaims']>
+      >;
+
+    it('devolve o session_id do JWT e verifica o JWT uma vez só junto com o usuário', async () => {
+      vi.mocked(mockAuthClient.auth.getClaims).mockResolvedValue(
+        claimsResult({ sub: 'user-123', session_id: 'session-9' }),
+      );
+
+      expect(await repository.getSessionId()).toBe('session-9');
+      await repository.getSessionUser();
+      expect(mockAuthClient.auth.getClaims).toHaveBeenCalledTimes(1);
+    });
+
+    it('devolve null sem sessão', async () => {
+      vi.mocked(mockAuthClient.auth.getClaims).mockResolvedValue({ data: null, error: null });
+
+      expect(await repository.getSessionId()).toBeNull();
+    });
+  });
+
+  describe('verifyEmailLink', () => {
+    const jwt = (payload: object) =>
+      `h.${Buffer.from(JSON.stringify(payload)).toString('base64url')}.s`;
+
+    it('devolve a conta e a sessão que o token abriu', async () => {
+      vi.mocked(mockAuthClient.auth.verifyOtp).mockResolvedValueOnce({
+        data: {
+          user: { id: 'user-1' } as User,
+          session: { access_token: jwt({ session_id: 'session-1' }) } as Session,
+        },
+        error: null,
+      });
+
+      expect(await repository.verifyEmailLink('hash', 'recovery')).toEqual({
+        userId: 'user-1',
+        sessionId: 'session-1',
+      });
+      expect(mockAuthClient.auth.verifyOtp).toHaveBeenCalledWith({
+        token_hash: 'hash',
+        type: 'recovery',
+      });
+    });
+
+    it('falha se a resposta não traz a sessão', async () => {
+      vi.mocked(mockAuthClient.auth.verifyOtp).mockResolvedValueOnce({
+        data: { user: null, session: null },
+        error: null,
+      });
+
+      await expect(repository.verifyEmailLink('hash', 'recovery')).rejects.toThrow(
+        'no session returned',
+      );
+    });
+
+    it('traduz o link expirado', async () => {
+      vi.mocked(mockAuthClient.auth.verifyOtp).mockResolvedValueOnce({
+        data: { user: null, session: null },
+        error: mockAuthError('expired', 'otp_expired'),
+      });
+
+      await expect(repository.verifyEmailLink('hash', 'recovery')).rejects.toBeInstanceOf(
+        UserError,
+      );
     });
   });
 

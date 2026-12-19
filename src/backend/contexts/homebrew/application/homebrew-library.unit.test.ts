@@ -17,7 +17,7 @@ const entry = (over: Partial<HomebrewEntry>): HomebrewEntry => ({
   data: {},
   schemaVersion: 1,
   createdAt: '',
-  updatedAt: 't1',
+  updatedAt: '2026-12-13T12:00:00+00:00',
   archivedAt: null,
   ...over,
 });
@@ -53,14 +53,17 @@ describe('HomebrewLibrary', () => {
   });
 
   it('a stale edit of your own entry answers stale', async () => {
-    const edit = library([entry({})]).update('me', ITEM_ID, { name: 'y', updatedAt: 't0' });
+    const edit = library([entry({})]).update('me', ITEM_ID, {
+      name: 'y',
+      updatedAt: '2026-12-13T11:00:00+00:00',
+    });
     await expect(edit).rejects.toMatchObject({ code: HomebrewErrorCodes.STALE });
   });
 
   it("a stale edit of someone else's entry answers not found, never stale", async () => {
     const edit = library([entry({ ownerId: 'someone-else' })]).update('me', ITEM_ID, {
       name: 'y',
-      updatedAt: 't0',
+      updatedAt: '2026-12-13T11:00:00+00:00',
     });
     await expect(edit).rejects.toMatchObject({ code: HomebrewErrorCodes.NOT_FOUND });
   });
@@ -68,7 +71,7 @@ describe('HomebrewLibrary', () => {
   it('a stale edit of an entry of another kind answers not found', async () => {
     const edit = library([entry({ type: 'spell' })]).update('me', ITEM_ID, {
       name: 'y',
-      updatedAt: 't0',
+      updatedAt: '2026-12-13T11:00:00+00:00',
     });
     await expect(edit).rejects.toMatchObject({ code: HomebrewErrorCodes.NOT_FOUND });
   });

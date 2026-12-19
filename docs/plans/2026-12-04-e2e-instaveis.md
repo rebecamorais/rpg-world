@@ -104,7 +104,9 @@ Duas rodadas da suíte inteira falharam em um teste cada, e as mesmas falhas apa
 
 - As 40 armas vêm de um pedido próprio. Se a lista abre antes da resposta, ela tem só as poucas opções fixas, e as armas entram depois no meio delas: a opção focada sai da vista, ou "a segunda opção" passa a ser outra.
 - Com a resposta atrasada, o teste antigo falhou dos dois jeitos vistos na suíte (4 de 90) e, com 4 s de atraso, passava conferindo a lista curta. O teste novo espera as armas estarem na lista: 0 falhas em 90 com atraso, 480 de 480 sem.
-- **No app:** quem abre a lista pelo teclado antes de o catálogo chegar pode ver a opção focada sair da vista. Raro e pequeno; fica junto da #414.
+- **No app, corrigido no PR da #414:** quem abria a lista pelo teclado antes de o catálogo chegar podia ver a opção focada sair da vista. Agora a lista de armas ou de ferramentas aberta antes da resposta mostra "Carregando…", e o foco vai à primeira opção quando ela chega. Se o pedido de itens falha, ou passa de 3 s sem responder (a classe só tem o limite de 3 s), a lista abre com o que tem, com "Outro…"; a espera é de 3 s no total por carga, contados da primeira abertura: fechar e reabrir a lista não recomeça a contagem. O que ainda fica está em [homebrew-gap-analysis.md](homebrew-gap-analysis.md). Em todo `Select`, uma opção que entra ou sai com a lista aberta não tira a focada do lugar (`KeepFocusedOptionInPlace`, em `ui/select.tsx`): vale para a mesa das rolagens, as fichas de NPC do combate e os filtros do grimório. O e2e segura a resposta e a solta num momento conhecido.
+
+**EN:** both causes were in the tests, but the second one also showed a real defect, fixed in the #414 PR: a list opened before its catalog now says it is loading, and options that arrive or leave while any Select is open no longer push the focused one out of view.
 
 ## `hydrated()` respondia antes da hidratação (17/12)
 
@@ -124,3 +126,13 @@ Visto como uma falha de `language.e2e.test.ts:30` na #414: o "15" digitado no ca
 - **Observação, sem correção:** uma pessoa num celular lento pode viver o mesmo. O campo aparece pronto (HTML do servidor), e o que ela digita antes de o React terminar some, por até uns 2 s com o processador 8× mais lento. Raro, e não medido em aparelho de verdade. Acompanhado na [#441](https://github.com/rebecamorais/rpg-world/issues/441).
 
 **EN:** `hydrated()` waited for `__reactProps`, which React sets while rendering, before it commits; typing in between was wiped (40/40 lost at every CPU speed). It now waits until the element's fiber hangs from the committed tree (0/120 lost), costing 49 ms median at normal speed. A real user on a slow phone can lose early typing the same way: noted, not fixed, tracked in [#441](https://github.com/rebecamorais/rpg-world/issues/441).
+
+## O popover da condição no toque (19/12)
+
+`conditions.mobile.e2e.test.ts` ("o toque na condição de uma magia abre o popover…") falhou na primeira tentativa do CI do #452 (job e2e 3/3) e passou na segunda. A mudança do #452 não tem relação.
+
+- **O que o trace mostrou:** o card abre (transição de 200 ms em `grid-template-rows`, `SpellCard.tsx`), o toque seguinte no botão "Paralyzed, condition" vem 3 ms depois do fim do primeiro toque, a ação de toque termina sem erro e nenhum `dialog` aparece; as imagens do trace mostram o card abrindo e, logo depois, fechando; a captura do fim da falha mostra o card fechado.
+- **Causa (provada pelo trace, não reproduzida):** o texto da magia ainda se mexia com a transição. O toque caiu onde o botão da condição estava antes de se mexer, ou seja, no botão que cobre o card inteiro (`absolute inset-0`, `onToggle`), e fechou o card em vez de abrir o popover. É corrida do teste, não defeito do app: com o texto parado o toque abre o popover. A espera de "estável" do Playwright não cobre o começo de uma transição que ainda não pintou o primeiro quadro, e o CI lento (página carregada em 300 ms, tudo 3 a 5 vezes mais lento) alarga essa janela.
+- **O que o `hydrated()` do #432 cobre:** só o botão de expandir; ele não espera a animação, então não cobre este caso.
+- **Correção:** depois do toque que expande, o teste espera o botão virar "Collapse" e a animação do card terminar (`getAnimations({ subtree: true })` e `finished`), sem espera fixa e sem repetição.
+- **Medida:** não consegui reproduzir a falha na máquina local. Com o código antigo: 40 de 40 numa CPU, 57 de 60 com três processos queimando CPU (as 3 falhas foram `hydrated()` esgotando 5 s, outro sintoma de falta de CPU), 50 de 50 com a CPU 4 vezes mais lenta pelo CDP. Com a correção: 50 de 50 na mesma condição. A taxa de antes não foi medida; a causa vem do trace do CI.

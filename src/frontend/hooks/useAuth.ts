@@ -3,8 +3,7 @@ import { useLocale } from 'next-intl';
 
 import { rpgWorldApi } from '@client';
 
-import { PENDING_PREFIX, tabStorage } from '@frontend/lib/rolls/pending-roll';
-import { clearRollStorage } from '@frontend/lib/rolls/roll-history';
+import { clearAllRollStorage } from '@frontend/lib/rolls/roll-history';
 
 // A full page load, not router.push: the session cookie changed, so the server components and
 // the query cache of the previous user must not survive the navigation
@@ -26,6 +25,11 @@ export function useAuth() {
     reloadAt('/settings/profile?passwordChanged=1');
   };
 
+  /** After the recovery link: the server checks the proof it left in a cookie, no password needed. */
+  const resetPassword = async (newPassword: string): Promise<void> => {
+    await rpgWorldApi.post<void>('/api/auth/reset-password', { newPassword });
+  };
+
   const signOut = async (): Promise<void> => {
     try {
       await rpgWorldApi.post<void>('/api/auth/signout');
@@ -33,11 +37,10 @@ export function useAuth() {
       console.error('Sign out error:', err);
     } finally {
       // The roll history and saved targets stay in this browser only: none survive a sign out
-      clearRollStorage();
-      clearRollStorage(tabStorage, [PENDING_PREFIX]);
+      clearAllRollStorage();
       reloadAt(localizedHref('/login', locale));
     }
   };
 
-  return { signInWithPassword, updatePassword, signOut };
+  return { signInWithPassword, updatePassword, resetPassword, signOut };
 }

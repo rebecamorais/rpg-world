@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithCharacter } from '@tests/helpers/character';
 import { messages } from '@tests/helpers/render';
@@ -74,6 +74,17 @@ describe('AdjustHitPoints', () => {
     await userEvent.type(screen.getByLabelText(t.adjustHpAmount), '6');
     await userEvent.click(screen.getByRole('button', { name: t.setTempHp }));
     expect(saveNow).toHaveBeenLastCalledWith({ hpTemp: 6 });
+  });
+
+  it('com um PV máximo maior ainda no rascunho, a cura para no máximo salvo (o servidor corta nele)', async () => {
+    const { saveNow, update } = renderAdjust({ hpCurrent: 8, hpMax: 10 });
+    act(() => update({ hpMax: 20 }));
+    await open();
+
+    await userEvent.type(screen.getByLabelText(t.adjustHpAmount), '7');
+    await userEvent.click(screen.getByRole('button', { name: t.heal }));
+
+    expect(saveNow).toHaveBeenLastCalledWith({ hpCurrent: 10 });
   });
 
   it('sem número, nenhum botão age; zero só vale para o temporário', async () => {

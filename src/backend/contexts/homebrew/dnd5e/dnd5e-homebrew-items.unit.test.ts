@@ -349,7 +349,7 @@ describe('itens homebrew de D&D 5e', () => {
       const { id, homebrew } = await items.create(OWNER, SWORD);
       await items.archive(OWNER, id);
       const weapon = { ...OLD_WEAPON, properties: ['A'] };
-      for (const updatedAt of [homebrew!.updatedAt, 'older']) {
+      for (const updatedAt of [homebrew!.updatedAt, '2020-01-01T00:00:00+00:00']) {
         expect(await answer(items.update(OWNER, id, { ...DART, weapon, updatedAt }))).toMatchObject(
           { status: 404, body: { error: 'homebrew_error_not_found' } },
         );

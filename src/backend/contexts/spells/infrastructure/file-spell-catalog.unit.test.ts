@@ -58,12 +58,27 @@ const names = async (params: Parameters<FileSpellCatalog['findAll']>[0]) =>
   (await catalog.findAll(params)).data.map((s) => s.name);
 
 describe('FileSpellCatalog', () => {
-  it('não serve a mecânica (R401): nada na tela a usa, e a lista não cresce', async () => {
-    const mechanics: SpellData['mechanics'] = { attack: 'ranged', effects: [] };
+  it('serve a mecânica de quem a tem (M5: a Batalha rola dela), igual na lista e por chave', async () => {
+    const mechanics: SpellData['mechanics'] = {
+      save: { ability: 'DEX', onSuccess: 'half' },
+      effects: [{ kind: 'damage', damageType: 'fire', formula: '8d6' }],
+    };
     const withMechanics = new FileSpellCatalog([
-      { ...source, data: source.data.map((spell) => ({ ...spell, mechanics })) },
+      {
+        ...source,
+        data: source.data.map((spell) =>
+          spell.id === 'fireball' ? { ...spell, mechanics } : spell,
+        ),
+      },
     ]);
-    expect(await withMechanics.findAll()).toEqual(await catalog.findAll());
+    const listed = (await withMechanics.findAll({ locale: 'en' })).data;
+    expect(listed.find((spell) => spell.name === 'Fireball')?.mechanics).toEqual(mechanics);
+    // A spell without the block has no key at all: the list grows only by the blocks
+    expect(listed.filter((spell) => 'mechanics' in spell).map((spell) => spell.name)).toEqual([
+      'Fireball',
+    ]);
+    const [byKey] = await withMechanics.findByKeys(['dnd5e:srd-5.1:spell:fireball'], 'pt');
+    expect(byKey.mechanics).toEqual(mechanics);
   });
 
   it.each(['bola de fogo', 'BOLA', 'fogo'])('acha "Bola de Fogo" buscando %s', async (search) => {

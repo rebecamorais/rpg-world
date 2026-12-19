@@ -122,6 +122,8 @@
       "roll_error_item_data_invalid": "This homebrew item's saved data is damaged. Fix it in Homebrew to roll it.",
       "roll_error_spell_data_invalid": "This homebrew spell's saved data is damaged. Fix it in Homebrew to roll it.",
       "roll_error_no_spellcasting_ability": "This sheet has no spellcasting ability: its class doesn't cast spells (or not yet, at this level), the sheet has no edition yet, or its class field names more than one class.",
+      "roll_error_spell_no_mechanics": "This spell has no such damage or healing in its data. Read its text and roll it in Dice.",
+      "roll_error_spell_slot_invalid": "This spell can’t be cast with a slot of that level.",
       "roll_error_not_held": "No answer is held for this roll.",
       "roll_error_reveal_forbidden": "Only the GM who made this roll can reveal it, and only at their table.",
       "roll_error_receipt_invalid": "This roll can’t be revealed any more. Tell the table the total.",
@@ -1335,7 +1337,6 @@
     "confirmPasswordPlaceholder": "••••••••",
     "submit": "Update password",
     "processing": "Updating…",
-    "sessionNotFound": "The link session has ended. Request a new link.",
     "subtitleForEmail": "Choose a strong new password for {email}.",
     "changed": "Password changed",
     "passwordHint": "At least {min} characters."
@@ -2271,7 +2272,7 @@
       "castingFailed": "Your class couldn't be read, so its spell numbers aren't known. Reload to try again.",
       "noSpellAttack": "The save DC was set by hand, but this sheet has no spell attack to roll. Set it under Spellcasting on the Status tab.",
       "castingLoading": "Reading the class…",
-      "spellsHint": "Press the spell attack when the spell asks for one. Roll its damage in Dice and mark the slot on the sheet: neither is done here yet.",
+      "spellsHint": "Rolling never spends a slot: mark it on the sheet. A spell with no numbers here rolls only the spell attack: roll the rest in Dice.",
       "spellsEmpty": "No spells yet. Learn them in the Spells tab.",
       "spellsEmptyLink": "Go to Spells",
       "spellsLoadError": "Your spells couldn't be loaded. Try again in a moment.",
@@ -2280,7 +2281,21 @@
       "spellLevel": "Level {level}",
       "slotsLeft": "{left} of {max, plural, one {# slot} other {# slots}} left",
       "noSlots": "No level {level} slots on the sheet",
-      "unpreparedGroup": "Not prepared ({count})"
+      "unpreparedGroup": "Not prepared ({count})",
+      "damageOfType": "{type} damage",
+      "healing": "Healing",
+      "saveLine": "DC {dc}, {save}",
+      "saveLineNoDc": "{save}",
+      "slotLevel": "Slot level",
+      "slotLevelOption": "Level {level}",
+      "cantripLevel": "At character level {level}",
+      "projectiles": "{count, plural, one {# projectile} other {# projectiles}}: each one rolls on its own",
+      "repeats": "Repeats on later turns: roll it again each time",
+      "partial": "Part of its damage or healing isn’t here: read the text",
+      "noMechanics": "No damage, healing or save in this spell’s data: read the text and roll what it asks for in Dice.",
+      "needsAbility": "Needs a spellcasting ability",
+      "criticalTooBig": "A critical doubles these dice past the most the app can roll at once",
+      "spellText": "Spell text"
     },
     "what": {
       "save": "{ability} save",
@@ -2293,7 +2308,10 @@
       "free": "{formula}",
       "revealed": "Hidden roll revealed",
       "spellAttackOf": "Spell attack: {name}",
-      "spellAttack": "Spell attack"
+      "spellAttack": "Spell attack",
+      "healingOf": "Healing: {name}",
+      "healing": "Healing",
+      "spellAtLevel": "{name}, level {level}"
     },
     "result": {
       "total": "Total",
@@ -2548,6 +2566,98 @@
       "text": "Description",
       "higherLevel": "At higher levels",
       "higherLevelHint": "Optional: what changes with a higher slot or level.",
+      "mechanics": {
+        "title": "Mechanics",
+        "hint": "Optional: what the spell rolls, in numbers. The description stays as you write it, and is never read for this. Rolling from here comes later.",
+        "add": "Add attack, save or damage",
+        "removeAll": "Remove mechanics",
+        "removed": "Mechanics removed from this form. The spell keeps only its text when you save.",
+        "bringBack": "Bring them back",
+        "remove": "Remove",
+        "removeLine": "Remove {line}",
+        "choose": "Choose…",
+        "attackOrSave": "Attack or save",
+        "gates": {
+          "none": "Neither",
+          "melee": "Melee spell attack",
+          "ranged": "Ranged spell attack",
+          "save": "Saving throw"
+        },
+        "ability": "Ability of the save",
+        "onSuccess": "On a success",
+        "successes": {
+          "half": "Half the damage",
+          "none": "Nothing happens",
+          "other": "See the description"
+        },
+        "kinds": {
+          "damage": "Damage",
+          "healing": "Healing"
+        },
+        "lineNumbered": "{number}. {kind}",
+        "addLine": {
+          "damage": "Damage",
+          "healing": "Healing"
+        },
+        "linesFull": "Up to {max} lines per spell.",
+        "dice": "Dice",
+        "diceHint": "Dice like 8d6 or 2d8 + 4, or a plain number, at the spell's own level.",
+        "diceHintCantrip": "Dice like 1d10 or 1d8 + 1, or a plain number, at character level 1.",
+        "type": "Type",
+        "addAbility": "Add the spellcasting ability modifier",
+        "growthLabel": "Growth",
+        "growthModes": {
+          "none": "Doesn't grow",
+          "slot1": "With every slot level",
+          "slot2": "With every 2 slot levels",
+          "character": "At levels 5, 11 and 17"
+        },
+        "addPer": {
+          "slot1": "Added per slot level",
+          "slot2": "Added per 2 slot levels"
+        },
+        "addHint": "Only what is added above the spell's level, like 1d6.",
+        "addCountHint": "How many more, like 1.",
+        "atLevel": "Level {level}",
+        "atHint": "The whole roll from each character level on, like 2d10, 3d10 and 4d10.",
+        "atCountHint": "How many in all from each character level on, like 2, 3 and 4.",
+        "projectiles": "Several darts, rays or beams",
+        "projectilesTitle": "Darts, rays or beams",
+        "count": "How many",
+        "countHint": "Each one makes the attack and rolls the lines above on its own.",
+        "keptRepeats": "This spell is also marked as repeating the same roll on later turns.",
+        "keptPartial": "This spell is also marked as having more damage or healing only in the description.",
+        "kept": "This form doesn't change that: saving keeps it.",
+        "lost": "Part of the saved mechanics couldn't be read and isn't here. Saving leaves it out: check the lines first.",
+        "misfitNotice": "The growth under Mechanics doesn't fit this level. What you wrote is still there for you to change.",
+        "errors": {
+          "formula": {
+            "empty": "Write the dice, like 8d6, or a number above 0.",
+            "faces": "Use d2, d3, d4, d6, d8, d10, d12, d20 or d100.",
+            "words": "Write only dice and numbers. For the ability modifier, mark the box below the dice.",
+            "minus": "Only add, with +. A spell's dice have no minus.",
+            "quantity": "Each die starts at 1, like 1d6.",
+            "terms": "Use up to 12 parts joined by +.",
+            "long": "Use up to 120 characters.",
+            "limits": "That's too much: up to 100 dice in all, and numbers up to 999.",
+            "syntax": "Write dice and numbers joined by +, like 8d6 or 2d8 + 4.",
+            "grown": "With a level 9 slot this passes 100 dice or 999. Use less here or in the dice."
+          },
+          "damageType": "Choose the damage type.",
+          "ability": "Choose the ability of the save.",
+          "onSuccess": "Choose what happens on a success.",
+          "halfWithoutDamage": "There is no damage to halve. Add a damage line, or choose something else.",
+          "empty": "Choose an attack or a save, or add damage or healing. To leave it all out, use Remove mechanics.",
+          "count": "Write a whole number from 1 to 20.",
+          "countGrown": "With a level 9 slot this passes 20. Use less here or in how many.",
+          "countWithoutLine": "Add the damage or healing each one does, or unmark the box above.",
+          "slotOnCantrip": "A cantrip uses no slot, so it can't grow with the slot. Choose the character levels, or that it doesn't grow.",
+          "characterOnLevelled": "Only a cantrip grows with the character's level. Choose the slot levels, or that it doesn't grow."
+        },
+        "conflict": {
+          "lines": "Damage and healing"
+        }
+      },
       "create": "Create spell",
       "errors": {
         "level": "Choose the level: the saved one can't be read.",
@@ -2559,6 +2669,27 @@
         "higherLevel": "Keep it under {max} characters.",
         "short": "Keep it under {max} characters."
       }
+    },
+    "mechanicsSummary": {
+      "label": "Mechanics",
+      "attack": {
+        "melee": "Melee spell attack",
+        "ranged": "Ranged spell attack"
+      },
+      "save": {
+        "half": "{ability} save, half on a success",
+        "none": "{ability} save, nothing on a success",
+        "other": "{ability} save"
+      },
+      "projectiles": "{count} {count, plural, one {projectile} other {projectiles}}",
+      "withAbility": "{formula} + ability modifier",
+      "damage": "{type} damage: {dice}",
+      "healing": "Healing: {dice}",
+      "perSlot": "+{add} per slot level above {level}",
+      "perTwoSlots": "+{add} per 2 slot levels above {level}",
+      "atLevels": "{at5} at level 5, {at11} at 11, {at17} at 17",
+      "repeats": "Repeats on later turns",
+      "partial": "More damage or healing in the description"
     },
     "conflict": {
       "title": "This entry changed after you opened it",

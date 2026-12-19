@@ -8,6 +8,8 @@ import { conditionIdsOf } from '@shared/content/tags';
 import { DAMAGE_TYPES } from '@shared/systems/dnd5e/content/creature.schema';
 import { EDITIONS, editionSource } from '@shared/systems/dnd5e/content/editions';
 import {
+  MAX_SPELL_EFFECTS,
+  type SpellMechanics,
   mechanicsFitLevel,
   spellMechanicsSchema,
 } from '@shared/systems/dnd5e/content/spell-mechanics.schema';
@@ -34,8 +36,10 @@ import type { HomebrewEntry, HomebrewEntryRepo } from '../domain/homebrew-entry.
 /*
  * Homebrew spells of D&D 5e (docs/plans/2026-12-13-homebrew-magias.md): the person's own spells,
  * kept in `homebrew_entries` and served in the same shape as an SRD spell, so the spellbook, the
- * search and the Grimoire treat them alike. The saved `mechanics` (R401) is not served: nothing on
- * screen uses it yet.
+ * search and the Grimoire treat them alike. The saved `mechanics` (R401) is served too, for the form
+ * and the summary, only when the whole entry checks: what can be read of a damaged one goes to the
+ * form apart (`homebrew.salvagedMechanics`), never where a roll would take it. The Battle rolls
+ * only from the served block, of an SRD spell or a homebrew one alike (M5).
  */
 
 const SYSTEM = toDbSystem('dnd5e');
@@ -51,6 +55,9 @@ export function toHomebrewSpellDto(entry: HomebrewEntry): SpellDto {
   const raw = { ...(entry.data as object), name: entry.name };
   const parsed = homebrewSpellInputSchema.safeParse(raw);
   const spell: Partial<HomebrewSpellInput> = parsed.success ? parsed.data : salvage(raw);
+  const salvaged = parsed.success
+    ? undefined
+    : salvageMechanics((raw as { mechanics?: unknown }).mechanics);
   const edition = spell.edition === '2014' ? '2014' : '2024';
   const source = editionSource(edition);
   const bg = BG_STYLES[parseInt(entry.id.slice(0, 2), 16) % BG_STYLES.length];
@@ -79,6 +86,8 @@ export function toHomebrewSpellDto(entry: HomebrewEntry): SpellDto {
     higherLevel: spell.higherLevel ?? null,
     material: spell.material ?? null,
     damageType: spell.damageType ?? undefined,
+    // Only from a valid entry: a damaged block, or one whose level is lost, would give wrong numbers
+    ...(parsed.success && parsed.data.mechanics && { mechanics: parsed.data.mechanics }),
     bgStyleId: bg,
     conditions: conditionIdsOf(spell.description, spell.higherLevel).map((id) =>
       conditionKey(source, id),
@@ -89,6 +98,8 @@ export function toHomebrewSpellDto(entry: HomebrewEntry): SpellDto {
       rulesSource: source,
       ...(!parsed.success && { invalid: true as const }),
       ...(spell.level === undefined && { levelUnknown: true as const }),
+      ...(salvaged?.mechanics && { salvagedMechanics: salvaged.mechanics }),
+      ...(salvaged?.lost && { mechanicsLost: true as const }),
     },
   };
 }
@@ -132,6 +143,43 @@ function salvage(raw: Record<string, unknown>): Partial<HomebrewSpellInput> {
   };
 }
 
+/**
+ * For the edit form of a damaged entry: the block as it is when it checks on its own (what is
+ * damaged is another field, or its growth no longer fits the level), or the parts of it that do,
+ * and whether anything saved was left out. The parts can contradict each other (half the damage,
+ * with the damage line lost): the form says so. Never served as the spell's `mechanics`.
+ */
+function salvageMechanics(value: unknown): { mechanics?: SpellMechanics; lost: boolean } {
+  if (value === undefined || value === null) return { lost: false };
+  const whole = spellMechanicsSchema.safeParse(value);
+  if (whole.success) return { mechanics: whole.data, lost: false };
+  if (typeof value !== 'object') return { lost: true };
+  const raw = value as Record<string, unknown>;
+  const { shape } = spellMechanicsSchema;
+  const read = <T>(schema: z.ZodType<T>, part: unknown) => schema.safeParse(part).data;
+  const attack = read(shape.attack, raw.attack);
+  const save = attack ? undefined : read(shape.save, raw.save);
+  const lines = Array.isArray(raw.effects) ? raw.effects : [];
+  const effects = lines
+    .flatMap((line) => read(shape.effects.element, line) ?? [])
+    .slice(0, MAX_SPELL_EFFECTS);
+  if (!attack && !save && effects.length === 0) return { lost: true };
+  const projectiles = read(shape.projectiles, raw.projectiles);
+  const repeats = read(shape.repeats, raw.repeats);
+  const partial = read(shape.partial, raw.partial);
+  return {
+    mechanics: {
+      ...(attack && { attack }),
+      ...(save && { save }),
+      ...(projectiles && { projectiles }),
+      effects,
+      ...(repeats && { repeats }),
+      ...(partial && { partial }),
+    },
+    lost: true,
+  };
+}
+
 /** D&D 5e spells, for the shared homebrew library. */
 const SPELL_KIND: HomebrewKind<HomebrewSpellInput, SpellDto> = {
   system: SYSTEM,
@@ -147,13 +195,18 @@ export class HomebrewSpells extends HomebrewLibrary<HomebrewSpellInput, SpellDto
     super(repo, SPELL_KIND);
   }
 
+  override async create(ownerId: string, input: unknown): Promise<SpellDto> {
+    return super.create(ownerId, withoutNullMechanics(input));
+  }
+
   /**
-   * The form doesn't have `mechanics` yet (M6), and a tab opened before it does never will: an edit
-   * that doesn't mention it keeps the one saved, unless the spell's new level no longer fits it.
+   * `mechanics` in an edit: a block replaces the saved one, and `null` takes it out. A tab opened
+   * before the form had it (M6) doesn't mention it: the saved one stays, unless the spell's new
+   * level no longer fits it.
    */
   override async update(ownerId: string, id: string, input: unknown): Promise<SpellDto> {
     const sent = (input ?? {}) as Partial<HomebrewSpellInput>;
-    if ('mechanics' in sent) return super.update(ownerId, id, input);
+    if ('mechanics' in sent) return super.update(ownerId, id, withoutNullMechanics(sent));
     const [current] = await this.repo.findByIds([id]);
     const saved = spellMechanicsSchema.safeParse(
       (current?.data as { mechanics?: unknown } | undefined)?.mechanics,
@@ -162,6 +215,12 @@ export class HomebrewSpells extends HomebrewLibrary<HomebrewSpellInput, SpellDto
     // Can't make a valid edit fail: `mechanicsFitLevel` is the only rule between it and other fields
     return super.update(ownerId, id, keeps ? { ...sent, mechanics: saved.data } : input);
   }
+}
+
+/** A spell without mechanics has no such field saved, like the ones from before it existed. */
+function withoutNullMechanics(input: unknown): unknown {
+  const { mechanics, ...rest } = (input ?? {}) as { mechanics?: unknown };
+  return mechanics === null ? rest : input;
 }
 
 type SpellRow = Omit<CharacterSpellRelation, 'isPrepared' | 'createdAt'>;
@@ -209,5 +268,6 @@ export { homebrewSpellInputSchema };
 
 /** The edit route's body: the spell, and the `updatedAt` of the version the form loaded. */
 export const homebrewSpellUpdateSchema = homebrewSpellInputSchema.extend({
-  updatedAt: z.string().min(1).max(40),
+  // A timestamp, as the database sent it: compared there as one, so anything else is a 400
+  updatedAt: z.iso.datetime({ offset: true }),
 });
