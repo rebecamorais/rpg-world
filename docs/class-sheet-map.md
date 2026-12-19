@@ -470,7 +470,7 @@ As caixinhas já funcionam assim: `listResourceBoxes` calcula `clamp(saved.used,
 
 ### Magia de Pacto e o `spellSlots` antigo — ENTREGUE
 
-Aprovada pela dona e entregue em 2026-12-16 (FICHA-5), para 2014 e 2024 (`pactSlots` em `CLASS_AUTOMATION`). Regras em `shared/systems/dnd5e/pact-slots.ts`.
+Aprovada pela dona e entregue em 2026-12-16 (FICHA-5, [decisões da dona](plans/2026-12-16-decisoes-da-dona.md)), para 2014 e 2024 (`pactSlots` em `CLASS_AUTOMATION`). Regras em `shared/systems/dnd5e/pact-slots.ts`.
 
 **Regra do SRD.** Todos os espaços de pacto têm o mesmo nível, e voltam todos no descanso curto ou longo (SRD 5.1 p. 46 e 47; SRD 5.2.1 p. 71). Uma magia de bruxo de nível menor sai no nível do espaço. A Arcana Mística (6º a 9º) não gasta espaço (SRD 5.1 p. 48; SRD 5.2.1 p. 72).
 
