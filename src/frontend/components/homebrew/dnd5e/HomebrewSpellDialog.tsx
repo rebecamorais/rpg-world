@@ -364,7 +364,7 @@ export function HomebrewSpellDialog({
         <DialogTitle>{spell ? t('editTitle') : t('createTitle')}</DialogTitle>
         <DialogDescription>{t('description')}</DialogDescription>
         {spell?.homebrew?.invalid && (
-          <p role="alert" className="text-destructive text-sm">
+          <p role="alert" className="text-danger-flare text-sm">
             {tHomebrew('invalidEdit')}
           </p>
         )}

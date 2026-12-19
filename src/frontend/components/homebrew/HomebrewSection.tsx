@@ -142,7 +142,7 @@ export function HomebrewRow({
           <p className="text-muted-foreground text-caption">{summary.join(' · ')}</p>
         )}
         {details.length > 0 && <p className="text-caption break-words">{details.join(' · ')}</p>}
-        {invalid && <p className="text-destructive text-caption">{t('invalidData')}</p>}
+        {invalid && <p className="text-danger-flare text-caption">{t('invalidData')}</p>}
         {updatedAt && (
           <p className="text-muted-foreground text-caption">
             {t('updatedAt', {
