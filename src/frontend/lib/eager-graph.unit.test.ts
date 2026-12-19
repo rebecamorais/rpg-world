@@ -37,11 +37,9 @@ function staticImporters(target: RegExp): string[] {
 }
 
 describe('heavy modules stay out of the eager graph', () => {
-  it('the Supabase browser client is imported statically only by the password reset form', () => {
+  it('the Supabase browser client is imported statically by nothing', () => {
     // usePartyChannel loads it with import() once a party's channel is wanted
-    expect(staticImporters(/(^|\/)supabase-browser$/)).toEqual([
-      'src/frontend/components/auth/ResetPasswordForm.tsx',
-    ]);
+    expect(staticImporters(/(^|\/)supabase-browser$/)).toEqual([]);
   });
 
   it('the effect drawings are imported statically by nothing the spellbook reaches', () => {
