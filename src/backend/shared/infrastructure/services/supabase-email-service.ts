@@ -39,8 +39,9 @@ export class SupabaseEmailService implements EmailService {
 
   /** Unlike the others, prints neither the address nor the link: whoever has the link can delete. */
   async sendAccountDeletionEmail(email: string, confirmLink: string, locale: string) {
+    const mail = await this.compose('accountDeletion', email, confirmLink, locale);
     try {
-      await this.send('accountDeletion', email, confirmLink, locale);
+      await this.transporter.sendMail(mail);
     } catch {
       console.warn('Warning: Could not send the account deletion email to local Inbucket.');
     }
@@ -55,12 +56,14 @@ export class SupabaseEmailService implements EmailService {
   }
 
   private async sendAndLog(kind: AuthEmailKind, email: string, link: string, locale: string) {
+    const mail = await this.compose(kind, email, link, locale);
+
     console.log(`\n--- DEVELOPMENT EMAIL: ${kind} (${locale}) ---`);
     console.log(`To: ${email}`);
     console.log(`Link: ${link}`);
 
     try {
-      await this.send(kind, email, link, locale);
+      await this.transporter.sendMail(mail);
       console.log('Status: Email sent to local Inbucket.');
     } catch (error) {
       console.warn('Warning: Could not connect to the local Inbucket SMTP server.');
@@ -70,13 +73,8 @@ export class SupabaseEmailService implements EmailService {
     console.log('-------------------------------------\n');
   }
 
-  private async send(kind: AuthEmailKind, email: string, link: string, locale: string) {
+  private async compose(kind: AuthEmailKind, email: string, link: string, locale: string) {
     const { subject, react } = await authEmail(kind, link, locale);
-    await this.transporter.sendMail({
-      from: this.fromEmail,
-      to: email,
-      subject,
-      html: await render(react),
-    });
+    return { from: this.fromEmail, to: email, subject, html: await render(react) };
   }
 }

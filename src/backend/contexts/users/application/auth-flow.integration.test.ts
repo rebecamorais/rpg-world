@@ -74,7 +74,7 @@ describe('Auth Flow (Integration)', () => {
     ).rejects.toMatchObject({ code: UserErrorCodes.UPDATE_PASSWORD_CURRENT_INVALID });
 
     await updatePasswordUseCase.execute({ ...account, currentPassword: oldPassword }, 'u', 'pt');
-    expect(sendPasswordChangedEmail).toHaveBeenCalledWith(uniqueEmail, 'u');
+    expect(sendPasswordChangedEmail).toHaveBeenCalledWith(uniqueEmail, 'u', 'pt');
 
     // The new password is the one that signs in now
     await expect(signInUseCase.execute(uniqueEmail, newPassword)).resolves.toBeUndefined();

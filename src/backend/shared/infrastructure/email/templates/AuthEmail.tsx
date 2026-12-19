@@ -30,7 +30,8 @@ export function AuthEmail({ locale, subject, text, link }: AuthEmailProps) {
       </Head>
       <Preview>{subject}</Preview>
       <Body style={main}>
-        <Container style={card}>
+        {/* Outlook ignores max-width and reads the attribute; the others follow the style */}
+        <Container width={500} style={card}>
           <Text style={brand}>RPG WORLD</Text>
           <Section style={content}>
             <Heading style={title}>{text.title}</Heading>
