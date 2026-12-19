@@ -1,3 +1,4 @@
+import type { Edition } from '../content/editions';
 import type { AttributeKey } from '../types';
 import { type GeneratedAction, type WeaponItem, generateActions } from './generated-actions';
 import type { SavedAction } from './saved-actions';
@@ -30,6 +31,8 @@ interface ActionContext {
   attributes: Record<AttributeKey, number>;
   /** The sheet's active weapon proficiencies, by id (`effectiveProficiencies`). */
   weaponProficiencies: readonly string[];
+  /** The edition of the Monk's Martial Arts when the sheet's class is Monk (`generateActions`). */
+  martialArts?: Edition | null;
 }
 
 /**

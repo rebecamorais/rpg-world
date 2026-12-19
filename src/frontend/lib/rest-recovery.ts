@@ -1,5 +1,5 @@
 import { type ResourceBox, recoveryOn } from '@shared/systems/dnd5e/class-resources';
-import { readHitDice } from '@shared/systems/dnd5e/hit-dice';
+import { longRestHitDice, readHitDice } from '@shared/systems/dnd5e/hit-dice';
 import { magicSystemOf } from '@shared/systems/dnd5e/magic-system';
 import { effectiveState } from '@shared/systems/dnd5e/sheet-values';
 import type { DnD5eCharacter } from '@shared/systems/dnd5e/types';
@@ -22,7 +22,7 @@ export function restRecovery(
     fields.hpCurrent = Math.max(character.hpCurrent ?? 0, character.hpMax ?? 0);
     items.push('full-hp');
 
-    const back = Math.max(1, Math.floor(character.level / 2));
+    const back = longRestHitDice(character.level, character.edition);
     const { die, spent } = readHitDice(character.hitDice, character.level);
     // From what the sheet shows: spent dice a lower level hides don't hold the recovery back
     const stillSpent = Math.max(effectiveState(spent, character.level) - back, 0);

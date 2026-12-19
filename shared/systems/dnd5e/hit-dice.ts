@@ -1,3 +1,4 @@
+import type { Edition } from './content/editions';
 import { effectiveState } from './sheet-values';
 
 export const HIT_DIE_OPTIONS = ['d6', 'd8', 'd10', 'd12'] as const;
@@ -63,4 +64,12 @@ export function hitDiceRemaining(
 export function hitDieSides(hitDice: HitDice | LegacyHitDice | undefined | null): number | null {
   const { die } = readHitDice(hitDice, 0);
   return die ? Number(die.slice(1)) : null;
+}
+
+/**
+ * Hit dice a long rest gives back at `level`. 2014 (SRD 5.1 "Resting"): half the total, minimum
+ * one. 2024 (SRD 5.2.1 "Long Rest"): all of them. A sheet without an edition follows 2014.
+ */
+export function longRestHitDice(level: number, edition: Edition | undefined): number {
+  return edition === '2024' ? level : Math.max(1, Math.floor(level / 2));
 }

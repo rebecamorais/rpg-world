@@ -831,7 +831,8 @@
     "recover": "Recuperar",
     "recoverHint": "Aplica de uma vez o que volta sozinho. O resto continua na lista.",
     "recovered": "{title}: recuperado",
-    "undo": "Desfazer"
+    "undo": "Desfazer",
+    "needsHp": "Você está com 0 PV. As regras pedem pelo menos 1 PV para começar um descanso longo, então confira se ele pode acontecer. Você ainda pode usar esta lista e o Recuperar."
   },
   "spellsDrawer": {
     "searchPlaceholder": "Buscar magia…",

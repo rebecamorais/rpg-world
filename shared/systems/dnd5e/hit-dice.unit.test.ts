@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { HIT_DIE_OPTIONS, hitDiceRemaining, hitDieSides, readHitDice } from './hit-dice';
+import {
+  HIT_DIE_OPTIONS,
+  hitDiceRemaining,
+  hitDieSides,
+  longRestHitDice,
+  readHitDice,
+} from './hit-dice';
 
 describe('readHitDice', () => {
   it('a sheet that never set hit dice has spent none', () => {
@@ -104,5 +110,25 @@ describe('hitDieSides', () => {
 
   it('covers every die a class can have', () => {
     expect(HIT_DIE_OPTIONS.map((die) => hitDieSides({ die, spent: 0 }))).toEqual([6, 8, 10, 12]);
+  });
+});
+
+describe('longRestHitDice', () => {
+  it('2014 gives back half the total, rounded down, minimum one (SRD 5.1, Resting)', () => {
+    expect(longRestHitDice(1, '2014')).toBe(1);
+    expect(longRestHitDice(3, '2014')).toBe(1);
+    expect(longRestHitDice(8, '2014')).toBe(4);
+    expect(longRestHitDice(9, '2014')).toBe(4);
+    expect(longRestHitDice(20, '2014')).toBe(10);
+  });
+
+  it('a sheet without an edition follows 2014', () => {
+    expect(longRestHitDice(8, undefined)).toBe(4);
+  });
+
+  it('2024 gives back all of them (SRD 5.2.1, Long Rest)', () => {
+    expect(longRestHitDice(1, '2024')).toBe(1);
+    expect(longRestHitDice(8, '2024')).toBe(8);
+    expect(longRestHitDice(20, '2024')).toBe(20);
   });
 });
