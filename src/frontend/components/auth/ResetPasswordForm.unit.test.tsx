@@ -6,20 +6,19 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import ResetPasswordForm from './ResetPasswordForm';
 
-const auth = {
-  exchangeCodeForSession: vi.fn(),
-  getSession: vi.fn(),
-  setSession: vi.fn(),
-  updateUser: vi.fn(),
-};
+const resetPassword = vi.fn();
 const replace = vi.fn();
 
-vi.mock('@lib/supabase-browser', () => ({ getSupabaseBrowserClient: () => ({ auth }) }));
+vi.mock('@frontend/hooks/useAuth', () => ({ useAuth: () => ({ resetPassword }) }));
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ replace }) }));
 
 const t = messages.resetPassword;
-const SESSION = { data: { session: { access_token: 'token' } } };
+
+/** The shape the API client throws for an error answer: the code is the message. */
+function apiError(code: string, status: number) {
+  return Object.assign(new Error(code), { status, code });
+}
 
 async function submit(password = 'new-password', confirm = password) {
   const user = userEvent.setup();
@@ -32,17 +31,7 @@ describe('ResetPasswordForm', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     window.history.replaceState(null, '', '/reset-password');
-    auth.getSession.mockResolvedValue(SESSION);
-    auth.updateUser.mockResolvedValue({ error: null });
-  });
-
-  it('ignora tokens de sessão no hash da URL (login CSRF)', async () => {
-    window.history.replaceState(null, '', '/reset-password#access_token=at&refresh_token=rt');
-    renderWithProviders(<ResetPasswordForm />);
-
-    await screen.findByLabelText(t.newPasswordLabel);
-    expect(auth.setSession).not.toHaveBeenCalled();
-    expect(auth.exchangeCodeForSession).not.toHaveBeenCalled();
+    resetPassword.mockResolvedValue(undefined);
   });
 
   // As on sign-up: the rule up front, not only as an error after sending
@@ -69,7 +58,7 @@ describe('ResetPasswordForm', () => {
     await submit();
 
     await waitFor(() => expect(replace).toHaveBeenCalledWith('/characters'));
-    expect(auth.updateUser).toHaveBeenCalledWith({ password: 'new-password' });
+    expect(resetPassword).toHaveBeenCalledWith('new-password');
     expect(toast.success).toHaveBeenCalledWith(t.changed);
     // No card telling someone already signed in to "log in"
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
@@ -81,7 +70,7 @@ describe('ResetPasswordForm', () => {
     await submit('new-password', 'different');
 
     expect(await screen.findByText(messages.common.passwordsDoNotMatch)).toBeInTheDocument();
-    expect(auth.updateUser).not.toHaveBeenCalled();
+    expect(resetPassword).not.toHaveBeenCalled();
   });
 
   it('explica o tamanho mínimo da senha, sem enviar', async () => {
@@ -90,22 +79,23 @@ describe('ResetPasswordForm', () => {
     await submit('short');
 
     expect(await screen.findByText('Password must be at least 8 characters.')).toBeInTheDocument();
-    expect(auth.updateUser).not.toHaveBeenCalled();
+    expect(resetPassword).not.toHaveBeenCalled();
   });
 
-  it('avisa quando a sessão do link terminou enquanto o form estava aberto', async () => {
+  it('avisa quando o link terminou enquanto o form estava aberto', async () => {
+    resetPassword.mockRejectedValue(apiError('auth_error_link_expired', 400));
     renderWithProviders(<ResetPasswordForm />);
-    await screen.findByLabelText(t.newPasswordLabel);
-    auth.getSession.mockResolvedValue({ data: { session: null } });
 
     await submit();
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(t.sessionNotFound);
-    expect(auth.updateUser).not.toHaveBeenCalled();
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      messages.common.errors.auth_error_link_expired,
+    );
+    expect(replace).not.toHaveBeenCalled();
   });
 
   it('traduz o erro de senha fraca do Supabase', async () => {
-    auth.updateUser.mockResolvedValue({ error: { code: 'weak_password', status: 422 } });
+    resetPassword.mockRejectedValue(apiError('auth_error_update_password_weak', 400));
     renderWithProviders(<ResetPasswordForm />);
 
     await submit();
@@ -121,10 +111,8 @@ describe('ResetPasswordForm', () => {
   });
 
   it('sem conexão, diz que é a conexão, não "erro desconhecido"', async () => {
-    // What supabase-js answers when fetch fails: an AuthRetryableFetchError with status 0
-    auth.updateUser.mockResolvedValue({
-      error: { name: 'AuthRetryableFetchError', message: 'Failed to fetch', status: 0 },
-    });
+    // What fetch rejects with when the request never reaches the server
+    resetPassword.mockRejectedValue(new TypeError('Failed to fetch'));
     renderWithProviders(<ResetPasswordForm />);
 
     await submit();
@@ -133,16 +121,5 @@ describe('ResetPasswordForm', () => {
       messages.common.errors.common_error_network,
     );
     expect(replace).not.toHaveBeenCalled();
-  });
-
-  it('sem conexão ao ler a sessão, também fala da conexão', async () => {
-    auth.getSession.mockRejectedValue(new TypeError('Failed to fetch'));
-    renderWithProviders(<ResetPasswordForm />);
-
-    await submit();
-
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      messages.common.errors.common_error_network,
-    );
   });
 });

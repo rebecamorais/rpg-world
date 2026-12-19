@@ -30,6 +30,9 @@ export const updatePasswordSchema = z.object({
   newPassword: newPassword,
 });
 
+// The proof is not in the body: it travels in its own httpOnly cookie
+export const resetPasswordSchema = z.object({ newPassword: newPassword });
+
 export const signUpSchema = z.object({
   email,
   password: newPassword,

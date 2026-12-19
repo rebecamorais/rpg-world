@@ -17,12 +17,17 @@ const ORIGIN = 'https://rpg.test';
 
 async function confirm(query: string) {
   const res = await GET(new Request(`${ORIGIN}/api/auth/confirm?${query}`));
-  return { status: res.status, location: res.headers.get('location') };
+  return {
+    status: res.status,
+    location: res.headers.get('location'),
+    cookie: res.cookies.get('rpgworld-recovery'),
+  };
 }
 
 describe('GET /api/auth/confirm', () => {
   beforeEach(() => {
     resetApi(null);
+    api.authApi.verifyEmailLink.mockResolvedValue({});
     reportError.mockReset();
   });
 
@@ -39,6 +44,34 @@ describe('GET /api/auth/confirm', () => {
 
     expect(location).toBe(`${ORIGIN}/reset-password`);
     expect(api.authApi.verifyEmailLink).toHaveBeenCalledWith('abc', 'recovery');
+  });
+
+  it('só o link de recuperação deixa o cookie da prova, httpOnly e curto', async () => {
+    api.authApi.verifyEmailLink.mockResolvedValue({ recoveryProof: 'the-proof' });
+
+    const { cookie } = await confirm('token_hash=abc&type=recovery');
+
+    expect(cookie).toMatchObject({
+      value: 'the-proof',
+      httpOnly: true,
+      sameSite: 'lax',
+      path: '/',
+      maxAge: 900,
+    });
+  });
+
+  it.each(['signup', 'magiclink'])('o link %s não deixa cookie de prova', async (type) => {
+    const { cookie } = await confirm(`token_hash=abc&type=${type}`);
+
+    expect(cookie).toBeUndefined();
+  });
+
+  it('um link que não vale não deixa cookie de prova', async () => {
+    api.authApi.verifyEmailLink.mockRejectedValue(new UserError(UserErrorCodes.AUTH_LINK_EXPIRED));
+
+    const { cookie } = await confirm('token_hash=abc&type=recovery');
+
+    expect(cookie).toBeUndefined();
   });
 
   it('entra com o link mágico e leva para os personagens', async () => {
