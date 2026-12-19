@@ -23,8 +23,11 @@ vi.mock('@frontend/lib/crop-image', () => ({
   cropImage: vi.fn(async () => new File(['small'], 'image.webp', { type: 'image/webp' })),
 }));
 
-vi.mock('@frontend/hooks/useClassResources', () => ({
-  useClassResources: () => ({ content: null, isLoading: false }),
+vi.mock('@frontend/hooks/useClassResources', async () => ({
+  ...(await import('@tests/helpers/class-hooks')).classHooks(() => ({
+    content: null,
+    isLoading: false,
+  })),
 }));
 
 // The AC reads what is equipped; the image tests stub fetch

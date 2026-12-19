@@ -42,8 +42,10 @@ vi.mock('@frontend/context/CharacterContext', () => ({
 vi.mock('@frontend/hooks/useInventory', () => ({
   useInventory: () => ({ inventory: demoData.inventories.mirela }),
 }));
-vi.mock('@frontend/hooks/useClassResources', () => ({
-  useClassResources: () => ({ content: demoData.classes['2014:druid'] }),
+vi.mock('@frontend/hooks/useClassResources', async () => ({
+  ...(await import('@tests/helpers/class-hooks')).classHooks(() => ({
+    content: demoData.classes['2014:druid'],
+  })),
 }));
 vi.mock('@frontend/hooks/useItems', () => ({
   useItems: () => ({ byKey: new Map(), list: [], isLoading: false }),

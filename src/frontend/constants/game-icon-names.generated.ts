@@ -74,6 +74,7 @@ export const GAME_ICON_NAMES: ReadonlySet<string> = new Set([
   'horse-head',
   'invisible',
   'ivory-tusks',
+  'join',
   'key',
   'knapsack',
   'leather-armor',

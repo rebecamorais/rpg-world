@@ -1,5 +1,7 @@
 import type { DraftPatch } from '@frontend/hooks/useDraft';
 
+import { type ClassLevel, classLevelsText, totalLevel } from '@shared/systems/dnd5e/class-levels';
+import type { ClassId } from '@shared/systems/dnd5e/class-match';
 import type {
   CustomResource,
   ResourceOverrides,
@@ -86,6 +88,25 @@ export const setHitDiceSpent =
  * and going back up brings the sheet back as it was.
  */
 export const setLevel = (level: number): Patch => ({ level });
+
+/** The levels apart, with the total and the class text that follow them. */
+export const setClassLevels = (
+  classLevels: ClassLevel[],
+  labelOf: (classId: ClassId) => string,
+): Patch => ({
+  classLevels,
+  level: totalLevel(classLevels),
+  class: classLevelsText(classLevels, labelOf),
+});
+
+/**
+ * One level for everything again. The class text, the resources and the picks stay, and the first
+ * class's subclass goes back to the sheet's one field.
+ */
+export const joinClassLevels = (): Patch => (sheet) => ({
+  classLevels: undefined,
+  subclass: sheet.classLevels?.[0]?.subclass ?? sheet.subclass,
+});
 
 /** Hit dice left to spend, between 0 and the level. A sheet that never set them has them all. */
 export const hitDiceAvailable = (c: Pick<DnD5eCharacter, 'hitDice' | 'level'>) =>

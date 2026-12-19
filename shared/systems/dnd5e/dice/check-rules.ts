@@ -17,9 +17,9 @@ interface RuleContext {
   /** Absent on sheets that never chose one: 2014 (`editionSource`). */
   edition?: Edition;
   /**
-   * The character's level, which the sheet keeps as its one class's level. Feature levels are
-   * compared with it, so a future multiclass sheet must pass each class's features already
-   * filtered by that class's level (and the total level only for the proficiency bonus).
+   * The character's level, for the proficiency bonus. Feature levels are compared with it, so a
+   * multiclass sheet passes each class's features already filtered by that class's level
+   * (`sheetRules` does).
    */
   level: number;
   /** The class and subclass features of the sheet's class. */

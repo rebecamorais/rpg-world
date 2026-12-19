@@ -12,7 +12,8 @@ import {
 import type { SavedAction } from '../actions/saved-actions';
 import { type ClassChoiceSelections } from '../class-choices';
 import { classDefaults, effectiveSavingThrows } from '../class-defaults';
-import { type ClassId, matchClassId, matchClassIds } from '../class-match';
+import { type ClassLevel, type SheetClass, classesOf, isMulticlass } from '../class-levels';
+import type { ClassId } from '../class-match';
 import { type ClassContent, type ResourceState, matchSubclass } from '../class-resources';
 import { ATTRIBUTE_KEYS } from '../constants';
 import { SKILLS_CATALOG, type SkillKey } from '../constants/skill';
@@ -45,8 +46,10 @@ export interface RollSheet {
   level: number;
   /** The SRD class the class field names (`matchClassId`), or null. */
   classId: ClassId | null;
-  /** The class field names more than one SRD class ("Mago/Clérigo"): a multiclass in free text. */
+  /** More than one class: named in the text ("Mago/Clérigo") or with their levels apart. */
   multiclass?: boolean;
+  /** Each class at its own level, when the sheet keeps them apart; `classId` is the first. */
+  classes?: SheetClass[];
   subclass?: string;
   race?: string;
   attributes: Record<AttributeKey, number>;
@@ -79,6 +82,7 @@ export interface RollSheetSource {
   level: number;
   class: string;
   subclass?: string;
+  classLevels?: ClassLevel[];
   race?: string;
   attributes: Record<AttributeKey, number>;
   savingThrowProficiencies: Partial<Record<AttributeKey, boolean>>;
@@ -101,12 +105,15 @@ export interface RollSheetSource {
 
 /** The roll sheet of a sheet's fields, with the class resolved once, by the system's matcher. */
 export function rollSheetOf(source: RollSheetSource): RollSheet {
+  const classes = classesOf(source);
+  const [{ classId, subclass }] = classes;
   return {
     ...(source.edition && { edition: source.edition }),
     level: source.level,
-    classId: matchClassId(source.class),
-    ...(matchClassIds(source.class).length > 1 && { multiclass: true }),
-    ...(source.subclass && { subclass: source.subclass }),
+    classId,
+    ...(isMulticlass(source) && { multiclass: true }),
+    ...(classes.length > 1 && { classes }),
+    ...(subclass && { subclass }),
     ...(source.race && { race: source.race }),
     // A sheet's DTO only has the scores someone set; the entity reads a missing one as 10
     attributes: Object.fromEntries(
@@ -211,14 +218,26 @@ function partTag(part: CheckPart): { tag: string; label: string } {
   }
 }
 
-/** What the rules read from a sheet: its edition, its class's features at its level, its saves. */
+/**
+ * What the rules read from a sheet: its edition, its classes' features and its saves. With the
+ * levels apart, a feature counts by the level of the class that gives it, and only the proficiency
+ * bonus follows the total. `content`, the defaults and the saves are the initial class's.
+ */
 export function sheetRules(sheet: RollSheet, classes: ClassLookup) {
   const ruleEdition: Edition = sheet.edition ?? '2014';
-  const content = sheet.classId ? classes.resources(ruleEdition, sheet.classId) : null;
-  const subclass = content ? matchSubclass(content, sheet.subclass) : null;
-  const features = content
-    ? [...content.features, ...(subclass ? content.subclassFeatures : [])]
-    : [];
+  const own: SheetClass[] = sheet.classes ?? [
+    { classId: sheet.classId, level: sheet.level, subclass: sheet.subclass },
+  ];
+  const [main, ...others] = own.map(({ classId, level, subclass }) => {
+    const content = classId ? classes.resources(ruleEdition, classId) : null;
+    const subclassId = content ? matchSubclass(content, subclass) : null;
+    const features = content
+      ? [...content.features, ...(subclassId ? content.subclassFeatures : [])]
+      : [];
+    return { content, subclassId, level, features: features.filter((f) => f.level <= level) };
+  });
+  const { content, subclassId, level: classLevel } = main;
+  const features = [main, ...others].flatMap((entry) => entry.features);
   const attributes = Object.fromEntries(
     ATTRIBUTE_KEYS.map((key) => [key, sheet.attributes[key]]),
   ) as Record<AttributeKey, number>;
@@ -227,7 +246,9 @@ export function sheetRules(sheet: RollSheet, classes: ClassLookup) {
   return {
     rules: { edition: sheet.edition, level: sheet.level, features },
     content,
-    subclassId: subclass,
+    subclassId,
+    /** The level in the initial class: the sheet's own, unless the levels are apart. */
+    classLevel,
     defaults,
     attributes,
     saves,

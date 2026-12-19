@@ -1,4 +1,4 @@
-import { matchClassIds } from './class-match';
+import { isMulticlass } from './class-levels';
 import { pactMagic } from './class-progression';
 import { type ClassResourcesContent, type Recovery, type ResourceState } from './class-resources';
 import type { Edition } from './content/editions';
@@ -21,7 +21,14 @@ import type { DnD5eCharacter } from './types';
 
 type Sheet = Pick<
   DnD5eCharacter,
-  'class' | 'edition' | 'level' | 'resources' | 'spellSlots' | 'spellPoints' | 'spellcastingSystem'
+  | 'class'
+  | 'classLevels'
+  | 'edition'
+  | 'level'
+  | 'resources'
+  | 'spellSlots'
+  | 'spellPoints'
+  | 'spellcastingSystem'
 >;
 type Patch = Partial<Pick<DnD5eCharacter, 'resources' | 'spellSlots'>>;
 
@@ -97,9 +104,9 @@ function rowOf(sheet: Pick<Sheet, 'spellSlots'>, spellLevel: number) {
 
 /**
  * What the class gives: the level, how many, and when they come back. Null for a class with no Pact
- * Magic, a sheet with no edition (it follows nothing) or content of another one, and a class field
- * that names more than one class: the sheet doesn't say the level in each, so a multiclass
- * character's slots stay by hand, in `spellSlots`.
+ * Magic, a sheet with no edition (it follows nothing) or content of another one, and a sheet of
+ * more than one class: its slots stay by hand, in `spellSlots`, until the app knows the multiclass
+ * magic (phase 4 of the multiclass plan).
  */
 function pactRule(
   { edition, level, multiclass }: Pick<Sheet, 'edition' | 'level'> & { multiclass: boolean },
@@ -120,7 +127,7 @@ function pactRule(
 
 /** The sheet's pact slots; null when its class gives none, or when it tracks spell points instead. */
 export function pactSlotsOf(sheet: Sheet, content: ClassResourcesContent | null): PactSlots | null {
-  const rule = pactRule({ ...sheet, multiclass: matchClassIds(sheet.class).length > 1 }, content);
+  const rule = pactRule({ ...sheet, multiclass: isMulticlass(sheet) }, content);
   if (!rule || magicSystemOf(sheet) === 'points') return null;
   const saved = readState(sheet, rule.key);
   const max = saved?.max ?? rule.classMax;
@@ -161,10 +168,10 @@ export const sheetMagicSystem = (sheet: Sheet, pact: PactSlots | null): MagicSys
 
 /** What a new sheet of this class and edition starts with: its pact slots, all available. */
 export function initialPactState(
-  sheet: Pick<Sheet, 'class' | 'edition' | 'level'>,
+  sheet: Pick<Sheet, 'class' | 'classLevels' | 'edition' | 'level'>,
   content: ClassResourcesContent | null,
 ): Record<string, ResourceState> | undefined {
-  const rule = pactRule({ ...sheet, multiclass: matchClassIds(sheet.class).length > 1 }, content);
+  const rule = pactRule({ ...sheet, multiclass: isMulticlass(sheet) }, content);
   return rule ? { [rule.key]: { used: 0 } } : undefined;
 }
 

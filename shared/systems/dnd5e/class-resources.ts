@@ -266,8 +266,42 @@ export function listResourceBoxes(input: BoxesInput): EditableResourceBox[] {
 
 /** The boxes the sheet shows and the rest checklist reads: the listed ones the player didn't hide. */
 export function buildResourceBoxes(input: BoxesInput): ResourceBox[] {
-  return listResourceBoxes(input).flatMap(({ hidden, base: _, ...box }) => (hidden ? [] : [box]));
+  return shownBoxes(listResourceBoxes(input));
 }
+
+/** A class of the sheet, with its content, for `listSheetBoxes`. */
+export type ClassBoxes = Pick<BoxesInput, 'content' | 'subclassId' | 'level'>;
+
+const CHANNEL_DIVINITY = /^class:[a-z0-9-]+:channel-divinity$/;
+
+/**
+ * The boxes of every class of the sheet, each at the level of its own class, then the player's own.
+ * Channel Divinity from two classes isn't added up in 2014 (SRD 5.1, "Multiclassing": another class
+ * gives its effects, not another use), so the box with the most uses stands for both.
+ */
+export function listSheetBoxes(
+  classes: ClassBoxes[],
+  sheet: Pick<BoxesInput, 'attributes' | 'state'> & { edition?: Edition },
+): EditableResourceBox[] {
+  const { edition, ...common } = sheet;
+  const isOwn = (box: EditableResourceBox) => box.key.startsWith(CUSTOM_PREFIX);
+  const boxes = classes.flatMap((own) =>
+    listResourceBoxes({ ...own, ...common }).filter((box) => !isOwn(box)),
+  );
+  const channels = edition === '2024' ? [] : boxes.filter((box) => CHANNEL_DIVINITY.test(box.key));
+  const most = channels.reduce<EditableResourceBox | null>(
+    (best, box) => (best && (best.base?.max ?? 0) >= (box.base?.max ?? 0) ? best : box),
+    null,
+  );
+  return [
+    ...boxes.filter((box) => box === most || !channels.includes(box)),
+    ...listResourceBoxes({ content: null, subclassId: null, level: 0, ...common }),
+  ];
+}
+
+/** Those the sheet shows and the rest checklist reads: without the ones the player hid. */
+export const shownBoxes = (boxes: EditableResourceBox[]): ResourceBox[] =>
+  boxes.flatMap(({ hidden, base: _, ...box }) => (hidden ? [] : [box]));
 
 /** The three recoveries a box can be set to. A class box may follow finer rules until it is. */
 export const REST_CHOICES = ['short', 'long', 'none'] as const;

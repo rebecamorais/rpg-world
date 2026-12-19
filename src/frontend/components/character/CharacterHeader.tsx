@@ -32,9 +32,11 @@ import { setLevel } from '@frontend/lib/character-sheet-updates';
 import { CharacterClass } from '@frontend/types/spells';
 
 import { getProficiencyBonus } from '@shared/systems/dnd5e/calculations';
+import { isMulticlass, separateLevels } from '@shared/systems/dnd5e/class-levels';
 
 import { ImageViewerDialog } from '../shared/ImageViewerDialog';
 import { AdjustableAvatarViewer } from './AdjustableAvatarViewer';
+import { ClassLevelsField, ClassLevelsInvite } from './identity/dnd5e/ClassLevels';
 import { SheetFieldset } from './sheet/SheetFieldset';
 
 /** Same limit as the API's character schema, so a save never fails on length. */
@@ -74,6 +76,7 @@ function ReadOnlyIdentity({
   progress,
   race,
   characterClass,
+  multiclass,
   background,
   alignment,
 }: {
@@ -84,6 +87,8 @@ function ReadOnlyIdentity({
   progress: number;
   race: string | undefined;
   characterClass: string | undefined;
+  /** More than one class: the text says them all, where the list would show only the first. */
+  multiclass: boolean;
   background: string | undefined;
   alignment: string | undefined;
 }) {
@@ -93,7 +98,7 @@ function ReadOnlyIdentity({
   // A listed option (or old free text that matches one, like "Mago") in the reader's language,
   // the same one the select would show; the player's own text as typed
   const raceId = choices.raceOf(race);
-  const classId = choices.classOf(characterClass);
+  const classId = multiclass ? null : choices.classOf(characterClass);
   const backgroundId = choices.backgroundOf(background);
   const alignmentId = choices.alignmentOf(alignment);
 
@@ -140,6 +145,7 @@ function ReadOnlyIdentity({
 }
 
 export default function CharacterHeader() {
+  const character = useLoadedCharacter();
   const {
     name,
     class: classNameStr,
@@ -149,7 +155,8 @@ export default function CharacterHeader() {
     alignment,
     xp = 0,
     avatarUrl,
-  } = useLoadedCharacter();
+  } = character;
+  const levels = separateLevels(character);
   const { update } = useCharacterActions();
   const { id } = useCharacterMeta();
   // Read only (the GM, the party's sheet panel): the identity as text, nothing to customize
@@ -179,7 +186,10 @@ export default function CharacterHeader() {
   // and reading who the character is never edits it
   const summary = [
     // With no class, a bare "3" would say nothing
-    [choices.classLabel(classNameStr) || t('level'), level].join(' '),
+    // With the levels apart the text has each one, and the total goes after it
+    ...(levels
+      ? [classNameStr, `${t('level')} ${level}`]
+      : [[choices.classLabel(classNameStr) || t('level'), level].join(' ')]),
     choices.raceLabel(race),
   ]
     .filter(Boolean)
@@ -259,6 +269,8 @@ export default function CharacterHeader() {
           </div>
         </div>
 
+        {!readOnly && <ClassLevelsInvite />}
+
         {/* The fields only: the image can be viewed on a read-only sheet too. Closed, they are gone,
             not just hidden: an invalid one left behind would hold the whole sheet's save unseen */}
         <div id="char-identity" className="min-w-0" hidden={!identityOpen}>
@@ -271,6 +283,7 @@ export default function CharacterHeader() {
               progress={progress}
               race={race}
               characterClass={classNameStr}
+              multiclass={isMulticlass(character)}
               background={background}
               alignment={alignment}
             />
@@ -296,16 +309,26 @@ export default function CharacterHeader() {
                   {/* Level & PB Row: wraps on a narrow card, so the bonus is never cut off */}
                   <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
                     <div className="flex shrink-0 items-center gap-2">
-                      <FieldLabel htmlFor="char-level">{t('level')}</FieldLabel>
-                      <NumberStepper
-                        id="char-level"
-                        min={1}
-                        max={20}
-                        value={level || 1}
-                        onChange={(val) => update(setLevel(val))}
-                        size="sm"
-                        containerClassName="py-0 gap-2"
-                      />
+                      {levels ? (
+                        // The sum of the classes: it changes with them, in the dialog
+                        <>
+                          <span className="text-label text-muted-foreground">{t('level')}</span>
+                          <span className="text-heading tabular-nums">{format.number(level)}</span>
+                        </>
+                      ) : (
+                        <>
+                          <FieldLabel htmlFor="char-level">{t('level')}</FieldLabel>
+                          <NumberStepper
+                            id="char-level"
+                            min={1}
+                            max={20}
+                            value={level || 1}
+                            onChange={(val) => update(setLevel(val))}
+                            size="sm"
+                            containerClassName="py-0 gap-2"
+                          />
+                        </>
+                      )}
                     </div>
 
                     <div className="flex flex-1 items-center gap-2">
@@ -365,22 +388,26 @@ export default function CharacterHeader() {
                     otherLabel={t('otherOption')}
                     otherPlaceholder={t('raceOtherPlaceholder')}
                   />
-                  <ChoiceSelect
-                    id="char-class"
-                    maxLength={TEXT_MAX}
-                    label={t('class')}
-                    value={classNameStr || ''}
-                    matched={choices.classOf(classNameStr)}
-                    options={Object.values(CharacterClass).map((value) => ({
-                      value,
-                      label: choices.classLabelOf(value),
-                      icon: CLASS_ICONS[value],
-                    }))}
-                    onChange={(value) => update({ class: value })}
-                    placeholder={t('classPlaceholder')}
-                    otherLabel={t('otherOption')}
-                    otherPlaceholder={t('classOtherPlaceholder')}
-                  />
+                  {levels ? (
+                    <ClassLevelsField />
+                  ) : (
+                    <ChoiceSelect
+                      id="char-class"
+                      maxLength={TEXT_MAX}
+                      label={t('class')}
+                      value={classNameStr || ''}
+                      matched={choices.classOf(classNameStr)}
+                      options={Object.values(CharacterClass).map((value) => ({
+                        value,
+                        label: choices.classLabelOf(value),
+                        icon: CLASS_ICONS[value],
+                      }))}
+                      onChange={(value) => update({ class: value })}
+                      placeholder={t('classPlaceholder')}
+                      otherLabel={t('otherOption')}
+                      otherPlaceholder={t('classOtherPlaceholder')}
+                    />
+                  )}
                   <ChoiceSelect
                     id="char-background"
                     maxLength={TEXT_MAX}

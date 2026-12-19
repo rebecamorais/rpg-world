@@ -11,10 +11,12 @@ import type { DnD5eCharacter } from '@shared/systems/dnd5e/types';
 import CombatStatsSection from './CombatStatsSection';
 
 const loaded = vi.hoisted(() => ({ content: null as unknown }));
-vi.mock('@frontend/hooks/useClassResources', () => ({
-  useClassResources: (edition: unknown, classId: string | null) => ({
-    content: edition && classId ? loaded.content : null,
-  }),
+vi.mock('@frontend/hooks/useClassResources', async () => ({
+  ...(await import('@tests/helpers/class-hooks')).classHooks(
+    (edition: unknown, classId: string | null) => ({
+      content: edition && classId ? loaded.content : null,
+    }),
+  ),
 }));
 
 /** The barbarian as the content API sends it, with only what the class defaults and the rules read. */

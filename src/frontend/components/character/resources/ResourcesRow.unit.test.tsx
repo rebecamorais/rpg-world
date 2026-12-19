@@ -31,10 +31,12 @@ vi.mock('next/navigation', () => ({
 }));
 
 const loaded = vi.hoisted(() => ({ content: null as { classId: string } | null }));
-vi.mock('@frontend/hooks/useClassResources', () => ({
-  useClassResources: (edition: unknown, classId: string | null) => ({
-    content: edition && classId && loaded.content?.classId === classId ? loaded.content : null,
-  }),
+vi.mock('@frontend/hooks/useClassResources', async () => ({
+  ...(await import('@tests/helpers/class-hooks')).classHooks(
+    (edition: unknown, classId: string | null) => ({
+      content: edition && classId && loaded.content?.classId === classId ? loaded.content : null,
+    }),
+  ),
   classResourcesQuery: (...key: unknown[]) => ({
     queryKey: ['class-resources', ...key],
     queryFn: async () => loaded.content,

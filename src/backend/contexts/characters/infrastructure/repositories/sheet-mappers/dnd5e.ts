@@ -1,5 +1,6 @@
 import type { SavedAction } from '@shared/systems/dnd5e/actions/saved-actions';
 import type { ClassChoiceSelections } from '@shared/systems/dnd5e/class-choices';
+import type { ClassLevel } from '@shared/systems/dnd5e/class-levels';
 import type { ResourceState } from '@shared/systems/dnd5e/class-resources';
 import type { Edition } from '@shared/systems/dnd5e/content/editions';
 import { type HitDice, type LegacyHitDice, readHitDice } from '@shared/systems/dnd5e/hit-dice';
@@ -60,6 +61,7 @@ export const dnd5eSheetMapper: SheetMapper = {
       resources: dndData.resources as Record<string, ResourceState> | undefined,
       classChoices: dndData.classChoices as ClassChoiceSelections | undefined,
       dismissedChoices: dndData.dismissedChoices as string[] | undefined,
+      classLevels: dndData.classLevels as ClassLevel[] | undefined,
       // Checked when saved; read back as stored, so nothing a person saved is reinterpreted
       actions: dndData.actions as SavedAction[] | undefined,
       hiddenActions: dndData.hiddenActions as string[] | undefined,
