@@ -590,6 +590,7 @@
       },
       "notEquippedHint": "Shown in battle only while the item is equipped.",
       "notProficient": "Not proficient with this weapon.",
+      "attunementBonus": "+{bonus} to attack and damage if you are attuned. Not applied.",
       "hiddenTag": "hidden",
       "replacedBy": "replaced by {name}",
       "adjust": "Adjust",
@@ -2229,6 +2230,7 @@
     "warnings": {
       "weapon-not-proficient": "Not proficient with this weapon: the proficiency bonus isn’t added.",
       "weapon-property-not-applied": "{property}: may give disadvantage on this attack. Not applied.",
+      "weapon-bonus-not-applied": "+{bonus} with this weapon only if you are attuned to it. Not applied.",
       "crit-range-not-applied": "Your critical range ({from}–20) only counts for weapons and Unarmed Strike: this roll used 20.",
       "condition-not-applied": "{condition}: {effect}. Not applied.",
       "remarkable-athlete-advantage": "Remarkable Athlete gives advantage on this roll. Pick advantage before rolling.",

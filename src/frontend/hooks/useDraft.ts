@@ -11,22 +11,72 @@ export const resolvePatch = <T>(patch: DraftPatch<T>, draft: T): Partial<T> =>
 
 type Edits<T> = Partial<T> | null;
 
+/** The pending edits and the server copy they were made on (see `rebase`). */
+interface DraftEdits<T> {
+  edits: Edits<T>;
+  base: T | undefined;
+}
+
 type DraftAction<T> =
   | { type: 'update'; patch: DraftPatch<T>; base: T }
-  | { type: 'commit'; saved: Edits<T> }
+  | { type: 'commit'; saved: Edits<T>; base: T }
   | { type: 'saved'; patch: DraftPatch<T>; saved: Partial<T>; base: T }
   | { type: 'discard' };
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
-function reducer<T>(edits: Edits<T>, action: DraftAction<T>): Edits<T> {
+const isMap = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** How deep maps merge: the map's entries (a skill, a spell level) and each entry's own fields. */
+const MERGE_DEPTH = 2;
+
+/**
+ * An edited value on top of a newer server copy. An edit of a map carries the whole map, so what
+ * it did not change (compared with `base`, the copy it was made on) comes from the server: else it
+ * would undo what another device saved in the same map. Changed on both sides, the edit stays.
+ */
+export function mergeEdit(
+  base: unknown,
+  edit: unknown,
+  server: unknown,
+  depth = MERGE_DEPTH,
+): unknown {
+  if (depth === 0 || !isMap(edit) || !isMap(server)) return same(edit, base) ? server : edit;
+  const before = isMap(base) ? base : {};
+  const merged: Record<string, unknown> = {};
+  for (const key of new Set([...Object.keys(server), ...Object.keys(edit)])) {
+    const value = mergeEdit(before[key], edit[key], server[key], depth - 1);
+    if (value !== undefined) merged[key] = value;
+  }
+  return merged;
+}
+
+/** The edits moved from the server copy they were made on to the one there is now. */
+function rebase<T>({ edits, base }: DraftEdits<T>, server: T | undefined): Edits<T> {
+  if (!edits || !base || !server || base === server) return edits;
+  const moved: Partial<T> = {};
+  for (const [key, value] of Object.entries(edits) as [keyof T, T[keyof T]][]) {
+    moved[key] =
+      isMap(value) && isMap(server[key])
+        ? (mergeEdit(base[key], value, server[key]) as T[keyof T])
+        : value;
+  }
+  return moved;
+}
+
+function reducer<T>(state: DraftEdits<T>, action: DraftAction<T>): DraftEdits<T> {
+  if (action.type === 'discard') return { edits: null, base: undefined };
+  // On the same copy as the action, so unchanged parts of an edited map don't count as edits
+  const { base } = action;
+  const edits = rebase(state, base);
   switch (action.type) {
     case 'update': {
-      const patch = resolvePatch(action.patch, { ...action.base, ...edits });
-      return { ...edits, ...patch };
+      const patch = resolvePatch(action.patch, { ...base, ...edits });
+      return { edits: { ...edits, ...patch }, base };
     }
     case 'commit': {
-      if (edits === action.saved || !edits) return null;
+      if (edits === action.saved || !edits) return { edits: null, base: undefined };
       // Keeps what the user typed while the save was in flight. Compared by value: a background
       // save landing meanwhile rebuilds the edits object without changing what is in it
       const saved: Partial<T> = action.saved ?? {};
@@ -34,34 +84,38 @@ function reducer<T>(edits: Edits<T>, action: DraftAction<T>): Edits<T> {
       for (const [key, value] of Object.entries(edits) as [keyof T, T[keyof T]][]) {
         if (!(key in saved) || !same(value, saved[key])) rest[key] = value;
       }
-      return Object.keys(rest).length > 0 ? rest : null;
+      return Object.keys(rest).length > 0
+        ? { edits: rest, base }
+        : { edits: null, base: undefined };
     }
     case 'saved': {
-      if (!edits) return edits;
+      if (!edits) return state;
       // A saved field that was also edited keeps the edit, with the patch applied on top of it
       // (a hit die tap keeps the unsaved die). It stops being an edit once it matches what was saved
-      const rebased = resolvePatch(action.patch, { ...action.base, ...edits });
+      const rebased = resolvePatch(action.patch, { ...base, ...edits });
       const rest: Partial<T> = {};
       for (const [key, value] of Object.entries(edits) as [keyof T, T[keyof T]][]) {
         if (!(key in action.saved)) rest[key] = value;
         else if (!same(rebased[key], action.saved[key])) rest[key] = rebased[key];
       }
-      return Object.keys(rest).length > 0 ? rest : null;
+      return Object.keys(rest).length > 0
+        ? { edits: rest, base }
+        : { edits: null, base: undefined };
     }
-    case 'discard':
-      return null;
   }
 }
 
 /**
  * Local edits on top of server data. The draft is derived (server data + edits), so a refetch
  * shows up right away without overwriting what the user changed, and `update` / `commit` /
- * `discard` keep the same identity across renders.
+ * `discard` keep the same identity across renders. In an edited map only what was changed is kept
+ * over a refetch (see `mergeEdit`).
  * `latest` (stable) reads the server data now, for a save made right after another one landed and
  * before the render that shows it.
  */
 export function useDraft<T extends object>(server: T | undefined, latest?: () => T | undefined) {
-  const [edits, dispatch] = useReducer(reducer<T>, null);
+  const [state, dispatch] = useReducer(reducer<T>, { edits: null, base: undefined });
+  const edits = useMemo(() => rebase(state, server), [state, server]);
 
   const draft = useMemo(() => (server ? ({ ...server, ...edits } as T) : null), [server, edits]);
 
@@ -91,7 +145,7 @@ export function useDraft<T extends object>(server: T | undefined, latest?: () =>
       const saved = editsRef.current;
       if (!base) return;
       await persist({ ...base, ...saved } as T, saved ?? {}, base);
-      dispatch({ type: 'commit', saved });
+      dispatch({ type: 'commit', saved, base });
     },
     [readBase],
   );

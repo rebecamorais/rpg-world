@@ -590,6 +590,7 @@
       },
       "notEquippedHint": "Na Batalha, só com o item equipado.",
       "notProficient": "Sem proficiência nesta arma.",
+      "attunementBonus": "+{bonus} no ataque e no dano com a sintonização. Não aplicado.",
       "hiddenTag": "oculta",
       "replacedBy": "substituída por {name}",
       "adjust": "Ajustar",
@@ -2229,6 +2230,7 @@
     "warnings": {
       "weapon-not-proficient": "Sem proficiência nesta arma: o bônus de proficiência não entra.",
       "weapon-property-not-applied": "{property}: pode dar desvantagem neste ataque. Não aplicado.",
+      "weapon-bonus-not-applied": "+{bonus} com esta arma, só com a sintonização. Não aplicado.",
       "crit-range-not-applied": "Sua faixa de crítico ({from}–20) só vale para armas e Ataque Desarmado: esta rolagem usou 20.",
       "condition-not-applied": "{condition}: {effect}. Não aplicado.",
       "remarkable-athlete-advantage": "Atleta Extraordinário dá vantagem nesta rolagem. Escolha vantagem antes de rolar.",

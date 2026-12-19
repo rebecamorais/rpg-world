@@ -76,6 +76,18 @@ describe('pay', () => {
     expect(result).toMatchObject({ change: purse({ gp: 9, sp: 9, cp: 9 }) });
   });
 
+  it('pays exactly what the purse holds: empty purse, no change', () => {
+    expect(pay(purse({ gp: 10 }), 10, 'gp')).toMatchObject({
+      ok: true,
+      change: purse({}),
+      after: purse({}),
+    });
+  });
+
+  it('pays exactly what the purse holds in smaller coins', () => {
+    expect(pay(purse({ cp: 10, sp: 9 }), 1, 'gp')).toMatchObject({ ok: true, after: purse({}) });
+  });
+
   it('diz quanto falta, em cobre, quando o dinheiro não dá', () => {
     expect(pay(purse({ gp: 4, sp: 5 }), 5, 'gp')).toEqual({ ok: false, missing: 50 });
   });
