@@ -203,3 +203,7 @@ Uma linha na lista do Homebrew e no cartão aberto da magia (ficha e busca): "Sa
 O aviso de conflito diz qual parte mudou: ataque ou salvaguarda, dano e cura, dardos, ou o resto.
 
 Sem migração.
+
+### O tipo de dano da magia concorda com a mecânica
+
+O `damageType` de cima de cada magia (o filtro de dano usa) vem do 5.1 curado e não era conferido com o bloco. Sete discordavam do texto do SRD: Tempestade de Vingança e Muralha de Vento nas duas edições (tinham `null` e causam dano de trovão e de concussão), Invocar Feérico e Contágio de 2024 (psíquico e necrótico) e Raio do Enfraquecimento de 2014 (tinha `force`, mas a magia não causa dano). O importador agora fixa o tipo pela primeira linha de dano do bloco quando o tipo curado não é de nenhuma delas (`mainDamageType`, em `scripts/content/5etools-spells.ts`) e tem uma lista curta de magias sem tipo; o `spell-mechanics.unit.test.ts` falha se um arquivo voltar a discordar. Magia com dano só depois ou condicional (sem linha de dano, com `partial`) mantém o tipo curado.

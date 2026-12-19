@@ -1320,7 +1320,7 @@
     "ritual": false,
     "isScaling": false,
     "materialCost": 0,
-    "damageType": null,
+    "damageType": "psychic",
     "spellCategory": "utility",
     "bgStyleId": "dots-space",
     "mechanics": {
@@ -1413,7 +1413,7 @@
     "ritual": false,
     "isScaling": false,
     "materialCost": 0,
-    "damageType": null,
+    "damageType": "necrotic",
     "spellCategory": "utility",
     "bgStyleId": "dots-space",
     "mechanics": {
@@ -6570,7 +6570,7 @@
     "ritual": false,
     "isScaling": false,
     "materialCost": 0,
-    "damageType": null,
+    "damageType": "thunder",
     "spellCategory": "utility",
     "bgStyleId": "dots-space",
     "mechanics": {
@@ -7424,7 +7424,7 @@
     "ritual": false,
     "isScaling": false,
     "materialCost": 0,
-    "damageType": null,
+    "damageType": "bludgeoning",
     "spellCategory": "utility",
     "bgStyleId": "dots-space",
     "mechanics": {

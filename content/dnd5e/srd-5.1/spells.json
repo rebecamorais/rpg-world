@@ -5168,7 +5168,7 @@
     "ritual": false,
     "isScaling": false,
     "materialCost": 0,
-    "damageType": "force",
+    "damageType": null,
     "spellCategory": "utility",
     "bgStyleId": "ethereal-glow",
     "mechanics": { "attack": "ranged", "effects": [] }
@@ -6099,7 +6099,7 @@
     "ritual": false,
     "isScaling": false,
     "materialCost": 0,
-    "damageType": null,
+    "damageType": "thunder",
     "spellCategory": "utility",
     "bgStyleId": "dots-space",
     "mechanics": {
@@ -6871,7 +6871,7 @@
     "ritual": false,
     "isScaling": false,
     "materialCost": 0,
-    "damageType": null,
+    "damageType": "bludgeoning",
     "spellCategory": "utility",
     "bgStyleId": "dots-space",
     "mechanics": {
