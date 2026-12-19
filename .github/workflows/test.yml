@@ -83,7 +83,8 @@ jobs:
   mutation:
     if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # The whole baseline runs on every PR: 12 min before Pact Magic's rules joined it
+    timeout-minutes: 25
 
     env:
       NEXT_PUBLIC_SUPABASE_URL: http://localhost:54421
