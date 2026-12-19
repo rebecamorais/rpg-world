@@ -384,7 +384,7 @@ export function HomebrewItemDialog({
         <DialogTitle>{item ? t('editTitle') : t('createTitle')}</DialogTitle>
         <DialogDescription>{t('description')}</DialogDescription>
         {item?.homebrew?.invalid && (
-          <p role="alert" className="text-destructive text-sm">
+          <p role="alert" className="text-danger-flare text-sm">
             {tHomebrew('invalidEdit')}
           </p>
         )}
