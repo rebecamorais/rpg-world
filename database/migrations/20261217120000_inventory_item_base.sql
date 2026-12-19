@@ -22,6 +22,11 @@
 --    shortcut locks the matching stack FOR KEY SHARE; changing `base_item_ref` (a column of a
 --    unique index) takes the row FOR UPDATE, so the two wait for each other and the count is
 --    taken on the row as it is after the change: no 501st entry.
+-- 3b. Why the old UNIQUE (container_id, item_ref) can't stay: it forbids exactly what this feature
+--    needs (two stacks of one item with different bases), and a partial index can't be inferred
+--    by `ON CONFLICT (container_id, item_ref)` either. Nothing in the app writes inventory_items
+--    with an upsert: it goes through the functions below (replaced in this same transaction, same
+--    signatures), so no app running during the deploy needs the old target.
 -- 4. Every function that knows the stack's identity is replaced, same signatures and grants:
 --    limit_inventory_items, add_inventory_item, add_inventory_item_once (4 and 5 parameters),
 --    move_inventory_item and duplicate_character. Old signatures write stacks with no base, so an
@@ -33,6 +38,8 @@
 --    (private.write_operations.result_id, a new nullable column). p_base_item_ref NULL means "no
 --    base"; the generated TypeScript types can't mark a function argument nullable, so callers
 --    pass null through a cast.
+-- 5b. move_inventory_item answers a repeated key with the entry the first call answered (the
+--    entry it started from may be gone: it joined a stack), like set_inventory_item_base.
 -- 6. Lock order. move_inventory_item and set_inventory_item_base take the owners' advisory locks
 --    first (the ones the limit trigger takes, in a fixed order), then lock the entry and the stack
 --    it would join in one statement, ordered by id, then read the entry again: two calls that
@@ -306,8 +313,32 @@ REVOKE ALL ON FUNCTION public.add_inventory_item_once(uuid, text, integer, uuid,
 GRANT EXECUTE ON FUNCTION public.add_inventory_item_once(uuid, text, integer, uuid, boolean)
   TO authenticated, service_role;
 
+-- Remembers which entry a keyed write answered, so a repeated key returns it (set_inventory_item_base
+-- and move_inventory_item). Does nothing without a key or a signed-in caller.
+ALTER TABLE private.write_operations
+  ADD COLUMN IF NOT EXISTS result_id uuid;
+
+GRANT UPDATE (result_id) ON TABLE private.write_operations TO authenticated, service_role;
+
+CREATE OR REPLACE FUNCTION private.remember_write_result(p_key uuid, p_result uuid)
+RETURNS void
+LANGUAGE sql
+SECURITY INVOKER
+SET search_path = ''
+AS $$
+  UPDATE private.write_operations
+  SET result_id = p_result
+  WHERE p_key IS NOT NULL
+    AND user_id = (SELECT auth.uid())
+    AND key = p_key;
+$$;
+
+REVOKE ALL ON FUNCTION private.remember_write_result(uuid, uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION private.remember_write_result(uuid, uuid) TO authenticated, service_role;
+
 -- Move: the same function as 20261208120000_inventory_equipped.sql, matching (and carrying) the
--- base. The app doesn't call it yet; the Data API does.
+-- base, and answering a repeated key with the entry the first call answered. The app doesn't call
+-- it yet; the Data API does.
 CREATE OR REPLACE FUNCTION public.move_inventory_item(
   p_owner_id uuid,
   p_item_id uuid,
@@ -332,7 +363,21 @@ DECLARE
   v_row public.inventory_items;
   v_locked public.inventory_items;
   v_found boolean;
+  v_uid uuid := (SELECT auth.uid());
+  v_done uuid;
 BEGIN
+  -- A replay: the row the first call answered, even when the entry it started from is gone (it
+  -- joined a stack and was deleted). Nothing is moved a second time.
+  IF p_key IS NOT NULL AND v_uid IS NOT NULL THEN
+    SELECT result_id INTO v_done
+    FROM private.write_operations
+    WHERE user_id = v_uid AND key = p_key;
+    IF FOUND AND v_done IS NOT NULL THEN
+      SELECT * INTO v_row FROM public.inventory_items WHERE id = v_done;
+      RETURN v_row;
+    END IF;
+  END IF;
+
   SELECT i.* INTO v_source
   FROM public.inventory_items AS i
   JOIN public.containers AS c ON c.id = i.container_id
@@ -382,6 +427,16 @@ BEGIN
     v_source := v_locked;
   END LOOP;
   IF NOT v_found THEN
+    -- The same key, running at the same time, may have just merged this entry away
+    IF p_key IS NOT NULL AND v_uid IS NOT NULL THEN
+      SELECT result_id INTO v_done
+      FROM private.write_operations
+      WHERE user_id = v_uid AND key = p_key;
+      IF FOUND AND v_done IS NOT NULL THEN
+        SELECT * INTO v_row FROM public.inventory_items WHERE id = v_done;
+        RETURN v_row;
+      END IF;
+    END IF;
     RETURN NULL;
   END IF;
   v_source := v_locked;
@@ -390,6 +445,7 @@ BEGIN
   FROM public.containers WHERE id = v_source.container_id;
 
   IF NOT private.claim_write_operation(p_key) THEN
+    -- Claimed by a call that left no answer (another function's key): the stack it would be in
     SELECT * INTO v_row
     FROM public.inventory_items
     WHERE container_id = p_container_id
@@ -402,6 +458,7 @@ BEGIN
     RAISE EXCEPTION USING MESSAGE = 'item_quantity_conflict', ERRCODE = 'P0001';
   END IF;
   IF p_container_id = v_source.container_id THEN
+    PERFORM private.remember_write_result(p_key, v_source.id);
     RETURN v_source;
   END IF;
 
@@ -432,6 +489,7 @@ BEGIN
         SET quantity = v_source.quantity - p_quantity
         WHERE id = v_source.id;
       END IF;
+      PERFORM private.remember_write_result(p_key, v_row.id);
       RETURN v_row;
     END IF;
 
@@ -455,6 +513,7 @@ BEGIN
         SET quantity = v_source.quantity - p_quantity
         WHERE id = v_source.id;
       END IF;
+      PERFORM private.remember_write_result(p_key, v_row.id);
       RETURN v_row;
     EXCEPTION WHEN unique_violation THEN
       -- The target stack appeared just now: merge on the next turn
@@ -561,11 +620,6 @@ $$;
 -- null when the entry isn't this owner's or the caller can't write it. A repeated key returns the
 -- row the first call answered, even when the entry it started from is gone.
 -- SECURITY INVOKER: RLS and the limits apply.
-
-ALTER TABLE private.write_operations
-  ADD COLUMN IF NOT EXISTS result_id uuid;
-
-GRANT UPDATE (result_id) ON TABLE private.write_operations TO authenticated, service_role;
 
 CREATE OR REPLACE FUNCTION public.set_inventory_item_base(
   p_owner_id uuid,
