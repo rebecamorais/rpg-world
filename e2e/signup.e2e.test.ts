@@ -43,6 +43,6 @@ test('cadastro com e-mail já usado responde igual e avisa o dono por e-mail', a
   await expect(page.getByText('This email is already in use.')).toHaveCount(0);
 
   const notice = await waitForEmail(user.email);
-  expect(notice).toContain('Você já tem uma conta');
+  expect(notice).toContain('You already have an account');
   expect(linkIn(notice, '/forgot-password')).toMatch(/\/forgot-password$/);
 });

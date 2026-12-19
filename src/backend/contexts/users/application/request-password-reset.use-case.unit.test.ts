@@ -29,9 +29,9 @@ describe('RequestPasswordResetUseCase', () => {
       repo as unknown as AuthRepository,
       email,
       makeThrottle(),
-    ).execute('a@b.co', '/reset');
+    ).execute('a@b.co', '/reset', 'pt');
 
-    expect(email.sendPasswordResetEmail).toHaveBeenCalledWith('a@b.co', 'http://link');
+    expect(email.sendPasswordResetEmail).toHaveBeenCalledWith('a@b.co', 'http://link', 'pt');
   });
 
   it('dentro do intervalo ou sem conta: termina sem erro, sem gerar link e sem envio', async () => {
@@ -43,6 +43,7 @@ describe('RequestPasswordResetUseCase', () => {
       new RequestPasswordResetUseCase(repo as unknown as AuthRepository, email, throttle).execute(
         'a@b.co',
         '/reset',
+        'pt',
       ),
     ).resolves.toBeUndefined();
     expect(throttle.claim).toHaveBeenCalledWith('a@b.co', 'recovery');
@@ -63,7 +64,7 @@ describe('RequestPasswordResetUseCase', () => {
         repo as unknown as AuthRepository,
         email,
         makeThrottle(),
-      ).execute('nobody@b.co', '/reset'),
+      ).execute('nobody@b.co', '/reset', 'pt'),
     ).resolves.toBeUndefined();
     expect(email.sendPasswordResetEmail).not.toHaveBeenCalled();
   });
@@ -80,7 +81,7 @@ describe('RequestPasswordResetUseCase', () => {
         repo as unknown as AuthRepository,
         email,
         makeThrottle(),
-      ).execute('a@b.co', '/reset'),
+      ).execute('a@b.co', '/reset', 'pt'),
     ).rejects.toBe(failure);
     expect(email.sendPasswordResetEmail).not.toHaveBeenCalled();
   });
@@ -93,7 +94,7 @@ describe('RequestPasswordResetUseCase', () => {
         repo as unknown as AuthRepository,
         makeEmailService(),
         makeThrottle(),
-      ).execute('', '/reset'),
+      ).execute('', '/reset', 'pt'),
     ).rejects.toThrow();
     expect(repo.generateRecoveryLink).not.toHaveBeenCalled();
   });

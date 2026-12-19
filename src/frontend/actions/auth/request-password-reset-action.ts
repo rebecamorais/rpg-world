@@ -1,5 +1,7 @@
 'use server';
 
+import { getLocale } from 'next-intl/server';
+
 import { getApi } from '@api';
 
 import { passwordResetRequestSchema } from '@backend/contexts/users/interfaces/users.schemas';
@@ -33,9 +35,10 @@ export async function requestPasswordResetAction(
 
   try {
     const api = await getApi();
-    const confirmUrl = await emailConfirmUrl();
+    const locale = await getLocale();
+    const confirmUrl = emailConfirmUrl(locale);
     await withMinimumDuration(AUTH_EMAIL_MIN_DURATION_MS, () =>
-      api.authApi.requestPasswordReset(input.data.email, confirmUrl),
+      api.authApi.requestPasswordReset(input.data.email, confirmUrl, locale),
     );
     return { success: true };
   } catch (error: unknown) {

@@ -40,15 +40,15 @@ describe('ResetPasswordUseCase', () => {
   it('com a prova do link, troca a senha e avisa por e-mail', async () => {
     const proof = proofs.issue('user-1', 'session-1', 'v1');
 
-    await useCase.execute({ proof, newPassword: 'new-secret' }, FORGOT);
+    await useCase.execute({ proof, newPassword: 'new-secret' }, FORGOT, 'pt');
 
     expect(updatePassword).toHaveBeenCalledWith('user-1', 'new-secret');
-    expect(sendPasswordChangedEmail).toHaveBeenCalledWith('hero@example.com', FORGOT);
+    expect(sendPasswordChangedEmail).toHaveBeenCalledWith('hero@example.com', FORGOT, 'pt');
   });
 
   it('uma sessão comum, sem prova, é recusada e nada muda', async () => {
     await expect(
-      useCase.execute({ proof: undefined, newPassword: 'x-secret' }, FORGOT),
+      useCase.execute({ proof: undefined, newPassword: 'x-secret' }, FORGOT, 'pt'),
     ).rejects.toMatchObject({ code: UserErrorCodes.AUTH_LINK_EXPIRED });
 
     expect(updatePassword).not.toHaveBeenCalled();
@@ -61,7 +61,7 @@ describe('ResetPasswordUseCase', () => {
     ['adulterada', () => `${proofs.issue('user-1', 'session-1', 'v1')}x`],
   ])('recusa a prova %s', async (_name, make) => {
     await expect(
-      useCase.execute({ proof: make(), newPassword: 'x-secret' }, FORGOT),
+      useCase.execute({ proof: make(), newPassword: 'x-secret' }, FORGOT, 'pt'),
     ).rejects.toMatchObject({ code: UserErrorCodes.AUTH_LINK_EXPIRED });
 
     expect(updatePassword).not.toHaveBeenCalled();
@@ -71,11 +71,11 @@ describe('ResetPasswordUseCase', () => {
     const proof = proofs.issue('user-1', 'session-1', 'v1');
     getAccountVersion.mockResolvedValue('v2');
 
-    await expect(useCase.execute({ proof, newPassword: 'x-secret' }, FORGOT)).rejects.toMatchObject(
-      {
-        code: UserErrorCodes.AUTH_LINK_EXPIRED,
-      },
-    );
+    await expect(
+      useCase.execute({ proof, newPassword: 'x-secret' }, FORGOT, 'pt'),
+    ).rejects.toMatchObject({
+      code: UserErrorCodes.AUTH_LINK_EXPIRED,
+    });
     expect(updatePassword).not.toHaveBeenCalled();
   });
 
@@ -83,11 +83,11 @@ describe('ResetPasswordUseCase', () => {
     const proof = proofs.issue('user-1', 'session-1', 'v1');
     getSessionUser.mockResolvedValue(null);
 
-    await expect(useCase.execute({ proof, newPassword: 'x-secret' }, FORGOT)).rejects.toMatchObject(
-      {
-        code: UserErrorCodes.AUTH_LINK_EXPIRED,
-      },
-    );
+    await expect(
+      useCase.execute({ proof, newPassword: 'x-secret' }, FORGOT, 'pt'),
+    ).rejects.toMatchObject({
+      code: UserErrorCodes.AUTH_LINK_EXPIRED,
+    });
     expect(updatePassword).not.toHaveBeenCalled();
   });
 
@@ -98,7 +98,7 @@ describe('ResetPasswordUseCase', () => {
     // The sign-in of the check touches the account: its state moves on
     getAccountVersion.mockResolvedValueOnce('v1').mockResolvedValueOnce('v2');
 
-    const result = await useCase.execute({ proof, newPassword: 'same-secret' }, FORGOT);
+    const result = await useCase.execute({ proof, newPassword: 'same-secret' }, FORGOT, 'pt');
 
     expect(result).toMatchObject({ changed: false });
     expect(updatePassword).not.toHaveBeenCalled();
@@ -108,7 +108,7 @@ describe('ResetPasswordUseCase', () => {
     getAccountVersion.mockResolvedValue('v2');
     verifyPassword.mockResolvedValue(false);
     await expect(
-      useCase.execute({ proof: renewed, newPassword: 'other-secret' }, FORGOT),
+      useCase.execute({ proof: renewed, newPassword: 'other-secret' }, FORGOT, 'pt'),
     ).resolves.toEqual({ changed: true });
     expect(updatePassword).toHaveBeenCalledWith('user-1', 'other-secret');
   });
@@ -117,7 +117,7 @@ describe('ResetPasswordUseCase', () => {
     const proof = proofs.issue('user-1', 'session-1', 'v1');
     updatePassword.mockRejectedValue(new Error('weak'));
 
-    await expect(useCase.execute({ proof, newPassword: 'weakweak' }, FORGOT)).rejects.toThrow(
+    await expect(useCase.execute({ proof, newPassword: 'weakweak' }, FORGOT, 'pt')).rejects.toThrow(
       'weak',
     );
     expect(sendPasswordChangedEmail).not.toHaveBeenCalled();
@@ -128,7 +128,9 @@ describe('ResetPasswordUseCase', () => {
     sendPasswordChangedEmail.mockRejectedValue(new Error('smtp down'));
     vi.spyOn(console, 'error').mockImplementation(() => {});
 
-    await expect(useCase.execute({ proof, newPassword: 'new-secret' }, FORGOT)).resolves.toEqual({
+    await expect(
+      useCase.execute({ proof, newPassword: 'new-secret' }, FORGOT, 'pt'),
+    ).resolves.toEqual({
       changed: true,
     });
   });

@@ -26,7 +26,11 @@ export class UpdatePasswordUseCase {
     private readonly emailService: EmailService,
   ) {}
 
-  async execute(input: UpdatePasswordInput, forgotPasswordLink: string): Promise<void> {
+  async execute(
+    input: UpdatePasswordInput,
+    forgotPasswordLink: string,
+    locale: string,
+  ): Promise<void> {
     if (!input.newPassword) {
       throw new UserError(UserErrorCodes.UPDATE_PASSWORD_REQUIRED);
     }
@@ -54,7 +58,7 @@ export class UpdatePasswordUseCase {
 
     // The password already changed: a failed e-mail must not report the change as failed
     try {
-      await this.emailService.sendPasswordChangedEmail(input.email, forgotPasswordLink);
+      await this.emailService.sendPasswordChangedEmail(input.email, forgotPasswordLink, locale);
     } catch (error) {
       console.error('Failed to send the password changed e-mail:', (error as Error).name);
     }

@@ -51,6 +51,7 @@ describe('requestMagicLinkAction', () => {
     expect(signInWithMagicLink).toHaveBeenCalledWith(
       'user@example.com',
       'https://rpg.test/api/auth/confirm?locale=pt',
+      'pt',
     );
   });
 

@@ -58,7 +58,11 @@ async function account(session: Session) {
 }
 
 async function requestToken(session: Session, flow = setup()) {
-  await flow.request.execute({ ...(await account(session)), password: PASSWORD }, CONFIRM_URL);
+  await flow.request.execute(
+    { ...(await account(session)), password: PASSWORD },
+    CONFIRM_URL,
+    'pt',
+  );
   return flow.lastToken();
 }
 
@@ -219,7 +223,7 @@ describe('Exclusão de conta (Integration)', () => {
       await runSql(`UPDATE auth.users SET encrypted_password = '' WHERE id = '${session.userId}'`);
       const flow = setup();
 
-      await flow.request.execute(await account(session), CONFIRM_URL);
+      await flow.request.execute(await account(session), CONFIRM_URL, 'pt');
       await flow.remove.execute(flow.lastToken());
 
       expect(await accountGone(session.userId)).toBe(true);
@@ -280,7 +284,7 @@ describe('Exclusão de conta (Integration)', () => {
       const flow = setup();
 
       await expect(
-        flow.request.execute({ ...(await account(session)), password: 'wrong' }, CONFIRM_URL),
+        flow.request.execute({ ...(await account(session)), password: 'wrong' }, CONFIRM_URL, 'pt'),
       ).rejects.toMatchObject({ code: UserErrorCodes.DELETION_PASSWORD_INVALID });
 
       const { data } = await admin
@@ -365,7 +369,7 @@ describe('Exclusão de conta (Integration)', () => {
     async function failPasswords(flow: ReturnType<typeof setup>, session: Session, times: number) {
       const input = { ...(await account(session)), password: 'wrong' };
       for (let i = 0; i < times; i++) {
-        await expect(flow.request.execute(input, CONFIRM_URL)).rejects.toMatchObject(WRONG);
+        await expect(flow.request.execute(input, CONFIRM_URL, 'pt')).rejects.toMatchObject(WRONG);
       }
     }
 
@@ -396,7 +400,7 @@ describe('Exclusão de conta (Integration)', () => {
       const input = await account(session);
 
       const results = await Promise.allSettled(
-        Array.from({ length: 5 }, () => flow.request.execute(input, CONFIRM_URL)),
+        Array.from({ length: 5 }, () => flow.request.execute(input, CONFIRM_URL, 'pt')),
       );
 
       expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
@@ -422,7 +426,7 @@ describe('Exclusão de conta (Integration)', () => {
       const input = { ...(await account(session)), password: 'wrong' };
 
       const results = await Promise.allSettled(
-        Array.from({ length: 12 }, () => flow.request.execute(input, CONFIRM_URL)),
+        Array.from({ length: 12 }, () => flow.request.execute(input, CONFIRM_URL, 'pt')),
       );
 
       expect(flow.verify).toHaveBeenCalledTimes(5);

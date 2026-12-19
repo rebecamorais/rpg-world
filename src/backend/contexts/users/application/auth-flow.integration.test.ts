@@ -70,11 +70,11 @@ describe('Auth Flow (Integration)', () => {
 
     // The open session alone is not enough: the current password is checked against Auth
     await expect(
-      updatePasswordUseCase.execute({ ...account, currentPassword: 'wrong-password' }, 'u'),
+      updatePasswordUseCase.execute({ ...account, currentPassword: 'wrong-password' }, 'u', 'pt'),
     ).rejects.toMatchObject({ code: UserErrorCodes.UPDATE_PASSWORD_CURRENT_INVALID });
 
-    await updatePasswordUseCase.execute({ ...account, currentPassword: oldPassword }, 'u');
-    expect(sendPasswordChangedEmail).toHaveBeenCalledWith(uniqueEmail, 'u');
+    await updatePasswordUseCase.execute({ ...account, currentPassword: oldPassword }, 'u', 'pt');
+    expect(sendPasswordChangedEmail).toHaveBeenCalledWith(uniqueEmail, 'u', 'pt');
 
     // The new password is the one that signs in now
     await expect(signInUseCase.execute(uniqueEmail, newPassword)).resolves.toBeUndefined();

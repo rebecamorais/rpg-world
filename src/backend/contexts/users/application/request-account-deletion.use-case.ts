@@ -24,7 +24,11 @@ export class RequestAccountDeletionUseCase {
     private readonly emailService: EmailService,
   ) {}
 
-  async execute(input: RequestAccountDeletionInput, confirmUrl: string): Promise<void> {
+  async execute(
+    input: RequestAccountDeletionInput,
+    confirmUrl: string,
+    locale: string,
+  ): Promise<void> {
     const username = await this.accountDeletionRepo.getUsername(input.userId);
     if (username !== input.username) {
       throw new UserError(UserErrorCodes.DELETION_USERNAME_MISMATCH);
@@ -53,7 +57,11 @@ export class RequestAccountDeletionUseCase {
     );
 
     // base64url needs no escaping
-    await this.emailService.sendAccountDeletionEmail(input.email, `${confirmUrl}?token=${token}`);
+    await this.emailService.sendAccountDeletionEmail(
+      input.email,
+      `${confirmUrl}?token=${token}`,
+      locale,
+    );
 
     await this.accountDeletionRepo.clearPasswordAttempts(input.userId);
   }

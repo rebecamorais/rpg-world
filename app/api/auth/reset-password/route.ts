@@ -1,5 +1,7 @@
 import { cookies } from 'next/headers';
 
+import { requestLocale } from '@/i18n/request-locale';
+
 import { getApi } from '@api';
 
 import { UserError, UserErrorCodes } from '@backend/contexts/users/domain/UserError';
@@ -24,6 +26,7 @@ export const POST = withHandler(
       { proof: req.cookies.get(RECOVERY_COOKIE)?.value, newPassword: body.newPassword },
       // The notice's "it wasn't me" link; the proxy picks the language
       `${siteUrl()}/forgot-password`,
+      requestLocale(req),
     );
 
     const jar = await cookies();

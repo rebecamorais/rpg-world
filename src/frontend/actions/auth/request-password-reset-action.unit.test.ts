@@ -57,7 +57,7 @@ describe('requestPasswordResetAction', () => {
     const result = await requestPasswordResetAction('user@example.com', 'good-token');
 
     expect(result).toEqual({ success: true });
-    expect(requestPasswordReset).toHaveBeenCalledWith('user@example.com', expect.any(String));
+    expect(requestPasswordReset).toHaveBeenCalledWith('user@example.com', expect.any(String), 'pt');
   });
 
   it('does not verify Turnstile when the e-mail is invalid', async () => {

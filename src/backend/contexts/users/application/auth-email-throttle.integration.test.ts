@@ -67,12 +67,12 @@ describe('Intervalo entre os e-mails de entrada (integração)', () => {
     const { address, userId } = await createAccount('throttle-magic', true);
     const flow = setup();
 
-    await flow.magicLink.execute(address, CONFIRM_URL);
-    await expect(flow.magicLink.execute(address, CONFIRM_URL)).resolves.toBeUndefined();
+    await flow.magicLink.execute(address, CONFIRM_URL, 'pt');
+    await expect(flow.magicLink.execute(address, CONFIRM_URL, 'pt')).resolves.toBeUndefined();
     expect(flow.email.sendMagicLinkEmail).toHaveBeenCalledTimes(1);
 
     await waitOutInterval(userId);
-    await flow.magicLink.execute(address, CONFIRM_URL);
+    await flow.magicLink.execute(address, CONFIRM_URL, 'pt');
     expect(flow.email.sendMagicLinkEmail).toHaveBeenCalledTimes(2);
   });
 
@@ -80,9 +80,9 @@ describe('Intervalo entre os e-mails de entrada (integração)', () => {
     const { address } = await createAccount('throttle-reset', true);
     const flow = setup();
 
-    await flow.magicLink.execute(address, CONFIRM_URL);
-    await flow.reset.execute(address, CONFIRM_URL);
-    await flow.reset.execute(address.toUpperCase(), CONFIRM_URL);
+    await flow.magicLink.execute(address, CONFIRM_URL, 'pt');
+    await flow.reset.execute(address, CONFIRM_URL, 'pt');
+    await flow.reset.execute(address.toUpperCase(), CONFIRM_URL, 'pt');
 
     expect(flow.email.sendMagicLinkEmail).toHaveBeenCalledTimes(1);
     expect(flow.email.sendPasswordResetEmail).toHaveBeenCalledTimes(1);
@@ -92,7 +92,9 @@ describe('Intervalo entre os e-mails de entrada (integração)', () => {
     const { address } = await createAccount('throttle-race', true);
     const flow = setup();
 
-    await Promise.all(Array.from({ length: 5 }, () => flow.reset.execute(address, CONFIRM_URL)));
+    await Promise.all(
+      Array.from({ length: 5 }, () => flow.reset.execute(address, CONFIRM_URL, 'pt')),
+    );
 
     expect(flow.email.sendPasswordResetEmail).toHaveBeenCalledTimes(1);
   });
@@ -101,8 +103,8 @@ describe('Intervalo entre os e-mails de entrada (integração)', () => {
     const address = uniqueEmail('throttle-ghost');
     const flow = setup();
 
-    await expect(flow.magicLink.execute(address, CONFIRM_URL)).resolves.toBeUndefined();
-    await expect(flow.reset.execute(address, CONFIRM_URL)).resolves.toBeUndefined();
+    await expect(flow.magicLink.execute(address, CONFIRM_URL, 'pt')).resolves.toBeUndefined();
+    await expect(flow.reset.execute(address, CONFIRM_URL, 'pt')).resolves.toBeUndefined();
 
     expect(flow.email.sendMagicLinkEmail).not.toHaveBeenCalled();
     expect(flow.email.sendPasswordResetEmail).not.toHaveBeenCalled();
@@ -113,8 +115,10 @@ describe('Intervalo entre os e-mails de entrada (integração)', () => {
     const address = uniqueEmail('throttle-signup');
     const flow = setup();
 
-    await flow.signUp.execute(address, PASSWORD, CONFIRM_URL);
-    await expect(flow.signUp.execute(address, PASSWORD, CONFIRM_URL)).resolves.toBeUndefined();
+    await flow.signUp.execute(address, PASSWORD, CONFIRM_URL, 'pt');
+    await expect(
+      flow.signUp.execute(address, PASSWORD, CONFIRM_URL, 'pt'),
+    ).resolves.toBeUndefined();
 
     expect(flow.email.sendConfirmationEmail).toHaveBeenCalledTimes(1);
     expect(flow.email.sendAccountExistsEmail).not.toHaveBeenCalled();
@@ -124,8 +128,8 @@ describe('Intervalo entre os e-mails de entrada (integração)', () => {
     const { address } = await createAccount('throttle-exists', true);
     const flow = setup();
 
-    await flow.signUp.execute(address, 'OtherPass123!', CONFIRM_URL);
-    await flow.signUp.execute(address, 'OtherPass123!', CONFIRM_URL);
+    await flow.signUp.execute(address, 'OtherPass123!', CONFIRM_URL, 'pt');
+    await flow.signUp.execute(address, 'OtherPass123!', CONFIRM_URL, 'pt');
 
     expect(flow.email.sendAccountExistsEmail).toHaveBeenCalledTimes(1);
     expect(flow.email.sendConfirmationEmail).not.toHaveBeenCalled();
@@ -137,7 +141,7 @@ describe('Intervalo entre os e-mails de entrada (integração)', () => {
     const { address } = await createAccount('throttle-unconfirmed', false);
     const flow = setup();
 
-    await flow.signUp.execute(address, 'OtherPass123!', CONFIRM_URL);
+    await flow.signUp.execute(address, 'OtherPass123!', CONFIRM_URL, 'pt');
 
     expect(flow.email.sendAccountExistsEmail).not.toHaveBeenCalled();
     expect(flow.email.sendConfirmationEmail).not.toHaveBeenCalled();
@@ -181,7 +185,7 @@ describe('Intervalo entre os e-mails de entrada (integração)', () => {
     const { address } = await createAccount('throttle-unconfirmed-magic', false);
     const flow = setup();
 
-    await flow.magicLink.execute(address, CONFIRM_URL);
+    await flow.magicLink.execute(address, CONFIRM_URL, 'pt');
 
     expect(flow.email.sendMagicLinkEmail).not.toHaveBeenCalled();
     expect(flow.email.sendFinishSignUpEmail).toHaveBeenCalledTimes(1);

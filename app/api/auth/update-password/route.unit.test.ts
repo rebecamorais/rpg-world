@@ -32,6 +32,7 @@ describe('POST /api/auth/update-password', () => {
         newPassword: 'new-secret',
       },
       expect.stringMatching(/\/forgot-password$/),
+      'en',
     );
   });
 

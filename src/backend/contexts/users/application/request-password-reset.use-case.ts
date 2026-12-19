@@ -10,7 +10,7 @@ export class RequestPasswordResetUseCase {
     private readonly emailThrottle: AuthEmailThrottleRepo,
   ) {}
 
-  async execute(email: string, redirectTo: string): Promise<void> {
+  async execute(email: string, redirectTo: string, locale: string): Promise<void> {
     if (!email) {
       throw new Error('Email é obrigatório');
     }
@@ -28,6 +28,6 @@ export class RequestPasswordResetUseCase {
       throw error;
     }
 
-    await this.emailService.sendPasswordResetEmail(email, resetLink);
+    await this.emailService.sendPasswordResetEmail(email, resetLink, locale);
   }
 }
