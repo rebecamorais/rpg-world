@@ -1068,6 +1068,7 @@ describe('armas e armaduras mágicas com nome (#280, parte 3)', () => {
       properties: ['F', 'L', 'T'],
       range: '20/60',
       rarity: 'rare',
+      weaponBonus: 1,
     });
     expect(toItemData(daggerOfVenom52)).toMatchObject({
       damage: { dice: '1d4', type: 'piercing' },

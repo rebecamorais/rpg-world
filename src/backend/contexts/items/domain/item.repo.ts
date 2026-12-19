@@ -25,6 +25,10 @@ export interface ItemDto {
   range: string | null;
   /** A magic item (it has a rarity): never a proficiency, for one. */
   magic: boolean;
+  /** A magic item that requires attunement. The sheet doesn't say whether it is attuned. */
+  attunement?: true;
+  /** A magic weapon's bonus to its attack and damage rolls. */
+  weaponBonus?: number;
   /** The name or description isn't in the requested language yet and shows in English. */
   untranslated: boolean;
   /**
