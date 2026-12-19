@@ -114,6 +114,15 @@ function NumberInput({
   const [showError, setShowError] = React.useState(false);
 
   const editing = edit !== null && edit.base === value;
+  // A number that loads into the empty field the person is already in (the automatic AC waits for
+  // the equipped items): selected, or typing "15" beside a late "10" would make "1015"
+  const wasEmpty = React.useRef(value === null);
+  React.useLayoutEffect(() => {
+    const arrived = wasEmpty.current && value !== null && !editing;
+    wasEmpty.current = value === null;
+    const input = fieldRef.current?.querySelector('input');
+    if (arrived && input === document.activeElement) input?.select();
+  }, [value, editing]);
   const text = editing ? edit.text : value === null ? '' : String(value);
   // At rest, as the reader writes numbers: "6,500", "10,5" in Portuguese, "+2" for a bonus
   const shown =
