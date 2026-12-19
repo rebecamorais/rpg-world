@@ -4,9 +4,11 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { useTranslations } from 'next-intl';
 
+import { usePreloadArt } from '@frontend/components/grimoire/card-effect/art-loader';
 import { Button } from '@frontend/components/ui/button';
 import { EmptyState } from '@frontend/components/ui/empty-state';
 import { AppIcon } from '@frontend/components/ui/icon';
+import { GRIMOIRE_IN_SPELLBOOK } from '@frontend/constants/grimoire-effects';
 import type { CharacterSpell } from '@frontend/hooks/useCharacterSpells';
 import { UNKNOWN_LEVEL, listedLevel } from '@frontend/lib/spell-level';
 import { NO_SPELLBOOK_FILTERS, filterSpellbook } from '@frontend/lib/spellbook-filter';
@@ -99,6 +101,8 @@ export function Spellbook({
   const [expandedSpellId, setExpandedSpellId] = useState<string | null>(null);
   const [filters, setFilters] = useState(NO_SPELLBOOK_FILTERS);
   const clearFilters = useCallback(() => setFilters(NO_SPELLBOOK_FILTERS), []);
+  // The drawings an open card wears come as their own chunk, ahead of the first tap
+  usePreloadArt(GRIMOIRE_IN_SPELLBOOK && (characterSpells?.length ?? 0) > 0);
 
   // The list comes whole, so the filters run here, and the index counts what is left
   const visibleSpells = useMemo(

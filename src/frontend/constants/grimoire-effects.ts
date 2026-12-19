@@ -1,6 +1,6 @@
 import type { BorderHover, BorderOpening } from '@frontend/components/grimoire/card-border/types';
-import { ART, type ArtName } from '@frontend/components/grimoire/card-effect/art';
-import type { EffectId } from '@frontend/components/grimoire/card-effect/types';
+import type { ArtName } from '@frontend/components/grimoire/card-effect/art';
+import { EFFECTS, type EffectId } from '@frontend/components/grimoire/card-effect/types';
 
 /*
  * D&D 5e: which Grimoire effect an open spell card wears. The library knows nothing about
@@ -67,7 +67,7 @@ export function spellEffectOf(spell: {
  */
 export function spellEmblemOf(spell: { school?: string | null }): ArtName | null {
   const id = BY_SCHOOL[spell.school?.toLowerCase() ?? ''];
-  return id && id in ART ? (id as ArtName) : null;
+  return id && EFFECTS[id].parts === 'art' ? (id as ArtName) : null;
 }
 
 /**

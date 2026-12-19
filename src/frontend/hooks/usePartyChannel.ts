@@ -17,7 +17,7 @@ import { readPublicRoll } from '@frontend/lib/rolls/public-roll.schema';
 
 import type { PublicRoll, RevealedRoll } from '@backend/contexts/rolls/domain/roll-views';
 
-import { getSupabaseBrowserClient } from '@lib/supabase-browser';
+import type { getSupabaseBrowserClient } from '@lib/supabase-browser';
 
 /** What each broadcast of the party's channel makes stale, and the writes it waits for. */
 type Notice = { queries: QueryKey[]; pendingWrite?: QueryKey };
@@ -78,18 +78,30 @@ export function usePartyChannel(
     rollHandler.current = onRoll;
   });
   const listensToRolls = onRoll !== undefined;
+  // The Supabase client (about 70 kB gzipped) is its own chunk, fetched only once a party's
+  // channel is wanted: nobody without a party, and nobody in the demo, downloads it. A fetch that
+  // fails (offline) is tried again when the browser is back online.
+  const loadFailed = useRef(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
 
   useEffect(() => {
     // The demo is a fixed catalog: there is no channel to listen to
     if (isDemo || !partyId) return;
-    const client = getSupabaseBrowserClient();
     const byEvent = notices(partyId);
     const refreshAll = () =>
       Promise.all(Object.values(byEvent).map((notice) => refresh(queryClient, notice)));
+    let client: ReturnType<typeof getSupabaseBrowserClient> | null = null;
     let channel: RealtimeChannel | null = null;
     let cancelled = false;
 
     (async () => {
+      try {
+        client = (await import('@lib/supabase-browser')).getSupabaseBrowserClient();
+      } catch {
+        loadFailed.current = true;
+        return;
+      }
+      if (cancelled) return;
       // Private channels authorize with the user's token (the database decides who listens)
       await client.realtime.setAuth();
       if (cancelled) return;
@@ -119,10 +131,10 @@ export function usePartyChannel(
 
     return () => {
       cancelled = true;
-      if (channel) client.removeChannel(channel);
+      if (channel) client?.removeChannel(channel);
       setSubscribed(false);
     };
-  }, [partyId, queryClient, isDemo, listensToRolls]);
+  }, [partyId, queryClient, isDemo, listensToRolls, loadAttempt]);
 
   // Back online with the channel still subscribed (it never noticed): what changed meanwhile
   // came as broadcasts nobody heard, so everything is fetched again
@@ -131,6 +143,11 @@ export function usePartyChannel(
     const cameBack = online && !wasOnline.current;
     wasOnline.current = online;
     if (!cameBack || isDemo || !partyId) return;
+    if (loadFailed.current) {
+      loadFailed.current = false;
+      setLoadAttempt((n) => n + 1);
+      return;
+    }
     for (const { queries, pendingWrite } of Object.values(notices(partyId))) {
       if (pendingWrite && queryClient.isMutating({ mutationKey: pendingWrite }) > 0) continue;
       for (const queryKey of queries) void queryClient.invalidateQueries({ queryKey });

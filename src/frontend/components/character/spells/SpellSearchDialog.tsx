@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 import { SpellCard } from '@frontend/components/character/spells/spell-card/SpellCard';
 import { SpellCardSkeleton } from '@frontend/components/character/spells/spell-card/SpellCardSkeleton';
 import { spellGrimoireOf } from '@frontend/components/character/spells/spell-card/spell-grimoire';
+import { usePreloadArt } from '@frontend/components/grimoire/card-effect/art-loader';
 import { Button } from '@frontend/components/ui/button';
 import {
   Dialog,
@@ -21,6 +22,7 @@ import { AppIcon } from '@frontend/components/ui/icon';
 import { Input } from '@frontend/components/ui/input';
 import { SelectField } from '@frontend/components/ui/select-field';
 import { DAMAGE_THEMES } from '@frontend/constants/damage-themes';
+import { GRIMOIRE_IN_SPELLBOOK } from '@frontend/constants/grimoire-effects';
 import { useCharacterState } from '@frontend/context/CharacterContext';
 import { useClassResources } from '@frontend/hooks/useClassResources';
 import { useConditions } from '@frontend/hooks/useConditions';
@@ -83,6 +85,7 @@ export default function SpellSearchDialog({
   const tConditions = useTranslations('conditions');
   const tHomebrew = useTranslations('homebrew');
   const { list: conditions } = useConditions();
+  usePreloadArt(GRIMOIRE_IN_SPELLBOOK && isOpen);
 
   const { character } = useCharacterState();
   const accentColor = character?.accentColor;

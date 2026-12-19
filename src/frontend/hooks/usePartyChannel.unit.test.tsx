@@ -26,6 +26,7 @@ const fake = vi.hoisted(() => {
     broadcasts: {} as Record<string, BroadcastCallback>,
     topic: '',
     options: undefined as unknown,
+    fails: false,
   };
   const channel = {
     on: vi.fn((_type: string, filter: { event: string }, callback: BroadcastCallback) => {
@@ -46,11 +47,16 @@ const fake = vi.hoisted(() => {
     }),
     removeChannel: vi.fn(),
   };
-  return { state, channel, client };
+  // `fails` stands for the client's chunk not being fetchable (offline)
+  const getClient = vi.fn(() => {
+    if (state.fails) throw new Error('Failed to fetch dynamically imported module');
+    return client;
+  });
+  return { state, channel, client, getClient };
 });
 
 const demo = vi.hoisted(() => ({ isDemo: false }));
-vi.mock('@lib/supabase-browser', () => ({ getSupabaseBrowserClient: () => fake.client }));
+vi.mock('@lib/supabase-browser', () => ({ getSupabaseBrowserClient: fake.getClient }));
 vi.mock('@frontend/demo/DemoContext', () => ({ useDemo: () => demo }));
 vi.mock('@client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@client')>()),
@@ -63,6 +69,8 @@ describe('usePartyChannel', () => {
   beforeEach(() => {
     demo.isDemo = false;
     fake.client.removeChannel.mockClear();
+    fake.getClient.mockClear();
+    fake.state.fails = false;
     fake.client.realtime.setAuth.mockClear();
     fake.state.status = undefined;
     fake.state.broadcasts = {};
@@ -89,6 +97,38 @@ describe('usePartyChannel', () => {
     invalidate.mockClear();
     await act(async () => broadcast('encounter'));
     expect(invalidate).toHaveBeenCalledWith({ queryKey: encounterQueryKey('party-1') });
+  });
+
+  // The client is its own chunk (~70 kB gzipped): who has no party never fetches it
+  it('sem mesa (ou na demo) não carrega o cliente do Supabase; entrar numa mesa depois assina', async () => {
+    const { rerender } = renderHookWithProviders(
+      ({ partyId }: { partyId: string | null }) => usePartyChannel(partyId),
+      { initialProps: { partyId: null as string | null } },
+    );
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(fake.getClient).not.toHaveBeenCalled();
+
+    rerender({ partyId: 'party-9' });
+    await subscribed();
+    expect(fake.state.topic).toBe('party:party-9');
+  });
+
+  it('sem conseguir baixar o cliente não dá erro e tenta de novo ao voltar a conexão', async () => {
+    fake.state.fails = true;
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    const { result } = renderHookWithProviders(() => usePartyChannel('party-1'));
+    await waitFor(() => expect(fake.getClient).toHaveBeenCalled());
+    expect(fake.state.status).toBeUndefined();
+    expect(result.current.live).toBe(false);
+
+    fake.state.fails = false;
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true);
+    act(() => {
+      window.dispatchEvent(new Event('online'));
+    });
+    await subscribed();
+    expect(fake.state.topic).toBe('party:party-1');
+    vi.restoreAllMocks();
   });
 
   it('ouve os avisos da mesa e do baú além do combate', async () => {
