@@ -58,6 +58,8 @@ O que muda nos marcos: a A4 deixa de esperar decisão (é "calculado, com manual
 
 **Migração da CA existente:** toda ficha tem hoje um número digitado. Ao ligar o cálculo, esse número vira o valor manual (nada muda sozinho para ninguém); quem quiser o calculado escolhe voltar a ele. Um teste confere que nenhuma ficha existente muda de CA no deploy.
 
+**Respondido pela dona em 16/12** ([decisões](2026-12-16-decisoes-da-dona.md)): as fórmulas de classe são as que o SRD da edição confirma, uma base por vez (AC-F); a Armadura Arcana e parecidas ficam no valor manual (AC-E); a armadura base e o bônus mágico viram dados (AC-M). O resto abaixo continua em aberto.
+
 **Ainda em aberto, para o PR da A4** (perguntas, não bloqueios): que fórmulas de classe entram (Defesa sem Armadura do bárbaro e do monge, Resiliência Dracônica, o estilo de luta Defesa); como fica a Armadura Arcana sem "magia ativa"; onde o +N mágico de armaduras e escudos entra nos dados (hoje só no nome).
 
 ## Depois: a armadura homebrew
