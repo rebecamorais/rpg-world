@@ -15,7 +15,11 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@frontend/components/ui/sheet';
-import { useCharacterActions, useLoadedCharacter } from '@frontend/context/CharacterContext';
+import {
+  useCharacterActions,
+  useHpCeiling,
+  useLoadedCharacter,
+} from '@frontend/context/CharacterContext';
 import { cn } from '@frontend/lib/utils';
 
 import { type HitPointsChange, applyHitPoints } from '@shared/systems/dnd5e/hit-points';
@@ -56,6 +60,7 @@ export function AdjustHitPoints({
   const t = useTranslations('combatStats');
   const character = useLoadedCharacter();
   const { saveNow } = useCharacterActions();
+  const hpCeiling = useHpCeiling();
   const [open, setOpen] = useState(false);
   const [amount, setAmount] = useState('');
   const [saving, setSaving] = useState(false);
@@ -77,7 +82,8 @@ export function AdjustHitPoints({
     if (value === null || !canApply(change) || busy.current) return;
     busy.current = true;
     setSelected(change);
-    const fields = applyHitPoints(character, change, value);
+    // Healed up to the saved max: the server caps there, whatever max waits in the draft
+    const fields = applyHitPoints({ ...character, hpMax: hpCeiling }, change, value);
     // What Undo puts back: these same fields, as they were
     const was: Partial<DnD5eCharacter> = {
       hpCurrent: character.hpCurrent,

@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithCharacter } from '@tests/helpers/character';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -162,6 +162,25 @@ describe('CombatStatsSection', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Lose 1 HP' }));
     expect(sentNow()).toEqual({ hpCurrent: 8 });
     expect(isDirty()).toBe(false);
+  });
+
+  it('com um PV máximo maior ainda no rascunho, o PV de jogo para no máximo salvo', async () => {
+    const { saveNow, update } = renderCombat({ hpCurrent: 11 });
+    act(() => update({ hpMax: 20 }));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Heal 1 HP' }));
+    expect(saveNow).toHaveBeenLastCalledWith({ hpCurrent: 12 });
+
+    fireEvent.change(screen.getByLabelText('Hit points'), { target: { value: '18' } });
+    expect(saveNow).toHaveBeenLastCalledWith({ hpCurrent: 12 });
+  });
+
+  it('no máximo salvo, o "+" fica desligado mesmo com um máximo maior no rascunho', () => {
+    const { update } = renderCombat({ hpCurrent: 12 });
+    act(() => update({ hpMax: 20 }));
+
+    expect(screen.getByRole('button', { name: 'Heal 1 HP' })).toBeDisabled();
+    expect(screen.getByText('20')).toBeInTheDocument();
   });
 
   it('gastar um espaço de magia salva na hora, mantendo a capacidade do servidor', async () => {
