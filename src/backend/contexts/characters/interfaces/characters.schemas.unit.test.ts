@@ -343,3 +343,31 @@ describe('proficiências e idiomas no update', () => {
     expect(parse({ proficiencies: { tools: { added: many } } }).success).toBe(false);
   });
 });
+
+describe('níveis por classe no update', () => {
+  const parse = (classLevels: unknown) => characterUpdatesSchema.safeParse({ classLevels });
+  const own = 'custom:0193c0de-0000-7000-8000-000000000000';
+  const rogue = { classId: 'rogue', level: 3 };
+
+  it('aceita duas classes ou mais, uma de fora do SRD com nome, e null para juntar', () => {
+    const levels = [
+      { ...rogue, subclass: 'Ladrão' },
+      { classId: own, name: 'Artífice', level: 2 },
+    ];
+    expect(parse(levels).data?.classLevels).toEqual(levels);
+    expect(parse(null).data).toEqual({ classLevels: null });
+    expect(characterUpdatesSchema.parse({})).toEqual({});
+  });
+
+  it.each([
+    ['uma classe só', [rogue]],
+    ['a mesma classe duas vezes', [rogue, rogue]],
+    ['mais de 20 níveis', [rogue, { classId: 'wizard', level: 18 }]],
+    ['nível zero', [rogue, { classId: 'wizard', level: 0 }]],
+    ['classe desconhecida', [rogue, { classId: 'artificer', level: 1 }]],
+    ['classe própria sem nome', [rogue, { classId: own, level: 1 }]],
+    ['nome numa classe do SRD', [rogue, { classId: 'wizard', name: 'x', level: 1 }]],
+  ])('recusa %s', (_, levels) => {
+    expect(parse(levels).success).toBe(false);
+  });
+});

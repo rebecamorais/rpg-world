@@ -96,7 +96,7 @@ function focusTarget(block: HTMLElement) {
 export function RestChecklist({ rest, onClose }: { rest: 'short' | 'long'; onClose: () => void }) {
   const t = useTranslations('restChecklist');
   const character = useLoadedCharacter();
-  const { boxes, content } = useResourceBoxes();
+  const { boxes, content, classes } = useResourceBoxes();
   const { isDirty } = useCharacterState();
   const { saveNow } = useCharacterActions();
   const slot = useSaveBarSlot();
@@ -136,10 +136,15 @@ export function RestChecklist({ rest, onClose }: { rest: 'short' | 'long'; onClo
     hitDiceAvailable: hitDiceRemaining(character.hitDice, level),
     boxes,
     magic: magicToRestore(character),
-    hasPactSlots: !!content?.resources.some((r) => r.unit === 'spell-slots' && r.level <= level),
+    hasPactSlots: classes.some((own) =>
+      own.content?.resources.some((r) => r.unit === 'spell-slots' && r.level <= own.level),
+    ),
     pactSeparate: pactSlotsOf(character, content)?.separate === true,
     hasTempHp: (character.hpTemp ?? 0) > 0,
-    songOfRest: content && songOfRest(content.features, level),
+    songOfRest:
+      classes
+        .map((own) => own.content && songOfRest(own.content.features, own.level))
+        .find((song) => song !== null) ?? null,
   });
 
   // Opening moves the focus here, so the list is what the keyboard reads next. No trap: Tab

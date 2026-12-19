@@ -36,6 +36,7 @@ import {
   tracksPicksIn,
 } from '@shared/systems/dnd5e/class-choices';
 import { classDefaults } from '@shared/systems/dnd5e/class-defaults';
+import { mainClassOf, separateLevels } from '@shared/systems/dnd5e/class-levels';
 import type { Edition } from '@shared/systems/dnd5e/content/editions';
 
 // As on the creation form: only a class picked from the list has SRD picks, and it is what the
@@ -73,7 +74,9 @@ export function PendingChoicesNotice() {
   const { classLabelOf } = useCharacterChoices();
   const titleId = useId();
 
-  const classId = LISTED_CLASSES.has(className) ? (className as CharacterClass) : null;
+  // The picks are the initial class's; its text says the levels too once they are apart
+  const named = separateLevels(character) ? mainClassOf(character).classId : className;
+  const classId = named && LISTED_CLASSES.has(named) ? (named as CharacterClass) : null;
   const { content } = useClassResources(edition, classId);
   // The picks follow the class on 2014 and 2024, never without an edition (`CLASS_AUTOMATION`)
   const defaults = classId ? classDefaults(edition, content, attributes) : null;

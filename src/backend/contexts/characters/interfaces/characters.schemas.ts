@@ -8,6 +8,14 @@ import {
 } from '@shared/systems/dnd5e/actions/saved-actions';
 import { CHOICE_KEY } from '@shared/systems/dnd5e/class-choices';
 import {
+  CUSTOM_CLASS_ID,
+  MAX_CLASSES,
+  MAX_LEVEL,
+  MIN_CLASSES,
+  totalLevel,
+} from '@shared/systems/dnd5e/class-levels';
+import { CLASS_IDS } from '@shared/systems/dnd5e/class-match';
+import {
   MAX_RESOURCE_DESCRIPTION,
   RESOURCE_KEY,
   RESOURCE_SOURCES,
@@ -114,6 +122,25 @@ const resourceState = z.object({
   ),
 });
 
+/** The level in each class (MULTI-D1): two or more, each once, up to level 20 in all. */
+const classLevels = z
+  .array(
+    z.object({
+      classId: z.union([
+        z.enum(CLASS_IDS),
+        z.custom<`custom:${string}`>((id) => typeof id === 'string' && CUSTOM_CLASS_ID.test(id)),
+      ]),
+      name: optional(text().min(1)),
+      level: int(1, MAX_LEVEL),
+      subclass: optional(text()),
+    }),
+  )
+  .min(MIN_CLASSES)
+  .max(MAX_CLASSES)
+  .refine((levels) => new Set(levels.map(({ classId }) => classId)).size === levels.length)
+  .refine((levels) => levels.every(({ classId, name }) => !!name === classId.startsWith('custom:')))
+  .refine((levels) => totalLevel(levels) <= MAX_LEVEL);
+
 export const characterUpdatesSchema = z.object({
   name: optional(text()),
   avatarUrl: optional(httpUrlOrEmpty),
@@ -174,6 +201,8 @@ export const characterUpdatesSchema = z.object({
   ),
   /** Merged by the choice's identity; a choice sent with no picks has them removed. */
   classChoices: optional(classChoices),
+  // `null` goes back to one level for every class; left out, the saved levels stay
+  classLevels: classLevels.nullable().optional(),
   /** The whole list, as the sheet has it. */
   dismissedChoices: optional(z.array(z.string().max(100).regex(CHOICE_KEY)).max(50)),
   /** The whole list of saved actions; the formulas are checked by the use case (dice engine). */

@@ -32,12 +32,15 @@ function weaponProficienciesOf(sheet: RollSheet, context: SheetRules): string[] 
   const shown = effectiveProficiencies(sheet.proficiencies, {
     defaults: context.defaults,
     content: context.content,
-    level: sheet.level,
+    level: context.classLevel,
     subclassId: context.subclassId,
     classChoices: sheet.classChoices,
   });
   return shown.weapons.flatMap((p) => (p.active && p.id ? [p.id] : []));
 }
+
+const isMonk = ({ classes, classId }: RollSheet) =>
+  classes ? classes.some((own) => own.classId === 'monk') : classId === 'monk';
 
 /** The actions the Battle shows for this sheet. */
 export function battleActions(
@@ -52,7 +55,7 @@ export function battleActions(
     hidden: sheet.hiddenActions,
     attributes: context.attributes,
     weaponProficiencies: weaponProficienciesOf(sheet, context),
-    martialArts: sheet.classId === 'monk' ? (sheet.edition ?? '2014') : null,
+    martialArts: isMonk(sheet) ? (sheet.edition ?? '2014') : null,
   }).battle;
 }
 

@@ -12,7 +12,7 @@ export type SheetChanges = Partial<DnD5eCharacter> & { play?: PlayChanges };
 export const MERGED_BY_KEY = ['attributes', 'skills', 'resources', 'classChoices'] as const;
 
 /** Cleared, these go as `null`: JSON drops an `undefined`, and a key left out means "not changed". */
-const CLEARED_AS_NULL: readonly string[] = ['spellAttackBonus', 'spellSaveDc'];
+const CLEARED_AS_NULL: readonly string[] = ['spellAttackBonus', 'spellSaveDc', 'classLevels'];
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 

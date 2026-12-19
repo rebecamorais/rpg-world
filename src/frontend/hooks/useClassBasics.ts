@@ -1,8 +1,8 @@
 import { useLoadedCharacter } from '@frontend/context/CharacterContext';
-import { useCharacterChoices } from '@frontend/hooks/useCharacterChoices';
 import { useClassResources } from '@frontend/hooks/useClassResources';
 
 import { classBasics } from '@shared/systems/dnd5e/class-defaults';
+import { mainClassOf } from '@shared/systems/dnd5e/class-levels';
 
 /**
  * The hit die and saving throws the loaded sheet's class gives it, from the SRD of the sheet's own
@@ -10,8 +10,8 @@ import { classBasics } from '@shared/systems/dnd5e/class-defaults';
  * class content still loading.
  */
 export function useClassBasics() {
-  const { edition, class: className } = useLoadedCharacter();
-  const { classOf } = useCharacterChoices();
-  const { content } = useClassResources(edition, classOf(className));
+  const character = useLoadedCharacter();
+  const { edition } = character;
+  const { content } = useClassResources(edition, mainClassOf(character).classId);
   return classBasics(edition, content);
 }

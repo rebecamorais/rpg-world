@@ -1,8 +1,8 @@
 import { useLoadedCharacter } from '@frontend/context/CharacterContext';
-import { useCharacterChoices } from '@frontend/hooks/useCharacterChoices';
 import { useClassResources } from '@frontend/hooks/useClassResources';
 
 import { classDefaults } from '@shared/systems/dnd5e/class-defaults';
+import { mainClassOf } from '@shared/systems/dnd5e/class-levels';
 import { matchSubclass } from '@shared/systems/dnd5e/class-resources';
 import { effectiveProficiencies } from '@shared/systems/dnd5e/proficiencies';
 
@@ -12,17 +12,10 @@ import { effectiveProficiencies } from '@shared/systems/dnd5e/proficiencies';
  * the player added. The weapon actions add `PROF` only with one of these.
  */
 export function useWeaponProficiencies(): string[] {
-  const {
-    edition,
-    class: className,
-    subclass,
-    level,
-    attributes,
-    proficiencies,
-    classChoices,
-  } = useLoadedCharacter();
-  const { classOf } = useCharacterChoices();
-  const { content } = useClassResources(edition, classOf(className));
+  const character = useLoadedCharacter();
+  const { edition, attributes, proficiencies, classChoices } = character;
+  const { classId, level, subclass } = mainClassOf(character);
+  const { content } = useClassResources(edition, classId);
   const shown = effectiveProficiencies(proficiencies, {
     defaults: classDefaults(edition, content, attributes),
     content,

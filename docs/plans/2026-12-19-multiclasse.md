@@ -58,11 +58,22 @@ Uma função só, `classesOf(sheet)`, devolve `{ content, level, subclass }[]`. 
 
 ## Fases
 
-1. **Leitura única:** `classesOf` e os leitores passando por ela, sem campo novo e sem mudar número nenhum. Testes de caracterização antes.
-2. **Separar níveis:** o campo, o convite na ficha com mais de uma classe no texto, características, crítico e recursos por classe. Resolve o erro de hoje.
+1. **Leitura única** (feita em 19/12): `classesOf` e os leitores passando por ela, sem campo novo e sem mudar número nenhum. Testes de caracterização antes.
+2. **Separar níveis** (feita em 19/12): o campo, o convite na ficha com mais de uma classe no texto, características, crítico e recursos por classe. Resolve o erro de hoje.
 3. **Dados de vida por tipo e proficiências da segunda classe.**
 4. **Magias:** tabela combinada, origem por magia, CD por classe. Depois da Magia de Pacto.
 5. **Criação e subida de nível** com segunda classe.
+
+## Como ficaram as fases 1 e 2 (decisões do Claude, a conferir)
+
+- A leitura única está em `shared/systems/dnd5e/class-levels.ts` (`classesOf`, `mainClassOf`, `isMulticlass`). Salvaguardas, dado de vida, proficiências, escolhas e a busca de magias seguem a classe inicial; características, crítico, artes marciais do Monge, recursos e Canção do Descanso seguem cada classe no nível dela.
+- O convite fica no cabeçalho da ficha e diz como ela conta hoje. A janela "Níveis por classe" sugere os números do texto só quando eles somam o nível da ficha. Vai para o rascunho e entra no Salvar, como qualquer edição.
+- De 2 a 6 classes, cada uma do SRD uma vez só, até 20 níveis somados.
+- Se o nível total e a soma não batem (uma página antiga mudou só o nível), a ficha avisa e pede em qual classe está a diferença; as características seguem os níveis por classe já salvos.
+- Pré-requisitos (MULTI-D2): a janela diz o atributo que falta e deixa aplicar.
+- Canalizar Divindade em 2014 mostra uma caixinha só, a da classe com mais usos; em 2024, uma por classe.
+- Um nome de classe que o app não reconhece no texto (sueco) é escrito em inglês ("Wizard 5"), para quem lê só o texto ainda achar a classe.
+- **Ainda como antes, até as fases 3 e 4:** dados de vida todos do dado da classe inicial; proficiências da segunda classe à mão; Defesa sem Armadura só com a CA à mão em ficha de várias classes; espaços de magia e de Pacto à mão.
 
 ## Até lá
 

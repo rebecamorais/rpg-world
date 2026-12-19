@@ -29,6 +29,7 @@ vi.mock('../resources/useResourceBoxes', async () => {
       return {
         // A class with no Song of Rest: ClassContent's features, as the API sends them
         content: { ...MONK, features: [] },
+        classes: [{ content: { ...MONK, features: [] }, level: character.level, subclassId: null }],
         boxes: buildResourceBoxes({
           content: MONK,
           subclassId: null,

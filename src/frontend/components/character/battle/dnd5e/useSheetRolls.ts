@@ -3,8 +3,9 @@ import { useMemo } from 'react';
 import { type PressedDice, diceIn } from '@frontend/components/rolls/roll-request';
 import { useLoadedCharacter } from '@frontend/context/CharacterContext';
 import { useCharacterSpells } from '@frontend/hooks/useCharacterSpells';
-import { useClassResources } from '@frontend/hooks/useClassResources';
+import { useClassContents } from '@frontend/hooks/useClassResources';
 import { type InventoryItem, useInventory } from '@frontend/hooks/useInventory';
+import { loadedClasses, rollClassIds } from '@frontend/lib/dnd5e/class-contents';
 import { rollLocally } from '@frontend/lib/rolls/dnd5e/local-roll';
 
 import type { RollMode } from '@shared/dice/roll';
@@ -17,7 +18,6 @@ import {
   rollText,
 } from '@shared/systems/dnd5e/dice/action-roll';
 import {
-  type ClassLookup,
   SheetRollError,
   checkDisplay,
   rollSheetOf,
@@ -87,11 +87,12 @@ export function useSheetRolls(
 ) {
   const character = useLoadedCharacter();
   const sheet = useMemo(() => rollSheetOf(character), [character]);
+  const classIds = rollClassIds(sheet);
   const {
-    content,
+    contents,
     loading: classLoading,
     failed: classFailed,
-  } = useClassResources(character.edition ?? '2014', sheet.classId);
+  } = useClassContents(character.edition ?? '2014', classIds);
   const { inventory } = useInventory(characterId);
   const {
     spells: sheetSpells,
@@ -102,8 +103,7 @@ export function useSheetRolls(
   });
 
   return useMemo(() => {
-    // The rules only ever ask for the sheet's own class, in its rule edition: the one loaded here
-    const classes: ClassLookup = { resources: () => content };
+    const classes = loadedClasses(contents);
     const entries = inventory?.items ?? [];
     const { stacks, byRef } = actionStacks(entries);
     const items = (ref: string): WeaponItem | null => byRef.get(ref) ?? null;
@@ -210,7 +210,7 @@ export function useSheetRolls(
     };
   }, [
     sheet,
-    content,
+    contents,
     classLoading,
     classFailed,
     inventory,

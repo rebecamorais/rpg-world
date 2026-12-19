@@ -11,6 +11,7 @@ export function rollSheetOfCharacter(character: DnD5eCharacter): RollSheet {
     level: character.level,
     class: character.class,
     subclass: character.subclass,
+    classLevels: character.classLevels,
     race: character.race,
     attributes: Object.fromEntries(
       ATTRIBUTE_KEYS.map((key) => [key, character.attributes.get(key)]),

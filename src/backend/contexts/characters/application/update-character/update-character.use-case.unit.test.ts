@@ -674,6 +674,33 @@ describe('UpdateCharacterUseCase — campos e dono', () => {
       });
     });
   });
+  describe('níveis por classe (MULTI-D1)', () => {
+    const classLevels = [
+      { classId: 'rogue' as const, level: 1 },
+      { classId: 'wizard' as const, level: 4, subclass: 'Evocação' },
+    ];
+    const save = (updates: CharacterUpdates) =>
+      useCase.execute({ id: 'char-1', ownerUsername: 'owner-1', updates });
+
+    it('o nível da ficha é a soma, mesmo que venha outro', async () => {
+      const saved = await save({ classLevels, level: 9, class: 'Ladino 1 / Mago 4' });
+      expect(saved).toMatchObject({ classLevels, level: 5, class: 'Ladino 1 / Mago 4' });
+      expect(saved.toJSON()).toMatchObject({ classLevels, level: 5 });
+    });
+
+    it('null junta de novo, e o nível e o texto da classe ficam', async () => {
+      await save({ classLevels, class: 'Ladino 1 / Mago 4' });
+      const joined = await save({ classLevels: null });
+      expect(joined.classLevels).toBeUndefined();
+      expect(joined).toMatchObject({ level: 5, class: 'Ladino 1 / Mago 4' });
+    });
+
+    it('uma página antiga que só muda o nível não mexe nas classes: a ficha avisa a diferença', async () => {
+      await save({ classLevels });
+      expect(await save({ level: 6 })).toMatchObject({ classLevels, level: 6 });
+    });
+  });
+
   describe('ações salvas (#365)', () => {
     const DAGGER = 'dnd5e:srd-5.1:item:dagger';
     const poisoned = {
