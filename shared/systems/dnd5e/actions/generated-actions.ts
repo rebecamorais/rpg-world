@@ -90,7 +90,7 @@ export function isProficientWith(
  * simple melee weapons without Two-Handed or Heavy. 2024 (SRD 5.2.1): simple melee weapons and
  * martial melee weapons with Light. A weapon outside the table goes by its own category.
  */
-export function isMonkWeapon(item: WeaponItem, edition: Edition): boolean {
+function isMonkWeapon(item: WeaponItem, edition: Edition): boolean {
   const entry: { category: string; base?: string } | undefined =
     WEAPONS[item.id] ?? (item.weaponCategory ? { category: item.weaponCategory } : undefined);
   if (!entry || formsOf(item).includes('ranged')) return false;
