@@ -19,17 +19,42 @@ export async function createCharacter(page: Page, name: string): Promise<string>
 }
 
 /**
+ * Whether React has finished hydrating `element`: its fiber hangs from the tree that is on screen.
+ * The `__reactProps`/`__reactFiber` keys alone are not enough. React sets them while it renders,
+ * and the render of a big page takes several turns of the event loop before the commit that
+ * attaches it; text typed in between is wiped. Until that commit the root (or the Suspense boundary
+ * around the element) has no such child. Each fiber has a twin (`alternate`) and either may be the
+ * one on screen, so the path is followed down from the root's current tree.
+ *
+ * Runs in the page, so it can't use anything from this file.
+ */
+export function isHydrated(element: Element): boolean {
+  interface Fiber {
+    return: Fiber | null;
+    child: Fiber | null;
+    sibling: Fiber | null;
+    alternate: Fiber | null;
+    stateNode: { current?: Fiber } | null;
+  }
+  const key = Object.keys(element).find((name) => name.startsWith('__reactFiber'));
+  if (!key) return false;
+  const path: Fiber[] = [];
+  let fiber: Fiber | null = (element as unknown as Record<string, Fiber>)[key];
+  for (; fiber; fiber = fiber.return) path.unshift(fiber);
+  let current: Fiber | null | undefined = path[0].stateNode?.current;
+  for (const step of path.slice(1)) {
+    current = current?.child;
+    while (current && current !== step && current !== step.alternate) current = current.sibling;
+  }
+  return !!current;
+}
+
+/**
  * Waits until React has hydrated the element. Text typed into server-rendered HTML before that
  * is wiped by hydration, which made form tests flaky under load.
  */
 export async function hydrated(locator: Locator): Promise<Locator> {
-  await expect
-    .poll(() =>
-      locator.evaluate((element) =>
-        Object.keys(element).some((key) => key.startsWith('__reactProps')),
-      ),
-    )
-    .toBe(true);
+  await expect.poll(() => locator.evaluate(isHydrated)).toBe(true);
   return locator;
 }
 
