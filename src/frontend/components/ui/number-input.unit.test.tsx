@@ -57,6 +57,58 @@ describe('NumberInput', () => {
     expect(onValueChange).toHaveBeenLastCalledWith(9);
   });
 
+  describe('campo vazio esperando o número (a CA automática)', () => {
+    function Late({ onValueChange }: { onValueChange: (value: number) => void }) {
+      const [value, setValue] = useState<number | null>(null);
+      return (
+        <>
+          <NumberInput
+            aria-label="Speed"
+            value={value}
+            onValueChange={(v) => {
+              setValue(v);
+              onValueChange(v);
+            }}
+          />
+          <button onClick={() => setValue(10)}>Load</button>
+        </>
+      );
+    }
+
+    it('o número que chega com o campo em foco é trocado pelo que se digita', async () => {
+      const onValueChange = vi.fn();
+      renderWithProviders(<Late onValueChange={onValueChange} />);
+
+      await userEvent.click(field());
+      fireEvent.click(screen.getByRole('button', { name: 'Load' }));
+      expect(field()).toHaveValue('10');
+      await userEvent.keyboard('15');
+
+      expect(field()).toHaveValue('15');
+      expect(onValueChange).toHaveBeenLastCalledWith(15);
+    });
+
+    it('o que se digita no campo vazio não é selecionado no meio', async () => {
+      const onValueChange = vi.fn();
+      renderWithProviders(<Late onValueChange={onValueChange} />);
+
+      await userEvent.click(field());
+      await userEvent.keyboard('15');
+
+      expect(field()).toHaveValue('15');
+      expect(onValueChange).toHaveBeenLastCalledWith(15);
+    });
+
+    it('o número que chega sem foco não leva o foco para o campo', () => {
+      renderWithProviders(<Late onValueChange={vi.fn()} />);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Load' }));
+
+      expect(field()).toHaveValue('10');
+      expect(field()).not.toHaveFocus();
+    });
+  });
+
   it('voltar à janela não seleciona o que já estava sendo digitado', async () => {
     renderWithProviders(<Harness initial={6} onValueChange={vi.fn()} />);
     const field = screen.getByRole<HTMLInputElement>('textbox');

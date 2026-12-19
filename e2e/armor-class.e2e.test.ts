@@ -148,3 +148,28 @@ test.describe('CA automática e manual', () => {
     await player.context.close();
   });
 });
+
+test('o número que chega enquanto se digita a CA não emenda no que foi digitado', async ({
+  page,
+  user: _,
+}) => {
+  const id = await createCharacter(page, 'Quick Typist');
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route(`**/api/characters/${id}/inventory*`, async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto(characterUrl(id));
+  const ac = await hydrated(page.getByLabel('AC', { exact: true }));
+  await ac.focus();
+  await expect(ac).toHaveValue('');
+
+  // The equipped items arrive with the cursor already in the field
+  release();
+  await expect(ac).toHaveValue('10');
+  await page.keyboard.type('15');
+
+  await expect(ac).toHaveValue('15');
+  await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeVisible();
+});
