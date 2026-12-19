@@ -38,6 +38,8 @@ export interface CharacterUpdates {
   race?: string;
   level?: number;
   ac?: number;
+  /** Whether the AC is calculated (FICHA-12). An `ac` sent without it is a number set by hand. */
+  acAutomatic?: boolean;
   speed?: number;
   initiative?: number;
   hpCurrent?: number;
@@ -238,6 +240,10 @@ export class UpdateCharacterUseCase {
     applyUpdates(character, pickSimpleUpdates(updates));
 
     // Lógica customizada para campos com regras de negócio
+    // A typed AC makes the sheet manual, also from an app that doesn't know the calculated one
+    if (updates.acAutomatic !== undefined || updates.ac !== undefined) {
+      character.acAutomatic = updates.acAutomatic ? true : undefined;
+    }
     if (updates.spellSaveDc !== undefined) {
       character.spellSaveDc = updates.spellSaveDc ?? undefined;
     }

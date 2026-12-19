@@ -128,6 +128,8 @@ export const characterUpdatesSchema = z.object({
   xp: optional(int(0, 10_000_000)),
 
   ac: optional(int(0, 1_000)),
+  // `true` follows the calculated AC, `false` goes back to the typed one; `ac` alone sets it by hand
+  acAutomatic: optional(z.boolean()),
   speed: optional(z.number().min(0).max(10_000)),
   initiative: optional(int(-1_000, 1_000)),
   hpCurrent: optional(int(SMALLINT.min, SMALLINT.max)),
