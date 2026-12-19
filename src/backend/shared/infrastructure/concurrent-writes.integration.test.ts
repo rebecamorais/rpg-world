@@ -381,7 +381,10 @@ describe('Escritas concorrentes (Integration)', () => {
       };
       expect(await write({ system_data: played })).toBe(1);
       expect(
-        await write({ avatar_url: 'https://example.test/a.webp', sheet_background_url: null }),
+        await write({
+          avatar_url: `https://images.rpgworldapp.com/avatars/${player.userId}/characters/${id}-v1.webp`,
+          sheet_background_url: null,
+        }),
       ).toBe(1);
 
       expect(
