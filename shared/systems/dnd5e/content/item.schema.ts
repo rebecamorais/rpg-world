@@ -76,6 +76,11 @@ export const itemDataSchema = z.object({
    * `attunementBy` in the item's texts.
    */
   attunement: z.literal(true).optional(),
+  /**
+   * Magic weapons and ammunition: the bonus to the attack and damage rolls made with it, always on
+   * (a bonus against one kind of creature is only in the text).
+   */
+  weaponBonus: z.number().int().min(1).max(3).optional(),
   /** Magic items with charges: how many the item has. */
   charges: z.number().int().min(1).optional(),
   /**

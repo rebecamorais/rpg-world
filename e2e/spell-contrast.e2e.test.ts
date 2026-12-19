@@ -4,6 +4,7 @@ import sharp from 'sharp';
 import { type Rgb, contrastRatio, over } from '@frontend/lib/contrast';
 
 import { characterUrl, createCharacter, expect, test } from './support/fixtures';
+import { damagedHomebrew } from './support/homebrew';
 
 // The open spell card's text against what is really painted behind it. Instead of trying every
 // drawing, the effect is swapped for the worst one there can be: a solid sheet of the color
@@ -90,7 +91,7 @@ for (const [theme, worst] of [
       page,
       context,
       baseURL,
-      user: _,
+      user,
     }) => {
       const id = await createCharacter(page, 'Reader');
       for (const [spell] of SPELLS) {
@@ -99,11 +100,13 @@ for (const [theme, worst] of [
         });
         expect(learn.ok()).toBe(true);
       }
+      // The card of damaged homebrew adds two red messages, closed and open
+      await damagedHomebrew(page, user.id, id);
       await context.addCookies([{ name: 'theme', value: theme, url: baseURL! }]);
       await page.setViewportSize({ width, height: 900 });
       await page.goto(characterUrl(id, '/spells'));
       const lines = [];
-      for (const [, name] of SPELLS) {
+      for (const name of [...SPELLS.map(([, name]) => name), 'Cracked Ribbon']) {
         const card = page.getByRole('article', { name });
         await card.getByRole('button', { name: `Expand ${name}` }).click();
         const effect = card.locator('[data-enter]');
@@ -120,7 +123,14 @@ for (const [theme, worst] of [
         lines.push(...(await measure(page, name)));
       }
       expect(lines.map(({ text }) => text)).toEqual(
-        expect.arrayContaining(['Detect Magic', 'Concentration', 'Ritual', 'Fire', 'Forget spell']),
+        expect.arrayContaining([
+          'Detect Magic',
+          'Concentration',
+          'Ritual',
+          'Fire',
+          'Forget spell',
+          'Damaged data',
+        ]),
       );
       expect(lines.filter(({ ratio }) => ratio < 4.5)).toEqual([]);
     });

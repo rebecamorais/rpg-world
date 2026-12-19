@@ -198,6 +198,14 @@ describe('buildResourceBoxes', () => {
     expect(recoveryOn(box, 'short')).toBe(1);
   });
 
+  // SRD 5.1, Divine Sense: "a number of times equal to 1 + your Charisma modifier"
+  it('ability bonus: 2014 Divine Sense with CHA 16 has 4 uses', () => {
+    const boxes = build(srdContent('srd-5.1', 'paladin'), 1, {
+      attributes: { ...ATTRS, CHA: 16 },
+    });
+    expect(boxes.find((b) => b.key === 'class:paladin:divine-sense')?.max).toBe(4);
+  });
+
   it('espaços de magia nunca viram caixinha; Arcana Mística aparece no nível 11', () => {
     const warlock = content('warlock', [
       res({
@@ -634,6 +642,18 @@ describe('customFromClass', () => {
     expect(copy.source).toBe('subclass');
     // Without fromLevel: the copy no longer follows the class level
     expect(copy.recovery).toEqual([LONG, { rest: 'short', amount: 'all' }]);
+  });
+
+  // SRD 5.1, Font of Inspiration (bard 5): Bardic Inspiration back on a short rest
+  it('a copy keeps only the recoveries the level already has', () => {
+    const inspiration = srdContent('srd-5.1', 'bard').resources.find(
+      (r) => r.id === 'bardic-inspiration',
+    )!;
+    expect(customFromClass(inspiration, 'class', 3, ATTRS).recovery).toEqual([LONG]);
+    expect(customFromClass(inspiration, 'class', 5, ATTRS).recovery).toContainEqual({
+      rest: 'short',
+      amount: 'all',
+    });
   });
 
   it('ilimitado vira o maior número que a classe dá', () => {

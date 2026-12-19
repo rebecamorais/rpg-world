@@ -5,6 +5,14 @@
  * is missing here.
  */
 
+/**
+ * "Every weapon is classified as either melee or ranged" (SRD 5.1, p. 64; 5.2.1, p. 89). It doesn't
+ * follow from the properties: a dart is a ranged weapon without ammunition, and a dagger, with the
+ * same thrown and finesse, a melee one.
+ */
+export const WEAPON_KINDS = ['melee', 'ranged'] as const;
+export type WeaponKind = (typeof WEAPON_KINDS)[number];
+
 interface WeaponEntry {
   category: 'simple' | 'martial';
   /** The mundane weapon a magic one is made from. */
@@ -90,3 +98,13 @@ export const WEAPONS: Record<string, WeaponEntry> = {
  * The others have the ammunition property (`A`).
  */
 export const RANGED_WITHOUT_AMMUNITION: readonly string[] = ['dart'];
+
+/**
+ * The kind of a homebrew weapon that doesn't say it: one saved without the field. The only place
+ * that infers it, and it must not change: those weapons keep the actions they always had. With
+ * Ammunition, ranged, as every weapon of the books with it; else melee. A weapon whose saved kind
+ * isn't this one is shown as damaged until the version that reads the kind (#419): rolling it from
+ * the properties alone would turn a ranged dart into a melee weapon.
+ */
+export const assumedWeaponKind = (properties: readonly string[]): WeaponKind =>
+  properties.includes('A') ? 'ranged' : 'melee';

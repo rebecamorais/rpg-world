@@ -191,4 +191,12 @@ describe('SpellcastingNumbers', () => {
     show({ spellSlots: { '1': { max: 4, used: 0 } } });
     expect(screen.queryByRole('group')).not.toBeInTheDocument();
   });
+
+  // On Status it is the first heading under the page's h1, beside the other sections' h2
+  it('is a section heading, at the same level as the other Status sections', () => {
+    show();
+
+    expect(screen.getByRole('group', { name: 'Spellcasting' })).toBeVisible();
+    expect(screen.getByRole('heading', { level: 2, name: 'Spellcasting' })).toBeVisible();
+  });
 });

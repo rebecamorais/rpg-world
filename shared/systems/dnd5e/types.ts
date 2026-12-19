@@ -27,7 +27,10 @@ interface DnD5eCharacterData {
   hpCurrent: number;
   hpMax: number;
   hpTemp?: number;
+  /** The AC typed by hand. Read it through `sheetArmorClass`, which knows when it is in force. */
   ac: number;
+  /** The sheet's AC is calculated (FICHA-12). Anything but `true`: `ac` is the AC. */
+  acAutomatic?: boolean;
   speed: number;
   initiative: number;
 
