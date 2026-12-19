@@ -377,6 +377,67 @@ describe('a armadura de que a entrada é feita (Integration)', () => {
       ]);
     });
 
+    it('a mesma chave de novo devolve o resultado da primeira, mesmo quando a entrada de origem sumiu', async () => {
+      const keyed = (itemId: string, to: string, quantity: number, key: string) =>
+        player.client.rpc('move_inventory_item', {
+          p_owner_id: arani,
+          p_item_id: itemId,
+          p_container_id: to,
+          p_quantity: quantity,
+          p_key: key,
+        });
+
+      // The whole entry joins the stack there: the entry it started from is gone
+      const source = await put(backpack, 2, CHAIN, true);
+      const target = await put(chest, 1, CHAIN);
+      const joined = crypto.randomUUID();
+      const first = await keyed(source, chest, 2, joined);
+      expect(first.data).toMatchObject({ id: target, quantity: 3 });
+      const again = await keyed(source, chest, 2, joined);
+      expect(again.error).toBeNull();
+      expect(again.data).toEqual(first.data);
+
+      // A part moves into a new entry: the retry answers it and moves nothing more
+      const split = await put(backpack, 3, LEATHER);
+      const parted = crypto.randomUUID();
+      const once = await keyed(split, chest, 1, parted);
+      const twice = await keyed(split, chest, 1, parted);
+      expect(twice.error).toBeNull();
+      expect(twice.data).toEqual(once.data);
+      expect(await shape(backpack)).toEqual([[PLUS1, LEATHER, 2, false]]);
+      expect(await shape(chest)).toEqual([
+        [PLUS1, CHAIN, 3, true],
+        [PLUS1, LEATHER, 1, false],
+      ]);
+
+      // A new key is a new move, as before
+      const fresh = await keyed(split, chest, 1, crypto.randomUUID());
+      expect(fresh.error).toBeNull();
+      expect(await shape(backpack)).toEqual([[PLUS1, LEATHER, 1, false]]);
+    });
+
+    it('a mesma chave ao mesmo tempo: uma só move, as duas respondem a mesma entrada', async () => {
+      for (let round = 0; round < 5; round++) {
+        await admin().from('inventory_items').delete().in('container_id', [backpack, chest]);
+        const source = await put(backpack, 1, CHAIN);
+        await put(chest, 1, CHAIN);
+        const key = crypto.randomUUID();
+        const call = () =>
+          player.client.rpc('move_inventory_item', {
+            p_owner_id: arani,
+            p_item_id: source,
+            p_container_id: chest,
+            p_quantity: 1,
+            p_key: key,
+          });
+        const [a, b] = await Promise.all([call(), call()]);
+        expect([a.error, b.error]).toEqual([null, null]);
+        expect(a.data).toEqual(b.data);
+        expect(await shape(backpack)).toEqual([]);
+        expect(await shape(chest)).toEqual([[PLUS1, CHAIN, 2, false]]);
+      }
+    });
+
     it('duas mudanças que se cruzam (cada uma para a pilha da outra) terminam as duas', async () => {
       for (let round = 0; round < 10; round++) {
         await admin().from('inventory_items').delete().in('container_id', [backpack, chest]);
