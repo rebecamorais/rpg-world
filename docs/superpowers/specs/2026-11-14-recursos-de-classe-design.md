@@ -74,7 +74,7 @@ Sucesso: na mesa, a jogadora vê as caixinhas da classe dela já com o máximo c
 - Botões **Descanso curto** e **Descanso longo** ficam **na barra de ações da aba Status, ao lado da engrenagem** (as `actions` de `SheetPage`), sempre visíveis para quem pode editar, com ou sem caixinhas. Abrem uma **checklist**; marcar não muda a ficha; **"Terminei"** fecha.
 - Ideia para depois (não neste passo): a barra de ações da ficha pode crescer para um menu de "três pontinhos" ou um drawer lateral de ações dentro da ficha.
 - **Curto**: gastar dados de vida com o dado e o bônus de CON escritos ("role d8 +2 cada, sobram 3"); as caixinhas que voltam no curto (e quanto); lembrete do que não volta (espaços de magia, PV cheio).
-- **Longo**: PV cheio, dados de vida (em 2014 e na ficha sem edição, metade, mínimo 1; em 2024, todos: correção da auditoria de 18/12, regra do SRD 5.2.1), espaços de magia, caixinhas do longo.
+- **Longo**: PV cheio, dados de vida (em 2014 e na ficha sem edição, metade, mínimo 1; em 2024, todos: correção da auditoria de 18/12, regra do SRD 5.2.1), espaços de magia, caixinhas do longo. Com 0 PV a lista avisa que os dois SRDs pedem pelo menos 1 PV para começar o descanso longo, sem bloquear nada.
 - A lista lê **as mesmas caixinhas** da ficha (inclusive regras "a partir do nível N").
 - **Computador**: lista **presa num canto**, ao lado da ficha, sem bloquear a edição.
 - **Celular**: **faixa fina embaixo**, da altura de um botão ("Descanso curto · 1 de 2"); aberta, cada item tem **"ir"** que rola a ficha até o campo e recolhe a faixa.
