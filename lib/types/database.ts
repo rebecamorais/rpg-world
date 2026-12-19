@@ -503,6 +503,7 @@ export type Database = {
       };
       inventory_items: {
         Row: {
+          base_item_ref: string | null;
           container_id: string;
           created_at: string;
           equipped: boolean;
@@ -512,6 +513,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          base_item_ref?: string | null;
           container_id: string;
           created_at?: string;
           equipped?: boolean;
@@ -520,6 +522,7 @@ export type Database = {
           quantity: number;
         };
         Update: {
+          base_item_ref?: string | null;
           container_id?: string;
           created_at?: string;
           equipped?: boolean;
@@ -801,6 +804,7 @@ export type Database = {
       add_inventory_item: {
         Args: { p_container_id: string; p_item_ref: string; p_quantity: number };
         Returns: {
+          base_item_ref: string | null;
           container_id: string;
           created_at: string;
           equipped: boolean;
@@ -819,6 +823,7 @@ export type Database = {
         | {
             Args: { p_container_id: string; p_item_ref: string; p_key: string; p_quantity: number };
             Returns: {
+              base_item_ref: string | null;
               container_id: string;
               created_at: string;
               equipped: boolean;
@@ -842,6 +847,32 @@ export type Database = {
               p_quantity: number;
             };
             Returns: {
+              base_item_ref: string | null;
+              container_id: string;
+              created_at: string;
+              equipped: boolean;
+              id: string;
+              item_ref: string;
+              quantity: number;
+            };
+            SetofOptions: {
+              from: '*';
+              to: 'inventory_items';
+              isOneToOne: true;
+              isSetofReturn: false;
+            };
+          }
+        | {
+            Args: {
+              p_base_item_ref: string;
+              p_container_id: string;
+              p_equipped: boolean;
+              p_item_ref: string;
+              p_key: string;
+              p_quantity: number;
+            };
+            Returns: {
+              base_item_ref: string | null;
               container_id: string;
               created_at: string;
               equipped: boolean;
@@ -943,6 +974,7 @@ export type Database = {
           p_quantity: number;
         };
         Returns: {
+          base_item_ref: string | null;
           container_id: string;
           created_at: string;
           equipped: boolean;
@@ -1029,6 +1061,24 @@ export type Database = {
       set_encounter_order: {
         Args: { p_participant_ids: string[]; p_party_id: string };
         Returns: undefined;
+      };
+      set_inventory_item_base: {
+        Args: { p_base_item_ref: string; p_item_id: string; p_key: string; p_owner_id: string };
+        Returns: {
+          base_item_ref: string | null;
+          container_id: string;
+          created_at: string;
+          equipped: boolean;
+          id: string;
+          item_ref: string;
+          quantity: number;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'inventory_items';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
       };
       set_my_initiative: {
         Args: { p_initiative: number; p_participant_id: string; p_party_id: string };
