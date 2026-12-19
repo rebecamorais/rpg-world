@@ -1,4 +1,5 @@
 import { RequestAccountDeletionInput } from '../application/request-account-deletion.use-case';
+import { ResetPasswordInput } from '../application/reset-password.use-case';
 import { UpdatePasswordInput } from '../application/update-password.use-case';
 import { EmailLinkType } from '../domain/auth.repo';
 import { AuthContext } from '../index';
@@ -33,14 +34,21 @@ export const makeAuthApi = (authContext: AuthContext) => ({
     return { success: true };
   },
 
+  completeRecovery: async (input: ResetPasswordInput, forgotPasswordLink: string) => {
+    return authContext.completeRecovery.execute(input, forgotPasswordLink);
+  },
+
+  hasRecoveryProof: async (proof: string | undefined) => {
+    return authContext.hasRecoveryProof.execute(proof);
+  },
+
   callbackExchange: async (code: string) => {
     await authContext.callbackExchange.execute(code);
     return { success: true };
   },
 
   verifyEmailLink: async (tokenHash: string, type: EmailLinkType) => {
-    await authContext.verifyEmailLink.execute(tokenHash, type);
-    return { success: true };
+    return authContext.verifyEmailLink.execute(tokenHash, type);
   },
 
   signOut: async () => {

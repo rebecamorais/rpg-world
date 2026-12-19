@@ -27,26 +27,13 @@ import {
   FormRootError,
 } from '@frontend/components/ui/form';
 import { Input } from '@frontend/components/ui/input';
+import { useAuth } from '@frontend/hooks/useAuth';
 import { useErrorMessage } from '@frontend/hooks/useErrorMessage';
-import { NETWORK_ERROR } from '@frontend/lib/error-message';
+import { errorCodeOf } from '@frontend/lib/error-message';
 import { setServerError } from '@frontend/lib/form-errors';
 import { newPasswordSchema } from '@frontend/lib/password-schema';
 
 import { MIN_PASSWORD_LENGTH } from '@shared/auth/password-policy';
-
-import { getSupabaseBrowserClient } from '@lib/supabase-browser';
-
-// Supabase Auth error codes → our i18n error codes (same mapping as the backend auth repository)
-const PASSWORD_ERROR_CODES: Record<string, string> = {
-  weak_password: 'auth_error_update_password_weak',
-  same_password: 'auth_error_update_password_same',
-  over_request_rate_limit: 'auth_error_rate_limited',
-};
-
-/** Supabase answers a request that never reached it with status 0 instead of throwing. */
-function passwordErrorCode(error: { code?: string; status?: number }): string | undefined {
-  return PASSWORD_ERROR_CODES[error.code ?? ''] ?? (error.status === 0 ? NETWORK_ERROR : undefined);
-}
 
 interface ResetPasswordFormProps {
   /** The account whose password changes, masked (`c***@email.com`). */
@@ -54,16 +41,16 @@ interface ResetPasswordFormProps {
 }
 
 /**
- * The new password after the recovery link. The page only shows it with the link's session, so the
- * person is already signed in: once saved, the app opens, with a toast that says it worked.
+ * The new password after the recovery link. The page only shows it for a session that just came
+ * from the link (the server checks), so the person is already signed in: once saved, the app opens,
+ * with a toast that says it worked.
  */
 export default function ResetPasswordForm({ email }: ResetPasswordFormProps) {
   const t = useTranslations('resetPassword');
   const tCommon = useTranslations('common');
-  const { getMessage, getErrorMessage } = useErrorMessage();
+  const { getErrorMessage } = useErrorMessage();
   const router = useRouter();
-
-  const supabase = getSupabaseBrowserClient();
+  const { resetPassword } = useAuth();
 
   const schema = newPasswordSchema(tCommon);
 
@@ -76,30 +63,13 @@ export default function ResetPasswordForm({ email }: ResetPasswordFormProps) {
 
   const onSubmit = async (data: Values) => {
     try {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-
-      // The session can end while the form is open (the page checked it when it loaded)
-      if (!session) {
-        form.setError('root', { message: t('sessionNotFound') });
-        return;
-      }
-
-      const { error } = await supabase.auth.updateUser({
-        password: data.password,
-      });
-
-      if (error) {
-        const code = passwordErrorCode(error);
-        setServerError(form.setError, ['password'], code, getMessage(code));
-        return;
-      }
+      await resetPassword(data.password);
 
       toast.success(t('changed'));
       router.replace('/characters');
     } catch (err: unknown) {
-      form.setError('root', { message: getErrorMessage(err) });
+      // Weak or same password on its field; an ended link (or any other failure) on top
+      setServerError(form.setError, ['password'], errorCodeOf(err), getErrorMessage(err));
     }
   };
 

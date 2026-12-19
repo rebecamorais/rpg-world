@@ -6,14 +6,18 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ResetPasswordPage from './page';
 
 const getSessionUser = vi.fn();
+const hasRecoveryProof = vi.fn();
+const cookieGet = vi.fn();
 
-vi.mock('@api', () => ({ getApi: async () => ({ authApi: { getSessionUser } }) }));
+vi.mock('@api', () => ({
+  getApi: async () => ({ authApi: { getSessionUser, hasRecoveryProof } }),
+}));
+vi.mock('next/headers', () => ({ cookies: async () => ({ get: cookieGet }) }));
 vi.mock('next-intl/server', () => ({
   getTranslations: async (namespace?: string) =>
     createTranslator({ locale: 'en', messages, namespace: namespace as never }),
 }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ replace: vi.fn() }) }));
-vi.mock('@lib/supabase-browser', () => ({ getSupabaseBrowserClient: () => ({ auth: {} }) }));
 
 const t = messages.resetPassword;
 const errors = messages.common.errors;
@@ -36,11 +40,27 @@ describe('ResetPasswordPage', () => {
     expect(screen.queryByLabelText(t.newPasswordLabel)).not.toBeInTheDocument();
   });
 
-  it('com a sessão, mostra o form com o e-mail da conta mascarado e sem "Voltar"', async () => {
+  it('uma sessão comum, sem a prova do link de recuperação, não mostra o form', async () => {
     getSessionUser.mockResolvedValue({ id: 'user-1', email: 'cora@email.com' });
+    hasRecoveryProof.mockResolvedValue(false);
 
     renderWithProviders(await ResetPasswordPage());
 
+    expect(
+      screen.getByRole('heading', { level: 1, name: errors.expired_link_title }),
+    ).toBeVisible();
+    expect(screen.queryByLabelText(t.newPasswordLabel)).not.toBeInTheDocument();
+  });
+
+  it('com a sessão e a prova do link, mostra o form com o e-mail da conta mascarado e sem "Voltar"', async () => {
+    getSessionUser.mockResolvedValue({ id: 'user-1', email: 'cora@email.com' });
+    hasRecoveryProof.mockResolvedValue(true);
+    cookieGet.mockReturnValue({ value: 'the-proof' });
+
+    renderWithProviders(await ResetPasswordPage());
+
+    expect(cookieGet).toHaveBeenCalledWith('rpgworld-recovery');
+    expect(hasRecoveryProof).toHaveBeenCalledWith('the-proof');
     expect(screen.getByLabelText(t.newPasswordLabel)).toBeInTheDocument();
     expect(
       screen.getByText(t.subtitleForEmail.replace('{email}', 'c***@email.com')),

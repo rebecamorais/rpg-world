@@ -25,6 +25,11 @@ export function useAuth() {
     reloadAt('/settings/profile?passwordChanged=1');
   };
 
+  /** After the recovery link: the server checks the proof it left in a cookie, no password needed. */
+  const resetPassword = async (newPassword: string): Promise<void> => {
+    await rpgWorldApi.post<void>('/api/auth/reset-password', { newPassword });
+  };
+
   const signOut = async (): Promise<void> => {
     try {
       await rpgWorldApi.post<void>('/api/auth/signout');
@@ -37,5 +42,5 @@ export function useAuth() {
     }
   };
 
-  return { signInWithPassword, updatePassword, signOut };
+  return { signInWithPassword, updatePassword, resetPassword, signOut };
 }

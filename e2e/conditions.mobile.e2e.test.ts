@@ -13,6 +13,12 @@ test('o toque na condição de uma magia abre o popover, e o toque fora fecha', 
 
   const card = page.getByRole('article', { name: /Hold Person/ });
   await (await hydrated(card.getByRole('button', { name: /Expand Hold Person/ }))).tap();
+  // The text slides down while the card opens (a 200 ms grid transition). A tap on the condition
+  // before it lands runs through to the card's own toggle underneath and closes the card again
+  await expect(card.getByRole('button', { name: /Collapse Hold Person/ })).toBeAttached();
+  await card.evaluate((element) =>
+    Promise.all(element.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => {}))),
+  );
   await card.locator('p').getByRole('button', { name: 'Paralyzed, condition' }).tap();
 
   const popover = page.getByRole('dialog');

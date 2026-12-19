@@ -1425,7 +1425,6 @@
     "confirmPasswordPlaceholder": "••••••••",
     "submit": "Update password",
     "processing": "Updating…",
-    "sessionNotFound": "The link session has ended. Request a new link.",
     "subtitleForEmail": "Choose a strong new password for {email}.",
     "changed": "Password changed",
     "passwordHint": "At least {min} characters."

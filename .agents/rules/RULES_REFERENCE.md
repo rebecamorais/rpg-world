@@ -22,7 +22,7 @@ trigger: always_on
 ## 3. Autenticação & Ciclo de Vida do Usuário
 
 - **Criação de Conta**: Novos usuários se cadastram pela página de cadastro (`app/[locale]/(public)/register/`).
-- **Troca de Senha**: A troca fica em `/change-password`; a recuperação, em `/forgot-password` e `/reset-password`.
+- **Troca de Senha**: A troca fica em `/change-password` e pede a senha atual; a recuperação, em `/forgot-password` e `/reset-password`. O link de recuperação, ao ser verificado em `/api/auth/confirm`, deixa um cookie httpOnly de 15 min (prova assinada, ligada à conta, à sessão e ao estado da conta); só com ele a tela e `POST /api/auth/reset-password` aceitam a nova senha, e a troca o invalida. Uma sessão comum não passa.
 - **Auth Server-Side**: Autenticação 100% via Supabase SSR (Proxy Pattern). O `proxy.ts` (antigo `middleware.ts`) faz o refresh do token JWT e escolhe o idioma; a proteção das rotas fica nos layouts.
 
 ## 4. Arquitetura (Clean Architecture & SOLID)

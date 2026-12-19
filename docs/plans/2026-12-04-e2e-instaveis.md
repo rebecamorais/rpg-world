@@ -126,3 +126,13 @@ Visto como uma falha de `language.e2e.test.ts:30` na #414: o "15" digitado no ca
 - **Observação, sem correção:** uma pessoa num celular lento pode viver o mesmo. O campo aparece pronto (HTML do servidor), e o que ela digita antes de o React terminar some, por até uns 2 s com o processador 8× mais lento. Raro, e não medido em aparelho de verdade. Acompanhado na [#441](https://github.com/rebecamorais/rpg-world/issues/441).
 
 **EN:** `hydrated()` waited for `__reactProps`, which React sets while rendering, before it commits; typing in between was wiped (40/40 lost at every CPU speed). It now waits until the element's fiber hangs from the committed tree (0/120 lost), costing 49 ms median at normal speed. A real user on a slow phone can lose early typing the same way: noted, not fixed, tracked in [#441](https://github.com/rebecamorais/rpg-world/issues/441).
+
+## O popover da condição no toque (19/12)
+
+`conditions.mobile.e2e.test.ts` ("o toque na condição de uma magia abre o popover…") falhou na primeira tentativa do CI do #452 (job e2e 3/3) e passou na segunda. A mudança do #452 não tem relação.
+
+- **O que o trace mostrou:** o card abre (transição de 200 ms em `grid-template-rows`, `SpellCard.tsx`), o toque seguinte no botão "Paralyzed, condition" vem 3 ms depois do fim do primeiro toque, a ação de toque termina sem erro e nenhum `dialog` aparece; as imagens do trace mostram o card abrindo e, logo depois, fechando; a captura do fim da falha mostra o card fechado.
+- **Causa (provada pelo trace, não reproduzida):** o texto da magia ainda se mexia com a transição. O toque caiu onde o botão da condição estava antes de se mexer, ou seja, no botão que cobre o card inteiro (`absolute inset-0`, `onToggle`), e fechou o card em vez de abrir o popover. É corrida do teste, não defeito do app: com o texto parado o toque abre o popover. A espera de "estável" do Playwright não cobre o começo de uma transição que ainda não pintou o primeiro quadro, e o CI lento (página carregada em 300 ms, tudo 3 a 5 vezes mais lento) alarga essa janela.
+- **O que o `hydrated()` do #432 cobre:** só o botão de expandir; ele não espera a animação, então não cobre este caso.
+- **Correção:** depois do toque que expande, o teste espera o botão virar "Collapse" e a animação do card terminar (`getAnimations({ subtree: true })` e `finished`), sem espera fixa e sem repetição.
+- **Medida:** não consegui reproduzir a falha na máquina local. Com o código antigo: 40 de 40 numa CPU, 57 de 60 com três processos queimando CPU (as 3 falhas foram `hydrated()` esgotando 5 s, outro sintoma de falta de CPU), 50 de 50 com a CPU 4 vezes mais lenta pelo CDP. Com a correção: 50 de 50 na mesma condição. A taxa de antes não foi medida; a causa vem do trace do CI.

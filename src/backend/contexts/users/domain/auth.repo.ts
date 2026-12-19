@@ -15,8 +15,18 @@ export class DeleteUserDatabaseError extends Error {
   }
 }
 
+/** The session a verified e-mail link just opened. */
+export interface VerifiedSession {
+  userId: string;
+  sessionId: string;
+}
+
 export interface AuthRepository {
   getSessionUser(): Promise<User | null>;
+  /** Changes whenever the account does (a password change included); see RecoveryProofs. */
+  getAccountVersion(userId: string): Promise<string>;
+  /** The id of the current session (the JWT's `session_id`), or null without one. */
+  getSessionId(): Promise<string | null>;
   signInWithPassword(email: string, password: string): Promise<void>;
   /** Returns the sign-in link to `confirmUrl` for an existing user. */
   generateMagicLink(email: string, confirmUrl: string): Promise<string>;
@@ -32,7 +42,7 @@ export interface AuthRepository {
    */
   generateFinishSignUpLink(email: string, confirmUrl: string): Promise<string>;
   /** Verifies the token of an e-mail link and starts the session. */
-  verifyEmailLink(tokenHash: string, type: EmailLinkType): Promise<void>;
+  verifyEmailLink(tokenHash: string, type: EmailLinkType): Promise<VerifiedSession>;
   exchangeCodeForSession(code: string): Promise<void>;
   /**
    * Sets the account's password on the server's behalf. Only after the current password was

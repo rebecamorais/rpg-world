@@ -1425,7 +1425,6 @@
     "confirmPasswordPlaceholder": "••••••••",
     "submit": "Atualizar senha",
     "processing": "Atualizando…",
-    "sessionNotFound": "A sessão do link terminou. Peça outro link.",
     "subtitleForEmail": "Escolha uma nova senha forte para {email}.",
     "changed": "Senha alterada",
     "passwordHint": "Pelo menos {min} caracteres."
