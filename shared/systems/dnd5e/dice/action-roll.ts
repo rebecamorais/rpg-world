@@ -161,7 +161,11 @@ export function damageText(
   sources: ActionSources,
   { critical = false } = {},
 ): string {
-  const prepared = prepareActionRoll(sheet, what, context, sources);
+  return rollText(prepareActionRoll(sheet, what, context, sources), { critical });
+}
+
+/** A prepared roll as the Battle shows it before rolling: "2d6+3", the dice doubled in a critical. */
+export function rollText(prepared: PreparedRoll, { critical = false } = {}): string {
   const dice = prepared.formula.terms
     .flatMap((term) =>
       term.kind === 'dice'

@@ -40,6 +40,7 @@ const sheet = (): fc.Arbitrary<RollSheet> =>
     initiative: fc.integer({ min: -5, max: 15 }),
     actions: fc.constant([]),
     hiddenActions: fc.constant([]),
+    spellSlotLevels: fc.constant([]),
   }) as fc.Arbitrary<RollSheet>;
 
 const what = () =>

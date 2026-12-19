@@ -39,6 +39,15 @@ import { HomebrewConflict } from '../HomebrewConflict';
 import { changedFields } from '../homebrew-form';
 import { useFormErrors } from '../useFormErrors';
 import type { EditConflict } from '../useHomebrewEditor';
+import { SpellMechanicsFields } from './SpellMechanicsFields';
+import {
+  type MechanicsDraft,
+  anyGrowthMisfits,
+  mechanicsDraftOf,
+  mechanicsInputOf,
+  mechanicsParts,
+  mechanicsProblems,
+} from './spell-mechanics-draft';
 
 type ClassId = (typeof SPELL_LIST_CLASSES)[number];
 type Component = (typeof SPELL_COMPONENTS)[number];
@@ -75,6 +84,8 @@ interface Draft {
   damageType: (typeof DAMAGE_TYPES)[number] | typeof NO_DAMAGE;
   description: string;
   higherLevel: string;
+  /** Null: the spell has only its text. */
+  mechanics: MechanicsDraft | null;
 }
 
 const EMPTY: Draft = {
@@ -97,6 +108,7 @@ const EMPTY: Draft = {
   damageType: NO_DAMAGE,
   description: '',
   higherLevel: '',
+  mechanics: null,
 };
 
 const pick = <T extends string>(values: readonly T[], value: unknown, fallback: T): T =>
@@ -131,6 +143,8 @@ function draftOf(spell: Spell | null, edition: Draft['edition']): Draft {
       : NO_DAMAGE,
     description: spell.description ?? '',
     higherLevel: spell.higherLevel ?? '',
+    // A damaged entry's block isn't served as its mechanics: the form gets what could be read
+    mechanics: mechanicsDraftOf(spell.mechanics ?? spell.homebrew?.salvagedMechanics),
   };
 }
 
@@ -165,8 +179,13 @@ function inputOf(draft: Draft): unknown {
     ...(draft.damageType !== NO_DAMAGE && { damageType: draft.damageType }),
     description: draft.description,
     ...(draft.higherLevel.trim() && { higherLevel: draft.higherLevel }),
+    // Always said: left out, the server takes it for a tab that doesn't know the field and keeps it
+    mechanics: draft.mechanics && mechanicsInputOf(draft.mechanics),
   };
 }
+
+/** The draft with the mechanics in the parts the conflict notice names. */
+const comparable = ({ mechanics, ...rest }: Draft) => ({ ...rest, ...mechanicsParts(mechanics) });
 
 type FieldError =
   | 'level'
@@ -218,7 +237,8 @@ interface Props {
 
 /**
  * Create or edit a homebrew spell with the fields the spellbook already shows for an SRD spell, in
- * the SRD's own words (schools, classes, units). No formulas: rolling a spell comes with #400.
+ * the SRD's own words (schools, classes, units), and optionally its mechanics in numbers (R401).
+ * Nothing rolls from them yet (#400).
  */
 export function HomebrewSpellDialog({
   spell,
@@ -237,6 +257,7 @@ export function HomebrewSpellDialog({
   const id = useId();
   const [draft, setDraft] = useState<Draft>(() => draftOf(spell, '2024'));
   const [submitted, setSubmitted] = useState(false);
+  const [removedMechanics, setRemovedMechanics] = useState<MechanicsDraft | null>(null);
 
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) =>
     setDraft((current) => ({ ...current, [key]: value }));
@@ -263,12 +284,13 @@ export function HomebrewSpellDialog({
   };
   const loadLatest = (latest: Spell) => {
     setDraft(draftOf(latest, '2024'));
+    setRemovedMechanics(null);
     setSubmitted(false);
     onLoadLatest?.(latest);
     // The button that was pressed goes away with the choice: back to the form's start
     formRef.current?.querySelector('input')?.focus();
   };
-  const fieldLabels: Record<keyof Draft, string> = {
+  const fieldLabels: Record<keyof ReturnType<typeof comparable>, string> = {
     name: tForm('name'),
     edition: tForm('edition'),
     level: t('level'),
@@ -288,6 +310,10 @@ export function HomebrewSpellDialog({
     damageType: t('damageType'),
     description: t('text'),
     higherLevel: t('higherLevel'),
+    mechanicsGate: t('mechanics.attackOrSave'),
+    mechanicsLines: t('mechanics.conflict.lines'),
+    mechanicsProjectiles: t('mechanics.projectilesTitle'),
+    mechanicsKept: t('mechanics.title'),
   };
 
   const maxOf: Partial<Record<FieldError, number>> = {
@@ -366,34 +392,42 @@ export function HomebrewSpellDialog({
           {errorText('name')}
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor={`${id}-level`}>{t('level')}</Label>
-            <SelectField
-              id={`${id}-level`}
-              value={draft.level === null ? '' : String(draft.level)}
-              placeholder={t('levelChoose')}
-              aria-invalid={!!errors.level}
-              aria-describedby={described('level')}
-              onValueChange={(value) => set('level', Number(value))}
-              options={LEVELS.map((level) => ({
-                value: String(level),
-                label: level === 0 ? tSpells('levelCantrip') : tSpells('level', { level }),
-              }))}
-            />
-            {errorText('level')}
+        <div>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor={`${id}-level`}>{t('level')}</Label>
+              <SelectField
+                id={`${id}-level`}
+                value={draft.level === null ? '' : String(draft.level)}
+                placeholder={t('levelChoose')}
+                aria-invalid={!!errors.level}
+                aria-describedby={described('level')}
+                onValueChange={(value) => set('level', Number(value))}
+                options={LEVELS.map((level) => ({
+                  value: String(level),
+                  label: level === 0 ? tSpells('levelCantrip') : tSpells('level', { level }),
+                }))}
+              />
+              {errorText('level')}
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor={`${id}-school`}>{t('school')}</Label>
+              <SelectField
+                id={`${id}-school`}
+                value={draft.school}
+                onValueChange={(value) => set('school', value as Draft['school'])}
+                options={SPELL_SCHOOLS.map((value) => ({
+                  value,
+                  label: tData(`schools.${value}`),
+                }))}
+              />
+            </div>
           </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor={`${id}-school`}>{t('school')}</Label>
-            <SelectField
-              id={`${id}-school`}
-              value={draft.school}
-              onValueChange={(value) => set('school', value as Draft['school'])}
-              options={SPELL_SCHOOLS.map((value) => ({
-                value,
-                label: tData(`schools.${value}`),
-              }))}
-            />
+          {/* Always there, so a screen reader hears it when the level changes */}
+          <div role="status">
+            {anyGrowthMisfits(draft.mechanics, draft.level) && (
+              <p className="text-danger-flare text-caption mt-1.5">{t('mechanics.misfitNotice')}</p>
+            )}
           </div>
         </div>
 
@@ -614,6 +648,20 @@ export function HomebrewSpellDialog({
           {errorText('higherLevel')}
         </div>
 
+        <SpellMechanicsFields
+          value={draft.mechanics}
+          onChange={(mechanics) => set('mechanics', mechanics)}
+          removed={removedMechanics}
+          onRemove={(removed) => {
+            setRemovedMechanics(removed);
+            set('mechanics', null);
+          }}
+          level={draft.level}
+          damageType={draft.damageType === NO_DAMAGE ? '' : draft.damageType}
+          problems={submitted && draft.mechanics ? mechanicsProblems(draft.mechanics) : {}}
+          lost={spell?.homebrew?.mechanicsLost === true}
+        />
+
         {announcement}
         {serverError && (
           <p className="text-danger-flare text-caption" role="alert">
@@ -628,9 +676,10 @@ export function HomebrewSpellDialog({
               conflict.kind === 'changed'
                 ? [
                     ...new Set(
-                      changedFields(draftOf(spell, '2024'), draftOf(conflict.latest, '2024')).map(
-                        (field) => fieldLabels[field],
-                      ),
+                      changedFields(
+                        comparable(draftOf(spell, '2024')),
+                        comparable(draftOf(conflict.latest, '2024')),
+                      ).map((field) => fieldLabels[field]),
                     ),
                   ]
                 : []

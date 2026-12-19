@@ -9,9 +9,15 @@ import type { CarriedStack, SheetSpell } from '../domain/system-roller';
 /** The SRD files and the homebrew a sheet has, read as whoever may read that sheet. */
 export interface SheetSpellLookup {
   onCharacter(characterId: string): {
-    findByKeys(
-      keys: string[],
-    ): Promise<{ id: string; name: string; level: number; homebrew?: { invalid?: true } }[]>;
+    findByKeys(keys: string[]): Promise<
+      {
+        id: string;
+        name: string;
+        level: number;
+        mechanics?: SheetSpell['mechanics'];
+        homebrew?: { invalid?: true };
+      }[]
+    >;
   };
 }
 
@@ -83,6 +89,8 @@ export class SupabaseRollFactsRepository implements RollFactsRepo {
       level: found.level,
       prepared: data.is_prepared === true,
       ...(found.homebrew?.invalid && { invalid: true }),
+      // Only the served block: a damaged entry has none (its `salvagedMechanics` never rolls)
+      ...(found.mechanics && { mechanics: found.mechanics }),
     };
   }
 

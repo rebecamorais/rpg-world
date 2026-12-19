@@ -138,6 +138,8 @@ export class FileSpellCatalog implements SpellsRepo {
       damageType: data.damageType ?? undefined,
       spellCategory: data.spellCategory ?? undefined,
       bgStyleId: data.bgStyleId ?? undefined,
+      // Checked against the PDF (R401): the Battle rolls from it, the open card sums it up
+      ...(data.mechanics && { mechanics: data.mechanics }),
       conditions: this.conditions.get(key) ?? [],
     };
   }

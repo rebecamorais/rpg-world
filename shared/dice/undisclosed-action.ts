@@ -1,16 +1,18 @@
 const ACTION = /^action:.+:(attack|damage)(?::\d+)?$/;
-const SPELL = /^spell:.+:attack$/;
+const SPELL = /^spell:.+:(?:(attack)|(damage|healing):\d+:\d+)$/;
 
 /**
  * What a roll may say it was when the action behind it is not for everyone to know (a GM's NPC):
- * only "attack" or "damage". The action's id can hold the weapon, so it goes, and so does the
- * damage line's number. A spell attack says only "attack" too: its key names the spell, and
- * saying it was a spell would already say more. Anything else (a skill, a save) stays as it is.
+ * only "attack", "damage" or "healing". The action's id can hold the weapon, so it goes, and so
+ * does the damage line's number. A spell's attack, damage and healing say only that too: its key
+ * names the spell, the line and slot level would hint at it, and saying it was a spell would
+ * already say more. Anything else (a skill, a save) stays as it is.
  */
 export function undisclosedWhat(what: string): string {
-  if (SPELL.test(what)) return 'action:undisclosed:attack';
-  const kind = ACTION.exec(what)?.[1];
+  const spell = SPELL.exec(what);
+  const kind = spell ? (spell[1] ?? spell[2]) : ACTION.exec(what)?.[1];
   if (!kind) return what;
+  if (kind === 'healing') return 'action:undisclosed:healing';
   return kind === 'attack' ? 'action:undisclosed:attack' : 'action:undisclosed:damage:0';
 }
 
@@ -20,9 +22,9 @@ type ModifierPart =
 type AnyPart = ModifierPart | { kind: 'dice'; sign: 1 | -1 };
 
 /**
- * The parts a roll may show when its action is undisclosed. A spell attack's named parts give the
- * spell away (a saved spell attack, or Intelligence on an attack), so they become one plain number
- * with the same total; the dice stay. Every other roll keeps its parts.
+ * The parts a roll may show when its action is undisclosed. A spell roll's named parts give the
+ * spell away (a saved spell attack, Intelligence on an attack, Wisdom on a healing), so they become
+ * one plain number with the same total; the dice stay. Every other roll keeps its parts.
  */
 export function undisclosedParts<P extends AnyPart>(what: string, parts: P[]): P[] {
   if (!SPELL.test(what)) return parts;

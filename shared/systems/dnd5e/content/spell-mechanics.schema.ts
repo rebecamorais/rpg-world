@@ -18,7 +18,20 @@ import { DAMAGE_TYPES } from './creature.schema';
  * text: nothing is read out of it at the table.
  */
 
-const ABILITIES = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'] as const satisfies AttributeKey[];
+export const SPELL_SAVE_ABILITIES = [
+  'STR',
+  'DEX',
+  'CON',
+  'INT',
+  'WIS',
+  'CHA',
+] as const satisfies AttributeKey[];
+
+/** `half`: half the damage; `none`: nothing happens; `other`: something the text says. */
+export const SPELL_SAVE_SUCCESSES = ['half', 'none', 'other'] as const;
+
+/** Damage and healing lines of one spell. */
+export const MAX_SPELL_EFFECTS = 4;
 
 /** Slots go up to level 9, so a 1st-level spell grows at most this many levels. */
 const MAX_SLOT_STEPS = 8;
@@ -116,9 +129,8 @@ export const spellMechanicsSchema = z
     /** The save against the spell when it is cast. */
     save: z
       .object({
-        ability: z.enum(ABILITIES),
-        /** `half`: half the damage; `none`: nothing happens; `other`: something the text says. */
-        onSuccess: z.enum(['half', 'none', 'other']),
+        ability: z.enum(SPELL_SAVE_ABILITIES),
+        onSuccess: z.enum(SPELL_SAVE_SUCCESSES),
       })
       .strict()
       .optional(),
@@ -148,7 +160,7 @@ export const spellMechanicsSchema = z
      * The damage and healing lines at the cast, each with its own type and growth (Ice Storm). Empty
      * for a spell that only asks for an attack or a save (Hold Person).
      */
-    effects: z.array(effect).max(4),
+    effects: z.array(effect).max(MAX_SPELL_EFFECTS),
     /**
      * The same attack or save, with the same lines, is made again later in the duration: on the
      * caster's next turns, or by whoever enters the area. Not the save that ends a condition.

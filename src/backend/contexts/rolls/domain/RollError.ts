@@ -21,6 +21,10 @@ export const RollErrorCodes = {
   SPELL_DATA_INVALID: 'roll_error_spell_data_invalid',
   /** The sheet has no spellcasting ability (none saved, and its class doesn't cast). */
   NO_SPELLCASTING_ABILITY: 'roll_error_no_spellcasting_ability',
+  /** A spell damage or healing line the spell's data doesn't have (or a spell with none). */
+  SPELL_NO_MECHANICS: 'roll_error_spell_no_mechanics',
+  /** A slot level the spell can't be cast at. */
+  SPELL_SLOT_INVALID: 'roll_error_spell_slot_invalid',
   /** The dice engine refused the formula or the mode; `reason` is its code. */
   INVALID_ROLL: 'roll_error_invalid_roll',
   /** No answer held for this request here; it may still have been rolled. */

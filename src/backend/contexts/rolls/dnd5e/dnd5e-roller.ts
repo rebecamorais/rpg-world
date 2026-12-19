@@ -1,13 +1,13 @@
 import type { Character } from '@backend/contexts/characters/domain/entity/Character';
 import { DnD5eCharacter } from '@backend/contexts/characters/domain/entity/DnD5eCharacter';
 
-import { evaluate } from '@shared/dice/roll';
 import type { WeaponItem } from '@shared/systems/dnd5e/actions/generated-actions';
 import { displayTotal } from '@shared/systems/dnd5e/dice/display-total';
 import {
   type ClassLookup,
   type RollSubject,
   SheetRollError,
+  evaluatePrepared,
   sheetRoll,
 } from '@shared/systems/dnd5e/dice/sheet-roll';
 
@@ -51,6 +51,8 @@ const ROUTE_ERRORS = {
   'spell-not-known': RollErrorCodes.SPELL_NOT_KNOWN,
   'spell-data-invalid': RollErrorCodes.SPELL_DATA_INVALID,
   'no-spellcasting-ability': RollErrorCodes.NO_SPELLCASTING_ABILITY,
+  'spell-no-mechanics': RollErrorCodes.SPELL_NO_MECHANICS,
+  'spell-slot-invalid': RollErrorCodes.SPELL_SLOT_INVALID,
 } as const;
 
 /**
@@ -79,14 +81,7 @@ export class Dnd5eRoller implements SystemRoller {
       if (error instanceof SheetRollError) throw new RollError(ROUTE_ERRORS[error.code]);
       throw error;
     }
-    const result = evaluate(prepared.formula, {
-      type: prepared.type,
-      mode,
-      resolve: prepared.resolve,
-      random,
-      ...(prepared.minPrincipal && { minPrincipal: prepared.minPrincipal }),
-      ...(prepared.critThreshold && { critThreshold: prepared.critThreshold }),
-    });
+    const result = evaluatePrepared(prepared, mode, random);
     const conditionRoll = conditionRollOf(prepared.subject);
     const warnings: RollWarning[] = [
       ...prepared.warnings,

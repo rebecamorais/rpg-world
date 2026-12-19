@@ -25,6 +25,8 @@ const state = vi.hoisted(() => ({
   isDemo: false,
   targets: [] as RollTargetView[],
   onPartyRoll: null as null | ((roll: unknown) => void),
+  /** Another sheet in place of Mirela, for one test. */
+  sheet: null as null | Record<string, unknown>,
 }));
 
 vi.mock('next/navigation', () => ({
@@ -34,7 +36,7 @@ vi.mock('next/navigation', () => ({
 }));
 vi.mock('@frontend/demo/DemoContext', () => ({ useDemo: () => ({ isDemo: state.isDemo }) }));
 vi.mock('@frontend/context/CharacterContext', () => ({
-  useLoadedCharacter: () => mirela,
+  useLoadedCharacter: () => state.sheet ?? mirela,
   useCharacterMeta: () => ({ id: 'mirela' }),
 }));
 vi.mock('@frontend/hooks/useInventory', () => ({
@@ -168,6 +170,7 @@ describe('BattleView', () => {
   beforeEach(() => {
     state.isDemo = false;
     state.targets = [];
+    state.sheet = null;
     vi.mocked(rpgWorldApi.post).mockReset();
     // Nobody holds the lost answer, unless a test says so
     vi.mocked(rpgWorldApi.get)
@@ -222,10 +225,50 @@ describe('BattleView', () => {
 
   describe('Magias (#400)', () => {
     const THUNDERWAVE = 'dnd5e:srd-5.1:spell:thunderwave';
+    const PRODUCE_FLAME = 'dnd5e:srd-5.1:spell:produce-flame';
+    const CURE = 'dnd5e:srd-5.1:spell:cure-wounds';
+    // The blocks as the SRD 5.1 files serve them (M5 of R401)
     const SPELLS = [
-      { id: 'dnd5e:srd-5.1:spell:produce-flame', name: 'Produce Flame', level: 0 },
+      {
+        id: PRODUCE_FLAME,
+        name: 'Produce Flame',
+        level: 0,
+        mechanics: {
+          attack: 'ranged',
+          effects: [
+            {
+              kind: 'damage',
+              damageType: 'fire',
+              formula: '1d8',
+              scaling: { by: 'character', at: { '5': '2d8', '11': '3d8', '17': '4d8' } },
+            },
+          ],
+        },
+      },
       { id: THUNDERWAVE, name: 'Thunderwave', level: 1, isPrepared: true },
-      { id: 'dnd5e:srd-5.1:spell:entangle', name: 'Entangle', level: 1, concentration: true },
+      {
+        id: 'dnd5e:srd-5.1:spell:entangle',
+        name: 'Entangle',
+        level: 1,
+        concentration: true,
+        description: 'Grasping weeds and vines sprout from the ground.',
+        mechanics: { save: { ability: 'STR', onSuccess: 'none' }, effects: [] },
+      },
+      {
+        id: CURE,
+        name: 'Cure Wounds',
+        level: 1,
+        mechanics: {
+          effects: [
+            {
+              kind: 'healing',
+              formula: '1d8',
+              addAbility: true,
+              scaling: { by: 'slot', every: 1, add: '1d8' },
+            },
+          ],
+        },
+      },
       {
         id: 'dnd5e:homebrew:spell:00000000-0000-4000-8000-000000000001',
         name: 'Broken Bolt',
@@ -312,6 +355,160 @@ describe('BattleView', () => {
       await total();
       expect(screen.getByTestId('roll-announcer')).toHaveTextContent(
         /^Spell attack: Thunderwave: 14$/,
+      );
+    });
+
+    it('cura no espaço escolhido: 1d8 + SAB no 1º, 2d8 no 2º, pela rota e sem gastar', async () => {
+      vi.mocked(rpgWorldApi.post).mockResolvedValue(
+        official({
+          what: `spell:${CURE}:healing:0:2`,
+          type: 'damage',
+          label: 'Cure Wounds',
+          markers: undefined,
+          total: 12,
+          displayTotal: 12,
+        }),
+      );
+      renderBattle();
+      await openGroup('spells');
+      const row = (await screen.findByText('Cure Wounds')).closest('li')!;
+      // WIS 17: +3, once; no attack for a spell whose data has none
+      expect(within(row).getByRole('button', { name: /^Healing 1d8\+3/ })).toBeInTheDocument();
+      expect(within(row).queryByRole('button', { name: /^Spell attack/ })).not.toBeInTheDocument();
+      expect(within(row).queryByText(t.battle.nextCritical)).not.toBeInTheDocument();
+
+      await userEvent.click(within(row).getByRole('combobox', { name: t.battle.slotLevel }));
+      await userEvent.click(screen.getByRole('option', { name: 'Level 2' }));
+      await userEvent.click(within(row).getByRole('button', { name: /^Healing 2d8\+3/ }));
+
+      expect(posts()).toEqual([
+        expect.objectContaining({ what: `spell:${CURE}:healing:0:2`, mode: 'normal' }),
+      ]);
+      await total();
+      expect(screen.getByTestId('roll-announcer')).toHaveTextContent(
+        /^Healing: Cure Wounds, level 2: 12$/,
+      );
+      // Read only: the sheet's slots are as they were
+      expect(
+        within(screen.getByTestId('battle-spells')).getByText('4 of 4 slots left'),
+      ).toBeInTheDocument();
+    });
+
+    it('truque: o dano pelo nível do personagem, e o crítico do ataque marca o dano daquela magia', async () => {
+      vi.mocked(rpgWorldApi.post).mockResolvedValueOnce(
+        official({
+          what: `spell:${PRODUCE_FLAME}:attack`,
+          type: 'attack',
+          label: 'Produce Flame',
+          markers: { natural20: true, natural1: false, critical: true },
+        }),
+      );
+      renderBattle();
+      await openGroup('spells');
+      const row = (await screen.findByText('Produce Flame')).closest('li')!;
+      expect(within(row).getByText('At character level 4')).toBeInTheDocument();
+      expect(within(row).queryByRole('combobox')).not.toBeInTheDocument();
+      await userEvent.click(within(row).getByRole('button', { name: /^Spell attack/ }));
+      await total();
+
+      const damage = await within(row).findByRole('button', {
+        name: /^Fire damage 2d8,.*critical/,
+      });
+      expect(within(row).getByRole('checkbox', { name: t.battle.nextCritical })).toBeChecked();
+      vi.mocked(rpgWorldApi.post).mockResolvedValueOnce(
+        official({ what: `spell:${PRODUCE_FLAME}:damage:0:0`, type: 'damage', mode: 'critical' }),
+      );
+      await userEvent.click(damage);
+      expect(posts().at(-1)).toMatchObject({
+        what: `spell:${PRODUCE_FLAME}:damage:0:0`,
+        mode: 'critical',
+      });
+    });
+
+    it('crítico que passa do limite de dados do motor: avisa, em vez de oferecer uma rolagem que o servidor recusa', async () => {
+      const COSMOS = 'dnd5e:homebrew:spell:00000000-0000-4000-8000-000000000042';
+      vi.mocked(rpgWorldApi.get).mockImplementation(async (url: string) => {
+        if (url.includes('/spells')) {
+          return [
+            {
+              id: COSMOS,
+              name: 'Cosmic Ray',
+              level: 1,
+              homebrew: { updatedAt: '2026-12-14', archived: false },
+              mechanics: {
+                attack: 'ranged',
+                effects: [{ kind: 'damage', damageType: 'force', formula: '51d6' }],
+              },
+            },
+          ];
+        }
+        throw new APIError('x', 404, { error: 'roll_error_not_held' });
+      });
+      vi.mocked(rpgWorldApi.post).mockResolvedValueOnce(
+        official({
+          what: `spell:${COSMOS}:attack`,
+          type: 'attack',
+          label: 'Cosmic Ray',
+          markers: { natural20: true, natural1: false, critical: true },
+        }),
+      );
+      renderBattle();
+      await openGroup('spells');
+      const row = (await screen.findByText('Cosmic Ray')).closest('li')!;
+      // Not a critical yet: 51d6 rolls
+      expect(within(row).getByRole('button', { name: /^Force damage 51d6/ })).toBeInTheDocument();
+      await userEvent.click(within(row).getByRole('button', { name: /^Spell attack/ }));
+      await total();
+      expect(await within(row).findByText(t.battle.criticalTooBig)).toBeInTheDocument();
+      expect(within(row).queryByRole('button', { name: /^Force damage/ })).not.toBeInTheDocument();
+    });
+
+    it('truque numa ficha estragada abaixo do nível 1: diz o nível 1, o mesmo com que rola', async () => {
+      state.sheet = { ...mirela, level: 0 };
+      renderBattle();
+      await openGroup('spells');
+      const row = (await screen.findByText('Produce Flame')).closest('li')!;
+      expect(within(row).getByText('At character level 1')).toBeInTheDocument();
+      expect(within(row).getByRole('button', { name: /^Fire damage 1d8/ })).toBeInTheDocument();
+    });
+
+    it('salvaguarda sem dano: a CD, o atributo e o que o sucesso faz; nada a rolar, e o texto à mão', async () => {
+      renderBattle();
+      await openGroup('spells');
+      const row = (await screen.findByText('Entangle')).closest('li')!;
+      // WIS +3, proficiency +2: DC 13
+      expect(
+        within(row).getByText('DC 13, Strength save, nothing on a success'),
+      ).toBeInTheDocument();
+      expect(within(row).queryByRole('button')).not.toBeInTheDocument();
+      await userEvent.click(within(row).getByText(t.battle.spellText));
+      expect(within(row).getByText(/Grasping weeds/)).toBeVisible();
+    });
+
+    it('magia sem mecânica: só o ataque, como antes, e diz que o resto é em Dados', async () => {
+      renderBattle();
+      await openGroup('spells');
+      const row = (await screen.findByText('Thunderwave')).closest('li')!;
+      expect(within(row).getByText(t.battle.noMechanics)).toBeInTheDocument();
+      expect(
+        within(row)
+          .getAllByRole('button')
+          .map((b) => b.getAttribute('aria-label')),
+      ).toEqual([expect.stringMatching(/^Spell attack/)]);
+    });
+
+    it('no demo, a cura rola aqui com o atributo da ficha', async () => {
+      die = localD20(5);
+      state.isDemo = true;
+      renderBattle();
+      await openGroup('spells');
+      const row = (await screen.findByText('Cure Wounds')).closest('li')!;
+      await userEvent.click(within(row).getByRole('button', { name: /^Healing 1d8\+3/ }));
+      await total();
+      expect(rpgWorldApi.post).not.toHaveBeenCalled();
+      // The die lands on 5: 5 + WIS 3
+      expect(screen.getByTestId('roll-announcer')).toHaveTextContent(
+        /^Healing: Cure Wounds, level 1: 8$/,
       );
     });
 
