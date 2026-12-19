@@ -106,6 +106,34 @@ describe('Magias homebrew (Integration)', () => {
     expect(edited).toMatchObject({ id: boltKey, name: 'Sunlit Bolt' });
   });
 
+  it('a mecânica salva (R401) sobrevive à edição de um formulário que não a conhece', async () => {
+    const entryId = boltKey.split(':')[3];
+    const mechanics = {
+      attack: 'ranged',
+      effects: [
+        {
+          kind: 'damage',
+          damageType: 'radiant',
+          formula: '2d6',
+          scaling: { by: 'slot', every: 1, add: '1d6' },
+        },
+      ],
+    };
+    const savedData = async () => {
+      const { data } = await player.client
+        .from('homebrew_entries')
+        .select('data')
+        .eq('id', entryId)
+        .single();
+      return data?.data;
+    };
+    expect(await savedData()).not.toHaveProperty('mechanics');
+    await spellsOf(player).update(player.userId, entryId, { ...BOLT, mechanics });
+    const { homebrew } = await spellsOf(player).update(player.userId, entryId, BOLT);
+    expect(await savedData()).toMatchObject({ mechanics });
+    expect(homebrew).not.toHaveProperty('invalid');
+  });
+
   it('a ficha aprende, prepara e esquece a magia, como uma do SRD', async () => {
     const toggle = toggleOf(player);
     const learned = await toggle.execute(characterId, player.userId, boltKey, 'learn');
