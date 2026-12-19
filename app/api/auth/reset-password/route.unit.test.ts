@@ -30,7 +30,7 @@ describe('POST /api/auth/reset-password', () => {
   });
 
   it('repassa o cookie da prova e a nova senha, e apaga o cookie', async () => {
-    api.authApi.resetPassword.mockResolvedValue({ changed: true });
+    api.authApi.completeRecovery.mockResolvedValue({ changed: true });
 
     const res = await POST(
       post({ newPassword: 'new-secret' }, 'rpgworld-recovery=the-proof'),
@@ -38,7 +38,7 @@ describe('POST /api/auth/reset-password', () => {
     );
 
     expect(res.status).toBe(200);
-    expect(api.authApi.resetPassword).toHaveBeenCalledWith(
+    expect(api.authApi.completeRecovery).toHaveBeenCalledWith(
       { proof: 'the-proof', newPassword: 'new-secret' },
       'https://rpg.test/forgot-password',
     );
@@ -50,7 +50,7 @@ describe('POST /api/auth/reset-password', () => {
   });
 
   it('na mesma senha, devolve o erro e renova o cookie com a validade que sobrava', async () => {
-    api.authApi.resetPassword.mockResolvedValue({
+    api.authApi.completeRecovery.mockResolvedValue({
       changed: false,
       proof: 'renewed',
       maxAgeSeconds: 420,
@@ -71,13 +71,13 @@ describe('POST /api/auth/reset-password', () => {
   });
 
   it('sem o cookie, repassa sem prova e não apaga nada', async () => {
-    api.authApi.resetPassword.mockRejectedValue(new UserError(UserErrorCodes.AUTH_LINK_EXPIRED));
+    api.authApi.completeRecovery.mockRejectedValue(new UserError(UserErrorCodes.AUTH_LINK_EXPIRED));
 
     const res = await POST(post({ newPassword: 'new-secret' }), routeContext());
 
     expect(res.status).toBe(400);
     expect(await res.json()).toMatchObject({ error: UserErrorCodes.AUTH_LINK_EXPIRED });
-    expect(api.authApi.resetPassword).toHaveBeenCalledWith(
+    expect(api.authApi.completeRecovery).toHaveBeenCalledWith(
       { proof: undefined, newPassword: 'new-secret' },
       expect.any(String),
     );
@@ -85,14 +85,14 @@ describe('POST /api/auth/reset-password', () => {
   });
 
   it('ignora uma prova mandada no corpo', async () => {
-    api.authApi.resetPassword.mockRejectedValue(new UserError(UserErrorCodes.AUTH_LINK_EXPIRED));
+    api.authApi.completeRecovery.mockRejectedValue(new UserError(UserErrorCodes.AUTH_LINK_EXPIRED));
 
     await POST(
       post({ newPassword: 'new-secret', proof: 'forged', recovery: true }),
       routeContext(),
     );
 
-    expect(api.authApi.resetPassword).toHaveBeenCalledWith(
+    expect(api.authApi.completeRecovery).toHaveBeenCalledWith(
       { proof: undefined, newPassword: 'new-secret' },
       expect.any(String),
     );
@@ -102,6 +102,6 @@ describe('POST /api/auth/reset-password', () => {
     const res = await POST(post({ newPassword: 'short' }), routeContext());
 
     expect(res.status).toBe(400);
-    expect(api.authApi.resetPassword).not.toHaveBeenCalled();
+    expect(api.authApi.completeRecovery).not.toHaveBeenCalled();
   });
 });

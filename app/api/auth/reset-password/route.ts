@@ -20,7 +20,7 @@ import { withHandler } from '@shared/http/route-handler';
 export const POST = withHandler(
   async ({ req, body }) => {
     const { authApi } = await getApi();
-    const result = await authApi.resetPassword(
+    const result = await authApi.completeRecovery(
       { proof: req.cookies.get(RECOVERY_COOKIE)?.value, newPassword: body.newPassword },
       // The notice's "it wasn't me" link; the proxy picks the language
       `${siteUrl()}/forgot-password`,

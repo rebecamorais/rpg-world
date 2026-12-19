@@ -50,7 +50,7 @@ export interface AuthContext {
   updatePassword: UpdatePasswordUseCase;
   callbackExchange: CallbackExchangeUseCase;
   verifyEmailLink: VerifyEmailLinkUseCase;
-  resetPassword: ResetPasswordUseCase;
+  completeRecovery: ResetPasswordUseCase;
   hasRecoveryProof: HasRecoveryProofUseCase;
   signOut: SignOutUseCase;
   requestAccountDeletion: RequestAccountDeletionUseCase;
@@ -96,7 +96,7 @@ export const createAuthContext = (config: AuthContextConfig): AuthContext => {
     ),
     callbackExchange: new CallbackExchangeUseCase(authRepository, profileRepository),
     verifyEmailLink: new VerifyEmailLinkUseCase(authRepository, recoveryProofs),
-    resetPassword: new ResetPasswordUseCase(authRepository, recoveryProofs, config.emailService),
+    completeRecovery: new ResetPasswordUseCase(authRepository, recoveryProofs, config.emailService),
     hasRecoveryProof: new HasRecoveryProofUseCase(authRepository, recoveryProofs),
     signOut: new SignOutUseCase(authRepository),
     requestAccountDeletion: new RequestAccountDeletionUseCase(

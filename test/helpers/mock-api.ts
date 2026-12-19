@@ -16,7 +16,7 @@ export const api = {
     updatePassword: vi.fn(),
     callbackExchange: vi.fn(),
     verifyEmailLink: vi.fn(),
-    resetPassword: vi.fn(),
+    completeRecovery: vi.fn(),
     hasRecoveryProof: vi.fn(),
     signOut: vi.fn(),
     requestAccountDeletion: vi.fn(),
