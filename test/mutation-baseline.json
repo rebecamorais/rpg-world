@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-16",
+  "date": "2026-12-17",
   "versions": {
     "stryker": "10.1.1",
     "vitest": "5.1.2",
@@ -8,11 +8,11 @@
   "concurrency": 4,
   "durationSeconds": 235,
   "total": {
-    "killed": 4644,
-    "survived": 339,
+    "killed": 4614,
+    "survived": 337,
     "timeout": 28,
     "noCoverage": 52,
-    "score": 92.28
+    "score": 92.27
   },
   "modules": {
     "shared/dice/errors.ts": {
@@ -163,11 +163,11 @@
       "score": 94.96
     },
     "shared/systems/dnd5e/dice/spell-roll.ts": {
-      "killed": 129,
-      "survived": 5,
+      "killed": 99,
+      "survived": 3,
       "timeout": 0,
       "noCoverage": 1,
-      "score": 95.56
+      "score": 96.12
     },
     "shared/systems/dnd5e/dice/tag-aliases.ts": {
       "killed": 45,
