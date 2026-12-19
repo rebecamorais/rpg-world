@@ -123,6 +123,8 @@
       "roll_error_item_data_invalid": "Os dados salvos deste item homebrew estão estragados. Corrija no Homebrew para rolar.",
       "roll_error_spell_data_invalid": "Os dados salvos desta magia homebrew estão estragados. Corrija no Homebrew para rolar.",
       "roll_error_no_spellcasting_ability": "Esta ficha não tem atributo de conjuração: a classe não conjura magias (ou ainda não, neste nível), a ficha ainda não tem edição, ou o campo da classe tem mais de uma classe.",
+      "roll_error_spell_no_mechanics": "Os dados desta magia não têm esse dano ou essa cura. Leia o texto dela e role em Dados.",
+      "roll_error_spell_slot_invalid": "Esta magia não pode ser conjurada com um espaço desse nível.",
       "roll_error_not_held": "Nenhuma resposta guardada para esta rolagem.",
       "roll_error_reveal_forbidden": "Só o mestre que fez esta rolagem pode revelá-la, e só na mesa dele.",
       "roll_error_receipt_invalid": "Esta rolagem não pode mais ser revelada. Diga o total à mesa.",
@@ -1400,7 +1402,6 @@
     "confirmPasswordPlaceholder": "••••••••",
     "submit": "Atualizar senha",
     "processing": "Atualizando…",
-    "sessionNotFound": "A sessão do link terminou. Peça outro link.",
     "subtitleForEmail": "Escolha uma nova senha forte para {email}.",
     "changed": "Senha alterada",
     "passwordHint": "Pelo menos {min} caracteres."
@@ -2336,7 +2337,7 @@
       "castingFailed": "Não deu para ler a sua classe, então os números de magia dela não são conhecidos. Recarregue para tentar de novo.",
       "noSpellAttack": "A CD foi definida à mão, mas esta ficha não tem ataque de magia para rolar. Defina em Conjuração, na aba Status.",
       "castingLoading": "Lendo a classe…",
-      "spellsHint": "Aperte o ataque de magia quando a magia pedir um. Role o dano em Dados e marque o espaço na ficha: nenhum dos dois é feito aqui ainda.",
+      "spellsHint": "Rolar nunca gasta espaço: marque na ficha. Uma magia sem números aqui rola só o ataque de magia: role o resto em Dados.",
       "spellsEmpty": "Nenhuma magia ainda. Aprenda na aba Magias.",
       "spellsEmptyLink": "Ir para Magias",
       "spellsLoadError": "Não foi possível carregar suas magias. Tente de novo em instantes.",
@@ -2345,7 +2346,21 @@
       "spellLevel": "Nível {level}",
       "slotsLeft": "{left} de {max, plural, one {# espaço} other {# espaços}} sobrando",
       "noSlots": "Nenhum espaço de nível {level} na ficha",
-      "unpreparedGroup": "Não preparadas ({count})"
+      "unpreparedGroup": "Não preparadas ({count})",
+      "damageOfType": "Dano ({typeLower})",
+      "healing": "Cura",
+      "saveLine": "CD {dc}, {save}",
+      "saveLineNoDc": "{save}",
+      "slotLevel": "Nível do espaço",
+      "slotLevelOption": "Nível {level}",
+      "cantripLevel": "No nível {level} do personagem",
+      "projectiles": "{count, plural, one {# projétil} other {# projéteis}}: cada um rola à parte",
+      "repeats": "Repete nos turnos seguintes: role de novo a cada vez",
+      "partial": "Parte do dano ou da cura não está aqui: leia o texto",
+      "noMechanics": "Os dados desta magia não têm dano, cura nem salvaguarda: leia o texto e role em Dados o que ela pedir.",
+      "needsAbility": "Pede um atributo de conjuração",
+      "criticalTooBig": "Num crítico estes dados dobram além do máximo que o app rola de uma vez",
+      "spellText": "Texto da magia"
     },
     "what": {
       "save": "Salvaguarda de {ability}",
@@ -2358,7 +2373,10 @@
       "free": "{formula}",
       "revealed": "Rolagem escondida revelada",
       "spellAttackOf": "Ataque de magia: {name}",
-      "spellAttack": "Ataque de magia"
+      "spellAttack": "Ataque de magia",
+      "healingOf": "Cura: {name}",
+      "healing": "Cura",
+      "spellAtLevel": "{name}, nível {level}"
     },
     "result": {
       "total": "Total",
@@ -2649,6 +2667,98 @@
       "text": "Descrição",
       "higherLevel": "Em níveis superiores",
       "higherLevelHint": "Opcional: o que muda com um espaço ou nível maior.",
+      "mechanics": {
+        "title": "Mecânica",
+        "hint": "Opcional: o que a magia rola, em números. A descrição fica como você escreveu e nunca é lida para isto. Rolar a partir daqui vem depois.",
+        "add": "Adicionar ataque, salvaguarda ou dano",
+        "removeAll": "Remover mecânica",
+        "removed": "Mecânica removida deste formulário. Ao salvar, a magia fica só com o texto.",
+        "bringBack": "Trazer de volta",
+        "remove": "Remover",
+        "removeLine": "Remover {line}",
+        "choose": "Escolha…",
+        "attackOrSave": "Ataque ou salvaguarda",
+        "gates": {
+          "none": "Nenhum dos dois",
+          "melee": "Ataque de magia corpo a corpo",
+          "ranged": "Ataque de magia à distância",
+          "save": "Salvaguarda"
+        },
+        "ability": "Atributo da salvaguarda",
+        "onSuccess": "Se passar",
+        "successes": {
+          "half": "Metade do dano",
+          "none": "Nada acontece",
+          "other": "Ver a descrição"
+        },
+        "kinds": {
+          "damage": "Dano",
+          "healing": "Cura"
+        },
+        "lineNumbered": "{number}. {kind}",
+        "addLine": {
+          "damage": "Dano",
+          "healing": "Cura"
+        },
+        "linesFull": "Até {max} linhas por magia.",
+        "dice": "Dados",
+        "diceHint": "Dados como 8d6 ou 2d8 + 4, ou só um número, no nível da própria magia.",
+        "diceHintCantrip": "Dados como 1d10 ou 1d8 + 1, ou só um número, no nível 1 do personagem.",
+        "type": "Tipo",
+        "addAbility": "Somar o modificador do atributo de conjuração",
+        "growthLabel": "Crescimento",
+        "growthModes": {
+          "none": "Não cresce",
+          "slot1": "A cada nível de espaço",
+          "slot2": "A cada 2 níveis de espaço",
+          "character": "Nos níveis 5, 11 e 17"
+        },
+        "addPer": {
+          "slot1": "Soma por nível de espaço",
+          "slot2": "Soma a cada 2 níveis de espaço"
+        },
+        "addHint": "Só o que soma acima do nível da magia, como 1d6.",
+        "addCountHint": "Quantos a mais, como 1.",
+        "atLevel": "Nível {level}",
+        "atHint": "A rolagem inteira a partir de cada nível do personagem, como 2d10, 3d10 e 4d10.",
+        "atCountHint": "Quantos ao todo a partir de cada nível do personagem, como 2, 3 e 4.",
+        "projectiles": "Vários dardos, raios ou feixes",
+        "projectilesTitle": "Dardos, raios ou feixes",
+        "count": "Quantos",
+        "countHint": "Cada um faz o ataque e rola as linhas acima por conta própria.",
+        "keptRepeats": "Esta magia também está marcada como repetindo a mesma rolagem nos turnos seguintes.",
+        "keptPartial": "Esta magia também está marcada como tendo mais dano ou cura só na descrição.",
+        "kept": "Este formulário não muda isso: salvar mantém.",
+        "lost": "Parte da mecânica salva não deu para ler e não está aqui. Ao salvar, ela sai: confira as linhas antes.",
+        "misfitNotice": "O crescimento em Mecânica não serve para este nível. O que você escreveu continua lá para você mudar.",
+        "errors": {
+          "formula": {
+            "empty": "Escreva os dados, como 8d6, ou um número acima de 0.",
+            "faces": "Use d2, d3, d4, d6, d8, d10, d12, d20 ou d100.",
+            "words": "Escreva só dados e números. Para o modificador do atributo, marque a caixa abaixo dos dados.",
+            "minus": "Só dá para somar, com +. Os dados de uma magia não têm menos.",
+            "quantity": "Cada dado começa em 1, como 1d6.",
+            "terms": "Use até 12 partes juntas com +.",
+            "long": "Use até 120 caracteres.",
+            "limits": "É demais: até 100 dados ao todo, e números até 999.",
+            "syntax": "Escreva dados e números juntos com +, como 8d6 ou 2d8 + 4.",
+            "grown": "Com um espaço de nível 9 isso passa de 100 dados ou de 999. Use menos aqui ou nos dados."
+          },
+          "damageType": "Escolha o tipo de dano.",
+          "ability": "Escolha o atributo da salvaguarda.",
+          "onSuccess": "Escolha o que acontece se passar.",
+          "halfWithoutDamage": "Não há dano para dividir. Adicione uma linha de dano, ou escolha outra opção.",
+          "empty": "Escolha um ataque ou uma salvaguarda, ou adicione dano ou cura. Para deixar tudo de fora, use Remover mecânica.",
+          "count": "Escreva um número inteiro de 1 a 20.",
+          "countGrown": "Com um espaço de nível 9 isso passa de 20. Use menos aqui ou em quantos.",
+          "countWithoutLine": "Adicione o dano ou a cura que cada um faz, ou desmarque a caixa acima.",
+          "slotOnCantrip": "Um truque não usa espaço, então não cresce com o espaço. Escolha os níveis do personagem, ou que não cresce.",
+          "characterOnLevelled": "Só um truque cresce com o nível do personagem. Escolha os níveis de espaço, ou que não cresce."
+        },
+        "conflict": {
+          "lines": "Dano e cura"
+        }
+      },
       "create": "Criar magia",
       "errors": {
         "level": "Escolha o nível: não deu para ler o que estava salvo.",
@@ -2660,6 +2770,27 @@
         "higherLevel": "Use menos de {max} caracteres.",
         "short": "Use menos de {max} caracteres."
       }
+    },
+    "mechanicsSummary": {
+      "label": "Mecânica",
+      "attack": {
+        "melee": "Ataque de magia corpo a corpo",
+        "ranged": "Ataque de magia à distância"
+      },
+      "save": {
+        "half": "Salvaguarda de {ability}, metade se passar",
+        "none": "Salvaguarda de {ability}, nada se passar",
+        "other": "Salvaguarda de {ability}"
+      },
+      "projectiles": "{count} {count, plural, one {projétil} other {projéteis}}",
+      "withAbility": "{formula} + modificador do atributo",
+      "damage": "Dano de {typeLower}: {dice}",
+      "healing": "Cura: {dice}",
+      "perSlot": "+{add} por nível de espaço acima do {level}º",
+      "perTwoSlots": "+{add} a cada 2 níveis de espaço acima do {level}º",
+      "atLevels": "{at5} no nível 5, {at11} no 11, {at17} no 17",
+      "repeats": "Repete nos turnos seguintes",
+      "partial": "Mais dano ou cura na descrição"
     },
     "conflict": {
       "title": "Esta entrada mudou depois que você a abriu",

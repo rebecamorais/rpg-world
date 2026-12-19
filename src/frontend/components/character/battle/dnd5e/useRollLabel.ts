@@ -8,7 +8,9 @@ import { REVEALED } from '@frontend/lib/rolls/roll-history';
 import { parseGeneratedActionId } from '@shared/systems/dnd5e/actions/action-ids';
 import { toLocalized } from '@shared/systems/dnd5e/dice/tag-aliases';
 
-const ACTION = /^action:(.+):(attack|damage:\d+)$/;
+const ACTION = /^action:(.+):(attack|damage:\d+|healing)$/;
+/** A spell roll: its key, then the attack, or a damage or healing line at a slot level. */
+const SPELL = /^(.+):(?:(attack)|(damage|healing):\d+:(\d+))$/;
 
 /** What a roll's `what` and action fields say, as the screen names them. */
 export interface LabelSource {
@@ -47,14 +49,22 @@ export function useRollLabel() {
       if (kind === 'skill') return tSkills(rest.toUpperCase().replaceAll('-', '_') as 'STEALTH');
       if (kind === 'free') return t('free', { formula: toLocalized(rest, locale) });
       if (kind === 'spell') {
+        const spell = SPELL.exec(rest);
+        if (!spell) return what;
+        const [, key, attack, line, slot] = spell;
         // The sheet's own list names it in this language; others get the name the server sent
-        const name = spellName?.(rest.replace(/:attack$/, '')) ?? label;
-        return name ? t('spellAttackOf', { name }) : t('spellAttack');
+        const name = spellName?.(key) ?? label;
+        if (attack) return name ? t('spellAttackOf', { name }) : t('spellAttack');
+        const named =
+          name && Number(slot) > 0 ? t('spellAtLevel', { name, level: Number(slot) }) : name;
+        const part = line === 'healing' ? 'healing' : 'damage';
+        return named ? t(`${part}Of`, { name: named }) : t(part);
       }
 
       const action = ACTION.exec(what);
       if (!action) return what;
-      const part = action[2] === 'attack' ? 'attack' : 'damage';
+      const part =
+        action[2] === 'attack' ? 'attack' : action[2] === 'healing' ? 'healing' : 'damage';
       const generated = parseGeneratedActionId(action[1]);
       const itemName = (ref: string | undefined) =>
         ref ? (own?.(ref)?.name ?? items.byKey.get(ref)?.name ?? null) : null;

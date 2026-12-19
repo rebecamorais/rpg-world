@@ -56,6 +56,7 @@ export class Contexts {
         userClient: this.container.get('userClient'),
         adminClient: this.container.get('adminClient'),
         emailService: this.container.get('emailService'),
+        recoverySecret: process.env.SUPABASE_SECRET_KEY,
       });
     }
     return this._auth;

@@ -10,7 +10,7 @@ import { homebrewKey, parseHomebrewKey } from './homebrew-key';
  * reads from an SRD spell (`spellDataSchema`, `spellTextSchema`), with the same words, so the
  * spellbook, the filters and the Grimoire treat it like an SRD spell. Data only, no casting engine.
  * Its attack, save, damage and healing, when filled in, are the same `mechanics` block the SRD files
- * have (M1, R401); the form doesn't have it yet, and nothing rolls from it yet (#400).
+ * have (R401); nothing rolls from it yet (#400).
  */
 
 export const homebrewSpellKey = (id: string) => homebrewKey('spell', id);
@@ -109,8 +109,12 @@ export const homebrewSpellInputSchema = z
     damageType: z.enum(DAMAGE_TYPES).optional(),
     description: z.string().trim().min(1).max(HOMEBREW_SPELL_DESCRIPTION_MAX),
     higherLevel: z.string().trim().min(1).max(HOMEBREW_SPELL_HIGHER_LEVEL_MAX).optional(),
-    /** Optional, as on an SRD spell: without it the spell has only its text. */
-    mechanics: spellMechanicsSchema.optional(),
+    /**
+     * Optional, as on an SRD spell: without it the spell has only its text. On an edit, left out
+     * means "not touched" (a tab older than the field) and `null` means "take it out" (M6). Neither
+     * is ever saved.
+     */
+    mechanics: spellMechanicsSchema.nullable().optional(),
   })
   .strict()
   .superRefine((spell, ctx) => {
@@ -128,7 +132,8 @@ export const homebrewSpellInputSchema = z
     if (DURATION_WITH_VALUE.includes(spell.durationUnit) !== (spell.durationValue !== undefined)) {
       issue('durationValue', 'duration-value');
     }
-    if (!mechanicsFitLevel(spell.mechanics, spell.level)) issue('mechanics', 'scaling-level');
+    if (!mechanicsFitLevel(spell.mechanics ?? undefined, spell.level))
+      issue('mechanics', 'scaling-level');
   });
 
 export type HomebrewSpellInput = z.infer<typeof homebrewSpellInputSchema>;

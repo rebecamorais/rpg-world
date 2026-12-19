@@ -185,7 +185,7 @@ Três migrações, que só adicionam ou alargam: `20261213120000`, `202612131300
 
 ## O que falta, em ordem
 
-1. **Magias homebrew** (M): entregues no #415 ([homebrew-magias.md](2026-12-13-homebrew-magias.md)), e o ataque de magia no #417. Rolar dano, salvaguarda e nível maior continua na #400.
+1. **Magias homebrew** (M): entregues no #415 ([homebrew-magias.md](2026-12-13-homebrew-magias.md)), e o ataque de magia no #417. Rolar dano, salvaguarda e nível maior continua na #400. O formulário já guarda esses números desde 17/12 ([M6 da R401](2026-12-14-dados-de-magia-estruturados.md#entregue-m6-o-formulário-do-homebrew-1712)), mas nada rola deles ainda.
 2. **Visibilidade `party`** (M, D1 e D5): compartilhar de propósito com mesas escolhidas, políticas de leitura para os membros, revisão de segurança.
 3. **Ver e restaurar arquivados; "usado em N fichas"** (P).
 4. **Armadura e escudo** (M): feitos em 17/12 (A5), no mesmo cálculo da CA (FICHA-12).

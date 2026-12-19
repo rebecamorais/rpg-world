@@ -1,4 +1,5 @@
 import type { Edition } from '@shared/systems/dnd5e/content/editions';
+import type { SpellMechanics } from '@shared/systems/dnd5e/content/spell-mechanics.schema';
 
 export interface CharacterSpellRelation {
   id: string;
@@ -29,6 +30,8 @@ export interface CharacterSpellRelation {
   damageType?: string | null;
   spellCategory?: string;
   bgStyleId?: string | null;
+  /** Attack or save, damage and healing as data (R401): an SRD spell's, or a valid homebrew one's. */
+  mechanics?: SpellMechanics;
   /** Classes whose list the spell is on (the search uses it; homebrew: the ones its author chose). */
   classes?: string[];
   /**
@@ -42,6 +45,13 @@ export interface CharacterSpellRelation {
     rulesSource?: string;
     /** The saved data no longer passes the schema: shown with what still checks, never rolled. */
     invalid?: true;
+    /**
+     * Damaged entry only: the parts of its saved mechanics that still check, for the edit form.
+     * Never rolled nor summarized: the spell's own `mechanics` is left out.
+     */
+    salvagedMechanics?: SpellMechanics;
+    /** Damaged entry only: part of the saved mechanics couldn't be read at all. */
+    mechanicsLost?: true;
   };
 }
 

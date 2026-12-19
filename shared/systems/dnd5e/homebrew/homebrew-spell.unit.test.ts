@@ -66,6 +66,13 @@ describe('magia homebrew válida', () => {
     expect(errorPath({ ...BOLT, classes: ['wizard', 'wizard'] })).toBe('classes');
   });
 
+  it('mecânica: null é aceito (tirar o bloco) em qualquer nível, um bloco vazio não', () => {
+    for (const level of [0, 1])
+      expect(parse({ ...BOLT, level, mechanics: null }).success).toBe(true);
+    expect(errorPath({ ...BOLT, mechanics: {} })).toBe('mechanics.effects');
+    expect(errorPath({ ...BOLT, mechanics: { effects: [] } })).toBe('mechanics.effects');
+  });
+
   it('material só com o componente M', () => {
     expect(errorPath({ ...BOLT, components: ['V', 'S'] })).toBe('material');
     expect(parse({ ...BOLT, components: ['V', 'S'], material: undefined }).success).toBe(true);

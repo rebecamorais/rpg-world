@@ -725,7 +725,7 @@ describe('POST /api/rolls (Integration)', () => {
     }
 
     /** A homebrew spell of `session`'s library, created as the Homebrew page does. */
-    async function homebrewSpell(session: Session) {
+    async function homebrewSpell(session: Session, more: Record<string, unknown> = {}) {
       const { HomebrewSpells } =
         await import('@backend/contexts/homebrew/dnd5e/dnd5e-homebrew-spells');
       const { SupabaseHomebrewEntryRepository } =
@@ -746,6 +746,7 @@ describe('POST /api/rolls (Integration)', () => {
         concentration: false,
         ritual: false,
         description: 'A bolt of moonlight.',
+        ...more,
       });
       return { key: spell.id, uuid: spell.id.split(':').pop()!, spells };
     }
@@ -828,6 +829,174 @@ describe('POST /api/rolls (Integration)', () => {
       expect(refused).toMatchObject({
         status: 400,
         body: { error: 'roll_error_spell_data_invalid' },
+      });
+    });
+
+    describe('dano e cura (M5 da R401)', () => {
+      const FIREBALL = 'dnd5e:srd-5.1:spell:fireball';
+      const CURE = 'dnd5e:srd-5.1:spell:cure-wounds';
+      const MOONLIT = {
+        attack: 'ranged',
+        effects: [
+          {
+            kind: 'damage',
+            damageType: 'radiant',
+            formula: '2d6',
+            scaling: { by: 'slot', every: 1, add: '1d6' },
+          },
+        ],
+      };
+      const dice = (body: Record<string, unknown>) =>
+        (body.parts as { kind: string; count?: number; faces?: number; tag?: string }[]).map(
+          (part) => (part.kind === 'dice' ? `${part.count}d${part.faces}` : `${part.tag ?? 'n'}`),
+        );
+
+      it('dono, para si: a Bola de Fogo no 5º rola 10d6 pelo arquivo do SRD; a cura soma a INT da ficha', async () => {
+        await learn(wizardId, FIREBALL, true);
+        await learn(wizardId, CURE, true);
+        const fire = await rollAs(player, {
+          characterId: wizardId,
+          target: 'self',
+          what: `spell:${FIREBALL}:damage:0:5`,
+        });
+        expect(fire.status).toBe(200);
+        expect(fire.body).toMatchObject({ type: 'damage', label: 'Fireball', warnings: [] });
+        expect(dice(fire.body)).toEqual(['10d6']);
+
+        const cure = await rollAs(player, {
+          characterId: wizardId,
+          target: 'self',
+          what: `spell:${CURE}:healing:0:2`,
+        });
+        expect(cure.status).toBe(200);
+        expect(dice(cure.body)).toEqual(['2d8', 'INT']);
+
+        // A save spell's damage is no critical; nor is healing
+        const critical = await rollAs(player, {
+          characterId: wizardId,
+          target: 'self',
+          what: `spell:${FIREBALL}:damage:0:3`,
+          mode: 'critical',
+        });
+        expect(critical).toMatchObject({ status: 400, body: { error: 'roll_error_invalid_roll' } });
+        // Below the spell's level: refused
+        const low = await rollAs(player, {
+          characterId: wizardId,
+          target: 'self',
+          what: `spell:${FIREBALL}:damage:0:2`,
+        });
+        expect(low).toMatchObject({
+          status: 400,
+          body: { error: 'roll_error_spell_slot_invalid' },
+        });
+      });
+
+      it('magia sem mecânica (Escudo): o dano não existe; o ataque rola como antes', async () => {
+        const SHIELD = 'dnd5e:srd-5.1:spell:shield';
+        await learn(wizardId, SHIELD, true);
+        const damage = await rollAs(player, {
+          characterId: wizardId,
+          target: 'self',
+          what: `spell:${SHIELD}:damage:0:1`,
+        });
+        expect(damage).toMatchObject({
+          status: 400,
+          body: { error: 'roll_error_spell_no_mechanics' },
+        });
+        expect(
+          (await rollAs(player, { characterId: wizardId, target: 'self', what: attackOf(SHIELD) }))
+            .status,
+        ).toBe(200);
+      });
+
+      it('homebrew do jogador: rola o dano, também pelo mestre na mesa, com o crítico do ataque', async () => {
+        const { key } = await homebrewSpell(player, { mechanics: MOONLIT });
+        await learn(wizardId, key, true);
+        await bring(player, partyId, wizardId);
+        const what = `spell:${key}:damage:0:3`;
+
+        const own = await rollAs(player, { characterId: wizardId, target: 'self', what });
+        expect(own.status).toBe(200);
+        expect(own.body).toMatchObject({ label: 'Moonlit Bolt' });
+        expect(dice(own.body)).toEqual(['4d6']);
+
+        const asGm = await rollAs(gm, {
+          characterId: wizardId,
+          target: party(),
+          what,
+          mode: 'critical',
+        });
+        expect(asGm.status).toBe(200);
+        expect(dice(asGm.body)).toEqual(['8d6']);
+
+        // A colleague at the table doesn't read the sheet: as for the attack
+        const colleague = await createSignedInClient('colleague');
+        sessions.push(colleague);
+        await addMember(partyId, colleague.userId, 'active');
+        expect(
+          (await rollAs(colleague, { characterId: wizardId, target: party(), what })).status,
+        ).toBe(404);
+      });
+
+      it('homebrew de outra pessoa posta na ficha: a magia não é lida, nada rola', async () => {
+        const stranger = await createSignedInClient('stranger');
+        sessions.push(stranger);
+        const { key } = await homebrewSpell(stranger, { mechanics: MOONLIT });
+        // Straight through the Data API, as the owner of the sheet may write its spell list
+        const { error } = await player.client
+          .from('character_spells')
+          .insert({ character_id: wizardId, spell_ref: key, is_prepared: true });
+        expect(error).toBeNull();
+        const refused = await rollAs(player, {
+          characterId: wizardId,
+          target: 'self',
+          what: `spell:${key}:damage:0:1`,
+        });
+        expect(refused).toMatchObject({
+          status: 400,
+          body: { error: 'roll_error_spell_not_known' },
+        });
+      });
+
+      it('homebrew estragada com bloco salvo: nada rola dele (nunca o que sobrou)', async () => {
+        const { key, uuid } = await homebrewSpell(player, { mechanics: MOONLIT });
+        await learn(wizardId, key, true);
+        const broken = await player.client
+          .from('homebrew_entries')
+          .update({ data: { edition: '2014', level: 'x', mechanics: MOONLIT } })
+          .eq('id', uuid);
+        expect(broken.error).toBeNull();
+        const refused = await rollAs(player, {
+          characterId: wizardId,
+          target: 'self',
+          what: `spell:${key}:damage:0:1`,
+        });
+        expect(refused).toMatchObject({
+          status: 400,
+          body: { error: 'roll_error_spell_data_invalid' },
+        });
+      });
+
+      it('NPC do mestre: a mesa ouve "dano" e os dados, sem a magia, o nível nem o NPC', async () => {
+        const archmage = await createNpc(gm.userId);
+        await admin()
+          .from('characters')
+          .update({ ...WIZARD, name: 'Archmage' })
+          .eq('id', archmage);
+        await learn(archmage, FIREBALL, true);
+        const asPlayer = await listenToRolls(player.client, partyId);
+        expect(asPlayer.status).toBe('SUBSCRIBED');
+        let npc: Awaited<ReturnType<typeof rollAs>> | undefined;
+        await untilNotified(asPlayer.rolls, async () => {
+          npc = await rollAs(gm, {
+            characterId: archmage,
+            target: party(),
+            what: `spell:${FIREBALL}:damage:0:4`,
+          });
+        });
+        const event = asPlayer.rolls.find((m) => m.payload.rollId === npc!.body.rollId)?.payload;
+        expect(event).toMatchObject({ what: 'action:undisclosed:damage:0', type: 'damage' });
+        expect(JSON.stringify(event)).not.toMatch(/fireball|Fireball|Archmage/);
       });
     });
 

@@ -6,6 +6,10 @@ import { hasLocale } from 'next-intl';
 import { getApi } from '@api';
 
 import type { EmailLinkType } from '@backend/contexts/users/domain/auth.repo';
+import {
+  RECOVERY_COOKIE,
+  recoveryCookieOptions,
+} from '@backend/contexts/users/interfaces/recovery-cookie';
 
 import { errorCode } from '@shared/http/error-response';
 
@@ -58,9 +62,14 @@ export async function GET(req: Request) {
 
   try {
     const { authApi } = await getApi();
-    await authApi.verifyEmailLink(tokenHash, type);
+    const { recoveryProof } = await authApi.verifyEmailLink(tokenHash, type);
     const path = inLocale(DESTINATIONS[type], requestUrl.searchParams.get('locale'));
-    return NextResponse.redirect(new URL(path, requestUrl.origin));
+    const response = NextResponse.redirect(new URL(path, requestUrl.origin));
+    // Only a verified recovery link gets one; it is what lets /reset-password set a password
+    if (recoveryProof) {
+      response.cookies.set(RECOVERY_COOKIE, recoveryProof, recoveryCookieOptions);
+    }
+    return response;
   } catch (err: unknown) {
     // Expected failures (e.g. expired or reused link) keep their code; anything else is logged,
     // alerted and shown as the generic error

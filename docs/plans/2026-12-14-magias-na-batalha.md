@@ -51,7 +51,7 @@ Lido no código e nos arquivos de `content/` em 14/12:
 
 ## Próximos passos
 
-1. **Dados de magia estruturados** (plano próprio, aprovação da dona): importar do 5etools fixado `spellAttack`, `savingThrow`, o dano e a escala, conferidos nos PDFs como os outros dados; um bloco opcional igual na magia homebrew (M1). Com eles, o botão de ataque aparece só nas magias de ataque, a CD só nas de salvaguarda, e o dano rola com o nível do espaço.
+1. **Dados de magia estruturados** (entregue: M1 a M6 do [plano próprio](2026-12-14-dados-de-magia-estruturados.md); a M5 trouxe à Batalha o dano, a cura, a CD por magia e o espaço escolhido, e a tabela "O que não é automático" acima vale só para magias sem `mechanics`) (plano próprio, aprovação da dona): importar do 5etools fixado `spellAttack`, `savingThrow`, o dano e a escala, conferidos nos PDFs como os outros dados; um bloco opcional igual na magia homebrew (M1). Com eles, o botão de ataque aparece só nas magias de ataque, a CD só nas de salvaguarda, e o dano rola com o nível do espaço.
 2. **Gastar o espaço** pelo servidor, com "gastar um" atômico (uma função no banco que decrementa e falha sem espaço), depois da FICHA-4 e da FICHA-5 e de a dona decidir se a Batalha pode escrever.
 
 ## Revisão independente de 14/12 (cabeça 01f6707f) e o que mudou

@@ -5,7 +5,12 @@ import { SupabaseFactory } from '@lib/supabase';
 
 import { User } from '../../domain/User';
 import { UserError, UserErrorCode, UserErrorCodes } from '../../domain/UserError';
-import { AuthRepository, DeleteUserDatabaseError, EmailLinkType } from '../../domain/auth.repo';
+import {
+  AuthRepository,
+  DeleteUserDatabaseError,
+  EmailLinkType,
+  VerifiedSession,
+} from '../../domain/auth.repo';
 
 // Supabase Auth failures that are expected outcomes (wrong password, weak password...) become
 // UserErrors the UI can translate. Anything else stays a plain Error and surfaces as a 500.
@@ -51,6 +56,22 @@ function confirmLink(confirmUrl: string, tokenHash: string | undefined, type: Em
   url.searchParams.set('token_hash', tokenHash);
   url.searchParams.set('type', type);
   return url.toString();
+}
+
+type JwtClaims = NonNullable<
+  Awaited<ReturnType<SupabaseClient['auth']['getClaims']>>['data']
+>['claims'];
+
+/** The `session_id` of a JWT Supabase just issued: not verified again, it came from Auth itself. */
+function sessionIdOf(accessToken: string): string | null {
+  try {
+    const payload = JSON.parse(
+      Buffer.from(accessToken.split('.')[1] ?? '', 'base64url').toString(),
+    );
+    return typeof payload.session_id === 'string' ? payload.session_id : null;
+  } catch {
+    return null;
+  }
 }
 
 export class SupabaseAuthRepository implements AuthRepository {
@@ -125,13 +146,21 @@ export class SupabaseAuthRepository implements AuthRepository {
     return this.generateRecoveryLink(email, confirmUrl);
   }
 
-  async verifyEmailLink(tokenHash: string, type: EmailLinkType): Promise<void> {
+  async verifyEmailLink(tokenHash: string, type: EmailLinkType): Promise<VerifiedSession> {
     this.sessionUser = undefined;
-    const { error } = await this.authClient.auth.verifyOtp({ token_hash: tokenHash, type });
+    this.claims = undefined;
+    const { data, error } = await this.authClient.auth.verifyOtp({ token_hash: tokenHash, type });
 
     if (error) {
       throw authFailure(error, 'Failed to verify e-mail link');
     }
+
+    // Read from the session Supabase just returned for this very token, not from the cookies
+    const sessionId = data.session && sessionIdOf(data.session.access_token);
+    if (!data.user || !sessionId) {
+      throw new Error('Failed to verify e-mail link: no session returned');
+    }
+    return { userId: data.user.id, sessionId };
   }
 
   /**
@@ -145,14 +174,39 @@ export class SupabaseAuthRepository implements AuthRepository {
     return this.sessionUser;
   }
 
-  private async readSessionUser(): Promise<User | null> {
-    const { data, error } = await this.authClient.auth.getClaims();
+  async getAccountVersion(userId: string): Promise<string> {
+    const { data, error } = await this.dbClient.auth.admin.getUserById(userId);
+    if (error || !data.user) {
+      throw authFailure(
+        error ?? new AuthError('User not found', 404, 'user_not_found'),
+        'Failed to read the account',
+      );
+    }
+    return data.user.updated_at ?? '';
+  }
 
-    if (error || !data) {
+  async getSessionId(): Promise<string | null> {
+    const claims = await this.readClaims();
+    return typeof claims?.session_id === 'string' ? claims.session_id : null;
+  }
+
+  /** Same lifetime as sessionUser: the JWT is verified once per request. */
+  private claims: Promise<JwtClaims | null> | undefined;
+
+  private readClaims(): Promise<JwtClaims | null> {
+    this.claims ??= this.authClient.auth
+      .getClaims()
+      .then(({ data, error }) => (error || !data ? null : (data.claims as JwtClaims)));
+    return this.claims;
+  }
+
+  private async readSessionUser(): Promise<User | null> {
+    const claims = await this.readClaims();
+
+    if (!claims) {
       return null;
     }
 
-    const { claims } = data;
     return {
       id: claims.sub,
       email: claims.email,
@@ -178,6 +232,7 @@ export class SupabaseAuthRepository implements AuthRepository {
 
   async signInWithPassword(email: string, password: string): Promise<void> {
     this.sessionUser = undefined;
+    this.claims = undefined;
     const { error } = await this.authClient.auth.signInWithPassword({
       email,
       password,
@@ -216,6 +271,7 @@ export class SupabaseAuthRepository implements AuthRepository {
 
   async exchangeCodeForSession(code: string): Promise<void> {
     this.sessionUser = undefined;
+    this.claims = undefined;
     const { error } = await this.authClient.auth.exchangeCodeForSession(code);
 
     if (error) {
@@ -239,6 +295,7 @@ export class SupabaseAuthRepository implements AuthRepository {
 
   async signOut(): Promise<void> {
     this.sessionUser = undefined;
+    this.claims = undefined;
     const { error } = await this.authClient.auth.signOut();
 
     if (error) {
