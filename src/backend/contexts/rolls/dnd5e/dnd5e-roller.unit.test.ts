@@ -268,6 +268,27 @@ describe('Dnd5eRoller: ações (#366)', () => {
     expect(damage.warnings).toEqual([]);
   });
 
+  // Prone and Invisible change attack rolls only, so they warn only if the roll reads as an attack
+  it.each([
+    ['prone', 'disadvantage'],
+    ['invisible', 'advantage'],
+  ])('%s: an attack roll gets the %s warning', (condition, effect) => {
+    const key = `dnd5e:srd-5.2:condition:${condition}`;
+    const attack = armed.roll({
+      character: sheet({ edition: '2024' }),
+      what: `${what}:attack`,
+      mode: 'normal',
+      conditions: [{ key }],
+      stacks: [{ ref: DAGGER, equipped: true }],
+      random: faceSource(12),
+    });
+    expect(attack.warnings).toContainEqual({
+      code: 'condition-not-applied',
+      condition: key,
+      effect,
+    });
+  });
+
   it('Campeão: faixa 19 marca o crítico e vai na resposta', () => {
     const champion = sheet({
       classStr: 'fighter',

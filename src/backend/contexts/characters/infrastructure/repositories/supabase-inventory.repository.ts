@@ -12,7 +12,11 @@ import {
   InventoryRepo,
 } from '../../domain/repository/inventory.repo';
 
-type ItemRow = Database['public']['Tables']['inventory_items']['Row'];
+// What the app reads of an entry; `base_item_ref` (20261217120000) is read once the app uses it
+type ItemRow = Pick<
+  Database['public']['Tables']['inventory_items']['Row'],
+  'id' | 'container_id' | 'item_ref' | 'quantity' | 'equipped'
+>;
 
 const toEntry = (row: ItemRow): InventoryEntry => ({
   id: row.id,

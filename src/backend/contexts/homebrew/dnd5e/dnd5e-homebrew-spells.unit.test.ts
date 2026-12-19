@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import type { HomebrewEntry } from '../domain/homebrew-entry.repo';
-import { SpellsWithHomebrew, toHomebrewSpellDto } from './dnd5e-homebrew-spells';
+import type { HomebrewEntry, HomebrewEntryRepo } from '../domain/homebrew-entry.repo';
+import { HomebrewSpells, SpellsWithHomebrew, toHomebrewSpellDto } from './dnd5e-homebrew-spells';
 
 const ID = '0b6f8a2e-4c1d-4e5f-9a7b-1c2d3e4f5a6b';
 const KEY = `dnd5e:homebrew:spell:${ID}`;
@@ -98,6 +98,65 @@ describe('magia homebrew como magia do SRD', () => {
     });
     expect(dto.damageType).toBeUndefined();
     expect(dto.homebrew?.invalid).toBe(true);
+  });
+});
+
+describe('mecânica (R401) na magia homebrew', () => {
+  const mechanics = {
+    attack: 'ranged',
+    effects: [
+      {
+        kind: 'damage',
+        damageType: 'radiant',
+        formula: '2d8',
+        scaling: { by: 'slot', every: 1, add: '1d8' },
+      },
+    ],
+  };
+
+  it('com o bloco, a magia é válida e o que é servido não muda', () => {
+    expect(toHomebrewSpellDto(entry({ ...BOLT, mechanics }))).toEqual(
+      toHomebrewSpellDto(entry(BOLT)),
+    );
+  });
+
+  it('com o bloco estragado, aparece marcada como inválida e com o resto que dá para ler', () => {
+    const dto = toHomebrewSpellDto(entry({ ...BOLT, mechanics: { effects: 'x' } }));
+    expect(dto).toMatchObject({ level: 2, castingTime: 'reaction', homebrew: { invalid: true } });
+  });
+
+  /** Edits the saved entry with `input` and gives back the `data` that was written. */
+  const edit = async (saved: unknown, input: object) => {
+    const repo = {
+      findByIds: vi.fn(async () => [entry(saved)]),
+      update: vi.fn(async (_owner, _kind, _id, changes: { data: unknown }) => entry(changes.data)),
+    };
+    const spells = new HomebrewSpells(repo as unknown as HomebrewEntryRepo);
+    await spells.update('owner', ID, { name: 'Moonlit Bolt', ...input });
+    return repo.update.mock.calls[0][3].data;
+  };
+
+  it('uma edição pelo formulário, que ainda não tem o bloco, guarda o que está salvo', async () => {
+    expect(await edit({ ...BOLT, mechanics }, { ...BOLT, level: 3 })).toEqual({
+      ...BOLT,
+      level: 3,
+      mechanics,
+    });
+    expect(await edit(BOLT, BOLT)).toEqual(BOLT);
+  });
+
+  it('a edição que traz o bloco vale, e o que não serve mais não impede de salvar', async () => {
+    const other = { save: { ability: 'WIS', onSuccess: 'none' }, effects: [] };
+    expect(await edit({ ...BOLT, mechanics }, { ...BOLT, mechanics: other })).toEqual({
+      ...BOLT,
+      mechanics: other,
+    });
+    // A cantrip takes no slot, so the saved growth has no meaning
+    expect(await edit({ ...BOLT, mechanics }, { ...BOLT, level: 0 })).toEqual({
+      ...BOLT,
+      level: 0,
+    });
+    expect(await edit({ ...BOLT, mechanics: { effects: 'x' } }, BOLT)).toEqual(BOLT);
   });
 });
 

@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import en from '../messages/en.json';
@@ -45,5 +46,13 @@ describe('global error', () => {
 
     expect(document.documentElement.dataset.theme).toBe('light');
     document.cookie = 'theme=; path=/; max-age=0';
+  });
+
+  // A Client Component: whatever it imports is shipped to the browser on every page, so the whole
+  // message files (all the namespaces, the server-only ones too) can't be imported here
+  it('não importa os arquivos de mensagens inteiros', () => {
+    const source = readFileSync('app/global-error.tsx', 'utf-8');
+
+    expect(source).not.toMatch(/from ['"][^'"]*messages\/\w+\.json['"]/);
   });
 });

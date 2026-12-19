@@ -2,7 +2,7 @@
 
 **Issue:** [#400](https://github.com/rebecamorais/rpg-world/issues/400) (o que falta depois da primeira fatia)
 **Data:** 2026-12-14
-**Estado:** só plano, pedido pela dona na R401 (aprovada em 14/12). Nada implementado; não entra no #412, no #415, no #417 nem no #418. Decisões do Claude a conferir.
+**Estado:** M1 a M4 entregues em 16/12 (só dados, nada na tela): veja [Entregue](#entregue-m1-a-m4-1612). Faltam a M5 e a M6. Pedido pela dona na R401 (aprovada em 14/12). Decisões do Claude a conferir.
 **Liga:** [magias-na-batalha.md](2026-12-14-magias-na-batalha.md) (a primeira fatia: só o ataque de magia), [homebrew-magias.md](2026-12-13-homebrew-magias.md) (M1: SRD e homebrew pelo mesmo caminho), [desenho de rolagens](../superpowers/specs/2026-12-05-rolagens-design.md).
 
 ## Por que
@@ -28,6 +28,8 @@ O importador (`scripts/content/5etools-spells.ts`) lê do 5etools só `damageInf
 - **Conferência:** cada magia com mecânica nova é conferida no PDF da edição, como as tabelas de classe (#237). O PR registra quantas foram conferidas e quais ficaram de fora e por quê.
 
 ## Uma representação para o SRD e o homebrew
+
+> O rascunho abaixo é o de 14/12. O schema que valeu está em [Entregue](#entregue-m1-a-m4-1612).
 
 Um bloco opcional `mechanics` no `SpellData` (`shared/systems/dnd5e/content/spell.schema.ts`) e o **mesmo** schema no homebrew (`shared/systems/dnd5e/homebrew/homebrew-spell.ts`). Rascunho, a acertar no PR:
 
@@ -84,3 +86,85 @@ Gastar o espaço é outra coisa (R400): só numa conjuração explícita, atômi
 ## Decisões para a dona
 
 Nenhuma para começar. Antes do M5: o que a Batalha mostra quando a magia não tem `mechanics` (hoje: só o ataque, se for de ataque).
+
+## Entregue: M1 a M4 (16/12)
+
+**English summary:** the `mechanics` block exists for SRD and homebrew spells with one schema, filled in for 95 of 319 spells (SRD 5.1) and 118 of 339 (SRD 5.2.1). Every block was compared with the spell's own entry in the official PDF; every other spell whose text has a roll is listed with the reason it has no block. Nothing on screen or in the API changed.
+
+### O schema que valeu
+
+`shared/systems/dnd5e/content/spell-mechanics.schema.ts`, usado por `spellDataSchema` e por `homebrewSpellInputSchema`. O que mudou do rascunho, e a magia que pediu:
+
+| Mudança                                                                                                                        | Por quê                                                                                                       |
+| ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| A escala é de cada linha, não da magia                                                                                         | Tempestade Glacial: só o dano de concussão cresce                                                             |
+| `every: 1 \| 2` na escala por espaço                                                                                           | Arma Espiritual de 2014: +1d8 a cada dois níveis                                                              |
+| `formula` no lugar de `dice`: dados e números somados, sem tag nem `-`                                                         | Cura Completa: 70, +10 por nível                                                                              |
+| `projectiles`: quantos dardos, raios ou feixes, com escala própria                                                             | Mísseis Mágicos, Raio Ardente, Raio Místico. Quem cada um acerta continua fora                                |
+| `repeats`: o mesmo ataque ou a mesma salvaguarda se repete depois                                                              | Arma Espiritual, Convocar Relâmpagos, Raio Lunar de 2024                                                      |
+| `partial`: o dano ou a cura que o bloco **não** tem (`later-effect`, `conditional-effect`, `derived-healing`, `upcast-choice`) | Flecha Ácida (2d4 no turno seguinte), Coluna de Chamas de 2014 (o espaço maior soma a um dos dois, à escolha) |
+| Ataque **ou** salvaguarda, nunca os dois                                                                                       | Uma magia com as duas rolagens (Ice Knife) fica fora                                                          |
+
+O bloco fala só do momento da conjuração. Alvos, áreas, condições e durações continuam no texto, e não contam como `partial`, que fala só de dano e cura: PV temporários (Polimorfia de 2024), PV máximo menor (Moléstia) e penalidade em outras rolagens (Raio do Enfraquecimento) também ficam só no texto. Um bloco sem linhas (`effects: []`) diz só que ataque ou salvaguarda a magia pede (Imobilizar Pessoa).
+
+### Cobertura
+
+| Estado                                                         | SRD 5.1 (319) | SRD 5.2.1 (339) |
+| -------------------------------------------------------------- | ------------- | --------------- |
+| Com `mechanics`                                                | 95            | 118             |
+| · com linha de dano ou cura                                    | 53            | 67              |
+| · só ataque ou salvaguarda                                     | 42            | 51              |
+| · com `partial` (falta dano ou cura, e o bloco diz por quê)    | 15            | 18              |
+| Sem nada a rolar: texto sem nenhum sinal de rolagem            | 107           | 102             |
+| Sem nada a rolar: o texto só fala de dano ou de PV (`mention`) | 35            | 37              |
+| Fora, com motivo                                               | 82            | 82              |
+
+Os motivos de quem ficou fora (`content/dnd5e/spell-mechanics-coverage.json`, com a lista por magia):
+
+| Motivo                                                            | 5.1 | 5.2.1 |
+| ----------------------------------------------------------------- | --- | ----- |
+| `ongoing`: só rola depois da conjuração (turno, área, gatilho)    | 31  | 31    |
+| `attack-rider`: soma a outro ataque ou muda a arma                | 6   | 11    |
+| `conditional`: só rola se algo acontecer                          | 10  | 10    |
+| `other-dice`: os dados são de outra coisa (bônus, tabela, turnos) | 7   | 7     |
+| `summon`: os números são da ficha do que a magia chama            | 10  | 5     |
+| `several-options`: efeitos à escolha, cada um com os seus números | 4   | 5     |
+| `two-rolls`: duas rolagens que decidem coisas diferentes          | 5   | 2     |
+| `temporary-hit-points`                                            | 3   | 4     |
+| `pool`: um total de PV a repartir ou comparar                     | 3   | 1     |
+| `hit-point-maximum`                                               | 2   | 2     |
+| `choice-of-type`: o tipo de dano é escolha                        | 0   | 2     |
+| `caster-save`: quem conjura faz a salvaguarda                     | 1   | 1     |
+| `all-hit-points`: recupera todos os PV                            | 0   | 1     |
+
+Quando mais de um motivo serve, vale um só: Glifo de Proteção é `ongoing`, embora o tipo de dano também seja escolha.
+
+### Como foi conferido
+
+1. **Importação** (`npm run content:spells`): o texto do 5etools fixado é lido pelas frases que os dois SRDs repetem, e comparado com as marcas do próprio 5etools (`spellAttack`, `savingThrow`, `damageInflict`, `scaledamage`, `scalingLevelDice`). Se não batem, para. Todo dado do texto precisa estar no bloco, ou o bloco precisa dizer que falta algo.
+2. **PDF** (`npm run content:check-spells -- <texto 5.1> <texto 5.2.1>`): a mesma leitura sobre a entrada da magia no PDF tem de dar o mesmo bloco. As 213 passaram, e o arquivo de cobertura guarda a página e uma marca do bloco. Um bloco mudado depois é recusado pelo teste até nova conferência.
+3. **À mão:** os 213 blocos foram lidos ao lado do texto do PDF por quem implementou (o Claude). Foi essa leitura que achou dois erros que a comparação automática não pega, porque a mesma leitura errava nos dois textos: o "metade" da Tempestade da Vingança era do raio de um turno posterior, e a Muralha de Gelo cresce 2d6, não 1d6. O que a frase não diz (repete, falta número, o que o sucesso faz) está em `scripts/content/spell-mechanics-review.ts`.
+4. **Amostra fixa em teste:** 12 magias em cada edição, com a página (`content/dnd5e/spell-mechanics.unit.test.ts`).
+
+Nenhum número do 5etools diferia do PDF, então não houve `SRD_FIXES` de mecânica. Duas marcas dele estavam erradas e o texto certo: falta o ataque de Invocar Feérico (5.2.1 p. 118), e a base da escala da Tempestade Glacial ainda é a de 2014 (5.2.1 p. 141).
+
+**Truques:** os 5, 11 e 17 são os mesmos nas duas edições. O 5.2.1 diz que é o nível total do personagem (p. 25); o 5.1 só diz "when you reach 5th level" em cada truque, e lemos como o nível do personagem, porque é assim que ele chama a soma das classes.
+
+### O que não mudou
+
+- **Tela e API:** a lista, a busca e a ficha recebem o mesmo que antes. `spells.json` cresce cerca de 10%, só no servidor.
+- **Homebrew:** o servidor aceita `mechanics`, e o formulário ainda não o tem. Uma edição que não fala do bloco guarda o que está salvo (uma aba antiga não o apaga), a não ser que o novo nível da magia não sirva mais para ele. Entradas antigas, sem o bloco, continuam iguais; um bloco estragado marca a magia como inválida, como os outros campos.
+- **Sem migração** e sem gasto de espaço (R400).
+
+### Para a M5 e a M6
+
+- **M5:** `resolveSpellMechanics` dá as fórmulas do espaço ou do nível; o atributo entra à parte (`addAbility`). A tela precisa mostrar `partial` (falta dano ou cura no bloco), deixar o texto sempre à mão, mesmo sem `partial`, e não tratar `repeats` como um dano só. O ataque por magia pode passar a sair do `attack` do bloco, nas magias que o têm. O DTO decide então o que servir.
+- **M6:** o formulário precisa de um jeito de apagar o bloco: hoje, não mandar o campo quer dizer "não mexa".
+
+### Achado fora do escopo
+
+O texto em inglês **servido** de algumas magias de 2014 não é o do PDF (a primeira fonte do 5.1 era outra). Duas atrapalham a leitura da mecânica: Imobilizar Monstro ("make a saving throw of Wisdom") e Despedaçar ("for each level of higher spell slot 2"). Os blocos delas vêm do PDF. Uma comparação simples aponta umas 59 magias com alguma diferença, muitas só de uma palavra. Corrigir mexe nas traduções e pede um PR próprio.
+
+### O tipo de dano da magia concorda com a mecânica
+
+O `damageType` de cima de cada magia (o filtro de dano usa) vem do 5.1 curado e não era conferido com o bloco. Sete discordavam do texto do SRD: Tempestade de Vingança e Muralha de Vento nas duas edições (tinham `null` e causam dano de trovão e de concussão), Invocar Feérico e Contágio de 2024 (psíquico e necrótico) e Raio do Enfraquecimento de 2014 (tinha `force`, mas a magia não causa dano). O importador agora fixa o tipo pela primeira linha de dano do bloco quando o tipo curado não é de nenhuma delas (`mainDamageType`, em `scripts/content/5etools-spells.ts`) e tem uma lista curta de magias sem tipo; o `spell-mechanics.unit.test.ts` falha se um arquivo voltar a discordar. Magia com dano só depois ou condicional (sem linha de dano, com `partial`) mantém o tipo curado.

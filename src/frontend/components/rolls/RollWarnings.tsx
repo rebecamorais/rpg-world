@@ -13,6 +13,7 @@ const KNOWN = new Set([
   'condition-not-applied',
   'weapon-not-proficient',
   'weapon-property-not-applied',
+  'weapon-bonus-not-applied',
   'crit-range-not-applied',
   'remarkable-athlete-advantage',
   'jack-of-all-trades-initiative',
@@ -48,6 +49,8 @@ export function RollWarnings({ warnings }: { warnings: readonly ShownWarning[] }
           property: tProperties.has(property as never) ? tProperties(property as never) : property,
         });
       }
+      case 'weapon-bonus-not-applied':
+        return t('warnings.weapon-bonus-not-applied', { bonus: Number(warning.bonus) });
       case 'crit-range-not-applied':
         return t('warnings.crit-range-not-applied', { from: Number(warning.from) });
       default:

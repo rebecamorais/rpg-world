@@ -27,6 +27,7 @@ export const dnd5eSheetMapper: SheetMapper = {
       classStr: (dndData.class as string) || '',
       race: (dndData.race as string) || '',
       ac: (dndData.ac as number) || 10,
+      acAutomatic: dndData.acAutomatic === true,
       // A sheet saved without a speed keeps the old default: only new sheets start at 9 m
       speed: (dndData.speed as number) || 30,
       initiative: (dndData.initiative as number) || 0,
