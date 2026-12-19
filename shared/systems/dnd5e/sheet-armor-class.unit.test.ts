@@ -130,6 +130,26 @@ describe('sem como calcular: diz o motivo e não mostra número', () => {
     expect(read({}, [gear, SHIELD]).calculated).toMatchObject({ reason: 'unreadable-item' });
   });
 
+  it('armadura ou escudo homebrew estragado equipado dá o motivo próprio, com o item', () => {
+    const damaged = (category: string, armorType: ArmorId): CarriedItem => ({
+      ref: `dnd5e:homebrew:item:${category}`,
+      equipped: true,
+      item: { id: category, category, ac: null, armorType, homebrew: { invalid: true } },
+    });
+    for (const [category, type] of [
+      ['armor', 'heavy'],
+      ['shield', 'shield'],
+    ] as const) {
+      const item = damaged(category, type);
+      expect(read({}, [item]).calculated).toEqual({
+        known: false,
+        reason: 'damaged-item',
+        refs: [item.ref],
+      });
+      expect(read({}, [item]).value).toBeNull();
+    }
+  });
+
   it.each([NaN, 'forte', null])('atributo que não é número (%s)', (DEX) => {
     const attributes = { ...ATTRIBUTES, DEX: DEX as number };
     expect(read({ attributes })).toMatchObject(
