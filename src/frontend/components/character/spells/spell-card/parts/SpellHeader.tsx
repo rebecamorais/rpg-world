@@ -249,7 +249,12 @@ function HomebrewDetail({ invalid }: { invalid: boolean }) {
   return (
     <>
       <Detail className="text-character-flare">{t('badge')}</Detail>
-      {invalid && <Detail className="text-destructive">{t('invalidBadge')}</Detail>}
+      {/* On the card's solid color: over the brightest effect this red would fall under 4.5:1 */}
+      {invalid && (
+        <Detail className="text-danger-flare bg-card rounded-sm px-1 py-0.5">
+          {t('invalidBadge')}
+        </Detail>
+      )}
     </>
   );
 }
