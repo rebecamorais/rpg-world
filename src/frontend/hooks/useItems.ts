@@ -22,5 +22,11 @@ export function useItems() {
   const list = query.data ?? NO_ITEMS;
   const byKey = useMemo(() => new Map(list.map((i) => [i.key, i])), [list]);
 
-  return { byKey, list, isLoading: query.isLoading };
+  return {
+    byKey,
+    list,
+    isLoading: query.isLoading,
+    /** Asked for, with no answer yet of any kind; unlike `isLoading`, false while it retries. */
+    awaiting: query.isLoading && query.failureCount === 0,
+  };
 }
