@@ -106,6 +106,12 @@ function itemOf(action: SheetAction, items: ActionSources['items']): WeaponItem 
   return action.itemRef ? items(action.itemRef) : null;
 }
 
+/** A generated action's weapon bonus that stays out until someone is attuned to the weapon. */
+const bonusWarnings = (action: SheetAction): RuleWarning[] =>
+  action.kind === 'generated' && action.attunementBonus
+    ? [{ code: 'weapon-bonus-not-applied', bonus: action.attunementBonus }]
+    : [];
+
 /** What the public event may say about a saved action: its written name and its item. */
 const actionLabel = (action: SheetAction): PreparedRoll['action'] =>
   action.kind === 'saved'
@@ -177,7 +183,7 @@ export function prepareActionRoll(
   if (rolled === 'attack') {
     const text = resolveAttackFormula(action, context.attributes);
     if (text === null) throw new SheetRollError('unknown-roll');
-    const warnings: RuleWarning[] = [];
+    const warnings: RuleWarning[] = bonusWarnings(action);
     if (action.kind === 'generated' && !action.proficient) {
       warnings.push({ code: 'weapon-not-proficient' });
     }
@@ -217,7 +223,7 @@ export function prepareActionRoll(
     subject: { kind: 'damage' },
     formula: parse(damage.formula, { tags: ROLL_TAGS }),
     resolve,
-    warnings: [],
+    warnings: bonusWarnings(action),
     action: actionLabel(action),
   };
 }

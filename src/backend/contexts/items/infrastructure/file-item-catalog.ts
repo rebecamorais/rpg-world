@@ -107,6 +107,8 @@ export class FileItemCatalog implements ItemCatalog {
       ...(acBonus && { acBonus }),
       ...(bases && { armorBase: { options: bases.map(({ key }) => key) } }),
       magic: data.rarity !== undefined,
+      ...(data.attunement && { attunement: data.attunement }),
+      ...(data.weaponBonus && { weaponBonus: data.weaponBonus }),
       untranslated:
         locale !== ContentStore.FALLBACK_LOCALE &&
         (!translation?.name || (!!text.description && !translation.description)),
