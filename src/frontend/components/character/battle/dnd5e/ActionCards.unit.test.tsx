@@ -16,6 +16,7 @@ const t = messages.rolls.battle;
 
 const DAGGER = 'dnd5e:srd-5.1:item:dagger';
 const MACE = 'dnd5e:srd-5.1:item:mace';
+const SUN_BLADE = 'dnd5e:srd-5.1:item:sun-blade';
 const items: Record<string, WeaponItem & { name: string }> = {
   [DAGGER]: {
     key: DAGGER,
@@ -32,6 +33,16 @@ const items: Record<string, WeaponItem & { name: string }> = {
     damage: { dice: '1d6', type: 'bludgeoning' },
     versatile: null,
     properties: [],
+  },
+  [SUN_BLADE]: {
+    key: SUN_BLADE,
+    id: 'sun-blade',
+    name: 'Sun Blade',
+    damage: { dice: '1d8', type: 'radiant' },
+    versatile: null,
+    properties: ['F'],
+    weaponBonus: 2,
+    attunement: true,
   },
 };
 
@@ -252,5 +263,30 @@ describe('ActionCards', () => {
     const { result } = renderHook(() => useCriticalMarks());
     act(() => result.current.afterRoll({ what: 'action:a:attack', actionId: 'a' }, false));
     expect(result.current.marked.has('a')).toBe(false);
+  });
+
+  it('a arma que pede sintonização diz o bônus que ficou fora', () => {
+    const only = actionsOnSheet({
+      stacks: [{ ref: SUN_BLADE, equipped: true }],
+      catalog: (ref) => items[ref] ?? null,
+      saved: [],
+      hidden: [],
+      attributes: { STR: 12, DEX: 16, CON: 10, INT: 10, WIS: 10, CHA: 10 },
+      weaponProficiencies: ['martial'],
+    }).battle;
+    renderWithProviders(
+      <ActionCards
+        actions={only}
+        attackBonusOf={() => 5}
+        damageOf={damageOf}
+        itemOf={(ref) => (ref ? (items[ref] ?? null) : null)}
+        roller={roller()}
+        critical={new Set()}
+        onCriticalChange={vi.fn()}
+        inventoryHref="/inventory"
+      />,
+    );
+    const note = messages.characters.actions.attunementBonus.replace('{bonus}', '2');
+    expect(screen.getByText(note)).toBeInTheDocument();
   });
 });
