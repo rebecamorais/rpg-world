@@ -72,6 +72,8 @@ export class FileItemCatalog implements ItemCatalog {
       range: data.range ?? null,
       ...(armorType && { armorType }),
       magic: data.rarity !== undefined,
+      ...(data.attunement && { attunement: data.attunement }),
+      ...(data.weaponBonus && { weaponBonus: data.weaponBonus }),
       untranslated:
         locale !== ContentStore.FALLBACK_LOCALE &&
         (!translation?.name || (!!text.description && !translation.description)),
