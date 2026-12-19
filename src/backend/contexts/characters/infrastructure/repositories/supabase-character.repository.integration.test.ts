@@ -333,7 +333,7 @@ describe('ida e volta da ficha pelo repositório (Integration)', () => {
     const base = HIT_DICE_AND_RESOURCES.systemData;
 
     // The API accepts 0 for all three (characters.schemas.ts), so a person can save it. The
-    // mapper used `||` defaults and read them back as 10 / 30 / 10 (audit of 18/12, A2-03)
+    // mapper used `||` defaults and read them back as 10 / 30 / 10
     it('CA 0 fica 0', async () => {
       await expectRoundTrip({ name: 'Borda - CA 0', systemData: { ...base, ac: 0 } });
     });
