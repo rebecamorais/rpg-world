@@ -15,6 +15,7 @@ import {
   pactSlotsBackFrom,
   pactSlotsOf,
   rejoinPactSlots,
+  separatePactLevel,
   separatePactSlots,
   setPactMax,
   setPactUsed,
@@ -94,6 +95,16 @@ describe('quem tem espaços de pacto', () => {
 
   it('ficha nova nasce com o estado, sem nada gasto', () => {
     expect(initialPactState(sheet(), warlock)).toEqual({ [KEY]: { used: 0 } });
+  });
+
+  it('ficha nova com mais de uma classe no campo não nasce com o estado', () => {
+    expect(initialPactState(sheet({ class: 'Warlock/Paladin' }), warlock)).toBeUndefined();
+  });
+
+  it('o nível para rolar vem do pacto separado, menos em quem conjura com pontos', () => {
+    const separate = pactSheet({ used: 2 });
+    expect(separatePactLevel(separate, warlock)).toEqual({ level: 3 });
+    expect(separatePactLevel({ ...separate, castsWithPoints: true }, warlock)).toBeNull();
   });
 
   it('o estado faz a ficha ter espaços; sem ele, vale o que está salvo', () => {
@@ -376,6 +387,15 @@ describe('um toque de uma página que não sabe onde estão os espaços de pacto
     expect(guard(pactSheet({ used: 2 }), pactTap)).toEqual(pactTap);
     const togetherTap = { resources: { [KEY]: { used: 0, hidden: true } } };
     expect(guard(together, togetherTap)).toEqual(togetherTap);
+  });
+
+  it('esconder outro recurso da ficha não é resposta do pacto: entra', () => {
+    const rage = { 'class:barbarian:rage': { used: 1, hidden: true } };
+    const stored = {
+      ...separate,
+      resources: { ...separate.resources, 'class:barbarian:rage': { used: 1 } },
+    };
+    expect(guard(stored, { resources: rage })).toEqual({ resources: rage });
   });
 
   it('um estado de pacto que não é um estado não entra', () => {
