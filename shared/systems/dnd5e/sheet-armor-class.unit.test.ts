@@ -375,7 +375,7 @@ describe('dados estragados', () => {
 describe('o que a ficha salvou', () => {
   it.each([
     [17, 17],
-    [0, 10],
+    [0, 0],
     [undefined, 10],
     [null, 10],
   ])('CA digitada salva %s se lê %s, na ficha e no combate', (saved, ac) => {

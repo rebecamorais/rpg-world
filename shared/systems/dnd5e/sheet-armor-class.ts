@@ -152,11 +152,11 @@ function armorTraining(
 
 /**
  * The typed AC as saved, for whoever reads it from the database (the sheet's mapper and the combat).
- * 0, or nothing saved, is "no AC typed" and reads as the 10 every sheet starts with: what the
- * sheet has always shown on opening, so the combat shows the same.
+ * Nothing saved reads as the 10 every sheet starts with; a saved 0 is what was typed, and stays 0,
+ * on the sheet and in combat alike.
  */
 export function storedArmorClass(saved: unknown): number {
-  return (saved as number) || 10;
+  return typeof saved === 'number' ? saved : 10;
 }
 
 /** The SRD class of a sheet's class text; null for anything else, a damaged value included. */

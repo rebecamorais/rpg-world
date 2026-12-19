@@ -127,7 +127,7 @@ describe('CA automática na linha do banco', () => {
   });
 
   it.each([
-    [0, 10],
+    [0, 0],
     [undefined, 10],
     [17, 17],
   ])('CA digitada salva %s abre como %s, o mesmo que o combate mostra', (ac, shown) => {
