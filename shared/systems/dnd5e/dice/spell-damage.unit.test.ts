@@ -18,6 +18,8 @@ import {
 import {
   type RollSpell,
   castLevels,
+  castLevelsOf,
+  criticalFits,
   pactSlotLevel,
   readSpellWhat,
   spellLineWhat,
@@ -394,5 +396,137 @@ describe('o espaço de Pacto do bruxo (SRD 5.1 p. 47, SRD 5.2.1 p. 71)', () => {
 
   it('o bruxo no 5 conjura Bênção de Pacto no 3: o espaço do pacto está entre os oferecidos', () => {
     expect(castLevels(1, [pact({ level: 5 }) ?? 0])).toEqual([3]);
+  });
+});
+
+// One list of cast levels for the picker and the route: the route refuses what the picker doesn't offer.
+describe('espaço que a ficha oferece: o mesmo para a tela e para a rota', () => {
+  const slots = (levels: Record<number, number>) =>
+    Object.fromEntries(Object.entries(levels).map(([level, max]) => [level, { max, used: 0 }]));
+  const levelsOf = (over: Parameters<typeof sheet>[0], spellLevel: number) => {
+    const rollSheet = sheet(over);
+    return castLevelsOf(rollSheet, sheetRules(rollSheet, classes), spellLevel);
+  };
+
+  it.each(['2014', '2024'] as const)(
+    '%s: Bola de Fogo só nos espaços que a ficha tem',
+    async (edition) => {
+      const key = edition === '2014' ? FIREBALL_2014 : FIREBALL_2024;
+      const spell = await srd(key);
+      const wizard = sheet({ edition, spellSlots: slots({ 1: 4, 3: 2, 5: 1 }) });
+      expect(levelsOf({ edition, spellSlots: slots({ 1: 4, 3: 2, 5: 1 }) }, 3)).toEqual([3, 5]);
+      for (const slot of [3, 5]) {
+        expect(() => prepare(wizard, spellLineWhat(key, 'damage', 0, slot), spell)).not.toThrow();
+      }
+      for (const slot of [1, 2, 4, 6, 9]) {
+        expect(refused(() => prepare(wizard, spellLineWhat(key, 'damage', 0, slot), spell))).toBe(
+          'spell-slot-invalid',
+        );
+      }
+    },
+  );
+
+  it('a ficha que não preencheu os espaços (ou os deixou em 0) aceita do nível da magia ao 9', async () => {
+    const spell = await srd(FIREBALL_2014);
+    for (const over of [{}, { spellSlots: slots({ 3: 0 }) }, { spellSlots: {} }]) {
+      const rollSheet = sheet(over);
+      expect(levelsOf(over, 3)).toEqual([3, 4, 5, 6, 7, 8, 9]);
+      expect(() =>
+        prepare(rollSheet, spellLineWhat(FIREBALL_2014, 'damage', 0, 9), spell),
+      ).not.toThrow();
+    }
+  });
+
+  it('espaços só abaixo do nível da magia: o mesmo recurso, do nível da magia ao 9', () => {
+    expect(levelsOf({ spellSlots: slots({ 1: 4, 2: 3 }) }, 3)).toEqual([3, 4, 5, 6, 7, 8, 9]);
+  });
+
+  it('truque: só o 0, com ou sem espaços na ficha', async () => {
+    const spell = await srd(FIRE_BOLT);
+    const caster = sheet({ spellSlots: slots({ 1: 4 }) });
+    expect(levelsOf({ spellSlots: slots({ 1: 4 }) }, 0)).toEqual([]);
+    expect(() => prepare(caster, spellLineWhat(FIRE_BOLT, 'damage', 0, 0), spell)).not.toThrow();
+    expect(refused(() => prepare(caster, spellLineWhat(FIRE_BOLT, 'damage', 0, 1), spell))).toBe(
+      'spell-slot-invalid',
+    );
+  });
+
+  it('subir de nível: Curar Ferimentos no 3º só se a ficha tem o 3º', async () => {
+    const spell = await srd(CURE_2014);
+    const cleric = sheet({ class: 'Cleric', spellSlots: slots({ 1: 4, 3: 1 }) });
+    expect(rollText(prepare(cleric, spellLineWhat(CURE_2014, 'healing', 0, 3), spell))).toBe(
+      '3d8+3',
+    );
+    expect(refused(() => prepare(cleric, spellLineWhat(CURE_2014, 'healing', 0, 2), spell))).toBe(
+      'spell-slot-invalid',
+    );
+  });
+
+  it('magia homebrew, como as do SRD', () => {
+    const spell: RollSpell = {
+      key: 'dnd5e:homebrew:spell:00000000-0000-4000-8000-000000000003',
+      name: 'Ember',
+      level: 2,
+      prepared: true,
+      mechanics: { effects: [{ kind: 'damage', damageType: 'fire', formula: '2d6' }] },
+    };
+    const caster = sheet({ spellSlots: slots({ 2: 1, 4: 1 }) });
+    expect(() => prepare(caster, spellLineWhat(spell.key, 'damage', 0, 4), spell)).not.toThrow();
+    expect(refused(() => prepare(caster, spellLineWhat(spell.key, 'damage', 0, 3), spell))).toBe(
+      'spell-slot-invalid',
+    );
+  });
+
+  it('Magia de Pacto: o nível do espaço do pacto soma-se aos da ficha', () => {
+    expect(levelsOf({ class: 'Warlock', level: 5, spellSlots: slots({ 1: 2 }) }, 1)).toEqual([
+      1, 3,
+    ]);
+    expect(levelsOf({ class: 'Warlock', level: 5 }, 1)).toEqual([3]);
+  });
+});
+
+describe('o crítico que o motor aceita (limite de dados dobrado)', () => {
+  const big = (formula: string, add?: string): RollSpell => ({
+    key: 'dnd5e:homebrew:spell:00000000-0000-4000-8000-000000000004',
+    name: 'Cataclysm',
+    level: 1,
+    prepared: true,
+    mechanics: {
+      attack: 'ranged',
+      effects: [
+        {
+          kind: 'damage',
+          damageType: 'force',
+          formula,
+          ...(add && { scaling: { by: 'slot' as const, every: 1 as const, add } }),
+        },
+      ],
+    },
+  });
+  const damageOf = (spell: RollSpell, slot: number) =>
+    prepare(sheet(), spellLineWhat(spell.key, 'damage', 0, slot), spell);
+
+  it('50 dados dobram para 100: cabe; 51 não cabe', () => {
+    expect(criticalFits(damageOf(big('50d6'), 1).formula)).toBe(true);
+    expect(criticalFits(damageOf(big('51d6'), 1).formula)).toBe(false);
+  });
+
+  it('o limite vale para a soma dos termos, e depois de subir de nível', () => {
+    expect(criticalFits(damageOf(big('30d6 + 21d8'), 1).formula)).toBe(false);
+    expect(criticalFits(damageOf(big('40d6', '5d6'), 1).formula)).toBe(true);
+    expect(criticalFits(damageOf(big('40d6', '5d6'), 4).formula)).toBe(false);
+  });
+
+  it('o que a tela diz que cabe, o motor rola; o que não cabe, o motor recusa', () => {
+    for (const [formula, fits] of [
+      ['50d6', true],
+      ['51d6', false],
+    ] as const) {
+      const prepared = damageOf(big(formula), 1);
+      expect(criticalFits(prepared.formula)).toBe(fits);
+      const roll = () => evaluatePrepared(prepared, 'critical', faceSource(...Array(120).fill(1)));
+      if (fits) expect(roll().total).toBe(100);
+      else expect(roll).toThrow(DiceError);
+    }
   });
 });

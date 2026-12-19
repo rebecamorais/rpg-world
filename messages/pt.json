@@ -2292,6 +2292,7 @@
       "partial": "Parte do dano ou da cura não está aqui: leia o texto",
       "noMechanics": "Os dados desta magia não têm dano, cura nem salvaguarda: leia o texto e role em Dados o que ela pedir.",
       "needsAbility": "Pede um atributo de conjuração",
+      "criticalTooBig": "Num crítico estes dados dobram além do máximo que o app rola de uma vez",
       "spellText": "Texto da magia"
     },
     "what": {

@@ -425,6 +425,44 @@ describe('BattleView', () => {
       });
     });
 
+    it('crítico que passa do limite de dados do motor: avisa, em vez de oferecer uma rolagem que o servidor recusa', async () => {
+      const COSMOS = 'dnd5e:homebrew:spell:00000000-0000-4000-8000-000000000042';
+      vi.mocked(rpgWorldApi.get).mockImplementation(async (url: string) => {
+        if (url.includes('/spells')) {
+          return [
+            {
+              id: COSMOS,
+              name: 'Cosmic Ray',
+              level: 1,
+              homebrew: { updatedAt: '2026-12-14', archived: false },
+              mechanics: {
+                attack: 'ranged',
+                effects: [{ kind: 'damage', damageType: 'force', formula: '51d6' }],
+              },
+            },
+          ];
+        }
+        throw new APIError('x', 404, { error: 'roll_error_not_held' });
+      });
+      vi.mocked(rpgWorldApi.post).mockResolvedValueOnce(
+        official({
+          what: `spell:${COSMOS}:attack`,
+          type: 'attack',
+          label: 'Cosmic Ray',
+          markers: { natural20: true, natural1: false, critical: true },
+        }),
+      );
+      renderBattle();
+      await openGroup('spells');
+      const row = (await screen.findByText('Cosmic Ray')).closest('li')!;
+      // Not a critical yet: 51d6 rolls
+      expect(within(row).getByRole('button', { name: /^Force damage 51d6/ })).toBeInTheDocument();
+      await userEvent.click(within(row).getByRole('button', { name: /^Spell attack/ }));
+      await total();
+      expect(await within(row).findByText(t.battle.criticalTooBig)).toBeInTheDocument();
+      expect(within(row).queryByRole('button', { name: /^Force damage/ })).not.toBeInTheDocument();
+    });
+
     it('truque numa ficha estragada abaixo do nível 1: diz o nível 1, o mesmo com que rola', async () => {
       state.sheet = { ...mirela, level: 0 };
       renderBattle();

@@ -61,6 +61,11 @@ export interface RollSheet {
   /** Saved fixed values: they win over the computed ones (FICHA-11). */
   spellAttackBonus?: number;
   spellSaveDc?: number;
+  /**
+   * The spell levels the sheet has slots of: its saved maxima above 0, sorted. Empty when it keeps
+   * none (it may keep its slots elsewhere); see `castLevelsOf` in `spell-roll.ts`.
+   */
+  spellSlotLevels: number[];
 }
 
 /** The fields of a sheet `rollSheetOf` reads: the entity and the client's copy both have them. */
@@ -81,6 +86,8 @@ export interface RollSheetSource {
   spellcastingAbility?: AttributeKey;
   spellAttackBonus?: number;
   spellSaveDc?: number;
+  /** The saved slots per spell level; only the maxima are read. */
+  spellSlots?: Record<string, { max?: number } | undefined>;
 }
 
 /** The roll sheet of a sheet's fields, with the class resolved once, by the system's matcher. */
@@ -108,6 +115,9 @@ export function rollSheetOf(source: RollSheetSource): RollSheet {
       spellAttackBonus: source.spellAttackBonus,
     }),
     ...(typeof source.spellSaveDc === 'number' && { spellSaveDc: source.spellSaveDc }),
+    spellSlotLevels: Object.entries(source.spellSlots ?? {})
+      .flatMap(([level, slot]) => ((slot?.max ?? 0) > 0 ? [Number(level)] : []))
+      .sort((a, b) => a - b),
   };
 }
 

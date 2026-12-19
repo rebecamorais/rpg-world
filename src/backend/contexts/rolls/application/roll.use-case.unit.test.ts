@@ -365,7 +365,13 @@ describe('RollUseCase', () => {
     // A homebrew spell: few dice, so the test's four faces are enough
     const EMBER = 'dnd5e:homebrew:spell:00000000-0000-4000-8000-000000000009';
     const CURE = 'dnd5e:srd-5.2:spell:cure-wounds';
-    const caster = (over: { kind?: 'npc'; ownerUsername?: string } = {}) =>
+    const caster = (
+      over: {
+        kind?: 'npc';
+        ownerUsername?: string;
+        spellSlots?: Record<string, { max: number; used: number }>;
+      } = {},
+    ) =>
       new DnD5eCharacter({
         id: CHARACTER,
         name: 'Arquimago',
@@ -441,6 +447,36 @@ describe('RollUseCase', () => {
       expect(
         await codeOf(low.useCase.execute(request({ what: `spell:${EMBER}:damage:0:0` }))),
       ).toBe(RollErrorCodes.SPELL_SLOT_INVALID);
+    });
+
+    it('o espaço tem de ser um que a ficha oferece: o mesmo que a tela mostra, com erro tipado', async () => {
+      const spellSlots = { '1': { max: 4, used: 0 }, '3': { max: 2, used: 1 } };
+      const { useCase } = setup({ character: caster({ spellSlots }), spell: ember });
+      // 3 is on the sheet, 1 too; 2 and 4 are not
+      for (const slot of [1, 3]) {
+        const result = await useCase.execute(request({ what: `spell:${EMBER}:damage:0:${slot}` }));
+        expect(result.type).toBe('damage');
+      }
+      for (const slot of [2, 4, 9]) {
+        expect(
+          await codeOf(useCase.execute(request({ what: `spell:${EMBER}:damage:0:${slot}` }))),
+        ).toBe(RollErrorCodes.SPELL_SLOT_INVALID);
+      }
+    });
+
+    it('um crítico com mais dados do que o motor rola: erro tipado, não 500', async () => {
+      const big = {
+        ...ember,
+        mechanics: {
+          attack: 'ranged' as const,
+          effects: [{ kind: 'damage' as const, damageType: 'fire' as const, formula: '51d6' }],
+        },
+      };
+      const { useCase } = setup({ character: caster(), spell: big });
+      const what = `spell:${EMBER}:damage:0:1`;
+      expect(await codeOf(useCase.execute(request({ what, mode: 'critical' })))).toBe(
+        RollErrorCodes.INVALID_ROLL,
+      );
     });
 
     it('NPC do mestre: a mesa ouve só "cura" e um número, sem a magia nem o atributo', async () => {

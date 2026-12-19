@@ -398,6 +398,19 @@ function SpellRow({
               );
             }
             const crit = critical && line.kind === 'damage' && !!mechanics?.attack;
+            if (crit && !line.criticalFits) {
+              // Doubled, the dice pass what the dice engine rolls: say so, don't roll a plain hit
+              return (
+                <div key={line.what} className="flex min-h-12 flex-col justify-center px-1">
+                  <span className="text-sm">
+                    {label}: {tSummary('withAbility', { formula: line.formula })}
+                  </span>
+                  <span className="text-caption text-muted-foreground">
+                    {t('battle.criticalTooBig')}
+                  </span>
+                </div>
+              );
+            }
             return (
               <RollTile
                 key={line.what}

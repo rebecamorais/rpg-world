@@ -27,8 +27,8 @@ import {
 import { resolveSpellMechanics } from '@shared/systems/dnd5e/dice/spell-mechanics';
 import {
   type RollSpell,
-  castLevels,
-  pactSlotLevel,
+  castLevelsOf,
+  criticalFits,
   spellLineWhat,
   spellcastingOf,
 } from '@shared/systems/dnd5e/dice/spell-roll';
@@ -50,6 +50,8 @@ interface SpellLine {
    */
   text: string | null;
   criticalText: string | null;
+  /** The engine rolls this line as a critical: its doubled dice are within its limit. */
+  criticalFits: boolean;
   dice: PressedDice[];
 }
 
@@ -107,15 +109,6 @@ export function useSheetRolls(
     }));
     const spellByKey = new Map(spells.map((spell) => [spell.key, spell]));
     const spellOf = (key: string) => spellByKey.get(key) ?? null;
-    // The levels the sheet casts at: its slots, and its Pact Magic slots' level (never spent here)
-    const pactLevel = pactSlotLevel(sheet, rules);
-    const slotLevels = [
-      ...Object.entries(character.spellSlots ?? {}).flatMap(([level, slot]) =>
-        (slot?.max ?? 0) > 0 ? [Number(level)] : [],
-      ),
-      ...(pactLevel ? [pactLevel] : []),
-    ];
-
     // A damaged sheet below level 1 casts as level 1; the screen says the same level it rolls
     const castingLevel = Math.max(1, Math.trunc(sheet.level) || 1);
     const spellAt = (key: string, slotLevel: number): SpellAtLevel | null => {
@@ -136,23 +129,24 @@ export function useSheetRolls(
         projectiles: resolved.projectiles,
         lines: resolved.effects.map((effect, line) => {
           const what = spellLineWhat(key, effect.kind, line, slotLevel);
-          const textOf = (critical: boolean) => {
-            try {
-              const prepared = sheetRoll(sheet, what, { classes, spells: spellOf });
-              return rollText(prepared, { critical });
-            } catch (error) {
-              if (error instanceof SheetRollError) return null;
-              throw error;
-            }
-          };
+          let prepared;
+          try {
+            prepared = sheetRoll(sheet, what, { classes, spells: spellOf });
+          } catch (error) {
+            if (!(error instanceof SheetRollError)) throw error;
+            prepared = null;
+          }
+          // The engine's own limit, doubled: a critical it would refuse is not offered
+          const criticalOk = prepared !== null && criticalFits(prepared.formula);
           return {
             what,
             kind: effect.kind,
             damageType: effect.damageType,
             formula: effect.formula,
             addAbility: effect.addAbility,
-            text: textOf(false),
-            criticalText: textOf(true),
+            text: prepared && rollText(prepared),
+            criticalText: prepared && criticalOk ? rollText(prepared, { critical: true }) : null,
+            criticalFits: criticalOk,
             dice: diceIn(effect.formula),
           };
         }),
@@ -192,7 +186,7 @@ export function useSheetRolls(
       /** The spell attack and save DC; null when the sheet has nothing to cast with. */
       casting: spellcastingOf(sheet, rules),
       /** The slot levels a spell of this level can be cast at here; none for a cantrip. */
-      castLevelsOf: (spellLevel: number) => castLevels(spellLevel, slotLevels),
+      castLevelsOf: (spellLevel: number) => castLevelsOf(sheet, rules, spellLevel),
       /** A spell's damage and healing at a slot level; null without `mechanics` (or a bad level). */
       spellAt,
       /** The character's level: a cantrip grows with it. */
@@ -205,7 +199,6 @@ export function useSheetRolls(
     };
   }, [
     sheet,
-    character.spellSlots,
     content,
     classLoading,
     classFailed,

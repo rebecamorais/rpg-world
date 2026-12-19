@@ -2292,6 +2292,7 @@
       "partial": "Part of its damage or healing isn’t here: read the text",
       "noMechanics": "No damage, healing or save in this spell’s data: read the text and roll what it asks for in Dice.",
       "needsAbility": "Needs a spellcasting ability",
+      "criticalTooBig": "A critical doubles these dice past the most the app can roll at once",
       "spellText": "Spell text"
     },
     "what": {

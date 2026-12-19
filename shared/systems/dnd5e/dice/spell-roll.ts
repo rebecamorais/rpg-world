@@ -1,4 +1,5 @@
-import { type Formula, type Term, parse } from '@shared/dice/parse';
+import { DiceError } from '@shared/dice/errors';
+import { type Formula, type Term, checkDiceLimits, parse } from '@shared/dice/parse';
 import type { TagResolver } from '@shared/dice/roll';
 
 import { getModifier, getProficiencyBonus } from '../calculations';
@@ -216,6 +217,10 @@ export function prepareSpellRoll(
 
   const { mechanics } = spell;
   if (!mechanics) throw new SheetRollError('spell-no-mechanics');
+  // A levelled spell is cast with a slot the sheet can offer: the picker's own list, not any level
+  if (spell.level > 0 && !castLevelsOf(sheet, context, spell.level).includes(read.slotLevel)) {
+    throw new SheetRollError('spell-slot-invalid');
+  }
   let resolved;
   try {
     resolved = resolveSpellMechanics(mechanics, {
@@ -272,6 +277,37 @@ export function castLevels(spellLevel: number, available: readonly number[]): nu
     .sort((a, b) => a - b);
   if (fit.length > 0) return fit;
   return Array.from({ length: 10 - spellLevel }, (_, index) => spellLevel + index);
+}
+
+/**
+ * The ONE list of slot levels a levelled spell can be cast at on this sheet, for the picker on
+ * screen and for the route alike: the sheet's own slot levels and its Pact Magic slots' level,
+ * through `castLevels`. Empty for a cantrip (`slotLevel` 0 is its only one).
+ *
+ * Pact Magic here is the class table's level (`pactSlotLevel`), because the sheet keeps no pact
+ * slots of its own yet. Once separate pact slots exist (`pact-slots.ts`, feat/magia-de-pacto), the
+ * only change is here: take the level from the sheet's pact state (`pactSlotsOf`) when it is
+ * separate, and from the table otherwise, and carry that state in `RollSheet` (`rollSheetOf`) so
+ * the route reads the same thing as the screen.
+ */
+export function castLevelsOf(sheet: RollSheet, context: SheetRules, spellLevel: number): number[] {
+  const pact = pactSlotLevel(sheet, context);
+  return castLevels(spellLevel, [...sheet.spellSlotLevels, ...(pact ? [pact] : [])]);
+}
+
+/**
+ * Whether the line can be rolled as a critical: the engine doubles every dice count and refuses
+ * more than its limits after that. The screen asks this before offering the critical and the route
+ * hits the same check in the engine, so both agree for any spell, slot level and growth.
+ */
+export function criticalFits(formula: Formula): boolean {
+  try {
+    checkDiceLimits(formula.terms, 'critical', 0, 2);
+    return true;
+  } catch (error) {
+    if (error instanceof DiceError) return false;
+    throw error;
+  }
 }
 
 /**
