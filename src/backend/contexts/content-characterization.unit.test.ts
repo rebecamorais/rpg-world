@@ -349,7 +349,7 @@ describe('content catalog characterization', () => {
         },
         "2014 barbarian pt": {
           "count": 1,
-          "sha256": "4c5f5ce450f50f3152f6bd75f0aa1b6e868fa7b25d669a79b3c08fe8c796c583",
+          "sha256": "82098344a6194eef8f2358a4d90b35d47d0b9e7bfae91b851de3c2ad3e7c067a",
         },
         "2014 barbarian pt_BR": {
           "count": 1,
@@ -433,7 +433,7 @@ describe('content catalog characterization', () => {
         },
         "2014 druid pt": {
           "count": 1,
-          "sha256": "e23263bee2a924e67ae5e6c6e4c0aa87b626a6d06ab981416dcf816220f99f0c",
+          "sha256": "12f222fda828f9ba206cc978efccd7f6333829bb0b90e1a8381067a918c2d262",
         },
         "2014 druid pt_BR": {
           "count": 1,
@@ -525,7 +525,7 @@ describe('content catalog characterization', () => {
         },
         "2014 paladin pt": {
           "count": 1,
-          "sha256": "ede003f6a9906e331704ba0adcb925eafcc4cc6d13fe1724ae0ef8e5589f9ff2",
+          "sha256": "8b2cc44a338f854b9c67f1732feca1d1848fa8bfeb738704d788d066b63b0dea",
         },
         "2014 paladin pt_BR": {
           "count": 1,
@@ -553,7 +553,7 @@ describe('content catalog characterization', () => {
         },
         "2014 ranger pt": {
           "count": 1,
-          "sha256": "ab774cc3173af794cef89753755aff009e5a624dcb1faef91e5f404438efe0e9",
+          "sha256": "b804216bd2905b9e82ce1471999ff6a92961d3fa2582a3732bfea3bb4a3ef9bf",
         },
         "2014 ranger pt_BR": {
           "count": 1,
@@ -609,7 +609,7 @@ describe('content catalog characterization', () => {
         },
         "2014 sorcerer pt": {
           "count": 1,
-          "sha256": "c9af39ca5ef757dfa6258b3a728638e437daa7eec5021176c05c32a0acf09dd6",
+          "sha256": "f28238aaf1bd2b8030a15436a510fe4faddfdca67a2034ab2f53f7b1d7387843",
         },
         "2014 sorcerer pt_BR": {
           "count": 1,
@@ -637,7 +637,7 @@ describe('content catalog characterization', () => {
         },
         "2014 warlock pt": {
           "count": 1,
-          "sha256": "58721f54da40d5d8199c94ee80604faf1dcef2886aa78c7127306fa2ed233a1f",
+          "sha256": "4c55bbc8c2855df29038c1171a74b6322644a90874df787d3d5deb6cdbe040a0",
         },
         "2014 warlock pt_BR": {
           "count": 1,
@@ -665,7 +665,7 @@ describe('content catalog characterization', () => {
         },
         "2014 wizard pt": {
           "count": 1,
-          "sha256": "504fe7737bb716ada22c1984f843cbaf8d86d94ce5f27e5b8068561659e46663",
+          "sha256": "311d1215a105b85fc5bbac1862e228c8e5600e3f79561fe394d5c630ae7b1520",
         },
         "2014 wizard pt_BR": {
           "count": 1,

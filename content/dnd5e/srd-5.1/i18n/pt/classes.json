@@ -5,7 +5,7 @@
     "features": {
       "rage": {
         "name": "Fúria",
-        "description": ""
+        "description": "Em batalha, você luta com uma ferocidade primitiva. No seu turno, você pode entrar em fúria como uma ação bônus.\nEnquanto estiver em fúria, você recebe os seguintes benefícios se não estiver vestindo armadura pesada:\n• Você tem vantagem em testes de Força e salvaguardas de Força.\n• Quando faz um ataque corpo a corpo com arma usando Força, você recebe um bônus de +2 na jogada de dano. Esse bônus aumenta conforme você sobe de nível.\n• Você tem resistência a dano contundente, cortante e perfurante.\nSe for capaz de conjurar magias, você não pode conjurá-las nem se concentrar nelas enquanto estiver em fúria.\nA sua fúria dura 1 minuto. Ela termina antes se você ficar {@condition unconscious||inconsciente} ou se o seu turno terminar sem que você tenha atacado uma criatura hostil ou sofrido dano desde o seu último turno. Você também pode encerrar a fúria no seu turno como uma ação bônus.\nDepois de entrar em fúria o número máximo de vezes para o seu nível de bárbaro, você precisa terminar um descanso longo antes de poder entrar em fúria de novo. Você pode entrar em fúria 2 vezes no 1º nível, 3 no 3º, 4 no 6º, 5 no 12º e 6 no 17º."
       },
       "unarmored-defense": {
         "name": "Defesa sem Armadura",
@@ -13,11 +13,11 @@
       },
       "danger-sense": {
         "name": "Sentido de Perigo",
-        "description": ""
+        "description": "No 2º nível, você ganha um sentido sobrenatural para perceber quando as coisas ao seu redor não estão como deveriam, o que lhe dá vantagem para se esquivar do perigo. Você tem vantagem em salvaguardas de Destreza contra efeitos que possa ver, como armadilhas e magias. Para receber esse benefício, você não pode estar {@condition blinded||cego}, {@condition deafened||surdo} nem {@condition incapacitated||incapacitado}."
       },
       "reckless-attack": {
         "name": "Ataque Imprudente",
-        "description": ""
+        "description": "A partir do 2º nível, você pode abandonar qualquer preocupação com a defesa para atacar com uma ferocidade desesperada. Quando faz o seu primeiro ataque no seu turno, você pode decidir atacar de forma imprudente. Fazer isso lhe dá vantagem nas jogadas de ataque corpo a corpo com arma usando Força durante este turno, mas as jogadas de ataque contra você têm vantagem até o seu próximo turno."
       },
       "primal-path": {
         "name": "Trilha Primitiva",
@@ -25,7 +25,7 @@
       },
       "ability-score-improvement-4": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 4º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "extra-attack": {
         "name": "Ataque Extra",
@@ -33,11 +33,11 @@
       },
       "fast-movement": {
         "name": "Movimento Rápido",
-        "description": ""
+        "description": "A partir do 5º nível, o seu deslocamento aumenta em 3 metros enquanto você não estiver vestindo armadura pesada."
       },
       "path-feature-6": {
         "name": "Característica de Trilha",
-        "description": ""
+        "description": "No 6º nível, você ganha uma característica da sua Trilha Primitiva."
       },
       "feral-instinct": {
         "name": "Instintos Primitivos",
@@ -45,7 +45,7 @@
       },
       "ability-score-improvement-8": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 8º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "brutal-critical-1-die": {
         "name": "Crítico Brutal (1 dado)",
@@ -53,7 +53,7 @@
       },
       "path-feature-10": {
         "name": "Característica de Trilha",
-        "description": ""
+        "description": "No 10º nível, você ganha uma característica da sua Trilha Primitiva."
       },
       "relentless-rage": {
         "name": "Fúria Implacável",
@@ -61,15 +61,15 @@
       },
       "ability-score-improvement-12": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 12º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "brutal-critical-2-dice": {
         "name": "Crítico Brutal (2 dados)",
-        "description": ""
+        "description": "No 13º nível, você pode jogar dois dados de dano de arma adicionais ao determinar o dano extra de um acerto crítico com um ataque corpo a corpo.\nIsso aumenta para três dados adicionais no 17º nível."
       },
       "path-feature-14": {
         "name": "Característica de Trilha",
-        "description": ""
+        "description": "No 14º nível, você ganha uma característica da sua Trilha Primitiva."
       },
       "persistent-rage": {
         "name": "Fúria Persistente",
@@ -77,11 +77,11 @@
       },
       "ability-score-improvement-16": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 16º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "brutal-critical-3-dice": {
         "name": "Crítico Brutal (3 dados)",
-        "description": ""
+        "description": "No 17º nível, você pode jogar três dados de dano de arma adicionais ao determinar o dano extra de um acerto crítico com um ataque corpo a corpo."
       },
       "indomitable-might": {
         "name": "Força Indomável",
@@ -89,7 +89,7 @@
       },
       "ability-score-improvement-19": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 19º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "primal-champion": {
         "name": "Campeão Primitivo",
@@ -139,11 +139,11 @@
       },
       "spellcasting": {
         "name": "Conjuração",
-        "description": ""
+        "description": "Você aprendeu a desembaraçar e remodelar o tecido da realidade em harmonia com os seus desejos e a sua música. As suas magias fazem parte do seu vasto repertório, uma magia que você pode ajustar a diferentes situações.\nTruques. Você conhece dois truques à sua escolha da lista de magias de bardo. Você aprende truques de bardo adicionais à sua escolha em níveis mais altos: um 3º truque no 4º nível e um 4º no 10º nível.\nEspaços de Magia. A tabela do Bardo mostra quantos espaços de magia você tem para conjurar as suas magias de 1º círculo ou superior. Para conjurar uma dessas magias, você deve gastar um espaço do círculo da magia ou superior. Você recupera todos os espaços de magia gastos quando termina um descanso longo.\nPor exemplo, se você conhece a magia de 1º círculo {@spell cure wounds||curar ferimentos} e tem disponíveis um espaço de magia de 1º círculo e um de 2º, pode conjurar {@spell cure wounds||curar ferimentos} usando qualquer um dos dois.\nMagias Conhecidas de 1º Círculo ou Superior. Você conhece quatro magias de 1º círculo à sua escolha da lista de magias de bardo.\nVocê aprende uma magia de bardo adicional à sua escolha em cada nível, exceto no 12º, 16º, 19º e 20º. Cada uma dessas magias deve ser de um círculo para o qual você tenha espaços de magia. Por exemplo, quando alcança o 3º nível nesta classe, você pode aprender uma nova magia de 1º ou 2º círculo.\nAlém disso, quando ganha um nível nesta classe, você pode escolher uma das magias de bardo que conhece e substituí-la por outra magia da lista de magias de bardo, que também deve ser de um círculo para o qual você tenha espaços de magia.\nAtributo de Conjuração. Carisma é o seu atributo de conjuração para as suas magias de bardo. A sua magia vem do coração e da alma que você coloca na sua música ou oratória. Você usa o seu Carisma sempre que uma magia se referir ao seu atributo de conjuração. Além disso, você usa o seu modificador de Carisma ao definir a CD da salvaguarda de uma magia de bardo que conjurar e ao fazer uma jogada de ataque com ela.\nCD para evitar suas magias = 8 + seu bônus de proficiência + seu modificador de Carisma\nModificador de ataque de magia = seu bônus de proficiência + seu modificador de Carisma\nConjuração de Ritual. Você pode conjurar qualquer magia de bardo que conheça como um ritual se essa magia tiver o descritor ritual.\nFoco de Conjuração. Você pode usar um {@item musical instrument|PHB|instrumento musical} como foco de conjuração para as suas magias de bardo."
       },
       "jack-of-all-trades": {
         "name": "Pau pra Toda Obra",
-        "description": ""
+        "description": "A partir do 2º nível, você pode somar metade do seu bônus de proficiência, arredondado para baixo, a qualquer teste de atributo que fizer que ainda não inclua o seu bônus de proficiência."
       },
       "song-of-rest-d6": {
         "name": "Canção do Descanso (d6)",
@@ -159,11 +159,11 @@
       },
       "ability-score-improvement-4": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 4º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "bardic-inspiration-d8": {
         "name": "Inspiração de Bardo (d8)",
-        "description": ""
+        "description": "No 5º nível, o seu dado de Inspiração de Bardo muda para um {@dice d8}."
       },
       "font-of-inspiration": {
         "name": "Fonte de Inspiração",
@@ -175,23 +175,23 @@
       },
       "bard-college-feature-6": {
         "name": "Habilidade de Colégio de Bardo",
-        "description": ""
+        "description": "No 6º nível, você ganha uma característica do seu Colégio de Bardo."
       },
       "ability-score-improvement-8": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 8º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "song-of-rest-d8": {
         "name": "Canção do Descanso (d8)",
-        "description": ""
+        "description": "No 9º nível, os pontos de vida extras recebidos com a Canção de Descanso aumentam para {@dice 1d8}."
       },
       "bardic-inspiration-d10": {
         "name": "Inspiração de Bardo (d10)",
-        "description": ""
+        "description": "No 10º nível, o seu dado de Inspiração de Bardo muda para um {@dice d10}."
       },
       "expertise-10": {
         "name": "Especialização",
-        "description": ""
+        "description": "No 10º nível, você pode escolher outras duas proficiências em perícias. O seu bônus de proficiência é dobrado em qualquer teste de atributo que fizer usando qualquer uma das proficiências escolhidas."
       },
       "magical-secrets-10": {
         "name": "Segredos Mágicos",
@@ -199,39 +199,39 @@
       },
       "ability-score-improvement-12": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 12º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "song-of-rest-d10": {
         "name": "Canção do Descanso (d10)",
-        "description": ""
+        "description": "No 13º nível, os pontos de vida extras recebidos com a Canção de Descanso aumentam para {@dice 1d10}."
       },
       "magical-secrets-14": {
         "name": "Segredos Mágicos",
-        "description": ""
+        "description": "No 14º nível, escolha duas magias adicionais de quaisquer classes, incluindo esta. Uma magia que você escolher deve ser de um círculo que você possa conjurar, como mostra a tabela do Bardo, ou um truque.\nAs magias escolhidas contam como magias de bardo para você e estão incluídas no número da coluna Magias Conhecidas da tabela do Bardo."
       },
       "bard-college-feature-14": {
         "name": "Habilidade de Colégio de Bardo",
-        "description": ""
+        "description": "No 14º nível, você ganha uma característica do seu Colégio de Bardo."
       },
       "bardic-inspiration-d12": {
         "name": "Inspiração de Bardo (d12)",
-        "description": ""
+        "description": "No 15º nível, o seu dado de Inspiração de Bardo muda para um {@dice d12}."
       },
       "ability-score-improvement-16": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 16º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "song-of-rest-d12": {
         "name": "Canção do Descanso (d12)",
-        "description": ""
+        "description": "No 17º nível, os pontos de vida extras recebidos com a Canção de Descanso aumentam para {@dice 1d12}."
       },
       "magical-secrets-18": {
         "name": "Segredos Mágicos",
-        "description": ""
+        "description": "No 18º nível, escolha duas magias adicionais de qualquer classe, incluindo esta. Uma magia que você escolher deve ser de um círculo que você possa conjurar, como mostra a tabela do Bardo, ou um truque.\nAs magias escolhidas contam como magias de bardo para você e estão incluídas no número da coluna Magias Conhecidas da tabela do Bardo."
       },
       "ability-score-improvement-19": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 19º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "superior-inspiration": {
         "name": "Inspiração Superior",
@@ -269,11 +269,11 @@
     "features": {
       "spellcasting": {
         "name": "Conjuração",
-        "description": ""
+        "description": "Como um canal do poder divino, você pode conjurar magias de clérigo.\nTruques. No 1º nível, você conhece três truques à sua escolha da lista de magias de clérigo. Você aprende truques de clérigo adicionais à sua escolha em níveis mais altos, como mostra a coluna Truques Conhecidos da tabela do Clérigo.\nPreparar e Conjurar Magias. A tabela do Clérigo mostra quantos espaços de magia você tem para conjurar as suas magias de 1º círculo ou superior. Para conjurar uma dessas magias, você deve gastar um espaço do círculo da magia ou superior. Você recupera todos os espaços de magia gastos quando termina um descanso longo.\nVocê prepara a lista de magias de clérigo que ficam disponíveis para você conjurar, escolhendo-as da lista de magias de clérigo. Quando faz isso, escolha um número de magias de clérigo igual ao seu modificador de Sabedoria + o seu nível de clérigo (no mínimo uma magia). As magias devem ser de um círculo para o qual você tenha espaços de magia.\nPor exemplo, se você for um clérigo de 3º nível, terá quatro espaços de magia de 1º círculo e dois de 2º. Com Sabedoria 16, a sua lista de magias preparadas pode incluir seis magias de 1º ou 2º círculo, em qualquer combinação. Se preparar a magia de 1º círculo {@spell cure wounds||curar ferimentos}, você pode conjurá-la usando um espaço de 1º ou de 2º círculo. Conjurar a magia não a remove da sua lista de magias preparadas.\nVocê pode mudar a sua lista de magias preparadas quando termina um descanso longo. Preparar uma nova lista de magias de clérigo exige tempo gasto em oração e meditação: pelo menos 1 minuto por círculo de magia para cada magia da sua lista.\nAtributo de Conjuração. Sabedoria é o seu atributo de conjuração para as suas magias de clérigo. O poder das suas magias vem da sua devoção à sua divindade. Você usa a sua Sabedoria sempre que uma magia de clérigo se referir ao seu atributo de conjuração. Além disso, você usa o seu modificador de Sabedoria ao definir a CD da salvaguarda de uma magia de clérigo que conjurar e ao fazer uma jogada de ataque com ela.\nCD para evitar suas magias = 8 + seu bônus de proficiência + seu modificador de Sabedoria\nModificador de ataque de magia = seu bônus de proficiência + seu modificador de Sabedoria\nConjuração de Ritual. Você pode conjurar uma magia de clérigo como um ritual se essa magia tiver o descritor ritual e você a tiver preparada.\nFoco de Conjuração. Você pode usar um {@item holy symbol|phb|símbolo sagrado} como foco de conjuração para as suas magias de clérigo."
       },
       "divine-domain": {
         "name": "Domínio Divino",
-        "description": ""
+        "description": "Escolha um domínio relacionado à sua divindade na lista de domínios disponíveis. Cada domínio é detalhado na sua própria característica, e cada um traz exemplos de deuses associados a ele. A sua escolha lhe concede magias de domínio e outras características quando você o escolhe, no 1º nível. Ela também lhe concede formas adicionais de usar Canalizar Divindade quando você ganha essa característica, no 2º nível, e benefícios adicionais no 6º, 8º e 17º níveis.\nMagias de Domínio. Cada domínio tem uma lista de magias, as magias de domínio, que você ganha nos níveis de clérigo indicados na descrição do domínio. Depois que você ganha uma magia de domínio, ela está sempre preparada e não conta no número de magias que você pode preparar a cada dia.\nSe você tiver uma magia de domínio que não aparece na lista de magias de clérigo, ela ainda assim é uma magia de clérigo para você."
       },
       "channel-divinity-2": {
         "name": "Canalizar Divindade",
@@ -281,35 +281,35 @@
       },
       "divine-domain-feature-2": {
         "name": "Característica de Domínio Divino",
-        "description": ""
+        "description": "No 2º nível, você ganha uma característica do seu Domínio Divino."
       },
       "ability-score-improvement-4": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 4º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "destroy-undead-cr-1-2": {
         "name": "Destruir Mortos-Vivos (ND 1/2)",
-        "description": ""
+        "description": "A partir do 5º nível, quando um {@filter morto-vivo de ND 1/2 ou inferior|bestiary|challenge rating=[&0;&1/2]|type=undead|miscellaneous=!swarm} falha na salvaguarda contra a sua característica Expulsar Mortos-Vivos, a criatura é destruída instantaneamente."
       },
       "channel-divinity-6": {
         "name": "Canalizar Divindade",
-        "description": ""
+        "description": "A partir do 6º nível, você pode usar o seu Canalizar Divindade duas vezes entre descansos."
       },
       "divine-domain-feature-6": {
         "name": "Característica de Domínio Divino",
-        "description": ""
+        "description": "No 6º nível, você ganha uma característica do seu Domínio Divino."
       },
       "ability-score-improvement-8": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 8º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "destroy-undead-cr-1": {
         "name": "Destruir Mortos-Vivos (ND 1)",
-        "description": ""
+        "description": "A partir do 8º nível, quando um {@filter morto-vivo de ND 1 ou inferior|bestiary|challenge rating=[&0;&1]|type=undead|miscellaneous=!swarm} falha na salvaguarda contra a sua característica Expulsar Mortos-Vivos, a criatura é destruída instantaneamente."
       },
       "divine-domain-feature-8": {
         "name": "Característica de Domínio Divino",
-        "description": ""
+        "description": "No 8º nível, você ganha uma característica do seu Domínio Divino."
       },
       "divine-intervention": {
         "name": "Intervenção Divina",
@@ -317,35 +317,35 @@
       },
       "destroy-undead-cr-2": {
         "name": "Destruir Mortos-Vivos (ND 2)",
-        "description": ""
+        "description": "A partir do 11º nível, quando um {@filter morto-vivo de ND 2 ou inferior|bestiary|challenge rating=[&0;&2]|type=undead|miscellaneous=!swarm} falha na salvaguarda contra a sua característica Expulsar Mortos-Vivos, a criatura é destruída instantaneamente."
       },
       "ability-score-improvement-12": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 12º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "destroy-undead-cr-3": {
         "name": "Destruir Mortos-Vivos (ND 3)",
-        "description": ""
+        "description": "A partir do 14º nível, quando um {@filter morto-vivo de ND 3 ou inferior|bestiary|challenge rating=[&0;&3]|type=undead|miscellaneous=!swarm} falha na salvaguarda contra a sua característica Expulsar Mortos-Vivos, a criatura é destruída instantaneamente."
       },
       "ability-score-improvement-16": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 16º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "destroy-undead-cr-4": {
         "name": "Destruir Mortos-Vivos (ND 4)",
-        "description": ""
+        "description": "A partir do 17º nível, quando um {@filter morto-vivo de ND 4 ou inferior|bestiary|challenge rating=[&0;&4]|type=undead|miscellaneous=!swarm} falha na salvaguarda contra a sua característica Expulsar Mortos-Vivos, a criatura é destruída instantaneamente."
       },
       "divine-domain-feature-17": {
         "name": "Característica de Domínio Divino",
-        "description": ""
+        "description": "No 17º nível, você ganha uma característica do seu Domínio Divino."
       },
       "channel-divinity-18": {
         "name": "Canalizar Divindade",
-        "description": ""
+        "description": "A partir do 18º nível, você pode usar o seu Canalizar Divindade três vezes entre descansos."
       },
       "ability-score-improvement-19": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 19º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "divine-intervention-improvement": {
         "name": "Aprimoramento de Intervenção Divina",
@@ -367,7 +367,7 @@
         "features": {
           "life-domain": {
             "name": "Domínio da Vida",
-            "description": ""
+            "description": "O domínio da Vida se concentra na vibrante energia positiva, uma das forças fundamentais do universo, que sustenta toda a vida. Os deuses da vida promovem a vitalidade e a saúde curando os doentes e feridos, cuidando dos necessitados e afastando as forças da morte e dos mortos-vivos. Quase qualquer divindade que não seja maligna pode reivindicar influência sobre este domínio, em especial as divindades da agricultura (como {@deity Chauntea}, {@deity Arawai|Eberron} e {@deity Demeter|Greek}), os deuses do sol (como {@deity Lathander}, {@deity Pelor|Greyhawk} e {@deity Re-Horakhty|Egyptian}), os deuses da cura ou da resistência (como {@deity Ilmater}, {@deity Mishakal|Dragonlance}, {@deity Apollo|Greek} e {@deity Diancecht|Celtic}) e os deuses do lar e da comunidade (como {@deity Hestia|Greek}, {@deity Hathor|Egyptian} e {@deity Boldrei|Eberron}).\nEm cada nível de clérigo indicado, você adiciona as magias listadas às suas magias preparadas.\nMagias do Domínio da Vida\nNível de Clérigo | Magias\n1º | {@spell bless||bênção}, {@spell cure wounds||curar ferimentos}\n3º | {@spell lesser restoration||restauração menor}, {@spell spiritual weapon||arma espiritual}\n5º | {@spell beacon of hope||sinal de esperança}, {@spell revivify||revivificar}\n7º | {@spell death ward||proteção contra morte}, {@spell guardian of faith||defensor da fé}\n9º | {@spell mass cure wounds||curar ferimentos em massa}, {@spell raise dead||Reviver os Mortos}\nProficiência Adicional. Quando escolhe este domínio, no 1º nível, você ganha proficiência com armaduras pesadas.\nDiscípulo da Vida. Também a partir do 1º nível, as suas magias de cura são mais eficazes. Sempre que usar uma magia de 1º círculo ou superior para restaurar pontos de vida de uma criatura, ela recupera pontos de vida adicionais iguais a 2 + o círculo da magia."
           },
           "channel-divinity-preserve-life": {
             "name": "Canalizar Divindade: Preservar a Vida",
@@ -395,15 +395,15 @@
     "features": {
       "druidic": {
         "name": "Druídico",
-        "description": ""
+        "description": "Você conhece o {@language Druidic||druídico}, a língua secreta dos druidas. Você pode falar essa língua e usá-la para deixar mensagens ocultas. Você e outros que conhecem essa língua percebem uma mensagem assim automaticamente. Outros percebem a presença da mensagem com um teste bem-sucedido de Sabedoria ({@skill Perception||Percepção}) {@dc 15|CD 15} mas não conseguem decifrá-la sem magia."
       },
       "spellcasting": {
         "name": "Conjuração",
-        "description": ""
+        "description": "Recorrendo à essência divina da própria natureza, você pode conjurar magias para moldar essa essência à sua vontade.\nTruques. No 1º nível, você conhece dois truques à sua escolha da {@filter lista de magias de druida|spells|level=0|class=druid}. Você aprende truques de druida adicionais à sua escolha em níveis mais altos, como mostra a coluna Truques Conhecidos da tabela do Druida.\nPreparar e Conjurar Magias. A tabela do Druida mostra quantos espaços de magia você tem para conjurar as suas magias de 1º círculo ou superior. Para conjurar uma dessas magias de druida, você deve gastar um espaço do círculo da magia ou superior. Você recupera todos os espaços de magia gastos quando termina um descanso longo.\nVocê prepara a lista de magias de druida que ficam disponíveis para você conjurar, escolhendo-as da lista de magias de druida. Quando faz isso, escolha um número de magias de druida igual ao seu modificador de Sabedoria + o seu nível de druida (no mínimo uma magia). As magias devem ser de um círculo para o qual você tenha espaços de magia.\nPor exemplo, se você for um druida de 3º nível, terá quatro espaços de magia de 1º círculo e dois de 2º. Com Sabedoria 16, a sua lista de magias preparadas pode incluir seis magias de 1º ou 2º círculo, em qualquer combinação. Se preparar a magia de 1º círculo {@spell cure wounds||curar ferimentos}, você pode conjurá-la usando um espaço de 1º ou de 2º círculo. Conjurar a magia não a remove da sua lista de magias preparadas.\nVocê também pode mudar a sua lista de magias preparadas quando termina um descanso longo. Preparar uma nova lista de magias de druida exige tempo gasto em oração e meditação: pelo menos 1 minuto por círculo de magia para cada magia da sua lista.\nAtributo de Conjuração. Sabedoria é o seu atributo de conjuração para as suas magias de druida, já que a sua magia vem da sua devoção e sintonia com a natureza. Você usa a sua Sabedoria sempre que uma magia se referir ao seu atributo de conjuração. Além disso, você usa o seu modificador de Sabedoria ao definir a CD da salvaguarda de uma magia de druida que conjurar e ao fazer uma jogada de ataque com ela.\nCD para evitar suas magias = 8 + seu bônus de proficiência + seu modificador de Sabedoria\nModificador de ataque de magia = seu bônus de proficiência + seu modificador de Sabedoria\nConjuração de Ritual. Você pode conjurar uma magia de druida como um ritual se essa magia tiver o descritor ritual e você a tiver preparada.\nFoco de Conjuração. Você pode usar um {@item druidic focus|phb|foco druídico} como foco de conjuração para as suas magias de druida."
       },
       "wild-shape": {
         "name": "Forma Selvagem",
-        "description": ""
+        "description": "A partir do 2º nível, você pode usar a sua ação para assumir magicamente a forma de uma fera que já tenha visto antes. Você pode usar esta característica duas vezes. Você recupera os usos gastos quando termina um descanso curto ou longo.\nO seu nível de druida determina em quais feras você pode se transformar, como mostra a tabela Formas de Fera. No 2º nível, por exemplo, você pode se transformar em qualquer fera com nível de desafio 1/4 ou inferior que não tenha deslocamento de voo nem de natação.\nFormas de Fera\nNível | ND Máx. | Limitações | Exemplo\n2º | {@filter 1/4|bestiary|challenge rating=[&0;&1/4]|type=beast|speed type=!fly;!swim|miscellaneous=!swarm} | Sem deslocamento de voo nem de natação | Lobo\n4º | {@filter 1/2|bestiary|challenge rating=[&0;&1/2]|type=beast|speed type=!fly|miscellaneous=!swarm} | Sem deslocamento de voo | Crocodilo\n8º | {@filter 1|bestiary|challenge rating=[&0;&1]|type=beast|miscellaneous=!swarm} | — | Águia gigante\nVocê pode permanecer na forma de fera por um número de horas igual à metade do seu nível de druida (arredondado para baixo). Depois, você volta à sua forma normal, a menos que gaste outro uso desta característica. Você pode voltar à sua forma normal antes usando uma ação bônus no seu turno. Você volta automaticamente se ficar {@condition unconscious||inconsciente}, cair a 0 pontos de vida ou morrer.\nEnquanto estiver transformado, as seguintes regras se aplicam:\n• As suas estatísticas de jogo são substituídas pelas da fera, mas você mantém a sua tendência, a sua personalidade e os seus valores de Inteligência, Sabedoria e Carisma. Você também mantém todas as suas proficiências em perícias e salvaguardas, além de ganhar as da criatura. Se a criatura tiver a mesma proficiência que você e o bônus no bloco de estatísticas dela for maior que o seu, use o bônus da criatura no lugar do seu. Se a criatura tiver ações lendárias ou de covil, você não pode usá-las.\n• Quando se transforma, você assume os pontos de vida e os Dados de Vida da fera. Quando volta à sua forma normal, você retorna ao número de pontos de vida que tinha antes de se transformar. No entanto, se voltar por ter caído a 0 pontos de vida, o dano excedente passa para a sua forma normal. Por exemplo, se sofrer 10 de dano na forma animal e tiver só 1 ponto de vida restante, você volta à forma normal e sofre 9 de dano. Desde que o dano excedente não reduza a sua forma normal a 0 pontos de vida, você não fica {@condition unconscious||inconsciente}.\n• Você não pode conjurar magias, e a sua capacidade de falar ou de realizar qualquer ação que exija mãos fica limitada às capacidades da sua forma de fera. Transformar-se não interrompe a sua {@status concentration||concentração} numa magia que você já tenha conjurado, nem o impede de realizar ações que façam parte de uma magia já conjurada, como {@spell call lightning||convocar relâmpagos}.\n• Você mantém o benefício de qualquer característica da sua classe, raça ou outra fonte e pode usá-la se a nova forma for fisicamente capaz disso. No entanto, você não pode usar nenhum dos seus sentidos especiais, como {@sense darkvision||visão no escuro}, a menos que a nova forma também tenha esse sentido.\n• Você escolhe se o seu equipamento cai no chão no seu espaço, se funde à sua nova forma ou é vestido por ela. O equipamento vestido funciona normalmente, mas o mestre decide se é prático para a nova forma vestir uma peça de equipamento, com base no formato e no tamanho da criatura. O seu equipamento não muda de tamanho nem de formato para se ajustar à nova forma, e qualquer equipamento que a nova forma não possa vestir precisa cair no chão ou se fundir a ela. O equipamento que se funde à forma não tem efeito até você deixar a forma."
       },
       "druid-circle": {
         "name": "Círculo Druídico",
@@ -411,39 +411,39 @@
       },
       "wild-shape-improvement-4": {
         "name": "Aprimoramento da Forma Selvagem",
-        "description": ""
+        "description": "No 4º nível, a sua Forma Selvagem melhora, como mostra a tabela Formas de Fera."
       },
       "ability-score-improvement-4": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 4º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "druid-circle-feature-6": {
         "name": "Característica de Círculo Druídico",
-        "description": ""
+        "description": "No 6º nível, você ganha uma característica concedida pelo seu Círculo Druídico."
       },
       "wild-shape-improvement-8": {
         "name": "Aprimoramento da Forma Selvagem",
-        "description": ""
+        "description": "No 8º nível, a sua Forma Selvagem melhora, como mostra a tabela Formas de Fera."
       },
       "ability-score-improvement-8": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 8º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "druid-circle-feature-10": {
         "name": "Característica de Círculo Druídico",
-        "description": ""
+        "description": "No 10º nível, você ganha uma característica concedida pelo seu Círculo Druídico."
       },
       "ability-score-improvement-12": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 12º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "druid-circle-feature-14": {
         "name": "Característica de Círculo Druídico",
-        "description": ""
+        "description": "No 14º nível, você ganha uma característica concedida pelo seu Círculo Druídico."
       },
       "ability-score-improvement-16": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 16º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "timeless-body": {
         "name": "Corpo Atemporal",
@@ -455,7 +455,7 @@
       },
       "ability-score-improvement-19": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 19º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "archdruid": {
         "name": "Arquidruida",
@@ -473,7 +473,7 @@
         "features": {
           "circle-of-the-land": {
             "name": "Círculo da Terra",
-            "description": ""
+            "description": "O Círculo da Terra é formado por místicos e sábios que protegem conhecimentos e ritos antigos por meio de uma vasta tradição oral. Esses druidas se reúnem em círculos sagrados de árvores ou de pedras eretas para sussurrar segredos primitivos em {@language Druidic||druídico}. Os membros mais sábios do círculo atuam como sumos sacerdotes das comunidades que seguem a Antiga Fé e servem como conselheiros dos governantes desses povos. Como membro deste círculo, a sua magia é influenciada pela terra onde você foi iniciado nos misteriosos ritos do círculo.\nTruque Adicional. Você aprende um truque de druida adicional à sua escolha. Esse truque não conta no número de truques de druida que você conhece.\nRecuperação Natural. A partir do 2º nível, você pode recuperar parte da sua energia mágica sentando-se em meditação e comungando com a natureza. Durante um descanso curto, você escolhe espaços de magia gastos para recuperar. Os espaços de magia podem ter um círculo somado igual ou menor que a metade do seu nível de druida (arredondado para cima), e nenhum deles pode ser de 6º círculo ou superior. Você não pode usar esta característica de novo até terminar um descanso longo.\nPor exemplo, quando é um druida de 4º nível, você pode recuperar até dois círculos em espaços de magia. Você pode recuperar um espaço de 2º círculo ou dois espaços de 1º círculo.\nMagias de Círculo. A sua ligação mística com a terra lhe dá a capacidade de conjurar certas magias. No 3º, 5º, 7º e 9º níveis, você ganha acesso a magias de círculo ligadas à terra onde se tornou druida. Escolha essa terra (ártico, costa, deserto, floresta, pradaria, montanha, pântano ou Subterrâneo) e consulte a lista de magias associada.\nDepois que você ganha acesso a uma magia de círculo, ela está sempre preparada e não conta no número de magias que você pode preparar a cada dia. Se ganhar acesso a uma magia que não aparece na lista de magias de druida, ela ainda assim é uma magia de druida para você.\nÁrtico\nNível de Druida | Magias de Círculo\n3º | {@spell hold person||imobilizar pessoa}, {@spell spike growth||crescer espinhos}\n5º | {@spell sleet storm||nevasca}, {@spell slow||lentidão}\n7º | {@spell freedom of movement||movimentação livre}, {@spell ice storm||tempestade glacial}\n9º | {@spell commune with nature||comunhão com a natureza}, {@spell cone of cold||cone de frio}\nCosta\nNível de Druida | Magias de Círculo\n3º | {@spell mirror image||reflexos}, {@spell misty step||passo nebuloso}\n5º | {@spell water breathing||Respirar na Água}, {@spell water walk||caminhar sobre as águas}\n7º | {@spell control water||controlar água}, {@spell freedom of movement||movimentação livre}\n9º | {@spell conjure elemental||invocar elemental}, {@spell scrying||vidência}\nDeserto\nNível de Druida | Magias de Círculo\n3º | {@spell blur||turvar}, {@spell silence||silêncio}\n5º | {@spell create food and water||criar comida e água}, {@spell protection from energy||proteção contra energia}\n7º | {@spell blight||malogro}, {@spell hallucinatory terrain||terreno alucinatório}\n9º | {@spell insect plague||praga de insetos}, {@spell wall of stone||muralha de pedra}\nFloresta\nNível de Druida | Magias de Círculo\n3º | {@spell barkskin||pele-casca}, {@spell spider climb||escalada de aranha}\n5º | {@spell call lightning||convocar relâmpagos}, {@spell plant growth||crescimento de plantas}\n7º | {@spell divination||presságio}, {@spell freedom of movement||movimentação livre}\n9º | {@spell commune with nature||comunhão com a natureza}, {@spell tree stride||passo arbóreo}\nPradaria\nNível de Druida | Magias de Círculo\n3º | {@spell invisibility||invisibilidade}, {@spell pass without trace||passo sem rastro}\n5º | {@spell daylight||Luz do Dia}, {@spell haste||celeridade}\n7º | {@spell divination||presságio}, {@spell freedom of movement||movimentação livre}\n9º | {@spell dream||sonho}, {@spell insect plague||praga de insetos}\nMontanha\nNível de Druida | Magias de Círculo\n3º | {@spell spider climb||escalada de aranha}, {@spell spike growth||crescer espinhos}\n5º | {@spell lightning bolt||relâmpago}, {@spell meld into stone||mesclar-se às rochas}\n7º | {@spell stone shape||moldar rochas}, {@spell stoneskin||pele-rocha}\n9º | {@spell passwall||Criar Passagem}, {@spell wall of stone||muralha de pedra}\nPântano\nNível de Druida | Magias de Círculo\n3º | {@spell acid arrow||flecha ácida}, {@spell darkness||Escuridão}\n5º | {@spell water walk||caminhar sobre as águas}, {@spell stinking cloud||Nuvem Fétida}\n7º | {@spell freedom of movement||movimentação livre}, {@spell locate creature||localizar criatura}\n9º | {@spell insect plague||praga de insetos}, {@spell scrying||vidência}\nSubterrâneo\nNível de Druida | Magias de Círculo\n3º | {@spell spider climb||escalada de aranha}, {@spell web||Teia}\n5º | {@spell gaseous form||forma gasosa}, {@spell stinking cloud||Nuvem Fétida}\n7º | {@spell greater invisibility||invisibilidade maior}, {@spell stone shape||moldar rochas}\n9º | {@spell cloudkill||névoa mortal}, {@spell insect plague||praga de insetos}"
           },
           "land-s-stride": {
             "name": "Caminho da Floresta",
@@ -491,7 +491,7 @@
         "resources": {
           "natural-recovery": {
             "name": "Recuperação Natural",
-            "note": ""
+            "note": "Usada durante um descanso curto."
           }
         }
       }
@@ -519,7 +519,7 @@
       },
       "ability-score-improvement-4": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 4º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "extra-attack": {
         "name": "Ataque Extra",
@@ -527,15 +527,15 @@
       },
       "ability-score-improvement-6": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 6º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "martial-archetype-feature-7": {
         "name": "Característica de Arquétipo Marcial",
-        "description": ""
+        "description": "No 7º nível, você ganha uma característica concedida pelo seu Arquétipo Marcial."
       },
       "ability-score-improvement-8": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 8º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "indomitable": {
         "name": "Indomável",
@@ -543,51 +543,51 @@
       },
       "martial-archetype-feature-10": {
         "name": "Característica de Arquétipo Marcial",
-        "description": ""
+        "description": "No 10º nível, você ganha uma característica concedida pelo seu Arquétipo Marcial."
       },
       "extra-attack-2": {
         "name": "Ataque Extra (2)",
-        "description": ""
+        "description": "No 11º nível, você pode atacar três vezes sempre que realizar a ação {@action Attack||Atacar} no seu turno."
       },
       "ability-score-improvement-12": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 12º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "indomitable-two-uses": {
         "name": "Indomável (dois usos)",
-        "description": ""
+        "description": "No 13º nível, você pode usar Indomável duas vezes entre descansos longos."
       },
       "ability-score-improvement-14": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 14º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "martial-archetype-feature-15": {
         "name": "Característica de Arquétipo Marcial",
-        "description": ""
+        "description": "No 15º nível, você ganha uma característica concedida pelo seu Arquétipo Marcial."
       },
       "ability-score-improvement-16": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 16º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "action-surge-two-uses": {
         "name": "Surto de Ação (dois usos)",
-        "description": ""
+        "description": "No 17º nível, você pode usar Surto de Ação duas vezes antes de um descanso, mas só uma vez no mesmo turno."
       },
       "indomitable-three-uses": {
         "name": "Indomável (três usos)",
-        "description": ""
+        "description": "No 17º nível, você pode usar Indomável três vezes entre descansos longos."
       },
       "martial-archetype-feature-18": {
         "name": "Característica de Arquétipo Marcial",
-        "description": ""
+        "description": "No 18º nível, você ganha uma característica concedida pelo seu Arquétipo Marcial."
       },
       "ability-score-improvement-19": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 19º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "extra-attack-3": {
         "name": "Ataque Extra (3)",
-        "description": ""
+        "description": "No 20º nível, você pode atacar quatro vezes sempre que realizar a ação {@action Attack||Atacar} no seu turno."
       }
     },
     "resources": {
@@ -616,11 +616,11 @@
           },
           "remarkable-athlete": {
             "name": "Atleta Extraordinário",
-            "description": ""
+            "description": "A partir do 7º nível, você pode somar metade do seu bônus de proficiência (arredondado para cima) a qualquer teste de Força, Destreza ou Constituição que fizer e que ainda não use o seu bônus de proficiência.\nAlém disso, quando você faz um salto em distância com corrida, a distância que pode percorrer aumenta em 30 centímetros para cada ponto do seu modificador de Força."
           },
           "additional-fighting-style": {
             "name": "Estilo de Luta Adicional",
-            "description": ""
+            "description": "No 10º nível, você pode escolher uma segunda opção da característica de classe Estilo de Luta."
           },
           "superior-critical": {
             "name": "Crítico Superior",
@@ -628,7 +628,7 @@
           },
           "survivor": {
             "name": "Sobrevivente",
-            "description": ""
+            "description": "No 18º nível, você atinge o auge da resistência em batalha. No início de cada um dos seus turnos, você recupera pontos de vida iguais a 5 + o seu modificador de Constituição se não tiver mais que metade dos seus pontos de vida restantes. Você não recebe esse benefício se tiver 0 pontos de vida."
           }
         }
       }
@@ -644,7 +644,7 @@
       },
       "martial-arts": {
         "name": "Artes Marciais",
-        "description": ""
+        "description": "A sua prática das artes marciais lhe dá domínio de estilos de combate que usam ataques desarmados e armas de monge, que são as {@item shortsword|phb|espadas curtas} e quaisquer {@filter armas simples corpo a corpo sem as propriedades duas mãos ou pesada|items|source=phb|category=basic|type=simple weapon;melee weapon=sand|property=!heavy;!two-handed}.\nVocê recebe os seguintes benefícios enquanto estiver desarmado ou empunhando só armas de monge e não estiver vestindo armadura nem empunhando um {@item shield|phb|escudo}.\n• Você pode usar Destreza em vez de Força nas jogadas de ataque e de dano dos seus ataques desarmados e armas de monge.\n• Você pode jogar um {@dice d4} no lugar do dano normal do seu ataque desarmado ou arma de monge. Esse dado muda conforme você ganha níveis de monge, como mostra a coluna Artes Marciais da tabela do Monge.\n• Quando usa a ação {@action Attack||Atacar} com um ataque desarmado ou uma arma de monge no seu turno, você pode fazer um ataque desarmado como uma ação bônus. Por exemplo, se realizar a ação {@action Attack||Atacar} e atacar com um bordão, você também pode fazer um ataque desarmado como uma ação bônus, desde que ainda não tenha realizado uma ação bônus neste turno.\nAlguns mosteiros usam formas especializadas das armas de monge. Por exemplo, você pode usar uma clava feita de dois pedaços de madeira ligados por uma corrente curta (chamada nunchaku) ou uma foice com uma lâmina mais curta e reta (chamada kama)."
       },
       "ki": {
         "name": "Ki",
@@ -664,7 +664,7 @@
       },
       "ability-score-improvement-4": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 4º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "slow-fall": {
         "name": "Queda Lenta",
@@ -676,7 +676,7 @@
       },
       "stunning-strike": {
         "name": "Golpe Atordoante",
-        "description": ""
+        "description": "A partir do 5º nível, você pode interferir no fluxo de ki no corpo de um oponente. Quando atinge outra criatura com um ataque corpo a corpo com arma, você pode gastar 1 ponto de ki para tentar um ataque atordoante. O alvo precisa ser bem-sucedido numa salvaguarda de Constituição ou ficará {@condition stunned||atordoado} até o fim do seu próximo turno."
       },
       "ki-empowered-strikes": {
         "name": "Golpes de Chi",
@@ -684,11 +684,11 @@
       },
       "monastic-tradition-feature-6": {
         "name": "Característica de Tradição Monástica",
-        "description": ""
+        "description": "No 6º nível, você ganha uma característica concedida pela sua Tradição Monástica."
       },
       "evasion": {
         "name": "Evasão",
-        "description": ""
+        "description": "No 7º nível, a sua agilidade instintiva lhe permite se esquivar de certos efeitos de área, como o sopro elétrico de um dragão azul ou uma magia {@spell fireball||bola de fogo}. Quando for alvo de um efeito que permite uma salvaguarda de Destreza para sofrer só metade do dano, você não sofre dano nenhum se for bem-sucedido na salvaguarda, e só metade do dano se falhar."
       },
       "stillness-of-mind": {
         "name": "Mente Tranquila",
@@ -696,7 +696,7 @@
       },
       "ability-score-improvement-8": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 8º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "unarmored-movement-improvement": {
         "name": "Aperfeiçoamento do Deslocamento sem Armadura",
@@ -708,11 +708,11 @@
       },
       "monastic-tradition-feature-11": {
         "name": "Característica de Tradição Monástica",
-        "description": ""
+        "description": "No 11º nível, você ganha uma característica concedida pela sua Tradição Monástica."
       },
       "ability-score-improvement-12": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 12º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "tongue-of-the-sun-and-moon": {
         "name": "Idioma do Sol e da Lua",
@@ -724,15 +724,15 @@
       },
       "timeless-body": {
         "name": "Corpo Atemporal",
-        "description": ""
+        "description": "No 15º nível, o seu ki o sustenta de modo que você não sofre nenhuma das fragilidades da velhice e não pode ser envelhecido magicamente. Você ainda pode morrer de velhice, no entanto. Além disso, você não precisa mais de comida nem de água."
       },
       "ability-score-improvement-16": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 16º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "monastic-tradition-feature-17": {
         "name": "Característica de Tradição Monástica",
-        "description": ""
+        "description": "No 17º nível, você ganha uma característica concedida pela sua Tradição Monástica."
       },
       "empty-body": {
         "name": "Corpo Vazio",
@@ -740,7 +740,7 @@
       },
       "ability-score-improvement-19": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 19º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "perfect-self": {
         "name": "Autoaperfeiçoamento",
@@ -770,7 +770,7 @@
           },
           "quivering-palm": {
             "name": "Palma Vibrante",
-            "description": ""
+            "description": "Você ganha a capacidade de provocar vibrações letais no corpo de alguém. Quando atinge uma criatura com um ataque desarmado, você pode gastar 3 pontos de ki para iniciar essas vibrações imperceptíveis, que duram um número de dias igual ao seu nível de monge. As vibrações são inofensivas a menos que você use a sua ação para encerrá-las. Para isso, você e o alvo precisam estar no mesmo plano de existência. Quando você usa essa ação, a criatura precisa fazer uma salvaguarda de Constituição. Se falhar, ela é reduzida a 0 pontos de vida. Se for bem-sucedida, sofre {@damage 10d10} de dano necrótico.\nVocê só pode ter uma criatura sob o efeito desta característica por vez. Você pode escolher encerrar as vibrações sem causar dano, sem usar uma ação."
           }
         },
         "resources": {
@@ -795,7 +795,7 @@
       },
       "divine-smite": {
         "name": "Destruição Divina",
-        "description": ""
+        "description": "A partir do 2º nível, quando atinge uma criatura com um ataque corpo a corpo com arma, você pode gastar um espaço de magia para causar dano radiante ao alvo, além do dano da arma. O dano extra é de {@damage 2d8} para um espaço de magia de 1º círculo, mais {@damage 1d8} para cada círculo acima do 1º, até o máximo de {@damage 5d8}. O dano aumenta em {@damage 1d8} se o alvo for um morto-vivo ou um corruptor, até o máximo de {@damage 6d8}."
       },
       "fighting-style": {
         "name": "Estilo de Luta",
@@ -803,7 +803,7 @@
       },
       "spellcasting": {
         "name": "Conjuração",
-        "description": ""
+        "description": "No 2º nível, você já aprendeu a recorrer à magia divina por meio de meditação e oração para conjurar magias, como faz um clérigo.\nPreparar e Conjurar Magias. A tabela do Paladino mostra quantos espaços de magia você tem para conjurar as suas magias. Para conjurar uma das suas magias de paladino de 1º círculo ou superior, você deve gastar um espaço do círculo da magia ou superior. Você recupera todos os espaços de magia gastos quando termina um descanso longo.\nVocê prepara a lista de magias de paladino que ficam disponíveis para você conjurar, escolhendo-as da lista de magias de paladino. Quando faz isso, escolha um número de magias de paladino igual ao seu modificador de Carisma + metade do seu nível de paladino, arredondado para baixo (no mínimo uma magia). As magias devem ser de um círculo para o qual você tenha espaços de magia.\nPor exemplo, se você for um paladino de 5º nível, terá quatro espaços de magia de 1º círculo e dois de 2º. Com Carisma 14, a sua lista de magias preparadas pode incluir quatro magias de 1º ou 2º círculo, em qualquer combinação. Se preparar a magia de 1º círculo {@spell cure wounds||curar ferimentos}, você pode conjurá-la usando um espaço de 1º ou de 2º círculo. Conjurar a magia não a remove da sua lista de magias preparadas.\nVocê pode mudar a sua lista de magias preparadas quando termina um descanso longo. Preparar uma nova lista de magias de paladino exige tempo gasto em oração e meditação: pelo menos 1 minuto por círculo de magia para cada magia da sua lista.\nAtributo de Conjuração. Carisma é o seu atributo de conjuração para as suas magias de paladino, já que o poder delas vem da força das suas convicções. Você usa o seu Carisma sempre que uma magia se referir ao seu atributo de conjuração. Além disso, você usa o seu modificador de Carisma ao definir a CD da salvaguarda de uma magia de paladino que conjurar e ao fazer uma jogada de ataque com ela.\nCD para evitar suas magias = 8 + seu bônus de proficiência + seu modificador de Carisma\nModificador de ataque de magia = seu bônus de proficiência + seu modificador de Carisma\nFoco de Conjuração. Você pode usar um {@item holy symbol|phb|símbolo sagrado} como foco de conjuração para as suas magias de paladino."
       },
       "divine-health": {
         "name": "Saúde Divina",
@@ -815,7 +815,7 @@
       },
       "ability-score-improvement-4": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 4º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "extra-attack": {
         "name": "Ataque Extra",
@@ -827,11 +827,11 @@
       },
       "sacred-oath-feature-7": {
         "name": "Característica de Juramento Sagrado",
-        "description": ""
+        "description": "No 7º nível, você ganha uma característica concedida pelo seu Juramento Sagrado."
       },
       "ability-score-improvement-8": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 8º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "aura-of-courage": {
         "name": "Aura de Coragem",
@@ -843,7 +843,7 @@
       },
       "ability-score-improvement-12": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 12º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "cleansing-touch": {
         "name": "Toque Purificador",
@@ -851,23 +851,23 @@
       },
       "sacred-oath-feature-15": {
         "name": "Característica de Juramento Sagrado",
-        "description": ""
+        "description": "No 15º nível, você ganha uma característica concedida pelo seu Juramento Sagrado."
       },
       "ability-score-improvement-16": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 16º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "aura-improvements": {
-        "name": "",
+        "name": "Melhorias de aura",
         "description": "No 18° nível, o raio da aura aumenta para 9 metros."
       },
       "ability-score-improvement-19": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 19º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "sacred-oath-feature-20": {
         "name": "Característica de Juramento Sagrado",
-        "description": ""
+        "description": "No 20º nível, você ganha uma característica concedida pelo seu Juramento Sagrado."
       }
     },
     "resources": {
@@ -895,7 +895,7 @@
         "features": {
           "oath-of-devotion": {
             "name": "Juramento da Devoção",
-            "description": ""
+            "description": "O Juramento de Devoção liga um paladino aos mais elevados ideais de justiça, virtude e ordem. Às vezes chamados de cavaleiros, cavaleiros brancos ou guerreiros sagrados, esses paladinos encarnam o ideal do cavaleiro de armadura reluzente, agindo com honra em busca da justiça e do bem maior. Eles se impõem os mais altos padrões de conduta, e alguns, para o bem ou para o mal, cobram do resto do mundo os mesmos padrões. Muitos que fazem este juramento são devotos de deuses da lei e do bem e usam os preceitos de seus deuses como medida da sua devoção. Eles têm os anjos, os servos perfeitos do bem, como ideal, e incorporam imagens de asas angelicais em seus elmos ou brasões.\nPreceitos da Devoção. Embora as palavras e restrições exatas do Juramento de Devoção variem, os paladinos deste juramento compartilham estes preceitos.\nHonestidade. Não minta nem trapaceie. Que a sua palavra seja a sua promessa.\nCoragem. Nunca tema agir, embora a cautela seja sábia.\nCompaixão. Ajude os outros, proteja os fracos e puna aqueles que os ameaçam. Mostre misericórdia aos seus inimigos, mas modere-a com sabedoria.\nHonra. Trate os outros com justiça e deixe que os seus atos honrados sejam um exemplo para eles. Faça o máximo de bem possível causando o mínimo de mal.\nDever. Seja responsável pelas suas ações e pelas consequências delas, proteja aqueles confiados aos seus cuidados e obedeça aos que têm autoridade justa sobre você.\nMagias de Juramento. Você ganha magias de juramento nos níveis de paladino listados.\nMagias do Juramento de Devoção\nNível de Paladino | Magias\n3º | {@spell protection from evil and good||Proteção Contra o Bem e o Mal}, {@spell sanctuary||santuário}\n5º | {@spell lesser restoration||restauração menor}, {@spell zone of truth||zona da verdade}\n9º | {@spell beacon of hope||sinal de esperança}, {@spell dispel magic||Dissipar Magia}\n13º | {@spell freedom of movement||movimentação livre}, {@spell guardian of faith||defensor da fé}\n17º | {@spell commune||comunhão}, {@spell flame strike||coluna de chamas}\nCanalizar Divindade. Quando faz este juramento, no 3º nível, você ganha as duas opções de Canalizar Divindade a seguir.\nArma Sagrada. Como uma ação, você pode imbuir uma arma que esteja segurando com energia positiva, usando o seu Canalizar Divindade. Por 1 minuto, você soma o seu modificador de Carisma às jogadas de ataque feitas com essa arma (com bônus mínimo de +1). A arma também emite luz plena num raio de 6 metros e penumbra por mais 6 metros além disso. Se a arma ainda não for mágica, ela se torna mágica pela duração.\nVocê pode encerrar este efeito no seu turno como parte de qualquer outra ação. Se não estiver mais segurando ou carregando essa arma, ou se ficar {@condition unconscious||inconsciente}, este efeito termina.\nExpulsar o Profano. Como uma ação, você apresenta o seu símbolo sagrado e profere uma prece que censura corruptores e mortos-vivos, usando o seu Canalizar Divindade. Cada corruptor ou morto-vivo que possa ver ou ouvir você a até 9 metros de você precisa fazer uma salvaguarda de Sabedoria. Se falhar na salvaguarda, a criatura fica expulsa por 1 minuto ou até sofrer dano.\nUma criatura expulsa precisa gastar os seus turnos tentando se afastar o máximo que puder de você e não pode se mover voluntariamente para um espaço a até 9 metros de você. Ela também não pode realizar reações. Na sua ação, ela só pode usar a ação {@action Dash||Correr} ou tentar escapar de um efeito que a impeça de se mover. Se não houver para onde se mover, a criatura pode usar a ação {@action Dodge||Esquivar}."
           },
           "aura-of-devotion": {
             "name": "Aura de Devoção",
@@ -936,7 +936,7 @@
       },
       "spellcasting": {
         "name": "Conjuração",
-        "description": ""
+        "description": "Quando chega ao 2º nível, você já aprendeu a usar a essência mágica da natureza para conjurar magias, de forma parecida com a de um druida.\nEspaços de Magia. A tabela do Patrulheiro mostra quantos espaços de magia você tem para conjurar as suas magias de 1º círculo ou superior. Para conjurar uma dessas magias, você deve gastar um espaço do círculo da magia ou superior. Você recupera todos os espaços de magia gastos quando termina um descanso longo.\nPor exemplo, se você conhece a magia de 1º círculo {@spell animal friendship||amizade animal} e tem disponíveis um espaço de magia de 1º círculo e um de 2º, pode conjurar {@spell animal friendship||amizade animal} usando qualquer um dos dois.\nMagias Conhecidas de 1º Círculo ou Superior. Você conhece duas magias de 1º círculo à sua escolha da lista de magias de patrulheiro.\nA coluna Magias Conhecidas da tabela do Patrulheiro mostra quando você aprende mais magias de patrulheiro à sua escolha. Cada uma dessas magias deve ser de um círculo para o qual você tenha espaços de magia. Por exemplo, quando alcança o 5º nível nesta classe, você pode aprender uma nova magia de 1º ou 2º círculo.\nAlém disso, quando ganha um nível nesta classe, você pode escolher uma das magias de patrulheiro que conhece e substituí-la por outra magia da lista de magias de patrulheiro, que também deve ser de um círculo para o qual você tenha espaços de magia.\nAtributo de Conjuração. Sabedoria é o seu atributo de conjuração para as suas magias de patrulheiro, já que a sua magia vem da sua sintonia com a natureza. Você usa a sua Sabedoria sempre que uma magia se referir ao seu atributo de conjuração. Além disso, você usa o seu modificador de Sabedoria ao definir a CD da salvaguarda de uma magia de patrulheiro que conjurar e ao fazer uma jogada de ataque com ela.\nCD para evitar suas magias = 8 + seu bônus de proficiência + seu modificador de Sabedoria\nModificador de ataque de magia = seu bônus de proficiência + seu modificador de Sabedoria"
       },
       "ranger-archetype": {
         "name": "Arquétipo de Patrulheiro",
@@ -948,23 +948,23 @@
       },
       "ability-score-improvement-4": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 4º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "extra-attack": {
         "name": "Ataque Extra",
         "description": "Durante o seu turno, sempre que executar a ação {@action Attack||Atacar}, você pode realizar dois ataques em vez de um."
       },
       "favored-enemy-and-natural-explorer-improvements": {
-        "name": "",
-        "description": ""
+        "name": "Melhorias de Inimigo Favorito e Explorador Natural",
+        "description": "No 6º nível, você ganha um terreno favorito adicional.\nNo 6º nível, você escolhe um inimigo favorito adicional, além de um idioma associado. A sua escolha deve refletir os tipos de monstros que você encontrou nas suas aventuras."
       },
       "ranger-archetype-feature-7": {
-        "name": "",
-        "description": ""
+        "name": "Característica de Arquétipo de Patrulheiro",
+        "description": "No 7º nível, você ganha uma característica concedida pelo seu Arquétipo de Patrulheiro."
       },
       "ability-score-improvement-8": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 8º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "land-s-stride": {
         "name": "Caminho da Floresta",
@@ -975,32 +975,32 @@
         "description": "A partir do 10° nível, você pode dedicar 1 minuto a criar uma camuflagem para si mesmo, contanto que tenha acesso a lama fresca, terra, plantas, fuligem e materiais naturais semelhantes.\nUma vez camuflado, você pode tentar se esconder, posicionando-se contra uma superfície sólida que seja, no mínimo, tão alta e larga quanto você, como uma árvore ou uma parede. Você ganha um bônus de +10 em testes de Destreza ({@skill Stealth||Furtividade}) enquanto permanecer imóvel e sem executar ações. Caso se mova ou execute alguma ação ou reação, você deve se camuflar novamente para recuperar este benefício."
       },
       "natural-explorer-improvement": {
-        "name": "",
-        "description": ""
+        "name": "Melhoria de Explorador Natural",
+        "description": "Você ganha um terreno favorito adicional."
       },
       "ranger-archetype-feature-11": {
-        "name": "",
-        "description": ""
+        "name": "Característica de Arquétipo de Patrulheiro",
+        "description": "No 11º nível, você ganha uma característica concedida pelo seu Arquétipo de Patrulheiro."
       },
       "ability-score-improvement-12": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 12º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "vanish": {
         "name": "Desaparecer",
         "description": "A partir do 14° nível, você pode usar a ação {@action Hide||Esconder-se} como sua ação bônus. Além disso, não pode ser rastreado por meios não-mágicos, a não ser que escolha deixar rastros."
       },
       "favored-enemy-improvement": {
-        "name": "",
-        "description": ""
+        "name": "Melhoria de Inimigo Favorito",
+        "description": "No 14º nível, você escolhe um inimigo favorito adicional, além de um idioma associado. A sua escolha deve refletir os tipos de monstros que você encontrou nas suas aventuras."
       },
       "ranger-archetype-feature-15": {
-        "name": "",
-        "description": ""
+        "name": "Característica de Arquétipo de Patrulheiro",
+        "description": "No 15º nível, você ganha uma característica concedida pelo seu Arquétipo de Patrulheiro."
       },
       "ability-score-improvement-16": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 16º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "feral-senses": {
         "name": "Sentidos Selvagens",
@@ -1008,7 +1008,7 @@
       },
       "ability-score-improvement-19": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 19º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "foe-slayer": {
         "name": "Matador de Inimigos",
@@ -1034,7 +1034,7 @@
           },
           "multiattack": {
             "name": "Ataque Múltiplo",
-            "description": ""
+            "description": "No 11º nível, você ganha uma das seguintes características à sua escolha.\nSaraivada. Você pode usar a sua ação para fazer um ataque à distância contra qualquer número de criaturas a até 3 metros de um ponto que possa ver dentro do alcance da sua arma. Você precisa ter munição para cada alvo, como de costume, e faz uma jogada de ataque separada para cada alvo.\nAtaque Giratório. Você pode usar a sua ação para fazer um ataque corpo a corpo contra qualquer número de criaturas a até 1,5 metro de você, com uma jogada de ataque separada para cada alvo."
           },
           "superior-hunter-s-defense": {
             "name": "Defesa de Caçador Superior",
@@ -1054,7 +1054,7 @@
       },
       "sneak-attack": {
         "name": "Ataque Furtivo",
-        "description": ""
+        "description": "A partir do 1º nível, você sabe golpear com sutileza e explorar a distração de um inimigo. Uma vez por turno, você pode causar {@damage 1d6} de dano extra a uma criatura que atingir com um ataque, se tiver vantagem na jogada de ataque. O ataque precisa usar uma arma de acuidade ou à distância.\nVocê não precisa de vantagem na jogada de ataque se outro inimigo do alvo estiver a até 1,5 metro dele, esse inimigo não estiver {@condition incapacitated||incapacitado} e você não tiver desvantagem na jogada de ataque.\nO dano extra aumenta conforme você ganha níveis nesta classe, como mostra a coluna Ataque Furtivo da tabela do Ladino."
       },
       "thieves-cant": {
         "name": "Gíria do Ladrão",
@@ -1070,7 +1070,7 @@
       },
       "ability-score-improvement-4": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 4º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "uncanny-dodge": {
         "name": "Esquiva Sobrenatural",
@@ -1082,31 +1082,31 @@
       },
       "evasion": {
         "name": "Evasão",
-        "description": ""
+        "description": "A partir do 7º nível, você consegue se esquivar com agilidade de certos efeitos de área, como o sopro ígneo de um dragão vermelho ou uma magia {@spell ice storm||tempestade glacial}. Quando for alvo de um efeito que permite uma salvaguarda de Destreza para sofrer só metade do dano, você não sofre dano nenhum se for bem-sucedido na salvaguarda, e só metade do dano se falhar."
       },
       "ability-score-improvement-8": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 8º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "roguish-archetype-feature-9": {
         "name": "Característica de Arquétipo de Ladino",
-        "description": ""
+        "description": "No 9º nível, você ganha uma característica concedida pelo seu Arquétipo de Ladino."
       },
       "ability-score-improvement-10": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 10º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "reliable-talent": {
         "name": "Talento Confiável",
-        "description": ""
+        "description": "No 11º nível, você já refinou as perícias escolhidas até quase a perfeição. Sempre que fizer um teste de atributo que lhe permita somar o seu bônus de proficiência, você pode tratar um resultado de 9 ou menos no {@dice d20} como um 10."
       },
       "ability-score-improvement-12": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 12º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "roguish-archetype-feature-13": {
         "name": "Característica de Arquétipo de Ladino",
-        "description": ""
+        "description": "No 13º nível, você ganha uma característica concedida pelo seu Arquétipo de Ladino."
       },
       "blindsense": {
         "name": "Sentido Cego",
@@ -1118,11 +1118,11 @@
       },
       "ability-score-improvement-16": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 16º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "roguish-archetype-feature-17": {
         "name": "Característica de Arquétipo de Ladino",
-        "description": ""
+        "description": "No 17º nível, você ganha uma característica concedida pelo seu Arquétipo de Ladino."
       },
       "elusive": {
         "name": "Elusivo",
@@ -1130,7 +1130,7 @@
       },
       "ability-score-improvement-19": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 19º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "stroke-of-luck": {
         "name": "Golpe de Sorte",
@@ -1172,7 +1172,7 @@
     "features": {
       "spellcasting": {
         "name": "Conjuração",
-        "description": ""
+        "description": "Um acontecimento do seu passado, ou da vida de um dos seus pais ou ancestrais, deixou em você uma marca indelével, imbuindo-o de magia arcana. Essa fonte de magia, seja qual for a origem, alimenta as suas magias.\nTruques. No 1º nível, você conhece quatro truques à sua escolha da lista de magias de feiticeiro. Você aprende um truque de feiticeiro adicional à sua escolha no 4º nível e outro no 10º nível.\nEspaços de Magia. A tabela do Feiticeiro mostra quantos espaços de magia você tem para conjurar as suas magias de 1º círculo ou superior. Para conjurar uma dessas magias de feiticeiro, você deve gastar um espaço do círculo da magia ou superior. Você recupera todos os espaços de magia gastos quando termina um descanso longo.\nPor exemplo, se você conhece a magia de 1º círculo {@spell burning hands||mãos flamejantes} e tem disponíveis um espaço de magia de 1º círculo e um de 2º, pode conjurar {@spell burning hands||mãos flamejantes} usando qualquer um dos dois.\nMagias Conhecidas de 1º Círculo ou Superior. Você conhece duas magias de 1º círculo à sua escolha da lista de magias de feiticeiro.\nVocê aprende uma magia de feiticeiro adicional à sua escolha em cada nível, exceto no 12º, 14º, 16º, 18º, 19º e 20º. Cada uma dessas magias deve ser de um círculo para o qual você tenha espaços de magia. Por exemplo, quando alcança o 3º nível nesta classe, você pode aprender uma nova magia de 1º ou 2º círculo.\nAlém disso, quando ganha um nível nesta classe, você pode escolher uma das magias de feiticeiro que conhece e substituí-la por outra magia da lista de magias de feiticeiro, que também deve ser de um círculo para o qual você tenha espaços de magia.\nAtributo de Conjuração. Carisma é o seu atributo de conjuração para as suas magias de feiticeiro, já que o poder da sua magia depende da sua capacidade de projetar a sua vontade no mundo. Você usa o seu Carisma sempre que uma magia se referir ao seu atributo de conjuração. Além disso, você usa o seu modificador de Carisma ao definir a CD da salvaguarda de uma magia de feiticeiro que conjurar e ao fazer uma jogada de ataque com ela.\nCD para evitar suas magias = 8 + seu bônus de proficiência + seu modificador de Carisma\nModificador de ataque de magia = seu bônus de proficiência + seu modificador de Carisma\nFoco de Conjuração. Você pode usar um {@item arcane focus|phb|foco arcano} como foco de conjuração para as suas magias de feiticeiro."
       },
       "sorcerous-origin": {
         "name": "Origem de Feitiçaria",
@@ -1188,43 +1188,43 @@
       },
       "ability-score-improvement-4": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 4º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "sorcerous-origin-feature-6": {
         "name": "Característica de Origem de Feitiçaria",
-        "description": ""
+        "description": "No 6º nível, você ganha uma característica concedida pela sua Origem de Feitiçaria."
       },
       "ability-score-improvement-8": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 8º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "metamagic-10": {
         "name": "Metamagia",
-        "description": ""
+        "description": "No 10º nível, você aprende uma opção de metamagia adicional."
       },
       "ability-score-improvement-12": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 12º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "sorcerous-origin-feature-14": {
         "name": "Característica de Origem de Feitiçaria",
-        "description": ""
+        "description": "No 14º nível, você ganha uma característica concedida pela sua Origem de Feitiçaria."
       },
       "ability-score-improvement-16": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 16º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "metamagic-17": {
         "name": "Metamagia",
-        "description": ""
+        "description": "No 17º nível, você aprende uma opção de metamagia adicional."
       },
       "sorcerous-origin-feature-18": {
         "name": "Característica de Origem de Feitiçaria",
-        "description": ""
+        "description": "No 18º nível, você ganha uma característica concedida pela sua Origem de Feitiçaria."
       },
       "ability-score-improvement-19": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 19º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "sorcerous-restoration": {
         "name": "Restauração Feiticeira",
@@ -1233,7 +1233,8 @@
     },
     "resources": {
       "sorcery-points": {
-        "name": "Pontos de Feitiçaria"
+        "name": "Pontos de Feitiçaria",
+        "note": "Nunca mais que o seu nível de Feiticeiro, nem convertendo espaços de magia."
       }
     },
     "choices": {
@@ -1271,7 +1272,7 @@
     "features": {
       "pact-magic": {
         "name": "Magia de Pacto",
-        "description": ""
+        "description": "A sua pesquisa arcana e a magia que o seu patrono lhe concedeu lhe deram facilidade com magias.\nTruques. Você conhece dois truques à sua escolha da lista de magias de bruxo. Você aprende truques de bruxo adicionais à sua escolha em níveis mais altos, como mostra a coluna Truques Conhecidos da tabela do Bruxo.\nEspaços de Magia. A tabela do Bruxo mostra quantos espaços de magia você tem. A tabela também mostra o círculo desses espaços; todos os seus espaços de magia são do mesmo círculo. Para conjurar uma das suas magias de bruxo de 1º círculo ou superior, você deve gastar um espaço de magia. Você recupera todos os espaços de magia gastos quando termina um descanso curto ou longo.\nPor exemplo, quando está no 5º nível, você tem dois espaços de magia de 3º círculo. Para conjurar a magia de 1º círculo {@spell thunderwave||onda trovejante}, você precisa gastar um desses espaços, e a conjura como uma magia de 3º círculo.\nMagias Conhecidas de 1º Círculo ou Superior. No 1º nível, você conhece duas magias de 1º círculo à sua escolha da lista de magias de bruxo.\nA coluna Magias Conhecidas da tabela do Bruxo mostra quando você aprende mais magias de bruxo de 1º círculo ou superior à sua escolha. Uma magia que você escolher não pode ser de um círculo maior que o mostrado na coluna Círculo dos Espaços da tabela para o seu nível. Quando chega ao 6º nível, por exemplo, você aprende uma nova magia de bruxo, que pode ser de 1º, 2º ou 3º círculo.\nAlém disso, quando ganha um nível nesta classe, você pode escolher uma das magias de bruxo que conhece e substituí-la por outra magia da lista de magias de bruxo, que também deve ser de um círculo para o qual você tenha espaços de magia.\nAtributo de Conjuração. Carisma é o seu atributo de conjuração para as suas magias de bruxo, então você usa o seu Carisma sempre que uma magia se referir ao seu atributo de conjuração. Além disso, você usa o seu modificador de Carisma ao definir a CD da salvaguarda de uma magia de bruxo que conjurar e ao fazer uma jogada de ataque com ela.\nCD para evitar suas magias = 8 + seu bônus de proficiência + seu modificador de Carisma\nModificador de ataque de magia = seu bônus de proficiência + seu modificador de Carisma\nFoco de Conjuração. Você pode usar um {@item arcane focus|phb|foco arcano} como foco de conjuração para as suas magias de bruxo."
       },
       "otherworldly-patron": {
         "name": "Patrono Sobrenatural",
@@ -1279,7 +1280,7 @@
       },
       "eldritch-invocations": {
         "name": "Invocações Místicas",
-        "description": ""
+        "description": "No seu estudo do saber oculto, você desenterrou invocações místicas, fragmentos de conhecimento proibido que lhe concedem uma capacidade mágica duradoura.\nNo 2º nível, você ganha duas invocações místicas à sua escolha. As suas opções de invocação estão detalhadas no fim da descrição da classe. Quando alcança certos níveis de bruxo, você ganha invocações adicionais à sua escolha, como mostra a coluna Invocações Conhecidas da tabela do Bruxo.\nAlém disso, quando ganha um nível nesta classe, você pode escolher uma das invocações que conhece e substituí-la por outra invocação que poderia aprender naquele nível.\nSe uma invocação mística tiver pré-requisitos, você precisa atendê-los para aprendê-la. Você pode aprender a invocação no mesmo momento em que atender aos pré-requisitos. Um pré-requisito de nível se refere ao seu nível nesta classe."
       },
       "pact-boon": {
         "name": "Dádiva do Pacto",
@@ -1287,19 +1288,19 @@
       },
       "ability-score-improvement-4": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 4º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "otherworldly-patron-feature-6": {
         "name": "Característica de Patrono Sobrenatural",
-        "description": ""
+        "description": "No 6º nível, você ganha uma característica concedida pelo seu Patrono Sobrenatural."
       },
       "ability-score-improvement-8": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 8º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "otherworldly-patron-feature-10": {
         "name": "Característica de Patrono Sobrenatural",
-        "description": ""
+        "description": "No 10º nível, você ganha uma característica concedida pelo seu Patrono Sobrenatural."
       },
       "mystic-arcanum-6th-level": {
         "name": "Arcana Mística (6° círculo)",
@@ -1307,31 +1308,31 @@
       },
       "ability-score-improvement-12": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 12º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "mystic-arcanum-7th-level": {
         "name": "Arcana Mística (7° círculo)",
-        "description": ""
+        "description": "No 13º nível, o seu patrono lhe concede um segredo mágico chamado arcana. Escolha uma {@filter magia de 7º círculo da lista de magias de bruxo|spells|level=7|class=Warlock} como essa arcana.\nVocê pode conjurar a magia da sua arcana uma vez sem gastar um espaço de magia. Você precisa terminar um descanso longo antes de poder fazer isso de novo."
       },
       "otherworldly-patron-feature-14": {
         "name": "Característica de Patrono Sobrenatural",
-        "description": ""
+        "description": "No 14º nível, você ganha uma característica concedida pelo seu Patrono Sobrenatural."
       },
       "mystic-arcanum-8th-level": {
         "name": "Arcana Mística (8° círculo)",
-        "description": ""
+        "description": "No 15º nível, o seu patrono lhe concede um segredo mágico chamado arcana. Escolha uma {@filter magia de 8º círculo da lista de magias de bruxo|spells|level=8|class=Warlock} como essa arcana.\nVocê pode conjurar a magia da sua arcana uma vez sem gastar um espaço de magia. Você precisa terminar um descanso longo antes de poder fazer isso de novo."
       },
       "ability-score-improvement-16": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 16º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "mystic-arcanum-9th-level": {
         "name": "Arcana Mística (9° círculo)",
-        "description": ""
+        "description": "No 17º nível, o seu patrono lhe concede um segredo mágico chamado arcana. Escolha uma {@filter magia de 9º círculo da lista de magias de bruxo|spells|level=9|class=Warlock} como essa arcana.\nVocê pode conjurar a magia da sua arcana uma vez sem gastar um espaço de magia. Você precisa terminar um descanso longo antes de poder fazer isso de novo."
       },
       "ability-score-improvement-19": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 19º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "eldritch-master": {
         "name": "Mestre Místico",
@@ -1340,7 +1341,7 @@
     },
     "resources": {
       "pact-slots": {
-        "name": ""
+        "name": "Espaços de Magia de Pacto"
       },
       "mystic-arcanum-6": {
         "name": "Arcana Mística (6° círculo)"
@@ -1372,7 +1373,7 @@
         "features": {
           "the-fiend": {
             "name": "O Ínfero",
-            "description": ""
+            "description": "Você fez um pacto com um corruptor dos planos inferiores de existência, um ser cujos objetivos são malignos, mesmo que você lute contra eles. Esses seres desejam a corrupção ou a destruição de todas as coisas, incluindo você, no fim das contas. Os corruptores poderosos o bastante para firmar um pacto incluem lordes demônios como Demogorgon, Orcus, Fraz-Urb'luu e Baphomet; arquidiabos como Asmodeus, Dispater, Mefistófeles e Belial; diabos das profundezas e balors especialmente poderosos; e ultroloths e outros senhores dos yugoloths.\nLista de Magias Expandida. O Corruptor permite que você escolha de uma lista expandida de magias quando aprende uma magia de bruxo. As seguintes magias são adicionadas à lista de magias de bruxo para você.\nMagias Expandidas do Corruptor\nCírculo da Magia | Magias\n1º | {@spell burning hands||mãos flamejantes}, {@spell command||comando}\n2º | {@spell blindness/deafness||cegueira/surdez}, {@spell scorching ray||raio ardente}\n3º | {@spell fireball||bola de fogo}, {@spell stinking cloud||Nuvem Fétida}\n4º | {@spell fire shield||escudo ardente}, {@spell wall of fire||muralha de fogo}\n5º | {@spell flame strike||coluna de chamas}, {@spell hallow||Consagrar}\nBênção do Obscuro. A partir do 1º nível, quando reduz uma criatura hostil a 0 pontos de vida, você recebe pontos de vida temporários iguais ao seu modificador de Carisma + o seu nível de bruxo (no mínimo 1)."
           },
           "dark-one-s-own-luck": {
             "name": "A Sorte do Próprio Tenebroso",
@@ -1408,7 +1409,7 @@
       },
       "spellcasting": {
         "name": "Conjuração",
-        "description": ""
+        "description": "Como estudante de magia arcana, você tem um grimório com magias que mostram os primeiros lampejos do seu verdadeiro poder.\nTruques. No 1º nível, você conhece três truques à sua escolha da lista de magias de mago. Você aprende truques de mago adicionais à sua escolha em níveis mais altos, como mostra a coluna Truques Conhecidos da tabela do Mago.\nGrimório. No 1º nível, você tem um grimório com seis {@filter magias de mago|spells|class=wizard} de 1º círculo à sua escolha. O seu grimório é o repositório das magias de mago que você conhece, exceto os seus truques, que ficam fixos na sua mente.\nPreparar e Conjurar Magias. A tabela do Mago mostra quantos espaços de magia você tem para conjurar as suas magias de mago de 1º círculo ou superior. Para conjurar uma dessas magias, você deve gastar um espaço do círculo da magia ou superior. Você recupera todos os espaços de magia gastos quando termina um descanso longo.\nVocê prepara a lista de magias de mago que ficam disponíveis para você conjurar. Para isso, escolha do seu grimório um número de magias de mago igual ao seu modificador de Inteligência + o seu nível de mago (no mínimo uma magia). As magias devem ser de um círculo para o qual você tenha espaços de magia.\nPor exemplo, se você for um mago de 3º nível, terá quatro espaços de magia de 1º círculo e dois de 2º. Com Inteligência 16, a sua lista de magias preparadas pode incluir seis magias de 1º ou 2º círculo, em qualquer combinação, escolhidas do seu grimório. Se preparar a magia de 1º círculo {@spell magic missile||Mísseis Mágicos}, você pode conjurá-la usando um espaço de 1º ou de 2º círculo. Conjurar a magia não a remove da sua lista de magias preparadas.\nVocê pode mudar a sua lista de magias preparadas quando termina um descanso longo. Preparar uma nova lista de magias de mago exige tempo gasto estudando o seu grimório e memorizando as palavras e os gestos que você precisa fazer para conjurar a magia: pelo menos 1 minuto por círculo de magia para cada magia da sua lista.\nAtributo de Conjuração. Inteligência é o seu atributo de conjuração para as suas magias de mago, já que você as aprende por meio de estudo dedicado e memorização. Você usa a sua Inteligência sempre que uma magia se referir ao seu atributo de conjuração. Além disso, você usa o seu modificador de Inteligência ao definir a CD da salvaguarda de uma magia de mago que conjurar e ao fazer uma jogada de ataque com ela.\nCD para evitar suas magias = 8 + seu bônus de proficiência + seu modificador de Inteligência\nModificador de ataque de magia = seu bônus de proficiência + seu modificador de Inteligência\nConjuração de Ritual. Você pode conjurar uma magia de mago como um ritual se essa magia tiver o descritor ritual e estiver no seu grimório. Você não precisa ter a magia preparada.\nFoco de Conjuração. Você pode usar um {@item arcane focus|phb|foco arcano} como foco de conjuração para as suas magias de mago.\nAprender Magias de 1º Círculo ou Superior. Cada vez que ganha um nível de mago, você pode adicionar duas magias de mago à sua escolha ao seu grimório. Cada uma dessas magias deve ser de um círculo para o qual você tenha espaços de magia, como mostra a tabela do Mago. Nas suas aventuras, você pode encontrar outras magias para adicionar ao seu grimório (veja \"O Seu Grimório\").\nO Seu Grimório. As magias que você adiciona ao seu grimório conforme ganha níveis refletem a pesquisa arcana que você conduz por conta própria, além das descobertas intelectuais que teve sobre a natureza do multiverso. Você pode encontrar outras magias durante as suas aventuras. Pode descobrir uma magia registrada num pergaminho no baú de um mago maligno, por exemplo, ou num tomo empoeirado de uma biblioteca antiga.\nUm grimório não contém truques.\nCopiar uma Magia para o Grimório. Quando encontra uma magia de mago de 1º círculo ou superior, você pode adicioná-la ao seu grimório se ela for de um círculo que você possa preparar e se tiver tempo para decifrá-la e copiá-la.\nCopiar uma magia para o seu grimório envolve reproduzir a forma básica da magia e depois decifrar o sistema único de notação usado pelo mago que a escreveu. Você precisa praticar a magia até entender os sons ou gestos exigidos e depois transcrevê-la para o seu grimório usando a sua própria notação.\nPara cada círculo da magia, o processo leva 2 horas e custa 50 PO. O custo representa os componentes materiais que você gasta ao experimentar a magia para dominá-la, além das tintas finas necessárias para registrá-la. Depois de gastar esse tempo e esse dinheiro, você pode preparar a magia como as suas outras magias.\nCopiar de um Pergaminho de Magia. Uma magia de mago num pergaminho de magia pode ser copiada assim como as magias dos grimórios. Quando copia uma magia de um pergaminho de magia, você precisa ser bem-sucedido num teste de Inteligência ({@skill Arcana||Arcanismo}) com CD igual a 10 + o círculo da magia. Se o teste for bem-sucedido, a magia é copiada. Seja o teste bem-sucedido ou não, o pergaminho de magia é destruído.\nSubstituir o Grimório. Você pode copiar uma magia do seu próprio grimório para outro livro, por exemplo, se quiser fazer uma cópia de segurança do seu grimório. Isso é igual a copiar uma nova magia para o seu grimório, mas mais rápido e mais fácil, já que você entende a sua própria notação e já sabe conjurar a magia. Você só precisa gastar 1 hora e 10 PO para cada círculo da magia copiada.\nSe perder o seu grimório, você pode usar o mesmo procedimento para transcrever as magias que tem preparadas para um novo grimório. Preencher o resto do grimório exige que você encontre novas magias, como de costume. Por isso, muitos magos guardam grimórios de reserva num lugar seguro.\nA Aparência do Grimório. O seu grimório é uma compilação única de magias, com os seus próprios ornamentos e anotações nas margens. Pode ser um volume de couro simples e funcional que você recebeu de presente do seu mestre, um tomo de encadernação fina e bordas douradas que encontrou numa biblioteca antiga ou até uma coleção solta de anotações reunidas às pressas depois de perder o grimório anterior num acidente."
       },
       "arcane-tradition": {
         "name": "Tradição Arcana",
@@ -1416,31 +1417,31 @@
       },
       "ability-score-improvement-4": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 4º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "arcane-tradition-feature-6": {
         "name": "Característica de Tradição Arcana",
-        "description": ""
+        "description": "No 6º nível, você ganha uma característica concedida pela sua Tradição Arcana."
       },
       "ability-score-improvement-8": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 8º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "arcane-tradition-feature-10": {
         "name": "Característica de Tradição Arcana",
-        "description": ""
+        "description": "No 10º nível, você ganha uma característica concedida pela sua Tradição Arcana."
       },
       "ability-score-improvement-12": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 12º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "arcane-tradition-feature-14": {
         "name": "Característica de Tradição Arcana",
-        "description": ""
+        "description": "No 14º nível, você ganha uma característica concedida pela sua Tradição Arcana."
       },
       "ability-score-improvement-16": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 16º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "spell-mastery": {
         "name": "Maestria de Magias",
@@ -1448,7 +1449,7 @@
       },
       "ability-score-improvement-19": {
         "name": "Aumento no Valor de Atributo",
-        "description": ""
+        "description": "Ao chegar ao 19º nível, você pode aumentar em 2 um valor de atributo à sua escolha, ou aumentar em 1 dois valores de atributo à sua escolha. Como de costume, você não pode aumentar um valor de atributo acima de 20 com esta característica."
       },
       "signature-spells": {
         "name": "Assinatura Mágica",
@@ -1458,11 +1459,11 @@
     "resources": {
       "arcane-recovery": {
         "name": "Recuperação Arcana",
-        "note": ""
+        "note": "Usada quando você termina um descanso curto."
       },
       "signature-spells": {
         "name": "Assinatura Mágica",
-        "note": ""
+        "note": "Uma conjuração grátis de cada uma das duas magias."
       },
       "signature-spell-1": {
         "name": "Primeira Assinatura Mágica",
@@ -1479,7 +1480,7 @@
         "features": {
           "school-of-evocation": {
             "name": "Escola de Evocação",
-            "description": ""
+            "description": "Você concentra o seu estudo em magias que criam poderosos efeitos elementais, como frio cortante, chamas abrasadoras, trovões retumbantes, relâmpagos crepitantes e ácido corrosivo. Alguns evocadores trabalham para forças militares, servindo como artilharia para atingir exércitos inimigos de longe. Outros usam o seu poder espetacular para proteger os fracos, enquanto alguns buscam o próprio ganho como bandidos, aventureiros ou aspirantes a tirano.\nEspecialista em Evocação. A partir do momento em que escolhe esta escola, no 2º nível, o ouro e o tempo que você precisa gastar para copiar uma magia de evocação para o seu grimório caem pela metade.\nEsculpir Magias. A partir do 2º nível, você pode criar bolsões de relativa segurança dentro dos efeitos das suas magias de evocação. Quando conjura uma magia de evocação que afeta outras criaturas que você possa ver, você pode escolher um número delas igual a 1 + o círculo da magia. As criaturas escolhidas são automaticamente bem-sucedidas nas salvaguardas contra a magia e não sofrem dano se normalmente sofreriam metade do dano num sucesso."
           },
           "potent-cantrip": {
             "name": "Truque Potente",
@@ -1497,7 +1498,7 @@
         "resources": {
           "overchannel": {
             "name": "Sobrecarga",
-            "note": ""
+            "note": "Usá-la de novo antes de um descanso longo causa dano necrótico a você, mais a cada vez."
           }
         }
       }
