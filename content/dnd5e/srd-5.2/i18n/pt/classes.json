@@ -132,7 +132,7 @@
         "features": {
           "path-of-the-berserker": {
             "name": "Trilha do Berserker",
-            "description": "{@i Canalize a Fúria em Fúria Violenta}\nOs Bárbaros que seguem a Trilha do Berserker dirigem a sua Fúria sobretudo para a violência. A trilha deles é de fúria desenfreada, e eles se deleitam no caos da batalha ao deixar que a Fúria os domine e os fortaleça.\nFrenesi. Se usar Ataque Imprudente enquanto a sua Fúria estiver ativa, você causa dano extra ao primeiro alvo que atingir no seu turno com um ataque baseado em Força. Para determinar o dano extra, jogue um número de d6 igual ao seu bônus de Dano de Fúria e some os resultados. O dano é do mesmo tipo da arma ou do {@variantrule Unarmed Strike|XPHB|Ataque Desarmado} usado no ataque."
+            "description": "{@i Canalize a Fúria num Ímpeto Violento}\nOs Bárbaros que seguem a Trilha do Berserker dirigem a sua Fúria sobretudo para a violência. A trilha deles é de fúria desenfreada, e eles se deleitam no caos da batalha ao deixar que a Fúria os domine e os fortaleça.\nFrenesi. Se usar Ataque Imprudente enquanto a sua Fúria estiver ativa, você causa dano extra ao primeiro alvo que atingir no seu turno com um ataque baseado em Força. Para determinar o dano extra, jogue um número de d6 igual ao seu bônus de Dano de Fúria e some os resultados. O dano é do mesmo tipo da arma ou do {@variantrule Unarmed Strike|XPHB|Ataque Desarmado} usado no ataque."
           },
           "mindless-rage": {
             "name": "Fúria Irracional",
@@ -226,7 +226,7 @@
       },
       "epic-boon": {
         "name": "Dádiva Épica",
-        "description": "Você ganha um {@filter talento de Dádiva Épica|feats|category=EB} ou outro {@5etools feat|feats.html|talento} à sua escolha para o qual se qualifique. A {@feat Boon of Spell Recall|XPHB|Dádiva da Recordação Mágica} é recomendada."
+        "description": "Você ganha um {@filter talento de Dádiva Épica|feats|category=EB} ou outro {@5etools feat|feats.html|talento} à sua escolha para o qual se qualifique. A {@feat Boon of Spell Recall|XPHB|Dádiva da Recordação de Magias} é recomendada."
       },
       "words-of-creation": {
         "name": "Palavras da Criação",
@@ -250,7 +250,7 @@
         "features": {
           "college-of-lore": {
             "name": "Colégio do Conhecimento",
-            "description": "{@i Sonde as Profundezas do Conhecimento Mágico}\nOs Bardos do Colégio do Conhecimento colecionam magias e segredos de fontes diversas, como tomos eruditos, ritos místicos e histórias camponesas. Os membros do colégio se reúnem em bibliotecas e universidades para compartilhar o seu saber uns com os outros. Eles também se encontram em festivais ou em eventos de Estado, onde podem expor a corrupção, desfazer mentiras e zombar de figuras de autoridade cheias de si.\nProficiências Adicionais. Você ganha proficiência em três perícias à sua escolha.\nPalavras Cortantes. Você aprende a usar a sua sagacidade para distrair, confundir e de outras formas minar de modo sobrenatural a confiança e a competência dos outros. Quando uma criatura que você possa ver a até 18 metros de você faz uma jogada de dano ou é bem-sucedida num teste de atributo ou numa jogada de ataque, você pode usar uma {@variantrule Reaction|XPHB|Reação} para gastar um uso da sua Inspiração de Bardo; jogue o seu dado de Inspiração de Bardo e subtraia o resultado da jogada da criatura, reduzindo o dano ou podendo transformar o sucesso numa falha."
+            "description": "{@i Explore as Profundezas do Conhecimento Mágico}\nOs Bardos do Colégio do Conhecimento colecionam magias e segredos de fontes diversas, como tomos eruditos, ritos místicos e histórias camponesas. Os membros do colégio se reúnem em bibliotecas e universidades para compartilhar o seu saber uns com os outros. Eles também se encontram em festivais ou em eventos de Estado, onde podem expor a corrupção, desfazer mentiras e zombar de figuras de autoridade cheias de si.\nProficiências Adicionais. Você ganha proficiência em três perícias à sua escolha.\nPalavras Cortantes. Você aprende a usar a sua sagacidade para distrair, confundir e de outras formas minar de modo sobrenatural a confiança e a competência dos outros. Quando uma criatura que você possa ver a até 18 metros de você faz uma jogada de dano ou é bem-sucedida num teste de atributo ou numa jogada de ataque, você pode usar uma {@variantrule Reaction|XPHB|Reação} para gastar um uso da sua Inspiração de Bardo; jogue o seu dado de Inspiração de Bardo e subtraia o resultado da jogada da criatura, reduzindo o dano ou podendo transformar o sucesso numa falha."
           },
           "magical-discoveries": {
             "name": "Descobertas Mágicas",
@@ -353,7 +353,7 @@
         "features": {
           "life-domain": {
             "name": "Domínio da Vida",
-            "description": "{@i Alivie as Dores do Mundo}\nO Domínio da Vida se concentra na energia positiva que ajuda a sustentar toda a vida no multiverso. Os Clérigos que recorrem a este domínio são mestres da cura, usando essa força vital para curar muitos males.\nA própria existência depende da energia positiva associada a este domínio, então um Clérigo de quase qualquer tradição religiosa pode escolhê-lo. Este domínio está associado em especial às divindades da agricultura, aos deuses da cura ou da resistência e aos deuses do lar e da comunidade. As ordens religiosas de cura também buscam a magia deste domínio.\nMagias do Domínio da Vida. A sua ligação com este domínio divino garante que você sempre tenha certas magias prontas. Quando chega a um nível de Clérigo indicado na tabela Magias do Domínio da Vida, você passa a ter sempre preparadas as magias listadas.\nMagias do Domínio da Vida\nNível de Clérigo | Magias Preparadas\n3º | {@spell Aid|XPHB|Auxílio}, {@spell Bless|XPHB|Bênção}, {@spell Cure Wounds|XPHB|Curar Ferimentos}, {@spell Lesser Restoration|XPHB|Restauração Menor}\n5º | {@spell Mass Healing Word|XPHB|Palavra Curativa em Massa}, {@spell Revivify|XPHB|Revivificar}\n7º | {@spell Aura of Life|XPHB|Aura de Vida}, {@spell Death Ward|XPHB|Proteção contra Morte}\n9º | {@spell Greater Restoration|XPHB|Restauração Maior}, {@spell Mass Cure Wounds|XPHB|Curar Ferimentos em Massa}\nDiscípulo da Vida. Quando uma magia que você conjura com um espaço de magia restaura {@variantrule Hit Points|XPHB|Pontos de Vida} de uma criatura, essa criatura recupera {@variantrule Hit Points|XPHB|Pontos de Vida} adicionais no turno em que você conjura a magia. Os {@variantrule Hit Points|XPHB|Pontos de Vida} adicionais são iguais a 2 mais o círculo do espaço de magia.\nPreservar a Vida. Como uma ação {@action Magic|XPHB|Usar Magia}, você apresenta o seu {@item Holy Symbol|XPHB|Símbolo Sagrado} e gasta um uso do seu Canalizar Divindade para evocar energia de cura que pode restaurar um número de {@variantrule Hit Points|XPHB|Pontos de Vida} igual a cinco vezes o seu nível de Clérigo. Escolha criaturas {@status Bloodied|XPHB|Sangrando} a até 9 metros de você (você pode estar entre elas) e divida esses {@variantrule Hit Points|XPHB|Pontos de Vida} entre elas. Esta característica não pode restaurar uma criatura a mais que metade do seu máximo de {@variantrule Hit Points|XPHB|Ponto de Vida}."
+            "description": "{@i Alivie as Dores do Mundo}\nO Domínio da Vida se concentra na energia positiva que ajuda a sustentar toda a vida no multiverso. Os Clérigos que recorrem a este domínio são mestres da cura, usando essa força vital para curar muitos males.\nA própria existência depende da energia positiva associada a este domínio, então um Clérigo de quase qualquer tradição religiosa pode escolhê-lo. Este domínio está associado em especial às divindades da agricultura, aos deuses da cura ou da resistência e aos deuses do lar e da comunidade. As ordens religiosas de cura também buscam a magia deste domínio.\nMagias do Domínio da Vida. A sua ligação com este domínio divino garante que você sempre tenha certas magias prontas. Quando chega a um nível de Clérigo indicado na tabela Magias do Domínio da Vida, você passa a ter sempre preparadas as magias listadas.\nMagias do Domínio da Vida\nNível de Clérigo | Magias Preparadas\n3º | {@spell Aid|XPHB|Auxílio}, {@spell Bless|XPHB|Bênção}, {@spell Cure Wounds|XPHB|Curar Ferimentos}, {@spell Lesser Restoration|XPHB|Restauração Menor}\n5º | {@spell Mass Healing Word|XPHB|Palavra Curativa em Massa}, {@spell Revivify|XPHB|Revivificar}\n7º | {@spell Aura of Life|XPHB|Aura de Vida}, {@spell Death Ward|XPHB|Proteção Contra Morte}\n9º | {@spell Greater Restoration|XPHB|Restauração Maior}, {@spell Mass Cure Wounds|XPHB|Curar Ferimentos em Massa}\nDiscípulo da Vida. Quando uma magia que você conjura com um espaço de magia restaura {@variantrule Hit Points|XPHB|Pontos de Vida} de uma criatura, essa criatura recupera {@variantrule Hit Points|XPHB|Pontos de Vida} adicionais no turno em que você conjura a magia. Os {@variantrule Hit Points|XPHB|Pontos de Vida} adicionais são iguais a 2 mais o círculo do espaço de magia.\nPreservar a Vida. Como uma ação {@action Magic|XPHB|Usar Magia}, você apresenta o seu {@item Holy Symbol|XPHB|Símbolo Sagrado} e gasta um uso do seu Canalizar Divindade para evocar energia de cura que pode restaurar um número de {@variantrule Hit Points|XPHB|Pontos de Vida} igual a cinco vezes o seu nível de Clérigo. Escolha criaturas {@status Bloodied|XPHB|Sangrando} a até 9 metros de você (você pode estar entre elas) e divida esses {@variantrule Hit Points|XPHB|Pontos de Vida} entre elas. Esta característica não pode restaurar uma criatura a mais que metade do seu máximo de {@variantrule Hit Points|XPHB|Ponto de Vida}."
           },
           "blessed-healer": {
             "name": "Curandeiro Abençoado",
@@ -558,7 +558,7 @@
       },
       "tactical-master": {
         "name": "Mestre Tático",
-        "description": "Quando ataca com uma arma cuja propriedade de maestria você pode usar, você pode substituir essa propriedade pela propriedade {@itemMastery Push|XPHB|Empurrar}, {@itemMastery Sap|XPHB|Enfraquecer} ou {@itemMastery Slow|XPHB|Lentidão} nesse ataque."
+        "description": "Quando ataca com uma arma cuja propriedade de maestria você pode usar, você pode substituir essa propriedade pela propriedade {@itemMastery Push|XPHB|Empurrar}, {@itemMastery Sap|XPHB|Enfraquecer} ou {@itemMastery Slow|XPHB|Desacelerar} nesse ataque."
       },
       "subclass-feature-10": {
         "name": "Característica de Subclasse",
@@ -1277,7 +1277,7 @@
       },
       "metamagic-options": {
         "name": "Opções de Metamagia",
-        "description": "As seguintes opções estão disponíveis para a sua característica Metamagia. As opções aparecem em ordem alfabética do original.\n• {@optfeature Careful Spell|XPHB|Magia Cuidadosa}\n• {@optfeature Distant Spell|XPHB|Magia Distante}\n• {@optfeature Empowered Spell|XPHB|Magia Potencializada}\n• {@optfeature Extended Spell|XPHB|Magia Estendida}\n• {@optfeature Heightened Spell|XPHB|Magia Elevada}\n• {@optfeature Quickened Spell|XPHB|Magia Acelerada}\n• {@optfeature Seeking Spell|XPHB|Magia Buscadora}\n• {@optfeature Subtle Spell|XPHB|Magia Sutil}\n• {@optfeature Transmuted Spell|XPHB|Magia Transmutada}\n• {@optfeature Twinned Spell|XPHB|Magia Duplicada}"
+        "description": "As seguintes opções estão disponíveis para a sua característica Metamagia. As opções aparecem em ordem alfabética do original.\n• {@optfeature Careful Spell|XPHB|Magia Cautelosa}\n• {@optfeature Distant Spell|XPHB|Magia Distante}\n• {@optfeature Empowered Spell|XPHB|Magia Potencializada}\n• {@optfeature Extended Spell|XPHB|Magia Persistente}\n• {@optfeature Heightened Spell|XPHB|Magia Agravada}\n• {@optfeature Quickened Spell|XPHB|Magia Acelerada}\n• {@optfeature Seeking Spell|XPHB|Magia Buscadora}\n• {@optfeature Subtle Spell|XPHB|Magia Sutil}\n• {@optfeature Transmuted Spell|XPHB|Magia Transmutada}\n• {@optfeature Twinned Spell|XPHB|Magia Duplicada}"
       },
       "sorcerer-subclass": {
         "name": "Subclasse de Feiticeiro",
@@ -1406,7 +1406,7 @@
       },
       "eldritch-invocation-options": {
         "name": "Opções de Invocação Mística",
-        "description": "As opções de Invocação Mística aparecem em ordem alfabética do original.\n• {@optfeature Agonizing Blast|XPHB|Explosão Agonizante}\n• {@optfeature Armor of Shadows|XPHB|Armadura de Sombras}\n• {@optfeature Ascendant Step|XPHB|Passo Ascendente}\n• {@optfeature Devil's Sight|XPHB|Visão do Diabo}\n• {@optfeature Devouring Blade|XPHB|Lâmina Devoradora}\n• {@optfeature Eldritch Mind|XPHB|Mente Mística}\n• {@optfeature Eldritch Smite|XPHB|Destruição Mística}\n• {@optfeature Eldritch Spear|XPHB|Lança Mística}\n• {@optfeature Fiendish Vigor|XPHB|Vigor Ínfero}\n• {@optfeature Gaze of Two Minds|XPHB|Olhar de Duas Mentes}\n• {@optfeature Gift of the Depths|XPHB|Dádiva das Profundezas}\n• {@optfeature Gift of the Protectors|XPHB|Dádiva dos Protetores}\n• {@optfeature Investment of the Chain Master|XPHB|Investidura do Mestre da Corrente}\n• {@optfeature Lessons of the First Ones|XPHB|Lições dos Primordiais}\n• {@optfeature Lifedrinker|XPHB|Bebedor de Vida}\n• {@optfeature Mask of Many Faces|XPHB|Máscara de Muitas Faces}\n• {@optfeature Master of Myriad Forms|XPHB|Mestre de Miríades de Formas}\n• {@optfeature Misty Visions|XPHB|Visões Nebulosas}\n• {@optfeature One with Shadows|XPHB|Uno com as Sombras}\n• {@optfeature Otherworldly Leap|XPHB|Salto Transcendental}\n• {@optfeature Pact of the Blade|XPHB|Pacto da Lâmina}\n• {@optfeature Pact of the Chain|XPHB|Pacto da Corrente}\n• {@optfeature Pact of the Tome|XPHB|Pacto do Tomo}\n• {@optfeature Repelling Blast|XPHB|Explosão Repulsiva}\n• {@optfeature Thirsting Blade|XPHB|Lâmina Sedenta}\n• {@optfeature Visions of Distant Realms|XPHB|Visões de Reinos Distantes}\n• {@optfeature Whispers of the Grave|XPHB|Sussurros do Túmulo}\n• {@optfeature Witch Sight|XPHB|Visão Bruxa}"
+        "description": "As opções de Invocação Mística aparecem em ordem alfabética do original.\n• {@optfeature Agonizing Blast|XPHB|Explosão Agonizante}\n• {@optfeature Armor of Shadows|XPHB|Armadura de Sombras}\n• {@optfeature Ascendant Step|XPHB|Passo Ascendente}\n• {@optfeature Devil's Sight|XPHB|Visão do Diabo}\n• {@optfeature Devouring Blade|XPHB|Lâmina Devoradora}\n• {@optfeature Eldritch Mind|XPHB|Mente Mística}\n• {@optfeature Eldritch Smite|XPHB|Destruição Mística}\n• {@optfeature Eldritch Spear|XPHB|Lança Mística}\n• {@optfeature Fiendish Vigor|XPHB|Vigor Ínfero}\n• {@optfeature Gaze of Two Minds|XPHB|Olhar de Duas Mentes}\n• {@optfeature Gift of the Depths|XPHB|Dádiva das Profundezas}\n• {@optfeature Gift of the Protectors|XPHB|Dádiva dos Protetores}\n• {@optfeature Investment of the Chain Master|XPHB|Investidura do Mestre da Corrente}\n• {@optfeature Lessons of the First Ones|XPHB|Lições dos Primeiros}\n• {@optfeature Lifedrinker|XPHB|Bebedor de Vida}\n• {@optfeature Mask of Many Faces|XPHB|Máscara de Muitas Faces}\n• {@optfeature Master of Myriad Forms|XPHB|Mestre de Miríades de Formas}\n• {@optfeature Misty Visions|XPHB|Visões Nebulosas}\n• {@optfeature One with Shadows|XPHB|Uno com as Sombras}\n• {@optfeature Otherworldly Leap|XPHB|Salto Transcendental}\n• {@optfeature Pact of the Blade|XPHB|Pacto da Lâmina}\n• {@optfeature Pact of the Chain|XPHB|Pacto da Corrente}\n• {@optfeature Pact of the Tome|XPHB|Pacto do Tomo}\n• {@optfeature Repelling Blast|XPHB|Explosão Repulsiva}\n• {@optfeature Thirsting Blade|XPHB|Lâmina Sedenta}\n• {@optfeature Visions of Distant Realms|XPHB|Visões de Reinos Distantes}\n• {@optfeature Whispers of the Grave|XPHB|Sussurros do Túmulo}\n• {@optfeature Witch Sight|XPHB|Visão Bruxa}"
       },
       "magical-cunning": {
         "name": "Astúcia Mágica",
@@ -1486,16 +1486,16 @@
         "note": "Conjura Contato Extraplanar sem espaço de magia."
       },
       "mystic-arcanum-6": {
-        "name": "Arcana Mística (6° círculo)"
+        "name": "Arcana Mística (6º círculo)"
       },
       "mystic-arcanum-7": {
-        "name": "Arcana Mística (7° círculo)"
+        "name": "Arcana Mística (7º círculo)"
       },
       "mystic-arcanum-8": {
-        "name": "Arcana Mística (8° círculo)"
+        "name": "Arcana Mística (8º círculo)"
       },
       "mystic-arcanum-9": {
-        "name": "Arcana Mística (9° círculo)"
+        "name": "Arcana Mística (9º círculo)"
       }
     },
     "choices": {
@@ -1601,7 +1601,7 @@
       },
       "epic-boon": {
         "name": "Dádiva Épica",
-        "description": "Você ganha um {@filter talento de Dádiva Épica|feats|category=EB} ou outro {@5etools feat|feats.html|talento} à sua escolha para o qual se qualifique. A {@feat Boon of Spell Recall|XPHB|Dádiva da Recordação Mágica} é recomendada."
+        "description": "Você ganha um {@filter talento de Dádiva Épica|feats|category=EB} ou outro {@5etools feat|feats.html|talento} à sua escolha para o qual se qualifique. A {@feat Boon of Spell Recall|XPHB|Dádiva da Recordação de Magias} é recomendada."
       },
       "signature-spells": {
         "name": "Assinatura Mágica",

@@ -349,7 +349,7 @@ describe('content catalog characterization', () => {
         },
         "2014 barbarian pt": {
           "count": 1,
-          "sha256": "82098344a6194eef8f2358a4d90b35d47d0b9e7bfae91b851de3c2ad3e7c067a",
+          "sha256": "0b918f549be2d9d8c3479ad0125563c188730eb0ccc336fd1ea55d8a35a35e52",
         },
         "2014 barbarian pt_BR": {
           "count": 1,
@@ -377,7 +377,7 @@ describe('content catalog characterization', () => {
         },
         "2014 bard pt": {
           "count": 1,
-          "sha256": "3cbba590ffe534320433d116aa676fec3d7593730be3f30958ef55218c375298",
+          "sha256": "1cd439a9384543d48daf37413ac892f4ca7e8cecc3200a6a274bf1c275b0d576",
         },
         "2014 bard pt_BR": {
           "count": 1,
@@ -405,7 +405,7 @@ describe('content catalog characterization', () => {
         },
         "2014 cleric pt": {
           "count": 1,
-          "sha256": "30cb7612c7b45434eead158f0a2175ea14ff5dd469e0b06571d5868fab19dbbf",
+          "sha256": "8cc9c7c172fac734b2ec9c67cc1088030355e702d0f8901ab4a9d8fdeaf279bb",
         },
         "2014 cleric pt_BR": {
           "count": 1,
@@ -433,7 +433,7 @@ describe('content catalog characterization', () => {
         },
         "2014 druid pt": {
           "count": 1,
-          "sha256": "12f222fda828f9ba206cc978efccd7f6333829bb0b90e1a8381067a918c2d262",
+          "sha256": "14bfe6ab7c8e5b4344e49fd12a446e5405d9d3f2bab1d4668ed9a0c87388dd28",
         },
         "2014 druid pt_BR": {
           "count": 1,
@@ -461,7 +461,7 @@ describe('content catalog characterization', () => {
         },
         "2014 fighter pt": {
           "count": 1,
-          "sha256": "0598268fe9b1f2ad51b7ed46d4f27615e22086a72578c3ca7326783e45853a99",
+          "sha256": "af2f12ef2649d9987f245f73beb907c76a5cc3b99faf462119458763ba742299",
         },
         "2014 fighter pt_BR": {
           "count": 1,
@@ -489,7 +489,7 @@ describe('content catalog characterization', () => {
         },
         "2014 monk pt": {
           "count": 1,
-          "sha256": "1d24ef0f3eaac9d9959d301c35a640e430460371d7295b92beb7a372b23dfa9a",
+          "sha256": "61c7087714eacd3267510f22eff0be7be7f34c8bf7928f597211b674cdb7592d",
         },
         "2014 monk pt_BR": {
           "count": 1,
@@ -525,7 +525,7 @@ describe('content catalog characterization', () => {
         },
         "2014 paladin pt": {
           "count": 1,
-          "sha256": "8b2cc44a338f854b9c67f1732feca1d1848fa8bfeb738704d788d066b63b0dea",
+          "sha256": "272470ddb2aa7cefacaa00f95fd181d578d04a3adfd2891f2473208ba7c1b5d8",
         },
         "2014 paladin pt_BR": {
           "count": 1,
@@ -609,7 +609,7 @@ describe('content catalog characterization', () => {
         },
         "2014 sorcerer pt": {
           "count": 1,
-          "sha256": "f28238aaf1bd2b8030a15436a510fe4faddfdca67a2034ab2f53f7b1d7387843",
+          "sha256": "8c69be21c763b6743980b58a82d58447bb6aa749b87307ed2590a4354fcb4585",
         },
         "2014 sorcerer pt_BR": {
           "count": 1,
@@ -637,7 +637,7 @@ describe('content catalog characterization', () => {
         },
         "2014 warlock pt": {
           "count": 1,
-          "sha256": "4c55bbc8c2855df29038c1171a74b6322644a90874df787d3d5deb6cdbe040a0",
+          "sha256": "18fb23ff091b18f7cfbb516921a7c39f90a44732d2332db2b9f5b5430866b388",
         },
         "2014 warlock pt_BR": {
           "count": 1,
@@ -665,7 +665,7 @@ describe('content catalog characterization', () => {
         },
         "2014 wizard pt": {
           "count": 1,
-          "sha256": "311d1215a105b85fc5bbac1862e228c8e5600e3f79561fe394d5c630ae7b1520",
+          "sha256": "864b04445d0c5678038a8059f9a3c0f97d5136716ef87111e47d49e1cefad687",
         },
         "2014 wizard pt_BR": {
           "count": 1,
@@ -973,7 +973,7 @@ describe('content catalog characterization', () => {
         },
         "2024 warlock pt": {
           "count": 1,
-          "sha256": "8a327ae19133af67eaf3358f3f980102ed479342c4152416b430b3294764f4a7",
+          "sha256": "19c22100f171a6fa2d333b220053bc475e7363ced9656ef2707d518639caab4e",
         },
         "2024 warlock pt_BR": {
           "count": 1,
