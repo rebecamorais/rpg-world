@@ -1,62 +1,62 @@
 {
   "blinded": {
     "name": "Cego",
-    "description": ""
+    "description": "Enquanto estiver com a condição Cego, você sofre os seguintes efeitos.\nNão Pode Ver. Você não consegue ver e falha automaticamente em qualquer teste de atributo que dependa da visão.\nAtaques Afetados. Jogadas de {@action Attack|XPHB|ataque} contra você têm {@variantrule Advantage|XPHB|Vantagem}, e as suas jogadas de ataque têm {@variantrule Disadvantage|XPHB|Desvantagem}."
   },
   "charmed": {
     "name": "Enfeitiçado",
-    "description": ""
+    "description": "Enquanto estiver com a condição Enfeitiçado, você sofre os seguintes efeitos.\nNão Pode Ferir Quem o Enfeitiçou. Você não pode atacar quem o enfeitiçou nem torná-lo alvo de habilidades que causem dano ou de {@variantrule Magical Effect|XPHB|efeitos mágicos}.\nVantagem Social. Quem o enfeitiçou tem {@variantrule Advantage|XPHB|Vantagem} em qualquer teste de atributo para interagir socialmente com você."
   },
   "deafened": {
     "name": "Surdo",
-    "description": ""
+    "description": "Enquanto estiver com a condição Surdo, você sofre o seguinte efeito.\nNão Pode Ouvir. Você não consegue ouvir e falha automaticamente em qualquer teste de atributo que dependa da audição."
   },
   "exhaustion": {
     "name": "Exaustão",
-    "description": ""
+    "description": "Enquanto estiver com a condição Exaustão, você sofre os seguintes efeitos.\nNíveis de Exaustão. Esta condição é cumulativa. Cada vez que a recebe, você ganha 1 nível de Exaustão. Você morre se o seu nível de Exaustão for 6.\nTestes de D20 Afetados. Quando você faz um Teste de D20, o resultado é reduzido em 2 vezes o seu nível de Exaustão.\nDeslocamento Reduzido. O seu {@variantrule Speed|XPHB|Deslocamento} é reduzido em uma quantidade de metros igual a 1,5 vez o seu nível de Exaustão.\nRemover Níveis de Exaustão. Terminar um {@variantrule Long Rest|XPHB|Descanso Longo} remove 1 dos seus níveis de Exaustão. Quando o seu nível de Exaustão chega a 0, a condição termina."
   },
   "frightened": {
     "name": "Amedrontado",
-    "description": ""
+    "description": "Enquanto estiver com a condição Amedrontado, você sofre os seguintes efeitos.\nTestes de Atributo e Ataques Afetados. Você tem {@variantrule Disadvantage|XPHB|Desvantagem} em testes de atributo e jogadas de ataque enquanto a fonte do medo estiver na sua linha de visão.\nNão Pode se Aproximar. Você não pode se aproximar voluntariamente da fonte do medo."
   },
   "grappled": {
     "name": "Agarrado",
-    "description": ""
+    "description": "Enquanto estiver com a condição Agarrado, você sofre os seguintes efeitos.\nDeslocamento 0. O seu {@variantrule Speed|XPHB|Deslocamento} é 0 e não pode aumentar.\nAtaques Afetados. Você tem {@variantrule Disadvantage|XPHB|Desvantagem} em jogadas de ataque contra qualquer alvo que não seja quem o agarrou.\nPode Ser Movido. Quem o agarrou pode arrastar ou carregar você quando se move, mas cada metro de movimento custa a ele 1 metro adicional, a menos que você seja Minúsculo ou dois ou mais tamanhos menor que ele."
   },
   "incapacitated": {
     "name": "Incapacitado",
-    "description": ""
+    "description": "Enquanto estiver com a condição Incapacitado, você sofre os seguintes efeitos.\nInativo. Você não pode realizar nenhuma {@variantrule Action|XPHB|ação}, {@variantrule Bonus Action|XPHB|Ação Bônus} ou {@variantrule Reaction|XPHB|Reação}.\nSem Concentração. A sua {@status Concentration|XPHB|Concentração} é interrompida.\nSem Fala. Você não consegue falar.\nSurpreso. Se estiver Incapacitado quando jogar a {@variantrule Initiative|XPHB|Iniciativa}, você tem {@variantrule Disadvantage|XPHB|Desvantagem} na jogada."
   },
   "invisible": {
     "name": "Invisível",
-    "description": ""
+    "description": "Enquanto estiver com a condição Invisível, você recebe os seguintes efeitos.\nSurpresa. Se estiver Invisível quando jogar a {@variantrule Initiative|XPHB|Iniciativa}, você tem {@variantrule Advantage|XPHB|Vantagem} na jogada.\nOculto. Você não é afetado por nenhum efeito que exija que o alvo seja visto, a menos que o criador do efeito consiga vê-lo de alguma forma. Qualquer equipamento que você esteja vestindo ou carregando também fica oculto.\nAtaques Afetados. Jogadas de {@action Attack|XPHB|ataque} contra você têm {@variantrule Disadvantage|XPHB|Desvantagem}, e as suas jogadas de ataque têm {@variantrule Advantage|XPHB|Vantagem}. Se uma criatura conseguir vê-lo de alguma forma, você não recebe este benefício contra ela."
   },
   "paralyzed": {
     "name": "Paralisado",
-    "description": ""
+    "description": "Enquanto estiver com a condição Paralisado, você sofre os seguintes efeitos.\nIncapacitado. Você está com a condição {@condition Incapacitated|XPHB|Incapacitado}.\nDeslocamento 0. O seu {@variantrule Speed|XPHB|Deslocamento} é 0 e não pode aumentar.\nSalvaguardas Afetadas. Você falha automaticamente em {@variantrule Saving Throw|XPHB|salvaguardas} de Força e Destreza.\nAtaques Afetados. Jogadas de {@action Attack|XPHB|ataque} contra você têm {@variantrule Advantage|XPHB|Vantagem}.\nAcertos Críticos Automáticos. Qualquer jogada de ataque que o acerte é um {@variantrule Critical Hit|XPHB|Acerto Crítico} se o atacante estiver a até 1,5 metro de você."
   },
   "petrified": {
     "name": "Petrificado",
-    "description": ""
+    "description": "Enquanto estiver com a condição Petrificado, você sofre os seguintes efeitos.\nTransformado em Substância Inanimada. Você é transformado, junto com quaisquer objetos não mágicos que esteja vestindo e carregando, em uma substância sólida e inanimada (geralmente pedra). O seu peso aumenta dez vezes, e você para de envelhecer.\nIncapacitado. Você está com a condição {@condition Incapacitated|XPHB|Incapacitado}.\nDeslocamento 0. O seu {@variantrule Speed|XPHB|Deslocamento} é 0 e não pode aumentar.\nAtaques Afetados. Jogadas de {@action Attack|XPHB|ataque} contra você têm {@variantrule Advantage|XPHB|Vantagem}.\nSalvaguardas Afetadas. Você falha automaticamente em {@variantrule Saving Throw|XPHB|salvaguardas} de Força e Destreza.\nResistência a Dano. Você tem {@variantrule Resistance|XPHB|Resistência} a todos os tipos de dano.\nImunidade a Veneno. Você tem {@variantrule Immunity|XPHB|Imunidade} à condição {@condition Poisoned|XPHB|Envenenado}."
   },
   "poisoned": {
     "name": "Envenenado",
-    "description": ""
+    "description": "Enquanto estiver com a condição Envenenado, você sofre o seguinte efeito.\nTestes de Atributo e Ataques Afetados. Você tem {@variantrule Disadvantage|XPHB|Desvantagem} em jogadas de ataque e testes de atributo."
   },
   "prone": {
     "name": "Caído",
-    "description": ""
+    "description": "Enquanto estiver com a condição Caído, você sofre os seguintes efeitos.\nMovimento Restrito. As suas únicas opções de movimento são {@variantrule Crawling|XPHB|rastejar} ou gastar uma quantidade de movimento igual à metade do seu {@variantrule Speed|XPHB|Deslocamento} (arredondada para baixo) para se levantar e, com isso, encerrar a condição. Se o seu {@variantrule Speed|XPHB|Deslocamento} for 0, você não pode se levantar.\nAtaques Afetados. Você tem {@variantrule Disadvantage|XPHB|Desvantagem} em jogadas de ataque. Uma jogada de ataque contra você tem {@variantrule Advantage|XPHB|Vantagem} se o atacante estiver a até 1,5 metro de você. Caso contrário, essa jogada de ataque tem {@variantrule Disadvantage|XPHB|Desvantagem}."
   },
   "restrained": {
     "name": "Contido",
-    "description": ""
+    "description": "Enquanto estiver com a condição Contido, você sofre os seguintes efeitos.\nDeslocamento 0. O seu {@variantrule Speed|XPHB|Deslocamento} é 0 e não pode aumentar.\nAtaques Afetados. Jogadas de {@action Attack|XPHB|ataque} contra você têm {@variantrule Advantage|XPHB|Vantagem}, e as suas jogadas de ataque têm {@variantrule Disadvantage|XPHB|Desvantagem}.\nSalvaguardas Afetadas. Você tem {@variantrule Disadvantage|XPHB|Desvantagem} em {@variantrule Saving Throw|XPHB|salvaguardas} de Destreza."
   },
   "stunned": {
     "name": "Atordoado",
-    "description": ""
+    "description": "Enquanto estiver com a condição Atordoado, você sofre os seguintes efeitos.\nIncapacitado. Você está com a condição {@condition Incapacitated|XPHB|Incapacitado}.\nSalvaguardas Afetadas. Você falha automaticamente em {@variantrule Saving Throw|XPHB|salvaguardas} de Força e Destreza.\nAtaques Afetados. Jogadas de {@action Attack|XPHB|ataque} contra você têm {@variantrule Advantage|XPHB|Vantagem}."
   },
   "unconscious": {
     "name": "Inconsciente",
-    "description": ""
+    "description": "Enquanto estiver com a condição Inconsciente, você sofre os seguintes efeitos.\nInerte. Você está com as condições {@condition Incapacitated|XPHB|Incapacitado} e {@condition Prone|XPHB|Caído}, e larga o que estiver segurando. Quando esta condição termina, você continua {@condition Prone|XPHB|Caído}.\nDeslocamento 0. O seu {@variantrule Speed|XPHB|Deslocamento} é 0 e não pode aumentar.\nAtaques Afetados. Jogadas de {@action Attack|XPHB|ataque} contra você têm {@variantrule Advantage|XPHB|Vantagem}.\nSalvaguardas Afetadas. Você falha automaticamente em {@variantrule Saving Throw|XPHB|salvaguardas} de Força e Destreza.\nAcertos Críticos Automáticos. Qualquer jogada de ataque que o acerte é um {@variantrule Critical Hit|XPHB|Acerto Crítico} se o atacante estiver a até 1,5 metro de você.\nAlheio. Você não percebe o que acontece ao seu redor."
   }
 }

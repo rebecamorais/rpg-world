@@ -77,7 +77,7 @@ describe('content catalog characterization', () => {
         },
         "all pt": {
           "count": 658,
-          "sha256": "a750fd07f5e9dbbd2f50b673d0903da9e95888439f24dd198de14e6e55424541",
+          "sha256": "1e41cf49fc7c6ded99ee1aa173e00b2e8efb169228f8bd1db0987ad794b3dc19",
         },
         "all pt_BR": {
           "count": 658,
@@ -105,7 +105,7 @@ describe('content catalog characterization', () => {
         },
         "fire pt": {
           "count": 14,
-          "sha256": "cd4750ab12ad9689e1febba7c3e61ed93f1e750481a142362a51db895d52faa1",
+          "sha256": "1c97f8b3dbd152ce90532c55ff3bbc826d77eb8f7f935dac49ca67b6e2e0560b",
         },
         "fire pt_BR": {
           "count": 14,
@@ -121,7 +121,7 @@ describe('content catalog characterization', () => {
         },
         "fogo pt": {
           "count": 12,
-          "sha256": "5835dab4b2ac9f7b0232d47a42697dc4178497d16b87f44ac4712fa4ffe0b66f",
+          "sha256": "7015f5f37b884b6365f02d6e46c4e1c7b254c691b89b6420db51521491917bc3",
         },
         "keys __proto__": {
           "count": 3,
@@ -137,7 +137,7 @@ describe('content catalog characterization', () => {
         },
         "keys pt": {
           "count": 3,
-          "sha256": "688c907d6db7052d2b88b43bf9f2530a2bd67bd59519db031692b5bc1de6995d",
+          "sha256": "3c2fa701506e0876d945e5c55fffbc9ee80eb10c7a48440b4ec32e0235ca53ea",
         },
         "keys pt_BR": {
           "count": 3,
@@ -165,7 +165,7 @@ describe('content catalog characterization', () => {
         },
         "wizard2024 pt": {
           "count": 218,
-          "sha256": "daf447fdac0331b14f4f1ff48b0ea8161698d7470b474899e729e80749b6d0c3",
+          "sha256": "f2885d6a27ceb40adef20f340eaa111c5e93de760eca38cf5751a516779b6e46",
         },
         "wizard2024 pt_BR": {
           "count": 218,
@@ -298,7 +298,7 @@ describe('content catalog characterization', () => {
         },
         "list pt": {
           "count": 30,
-          "sha256": "77af8a289f859be11535167be507100b7cf1c286a3d02a745dbe19a90e46ffc1",
+          "sha256": "40983a383bf8dee9cfdc1e26ac548a70ae41f90a07319043f869689c221f2291",
         },
         "list pt_BR": {
           "count": 30,

@@ -1,62 +1,62 @@
 {
   "blinded": {
     "name": "Cego",
-    "description": ""
+    "description": "• Uma criatura cega não consegue ver e falha automaticamente em qualquer teste de atributo que dependa da visão.\n• As jogadas de ataque contra a criatura têm vantagem, e as jogadas de ataque da criatura têm desvantagem."
   },
   "charmed": {
     "name": "Enfeitiçado",
-    "description": ""
+    "description": "• Uma criatura enfeitiçada não pode atacar quem a enfeitiçou nem torná-lo alvo de habilidades ou efeitos mágicos nocivos.\n• Quem a enfeitiçou tem vantagem em qualquer teste de atributo para interagir socialmente com a criatura."
   },
   "deafened": {
     "name": "Surdo",
-    "description": ""
+    "description": "• Uma criatura surda não consegue ouvir e falha automaticamente em qualquer teste de atributo que dependa da audição."
   },
   "exhaustion": {
     "name": "Exaustão",
-    "description": ""
+    "description": "Algumas habilidades especiais e alguns perigos ambientais, como a fome e os efeitos prolongados de temperaturas congelantes ou escaldantes, podem levar a uma condição especial chamada exaustão. A exaustão é medida em seis níveis. Um efeito pode impor a uma criatura um ou mais níveis de exaustão, conforme especificado na descrição do efeito.\nNível | Efeito\n1 | Desvantagem em testes de atributo\n2 | Deslocamento reduzido à metade\n3 | Desvantagem em jogadas de ataque e salvaguardas\n4 | Máximo de pontos de vida reduzido à metade\n5 | Deslocamento reduzido a 0\n6 | Morte\nSe uma criatura já exausta sofrer outro efeito que cause exaustão, o nível atual de exaustão dela aumenta na quantidade especificada na descrição do efeito.\nUma criatura sofre o efeito do seu nível atual de exaustão e também os de todos os níveis inferiores. Por exemplo, uma criatura com exaustão de nível 2 tem o deslocamento reduzido à metade e desvantagem em testes de atributo.\nUm efeito que remove exaustão reduz o nível dela conforme especificado na descrição do efeito, e todos os efeitos da exaustão terminam se o nível de exaustão da criatura for reduzido a menos de 1.\nTerminar um descanso longo reduz em 1 o nível de exaustão de uma criatura, desde que ela também tenha ingerido um pouco de comida e bebida. Além disso, ser trazida de volta dos mortos reduz em 1 o nível de exaustão de uma criatura."
   },
   "frightened": {
     "name": "Amedrontado",
-    "description": ""
+    "description": "• Uma criatura amedrontada tem desvantagem em testes de atributo e jogadas de ataque enquanto a fonte do seu medo estiver na sua linha de visão.\n• A criatura não pode se aproximar voluntariamente da fonte do seu medo."
   },
   "grappled": {
     "name": "Agarrado",
-    "description": ""
+    "description": "• O deslocamento de uma criatura agarrada se torna 0, e ela não pode se beneficiar de nenhum bônus no deslocamento.\n• A condição termina se quem a agarrou ficar {@condition incapacitated||incapacitado}.\n• A condição também termina se um efeito tirar a criatura agarrada do alcance de quem a agarrou ou do efeito que a agarrou, como quando uma criatura é arremessada para longe pela magia {@spell thunderwave||onda trovejante}."
   },
   "incapacitated": {
     "name": "Incapacitado",
-    "description": ""
+    "description": "• Uma criatura incapacitada não pode realizar ações nem reações."
   },
   "invisible": {
     "name": "Invisível",
-    "description": ""
+    "description": "• É impossível ver uma criatura invisível sem a ajuda de magia ou de um sentido especial. Para fins de se esconder, a criatura está totalmente obscurecida. A localização da criatura pode ser detectada por qualquer barulho que ela faça ou por qualquer rastro que deixe.\n• As jogadas de ataque contra a criatura têm desvantagem, e as jogadas de ataque da criatura têm vantagem."
   },
   "paralyzed": {
     "name": "Paralisado",
-    "description": ""
+    "description": "• Uma criatura paralisada está {@condition incapacitated||incapacitada} e não pode se mover nem falar.\n• A criatura falha automaticamente em salvaguardas de Força e Destreza.\n• As jogadas de ataque contra a criatura têm vantagem.\n• Qualquer ataque que acerte a criatura é um acerto crítico se o atacante estiver a até 1,5 metro dela."
   },
   "petrified": {
     "name": "Petrificado",
-    "description": ""
+    "description": "• Uma criatura petrificada é transformada, junto com qualquer objeto não mágico que esteja vestindo ou carregando, em uma substância sólida e inanimada (geralmente pedra). O peso dela aumenta dez vezes, e ela para de envelhecer.\n• A criatura está {@condition incapacitated||incapacitada}, não pode se mover nem falar e não percebe o que acontece ao seu redor.\n• As jogadas de ataque contra a criatura têm vantagem.\n• A criatura falha automaticamente em salvaguardas de Força e Destreza.\n• A criatura tem resistência a todos os tipos de dano.\n• A criatura é imune a veneno e doença, embora um veneno ou uma doença já presente no seu organismo fique suspenso, e não neutralizado."
   },
   "poisoned": {
     "name": "Envenenado",
-    "description": ""
+    "description": "• Uma criatura envenenada tem desvantagem em jogadas de ataque e testes de atributo."
   },
   "prone": {
     "name": "Caído",
-    "description": ""
+    "description": "• A única opção de movimento de uma criatura caída é rastejar, a menos que ela se levante e, com isso, encerre a condição.\n• A criatura tem desvantagem em jogadas de ataque.\n• Uma jogada de ataque contra a criatura tem vantagem se o atacante estiver a até 1,5 metro dela. Caso contrário, a jogada de ataque tem desvantagem."
   },
   "restrained": {
     "name": "Contido",
-    "description": ""
+    "description": "• O deslocamento de uma criatura contida se torna 0, e ela não pode se beneficiar de nenhum bônus no deslocamento.\n• As jogadas de ataque contra a criatura têm vantagem, e as jogadas de ataque da criatura têm desvantagem.\n• A criatura tem desvantagem em salvaguardas de Destreza."
   },
   "stunned": {
     "name": "Atordoado",
-    "description": ""
+    "description": "• Uma criatura atordoada está {@condition incapacitated||incapacitada}, não pode se mover e só consegue falar com dificuldade.\n• A criatura falha automaticamente em salvaguardas de Força e Destreza.\n• As jogadas de ataque contra a criatura têm vantagem."
   },
   "unconscious": {
     "name": "Inconsciente",
-    "description": ""
+    "description": "• Uma criatura inconsciente está {@condition incapacitated||incapacitada}, não pode se mover nem falar e não percebe o que acontece ao seu redor.\n• A criatura larga o que estiver segurando e fica {@condition prone||caída}.\n• A criatura falha automaticamente em salvaguardas de Força e Destreza.\n• As jogadas de ataque contra a criatura têm vantagem.\n• Qualquer ataque que acerte a criatura é um acerto crítico se o atacante estiver a até 1,5 metro dela."
   }
 }
