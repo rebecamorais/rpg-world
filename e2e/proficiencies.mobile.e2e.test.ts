@@ -242,3 +242,59 @@ test('conflito com outro aparelho: Recarregar traz o que mudou lá e mantém a p
   await page.reload();
   await expect(group(page, 'Languages').getByRole('listitem')).toHaveText(['Elvish']);
 });
+
+test('com todas desativadas: a ficha orienta, e a restaurada volta uma vez só depois de salvar', async ({
+  page,
+  user: _,
+}) => {
+  await sheetWith(page, { edition: '2014', class: 'wizard' });
+  const dialog = await editProficiencies(page);
+  const off = dialog.getByRole('button', { name: /^Turn off / });
+  // Counted once the class has answered with what it gives
+  await expect(off).not.toHaveCount(0);
+  for (let left = await off.count(); left > 0; left -= 1) {
+    await off.first().tap();
+    await expect(off).toHaveCount(left - 1);
+  }
+  await done(page);
+  await save(page);
+  await page.reload();
+  await expect(page.getByText(/^All proficiencies and languages are turned off/)).toBeVisible();
+  await expect(page.getByText('Dagger')).toHaveCount(0);
+
+  await editProficiencies(page);
+  await dialog.getByRole('button', { name: 'Restore Dagger' }).tap();
+  await done(page);
+  await save(page);
+  await page.reload();
+  await expect(group(page, 'Weapons').getByRole('listitem')).toHaveText(['Dagger']);
+  await expect(page.locator('#sheet-proficiencies').getByRole('region')).toHaveCount(1);
+});
+
+test('com os dois rascunhos: trocar de aba avisa antes de perder a narrativa, e Descartar desfaz os dois', async ({
+  page,
+  user: _,
+}) => {
+  await sheetWith(page, DRUID);
+  const age = page.getByLabel('Age', { exact: true });
+  await age.fill('111');
+  await editProficiencies(page);
+  await page.getByRole('button', { name: 'Turn off Druidic' }).tap();
+  await done(page);
+
+  const messages: string[] = [];
+  page.once('dialog', (dialog) => {
+    messages.push(dialog.message());
+    void dialog.dismiss();
+  });
+  await page.getByRole('link', { name: 'Status' }).tap();
+  await expect.poll(() => messages).toEqual([expect.stringContaining('unsaved changes')]);
+  await expect(age).toHaveValue('111');
+  await expect(group(page, 'Languages')).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Discard' }).tap();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Discard' }).tap();
+  await expect(age).toHaveValue('');
+  await expect(group(page, 'Languages').getByRole('listitem')).toHaveText(['Druidic']);
+  await expect(page.getByText(/^Unsaved/)).toHaveCount(0);
+});

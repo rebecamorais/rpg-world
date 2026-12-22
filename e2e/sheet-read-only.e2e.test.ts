@@ -102,6 +102,18 @@ test.describe('ficha só leitura', () => {
     await back.click();
     await expect.poll(() => new URL(page.url()).pathname).toBe(partyUrl(partyId));
 
+    // The player's own sheet, opened inside the party: the details open, and it isn't edited there
+    await player.page.goto(partyUrl(partyId));
+    await player.page.getByRole('button', { name: 'View sheet Arani' }).click();
+    const own = player.page.getByRole('dialog', { name: 'Arani' });
+    await own.getByRole('tab', { name: 'Lore' }).click();
+    await own.getByRole('button', { name: 'Heavy armor' }).click();
+    await expect(player.page.getByRole('dialog', { name: 'Heavy armor' })).toContainText(
+      'From the class',
+    );
+    await player.page.keyboard.press('Escape');
+    await expect(own.getByRole('button', { name: /^Edit proficiencies/ })).toHaveCount(0);
+
     await player.context.close();
   });
 });
