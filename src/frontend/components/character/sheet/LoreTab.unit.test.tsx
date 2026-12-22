@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithCharacter } from '@tests/helpers/character';
 import { messages } from '@tests/helpers/render';
@@ -80,6 +80,44 @@ describe('LoreTab', () => {
     expect(screen.getByRole('button', { name: messages.proficiencies.editTitle })).toBeEnabled();
     await userEvent.click(screen.getByRole('button', { name: messages.characters.loreRetry }));
     expect(refetch).toHaveBeenCalledOnce();
+  });
+
+  describe('depois de "Tentar de novo"', () => {
+    const FAILED = { error: new Error('down'), isFetching: false };
+    /** The query's next state, with a render to show it. */
+    const become = (update: (patch: object) => void, value: typeof query.value) => {
+      query.value = value;
+      act(() => update({ name: `Bilbo ${Math.random()}` }));
+    };
+    const retryButton = () => screen.getByRole('alert').querySelector('button')!;
+    const age = () => screen.getByLabelText(messages.characters.loreFields.age);
+
+    it('o botão fica enquanto carrega, sem pedir duas vezes, e a narrativa recebe o foco', async () => {
+      query.value = FAILED;
+      const { update } = renderLore();
+      await userEvent.click(retryButton());
+      // A retry clears the query's error while it runs
+      become(update, { error: null, isFetching: true });
+      expect(retryButton()).toHaveFocus();
+      await userEvent.click(retryButton());
+      expect(refetch).toHaveBeenCalledOnce();
+
+      become(update, { lore: { age: '30' }, error: null, isFetching: false });
+      expect(document.body).not.toHaveFocus();
+      expect(document.activeElement).toContainElement(age());
+    });
+
+    it('se falhou de novo, a narrativa que chega depois sozinha não mexe no foco', async () => {
+      query.value = FAILED;
+      const { update } = renderLore();
+      await userEvent.click(retryButton());
+      become(update, { error: null, isFetching: true });
+      become(update, FAILED);
+      act(() => retryButton().blur());
+      become(update, { lore: { age: '30' }, error: null, isFetching: false });
+      expect(age()).toBeInTheDocument();
+      expect(document.body).toHaveFocus();
+    });
   });
 
   it('se só atualizar a narrativa falha, a que já estava aberta fica', () => {

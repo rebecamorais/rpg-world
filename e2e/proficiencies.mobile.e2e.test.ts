@@ -117,6 +117,13 @@ test('a narrativa que não carrega não esconde as proficiências, e tentar de n
   await retry.press('Enter');
   const age = page.getByLabel('Age', { exact: true });
   await expect(age).toBeVisible();
+  await expect
+    .poll(() =>
+      age.evaluate(
+        (el) => document.activeElement !== document.body && document.activeElement!.contains(el),
+      ),
+    )
+    .toBe(true);
   await page.keyboard.press('Tab');
   await expect(age).toBeFocused();
   await expect(group(page, 'Languages')).toHaveCount(0);

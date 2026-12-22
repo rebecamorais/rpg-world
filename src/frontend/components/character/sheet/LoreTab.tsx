@@ -44,8 +44,12 @@ export function LoreTab() {
   useEffect(() => {
     if (!loaded || !retried.current) return;
     retried.current = false;
-    if (focusIsLost()) narrative.current?.focus();
+    if (focusIsLost()) narrative.current?.focus({ preventScroll: true });
   }, [loaded]);
+  // Failed again: lore that arrives later on its own (the connection is back) moves no focus
+  useEffect(() => {
+    if (error && !isFetching) retried.current = false;
+  }, [error, isFetching]);
   const pathname = usePathname();
   const tCommon = useTranslations('common');
   const { readOnly } = useSheetSource(id);
