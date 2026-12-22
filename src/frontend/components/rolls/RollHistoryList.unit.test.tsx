@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react';
 import { messages, renderWithProviders } from '@tests/helpers/render';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { HistoryEntry } from '@frontend/lib/rolls/roll-history';
 
@@ -25,7 +25,16 @@ const entry = (over: Partial<HistoryEntry>): HistoryEntry => ({
 
 const labelOf = (e: HistoryEntry) => e.what;
 
+afterEach(() => vi.unstubAllEnvs());
+
 describe('RollHistoryList', () => {
+  it('a hora é a do aparelho, não a UTC do servidor', () => {
+    vi.stubEnv('TZ', 'America/Sao_Paulo');
+    renderWithProviders(<RollHistoryList available labelOf={labelOf} entries={[entry({})]} />);
+    // 12:00 UTC
+    expect(screen.getByTestId('roll-time')).toHaveTextContent('09:00');
+  });
+
   it('própria, da mesa com quem rolou por qual personagem, do mestre, e a local marcada', () => {
     renderWithProviders(
       <RollHistoryList
@@ -63,6 +72,35 @@ describe('RollHistoryList', () => {
     expect(rows[5]).toContain(`${t.gm} for Arani`);
     expect(rows[3]).toContain(t.someone);
     expect(rows[4]).toContain(`Mirela · ${t.local}`);
+  });
+
+  it('cada rolagem diz o tipo e o que o dado marcou em palavras, não só pela cor', () => {
+    const marked = { natural20: false, natural1: false, critical: false };
+    const { result: words } = messages.rolls;
+    renderWithProviders(
+      <RollHistoryList
+        available
+        labelOf={labelOf}
+        entries={[
+          entry({
+            id: 'a',
+            type: 'attack',
+            markers: { ...marked, natural20: true, critical: true },
+          }),
+          entry({ id: 'b', type: 'save', markers: { ...marked, natural20: true } }),
+          entry({ id: 'c', type: 'check', markers: { ...marked, natural1: true } }),
+          entry({ id: 'd', type: 'damage', what: 'action:a1:healing' }),
+          entry({ id: 'e', type: 'free', what: 'revealed', who: { gm: true }, origin: 'party' }),
+        ]}
+      />,
+    );
+    const rows = screen.getAllByRole('listitem');
+    expect(rows[0]).toHaveTextContent(`${t.kinds.attack} · ${words.critical} · Mirela`);
+    expect(rows[1]).toHaveTextContent(`${t.kinds.save} · ${words.natural20} · Mirela`);
+    expect(rows[2]).toHaveTextContent(`${t.kinds.check} · ${words.natural1} · Mirela`);
+    expect(rows[3]).toHaveTextContent(t.kinds.healing);
+    // What a revealed roll was stays unsaid
+    expect(rows[4]).not.toHaveTextContent(t.kinds.free);
   });
 
   it('vazio', () => {

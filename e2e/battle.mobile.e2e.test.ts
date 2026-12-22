@@ -1,4 +1,6 @@
+import { violations } from './support/axe';
 import { characterUrl, createCharacter, expect, hydrated, test } from './support/fixtures';
+import { fillRollHistory } from './support/roll-history';
 
 // The Battle tab on a phone: five tabs in the bar, the panel above them, big targets.
 test.describe('aba Batalha no celular', () => {
@@ -83,6 +85,92 @@ test.describe('aba Batalha no celular', () => {
 
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await pix.click({ trial: true });
+  });
+
+  // Two scrolls at once, the history's and the page's behind it, confused who used it (22 Dec)
+  test('o histórico abre numa folha: só a lista rola, a página fica parada, e fechar devolve o foco', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('/demo/characters/mirela/battle');
+    await (await hydrated(page.getByRole('button', { name: /^Initiative / }))).click();
+    await expect(page.getByTestId('roll-total')).toBeVisible();
+    // The result is behind the sheet, so the list has it too
+    await page.getByRole('button', { name: 'History' }).click();
+    await expect(page.getByRole('dialog').getByRole('listitem')).toHaveCount(1);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await fillRollHistory(page, 25);
+    await page.evaluate(() => window.scrollTo(0, 60));
+    const before = await page.evaluate(() => window.scrollY);
+    expect(before).toBeGreaterThan(0);
+
+    const open = page.getByRole('button', { name: 'History' });
+    await open.click();
+    const sheet = page.getByRole('dialog', { name: 'Roll history' });
+    const rows = sheet.getByRole('listitem');
+    await expect(rows).toHaveCount(33);
+    await expect(page.getByTestId('roll-history')).toHaveCount(1);
+    // Each kind in words, not by color alone
+    for (const [i, kind] of [
+      'Dice',
+      'Attack · Critical hit',
+      'Damage',
+      'Healing',
+      'Save',
+      'Check',
+    ].entries()) {
+      await expect(rows.nth(i)).toContainText(kind);
+    }
+    await expect.poll(() => violations(page, { include: '[role="dialog"]' })).toEqual([]);
+
+    // Saves keep their own violet, whatever the character's color
+    const color = (row: number) =>
+      rows.nth(row).evaluate((el) => getComputedStyle(el.lastElementChild!).color);
+    const violet = await color(4);
+    await sheet.evaluate((el) =>
+      (el as HTMLElement).style.setProperty('--character-color', '#ff0000'),
+    );
+    expect(await color(4)).toBe(violet);
+
+    // Over the list, past its end, and over the dimmed page
+    const box = (await sheet.boundingBox())!;
+    expect(box.y).toBeGreaterThan(0);
+    for (const y of [box.y + box.height / 2, box.y / 2]) {
+      await page.mouse.move(160, y);
+      for (let i = 0; i < 6; i++) await page.mouse.wheel(0, 1500);
+    }
+    await expect(rows.last()).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => window.scrollY)).toBe(before);
+    expect(await sheet.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+
+    // The way out stays in sight at the end of the list
+    const close = sheet.getByRole('button', { name: 'Close' });
+    await expect(close).toBeInViewport({ ratio: 1 });
+    expect((await close.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await close.click();
+    await expect(sheet).toBeHidden();
+    await expect(open).toBeFocused();
+    expect(await page.evaluate(() => window.scrollY)).toBe(before);
+  });
+
+  test('com espaço ao lado (tablet virado), a folha dá lugar à lista no painel', async ({
+    page,
+  }) => {
+    await page.goto('/demo/characters/mirela/battle');
+    await (await hydrated(page.getByRole('button', { name: /^Initiative / }))).click();
+    await expect(page.getByTestId('roll-total')).toBeVisible();
+    await fillRollHistory(page);
+    await page.getByRole('button', { name: 'History' }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.setViewportSize({ width: 1180, height: 820 });
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await expect(page.getByTestId('roll-panel').getByRole('listitem')).toHaveCount(8);
+    await expect(page.getByTestId('roll-panel')).toBeFocused();
+    // Turned back, it doesn't open by itself
+    await page.setViewportSize({ width: 820, height: 1180 });
+    await expect(page.getByRole('button', { name: 'History' })).toBeVisible();
+    await expect(page.getByRole('dialog')).toBeHidden();
   });
 
   for (const [name, size] of [

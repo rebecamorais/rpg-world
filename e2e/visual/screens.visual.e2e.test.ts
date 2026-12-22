@@ -12,6 +12,7 @@ import {
 } from '../support/fixtures';
 import { SPELLS } from '../support/global-setup';
 import { equip, packBackpack } from '../support/inventory';
+import { fillRollHistory } from '../support/roll-history';
 
 /**
  * Visual baselines of the main screens, desktop and phone (`npm run test:visual`).
@@ -88,6 +89,16 @@ async function battleShots(page: Page, id: string, suffix = '') {
   await page.getByRole('button', { name: /^Stealth .* with advantage$/ }).click();
   await expect(page.getByTestId('roll-total')).toHaveText('17');
   await snap(page, `sheet-battle-result${suffix}`, [page.getByTestId('roll-time')]);
+  // Each kind of roll with its color: a sheet on a phone, beside the buttons on a desktop
+  await fillRollHistory(page);
+  const open = page.getByTestId('roll-panel').getByRole('button', { name: 'History' });
+  if (await open.isVisible()) await open.click();
+  await expect(page.getByTestId('roll-history').getByRole('listitem')).toHaveCount(8);
+  await settle(page);
+  // Only the window: a full-page shot goes on past the sheet and its overlay
+  await expect(page).toHaveScreenshot(`sheet-battle-history${suffix}.png`, {
+    mask: [page.getByTestId('roll-time')],
+  });
 }
 
 /** The GM's Rolls tab with a hidden roll on screen, the server's answer fixed. */
@@ -117,7 +128,7 @@ async function gmRollsShot(page: Page, suffix = '') {
   await page.getByRole('checkbox', { name: /^Hidden/ }).check();
   await page.getByRole('button', { name: /^d20, roll/ }).click();
   await expect(page.getByRole('button', { name: /^Reveal the total/ })).toBeVisible();
-  await snap(page, `party-rolls${suffix}`);
+  await snap(page, `party-rolls${suffix}`, [page.getByTestId('roll-time')]);
 }
 
 async function heroCharacter(page: Page): Promise<string> {

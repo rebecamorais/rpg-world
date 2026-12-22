@@ -1,12 +1,23 @@
 'use client';
 
-import { Component, type ReactNode, Suspense, lazy, useEffect, useRef, useState } from 'react';
+import {
+  type CSSProperties,
+  Component,
+  type ReactNode,
+  Suspense,
+  lazy,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 
 import { useTranslations } from 'next-intl';
 
 import { Button } from '@frontend/components/ui/button';
 import { AppIcon } from '@frontend/components/ui/icon';
+import { Sheet, SheetClose, SheetContent, SheetTitle } from '@frontend/components/ui/sheet';
 import { useErrorMessage } from '@frontend/hooks/useErrorMessage';
+import { useMediaQuery } from '@frontend/hooks/useMediaQuery';
 import type { HistoryEntry } from '@frontend/lib/rolls/roll-history';
 import { cn } from '@frontend/lib/utils';
 
@@ -136,6 +147,7 @@ export function RollPanel({
   next,
   onRollHere,
   idleHint,
+  accent,
 }: {
   session: RollSession;
   /** The party rolls go to now: only its hidden rolls can be revealed from here. */
@@ -151,19 +163,26 @@ export function RollPanel({
   onRollHere: (request: RollRequest) => void;
   /** What to tap before the first roll, when the screen's buttons are not numbers (dice). */
   idleHint?: string;
+  /** The character's color, which the history's sheet, outside the page, can't inherit. */
+  accent?: CSSProperties;
 }) {
   const t = useTranslations('rolls.panel');
   const tResult = useTranslations('rolls.result');
+  const tHistory = useTranslations('rolls.history');
   const tModes = useTranslations('rolls.battle.modes');
   const { getMessage } = useErrorMessage();
   const [open, setOpen] = useState(false);
+  // Beside the buttons there is room for the history; below that it is a sheet over the page, so
+  // only the list scrolls (it used to scroll inside the panel, with the page scrolling behind)
+  const beside = useMediaQuery('(min-width: 64rem)') === true;
+  // Closed for good, or it would come back by itself when the tablet is turned again
+  if (open && beside) setOpen(false);
   const { state, history, mode, controller, look } = session;
   const shown = state.phase === 'result' ? state.roll : null;
   // Another tab of this account hears the roll that is still in the air here, and writes it down
   const rollingId = state.phase === 'rolling' ? state.id : null;
-  const earlier = history.entries.filter(
-    (entry) => entry.id !== shown?.id && (!rollingId || entry.requestId !== rollingId),
-  );
+  const landed = history.entries.filter((entry) => !rollingId || entry.requestId !== rollingId);
+  const earlier = landed.filter((entry) => entry.id !== shown?.id);
 
   // What the history learned since the answer: that the total was revealed
   const latest = (entry: HistoryEntry) =>
@@ -190,6 +209,7 @@ export function RollPanel({
   // stays in the panel instead of going back to the top of the page. A removed element gives no
   // blur, so `inside` is still true
   const panel = useRef<HTMLElement>(null);
+  const historyButton = useRef<HTMLButtonElement>(null);
   const inside = useRef(false);
   useEffect(() => {
     if (inside.current && !panel.current?.contains(document.activeElement)) {
@@ -207,99 +227,136 @@ export function RollPanel({
     }
   }, [phase]);
 
-  return (
-    <section
-      ref={panel}
-      tabIndex={-1}
-      onFocus={() => (inside.current = true)}
-      onBlur={() => (inside.current = false)}
-      aria-label={t('label')}
-      data-testid="roll-panel"
-      data-scroll-pad="roll-panel"
-      className="focus-ring border-border bg-popover fixed inset-x-0 bottom-[calc(3.5rem+1px+env(safe-area-inset-bottom))] z-30 flex max-h-[55dvh] flex-col gap-2 overflow-y-auto border-t p-3 transition-[left] duration-200 ease-out sm:left-(--sidebar-offset) md:bottom-0 lg:sticky lg:inset-x-auto lg:top-[calc(var(--sticky-top,0px)+1rem)] lg:bottom-auto lg:max-h-[calc(100dvh-var(--sticky-top,0px)-2rem)] lg:rounded-xl lg:border lg:p-4"
-    >
-      <div className="flex items-center justify-between gap-2">
-        {header}
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="touch-target shrink-0 lg:hidden"
-          aria-expanded={open}
-          aria-controls="roll-panel-history"
-          onClick={() => setOpen(!open)}
-        >
-          <AppIcon name="History" aria-hidden="true" />
-          {t('history')}
-        </Button>
-      </div>
-      {notices}
-      {mode !== 'normal' && (
-        <p className="text-character-flare text-sm font-semibold">
-          {t('nextMode', { mode: tModes(mode) })}
-        </p>
-      )}
+  const historyList = (entries: HistoryEntry[], afterShown: boolean, titled = true) => (
+    <RollHistoryList
+      titled={titled}
+      afterShown={afterShown}
+      entries={entries}
+      available={history.available}
+      labelOf={labelOf}
+      actionOf={(entry) => revealOf(entry, labelOf(entry), true)}
+    />
+  );
 
-      <div data-testid="roll-state" data-phase={state.phase}>
-        {state.phase === 'idle' && (
-          <p className="text-muted-foreground flex min-h-10 items-center text-sm">
-            {idleHint ?? t('idle')}
+  return (
+    <>
+      <section
+        ref={panel}
+        tabIndex={-1}
+        onFocus={() => (inside.current = true)}
+        onBlur={() => (inside.current = false)}
+        aria-label={t('label')}
+        data-testid="roll-panel"
+        data-scroll-pad="roll-panel"
+        className="focus-ring border-border bg-popover fixed inset-x-0 bottom-[calc(3.5rem+1px+env(safe-area-inset-bottom))] z-30 flex max-h-[55dvh] flex-col gap-2 overflow-y-auto border-t p-3 transition-[left] duration-200 ease-out sm:left-(--sidebar-offset) md:bottom-0 lg:sticky lg:inset-x-auto lg:top-[calc(var(--sticky-top,0px)+1rem)] lg:bottom-auto lg:max-h-[calc(100dvh-var(--sticky-top,0px)-2rem)] lg:rounded-xl lg:border lg:p-4"
+      >
+        <div className="flex items-center justify-between gap-2">
+          {header}
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="touch-target shrink-0 lg:hidden"
+            ref={historyButton}
+            aria-haspopup="dialog"
+            onClick={() => setOpen(true)}
+          >
+            <AppIcon name="History" aria-hidden="true" />
+            {t('history')}
+          </Button>
+        </div>
+        {notices}
+        {mode !== 'normal' && (
+          <p className="text-character-flare text-sm font-semibold">
+            {t('nextMode', { mode: tModes(mode) })}
           </p>
         )}
-        {state.phase === 'rolling' && <RollingView rolling={state} onSkip={controller.reveal} />}
-        {state.phase === 'result' && (
-          <RollResult key={state.roll.id} title={state.request.title} roll={latest(state.roll)}>
-            {revealOf(state.roll, state.request.title)}
-            {next?.(state.request, state.roll)}
-          </RollResult>
-        )}
-        {state.phase === 'unknown' && (
-          <UnknownView
-            request={state.request}
-            checking={state.checking}
-            onCheck={() => void controller.check()}
-            onRollHere={() => onRollHere(state.request)}
-          />
-        )}
-        {state.phase === 'refused' && (
-          <div className="flex flex-col gap-1" data-testid="roll-result">
-            <h2 className="text-heading font-sans wrap-anywhere">{state.request.title}</h2>
-            <p role="alert" className="text-danger-flare text-sm">
-              {getMessage(state.code)}
-              {state.retryAfter !== undefined &&
-                ` ${tResult('retryAfter', { seconds: state.retryAfter })}`}
+
+        <div data-testid="roll-state" data-phase={state.phase}>
+          {state.phase === 'idle' && (
+            <p className="text-muted-foreground flex min-h-10 items-center text-sm">
+              {idleHint ?? t('idle')}
             </p>
-          </div>
+          )}
+          {state.phase === 'rolling' && <RollingView rolling={state} onSkip={controller.reveal} />}
+          {state.phase === 'result' && (
+            <RollResult key={state.roll.id} title={state.request.title} roll={latest(state.roll)}>
+              {revealOf(state.roll, state.request.title)}
+              {next?.(state.request, state.roll)}
+            </RollResult>
+          )}
+          {state.phase === 'unknown' && (
+            <UnknownView
+              request={state.request}
+              checking={state.checking}
+              onCheck={() => void controller.check()}
+              onRollHere={() => onRollHere(state.request)}
+            />
+          )}
+          {state.phase === 'refused' && (
+            <div className="flex flex-col gap-1" data-testid="roll-result">
+              <h2 className="text-heading font-sans wrap-anywhere">{state.request.title}</h2>
+              <p role="alert" className="text-danger-flare text-sm">
+                {getMessage(state.code)}
+                {state.retryAfter !== undefined &&
+                  ` ${tResult('retryAfter', { seconds: state.retryAfter })}`}
+              </p>
+            </div>
+          )}
+        </div>
+
+        <div id="roll-panel-history" className="border-border hidden border-t pt-3 lg:block">
+          {!open && historyList(earlier, shown !== null)}
+        </div>
+        {look.presentation === 'immersive' && (
+          <TrayBoundary onFail={() => session.stage.close('unavailable')}>
+            <Suspense>
+              <DiceTray session={session} />
+            </Suspense>
+          </TrayBoundary>
         )}
-      </div>
 
-      <div
-        id="roll-panel-history"
-        className={cn('border-border border-t pt-3', !open && 'hidden lg:block')}
-      >
-        <RollHistoryList
-          afterShown={shown !== null}
-          entries={earlier}
-          available={history.available}
-          labelOf={labelOf}
-          actionOf={(entry) => revealOf(entry, labelOf(entry), true)}
-        />
-      </div>
-
-      {look.presentation === 'immersive' && (
-        <TrayBoundary onFail={() => session.stage.close('unavailable')}>
-          <Suspense>
-            <DiceTray session={session} />
-          </Suspense>
-        </TrayBoundary>
-      )}
-
-      {/* One message per roll, with its name, once the number is on screen */}
-      <p aria-live="polite" aria-atomic="true" className="sr-only" data-testid="roll-announcer">
-        {state.phase === 'result' &&
-          tResult('announce', { what: state.request.title, total: state.roll.displayTotal })}
-        {state.phase === 'result' && state.roll.markers?.critical && `. ${tResult('critical')}`}
-      </p>
-    </section>
+        {/* One message per roll, with its name, once the number is on screen */}
+        <p aria-live="polite" aria-atomic="true" className="sr-only" data-testid="roll-announcer">
+          {state.phase === 'result' &&
+            tResult('announce', { what: state.request.title, total: state.roll.displayTotal })}
+          {state.phase === 'result' && state.roll.markers?.critical && `. ${tResult('critical')}`}
+        </p>
+      </section>
+      {/* Outside the section, which would take the focus in here for its own */}
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetContent
+          side="bottom"
+          closeButton={false}
+          aria-describedby={undefined}
+          style={accent}
+          className="character-context border-character-flare bg-popover rounded-t-xl border-t-2 p-0"
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            // Beside the buttons there is no History button to go back to
+            const button = historyButton.current;
+            (button?.getClientRects().length ? button : panel.current)?.focus({
+              preventScroll: true,
+            });
+          }}
+        >
+          <div className="border-border bg-popover sticky top-0 z-10 border-b">
+            <div className="bg-character-surface flex items-center justify-between gap-2 px-3 py-1">
+              <SheetTitle>{tHistory('sheetTitle')}</SheetTitle>
+              <SheetClose asChild>
+                <Button type="button" variant="ghost" className="h-11">
+                  <AppIcon name="ChevronDown" aria-hidden="true" />
+                  {tHistory('close')}
+                </Button>
+              </SheetClose>
+            </div>
+          </div>
+          <div className="p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+            {/* The panel is behind the sheet: its result is in the list too */}
+            {historyList(landed, false, false)}
+          </div>
+        </SheetContent>
+      </Sheet>
+    </>
   );
 }
