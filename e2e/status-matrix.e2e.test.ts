@@ -31,8 +31,9 @@ const CASTER = {
   hpCurrent: 41,
   spellcastingSystem: 'slots',
   spellSlots: { '1': { max: 4, used: 1 }, '2': { max: 3, used: 3 } },
+  inspiration: false,
 };
-const MARTIAL = { class: 'fighter', level: 3, hpMax: 28, hpCurrent: 20 };
+const MARTIAL = { class: 'fighter', level: 3, hpMax: 28, hpCurrent: 20, inspiration: false };
 
 const SHEETS = (['2014', '2024'] as const).flatMap((edition) => [
   { edition, caster: true, label: `conjurador de ${edition}`, updates: { ...CASTER, edition } },
@@ -40,7 +41,8 @@ const SHEETS = (['2014', '2024'] as const).flatMap((edition) => [
     edition,
     caster: false,
     label: `não conjurador de ${edition}`,
-    updates: { ...MARTIAL, edition },
+    // One marked, for the GM to read
+    updates: { ...MARTIAL, edition, inspiration: edition === '2024' },
   },
 ]);
 
@@ -63,6 +65,7 @@ const cards = (page: Page) =>
       magic: document.querySelector('#sheet-spell-slots'),
       resources: document.querySelector('#sheet-resources'),
       deathSaves: titled('Death saves'),
+      inspiration: document.querySelector('#sheet-inspiration'),
       saves: document.querySelector('[data-testid="save-STR"]'),
       attributes: titled('Attributes'),
       skills: document.querySelector('[data-testid="skill-ACROBATICS"]'),
@@ -99,7 +102,7 @@ function expectedOrder(screen: Screen, role: 'player' | 'gm', caster: boolean, p
   // The player of a sheet with no magic still gets "Set up magic" in its place, after the HP
   const magic = caster || role === 'player' ? ['magic'] : [];
   const deathSaves = role === 'player' ? ['deathSaves'] : [];
-  const side = [...deathSaves, 'saves', 'attributes'];
+  const side = [...deathSaves, 'inspiration', 'saves', 'attributes'];
   const rest = ['skills', 'proficiencies'];
   const numbersFirst = ['numbers', 'hp', ...magic, 'resources'];
   if (screen === 'desktop') return ['identity', ...side, ...numbersFirst, ...rest];
@@ -213,7 +216,12 @@ for (const [name, viewport] of Object.entries(SCREENS) as [
             role === 'gm' ? 0 : 1,
           );
 
-          if (role === 'gm') await expectNothingToEdit(main);
+          if (role === 'gm') {
+            await expectNothingToEdit(main);
+            const mark = page.locator('#sheet-inspiration').getByRole('checkbox');
+            await expect(mark).toBeChecked({ checked: sheet.updates.inspiration });
+            await expect(mark).toBeDisabled();
+          }
           await expectOrder(page, expectedOrder(name, role, sheet.caster), {
             oneColumn: name !== 'desktop',
           });

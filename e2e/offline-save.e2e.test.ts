@@ -101,6 +101,45 @@ test.describe('sem conexão', () => {
     expect(saved.ac).toBe(12);
   });
 
+  test('Inspiração offline: a caixa volta, nada vai sozinho e "Tentar de novo" salva (#283)', async ({
+    page,
+    context,
+    user: _,
+  }) => {
+    const id = await sheetWith(page, 'Uninspired Hero', { edition: '2024' });
+    await page.goto(characterUrl(id));
+    const box = await hydrated(
+      page.getByRole('checkbox', { name: 'I have it: Heroic Inspiration' }),
+    );
+
+    await context.setOffline(true);
+    const offline = page.getByText('No connection. Nothing you change now is saved.');
+    await expect(offline).toBeVisible();
+    await box.click();
+    await expect(page.getByText(NO_CONNECTION, { exact: true })).toBeVisible();
+    await expect(box).not.toBeChecked();
+
+    // Back online, the only save is the one asked for
+    const puts = countPuts(page, id);
+    await context.setOffline(false);
+    await expect(offline).toBeHidden();
+    await expect(box).not.toBeChecked();
+    expect(puts).toHaveLength(0);
+    const before = await (await page.request.get(`/api/characters/${id}`)).json();
+    expect(before).not.toHaveProperty('inspiration');
+
+    const saved = page.waitForResponse(
+      (res) => res.request().method() === 'PUT' && res.url().endsWith(`/api/characters/${id}`),
+    );
+    await page.getByRole('button', { name: 'Try again' }).click();
+    expect((await saved).ok()).toBe(true);
+    await expect(box).toBeChecked();
+    expect(puts).toHaveLength(1);
+
+    await page.reload();
+    await expect(box).toBeChecked();
+  });
+
   test('no combate, offline avisa e "Encerrar turno" não é enviado depois', async ({
     page,
     browser,

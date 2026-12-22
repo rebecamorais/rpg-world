@@ -18,6 +18,7 @@ import ProficienciesSection from '@frontend/components/character/stats/Proficien
 import SavingThrowsSection from '@frontend/components/character/stats/SavingThrowsSection';
 import SkillsSection from '@frontend/components/character/stats/SkillsSection';
 import { VitalsBar } from '@frontend/components/character/stats/VitalsBar';
+import { InspirationCard } from '@frontend/components/character/stats/dnd5e/InspirationCard';
 import { ErrorState } from '@frontend/components/ui/empty-state';
 import { useCharacterMeta, useLoadedCharacter } from '@frontend/context/CharacterContext';
 import { useMediaQuery } from '@frontend/hooks/useMediaQuery';
@@ -78,6 +79,7 @@ export default function StatusView() {
           <DeathSavesCard down={down} />
         </div>
       )}
+      <InspirationCard />
       <SavingThrowsSection />
       <AttributesSection />
     </div>

@@ -918,6 +918,8 @@
     "hitDiceBack": "Recover {count, plural, one {# hit die} other {# hit dice}}",
     "spellSlotsBack": "Spell slots return",
     "spellPointsBack": "Spell points return",
+    "heroicInspirationGain": "Human: mark the Heroic Inspiration you gained",
+    "heroicInspirationAlready": "Human: you already have Heroic Inspiration. The new one is lost unless you give it to a player character in your group who lacks it",
     "recover": "Recover",
     "recoverHint": "Applies at once what comes back by itself. The rest stays on the list.",
     "recovered": "{title}: recovered",
@@ -1229,6 +1231,14 @@
     "hide": "Hide",
     "configure": "Edit saving throw proficiencies",
     "configureHint": "Tap a saving throw to mark or unmark it."
+  },
+  "inspiration": {
+    "name2014": "Inspiration",
+    "name2024": "Heroic Inspiration",
+    "hint2014": "Spend it when you make an attack roll, saving throw or ability check to have advantage on that roll. Or give yours up to another player character who did something great for the story. It doesn't stack: you have it or you don't.",
+    "hint2024": "Spend it right after rolling any die to reroll it; you must use the new roll. It doesn't stack: if you gain another while you have it, it's lost unless you choose to give it to a player character in your group who lacks it.",
+    "have": "I have it",
+    "haveLabel": "I have it: {name}"
   },
   "proficiencies": {
     "title": "Proficiencies & Languages",

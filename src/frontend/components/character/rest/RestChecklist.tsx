@@ -13,6 +13,7 @@ import {
   useLoadedCharacter,
 } from '@frontend/context/CharacterContext';
 import { MERGED_BY_KEY } from '@frontend/lib/character-changes';
+import { isHumanSpecies } from '@frontend/lib/character-choices';
 import { characterTheme } from '@frontend/lib/color-utils';
 import { type RestItem, buildRestChecklist } from '@frontend/lib/rest-checklist';
 import { restRecovery } from '@frontend/lib/rest-recovery';
@@ -122,6 +123,11 @@ export function RestChecklist({ rest, onClose }: { rest: 'short' | 'long'; onClo
   }
   const [recovering, setRecovering] = useState(false);
   const [recovered, setRecovered] = useState(false);
+  // Read once, on opening: marking it from the list must not reword the reminder
+  const [hadInspiration] = useState(() => character.inspiration === true);
+  // SRD 5.2 Human trait. A GM's enemy sheet gets no racial reminder; no kind means a player's
+  const gainsInspiration =
+    character.edition === '2024' && character.kind !== 'npc' && isHumanSpecies(character.race);
 
   const level = character.level;
   const items = buildRestChecklist({
@@ -145,6 +151,7 @@ export function RestChecklist({ rest, onClose }: { rest: 'short' | 'long'; onClo
       classes
         .map((own) => own.content && songOfRest(own.content.features, own.level))
         .find((song) => song !== null) ?? null,
+    heroicInspiration: gainsInspiration ? (hadInspiration ? 'already' : 'gain') : null,
   });
 
   // Opening moves the focus here, so the list is what the keyboard reads next. No trap: Tab

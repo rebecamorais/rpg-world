@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithCharacter } from '@tests/helpers/character';
 import { toast } from 'sonner';
@@ -27,8 +27,9 @@ vi.mock('../resources/useResourceBoxes', async () => {
     useResourceBoxes: () => {
       const character = useLoadedCharacter();
       return {
-        // A class with no Song of Rest: ClassContent's features, as the API sends them
-        content: { ...MONK, features: [] },
+        // A class with no Song of Rest: ClassContent's features, as the API sends them. A sheet
+        // with an edition also reads the saving throws
+        content: { ...MONK, features: [], proficiencies: { savingThrows: [] } },
         classes: [{ content: { ...MONK, features: [] }, level: character.level, subclassId: null }],
         boxes: buildResourceBoxes({
           content: MONK,
@@ -374,6 +375,72 @@ describe('RestChecklist', () => {
     renderWithCharacter(<RestButtons />, monk());
     expect(screen.queryByRole('button', { name: 'Short rest' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Long rest' })).toBeNull();
+  });
+
+  describe('lembrete da Inspiração Heroica', () => {
+    const gain = 'Human: mark the Heroic Inspiration you gained';
+    const reminder = /^Human: /;
+
+    const openLongRest = async (sheet: Partial<DnD5eCharacter>) => {
+      const user = userEvent.setup();
+      const result = renderWithCharacter(<RestButtons />, { ...monk(), ...sheet });
+      await user.click(screen.getByRole('button', { name: 'Long rest' }));
+      return { user, ...result };
+    };
+
+    it.each(
+      (['pc', undefined] as const).flatMap((kind) =>
+        ['human', 'Human', 'Humana'].map((race) => ({ kind, race })),
+      ),
+    )('2024, kind $kind, raça $race: aparece', async ({ kind, race }) => {
+      await openLongRest({ edition: '2024', kind, race });
+      expect(screen.getByText(gain)).toBeInTheDocument();
+    });
+
+    it.each([
+      { edition: '2024', kind: 'npc', race: 'human' },
+      { edition: '2024', kind: 'pc', race: 'half-elf' },
+      { edition: '2024', kind: 'pc', race: 'Humano Alado' },
+      { edition: '2024', kind: 'pc', race: 'elf' },
+      { edition: '2024', kind: 'pc', race: '' },
+      { edition: '2014', kind: 'pc', race: 'human' },
+      { edition: undefined, kind: 'pc', race: 'human' },
+    ] as const)('edição $edition, kind $kind, raça "$race": não aparece', async (sheet) => {
+      await openLongRest(sheet);
+      expect(screen.getByText('Full HP')).toBeInTheDocument();
+      expect(screen.queryByText(reminder)).toBeNull();
+    });
+
+    it('com a Inspiração já marcada, diz que a nova se perde', async () => {
+      await openLongRest({ edition: '2024', race: 'human', inspiration: true });
+      expect(
+        screen.getByText(
+          'Human: you already have Heroic Inspiration. The new one is lost unless you give it to a player character in your group who lacks it',
+        ),
+      ).toBeInTheDocument();
+    });
+
+    it('"Recover" não manda a Inspiração nem marca o lembrete', async () => {
+      const { user, sentNow } = await openLongRest({
+        edition: '2024',
+        race: 'human',
+        hpCurrent: 1,
+        hpMax: 30,
+      });
+      await user.click(screen.getByRole('button', { name: 'Recover' }));
+
+      expect(sentNow()).toMatchObject({ hpCurrent: 30 });
+      expect(sentNow()).not.toHaveProperty('inspiration');
+      expect(screen.getByRole('checkbox', { name: gain })).not.toBeChecked();
+    });
+
+    it('o texto é decidido ao abrir: marcar a Inspiração depois não o troca', async () => {
+      const { update, draft } = await openLongRest({ edition: '2024', race: 'human' });
+      act(() => update({ inspiration: true }));
+
+      expect(draft().inspiration).toBe(true);
+      expect(screen.getByText(gain)).toBeInTheDocument();
+    });
   });
 
   describe('0 PV no descanso longo', () => {

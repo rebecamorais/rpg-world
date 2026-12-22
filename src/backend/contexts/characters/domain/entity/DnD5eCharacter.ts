@@ -48,6 +48,7 @@ export interface DnD5eCharacterOptions {
   xp?: number;
   hitDice?: HitDice;
   deathSaves?: { successes: number; failures: number };
+  inspiration?: boolean;
   spellcastingSystem?: 'slots' | 'points';
   spellcastingAbility?: AttributeKey;
   spellSaveDc?: number;
@@ -96,6 +97,7 @@ export class DnD5eCharacter extends Character {
 
   public hitDice?: HitDice;
   public deathSaves?: { successes: number; failures: number };
+  public inspiration?: boolean;
 
   public spellcastingSystem?: 'slots' | 'points';
   public spellcastingAbility?: AttributeKey;
@@ -151,6 +153,7 @@ export class DnD5eCharacter extends Character {
     this.xp = options.xp;
     this.hitDice = options.hitDice;
     this.deathSaves = options.deathSaves;
+    this.inspiration = options.inspiration;
     this.spellcastingSystem = options.spellcastingSystem;
     this.spellcastingAbility = options.spellcastingAbility;
     this.spellSaveDc = options.spellSaveDc;
@@ -202,6 +205,7 @@ export class DnD5eCharacter extends Character {
       xp: this.xp,
       hitDice: this.hitDice,
       deathSaves: this.deathSaves,
+      inspiration: this.inspiration,
 
       // Lore & Identity
       ...this.lore.toJSON(),

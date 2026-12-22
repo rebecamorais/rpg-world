@@ -38,6 +38,8 @@ interface DnD5eCharacterData {
   // A copy cached on the client may still hold the legacy shape: read it with `readHitDice`
   hitDice?: HitDice | LegacyHitDice;
   deathSaves?: { successes: number; failures: number };
+  /** Anything but `true`: the character does not have Inspiration. */
+  inspiration?: boolean;
 
   attributes: Record<AttributeKey, number>;
   skills: Partial<Record<SkillKey, CharacterSkill>>;

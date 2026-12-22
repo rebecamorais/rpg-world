@@ -610,6 +610,7 @@ describe('UpdateCharacterUseCase — campos e dono', () => {
         ['PV atual', { hpCurrent: 3 }],
         ['PV temporário', { hpTemp: 5 }],
         ['testes contra a morte', { deathSaves: { successes: 1, failures: 2 } }],
+        ['Inspiração', { inspiration: true }],
         ['avatar', { avatarUrl: `${ASSETS}/avatars/owner-1/characters/char-1-v1.webp` }],
         [
           'fundo',
@@ -617,6 +618,11 @@ describe('UpdateCharacterUseCase — campos e dono', () => {
         ],
       ])('%s', async (_label, updates) => {
         expect((await save(updates, 0)).revision).toBe(0);
+      });
+
+      it('Inspiração: ganha e gasta, o valor salvo acompanha', async () => {
+        expect((await save({ inspiration: true }, 0)).inspiration).toBe(true);
+        expect((await save({ inspiration: false }, 0)).inspiration).toBe(false);
       });
 
       it('espaços, pontos, recursos e dados de vida gastos; o máximo sobe', async () => {

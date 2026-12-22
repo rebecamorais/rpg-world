@@ -1,5 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import {
+  type CharacterUpdates,
+  UpdateCharacterUseCase,
+} from '@backend/contexts/characters/application/update-character/update-character.use-case';
+import type { DnD5eCharacter } from '@backend/contexts/characters/domain/entity/DnD5eCharacter';
+import { SupabaseCharacterRepository } from '@backend/contexts/characters/infrastructure/repositories/supabase-character.repository';
+
 import { SupabaseFactory } from '@lib/supabase';
 import type { Database } from '@lib/types/database';
 
@@ -370,6 +377,7 @@ describe('Escritas concorrentes (Integration)', () => {
         ...sheet,
         hpTemp: 5,
         deathSaves: { successes: 1, failures: 1 },
+        inspiration: true,
         spellSlots: { '1': { max: 2, used: 2 } },
         spellPoints: { max: 4, current: 0 },
         hitDice: { total: '1d8', current: 0 },
@@ -391,6 +399,45 @@ describe('Escritas concorrentes (Integration)', () => {
         await write({ system_data: { ...played, spellSlots: { '1': { max: 3, used: 2 } } } }),
       ).toBe(2);
       expect(await write({ system_data: { ...played, ac: 15 } })).toBe(3);
+    });
+
+    it('ganhar e gastar Inspiração não sobe a revisão; a CA junto sobe', async () => {
+      const id = await createCharacter(player.userId);
+      const write = async (system_data: { ac: number; inspiration?: boolean }) => {
+        const { error } = await player.client
+          .from('characters')
+          .update({ system_data })
+          .eq('id', id);
+        if (error) throw error;
+        return (await versionsOf(id)).revision;
+      };
+      const revision = await write({ ac: 12 });
+      expect(await write({ ac: 12, inspiration: true })).toBe(revision);
+      expect(await write({ ac: 12, inspiration: false })).toBe(revision);
+      expect(await write({ ac: 12 })).toBe(revision);
+      expect(await write({ ac: 15, inspiration: true })).toBe(revision + 1);
+    });
+
+    it('Inspiração e teste contra a morte salvos ao mesmo tempo ficam os dois', async () => {
+      const id = await createCharacter(player.userId);
+      const { error } = await player.client
+        .from('characters')
+        .update({ system_data: { ac: 12, deathSaves: { successes: 0, failures: 0 } } })
+        .eq('id', id);
+      if (error) throw error;
+      const repo = new SupabaseCharacterRepository(player.client);
+      const save = (updates: CharacterUpdates) =>
+        new UpdateCharacterUseCase(repo).execute({ id, ownerUsername: player.userId, updates });
+
+      await Promise.all([
+        save({ inspiration: true }),
+        save({ deathSaves: { successes: 1, failures: 0 } }),
+      ]);
+
+      expect(((await repo.findById(id)) as DnD5eCharacter).toJSON()).toMatchObject({
+        inspiration: true,
+        deathSaves: { successes: 1, failures: 0 },
+      });
     });
 
     describe('dados de vida', () => {

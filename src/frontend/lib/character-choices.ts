@@ -74,6 +74,23 @@ export function matchCharacterRace(
   return matchOption(text, Object.values(CharacterRace), labelOf, FEMININE_RACES);
 }
 
+const HUMAN_SPECIES = new Set(['human', 'humano', 'humana']);
+
+/**
+ * Whether the whole species field says Human, in en or pt whatever the interface's language.
+ * Stricter than `matchCharacterRace`, which takes single words ("Humano Alado") and ignores
+ * punctuation and digits: a homebrew species must not count.
+ */
+export function isHumanSpecies(text: string | null | undefined): boolean {
+  const whole = (text ?? '')
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, ' ');
+  return HUMAN_SPECIES.has(whole);
+}
+
 const FEMININE_BACKGROUNDS: Partial<Record<CharacterBackground, string[]>> = {
   [CharacterBackground.ACOLYTE]: ['acolita'],
   [CharacterBackground.CRIMINAL]: ['criminosa'],

@@ -37,6 +37,23 @@ async function receiveOneGold(page: Page) {
   await expect(dialog).toBeHidden();
 }
 
+const armorClass = (tab: Page) => tab.getByLabel('AC', { exact: true });
+
+const inspiration = (tab: Page) =>
+  tab.getByRole('checkbox', { name: 'I have it: Inspiration', exact: true });
+
+/** The sheet open in `page` and in the second tab this returns, both ready before either writes. */
+async function twinTab(page: Page, id: string) {
+  const other = await page.context().newPage();
+  for (const tab of [page, other]) {
+    await tab.goto(characterUrl(id));
+    await hydrated(armorClass(tab));
+    // A new sheet calculates its AC, which waits for the equipped items
+    await expect(armorClass(tab)).toHaveValue('10');
+  }
+  return other;
+}
+
 test.describe('escritas concorrentes', () => {
   test('baú em duas abas: +1 PO em cada uma, partindo de 250, dá 252', async ({
     page,
@@ -139,6 +156,69 @@ test.describe('escritas concorrentes', () => {
       ac: 18,
       spellSlots: { ...fewer, '1': { max: 3, used: 1 } },
     });
+  });
+
+  test('Inspiração marcada em A não vira conflito em B: B salva a CA e ficam as duas (#283)', async ({
+    page,
+    user: _,
+  }) => {
+    const id = await createCharacter(page, 'Inspired Twin');
+    const other = await twinTab(page, id);
+    const url = `/api/characters/${id}`;
+
+    await written(page, url, 'PUT', () => inspiration(page).click());
+    // B's page is from before the mark
+    await expect(inspiration(other)).not.toBeChecked();
+    await armorClass(other).fill('18');
+    const saved = other.waitForResponse(
+      (r) => r.url().endsWith(url) && r.request().method() === 'PUT',
+    );
+    await other.keyboard.press('ControlOrMeta+s');
+    expect((await saved).status()).toBe(200);
+    await expect(other.getByText('Character saved successfully!')).toBeVisible();
+    await expect(other.getByText(/^Changed somewhere else/)).toBeHidden();
+
+    expect(await (await page.request.get(url)).json()).toMatchObject({ ac: 18, inspiration: true });
+    // The save reads the sheet again: B now shows A's mark too
+    await expect(inspiration(other)).toBeChecked();
+  });
+
+  test('Inspiração marcada numa página antiga com rascunho: salva só ela, e o Salvar ouve o conflito de verdade (#283)', async ({
+    page,
+    user: _,
+  }) => {
+    const id = await createCharacter(page, 'Stale Twin');
+    const other = await twinTab(page, id);
+    const url = `/api/characters/${id}`;
+    const stored = async () => (await page.request.get(url)).json();
+    const initiative = other.getByRole('main').first().getByLabel('Initiative', { exact: true });
+
+    await armorClass(page).fill('20');
+    await written(page, url, 'PUT', () => page.keyboard.press('ControlOrMeta+s'));
+
+    // B still has the old AC on screen, and another field in its draft
+    await expect(armorClass(other)).toHaveValue('10');
+    await initiative.fill('7');
+    await written(other, url, 'PUT', () => inspiration(other).click());
+
+    const afterTap = await stored();
+    expect(afterTap).toMatchObject({ ac: 20, inspiration: true });
+    expect(afterTap.initiative).not.toBe(7);
+    await expect(inspiration(other)).toBeChecked();
+    await expect(initiative).toHaveValue('+7');
+    await expect(other.getByRole('button', { name: 'Save changes' })).toBeEnabled();
+    // The tap alone says nothing of a conflict
+    await expect(other.getByText(/^Changed somewhere else/)).toBeHidden();
+
+    const conflict = other.waitForResponse(
+      (r) => r.url().endsWith(url) && r.request().method() === 'PUT',
+    );
+    await other.keyboard.press('ControlOrMeta+s');
+    expect((await conflict).status()).toBe(409);
+    await expect(other.getByText(/^Changed somewhere else/)).toBeVisible();
+    await expect(inspiration(other)).toBeChecked();
+    await expect(initiative).toHaveValue('+7');
+    expect(await stored()).toEqual(afterTap);
   });
 
   test('mestre e jogadora com Condições do mesmo participante abertas: cada um liga uma, ficam as duas', async ({
