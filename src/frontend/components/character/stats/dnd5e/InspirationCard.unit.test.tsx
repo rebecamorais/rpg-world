@@ -90,6 +90,17 @@ describe('InspirationCard', () => {
     await userEvent.click(box);
     expect(saveNow).not.toHaveBeenCalled();
   });
+
+  it.each([
+    [true, 1],
+    [false, 0],
+  ])('na ficha só de leitura, com Inspiração %s, o visto é desenhado %i vez', (inspiration, n) => {
+    // The browser greys a disabled box until it can't be read: the card draws its own
+    sheet.readOnly = true;
+    renderCard({ inspiration });
+    const label = screen.getByRole('checkbox').closest('label')!;
+    expect(label.querySelectorAll('svg.lucide-check')).toHaveLength(n);
+  });
 });
 
 describe('InspirationCard: persistência com o CharacterProvider', () => {

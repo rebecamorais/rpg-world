@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
+import { AppIcon } from '@frontend/components/ui/icon';
 import { SectionCard } from '@frontend/components/ui/section-card';
 import {
   useCharacterActions,
@@ -41,15 +42,30 @@ export function InspirationCard() {
               !readOnly && 'cursor-pointer',
             )}
           >
-            <input
-              type="checkbox"
-              checked={inspiration === true}
-              disabled={readOnly}
-              onChange={(event) => saveNow(setInspiration(event.target.checked)).catch(ignore)}
-              aria-label={t('haveLabel', { name })}
-              data-rest-focus
-              className="focus-ring accent-character-flare size-4 shrink-0"
-            />
+            <span className="relative flex shrink-0">
+              <input
+                type="checkbox"
+                checked={inspiration === true}
+                disabled={readOnly}
+                onChange={(event) => saveNow(setInspiration(event.target.checked)).catch(ignore)}
+                aria-label={t('haveLabel', { name })}
+                data-rest-focus
+                className={cn(
+                  'focus-ring accent-character-flare size-4',
+                  // The browser greys a disabled box; a read-only sheet keeps its state at full color
+                  'disabled:border-muted-foreground disabled:checked:border-character-flare disabled:checked:bg-character-flare disabled:appearance-none disabled:rounded-sm disabled:border',
+                )}
+              />
+              {readOnly && inspiration && (
+                <AppIcon
+                  name="Check"
+                  size={12}
+                  strokeWidth={3}
+                  className="text-background pointer-events-none absolute inset-0 m-auto"
+                  aria-hidden="true"
+                />
+              )}
+            </span>
             {t('have')}
           </label>
         </SectionCard.Actions>
