@@ -66,6 +66,7 @@ export interface CharacterUpdates {
   xp?: number;
   hitDice?: HitDice | LegacyHitDice;
   deathSaves?: { successes: number; failures: number };
+  inspiration?: boolean;
   spellcastingSystem?: 'slots' | 'points';
   spellcastingAbility?: AttributeKey;
   /** A number by hand; `null` removes it and the sheet computes its own again (FICHA-11). */
@@ -114,6 +115,7 @@ const SIMPLE_FIELDS = [
   'alignment',
   'xp',
   'deathSaves',
+  'inspiration',
   'spellcastingSystem',
   'spellcastingAbility',
   'spellSlots',

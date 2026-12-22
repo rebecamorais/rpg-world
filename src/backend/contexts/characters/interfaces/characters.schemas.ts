@@ -182,6 +182,7 @@ export const characterUpdatesSchema = z.object({
     ]),
   ),
   deathSaves: optional(z.object({ successes: int(0, 3), failures: int(0, 3) })),
+  inspiration: optional(z.boolean()),
 
   spellcastingSystem: optional(z.enum(['slots', 'points'])),
   spellcastingAbility: optional(attributeKey),

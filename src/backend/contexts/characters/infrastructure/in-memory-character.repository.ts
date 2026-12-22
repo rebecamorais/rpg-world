@@ -3,7 +3,14 @@ import { CharacterRepo } from '../domain/repository';
 
 // Game state left out of the sheet's revision, as the characters trigger does
 // (private.character_sheet_fields): it saves at once and comes from many places
-const GAME_STATE = ['hpCurrent', 'hpTemp', 'deathSaves', 'avatarUrl', 'sheetBackgroundUrl'];
+const GAME_STATE = [
+  'hpCurrent',
+  'hpTemp',
+  'deathSaves',
+  'inspiration',
+  'avatarUrl',
+  'sheetBackgroundUrl',
+];
 const stripKey = (value: unknown, key: string) => {
   if (!value || typeof value !== 'object') return value;
   const { [key]: _drop, ...rest } = value as Record<string, unknown>;

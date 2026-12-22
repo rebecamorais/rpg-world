@@ -51,6 +51,7 @@ export const dnd5eSheetMapper: SheetMapper = {
         ? readHitDice(dndData.hitDice as HitDice | LegacyHitDice, row.level)
         : undefined,
       deathSaves: dndData.deathSaves as { successes: number; failures: number } | undefined,
+      inspiration: dndData.inspiration === true ? true : undefined,
       spellcastingSystem: dndData.spellcastingSystem as 'slots' | 'points' | undefined,
       spellcastingAbility: dndData.spellcastingAbility as AttributeKey | undefined,
       spellSaveDc: dndData.spellSaveDc as number | undefined,

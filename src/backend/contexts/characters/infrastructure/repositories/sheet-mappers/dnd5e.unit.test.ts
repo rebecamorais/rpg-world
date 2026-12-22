@@ -138,3 +138,16 @@ describe('CA automática na linha do banco', () => {
     expect(read({ ac: 15, acAutomatic: true })).toMatchObject({ ac: 15, acAutomatic: true });
   });
 });
+
+describe('Inspiração na linha do banco', () => {
+  const read = (system_data: Record<string, unknown>) =>
+    dnd5eSheetMapper.fromRow(row({ system_data } as Partial<DbCharacterRow>), common()).toJSON();
+
+  it.each([undefined, false, 'true', 1, null])('Inspiração: %s é não ter', (inspiration) => {
+    expect(read({ inspiration }).inspiration).toBeUndefined();
+  });
+
+  it('Inspiração: `true` volta como estava', () => {
+    expect(read({ inspiration: true }).inspiration).toBe(true);
+  });
+});

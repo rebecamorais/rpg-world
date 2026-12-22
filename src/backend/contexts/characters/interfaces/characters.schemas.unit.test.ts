@@ -80,6 +80,11 @@ describe('characterUpdatesSchema', () => {
     expect(updates).toEqual({});
   });
 
+  it('a Inspiração é um booleano', () => {
+    expect(characterUpdatesSchema.parse({ inspiration: false }).inspiration).toBe(false);
+    expect(characterUpdatesSchema.safeParse({ inspiration: 'true' }).success).toBe(false);
+  });
+
   describe('dados de vida', () => {
     const parse = (hitDice: unknown) => characterUpdatesSchema.safeParse({ hitDice });
 
