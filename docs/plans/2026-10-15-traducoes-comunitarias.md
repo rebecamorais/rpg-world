@@ -8,7 +8,8 @@
 depois.
 
 O objetivo continua o mesmo: conteúdo de regras e interface **em vários idiomas, feito em
-comunidade**, sem tradução automática.
+comunidade**. Em 20/12 o português das regras ganhou um primeiro texto feito por IA (veja as
+decisões abaixo).
 
 ## Como funciona hoje
 
@@ -36,7 +37,8 @@ comunidade**, sem tradução automática.
 - **Origem do que já existe:** as magias do SRD 5.1 em português vieram do módulo
   [Foundry VTT Brasil / dnd5e](https://gitlab.com/fvtt-brasil/dnd5e) (MIT, sobre o SRD 5.1 em
   CC-BY-4.0); os créditos estão no `NOTICE.md` e nos Termos. Não existe tradução do SRD 5.2 em
-  português em nenhuma fonte: as 339 magias de 2024 são traduzidas do zero no Weblate.
+  português em nenhuma fonte: as 339 magias de 2024 são traduzidas do zero,
+  no Weblate ou direto no repositório.
 
 ## Liberar um idioma novo no app
 
@@ -86,7 +88,11 @@ estar incompletas: o que faltar aparece em inglês com o selo.
 - **Códigos de idioma de duas letras** (`pt`, `es`) nos arquivos, em vez de BCP 47 (`pt-BR`). No
   Weblate, um apelido do projeto liga `pt` a `pt_BR`. Se um dia houver duas variantes do mesmo
   idioma, mudar o apelido e os nomes dos arquivos.
-- **Sem tradução automática**, nem como rascunho.
+- **Tradução por IA, só no português das regras** (pedido da dona em 2026-12-20): condições, magias e
+  classes do SRD que faltavam foram traduzidas pelo Claude e entram pelo repositório, em pull
+  request. Antes a regra era nenhuma tradução automática, nem como rascunho; ela continua valendo
+  para o espanhol e o sueco, que vêm só do Weblate. Correções ao português podem ser feitas no
+  Weblate, como em qualquer texto.
 - **Conteúdo em arquivo, não no banco** (`2026-10-15-conteudo-e-homebrew.md`): `locale`,
   `is_verified` e `source_id` por linha deixaram de fazer sentido; o que está no arquivo, aceito no Weblate,
   é o que vale.

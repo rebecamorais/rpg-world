@@ -58,6 +58,24 @@ export async function hydrated(locator: Locator): Promise<Locator> {
   return locator;
 }
 
+/**
+ * Waits until a spell card has finished opening. While its text slides down (a 200 ms grid
+ * transition) Playwright can scroll the half-open box to reach a button inside; the box undoes that
+ * scroll as it grows, the button moves from under the pointer and the click lands on the card.
+ * Only transitions: the card's background effects may never finish.
+ */
+export async function cardOpened(card: Locator) {
+  await expect(card.getByRole('button', { name: /^Collapse / })).toBeAttached();
+  await card.evaluate((element) =>
+    Promise.all(
+      element
+        .getAnimations({ subtree: true })
+        .filter((animation) => animation instanceof CSSTransition)
+        .map((transition) => transition.finished.catch(() => {})),
+    ),
+  );
+}
+
 /** A party created through the API by the user signed in on `page`, with its invite code. */
 export async function createParty(page: Page, name: string): Promise<{ id: string; code: string }> {
   const res = await page.request.post('/api/parties', { data: { name } });
