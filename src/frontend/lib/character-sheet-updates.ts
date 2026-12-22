@@ -210,3 +210,5 @@ export const dismissClassChoice =
 export const setDeathSaves = (successes: number, failures: number): Patch => ({
   deathSaves: { successes, failures },
 });
+
+export const setInspiration = (has: boolean): Patch => ({ inspiration: has });

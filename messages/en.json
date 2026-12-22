@@ -1230,6 +1230,14 @@
     "configure": "Edit saving throw proficiencies",
     "configureHint": "Tap a saving throw to mark or unmark it."
   },
+  "inspiration": {
+    "name2014": "Inspiration",
+    "name2024": "Heroic Inspiration",
+    "hint2014": "Spend it when you make an attack roll, saving throw or ability check to have advantage on that roll. Or give yours up to another player character who did something great for the story. It doesn't stack: you have it or you don't.",
+    "hint2024": "Spend it right after rolling any die to reroll it; you must use the new roll. It doesn't stack: if you gain another while you have it, it's lost unless you choose to give it to a player character who lacks it.",
+    "have": "I have it",
+    "haveLabel": "I have it: {name}"
+  },
   "proficiencies": {
     "title": "Proficiencies & Languages",
     "hint": "What your character knows how to use and speak. What the class gives shows on its own; add the rest from the lists or write your own.",

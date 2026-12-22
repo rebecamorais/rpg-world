@@ -1230,6 +1230,14 @@
     "configure": "Editar proficiências das salvaguardas",
     "configureHint": "Toque numa salvaguarda para marcar ou desmarcar."
   },
+  "inspiration": {
+    "name2014": "Inspiração",
+    "name2024": "Inspiração Heroica",
+    "hint2014": "Gaste ao fazer uma jogada de ataque, salvaguarda ou teste de atributo para ter vantagem nela. Ou ceda a sua a outro personagem jogador que fez algo marcante para a história. Não acumula: ou você tem, ou não tem.",
+    "hint2024": "Gaste logo depois de rolar qualquer dado para rolar de novo; vale o novo resultado. Não acumula: se ganhar outra já tendo, ela se perde, a menos que você escolha dá-la a um personagem jogador que não tem.",
+    "have": "Tenho",
+    "haveLabel": "Tenho {name}"
+  },
   "proficiencies": {
     "title": "Proficiências e idiomas",
     "hint": "O que seu personagem sabe usar e falar. O que a classe dá aparece sozinho; adicione o resto pelas listas ou escreva o seu.",

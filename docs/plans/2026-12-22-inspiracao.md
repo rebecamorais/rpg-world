@@ -187,7 +187,7 @@ E, com `useSheetSource` simulado como `readOnly: true` (como em `RestChecklist.u
 Persistência, com o `CharacterProvider` de verdade e o `fetch` simulado, como em `CharacterContext.unit.test.tsx` e `useCharacter.unit.test.tsx` (no arquivo de teste do card, reaproveitando os helpers deles):
 
 1. **Rascunho pendente:** com a CA editada e não salva, marcar manda um `PUT` só com `inspiration`, sem a CA e sem `revision`; a CA continua no rascunho e "não salvo" continua. Salvar depois manda a CA com a revisão original.
-2. **Toques rápidos:** marcar, desmarcar e marcar sem esperar a resposta. Os `PUT` saem um depois do outro, com `true`, `false`, `true`; a caixa mostra cada toque na hora e termina marcada.
+2. **Toques rápidos:** a caixa mostra cada toque na hora, e só um `PUT` sai por vez. Os toques feitos enquanto ele está a caminho viram um só, com o último valor (é o que o `SaveBatcher` faz com todo estado de jogo). Marcar, desmarcar e marcar manda `true`, `true` e termina marcada; marcar e desmarcar manda `true`, `false` e termina desmarcada, na tela e no servidor.
 3. **Falha:** o `PUT` responde 500. A caixa volta a desmarcada, o erro aparece, o rascunho da CA fica, e "Tentar de novo" manda o mesmo `inspiration: true` e a caixa fica marcada.
 
 - [ ] **Passo 2: ver falhar:** `npx vitest run --config ./test/vitest.config.unit.ts src/frontend/components/character/stats/dnd5e/InspirationCard.unit.test.tsx`

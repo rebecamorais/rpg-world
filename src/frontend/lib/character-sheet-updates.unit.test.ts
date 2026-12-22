@@ -21,6 +21,7 @@ import {
   setDeathSaves,
   setHitDiceSpent,
   setHitDie,
+  setInspiration,
   setLevel,
   setResourceHidden,
   setResourceUsed,
@@ -101,6 +102,11 @@ describe('character sheet patches', () => {
 
   it('grava os testes contra a morte', () => {
     expect(apply(setDeathSaves(2, 1))).toEqual({ deathSaves: { successes: 2, failures: 1 } });
+  });
+
+  it('marca e gasta a Inspiração', () => {
+    expect(apply(setInspiration(true))).toEqual({ inspiration: true });
+    expect(apply(setInspiration(false))).toEqual({ inspiration: false });
   });
 
   it('escolher o dado numa ficha sem dados de vida guardados não gasta nenhum', () => {
