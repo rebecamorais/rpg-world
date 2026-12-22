@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './select';
@@ -41,6 +41,29 @@ describe('Select: tecla pressionada antes de a lista receber o foco', () => {
 
     openAndPress('ArrowDown');
     await waitFor(() => expect(screen.getByRole('option', { name: 'Two' })).toHaveFocus());
+  });
+});
+
+describe('Select: letra pressionada antes de a lista receber o foco', () => {
+  it('leva à opção na lista, sem escolher às cegas', async () => {
+    const onValueChange = vi.fn();
+    render(
+      <SelectField aria-label="Pick" value="" onValueChange={onValueChange} options={options} />,
+    );
+    openAndPress('t', 'h');
+    await waitFor(() => expect(screen.getByRole('option', { name: 'Three' })).toHaveFocus());
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it('com a lista fechada, a letra continua escolhendo no próprio campo', () => {
+    const onValueChange = vi.fn();
+    render(
+      <SelectField aria-label="Pick" value="" onValueChange={onValueChange} options={options} />,
+    );
+    const trigger = screen.getByRole('combobox', { name: 'Pick' });
+    trigger.focus();
+    fireEvent.keyDown(trigger, { key: 'f' });
+    expect(onValueChange).toHaveBeenCalledWith('Four');
   });
 });
 
@@ -217,5 +240,129 @@ describe('Select: opções que chegam com a lista aberta', () => {
     } finally {
       Element.prototype.getBoundingClientRect = realRect;
     }
+  });
+});
+
+describe('Select: toque fora da lista', () => {
+  /** What a phone sends for a tap: the click lands on whatever is there once the list has closed. */
+  function touch(target: Element) {
+    fireEvent.pointerDown(document.documentElement, { pointerType: 'touch' });
+    fireEvent.pointerUp(document.documentElement, { pointerType: 'touch' });
+    fireEvent.mouseDown(target);
+    fireEvent.mouseUp(target);
+    fireEvent.click(target);
+  }
+
+  it('só fecha a lista: o botão que estava embaixo não é acionado, e o próximo toque nele vale', async () => {
+    const onClick = vi.fn();
+    render(
+      <>
+        {field()}
+        <button onClick={onClick}>Roll</button>
+      </>,
+    );
+    await openList();
+    // The layer starts listening for presses outside a tick after it opens
+    await new Promise((resolve) => setTimeout(resolve));
+    const button = screen.getByText('Roll');
+
+    touch(button);
+    await waitFor(() => expect(screen.queryByRole('listbox')).not.toBeInTheDocument());
+    expect(onClick).not.toHaveBeenCalled();
+
+    touch(button);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('a caneta também só fecha a lista', async () => {
+    const onClick = vi.fn();
+    render(
+      <>
+        {field()}
+        <button onClick={onClick}>Roll</button>
+      </>,
+    );
+    await openList();
+    await new Promise((resolve) => setTimeout(resolve));
+    fireEvent.pointerDown(document.documentElement, { pointerType: 'pen' });
+    fireEvent.click(screen.getByText('Roll'));
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it('um toque sem clique não engole o Enter seguinte num botão', async () => {
+    const onClick = vi.fn();
+    render(
+      <>
+        {field()}
+        <button onClick={onClick}>Roll</button>
+      </>,
+    );
+    await openList();
+    await new Promise((resolve) => setTimeout(resolve));
+    fireEvent.pointerDown(document.documentElement, { pointerType: 'touch' });
+    fireEvent.keyDown(screen.getByText('Roll'), { key: 'Enter' });
+    // What the browser sends for Enter on a button
+    fireEvent.click(screen.getByText('Roll'));
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('um toque que não virou clique (arrastar) não engole o toque seguinte', async () => {
+    const onClick = vi.fn();
+    render(
+      <>
+        {field()}
+        <button onClick={onClick}>Roll</button>
+      </>,
+    );
+    await openList();
+    await new Promise((resolve) => setTimeout(resolve));
+    fireEvent.pointerDown(document.documentElement, { pointerType: 'touch' });
+    fireEvent.pointerCancel(document.documentElement, { pointerType: 'touch' });
+    await waitFor(() => expect(screen.queryByRole('listbox')).not.toBeInTheDocument());
+
+    touch(screen.getByText('Roll'));
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('Select: a opção com foco sai da lista aberta', () => {
+  it('o foco vai para a opção que ficou no lugar, não para fora da lista', async () => {
+    const { rerender } = render(field());
+    await openList();
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowDown' });
+    await waitFor(() => expect(screen.getByRole('option', { name: 'Two' })).toHaveFocus());
+    const left = (names: string[]) => (
+      <SelectField
+        aria-label="Pick"
+        value=""
+        onValueChange={vi.fn()}
+        options={options.filter((option) => names.includes(option.value))}
+      />
+    );
+
+    rerender(left(['One', 'Three', 'Four']));
+    expect(screen.getByRole('option', { name: 'Three' })).toHaveFocus();
+
+    rerender(left(['One']));
+    expect(screen.getByRole('option', { name: 'One' })).toHaveFocus();
+  });
+
+  it('também quando a que sai é a escolhida, que é a que tem foco ao abrir', async () => {
+    const picked = (names: string[]) => (
+      <SelectField
+        aria-label="Pick"
+        value="Two"
+        onValueChange={vi.fn()}
+        options={options.filter((option) => names.includes(option.value))}
+      />
+    );
+    const { rerender } = render(picked(['One', 'Two', 'Three', 'Four']));
+    openAndPress();
+    await waitFor(() => expect(screen.getByRole('option', { name: 'Two' })).toHaveFocus());
+
+    rerender(picked(['One', 'Three', 'Four']));
+    // Radix answers a selected option that leaves by focusing the list itself, a moment later
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+    expect(screen.getByRole('option', { name: 'Three' })).toHaveFocus();
   });
 });
