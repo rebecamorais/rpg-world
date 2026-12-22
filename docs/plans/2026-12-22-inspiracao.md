@@ -2,7 +2,7 @@
 
 > **Para agentes:** SUB-SKILL OBRIGATÓRIA: superpowers:subagent-driven-development, tarefa por tarefa. Os passos usam `- [ ]`.
 
-**Estado:** aprovado pela Rebeca em 22/12/2026, com oito ajustes já incorporados aqui. As quatro tarefas estão feitas. Faltam o PR e a migration em produção, que vai antes do merge.
+**Estado:** aprovado pela Rebeca em 22/12/2026, com oito ajustes já incorporados aqui. Entregue e em produção em 22/12 (#477). O mestre dar Inspiração pela mesa ficou fora, e a #283 continua aberta por isso.
 
 **Objetivo:** a ficha guarda se o personagem tem Inspiração, com o nome e o texto da edição dela, e o descanso longo lembra o Humano de 2024 de que ele ganha Inspiração Heroica.
 
@@ -329,6 +329,8 @@ npx playwright test e2e/inspiration.e2e.test.ts e2e/concurrent-writes.e2e.test.t
 - **Dois aparelhos:** o app já fazia o esperado, sem mudança no código. O toque salva só a Inspiração, e o conflito só aparece no Salvar de uma ficha antiga.
 
 ## Deploy e rollback
+
+**O que aconteceu em 22/12:** a migration já está em produção, então não rode os comandos abaixo de novo. Os passos manuais (2 e 3) não foram usados: o PR foi aprovado antes, e o `deploy-migrations.yml` aplicou a migration no merge, 29 segundos antes de o app novo ser publicado. Essa ordem não é garantida pelo workflow. A parte de rollback, abaixo, continua valendo.
 
 O merge publica o app e aplica as migrations ao mesmo tempo, sem ordem. Aqui a ordem importa, então **a migration vai para produção antes do merge**. Ela pode ir sozinha: só acrescenta uma chave à lista das ignoradas, nenhum código no ar grava essa chave, e nenhuma linha é reescrita.
 
