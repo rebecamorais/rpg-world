@@ -28,6 +28,8 @@ export function RollHistoryList({
 }) {
   const t = useTranslations('rolls.history');
   const format = useFormatter();
+  // The app's own time zone is fixed (UTC); the entries exist only in the browser, which knows its own
+  const { timeZone } = Intl.DateTimeFormat().resolvedOptions();
 
   const whoOf = (entry: HistoryEntry) => {
     if (entry.origin === 'own') return entry.who.character ?? t('you');
@@ -66,7 +68,7 @@ export function RollHistoryList({
                   {entry.hidden && ` · ${t('hidden')}`}
                   {' · '}
                   <time dateTime={new Date(entry.at).toISOString()} data-testid="roll-time">
-                    {format.dateTime(entry.at, { hour: '2-digit', minute: '2-digit' })}
+                    {format.dateTime(entry.at, { hour: '2-digit', minute: '2-digit', timeZone })}
                   </time>
                 </span>
               </div>

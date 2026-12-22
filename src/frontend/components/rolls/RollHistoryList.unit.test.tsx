@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react';
 import { messages, renderWithProviders } from '@tests/helpers/render';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { HistoryEntry } from '@frontend/lib/rolls/roll-history';
 
@@ -25,7 +25,16 @@ const entry = (over: Partial<HistoryEntry>): HistoryEntry => ({
 
 const labelOf = (e: HistoryEntry) => e.what;
 
+afterEach(() => vi.unstubAllEnvs());
+
 describe('RollHistoryList', () => {
+  it('a hora é a do aparelho, não a UTC do servidor', () => {
+    vi.stubEnv('TZ', 'America/Sao_Paulo');
+    renderWithProviders(<RollHistoryList available labelOf={labelOf} entries={[entry({})]} />);
+    // 12:00 UTC
+    expect(screen.getByTestId('roll-time')).toHaveTextContent('09:00');
+  });
+
   it('própria, da mesa com quem rolou por qual personagem, do mestre, e a local marcada', () => {
     renderWithProviders(
       <RollHistoryList
