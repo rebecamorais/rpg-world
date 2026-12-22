@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { usePathname } from 'next/navigation';
 
@@ -8,10 +8,14 @@ import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
 import LoreSection from '@frontend/components/character/LoreSection';
+import ProficienciesSection from '@frontend/components/character/stats/ProficienciesSection';
 import { LoadingState } from '@frontend/components/shared/LoadingState';
+import { Button } from '@frontend/components/ui/button';
+import { ErrorState } from '@frontend/components/ui/empty-state';
 import { useCharacterMeta } from '@frontend/context/CharacterContext';
 import { type LoreData, useCharacterLore } from '@frontend/hooks/useCharacterLore';
 import { useDraft } from '@frontend/hooks/useDraft';
+import { focusIsLost } from '@frontend/hooks/useFocusAfterRemove';
 import { useSheetSource } from '@frontend/hooks/useSheetSource';
 import { useLeaveGuard } from '@frontend/hooks/useUnsavedChanges';
 
@@ -22,13 +26,30 @@ import { SheetPage } from './SheetPage';
 /**
  * The Lore tab: loads the lore only here and edits it in its own draft. The character's draft
  * (edits made on other tabs) can be pending too: one bar saves both ("Save all"), instead of two
- * bars that took a quarter of a phone's screen.
+ * bars that took a quarter of a phone's screen. The proficiencies here belong to that draft.
  */
 export function LoreTab() {
   const { id } = useCharacterMeta();
   const t = useTranslations('characters');
-  const { lore, isLoading, updateLore, isSaving } = useCharacterLore(id);
+  const { lore, error, isFetching, refetch, updateLore, isSaving } = useCharacterLore(id);
   const { draft, isDirty, update, commit, discard } = useDraft<LoreData>(lore);
+  // Kept until the lore arrives: a retry clears the query's error, and the button being pressed would
+  // leave the page (and drop the focus) for as long as it takes
+  const [loadFailed, setLoadFailed] = useState(false);
+  if (error && !lore && !loadFailed) setLoadFailed(true);
+  if (lore && loadFailed) setLoadFailed(false);
+  const narrative = useRef<HTMLDivElement>(null);
+  const retried = useRef(false);
+  const loaded = !!draft;
+  useEffect(() => {
+    if (!loaded || !retried.current) return;
+    retried.current = false;
+    if (focusIsLost()) narrative.current?.focus({ preventScroll: true });
+  }, [loaded]);
+  // Failed again: lore that arrives later on its own (the connection is back) moves no focus
+  useEffect(() => {
+    if (error && !isFetching) retried.current = false;
+  }, [error, isFetching]);
   const pathname = usePathname();
   const tCommon = useTranslations('common');
   const { readOnly } = useSheetSource(id);
@@ -87,19 +108,43 @@ export function LoreTab() {
           />
         )
       }
-      loading={isLoading}
     >
-      {draft ? (
-        <SheetFieldset>
-          <LoreSection
-            data={draft}
-            readOnly={readOnly}
-            onChange={(field, value) => update({ [field]: value })}
+      <div className="flex flex-col gap-6">
+        {/* Part of the character, not of the lore: there to read and edit while the lore loads, or
+            fails to. Outside the fieldset, which would turn off its tags on a read-only sheet */}
+        <ProficienciesSection />
+        {draft ? (
+          <div ref={narrative} tabIndex={-1} className="outline-none">
+            <SheetFieldset>
+              <LoreSection
+                data={draft}
+                readOnly={readOnly}
+                onChange={(field, value) => update({ [field]: value })}
+              />
+            </SheetFieldset>
+          </div>
+        ) : loadFailed ? (
+          <ErrorState
+            title={t('loreLoadError')}
+            action={
+              <Button
+                variant="outline"
+                className="pointer-coarse:min-h-11"
+                aria-disabled={isFetching}
+                onClick={() => {
+                  if (isFetching) return;
+                  retried.current = true;
+                  void refetch();
+                }}
+              >
+                {isFetching ? tCommon('loading') : t('loreRetry')}
+              </Button>
+            }
           />
-        </SheetFieldset>
-      ) : (
-        <LoadingState thematic />
-      )}
+        ) : (
+          <LoadingState thematic />
+        )}
+      </div>
     </SheetPage>
   );
 }

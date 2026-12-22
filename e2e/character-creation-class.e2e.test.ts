@@ -129,13 +129,19 @@ test.describe('criação com classe', () => {
 
     await expect(page.getByLabel('Hit points', { exact: true })).toHaveValue('8');
     await expect(page.getByText('Proficient in Stealth')).toBeVisible();
-    await expect(page.getByText('Martial weapons with Finesse or Light')).toBeVisible();
 
     const sheet = await stored(page, id);
     expect(sheet).toMatchObject({ hpMax: 8, hpCurrent: 8, edition: '2024', class: 'rogue' });
     expect(sheet.classChoices).toEqual({
       '2024/rogue/skills': ['ACROBATICS', 'DECEPTION', 'STEALTH', 'SLEIGHT_OF_HAND'],
     });
+
+    // What the class gives is on Lore, and no longer on Status
+    await expect(page.getByText('Proficiencies & Languages')).toHaveCount(0);
+    await page.getByRole('complementary').getByRole('link', { name: 'Lore' }).click();
+    await expect(
+      page.getByRole('button', { name: 'Martial weapons with Finesse or Light' }),
+    ).toBeVisible();
   });
 
   test('Bardo com 2 de 3 perícias: cria assim mesmo, com as duas marcadas', async ({

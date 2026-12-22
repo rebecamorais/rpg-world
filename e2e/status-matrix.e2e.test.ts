@@ -69,7 +69,6 @@ const cards = (page: Page) =>
       saves: document.querySelector('[data-testid="save-STR"]'),
       attributes: titled('Attributes'),
       skills: document.querySelector('[data-testid="skill-ACROBATICS"]'),
-      proficiencies: titled('Proficiencies & Languages'),
     };
     return Object.entries(find)
       .flatMap(([name, element]) => {
@@ -103,7 +102,7 @@ function expectedOrder(screen: Screen, role: 'player' | 'gm', caster: boolean, p
   const magic = caster || role === 'player' ? ['magic'] : [];
   const deathSaves = role === 'player' ? ['deathSaves'] : [];
   const side = [...deathSaves, 'inspiration', 'saves', 'attributes'];
-  const rest = ['skills', 'proficiencies'];
+  const rest = ['skills'];
   const numbersFirst = ['numbers', 'hp', ...magic, 'resources'];
   if (screen === 'desktop') return ['identity', ...side, ...numbersFirst, ...rest];
   if (panel) return ['identity', ...numbersFirst, ...side, ...rest];

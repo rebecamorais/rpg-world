@@ -32,7 +32,9 @@ test.describe('ficha só leitura', () => {
     await joinParty(page, player.page, player.user.id, partyId, code);
     const arani = await createCharacter(player.page, 'Arani');
     const update = await player.page.request.put(`/api/characters/${arani}`, {
-      data: { updates: { race: 'elf', hpMax: 20, hpCurrent: 12 } },
+      data: {
+        updates: { race: 'elf', edition: '2014', class: 'fighter', hpMax: 20, hpCurrent: 12 },
+      },
     });
     expect(update.ok()).toBe(true);
     await bring(player.page, partyId, [arani]);
@@ -68,6 +70,14 @@ test.describe('ficha só leitura', () => {
       await expectHiddenButton(viewer, name);
     }
 
+    // On Lore, a proficiency opens where it comes from, and nothing edits them
+    await viewer.getByRole('tab', { name: 'Lore' }).click();
+    await viewer.getByRole('button', { name: 'Heavy armor' }).click();
+    await expect(page.getByRole('dialog', { name: 'Heavy armor' })).toContainText('From the class');
+    await page.keyboard.press('Escape');
+    await expect(viewer.getByRole('button', { name: 'Heavy armor' })).toBeFocused();
+    await expect(viewer.getByRole('button', { name: /^Edit proficiencies/ })).toHaveCount(0);
+
     await viewer.getByRole('tab', { name: 'Inventory' }).click();
     await expectHiddenButton(viewer, /add item/i);
     for (const name of ['Pay', 'Receive']) {
@@ -91,6 +101,18 @@ test.describe('ficha só leitura', () => {
 
     await back.click();
     await expect.poll(() => new URL(page.url()).pathname).toBe(partyUrl(partyId));
+
+    // The player's own sheet, opened inside the party: the details open, and it isn't edited there
+    await player.page.goto(partyUrl(partyId));
+    await player.page.getByRole('button', { name: 'View sheet Arani' }).click();
+    const own = player.page.getByRole('dialog', { name: 'Arani' });
+    await own.getByRole('tab', { name: 'Lore' }).click();
+    await own.getByRole('button', { name: 'Heavy armor' }).click();
+    await expect(player.page.getByRole('dialog', { name: 'Heavy armor' })).toContainText(
+      'From the class',
+    );
+    await player.page.keyboard.press('Escape');
+    await expect(own.getByRole('button', { name: /^Edit proficiencies/ })).toHaveCount(0);
 
     await player.context.close();
   });

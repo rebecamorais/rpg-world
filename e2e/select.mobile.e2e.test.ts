@@ -6,6 +6,7 @@ import {
   createCharacter,
   createEnemySheet,
   createParty,
+  editProficiencies,
   expect,
   hydrated,
   joinParty,
@@ -80,8 +81,9 @@ test('fechar a lista tocando fora não rola o dado que está embaixo, e nomes lo
 
 test('tocar de novo no campo fecha a lista', async ({ page, user: _ }) => {
   const id = await createCharacter(page, 'Toggle');
-  await page.goto(characterUrl(id));
-  await (await hydrated(page.getByRole('button', { name: 'Add to Weapons' }))).tap();
+  await page.goto(characterUrl(id, '/lore'));
+  const dialog = await editProficiencies(page);
+  await dialog.getByRole('button', { name: 'Add to Weapons' }).tap();
   const field = page.locator('#proficiency-add-weapons');
   await field.evaluate((element) => element.scrollIntoView({ block: 'center' }));
   const { x, y } = await middle(field);

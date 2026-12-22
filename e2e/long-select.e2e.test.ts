@@ -1,47 +1,60 @@
 import type { Locator, Page } from '@playwright/test';
 
-import { characterUrl, createCharacter, expect, hydrated, test } from './support/fixtures';
+import { characterUrl, createCharacter, editProficiencies, expect, test } from './support/fixtures';
 
 /*
- * A long list (the 40 weapons of the proficiency picker) used to grow past the screen: the select's
+ * A long list (the 40 weapons of the proficiency picker, in its dialog on Lore) used to grow past the screen: the select's
  * height cap was written in Tailwind v3 syntax, which v4 drops. Every Select in the app shares
  * `SelectContent`, so this one list stands for all of them.
  */
 
-/** The sheet with the weapon field on screen, where `at` puts it. */
+/** What scrolls around the field: the dialog's groups. By CSS: an open list hides them by role. */
+const groupsOf = (page: Page) => page.locator('[role="dialog"] .overflow-y-auto');
+
+/** How far the page and the dialog's groups have scrolled. */
+const scrolled = (page: Page) =>
+  groupsOf(page).evaluate((groups) => [window.scrollY, groups.scrollTop]);
+
+/** The dialog with the weapon field on screen, where `at` puts it. */
 async function showWeaponField(page: Page, at: 'as-is' | 'top' | 'bottom') {
   const id = await createCharacter(page, 'Picker');
-  await page.goto(characterUrl(id));
-  await (await hydrated(page.getByRole('button', { name: 'Add to Weapons' }))).click();
+  // Enough around the weapons for the field to reach both ends of what scrolls
+  const own = (name: string) => Array.from({ length: 12 }, (_, i) => `${name} ${i + 1}`);
+  const saved = await page.request.put(`/api/characters/${id}`, {
+    data: {
+      updates: { proficiencies: { armor: { own: own('Plate') }, tools: { own: own('Kit') } } },
+    },
+  });
+  expect(saved.ok()).toBe(true);
+  await page.goto(characterUrl(id, '/lore'));
+  const dialog = await editProficiencies(page);
+  await dialog.getByRole('button', { name: 'Add to Weapons' }).click();
   const trigger = page.locator('#proficiency-add-weapons');
-  if (at === 'bottom') {
-    // As low as it can be and still be seen: just above the phone's tab bar, whose height the page
-    // declares as scroll padding. Any lower, and the browser itself scrolls a field that takes focus
-    // out from behind the bar, before any list opens (#414)
-    await trigger.evaluate((el) => {
-      const bar = parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom) || 0;
-      window.scrollBy(0, el.getBoundingClientRect().bottom - (window.innerHeight - bar - 8));
-    });
+  await expect(trigger).toBeFocused();
+  if (at !== 'as-is') {
+    await trigger.evaluate((field, end) => {
+      const groups = field.closest('.overflow-y-auto')!;
+      const [box, around] = [field, groups].map((el) => el.getBoundingClientRect());
+      groups.scrollBy(0, end === 'top' ? box.top - around.top - 8 : box.bottom - around.bottom + 8);
+    }, at);
+    await expect(trigger).toBeInViewport({ ratio: 1 });
   }
-  if (at === 'top') {
-    await trigger.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 120));
-  }
+  // Away from the list: options that arrive under a resting pointer make it hover, and take the focus
+  await page.mouse.move(0, 0);
   return trigger;
 }
 
 async function openWeaponPicker(page: Page, at: 'as-is' | 'top' | 'bottom') {
   const trigger = await showWeaponField(page, at);
   await trigger.focus();
-  const scrollY = await page.evaluate(() => window.scrollY);
+  const before = await scrolled(page);
   await page.keyboard.press('Enter');
   const listbox = page.getByRole('listbox');
   await expect(listbox).toBeVisible();
   // Until the weapons answer, the list only says it is loading; then focus goes to its first option
   await expect(page.getByRole('option').first()).toBeFocused();
   await expect(page.getByRole('option', { name: 'Whip' })).toBeAttached();
-  expect(await page.evaluate(() => window.scrollY), 'opening the list moved the page').toBe(
-    scrollY,
-  );
+  expect(await scrolled(page), 'opening the list moved what is behind it').toEqual(before);
   return { trigger, listbox };
 }
 
@@ -88,7 +101,7 @@ for (const viewport of [
       await expectInsideViewport(page, listbox);
 
       // The list scrolls inside itself, down to the last option, and the page stays put
-      const scrollY = await page.evaluate(() => window.scrollY);
+      const before = await scrolled(page);
       const last = page.getByRole('option').last();
       await expect(async () => {
         const box = (await listbox.boundingBox())!;
@@ -96,7 +109,7 @@ for (const viewport of [
         await page.mouse.wheel(0, 2000);
         await expect(last).toBeInViewport({ ratio: 1, timeout: 500 });
       }).toPass();
-      expect(await page.evaluate(() => window.scrollY)).toBe(scrollY);
+      expect(await scrolled(page)).toEqual(before);
       await expectInsideViewport(page, listbox);
 
       // The last weapon, just above "Other…"
@@ -174,6 +187,25 @@ for (const viewport of [
       await page.keyboard.press('End');
       await focusedInView(options.last());
       await expectInsideViewport(page, page.getByRole('listbox'));
+    });
+
+    // The field sits just above the dialog's edge: the one line that says it loads would fit below
+    test('aberta perto do fim da tela enquanto carrega, a lista cheia não fica espremida', async ({
+      page,
+      user: _,
+    }) => {
+      const release = await holdItems(page);
+      const trigger = await showWeaponField(page, 'bottom');
+      await trigger.focus();
+      await page.keyboard.press('Enter');
+      const listbox = page.getByRole('listbox');
+      await expect(page.getByRole('option')).toHaveText(['Loading…']);
+      await expectInsideViewport(page, listbox);
+
+      release();
+      await expect(page.getByRole('option', { name: 'Whip' })).toBeAttached();
+      await expectInsideViewport(page, listbox);
+      expect((await listbox.boundingBox())!.height).toBeGreaterThan(200);
     });
 
     // Typing your own weapon needs no catalog: while the app tries again, "Other…" is there
@@ -275,16 +307,13 @@ for (const viewport of [
       await expectInsideViewport(page, listbox);
     });
 
-    test('perto do fim da tela, abrir com o ponteiro não rola a página', async ({
-      page,
-      user: _,
-    }) => {
+    test('perto do fim da tela, abrir com o ponteiro não rola nada', async ({ page, user: _ }) => {
       const trigger = await showWeaponField(page, 'bottom');
-      const scrollY = await page.evaluate(() => window.scrollY);
+      const before = await scrolled(page);
       await trigger.click();
       await expect(page.getByRole('option').first()).toBeFocused();
       await expectInsideViewport(page, page.getByRole('listbox'));
-      expect(await page.evaluate(() => window.scrollY)).toBe(scrollY);
+      expect(await scrolled(page)).toEqual(before);
     });
   });
 }
