@@ -121,13 +121,14 @@ function SelectScrollDownButton({
 }
 
 /**
- * A finger outside the list closes it on the way down, and the page takes presses again at once: the
+ * A finger or a pen outside the list closes it on the way down, and the page takes presses again at once: the
  * click the browser sends as the finger lifts would land on whatever is under it (a die rolled, or
- * the field itself, which opened the list again). That one press is dropped. The next press, or a
- * drag that never becomes a click, ends the wait.
+ * the field itself, which opened the list again). That one press is dropped. The next press or key,
+ * or a drag that never becomes a click, ends the wait.
  */
 function dropPressUnderFinger() {
   const presses = ['mousedown', 'mouseup', 'click'] as const;
+  const ends = ['pointerdown', 'pointercancel', 'keydown'] as const;
   const drop = (event: Event) => {
     event.preventDefault();
     event.stopPropagation();
@@ -135,12 +136,10 @@ function dropPressUnderFinger() {
   };
   const stop = () => {
     for (const type of presses) window.removeEventListener(type, drop, true);
-    window.removeEventListener('pointerdown', stop, true);
-    window.removeEventListener('pointercancel', stop, true);
+    for (const type of ends) window.removeEventListener(type, stop, true);
   };
   for (const type of presses) window.addEventListener(type, drop, true);
-  window.addEventListener('pointerdown', stop, true);
-  window.addEventListener('pointercancel', stop, true);
+  for (const type of ends) window.addEventListener(type, stop, true);
 }
 
 const OPTIONS = '[role="option"]:not([data-disabled])';
@@ -179,8 +178,18 @@ class KeepFocusedOptionInPlace extends React.Component<KeepFocusedOptionInPlaceP
   ) {
     const viewport = this.props.viewport.current;
     if (before && viewport && !before.option!.isConnected) {
-      const left = viewport.querySelectorAll<HTMLElement>(OPTIONS);
-      left[Math.min(Math.max(before.index, 0), left.length - 1)]?.focus();
+      const focusNeighbor = () => {
+        const left = viewport.querySelectorAll<HTMLElement>(OPTIONS);
+        left[Math.min(Math.max(before.index, 0), left.length - 1)]?.focus();
+      };
+      focusNeighbor();
+      // When the one that left was the selected one, Radix then focuses the list itself
+      setTimeout(() => {
+        const focused = document.activeElement;
+        if (focused?.getAttribute('role') === 'listbox' && focused.contains(viewport)) {
+          focusNeighbor();
+        }
+      });
       return;
     }
     const after = this.focusedOption();
@@ -223,7 +232,8 @@ function SelectContent({
         onPointerDownOutside={(event) => {
           onPointerDownOutside?.(event);
           if (event.defaultPrevented) return;
-          if (event.detail.originalEvent.pointerType === 'touch') dropPressUnderFinger();
+          const { pointerType } = event.detail.originalEvent;
+          if (pointerType === 'touch' || pointerType === 'pen') dropPressUnderFinger();
         }}
         {...props}
       >

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './select';
@@ -274,6 +274,38 @@ describe('Select: toque fora da lista', () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
+  it('a caneta também só fecha a lista', async () => {
+    const onClick = vi.fn();
+    render(
+      <>
+        {field()}
+        <button onClick={onClick}>Roll</button>
+      </>,
+    );
+    await openList();
+    await new Promise((resolve) => setTimeout(resolve));
+    fireEvent.pointerDown(document.documentElement, { pointerType: 'pen' });
+    fireEvent.click(screen.getByText('Roll'));
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it('um toque sem clique não engole o Enter seguinte num botão', async () => {
+    const onClick = vi.fn();
+    render(
+      <>
+        {field()}
+        <button onClick={onClick}>Roll</button>
+      </>,
+    );
+    await openList();
+    await new Promise((resolve) => setTimeout(resolve));
+    fireEvent.pointerDown(document.documentElement, { pointerType: 'touch' });
+    fireEvent.keyDown(screen.getByText('Roll'), { key: 'Enter' });
+    // What the browser sends for Enter on a button
+    fireEvent.click(screen.getByText('Roll'));
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
   it('um toque que não virou clique (arrastar) não engole o toque seguinte', async () => {
     const onClick = vi.fn();
     render(
@@ -313,5 +345,24 @@ describe('Select: a opção com foco sai da lista aberta', () => {
 
     rerender(left(['One']));
     expect(screen.getByRole('option', { name: 'One' })).toHaveFocus();
+  });
+
+  it('também quando a que sai é a escolhida, que é a que tem foco ao abrir', async () => {
+    const picked = (names: string[]) => (
+      <SelectField
+        aria-label="Pick"
+        value="Two"
+        onValueChange={vi.fn()}
+        options={options.filter((option) => names.includes(option.value))}
+      />
+    );
+    const { rerender } = render(picked(['One', 'Two', 'Three', 'Four']));
+    openAndPress();
+    await waitFor(() => expect(screen.getByRole('option', { name: 'Two' })).toHaveFocus());
+
+    rerender(picked(['One', 'Three', 'Four']));
+    // Radix answers a selected option that leaves by focusing the list itself, a moment later
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+    expect(screen.getByRole('option', { name: 'Three' })).toHaveFocus();
   });
 });
