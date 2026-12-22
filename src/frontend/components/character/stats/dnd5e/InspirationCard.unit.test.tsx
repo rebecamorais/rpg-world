@@ -56,7 +56,7 @@ describe('InspirationCard', () => {
   it.each([
     ['2014', 'Inspiration', /advantage on that roll/],
     [undefined, 'Inspiration', /advantage on that roll/],
-    ['2024', 'Heroic Inspiration', /reroll it/],
+    ['2024', 'Heroic Inspiration', /reroll it.*player character in your group who lacks it/],
   ] as const)('edição %s: nome e texto', async (edition, name, rule) => {
     renderCard({ edition });
     expect(screen.getByRole('heading', { name })).toBeInTheDocument();
@@ -99,7 +99,10 @@ describe('InspirationCard', () => {
     sheet.readOnly = true;
     renderCard({ inspiration });
     const label = screen.getByRole('checkbox').closest('label')!;
-    expect(label.querySelectorAll('svg.lucide-check')).toHaveLength(n);
+    const checks = label.querySelectorAll('svg.lucide-check');
+    expect(checks).toHaveLength(n);
+    // Forced colors drop the box's fill: the check takes the system's text color there
+    for (const check of checks) expect(check).toHaveClass('forced-colors:text-[CanvasText]');
   });
 });
 

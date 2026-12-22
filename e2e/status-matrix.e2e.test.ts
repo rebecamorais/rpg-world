@@ -31,8 +31,9 @@ const CASTER = {
   hpCurrent: 41,
   spellcastingSystem: 'slots',
   spellSlots: { '1': { max: 4, used: 1 }, '2': { max: 3, used: 3 } },
+  inspiration: false,
 };
-const MARTIAL = { class: 'fighter', level: 3, hpMax: 28, hpCurrent: 20 };
+const MARTIAL = { class: 'fighter', level: 3, hpMax: 28, hpCurrent: 20, inspiration: false };
 
 const SHEETS = (['2014', '2024'] as const).flatMap((edition) => [
   { edition, caster: true, label: `conjurador de ${edition}`, updates: { ...CASTER, edition } },
@@ -40,7 +41,8 @@ const SHEETS = (['2014', '2024'] as const).flatMap((edition) => [
     edition,
     caster: false,
     label: `não conjurador de ${edition}`,
-    updates: { ...MARTIAL, edition },
+    // One marked, for the GM to read
+    updates: { ...MARTIAL, edition, inspiration: edition === '2024' },
   },
 ]);
 
@@ -214,7 +216,12 @@ for (const [name, viewport] of Object.entries(SCREENS) as [
             role === 'gm' ? 0 : 1,
           );
 
-          if (role === 'gm') await expectNothingToEdit(main);
+          if (role === 'gm') {
+            await expectNothingToEdit(main);
+            const mark = page.locator('#sheet-inspiration').getByRole('checkbox');
+            await expect(mark).toBeChecked({ checked: sheet.updates.inspiration });
+            await expect(mark).toBeDisabled();
+          }
           await expectOrder(page, expectedOrder(name, role, sheet.caster), {
             oneColumn: name !== 'desktop',
           });

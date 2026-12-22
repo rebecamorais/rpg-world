@@ -61,7 +61,7 @@ export function InspirationCard() {
                   name="Check"
                   size={12}
                   strokeWidth={3}
-                  className="text-background pointer-events-none absolute inset-0 m-auto"
+                  className="text-background pointer-events-none absolute inset-0 m-auto forced-colors:text-[CanvasText]"
                   aria-hidden="true"
                 />
               )}

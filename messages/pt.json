@@ -919,7 +919,7 @@
     "spellSlotsBack": "Espaços de magia voltam",
     "spellPointsBack": "Pontos de magia voltam",
     "heroicInspirationGain": "Humano: marque a Inspiração Heroica que você ganhou",
-    "heroicInspirationAlready": "Humano: você já tem Inspiração Heroica. A nova se perde, a menos que você a dê a um personagem jogador que não tem",
+    "heroicInspirationAlready": "Humano: você já tem Inspiração Heroica. A nova se perde, a menos que você a dê a um personagem jogador do seu grupo que não tem",
     "recover": "Recuperar",
     "recoverHint": "Aplica de uma vez o que volta sozinho. O resto continua na lista.",
     "recovered": "{title}: recuperado",
@@ -1236,7 +1236,7 @@
     "name2014": "Inspiração",
     "name2024": "Inspiração Heroica",
     "hint2014": "Gaste ao fazer uma jogada de ataque, salvaguarda ou teste de atributo para ter vantagem nela. Ou ceda a sua a outro personagem jogador que fez algo marcante para a história. Não acumula: ou você tem, ou não tem.",
-    "hint2024": "Gaste logo depois de rolar qualquer dado para rolar de novo; vale o novo resultado. Não acumula: se ganhar outra já tendo, ela se perde, a menos que você escolha dá-la a um personagem jogador que não tem.",
+    "hint2024": "Gaste logo depois de rolar qualquer dado para rolar de novo; vale o novo resultado. Não acumula: se ganhar outra já tendo, ela se perde, a menos que você escolha dá-la a um personagem jogador do seu grupo que não tem.",
     "have": "Tenho",
     "haveLabel": "Tenho {name}"
   },

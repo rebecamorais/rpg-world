@@ -415,7 +415,7 @@ describe('RestChecklist', () => {
       await openLongRest({ edition: '2024', race: 'human', inspiration: true });
       expect(
         screen.getByText(
-          'Human: you already have Heroic Inspiration. The new one is lost unless you give it to a player character who lacks it',
+          'Human: you already have Heroic Inspiration. The new one is lost unless you give it to a player character in your group who lacks it',
         ),
       ).toBeInTheDocument();
     });
