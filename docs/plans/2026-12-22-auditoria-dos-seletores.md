@@ -56,4 +56,4 @@ App compilado, banco de teste, Chromium do Playwright. Um roteiro temporário ab
 | D3  | Demora e falha conferidas; **teclado virtual não testado**                                                                                      |
 | D4  | Filtros combinados e destino da rolagem no `select.mobile`; equipamento em `inventory`; espaço de magia em `battle-spells`                      |
 | D5  | Escolhas múltiplas e limite da classe em `character-creation-class`; propriedades e efeitos em `homebrew` e `homebrew-spells`. Nada mudou neles |
-| D6  | Cada correção com reprodução anterior e teste; o antes e o depois estão no PR                                                                   |
+| D6  | Cada correção com reprodução anterior e teste de regressão; as capturas de antes e depois ficaram com a dona                                    |
