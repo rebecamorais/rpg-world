@@ -136,3 +136,12 @@ Visto como uma falha de `language.e2e.test.ts:30` na #414: o "15" digitado no ca
 - **O que o `hydrated()` do #432 cobre:** só o botão de expandir; ele não espera a animação, então não cobre este caso.
 - **Correção:** depois do toque que expande, o teste espera o botão virar "Collapse" e a animação do card terminar (`getAnimations({ subtree: true })` e `finished`), sem espera fixa e sem repetição.
 - **Medida:** não consegui reproduzir a falha na máquina local. Com o código antigo: 40 de 40 numa CPU, 57 de 60 com três processos queimando CPU (as 3 falhas foram `hydrated()` esgotando 5 s, outro sintoma de falta de CPU), 50 de 50 com a CPU 4 vezes mais lenta pelo CDP. Com a correção: 50 de 50 na mesma condição. A taxa de antes não foi medida; a causa vem do trace do CI.
+
+## "Forget spell" com o card ainda abrindo (22/12)
+
+`spells.e2e.test.ts` ("aprende, prepara e esquece uma magia") falhou na primeira tentativa do CI do #476 (job e2e 3/3) e passou na segunda. A mudança do #476 (textos em pt) não tem relação.
+
+- **Sintoma:** o clique em "Forget spell" termina sem erro, e a confirmação nunca aparece.
+- **Causa (reproduzida):** é a mesma animação do caso de 19/12. Para alcançar o botão, o Playwright rola por dentro a caixa do texto ainda meio fechada. Ao crescer, a caixa desfaz essa rolagem e o botão desce até uns 300 px em 200 ms. Se ele sai de baixo do mouse entre o `mousedown` e o `mouseup`, o navegador entrega o `click` ao card, não ao botão. É corrida do teste: uma pessoa não alcança o botão antes de o card abrir.
+- **Correção:** `cardOpened(card)`, em `e2e/support/fixtures.ts`, espera o botão virar "Collapse" e as transições do card terminarem. Os dois testes que tocam dentro do card recém-aberto a usam.
+- **Medida:** com a animação 10 vezes mais lenta e 400 ms entre apertar e soltar o mouse, o diálogo não abriu em 12 de 32 tentativas sem a espera e em 0 de 32 com ela. Em velocidade normal a falha não se repetiu na máquina local. O trace do CI não foi aberto: o sintoma é o mesmo, mas a ligação com aquela falha é por dedução.

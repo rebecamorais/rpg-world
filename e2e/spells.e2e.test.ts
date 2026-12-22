@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 
-import { characterUrl, createCharacter, expect, test } from './support/fixtures';
+import { cardOpened, characterUrl, createCharacter, expect, test } from './support/fixtures';
 
 /**
  * Closes the catalog from the keyboard and waits for its focus to return to Add Spell. The dialog
@@ -40,6 +40,7 @@ test('aprende, prepara e esquece uma magia', async ({ page, user: _ }) => {
   await expect(page.getByText('1 prepared')).toBeVisible();
 
   await fireball.getByRole('button', { name: /Expand Fireball/ }).click();
+  await cardOpened(fireball);
   await fireball.getByRole('button', { name: 'Forget spell' }).click();
   // Forgetting asks first; learning and preparing don't
   await page.getByRole('alertdialog').getByRole('button', { name: 'Forget', exact: true }).click();

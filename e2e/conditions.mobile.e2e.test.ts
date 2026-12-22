@@ -1,4 +1,11 @@
-import { characterUrl, createCharacter, expect, hydrated, test } from './support/fixtures';
+import {
+  cardOpened,
+  characterUrl,
+  createCharacter,
+  expect,
+  hydrated,
+  test,
+} from './support/fixtures';
 
 test('o toque na condição de uma magia abre o popover, e o toque fora fecha', async ({
   page,
@@ -13,12 +20,8 @@ test('o toque na condição de uma magia abre o popover, e o toque fora fecha', 
 
   const card = page.getByRole('article', { name: /Hold Person/ });
   await (await hydrated(card.getByRole('button', { name: /Expand Hold Person/ }))).tap();
-  // The text slides down while the card opens (a 200 ms grid transition). A tap on the condition
-  // before it lands runs through to the card's own toggle underneath and closes the card again
-  await expect(card.getByRole('button', { name: /Collapse Hold Person/ })).toBeAttached();
-  await card.evaluate((element) =>
-    Promise.all(element.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => {}))),
-  );
+  // A tap on the condition before the text stops moving falls on the card's toggle and closes it
+  await cardOpened(card);
   await card.locator('p').getByRole('button', { name: 'Paralyzed, condition' }).tap();
 
   const popover = page.getByRole('dialog');
