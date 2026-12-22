@@ -29,7 +29,7 @@
       },
       "extra-attack": {
         "name": "Ataque Extra",
-        "description": "Durante o seu turno, sempre que executar a ação {@action Attack||Atacar}, você pode realizar dois ataques em vez de um."
+        "description": "A partir do 5º nível, sempre que executar a ação {@action Attack||Atacar} no seu turno, você pode realizar dois ataques em vez de um."
       },
       "fast-movement": {
         "name": "Movimento Rápido",
@@ -135,7 +135,7 @@
     "features": {
       "bardic-inspiration": {
         "name": "Inspiração de Bardo",
-        "description": "Você pode inspirar os outros por meio da música ou das palavras. Para isso, no seu turno, deve usar uma ação bônus para escolher uma criatura que não seja você mesmo, que esteja a no máximo 18 metros [60 pés] de distância, e que seja capaz de ouvi-lo. Essa criatura ganha 1{@dice d6} de Inspiração Bárdica.\nUma vez durante os próximos 10 minutos, essa criatura poderá jogar o d6 e adicionar o resultado a qualquer teste de atributo, salvaguarda ou jogada de ataque que realizar. Ela pode jogar o {@dice d20} antes de decidir se usará o dado de Inspiração Bárdica, mas precisa decidir antes de o DM dizer se a jogada foi bem-sucedida ou não. Uma vez que o dado de Inspiração Bárdica tenha sido jogado, ele será gasto. Uma criatura pode ganhar apenas um dado de Inspiração Bárdica por vez.\nVocê pode usar esta característica uma quantidade de vezes igual ao seu modificador de Carisma (uma vez, no mínimo). Você recupera todos os usos ao final de um descanso longo.\nSeu dado de Inspiração Bárdica muda quando você alcança certos níveis nesta classe. O dado se torna 1{@dice d8} no 5º nível, 1{@dice d10} no 10º e 1{@dice d12} no 15º nível."
+        "description": "Você pode inspirar os outros por meio da música ou das palavras. Para isso, no seu turno, deve usar uma ação bônus para escolher uma criatura que não seja você mesmo, que esteja a no máximo 18 metros [60 pés] de distância, e que seja capaz de ouvi-lo. Essa criatura ganha 1{@dice d6} de Inspiração Bárdica.\nUma vez durante os próximos 10 minutos, essa criatura poderá jogar o d6 e adicionar o resultado a qualquer teste de atributo, salvaguarda ou jogada de ataque que realizar. Ela pode jogar o {@dice d20} antes de decidir se usará o dado de Inspiração Bárdica, mas precisa decidir antes de o mestre dizer se a jogada foi bem-sucedida ou não. Uma vez que o dado de Inspiração Bárdica tenha sido jogado, ele será gasto. Uma criatura pode ganhar apenas um dado de Inspiração Bárdica por vez.\nVocê pode usar esta característica uma quantidade de vezes igual ao seu modificador de Carisma (uma vez, no mínimo). Você recupera todos os usos ao final de um descanso longo.\nSeu dado de Inspiração Bárdica muda quando você alcança certos níveis nesta classe. O dado se torna 1{@dice d8} no 5º nível, 1{@dice d10} no 10º e 1{@dice d12} no 15º nível."
       },
       "spellcasting": {
         "name": "Conjuração",
@@ -257,7 +257,7 @@
           },
           "peerless-skill": {
             "name": "Perícia Inigualável",
-            "description": "A partir do 14º nível, ao fazer um teste de atributo, você pode gastar um uso de Inspiração de Bardo. Jogue um dado de Inspiração de Bardo e adicione o número obtido ao resultado do seu teste de atributo. Você pode gastar o dado de Inspiração de Bardo depois de jogar o d20 para o teste de atributo, mas antes que o DM diga se foi bem-sucedido ou não."
+            "description": "A partir do 14º nível, ao fazer um teste de atributo, você pode gastar um uso de Inspiração de Bardo. Jogue um dado de Inspiração de Bardo e adicione o número obtido ao resultado do seu teste de atributo. Você pode gastar o dado de Inspiração de Bardo depois de jogar o d20 para o teste de atributo, mas antes que o mestre diga se foi bem-sucedido ou não."
           }
         }
       }
@@ -313,7 +313,7 @@
       },
       "divine-intervention": {
         "name": "Intervenção Divina",
-        "description": "A partir do 10º nível, em momentos de grande necessidade, você pode invocar sua divindade para intervir a seu favor.\nIsso requer o uso de uma ação. Descreva a ajuda que está buscando, e jogue um dado percentual. Se você tirar um número menor ou igual ao seu nível de clérigo, sua divindade intervirá. O DM escolhe a natureza da intervenção, porém o mais apropriado seria um efeito semelhante ao de qualquer uma das magias de clérigo ou de domínio. Caso sua divindade lhe conceda uma intervenção, você perde a capacidade de usar esta característica pelos próximos 7 dias. Caso contrário, pode usá-la novamente após um descanso longo.\nNo 20º nível, seu clamor por uma intervenção é automaticamente bem-sucedido, dispensando a jogada de dado."
+        "description": "A partir do 10º nível, em momentos de grande necessidade, você pode invocar sua divindade para intervir a seu favor.\nIsso requer o uso de uma ação. Descreva a ajuda que está buscando, e jogue um dado percentual. Se você tirar um número menor ou igual ao seu nível de clérigo, sua divindade intervirá. O mestre escolhe a natureza da intervenção, porém o mais apropriado seria um efeito semelhante ao de qualquer uma das magias de clérigo ou de domínio. Caso sua divindade lhe conceda uma intervenção, você perde a capacidade de usar esta característica pelos próximos 7 dias. Caso contrário, pode usá-la novamente após um descanso longo.\nNo 20º nível, seu clamor por uma intervenção é automaticamente bem-sucedido, dispensando a jogada de dado."
       },
       "destroy-undead-cr-2": {
         "name": "Destruir Mortos-Vivos (ND 2)",
@@ -477,7 +477,7 @@
           },
           "land-s-stride": {
             "name": "Caminho da Floresta",
-            "description": "A partir do 6º nível, mover-se através de {@quickref difficult terrain||3||terreno difícil} não-mágico não te custará nenhum movimento extra. Você também pode passar através de plantas não-mágicas sem ser atrasado por elas e sem sofrer dano delas se elas tiverem espinhos, espinhas ou perigos similares.\nAlém disso, você tem vantagem em testes de resistência contra plantas criadas magicamente ou manipuladas para impedir movimentação, como as criadas pela magia {@spell entangle||Emaranhar}."
+            "description": "A partir do 6º nível, mover-se através de {@quickref difficult terrain||3||terreno difícil} não-mágico não te custará nenhum movimento extra. Você também pode passar através de plantas não-mágicas sem ser atrasado por elas e sem sofrer dano delas se elas tiverem espinhos, espinhas ou perigos similares.\nAlém disso, você tem vantagem em salvaguardas contra plantas criadas magicamente ou manipuladas para impedir movimentação, como as criadas pela magia {@spell entangle||Emaranhar}."
           },
           "nature-s-ward": {
             "name": "Proteção Natural",
@@ -523,7 +523,7 @@
       },
       "extra-attack": {
         "name": "Ataque Extra",
-        "description": "Durante o seu turno, sempre que executar a ação {@action Attack||Atacar}, você pode realizar dois ataques em vez de um.\nA quantidade de ataques aumenta para três quando você alcança o 11º nível e para quatro quando alcança o 20º nível."
+        "description": "A partir do 5º nível, sempre que executar a ação {@action Attack||Atacar} no seu turno, você pode realizar dois ataques em vez de um.\nA quantidade de ataques aumenta para três quando você alcança o 11º nível e para quatro quando alcança o 20º nível."
       },
       "ability-score-improvement-6": {
         "name": "Aumento no Valor de Atributo",
@@ -539,7 +539,7 @@
       },
       "indomitable": {
         "name": "Indomável",
-        "description": "A partir do 9º nível, você pode jogar de novo um teste de resistência que falhou. Se o fizer, você deve usar o novo valor e não pode usar essa característica de novo antes de terminar um descanso longo.\nVocê pode usar esta característica duas vezes entre descansos longos quando chegar no 13º nível e três vezes entre descansos longos quando chegar no 17º nível."
+        "description": "A partir do 9º nível, você pode jogar de novo uma salvaguarda em que falhou. Se o fizer, você deve usar o novo valor e não pode usar essa característica de novo antes de terminar um descanso longo.\nVocê pode usar esta característica duas vezes entre descansos longos quando chegar no 13º nível e três vezes entre descansos longos quando chegar no 17º nível."
       },
       "martial-archetype-feature-10": {
         "name": "Característica de Arquétipo Marcial",
@@ -648,7 +648,7 @@
       },
       "ki": {
         "name": "Ki",
-        "description": "A partir do 2º nível, seu treinamento permite que você utilize o poder místico do ki. Seu acesso a essa energia é representado por um número de pontos de ki. Seu nível de Monge determina o número de pontos possuídos, então um monge de 2º nível possui 2 pontos de ki, um monge de 16º nível possui 16.\nVocê pode usar esses pontos para ativar diversas características de ki. Você começa com três características: Torrente de Golpes, Defesa Paciente e Passos do Vento. Você aprende mais características de ki conforme ganha níveis nesta classe.\nAo usar um ponto de ki, ele ficará gasto até que você complete um descanso curto ou longo, após o que você recupera todos os pontos gastos. É preciso meditar por pelo menos 30 minutos durante o período de descanso para recuperar seus pontos de ki.\nAlgumas características de ki exigem que seu alvo realize uma salvaguarda para evitar seus efeitos. A CD desses testes é calculada da seguinte forma:\nCD para evitar os efeitos do seu ki = 8 + seu bônus de proficiência + seu modificador de Sabedoria\nTorrente de Golpes. Imediatamente após você realizar a ação de {@action Attack||Ataque} no seu turno, você pode gastar 1 ponto de chi para realizar dois golpes desarmados com uma ação bônus.\nDefesa Paciente. Você pode usar 1 ponto de ki para executar a ação {@action Dodge||Esquivar} como sua ação bônus do turno.\nPassos do Vento. Você pode gastar 1 ponto de ki para executar a ação {@action Disengage||Desengajar} ou {@action Dash||Correr} como sua ação bônus do turno. Sua distância de salto é dobrada."
+        "description": "A partir do 2º nível, seu treinamento permite que você utilize o poder místico do ki. Seu acesso a essa energia é representado por um número de pontos de ki. Seu nível de Monge determina o número de pontos possuídos, então um monge de 2º nível possui 2 pontos de ki, um monge de 16º nível possui 16.\nVocê pode usar esses pontos para ativar diversas características de ki. Você começa com três características: Torrente de Golpes, Defesa Paciente e Passos do Vento. Você aprende mais características de ki conforme ganha níveis nesta classe.\nAo usar um ponto de ki, ele ficará gasto até que você complete um descanso curto ou longo, após o que você recupera todos os pontos gastos. É preciso meditar por pelo menos 30 minutos durante o período de descanso para recuperar seus pontos de ki.\nAlgumas características de ki exigem que seu alvo realize uma salvaguarda para evitar seus efeitos. A CD desses testes é calculada da seguinte forma:\nCD para evitar os efeitos do seu ki = 8 + seu bônus de proficiência + seu modificador de Sabedoria\nTorrente de Golpes. Imediatamente após você realizar a ação de {@action Attack||Ataque} no seu turno, você pode gastar 1 ponto de ki para realizar dois golpes desarmados com uma ação bônus.\nDefesa Paciente. Você pode usar 1 ponto de ki para executar a ação {@action Dodge||Esquivar} como sua ação bônus do turno.\nPassos do Vento. Você pode gastar 1 ponto de ki para executar a ação {@action Disengage||Desengajar} ou {@action Dash||Correr} como sua ação bônus do turno. Sua distância de salto é dobrada."
       },
       "unarmored-movement": {
         "name": "Movimento sem Armadura",
@@ -672,7 +672,7 @@
       },
       "extra-attack": {
         "name": "Ataque Extra",
-        "description": "Durante o seu turno, sempre que executar a ação {@action Attack||Atacar}, você pode realizar dois ataques em vez de um."
+        "description": "A partir do 5º nível, sempre que executar a ação {@action Attack||Atacar} no seu turno, você pode realizar dois ataques em vez de um."
       },
       "stunning-strike": {
         "name": "Golpe Atordoante",
@@ -720,7 +720,7 @@
       },
       "diamond-soul": {
         "name": "Alma de Diamante",
-        "description": "A partir do 14º nível, sua maestria do chi concede a você proficiência em todos os testes de resistência.\nAlém disso, toda vez que você realizar um teste de resistência e falha, você pode gastar 1 ponto de chi para jogar novamente e ficar com o segundo resultado."
+        "description": "A partir do 14º nível, sua maestria do ki concede a você proficiência em todas as salvaguardas.\nAlém disso, toda vez que você realizar uma salvaguarda e falhar, você pode gastar 1 ponto de ki para jogar novamente e ficar com o segundo resultado."
       },
       "timeless-body": {
         "name": "Corpo Atemporal",
@@ -736,7 +736,7 @@
       },
       "empty-body": {
         "name": "Corpo Vazio",
-        "description": "A partir do 18º nível, você pode usar sua ação para gastar 4 pontos de chi e ficar {@condition invisible||invisível} por 1 minuto. Durante esse tempo, você também adquire resistência a todos os danos, exceto dano de energia.\nAlém disso, você pode gastar 8 pontos de chi para conjurar a magia {@spell astral projection||Projeção Astral}, sem precisar de componentes materiais. Quando o fizer, você não pode levar qualquer outra criatura com você."
+        "description": "A partir do 18º nível, você pode usar sua ação para gastar 4 pontos de ki e ficar {@condition invisible||invisível} por 1 minuto. Durante esse tempo, você também adquire resistência a todos os danos, exceto dano de energia.\nAlém disso, você pode gastar 8 pontos de ki para conjurar a magia {@spell astral projection||Projeção Astral}, sem precisar de componentes materiais. Quando o fizer, você não pode levar qualquer outra criatura com você."
       },
       "ability-score-improvement-19": {
         "name": "Aumento no Valor de Atributo",
@@ -811,7 +811,7 @@
       },
       "sacred-oath": {
         "name": "Juramento Sagrado",
-        "description": "No 3º nível, você realiza um voto que o marca como um paladino para sempre. Até esse momento, você seguia em um estágio preparatório, trilhando seu caminho, mas ainda não consagrado a ele. Agora você deve escolher um juramento, como o Juramento da Devoção.\nSua escolha garante a você características no 3º nível e novamente no 7º, 15º e 20º níveis, incluindo Canalizar Divindade e magias de juramento.\nMagias de Juramento. Cada juramento possui uma lista de magias que você obtém do juramento. Uma vez obtida uma magia de juramento, ela sempre estará preparada e não contará para o número de magias que você pode preparar por dia.\nSe você ganhar uma magia de juramento que não aparece na lista de magias de paladino, a magia continua sendo uma magia de paladino para você.\nCanalizar Divindade. Seu juramento permite que você canalize energia divina como fonte de efeitos mágicos. Cada opção do Canalizar Divindade fornecida pelo seu juramento explica como usá-la.\nQuando você usa Canalizar Divindade, você escolhe qual opção usar. Você deve então terminar um descanso curto ou longo para usar o Canalizar Divindade novamente.\nAlguns efeitos do Canalizar Divindade requerem testes de resistência. Quando você usa tal efeito desta classe, a CD é igual a sua salvaguarda de feitiço de paladino.\nQuebrando seu Juramento. Um paladino tenta manter os mais elevados padrões de conduta, embora até os mais virtuosos falhem. Às vezes, o caminho da retidão prova-se muito exigente. Em alguns casos, uma situação exige a escolha entre o menor de dois males. Em outras, o calor da emoção faz o paladino transgredir seu juramento.\nUm paladino que quebre o seu voto geralmente busca a absolvição de um clérigo que compartilhe da sua fé, ou de outro paladino da mesma ordem. O paladino desgraçado deverá fazer vigília e orações durante uma noite, como prova de penitência, ou realizar um ato de remissão semelhante. Após cumprido o ritual de confissão e perdão, o paladino se renova.\nCaso um paladino viole deliberadamente o seu juramento e não mostre sinais de arrependimento, as consequências podem ser mais graves. De acordo com o julgamento do DM, um paladino impenitente pode ser forçado a abandonar sua classe e adotar uma nova."
+        "description": "No 3º nível, você realiza um voto que o marca como um paladino para sempre. Até esse momento, você seguia em um estágio preparatório, trilhando seu caminho, mas ainda não consagrado a ele. Agora você deve escolher um juramento, como o Juramento da Devoção.\nSua escolha garante a você características no 3º nível e novamente no 7º, 15º e 20º níveis, incluindo Canalizar Divindade e magias de juramento.\nMagias de Juramento. Cada juramento possui uma lista de magias que você obtém do juramento. Uma vez obtida uma magia de juramento, ela sempre estará preparada e não contará para o número de magias que você pode preparar por dia.\nSe você ganhar uma magia de juramento que não aparece na lista de magias de paladino, a magia continua sendo uma magia de paladino para você.\nCanalizar Divindade. Seu juramento permite que você canalize energia divina como fonte de efeitos mágicos. Cada opção do Canalizar Divindade fornecida pelo seu juramento explica como usá-la.\nQuando você usa Canalizar Divindade, você escolhe qual opção usar. Você deve então terminar um descanso curto ou longo para usar o Canalizar Divindade novamente.\nAlguns efeitos do Canalizar Divindade requerem salvaguardas. Quando você usa tal efeito desta classe, a CD é igual a sua salvaguarda de feitiço de paladino.\nQuebrando seu Juramento. Um paladino tenta manter os mais elevados padrões de conduta, embora até os mais virtuosos falhem. Às vezes, o caminho da retidão prova-se muito exigente. Em alguns casos, uma situação exige a escolha entre o menor de dois males. Em outras, o calor da emoção faz o paladino transgredir seu juramento.\nUm paladino que quebre o seu voto geralmente busca a absolvição de um clérigo que compartilhe da sua fé, ou de outro paladino da mesma ordem. O paladino desgraçado deverá fazer vigília e orações durante uma noite, como prova de penitência, ou realizar um ato de remissão semelhante. Após cumprido o ritual de confissão e perdão, o paladino se renova.\nCaso um paladino viole deliberadamente o seu juramento e não mostre sinais de arrependimento, as consequências podem ser mais graves. De acordo com o julgamento do mestre, um paladino impenitente pode ser forçado a abandonar sua classe e adotar uma nova."
       },
       "ability-score-improvement-4": {
         "name": "Aumento no Valor de Atributo",
@@ -819,7 +819,7 @@
       },
       "extra-attack": {
         "name": "Ataque Extra",
-        "description": "Durante o seu turno, sempre que executar a ação {@action Attack||Atacar}, você pode realizar dois ataques em vez de um."
+        "description": "A partir do 5º nível, sempre que executar a ação {@action Attack||Atacar} no seu turno, você pode realizar dois ataques em vez de um."
       },
       "aura-of-protection": {
         "name": "Aura de Proteção",
@@ -944,7 +944,7 @@
       },
       "primeval-awareness": {
         "name": "Consciência Primitiva",
-        "description": "Começando no 3º nível, você pode usar sua ação e gastar um espaço de magia de guardião para focar sua consciência na região ao seu redor. Durante um minuto por círculo do espaço de magia gasto, você pode sentir se as criaturas a seguir estão presentes num raio de 1,5 quilômetros (ou a até 9 quilômetros, caso se trate do seu terreno favorito): aberrações, celestiais, dragões, feéricos, ínferos e mortos-vivos. Esta característica não revela a localização das criaturas ou o seu número."
+        "description": "Começando no 3º nível, você pode usar sua ação e gastar um espaço de magia de patrulheiro para focar sua consciência na região ao seu redor. Durante um minuto por círculo do espaço de magia gasto, você pode sentir se as criaturas a seguir estão presentes num raio de 1,5 quilômetros (ou a até 9 quilômetros, caso se trate do seu terreno favorito): aberrações, celestiais, dragões, feéricos, ínferos e mortos-vivos. Esta característica não revela a localização das criaturas ou o seu número."
       },
       "ability-score-improvement-4": {
         "name": "Aumento no Valor de Atributo",
@@ -952,7 +952,7 @@
       },
       "extra-attack": {
         "name": "Ataque Extra",
-        "description": "Durante o seu turno, sempre que executar a ação {@action Attack||Atacar}, você pode realizar dois ataques em vez de um."
+        "description": "A partir do 5º nível, sempre que executar a ação {@action Attack||Atacar} no seu turno, você pode realizar dois ataques em vez de um."
       },
       "favored-enemy-and-natural-explorer-improvements": {
         "name": "Melhorias de Inimigo Favorito e Explorador Natural",
@@ -1030,7 +1030,7 @@
           },
           "defensive-tactics": {
             "name": "Táticas Defensivas",
-            "description": "No 7º nível, você ganha uma das características a seguir, à sua escolha.\nEscapar de Hordas. Ataques de oportunidade contra você são feitos com desvantagem.\nDefesa Contra Ataques Múltiplos. Quando uma criatura atacá-lo, você ganha um bônus de +4 na sua CA contra todos os ataques subsequentes feitos por essa criatura no restante do turno.\nVontade de Aço. Você tem vantagem em testes de resistência contra ficar {@condition frightened||amedrontado}."
+            "description": "No 7º nível, você ganha uma das características a seguir, à sua escolha.\nEscapar de Hordas. Ataques de oportunidade contra você são feitos com desvantagem.\nDefesa Contra Ataques Múltiplos. Quando uma criatura atacá-lo, você ganha um bônus de +4 na sua CA contra todos os ataques subsequentes feitos por essa criatura no restante do turno.\nVontade de Aço. Você tem vantagem em salvaguardas contra ficar {@condition frightened||amedrontado}."
           },
           "multiattack": {
             "name": "Ataque Múltiplo",
@@ -1405,7 +1405,7 @@
     "features": {
       "arcane-recovery": {
         "name": "Recuperação Arcana",
-        "description": "Você aprendeu a recuperar sua energia mágica ao estudar seu livro de magias. Uma vez por dia, ao fim de um descanso curto, você pode recuperar espaços de magia gastos. Esses espaços devem ter um círculo combinado que equivale a menos da metade do seu nível de mago (arredondado para cima) e nenhum deles pode ser de 6º círculo ou superior.\nPor exemplo, caso você seja um mago de 4º nível, pode recuperar até dois espaços de magia. Você pode recuperar um espaço de magia de 2º círculo ou dois espaços de magia de 1º círculo."
+        "description": "Você aprendeu a recuperar sua energia mágica ao estudar seu livro de magias. Uma vez por dia, ao fim de um descanso curto, você pode recuperar espaços de magia gastos. Esses espaços devem ter um círculo combinado igual ou inferior à metade do seu nível de mago (arredondada para cima) e nenhum deles pode ser de 6º círculo ou superior.\nPor exemplo, caso você seja um mago de 4º nível, pode recuperar até dois espaços de magia. Você pode recuperar um espaço de magia de 2º círculo ou dois espaços de magia de 1º círculo."
       },
       "spellcasting": {
         "name": "Conjuração",

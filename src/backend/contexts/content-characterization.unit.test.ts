@@ -77,7 +77,7 @@ describe('content catalog characterization', () => {
         },
         "all pt": {
           "count": 658,
-          "sha256": "7ef3b47ffb818d7fbbaece36abc87b21f9604b0fd2268398f4de44c707d1311f",
+          "sha256": "6a9228045d46d57308882f4c93374b2c3136836c51fde210107e171cdd693dcf",
         },
         "all pt_BR": {
           "count": 658,
@@ -105,7 +105,7 @@ describe('content catalog characterization', () => {
         },
         "fire pt": {
           "count": 14,
-          "sha256": "8934541c94ba0c3388fcafba82b71d41c5981f586c018e1a3cdc2a699cf87e35",
+          "sha256": "882ee16d26b4b4377f1bfb8b2cadec6d9f1b3d6a548e97301cbbb581e0f551d8",
         },
         "fire pt_BR": {
           "count": 14,
@@ -121,7 +121,7 @@ describe('content catalog characterization', () => {
         },
         "fogo pt": {
           "count": 12,
-          "sha256": "2ad201dc72aab30126c2c60b464465a54d781d3e4f925d29e879ca3e4cdb89a6",
+          "sha256": "30f13b84f40103b1439d90ac9bcbadf326a2feaec68c7ccc1033cdfad25c9a13",
         },
         "keys __proto__": {
           "count": 3,
@@ -137,7 +137,7 @@ describe('content catalog characterization', () => {
         },
         "keys pt": {
           "count": 3,
-          "sha256": "3c2fa701506e0876d945e5c55fffbc9ee80eb10c7a48440b4ec32e0235ca53ea",
+          "sha256": "6ef53d4e9b5bec9ff271c2bea0eb798ad0fce0de1631d807e7fb32f8d76a3e02",
         },
         "keys pt_BR": {
           "count": 3,
@@ -165,7 +165,7 @@ describe('content catalog characterization', () => {
         },
         "wizard2024 pt": {
           "count": 218,
-          "sha256": "8bfec1772031b1bfd6d202c82d91fc9cfaa0255683bdcdaa37d95f0f24df0e87",
+          "sha256": "34fb0febd9da5fb989c9c426440732e08a42f1ec040b373754a7655c464708b9",
         },
         "wizard2024 pt_BR": {
           "count": 218,
@@ -377,7 +377,7 @@ describe('content catalog characterization', () => {
         },
         "2014 bard pt": {
           "count": 1,
-          "sha256": "1cd439a9384543d48daf37413ac892f4ca7e8cecc3200a6a274bf1c275b0d576",
+          "sha256": "16146b0e46e99b8fa171b93996c8ba0e7b12521f1b05080826381e724f484446",
         },
         "2014 bard pt_BR": {
           "count": 1,
@@ -405,7 +405,7 @@ describe('content catalog characterization', () => {
         },
         "2014 cleric pt": {
           "count": 1,
-          "sha256": "8cc9c7c172fac734b2ec9c67cc1088030355e702d0f8901ab4a9d8fdeaf279bb",
+          "sha256": "6fc7063d907aca612721a36dc12347abfed7cb0208890fde63d949fefaa57eda",
         },
         "2014 cleric pt_BR": {
           "count": 1,
@@ -461,7 +461,7 @@ describe('content catalog characterization', () => {
         },
         "2014 fighter pt": {
           "count": 1,
-          "sha256": "af2f12ef2649d9987f245f73beb907c76a5cc3b99faf462119458763ba742299",
+          "sha256": "76e52ee7ea574887227fa452904d5f43afe3c7ea464a5815ffe7162ec6fb5da7",
         },
         "2014 fighter pt_BR": {
           "count": 1,
@@ -489,7 +489,7 @@ describe('content catalog characterization', () => {
         },
         "2014 monk pt": {
           "count": 1,
-          "sha256": "61c7087714eacd3267510f22eff0be7be7f34c8bf7928f597211b674cdb7592d",
+          "sha256": "5f92c190fe32b1b5ef5c43380ba24d0a22db046abf0a7054403bf22a4a9ae16b",
         },
         "2014 monk pt_BR": {
           "count": 1,
@@ -525,7 +525,7 @@ describe('content catalog characterization', () => {
         },
         "2014 paladin pt": {
           "count": 1,
-          "sha256": "272470ddb2aa7cefacaa00f95fd181d578d04a3adfd2891f2473208ba7c1b5d8",
+          "sha256": "1c39159cfe3ae5657695f26b512c57e890866ab3ffa60a3cf4b6edd5048e5135",
         },
         "2014 paladin pt_BR": {
           "count": 1,
@@ -665,7 +665,7 @@ describe('content catalog characterization', () => {
         },
         "2014 wizard pt": {
           "count": 1,
-          "sha256": "864b04445d0c5678038a8059f9a3c0f97d5136716ef87111e47d49e1cefad687",
+          "sha256": "db6df0ec76b204c3f4f5897d368959d8f1202bec0121ba0602bee3cf8a0db2ab",
         },
         "2014 wizard pt_BR": {
           "count": 1,
@@ -973,7 +973,7 @@ describe('content catalog characterization', () => {
         },
         "2024 warlock pt": {
           "count": 1,
-          "sha256": "19c22100f171a6fa2d333b220053bc475e7363ced9656ef2707d518639caab4e",
+          "sha256": "07ca20e357a4783f04d0287a8251908e698ebdc699ffe12e514688a0e204b645",
         },
         "2024 warlock pt_BR": {
           "count": 1,
