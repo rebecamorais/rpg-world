@@ -918,6 +918,8 @@
     "hitDiceBack": "Recover {count, plural, one {# hit die} other {# hit dice}}",
     "spellSlotsBack": "Spell slots return",
     "spellPointsBack": "Spell points return",
+    "heroicInspirationGain": "Human: mark the Heroic Inspiration you gained",
+    "heroicInspirationAlready": "Human: you already have Heroic Inspiration. The new one is lost unless you give it to a player character who lacks it",
     "recover": "Recover",
     "recoverHint": "Applies at once what comes back by itself. The rest stays on the list.",
     "recovered": "{title}: recovered",

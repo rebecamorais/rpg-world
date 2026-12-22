@@ -233,4 +233,29 @@ describe('buildRestChecklist', () => {
     const items = buildRestChecklist({ ...base, rest: 'short', level: 5, hitDie: 8, boxes: [] });
     expect(items.some((i) => i.id === 'song-of-rest')).toBe(false);
   });
+
+  const long = { ...base, rest: 'long' as const, level: 1, hitDie: 10, boxes: [] };
+  const reminder = (input: Parameters<typeof buildRestChecklist>[0]) =>
+    buildRestChecklist(input).find((item) => item.id === 'heroic-inspiration');
+
+  it('descanso longo: lembra a Inspiração Heroica', () => {
+    expect(reminder({ ...long, heroicInspiration: 'gain' })).toEqual({
+      id: 'heroic-inspiration',
+      target: 'sheet-inspiration',
+      message: 'heroicInspirationGain',
+    });
+    expect(reminder({ ...long, heroicInspiration: 'already' })?.message).toBe(
+      'heroicInspirationAlready',
+    );
+    expect(reminder({ ...long, heroicInspiration: null })).toBeUndefined();
+  });
+
+  it('a Inspiração Heroica é o último item do descanso longo', () => {
+    const items = buildRestChecklist({ ...long, magic: 'slots', heroicInspiration: 'gain' });
+    expect(items.at(-1)?.id).toBe('heroic-inspiration');
+  });
+
+  it('descanso curto nunca lembra a Inspiração Heroica', () => {
+    expect(reminder({ ...long, rest: 'short', heroicInspiration: 'gain' })).toBeUndefined();
+  });
 });

@@ -8,6 +8,7 @@ import {
 import { CharacterClass } from '@frontend/types/spells';
 
 import {
+  isHumanSpecies,
   matchCharacterAlignment,
   matchCharacterBackground,
   matchCharacterClass,
@@ -69,6 +70,32 @@ describe('matchCharacterRace', () => {
 
   it.each([['Aasimar'], [''], [null]])('%s não está na lista', (text) => {
     expect(matchCharacterRace(text, raceLabelOf)).toBeNull();
+  });
+});
+
+describe('isHumanSpecies', () => {
+  it.each(['human', 'Human', 'HUMAN', 'Humano', 'humana', '  Humano  ', 'Húmano'])(
+    '%s é Humano',
+    (text) => {
+      expect(isHumanSpecies(text)).toBe(true);
+    },
+  );
+
+  it.each([
+    'half-elf',
+    'Meio-Humano',
+    'Half-Human',
+    'Humano Alado',
+    'Human (Variant)',
+    'Human 2',
+    'Humanoide',
+    'Humano/Elfo',
+    'Desumano',
+    '',
+    null,
+    undefined,
+  ])('%s não é Humano', (text) => {
+    expect(isHumanSpecies(text)).toBe(false);
   });
 });
 

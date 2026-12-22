@@ -918,6 +918,8 @@
     "hitDiceBack": "Recupere {count, plural, one {# dado de vida} other {# dados de vida}}",
     "spellSlotsBack": "Espaços de magia voltam",
     "spellPointsBack": "Pontos de magia voltam",
+    "heroicInspirationGain": "Humano: marque a Inspiração Heroica que você ganhou",
+    "heroicInspirationAlready": "Humano: você já tem Inspiração Heroica. A nova se perde, a menos que você a dê a um personagem jogador que não tem",
     "recover": "Recuperar",
     "recoverHint": "Aplica de uma vez o que volta sozinho. O resto continua na lista.",
     "recovered": "{title}: recuperado",

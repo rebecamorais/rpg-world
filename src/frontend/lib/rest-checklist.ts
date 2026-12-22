@@ -3,7 +3,8 @@ import type { ResourceBox } from '@shared/systems/dnd5e/class-resources';
 import type { Edition } from '@shared/systems/dnd5e/content/editions';
 import { longRestHitDice } from '@shared/systems/dnd5e/hit-dice';
 
-type RestTarget = 'sheet-hp' | 'sheet-hit-dice' | 'sheet-spell-slots' | 'sheet-resources';
+type RestTarget =
+  'sheet-hp' | 'sheet-hit-dice' | 'sheet-spell-slots' | 'sheet-resources' | 'sheet-inspiration';
 
 export interface RestItem {
   id: string;
@@ -43,6 +44,11 @@ export function buildRestChecklist(input: {
   hasTempHp?: boolean;
   /** Song of Rest at this level (bard, SRD 5.1): its name in the locale and its die. */
   songOfRest?: { name: string; die: number } | null;
+  /**
+   * The long rest gives this character Heroic Inspiration (2024 Human): to mark it, or already
+   * marked. By hand: Recover leaves it.
+   */
+  heroicInspiration?: 'gain' | 'already' | null;
 }): RestItem[] {
   const { rest, boxes } = input;
 
@@ -120,5 +126,17 @@ export function buildRestChecklist(input: {
       : []),
     ...(input.pactSeparate ? [PACT_SLOTS] : []),
     ...boxItems,
+    ...(input.heroicInspiration
+      ? [
+          {
+            id: 'heroic-inspiration',
+            target: 'sheet-inspiration' as const,
+            message:
+              input.heroicInspiration === 'gain'
+                ? 'heroicInspirationGain'
+                : 'heroicInspirationAlready',
+          },
+        ]
+      : []),
   ];
 }
