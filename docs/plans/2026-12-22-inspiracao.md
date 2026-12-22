@@ -2,7 +2,7 @@
 
 > **Para agentes:** SUB-SKILL OBRIGATÓRIA: superpowers:subagent-driven-development, tarefa por tarefa. Os passos usam `- [ ]`.
 
-**Estado:** aprovado pela Rebeca em 22/12/2026, com oito ajustes já incorporados aqui. Em execução.
+**Estado:** aprovado pela Rebeca em 22/12/2026, com oito ajustes já incorporados aqui. As quatro tarefas estão feitas. Faltam o PR e a migration em produção, que vai antes do merge.
 
 **Objetivo:** a ficha guarda se o personagem tem Inspiração, com o nome e o texto da edição dela, e o descanso longo lembra o Humano de 2024 de que ele ganha Inspiração Heroica.
 
@@ -320,6 +320,13 @@ npx playwright test e2e/inspiration.e2e.test.ts e2e/concurrent-writes.e2e.test.t
 1. O coordenador lê cada diff e roda os testes ele mesmo; cada tarefa tem um revisor próprio.
 2. Revisão final da branch inteira.
 3. `front-ship`, um PR só, `Closes #283`, com as paradas dele. O corpo do PR diz no topo: não aprovar antes da migration em produção.
+
+## O que mudou na execução
+
+- **Toques rápidos:** o `SaveBatcher` junta os toques feitos enquanto um save está a caminho. Sai um `PUT` por vez e vale o último toque. O plano esperava um `PUT` por toque e foi corrigido; o mecanismo não mudou.
+- **Caixa do mestre:** o navegador pinta de cinza uma caixa desabilitada, e no tema claro mal dava para ver se estava marcada. Na ficha só de leitura o card desenha a caixa com a cor cheia, como os outros estados da ficha.
+- **Título na coluna estreita:** "Inspiração Heroica" e "Heroic Inspiration" cabem em uma linha na coluna de 280px. Nada mudou.
+- **Dois aparelhos:** o app já fazia o esperado, sem mudança no código. O toque salva só a Inspiração, e o conflito só aparece no Salvar de uma ficha antiga.
 
 ## Deploy e rollback
 

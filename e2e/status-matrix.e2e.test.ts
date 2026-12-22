@@ -63,6 +63,7 @@ const cards = (page: Page) =>
       magic: document.querySelector('#sheet-spell-slots'),
       resources: document.querySelector('#sheet-resources'),
       deathSaves: titled('Death saves'),
+      inspiration: document.querySelector('#sheet-inspiration'),
       saves: document.querySelector('[data-testid="save-STR"]'),
       attributes: titled('Attributes'),
       skills: document.querySelector('[data-testid="skill-ACROBATICS"]'),
@@ -99,7 +100,7 @@ function expectedOrder(screen: Screen, role: 'player' | 'gm', caster: boolean, p
   // The player of a sheet with no magic still gets "Set up magic" in its place, after the HP
   const magic = caster || role === 'player' ? ['magic'] : [];
   const deathSaves = role === 'player' ? ['deathSaves'] : [];
-  const side = [...deathSaves, 'saves', 'attributes'];
+  const side = [...deathSaves, 'inspiration', 'saves', 'attributes'];
   const rest = ['skills', 'proficiencies'];
   const numbersFirst = ['numbers', 'hp', ...magic, 'resources'];
   if (screen === 'desktop') return ['identity', ...side, ...numbersFirst, ...rest];
