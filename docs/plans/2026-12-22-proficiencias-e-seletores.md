@@ -1,6 +1,6 @@
 # PRD 1.0 — Proficiências em Lore e usabilidade dos seletores
 
-**Escopo aprovado por Rebeca em 22/12/2026.** Handoff para Claude Code. Implementação, aprovação da composição e validação interativa pendentes. Este documento consolida as decisões da conversa e substitui as propostas anteriores para esta iniciativa.
+**Escopo aprovado por Rebeca em 22/12/2026.** Handoff para Claude Code. Composição aprovada e V1 implementada em 22/12/2026, em dois PRs (seletores e Lore); a validação em aparelhos físicos falta. Este documento consolida as decisões da conversa e substitui as propostas anteriores para esta iniciativa.
 
 ## Comece aqui, Claude Code
 
@@ -54,6 +54,25 @@ Decisões aprovadas 1A, 2A, 3A e 4A. Reutilizar a seção, componentes visuais e
 Usar o app real e os mesmos personagens em cada variante. Comparar A, bloco no início para acesso rápido, e B, após Aparência para manter a sequência de identidade. Em desktop incluir C, lado a lado com Aparência, e comparar com uma composição empilhada. O fim de Lore aumenta a distância com histórias longas. Dividir entre abas fragmenta a gestão. Essas duas opções ficam descartadas na V1.
 
 Preparar capturas identificadas por variante, dimensão e volume com 0, 5, 15 e 30+ entradas, incluindo nomes extensos, grupos vazios e caso com todas desativadas. Mostrar consulta, edição, restauração e detalhes. Comparar altura, rolagem até idiomas e história, legibilidade, descoberta e alvos de toque. Apresentar recomendação e registrar a escolha. Só propor expansão mobile se a comparação revelar prejuízo. Não fixar um limite automático.
+
+### Decisão visual registrada (Rebeca, 22/12/2026)
+
+**Posição A, bloco de largura inteira no início da Lore, com a edição em janela.** Escolhida na comparação feita no app real com 0, 5, 15 e 34 entradas.
+
+| Medida, em px a partir do topo da página (celular 390) | A               | B, depois de Aparência |
+| ------------------------------------------------------ | --------------- | ---------------------- |
+| Até os idiomas, com 5, 15 e 34 entradas                | 434 / 674 / 918 | 816 / 1056 / 1300      |
+
+- C (lado a lado, só no desktop) e a edição dentro do cartão ficaram de fora: com 34 entradas, a edição no cartão chega a 1976 px de altura.
+- Sem recolher grupos no celular: a comparação não mostrou prejuízo.
+- As etiquetas abrem categoria, estado e origem. Têm 28 px de altura no mouse e 36 px no toque; as ações de adicionar, desativar, restaurar e remover têm 44 px ou mais.
+
+O que a implementação decidiu, dentro da V1:
+
+- Enquanto a classe carrega, ou se ela falha, o cartão e a janela dizem isso, em vez de "nada ainda".
+- A narrativa que não carrega mostra o erro com "Tentar de novo", e as proficiências seguem utilizáveis. Antes, a aba ficava carregando para sempre.
+- Os avisos de armadura sem proficiência agora apontam para a Lore.
+- Nos seletores com "Outro…": aberta perto do fim da tela enquanto o catálogo carregava, a lista ficava presa em 85 px depois de as opções chegarem (3 em 3). Agora guarda a altura durante a espera, com teste em `long-select`.
 
 ## V1 — Inventário e auditoria transversal
 

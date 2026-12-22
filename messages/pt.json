@@ -304,6 +304,8 @@
     "collapse": "Recolher",
     "school": "Escola",
     "saveSuccess": "Personagem salvo com sucesso!",
+    "loreLoadError": "Não deu para carregar a história do personagem.",
+    "loreRetry": "Tentar de novo",
     "loreSaved": "História salva.",
     "passivePerception": "Percepção passiva",
     "allDamage": "Todos os danos",
@@ -889,9 +891,9 @@
       "subclassUnknown": "{formula}: a subclasse “{subclass}” não é uma que o app conhece, então não conta. Escreva o nome da subclasse como no livro para ela contar."
     },
     "untrained": {
-      "proficiency2014": "Sem proficiência com {item}: desvantagem em testes, salvaguardas e ataques de Força ou Destreza, e não dá para conjurar magias. A CA não muda. Se não for o caso, adicione em Proficiências.",
-      "armor2024": "Sem treino com {item}: desvantagem em todo Teste de D20 de Força ou Destreza, e não dá para conjurar magias. A CA não muda. Se não for o caso, adicione em Proficiências.",
-      "shield2024": "Sem treino com {item}: não soma nada à CA. Se não for o caso, adicione em Proficiências."
+      "proficiency2014": "Sem proficiência com {item}: desvantagem em testes, salvaguardas e ataques de Força ou Destreza, e não dá para conjurar magias. A CA não muda. Se não for o caso, adicione na Lore, em Proficiências.",
+      "armor2024": "Sem treino com {item}: desvantagem em todo Teste de D20 de Força ou Destreza, e não dá para conjurar magias. A CA não muda. Se não for o caso, adicione na Lore, em Proficiências.",
+      "shield2024": "Sem treino com {item}: não soma nada à CA. Se não for o caso, adicione na Lore, em Proficiências."
     }
   },
   "hitDiceRemaining": {
@@ -1289,7 +1291,8 @@
       "chosen": "Adicionado por você",
       "own": "Escrito por você"
     },
-    "off": "Desligado",
+    "off": "Desativada",
+    "offLanguage": "Desativado",
     "none": "Nada ainda",
     "add": "Adicionar em {kind}",
     "addLabel": "Novo em {kind}",
@@ -1298,9 +1301,22 @@
     "otherPlaceholder": "Escreva como quiser",
     "confirmAdd": "Adicionar",
     "cancel": "Cancelar",
-    "turnOff": "Desligar {label}",
-    "turnOn": "Religar {label}",
-    "remove": "Remover {label}"
+    "turnOff": "Desativar {label}",
+    "turnOn": "Restaurar {label}",
+    "remove": "Remover {label}",
+    "edit": "Editar",
+    "editTitle": "Editar proficiências e idiomas",
+    "editDescription": "O que a classe dá pode ser desativado e restaurado. O que você adicionou pode ser removido.",
+    "empty": "Nenhuma proficiência ou idioma ainda. Para adicionar, escolha Editar.",
+    "emptyReadOnly": "Nenhuma proficiência ou idioma.",
+    "classFailed": "Não deu para carregar o que a classe dá. Recarregue a página para tentar de novo.",
+    "allOff": "Todas as proficiências e todos os idiomas estão desativados. Para restaurar, escolha Editar.",
+    "allOffReadOnly": "Nenhuma proficiência ou idioma ativo.",
+    "on": "Ativa",
+    "onLanguage": "Ativo",
+    "turnOffShort": "Desativar",
+    "turnOnShort": "Restaurar",
+    "removeShort": "Remover"
   },
   "terms": {
     "title": "Termos de Uso",

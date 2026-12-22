@@ -49,6 +49,16 @@ export function isHydrated(element: Element): boolean {
   return !!current;
 }
 
+/** The dialog that edits the proficiencies, opened from the sheet's Lore tab. */
+export async function editProficiencies(page: Page): Promise<Locator> {
+  await (
+    await hydrated(page.getByRole('button', { name: 'Edit proficiencies and languages' }))
+  ).click();
+  const dialog = page.getByRole('dialog', { name: 'Edit proficiencies and languages' });
+  await expect(dialog).toBeVisible();
+  return dialog;
+}
+
 /**
  * Waits until React has hydrated the element. Text typed into server-rendered HTML before that
  * is wiped by hydration, which made form tests flaky under load.

@@ -304,6 +304,8 @@
     "collapse": "Collapse",
     "school": "School",
     "saveSuccess": "Character saved successfully!",
+    "loreLoadError": "The character’s lore couldn’t be loaded.",
+    "loreRetry": "Try again",
     "loreSaved": "Lore saved.",
     "passivePerception": "Passive Perception",
     "allDamage": "All Damage",
@@ -889,9 +891,9 @@
       "subclassUnknown": "{formula}: the subclass “{subclass}” isn't one the app knows, so it doesn't count. Write the subclass's name as the book does to count it."
     },
     "untrained": {
-      "proficiency2014": "Not proficient with {item}: disadvantage on checks, saving throws and attack rolls with Strength or Dexterity, and no spellcasting. The AC doesn't change. If that's wrong, add it under Proficiencies.",
-      "armor2024": "Not trained with {item}: disadvantage on every D20 Test with Strength or Dexterity, and no spellcasting. The AC doesn't change. If that's wrong, add it under Proficiencies.",
-      "shield2024": "Not trained with {item}: it adds nothing to the AC. If that's wrong, add it under Proficiencies."
+      "proficiency2014": "Not proficient with {item}: disadvantage on checks, saving throws and attack rolls with Strength or Dexterity, and no spellcasting. The AC doesn't change. If that's wrong, add it on Lore, under Proficiencies.",
+      "armor2024": "Not trained with {item}: disadvantage on every D20 Test with Strength or Dexterity, and no spellcasting. The AC doesn't change. If that's wrong, add it on Lore, under Proficiencies.",
+      "shield2024": "Not trained with {item}: it adds nothing to the AC. If that's wrong, add it on Lore, under Proficiencies."
     }
   },
   "hitDiceRemaining": {
@@ -1290,6 +1292,7 @@
       "own": "Written by you"
     },
     "off": "Turned off",
+    "offLanguage": "Turned off",
     "none": "None yet",
     "add": "Add to {kind}",
     "addLabel": "New in {kind}",
@@ -1299,8 +1302,21 @@
     "confirmAdd": "Add",
     "cancel": "Cancel",
     "turnOff": "Turn off {label}",
-    "turnOn": "Turn {label} back on",
-    "remove": "Remove {label}"
+    "turnOn": "Restore {label}",
+    "remove": "Remove {label}",
+    "edit": "Edit",
+    "editTitle": "Edit proficiencies and languages",
+    "editDescription": "What the class gives can be turned off and restored. What you added can be removed.",
+    "empty": "No proficiencies or languages yet. To add one, choose Edit.",
+    "emptyReadOnly": "No proficiencies or languages.",
+    "classFailed": "What the class gives couldn’t be loaded. Reload the page to try again.",
+    "allOff": "All proficiencies and languages are turned off. To restore them, choose Edit.",
+    "allOffReadOnly": "No active proficiencies or languages.",
+    "on": "Active",
+    "onLanguage": "Active",
+    "turnOffShort": "Turn off",
+    "turnOnShort": "Restore",
+    "removeShort": "Remove"
   },
   "terms": {
     "title": "Terms of Use",

@@ -15,6 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@frontend/components/ui/select';
+import { cn } from '@frontend/lib/utils';
 
 // Can't clash with an id: ids have no underscores
 const OTHER = '__other__';
@@ -123,6 +124,11 @@ export function ChoiceSelect({
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
         <SelectContent
+          // The room the options will take, kept while they load: measured with one short line, the
+          // list settled in any sliver under the field, and stayed there when all of them arrived
+          className={cn(
+            waiting && 'min-h-[min(20rem,var(--radix-select-content-available-height,20rem))]',
+          )}
           onCloseAutoFocus={(event) => {
             if (!focusOwnName.current) return;
             focusOwnName.current = false;

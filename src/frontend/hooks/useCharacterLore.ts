@@ -58,6 +58,8 @@ export function useCharacterLore(
     lore: query.data,
     isLoading: query.isLoading,
     error: query.error,
+    isFetching: query.isFetching,
+    refetch: query.refetch,
     updateLore: updateMutation.mutateAsync,
     isSaving: updateMutation.isPending,
   };

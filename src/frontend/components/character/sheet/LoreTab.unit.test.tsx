@@ -18,13 +18,12 @@ vi.mock('next/navigation', () => ({
 }));
 
 const updateLore = vi.hoisted(() => vi.fn(async () => {}));
+const refetch = vi.hoisted(() => vi.fn());
+const query = vi.hoisted(() => ({
+  value: {} as { lore?: { age: string }; error: Error | null; isFetching: boolean },
+}));
 vi.mock('@frontend/hooks/useCharacterLore', () => ({
-  useCharacterLore: () => ({
-    lore: { age: '30' },
-    isLoading: false,
-    updateLore,
-    isSaving: false,
-  }),
+  useCharacterLore: () => ({ ...query.value, refetch, updateLore, isSaving: false }),
 }));
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
@@ -60,7 +59,35 @@ async function editSheet() {
 }
 
 describe('LoreTab', () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    query.value = { lore: { age: '30' }, error: null, isFetching: false };
+  });
+
+  it('as proficiências vêm antes da narrativa', () => {
+    renderLore();
+    const section = screen.getByRole('heading', { name: messages.proficiencies.title });
+    const age = screen.getByLabelText(messages.characters.loreFields.age);
+    expect(section.compareDocumentPosition(age)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it('a narrativa que não carrega diz isso e deixa tentar; as proficiências seguem editáveis', async () => {
+    query.value = { error: new Error('down'), isFetching: false };
+    renderLore();
+
+    expect(screen.getByRole('alert')).toHaveTextContent(messages.characters.loreLoadError);
+    expect(screen.queryByLabelText(messages.characters.loreFields.age)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: messages.proficiencies.editTitle })).toBeEnabled();
+    await userEvent.click(screen.getByRole('button', { name: messages.characters.loreRetry }));
+    expect(refetch).toHaveBeenCalledOnce();
+  });
+
+  it('se só atualizar a narrativa falha, a que já estava aberta fica', () => {
+    query.value = { lore: { age: '30' }, error: new Error('down'), isFetching: false };
+    renderLore();
+    expect(screen.getByLabelText(messages.characters.loreFields.age)).toHaveValue('30');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
 
   it('salvar a lore diz "História salva.", não "Personagem salvo"', async () => {
     renderLore();
