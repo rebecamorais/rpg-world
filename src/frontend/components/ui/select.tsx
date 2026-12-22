@@ -15,11 +15,22 @@ const SelectValue = SelectPrimitive.Value;
 
 const LIST_KEYS = new Set(['ArrowDown', 'ArrowUp', 'Home', 'End']);
 
+/** A key that moves through the list: an arrow, Home, End, or a character of an option's name. */
+const movesInList = (event: React.KeyboardEvent) =>
+  LIST_KEYS.has(event.key) ||
+  // Not the space: in the list it picks the focused option
+  (event.key.length === 1 &&
+    event.key !== ' ' &&
+    !event.ctrlKey &&
+    !event.altKey &&
+    !event.metaKey);
+
 /**
  * Keys that move through the list, pressed between opening it and the list taking focus. Radix
  * measures and places the list first (some 40 ms, more on a busy phone), and until then the keys
- * still reach the field, which ignores them. They are kept and handed over, in order, once an
- * option has focus. The list's own element holds the wait, so closing it early drops them.
+ * still reach the field, which ignores the arrows and takes a letter as a choice, made without
+ * anyone seeing the list. They are kept and handed over, in order, once an option has focus. The
+ * list's own element holds the wait, so closing it early drops them.
  */
 function useKeysBeforeList() {
   const early = React.useRef<{ list: HTMLElement | null; keys: string[] }>({
@@ -29,7 +40,7 @@ function useKeysBeforeList() {
 
   return (event: React.KeyboardEvent<HTMLButtonElement>) => {
     const field = event.currentTarget;
-    if (!LIST_KEYS.has(event.key) || field.getAttribute('aria-expanded') !== 'true') return;
+    if (!movesInList(event) || field.getAttribute('aria-expanded') !== 'true') return;
     const list = document.getElementById(field.getAttribute('aria-controls') ?? '');
     if (!list) return;
     event.preventDefault();
@@ -109,6 +120,31 @@ function SelectScrollDownButton({
   );
 }
 
+/**
+ * A finger outside the list closes it on the way down, and the page takes presses again at once: the
+ * click the browser sends as the finger lifts would land on whatever is under it (a die rolled, or
+ * the field itself, which opened the list again). That one press is dropped. The next press, or a
+ * drag that never becomes a click, ends the wait.
+ */
+function dropPressUnderFinger() {
+  const presses = ['mousedown', 'mouseup', 'click'] as const;
+  const drop = (event: Event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.type === 'click') stop();
+  };
+  const stop = () => {
+    for (const type of presses) window.removeEventListener(type, drop, true);
+    window.removeEventListener('pointerdown', stop, true);
+    window.removeEventListener('pointercancel', stop, true);
+  };
+  for (const type of presses) window.addEventListener(type, drop, true);
+  window.addEventListener('pointerdown', stop, true);
+  window.addEventListener('pointercancel', stop, true);
+}
+
+const OPTIONS = '[role="option"]:not([data-disabled])';
+
 interface KeepFocusedOptionInPlaceProps {
   viewport: React.RefObject<HTMLDivElement | null>;
   children: React.ReactNode;
@@ -117,8 +153,9 @@ interface KeepFocusedOptionInPlaceProps {
 /**
  * Options that arrive or leave while the list is open (a catalog that answers late, a table that
  * changes) don't push the focused option out of view: the list scrolls by as much as the option
- * moved, so it stays under the same spot. Focus itself never moves. A class, because only
- * `getSnapshotBeforeUpdate` sees where the option was just before the change.
+ * moved, so it stays under the same spot, and focus doesn't move. When the focused option itself
+ * leaves, focus goes to the one now in its place (or the last), instead of out of the options. A
+ * class, because only `getSnapshotBeforeUpdate` sees where the option was just before the change.
  */
 class KeepFocusedOptionInPlace extends React.Component<KeepFocusedOptionInPlaceProps> {
   /** The focused option and how far it is from the top of the list, or null with none. */
@@ -127,7 +164,8 @@ class KeepFocusedOptionInPlace extends React.Component<KeepFocusedOptionInPlaceP
     const option = document.activeElement;
     if (!viewport || option === viewport || !viewport.contains(option)) return null;
     const top = option!.getBoundingClientRect().top - viewport.getBoundingClientRect().top;
-    return { option, top };
+    const index = [...viewport.querySelectorAll(OPTIONS)].indexOf(option!);
+    return { option, top, index };
   }
 
   getSnapshotBeforeUpdate() {
@@ -139,6 +177,12 @@ class KeepFocusedOptionInPlace extends React.Component<KeepFocusedOptionInPlaceP
     _state: unknown,
     before: ReturnType<KeepFocusedOptionInPlace['focusedOption']>,
   ) {
+    const viewport = this.props.viewport.current;
+    if (before && viewport && !before.option!.isConnected) {
+      const left = viewport.querySelectorAll<HTMLElement>(OPTIONS);
+      left[Math.min(Math.max(before.index, 0), left.length - 1)]?.focus();
+      return;
+    }
     const after = this.focusedOption();
     if (!before || before.option !== after?.option || before.top === after?.top) return;
     this.props.viewport.current!.scrollTop += after!.top - before.top;
@@ -151,7 +195,8 @@ class KeepFocusedOptionInPlace extends React.Component<KeepFocusedOptionInPlaceP
 
 /**
  * The list is never taller than 20rem nor than the room left on screen (Radix measures it, minus
- * `collisionPadding`), and flips above the field when there is more room there. Long lists scroll
+ * `collisionPadding`), and flips above the field when there is more room there. Nor is it wider than
+ * the screen: a long name (a party's, an NPC's) wraps. Long lists scroll
  * inside; Radix gives the listbox semantics, the arrow keys, Home, End, typeahead and Escape, and
  * locks the page scroll while it is open.
  */
@@ -160,6 +205,7 @@ function SelectContent({
   children,
   position = 'popper',
   collisionPadding = 8,
+  onPointerDownOutside,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Content>) {
   const viewport = React.useRef<HTMLDivElement>(null);
@@ -167,13 +213,18 @@ function SelectContent({
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content
         className={cn(
-          'bg-popover/95 text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 border-border relative z-[100] max-h-[min(20rem,var(--radix-select-content-available-height))] min-w-[8rem] origin-(--radix-select-content-transform-origin) overflow-x-hidden overflow-y-auto overscroll-contain rounded-xl border shadow-2xl backdrop-blur-xl',
+          'bg-popover/95 text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 border-border relative z-[100] max-h-[min(20rem,var(--radix-select-content-available-height))] max-w-[var(--radix-select-content-available-width)] min-w-[8rem] origin-(--radix-select-content-transform-origin) overflow-x-hidden overflow-y-auto overscroll-contain rounded-xl border shadow-2xl backdrop-blur-xl',
           position === 'popper' &&
             'data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1',
           className,
         )}
         position={position}
         collisionPadding={collisionPadding}
+        onPointerDownOutside={(event) => {
+          onPointerDownOutside?.(event);
+          if (event.defaultPrevented) return;
+          if (event.detail.originalEvent.pointerType === 'touch') dropPressUnderFinger();
+        }}
         {...props}
       >
         <SelectScrollUpButton />
@@ -210,7 +261,7 @@ function SelectItem({
   return (
     <SelectPrimitive.Item
       className={cn(
-        'focus:bg-primary-surface focus:text-primary-flare data-[state=checked]:bg-primary-surface relative flex w-full cursor-pointer items-center rounded-lg py-2 pr-8 pl-8 text-sm font-medium transition-colors outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
+        'focus:bg-primary-surface focus:text-primary-flare data-[state=checked]:bg-primary-surface relative flex w-full cursor-pointer items-center rounded-lg py-2 pr-8 pl-8 text-sm font-medium wrap-anywhere transition-colors outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
         className,
       )}
       {...props}
