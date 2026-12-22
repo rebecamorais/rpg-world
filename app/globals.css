@@ -36,6 +36,8 @@
   --success: #22c55e;
   --info: #3b82f6;
   --warning: #eab308;
+  /* Saves in the roll history: a violet of its own, since --primary is the character's color there */
+  --save: #8b5cf6;
   /* A deeper red than the danger token, so white text on it reaches 4.8:1 (AA) */
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
@@ -151,6 +153,9 @@
   --warning-flare: color-mix(in srgb, var(--warning), white 20%);
   --warning-surface: color-mix(in srgb, var(--warning), transparent 90%);
   --warning-muted: color-mix(in srgb, var(--warning), transparent 70%);
+  --save-flare: color-mix(in srgb, var(--save), white 20%);
+  --save-surface: color-mix(in srgb, var(--save), transparent 90%);
+  --save-muted: color-mix(in srgb, var(--save), transparent 70%);
 }
 
 /* Light fallback: darken instead of lighten. */
@@ -166,6 +171,7 @@
   --success-flare: color-mix(in srgb, var(--success), black 30%);
   --info-flare: color-mix(in srgb, var(--info), black 30%);
   --warning-flare: color-mix(in srgb, var(--warning), black 30%);
+  --save-flare: color-mix(in srgb, var(--save), black 30%);
   /* A strong glow reads as a smudge on a light surface */
   --turn-glow: color-mix(in srgb, var(--primary), transparent 70%);
 }
@@ -242,6 +248,7 @@
     --success-flare: oklch(from var(--success) min(l, 0.42) min(c, 0.2) h);
     --info-flare: oklch(from var(--info) min(l, 0.42) min(c, 0.2) h);
     --warning-flare: oklch(from var(--warning) min(l, 0.42) min(c, 0.2) h);
+    --save-flare: oklch(from var(--save) min(l, 0.42) min(c, 0.2) h);
   }
 }
 
@@ -316,6 +323,9 @@
   --color-warning-flare: var(--warning-flare);
   --color-warning-surface: var(--warning-surface);
   --color-warning-muted: var(--warning-muted);
+  --color-save-flare: var(--save-flare);
+  --color-save-surface: var(--save-surface);
+  --color-save-muted: var(--save-muted);
 }
 
 /* Typography: Cinzel for display (names, page titles), Inter for everything else. */

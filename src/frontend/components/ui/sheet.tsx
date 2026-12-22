@@ -50,18 +50,29 @@ const sheetVariants = cva(
 );
 
 interface SheetContentProps
-  extends React.ComponentProps<typeof SheetPrimitive.Content>, VariantProps<typeof sheetVariants> {}
+  extends React.ComponentProps<typeof SheetPrimitive.Content>, VariantProps<typeof sheetVariants> {
+  /** False when the content has its own `SheetClose`. */
+  closeButton?: boolean;
+}
 
-function SheetContent({ side = 'right', className, children, ...props }: SheetContentProps) {
+function SheetContent({
+  side = 'right',
+  className,
+  children,
+  closeButton = true,
+  ...props
+}: SheetContentProps) {
   const t = useTranslations('common');
   return (
     <SheetPortal>
       <SheetOverlay />
       <SheetPrimitive.Content className={cn(sheetVariants({ side }), className)} {...props}>
-        <SheetPrimitive.Close className="focus-ring touch-target text-muted-foreground hover:text-foreground absolute top-4 right-4 rounded-sm transition-colors disabled:pointer-events-none">
-          <AppIcon name="X" size={16} />
-          <span className="sr-only">{t('close')}</span>
-        </SheetPrimitive.Close>
+        {closeButton && (
+          <SheetPrimitive.Close className="focus-ring touch-target text-muted-foreground hover:text-foreground absolute top-4 right-4 rounded-sm transition-colors disabled:pointer-events-none">
+            <AppIcon name="X" size={16} />
+            <span className="sr-only">{t('close')}</span>
+          </SheetPrimitive.Close>
+        )}
         {children}
       </SheetPrimitive.Content>
     </SheetPortal>

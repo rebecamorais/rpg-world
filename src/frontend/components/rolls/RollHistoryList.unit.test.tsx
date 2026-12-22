@@ -74,6 +74,35 @@ describe('RollHistoryList', () => {
     expect(rows[4]).toContain(`Mirela · ${t.local}`);
   });
 
+  it('cada rolagem diz o tipo e o que o dado marcou em palavras, não só pela cor', () => {
+    const marked = { natural20: false, natural1: false, critical: false };
+    const { result: words } = messages.rolls;
+    renderWithProviders(
+      <RollHistoryList
+        available
+        labelOf={labelOf}
+        entries={[
+          entry({
+            id: 'a',
+            type: 'attack',
+            markers: { ...marked, natural20: true, critical: true },
+          }),
+          entry({ id: 'b', type: 'save', markers: { ...marked, natural20: true } }),
+          entry({ id: 'c', type: 'check', markers: { ...marked, natural1: true } }),
+          entry({ id: 'd', type: 'damage', what: 'action:a1:healing' }),
+          entry({ id: 'e', type: 'free', what: 'revealed', who: { gm: true }, origin: 'party' }),
+        ]}
+      />,
+    );
+    const rows = screen.getAllByRole('listitem');
+    expect(rows[0]).toHaveTextContent(`${t.kinds.attack} · ${words.critical} · Mirela`);
+    expect(rows[1]).toHaveTextContent(`${t.kinds.save} · ${words.natural20} · Mirela`);
+    expect(rows[2]).toHaveTextContent(`${t.kinds.check} · ${words.natural1} · Mirela`);
+    expect(rows[3]).toHaveTextContent(t.kinds.healing);
+    // What a revealed roll was stays unsaid
+    expect(rows[4]).not.toHaveTextContent(t.kinds.free);
+  });
+
   it('vazio', () => {
     renderWithProviders(<RollHistoryList available labelOf={labelOf} entries={[]} />);
     expect(screen.getByText(t.empty)).toBeInTheDocument();

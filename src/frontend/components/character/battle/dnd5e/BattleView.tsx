@@ -19,6 +19,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@frontend/components/u
 import { useCharacterMeta, useLoadedCharacter } from '@frontend/context/CharacterContext';
 import { useDemo } from '@frontend/demo/DemoContext';
 import { useSheetSource } from '@frontend/hooks/useSheetSource';
+import { characterTheme } from '@frontend/lib/color-utils';
 import { rollTargetsQueryKey } from '@frontend/lib/query-keys';
 import { askRoll } from '@frontend/lib/rolls/ask-roll';
 import type { RollAnswer } from '@frontend/lib/rolls/roll-controller';
@@ -259,6 +260,7 @@ export function BattleView() {
             />
           </>
         }
+        accent={characterTheme(character.accentColor).style}
         labelOf={(entry) => labelOf(entry, sheet.itemOf, sheet.spellName)}
         next={next}
         onRollHere={(request) =>

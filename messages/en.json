@@ -2493,7 +2493,17 @@
       "by": "{actor} for {character}",
       "local": "local",
       "noEarlier": "No earlier rolls.",
-      "hidden": "hidden"
+      "hidden": "hidden",
+      "sheetTitle": "Roll history",
+      "close": "Close",
+      "kinds": {
+        "attack": "Attack",
+        "damage": "Damage",
+        "healing": "Healing",
+        "check": "Check",
+        "save": "Save",
+        "free": "Dice"
+      }
     },
     "free": {
       "formula": "Several dice",

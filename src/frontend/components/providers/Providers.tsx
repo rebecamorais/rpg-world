@@ -16,7 +16,7 @@ interface ProvidersProps {
 }
 
 // Fixed, like the server's request config: the pages are prebuilt, so the visitor's time zone
-// can't be known there. Nothing formats dates through next-intl today.
+// can't be known there. A time of day shown in the browser passes its own (RollHistoryList).
 const TIME_ZONE = 'UTC';
 
 export default function Providers({ children, locale, messages }: ProvidersProps) {

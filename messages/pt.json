@@ -2493,7 +2493,17 @@
       "by": "{actor} por {character}",
       "local": "local",
       "noEarlier": "Nenhuma rolagem anterior.",
-      "hidden": "escondida"
+      "hidden": "escondida",
+      "sheetTitle": "Histórico de rolagens",
+      "close": "Fechar",
+      "kinds": {
+        "attack": "Ataque",
+        "damage": "Dano",
+        "healing": "Cura",
+        "check": "Teste",
+        "save": "Salvaguarda",
+        "free": "Dado"
+      }
     },
     "free": {
       "formula": "Vários dados",

@@ -45,6 +45,12 @@ Uma tela nova (Status, mestre, outro sistema) monta um `RollSessionProvider`, di
 
 Não existe o estado "falhou, nada foi rolado": queda de rede, tempo esgotado e 5xx não provam isso. Só o 4xx prova.
 
+## Histórico (dona, 22/12)
+
+- **Uma rolagem de tela só.** Abaixo de 64rem, o botão "Histórico" abre uma folha sobre a página, que escurece e fica parada: só a lista rola. Antes a lista abria dentro do painel e a página rolava atrás, e isso confundia. Com espaço ao lado (64rem ou mais), a lista continua no painel.
+- **Um cartão por rolagem**, com ícone, tipo escrito, quem rolou, hora e total em destaque. Cor por tipo (proposta A): ataque amarelo, dano vermelho, cura verde, teste azul, salvaguarda roxa, dado avulso e rolagem revelada neutros. O tipo, o crítico, o 20 e o 1 naturais também são escritos. Nenhuma dessas cores segue a do personagem: a salvaguarda tem um roxo próprio (`--save`). O vermelho aqui é o do dano, não o de ação destrutiva.
+- **A hora é a do aparelho.** O fuso do app é fixo em UTC, porque o servidor não sabe o da pessoa; o histórico só existe no navegador, que sabe.
+
 ## Resposta perdida e pedidos repetidos
 
 - Cada toque leva um `requestId` (UUID). O servidor guarda por 2 minutos o resultado de cada pedido, por pessoa, **só na memória da instância** (até 1.000): o mesmo `requestId` devolve o mesmo resultado, sem rolar, gastar limite nem publicar de novo.
@@ -83,7 +89,7 @@ A preferência é da conta, neste navegador (`rpgworld:roll-look:<userId>`; o de
 
 - Um anúncio por rolagem, com o nome, quando o número já está na tela.
 - O nome do botão começa pelo texto visível ("Acerto +5, Rolar Ataque: Adaga"), para o controle por voz.
-- O foco fica no botão que rolou. O painel não prende o foco nem pede para ser fechado.
+- O foco fica no botão que rolou. O painel não prende o foco nem pede para ser fechado. A folha do histórico, que a pessoa abre, prende o foco e o devolve ao botão ao fechar.
 - Alvos de 44 px. Crítico, 20, 1 e dado descartado são ditos em texto ou forma, nunca só por cor.
 
 ## Rolagens escondidas e de outras pessoas

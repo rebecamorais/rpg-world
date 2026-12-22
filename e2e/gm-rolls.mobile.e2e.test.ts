@@ -27,4 +27,17 @@ test('aba Rolagens a 320 px: cabe, e a escondida se revela com o polegar', async
   expect(Math.round(panel.y + panel.height)).toBeLessThanOrEqual(Math.round(tabs.y) + 1);
   await reveal.click();
   await expect(page.getByText('Total revealed to the table')).toBeVisible();
+
+  // The next one, from the history's sheet
+  await page.getByRole('button', { name: /^d20, roll/ }).click();
+  await expect(reveal).toBeVisible();
+  await page.getByTestId('roll-panel').getByRole('button', { name: 'History' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Roll history' });
+  await expect(sheet.getByRole('listitem')).toHaveCount(2);
+  const inList = sheet.getByRole('button', { name: /^Reveal the total/ });
+  expect((await inList.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await inList.click();
+  await expect(sheet.getByText('Revealed', { exact: true })).toHaveCount(2);
+  // What it did takes the button's place, and the focus
+  await expect(sheet.getByRole('status')).toBeFocused();
 });
