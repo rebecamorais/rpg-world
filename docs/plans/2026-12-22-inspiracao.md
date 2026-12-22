@@ -141,14 +141,14 @@ npx supabase migration up --workdir database/db-test
 
 Textos exatos:
 
-| Chave       | pt                                                                                                                                                                                                                  | en                                                                                                                                                                                                                                   |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `name2014`  | Inspiração                                                                                                                                                                                                          | Inspiration                                                                                                                                                                                                                          |
-| `name2024`  | Inspiração Heroica                                                                                                                                                                                                  | Heroic Inspiration                                                                                                                                                                                                                   |
-| `hint2014`  | Gaste ao fazer uma jogada de ataque, salvaguarda ou teste de atributo para ter vantagem nela. Ou ceda a sua a outro personagem jogador que fez algo marcante para a história. Não acumula: ou você tem, ou não tem. | Spend it when you make an attack roll, saving throw or ability check to have advantage on that roll. Or give yours up to another player character who did something great for the story. It doesn't stack: you have it or you don't. |
-| `hint2024`  | Gaste logo depois de rolar qualquer dado para rolar de novo; vale o novo resultado. Não acumula: se ganhar outra já tendo, ela se perde, a menos que você escolha dá-la a um personagem jogador que não tem.        | Spend it right after rolling any die to reroll it; you must use the new roll. It doesn't stack: if you gain another while you have it, it's lost unless you choose to give it to a player character who lacks it.                    |
-| `have`      | Tenho                                                                                                                                                                                                               | I have it                                                                                                                                                                                                                            |
-| `haveLabel` | Tenho {name}                                                                                                                                                                                                        | I have it: {name}                                                                                                                                                                                                                    |
+| Chave       | pt                                                                                                                                                                                                                        | en                                                                                                                                                                                                                                   |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `name2014`  | Inspiração                                                                                                                                                                                                                | Inspiration                                                                                                                                                                                                                          |
+| `name2024`  | Inspiração Heroica                                                                                                                                                                                                        | Heroic Inspiration                                                                                                                                                                                                                   |
+| `hint2014`  | Gaste ao fazer uma jogada de ataque, salvaguarda ou teste de atributo para ter vantagem nela. Ou ceda a sua a outro personagem jogador que fez algo marcante para a história. Não acumula: ou você tem, ou não tem.       | Spend it when you make an attack roll, saving throw or ability check to have advantage on that roll. Or give yours up to another player character who did something great for the story. It doesn't stack: you have it or you don't. |
+| `hint2024`  | Gaste logo depois de rolar qualquer dado para rolar de novo; vale o novo resultado. Não acumula: se ganhar outra já tendo, ela se perde, a menos que você escolha dá-la a um personagem jogador do seu grupo que não tem. | Spend it right after rolling any die to reroll it; you must use the new roll. It doesn't stack: if you gain another while you have it, it's lost unless you choose to give it to a player character in your group who lacks it.      |
+| `have`      | Tenho                                                                                                                                                                                                                     | I have it                                                                                                                                                                                                                            |
+| `haveLabel` | Tenho {name}                                                                                                                                                                                                              | I have it: {name}                                                                                                                                                                                                                    |
 
 `haveLabel` é o `aria-label` da caixa: o nome acessível contém o texto visível.
 
@@ -210,10 +210,10 @@ Persistência, com o `CharacterProvider` de verdade e o `fetch` simulado, como e
 - Produz: `isHumanSpecies(text: string | null | undefined): boolean` em `character-choices.ts`: o texto **inteiro**, sem acento, em minúsculas e sem espaços sobrando, é `human`, `humano` ou `humana`. Não usa os nomes da interface nem o `matchCharacterRace`, que aceita palavra solta ("Humano Alado" seria Humano).
 - Produz: entrada `heroicInspiration?: 'gain' | 'already' | null` em `buildRestChecklist`; alvo `'sheet-inspiration'` em `RestTarget`; item de id `heroic-inspiration`, o último do descanso longo.
 
-| Chave (`restChecklist`)    | pt                                                                                                                 | en                                                                                                                    |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
-| `heroicInspirationGain`    | Humano: marque a Inspiração Heroica que você ganhou                                                                | Human: mark the Heroic Inspiration you gained                                                                         |
-| `heroicInspirationAlready` | Humano: você já tem Inspiração Heroica. A nova se perde, a menos que você a dê a um personagem jogador que não tem | Human: you already have Heroic Inspiration. The new one is lost unless you give it to a player character who lacks it |
+| Chave (`restChecklist`)    | pt                                                                                                                              | en                                                                                                                                  |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `heroicInspirationGain`    | Humano: marque a Inspiração Heroica que você ganhou                                                                             | Human: mark the Heroic Inspiration you gained                                                                                       |
+| `heroicInspirationAlready` | Humano: você já tem Inspiração Heroica. A nova se perde, a menos que você a dê a um personagem jogador do seu grupo que não tem | Human: you already have Heroic Inspiration. The new one is lost unless you give it to a player character in your group who lacks it |
 
 - [ ] **Passo 1: testes que falham**
 
@@ -324,7 +324,7 @@ npx playwright test e2e/inspiration.e2e.test.ts e2e/concurrent-writes.e2e.test.t
 ## O que mudou na execução
 
 - **Toques rápidos:** o `SaveBatcher` junta os toques feitos enquanto um save está a caminho. Sai um `PUT` por vez e vale o último toque. O plano esperava um `PUT` por toque e foi corrigido; o mecanismo não mudou.
-- **Caixa do mestre:** o navegador pinta de cinza uma caixa desabilitada, e no tema claro mal dava para ver se estava marcada. Na ficha só de leitura o card desenha a caixa com a cor cheia, como os outros estados da ficha.
+- **Caixa do mestre:** o navegador pinta de cinza uma caixa desabilitada, e no tema claro mal dava para ver se estava marcada. Na ficha só de leitura o card desenha a caixa com a cor cheia, como os outros estados da ficha. No modo de cores forçadas do sistema, o visto usa a cor de texto do sistema.
 - **Título na coluna estreita:** "Inspiração Heroica" e "Heroic Inspiration" cabem em uma linha na coluna de 280px. Nada mudou.
 - **Dois aparelhos:** o app já fazia o esperado, sem mudança no código. O toque salva só a Inspiração, e o conflito só aparece no Salvar de uma ficha antiga.
 
@@ -332,16 +332,56 @@ npx playwright test e2e/inspiration.e2e.test.ts e2e/concurrent-writes.e2e.test.t
 
 O merge publica o app e aplica as migrations ao mesmo tempo, sem ordem. Aqui a ordem importa, então **a migration vai para produção antes do merge**. Ela pode ir sozinha: só acrescenta uma chave à lista das ignoradas, nenhum código no ar grava essa chave, e nenhuma linha é reescrita.
 
-1. Revisão final limpa e branch em cima da `main`.
-2. Com o sim da Rebeca para esse passo: `supabase db push --dry-run` tem de listar **só** `20261222120000_inspiration_game_state.sql`; então o `db push`. Pelo mesmo caminho do `deploy-migrations.yml`, para o histórico guardar a mesma versão. Não use o `apply_migration` do MCP, que grava outra versão.
-3. Conferir em produção, só leitura: a definição de `private.character_sheet_fields` contém `'inspiration'` e a versão está no histórico.
-4. Só então aprovar o PR (a aprovação faz o merge sozinha). O `deploy-migrations.yml` roda no merge e não acha nada a aplicar.
+1. Revisão final limpa e branch em cima da `main`, com todos os checks do PR verdes. Daqui até o merge, nenhum outro PR com migration entra. Produção passa a ter uma versão que a `main` ainda não tem, e o `db push` do outro PR pode falhar por isso. Então faça os passos 2 a 4 em seguida, logo antes de aprovar.
+2. Com o sim da Rebeca para esse passo, aplique a migration na máquina dela. É a receita de [backup e restauração](../suporte/backup-e-restauracao.md), com a CLI na versão do `package.json` (3.6.0), numa pasta vazia **fora** do repositório. O link usa as migrations que estão no disco: ele tem de apontar para o checkout **desta branch**.
+
+   ```sh
+   cd "$(mktemp -d)"
+   npx supabase@3.6.0 login
+   mkdir supabase
+   ln -s <pasta do checkout desta branch>/database/migrations supabase/migrations
+   read -rs SUPABASE_DB_PASSWORD; export SUPABASE_DB_PASSWORD   # cole a senha do banco; não fica no histórico
+   npx supabase@3.6.0 link <ref do projeto de produção>
+   npx supabase@3.6.0 db push --remote --dry-run
+   ```
+
+   O `--dry-run` só mostra o que faria, e tem de listar **só** `20261222120000_inspiration_game_state.sql`. Se listar outra, ou der erro, pare. Se estiver certo:
+
+   ```sh
+   npx supabase@3.6.0 db push --remote
+   unset SUPABASE_DB_PASSWORD
+   ```
+
+   Sem `--remote`, o `db push` vai para o banco **local**. É o mesmo comando do `deploy-migrations.yml`, para o histórico guardar a mesma versão. Não use o `apply_migration` do MCP, que grava outra versão. Esta sequência não foi ensaiada num projeto hospedado.
+
+3. Confira em produção, no SQL Editor do painel. É só leitura, e as duas colunas têm de dar `true`:
+
+   ```sql
+   SELECT
+     pg_get_functiondef('private.character_sheet_fields(public.characters)'::regprocedure)
+       LIKE '%''inspiration''%' AS funcao_ok,
+     EXISTS (
+       SELECT 1 FROM supabase_migrations.schema_migrations WHERE version = '20261222120000'
+     ) AS versao_ok;
+   ```
+
+4. Só então aprove o PR, logo em seguida (a aprovação faz o merge sozinha). O `deploy-migrations.yml` roda no merge e não acha nada a aplicar.
 
 **Rollback do app.** O backend anterior monta o `system_data` só com as chaves que conhece: qualquer save feito nele, até um toque de PV, **apaga a Inspiração daquela ficha**. O mesmo vale para os segundos da troca de versão. Nada além dela se perde. Antes de voltar a versão, guarde quem tem:
 
 ```sql
-SELECT id FROM characters WHERE system_data->'inspiration' = 'true'::jsonb;
+SELECT id FROM public.characters WHERE system_data->'inspiration' = 'true'::jsonb;
 ```
+
+**Quando a versão nova voltar**, há dois jeitos de repor. O mais simples é cada pessoa marcar de novo. O outro é usar os ids guardados, logo depois da volta e antes que alguém gaste a sua, porque o comando marca todos da lista:
+
+```sql
+UPDATE public.characters
+SET system_data = jsonb_set(system_data, '{inspiration}', 'true'::jsonb)
+WHERE id IN ('<id guardado>', '<id guardado>');
+```
+
+Ele muda só a Inspiração: o resto da ficha fica como está agora e a `revision` não sobe. Conferido em 22/12 no banco de teste local, numa transação desfeita. Em produção ele não foi rodado.
 
 A migration não é desfeita: com o app antigo ela não tem efeito. Prefira corrigir para a frente a voltar a versão.
 
