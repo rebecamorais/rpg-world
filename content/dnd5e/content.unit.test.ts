@@ -798,6 +798,47 @@ describe.each(SOURCES)('textos do %s', (source) => {
   });
 });
 
+const SAVES_IN_PT = {
+  Strength: 'Força',
+  Dexterity: 'Destreza',
+  Constitution: 'Constituição',
+  Intelligence: 'Inteligência',
+  Wisdom: 'Sabedoria',
+  Charisma: 'Carisma',
+};
+
+/** The dice a text names, "a d8" as 1d8, in order and once each. */
+const diceIn = (text: string) =>
+  [
+    ...new Set([...text.matchAll(/(\d*)d(\d+)/g)].map(([, n, sides]) => `${n || 1}d${sides}`)),
+  ].sort();
+
+// Chain Lightning asked for a Constitution save in Portuguese, and Fire Bolt dealt "1d1O"
+describe.each(SOURCES)('magias em português com os números do inglês, %s', (source) => {
+  const pt = textsOf(source, 'pt');
+  const texts = Object.entries(textsOf(source, 'en')).flatMap(([id, en]) =>
+    (['description', 'higherLevel'] as const).flatMap((field) => {
+      const translated = pt[id]?.[field];
+      return translated ? [{ id, en: stripTags(en[field] ?? ''), pt: stripTags(translated) }] : [];
+    }),
+  );
+
+  it('os mesmos dados', () => {
+    const differs = texts.filter((text) => `${diceIn(text.en)}` !== `${diceIn(text.pt)}`);
+    expect(differs.map(({ id }) => id)).toEqual([]);
+  });
+
+  it('as mesmas salvaguardas', () => {
+    const missing = texts.flatMap((text) =>
+      Object.entries(SAVES_IN_PT)
+        .filter(([ability]) => new RegExp(`${ability} saving throw`, 'i').test(text.en))
+        .filter(([, name]) => !text.pt.includes(name))
+        .map(([ability]) => `${text.id}: ${ability}`),
+    );
+    expect(missing).toEqual([]);
+  });
+});
+
 // Each one was read in the SRD 5.1 PDF, on the page given, and changes how the spell plays (#434)
 describe('regras das magias do SRD 5.1 iguais às do PDF', () => {
   const en = textsOf('srd-5.1', 'en');
