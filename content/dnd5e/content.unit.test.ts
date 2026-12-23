@@ -120,6 +120,16 @@ describe.each([
       .map(([id]) => id);
     expect(leaked).toEqual([]);
   });
+
+  // The first 5.1 texts came from a scanned page: "10 feet o f that side", "1dl0", "10d 10"
+  it('nenhum texto em inglês tem resto de digitalização', () => {
+    const scanned = Object.entries(textsOf(source, 'en'))
+      .filter(([, text]) =>
+        Object.values(text).some((value) => /\bo f\b|\dd?l\d|\dd \d|\bd \d/.test(value ?? '')),
+      )
+      .map(([id]) => id);
+    expect(scanned).toEqual([]);
+  });
 });
 
 describe.each(SOURCES)('condições do %s', (source) => {
@@ -785,6 +795,76 @@ describe.each(SOURCES)('textos do %s', (source) => {
         .map((file) => `${locale}/${file}`),
     );
     expect(found).toEqual([]);
+  });
+});
+
+const SAVES_IN_PT = {
+  Strength: 'Força',
+  Dexterity: 'Destreza',
+  Constitution: 'Constituição',
+  Intelligence: 'Inteligência',
+  Wisdom: 'Sabedoria',
+  Charisma: 'Carisma',
+};
+
+/** The dice a text names, "a d8" as 1d8, in order and once each. */
+const diceIn = (text: string) =>
+  [
+    ...new Set([...text.matchAll(/(\d*)d(\d+)/g)].map(([, n, sides]) => `${n || 1}d${sides}`)),
+  ].sort();
+
+// Chain Lightning asked for a Constitution save in Portuguese, and Fire Bolt dealt "1d1O"
+describe.each(SOURCES)('magias em português com os números do inglês, %s', (source) => {
+  const pt = textsOf(source, 'pt');
+  const texts = Object.entries(textsOf(source, 'en')).flatMap(([id, en]) =>
+    (['description', 'higherLevel'] as const).flatMap((field) => {
+      const translated = pt[id]?.[field];
+      return translated ? [{ id, en: stripTags(en[field] ?? ''), pt: stripTags(translated) }] : [];
+    }),
+  );
+
+  it('os mesmos dados', () => {
+    const differs = texts.filter((text) => `${diceIn(text.en)}` !== `${diceIn(text.pt)}`);
+    expect(differs.map(({ id }) => id)).toEqual([]);
+  });
+
+  // Incendiary Cloud burned who started the turn there, and the book says who ends it
+  it('o mesmo momento do turno para quem entra na área', () => {
+    const differs = texts.filter((text) => {
+      const en = /first time[^.]*? (starts|ends) its turn/.exec(text.en);
+      const pt = /primeira vez[^.]*?(inici|come[cç]|termin)/.exec(text.pt);
+      return en && pt && (en[1] === 'ends') !== (pt[1] === 'termin');
+    });
+    expect(differs.map(({ id }) => id)).toEqual([]);
+  });
+
+  it('as mesmas salvaguardas', () => {
+    const missing = texts.flatMap((text) =>
+      Object.entries(SAVES_IN_PT)
+        .filter(([ability]) => new RegExp(`${ability} saving throw`, 'i').test(text.en))
+        .filter(([, name]) => !text.pt.includes(name))
+        .map(([ability]) => `${text.id}: ${ability}`),
+    );
+    expect(missing).toEqual([]);
+  });
+});
+
+// Each one was read in the SRD 5.1 PDF, on the page given, and changes how the spell plays (#434)
+describe('regras das magias do SRD 5.1 iguais às do PDF', () => {
+  const en = textsOf('srd-5.1', 'en');
+
+  it.each([
+    ['animal-friendship', 115, 'higherLevel', 'one additional beast for each slot level above 1st'],
+    ['conjure-animals', 127, 'higherLevel', 'four times as many with a 9th-level slot'],
+    ['dominate-beast', 137, 'higherLevel', '5th-level spell slot, the duration is concentration'],
+    ['hold-monster', 154, 'description', 'must succeed on a Wisdom saving throw'],
+    ['phantasmal-killer', 167, 'description', "At the end of each of the target's turns"],
+    ['polymorph', 169, 'description', 'a creature with 0 hit points'],
+    ['spike-growth', 182, 'description', 'must make a Wisdom (Perception) check'],
+    ['true-polymorph', 188, 'description', 'the transformation lasts until it is dispelled'],
+    ['weird', 192, 'description', 'At the end of each of the {@condition frightened}'],
+  ] as const)('%s (p. %i)', (id, _page, field, words) => {
+    expect(en[id][field]).toContain(words);
   });
 });
 
