@@ -10,6 +10,7 @@ import {
   toClass,
   toProficiencies,
   toResource,
+  toSpellSlotCosts,
   toSpellcasting,
   toSteps,
   toTable,
@@ -497,6 +498,53 @@ describe('números da tabela que não são recurso', () => {
       'no table column',
     );
     expect(() => toTable({ ...spec, column: 'Rages' }, barbarian, features)).toThrow('Unlimited');
+  });
+});
+
+describe('custo de criar espaços de magia', () => {
+  const spec = {
+    id: 'creating-spell-slots',
+    feature: 'font-of-magic',
+    kind: 'spell-slot-cost' as const,
+    caption: 'Creating Spell Slots',
+  };
+  const text = (...table: string[]) => ({
+    'font-of-magic': {
+      name: 'Font of Magic',
+      description: ['Creating Spell Slots. As a bonus action…', ...table, 'After.'].join('\n'),
+    },
+  });
+  const HEADER = 'Spell Slot Level | Sorcery Point Cost';
+
+  it('2014: o custo por nível do espaço, sem nível mínimo', () => {
+    expect(
+      toSpellSlotCosts(spec, text('Creating Spell Slots', HEADER, '1st | 2', '2nd | 3')),
+    ).toEqual({
+      id: 'creating-spell-slots',
+      feature: 'font-of-magic',
+      kind: 'spell-slot-cost',
+      slots: [
+        { spellLevel: 1, cost: 2 },
+        { spellLevel: 2, cost: 3 },
+      ],
+    });
+  });
+
+  it('2024: também o nível mínimo na classe', () => {
+    const texts = text('Creating Spell Slots', `${HEADER} | Min. Sorcerer Level`, '3 | 5 | 5');
+    expect(toSpellSlotCosts(spec, texts).slots).toEqual([{ spellLevel: 3, cost: 5, minLevel: 5 }]);
+  });
+
+  it('para quando a característica, a tabela ou uma coluna não é a que se espera', () => {
+    expect(() => toSpellSlotCosts(spec, {})).toThrow('no feature');
+    expect(() => toSpellSlotCosts(spec, text())).toThrow('no table');
+    expect(() => toSpellSlotCosts(spec, text('Creating Spell Slots', HEADER))).toThrow('no rows');
+    expect(() =>
+      toSpellSlotCosts(spec, text('Creating Spell Slots', 'Sorcery Point Cost | Level', '2 | 1')),
+    ).toThrow('columns');
+    expect(() =>
+      toSpellSlotCosts(spec, text('Creating Spell Slots', HEADER, 'Unlimited | 2')),
+    ).toThrow('not a number');
   });
 });
 

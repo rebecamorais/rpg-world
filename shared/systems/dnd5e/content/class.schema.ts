@@ -94,7 +94,7 @@ const choiceSchema = z.object({
  * a `speed` bonus in feet (as the book has it; the sheet shows metres), or a `count` of things the
  * class has (Weapon Mastery 2024: how many kinds of weapons it masters).
  */
-const tableSchema = z
+const numberTableSchema = z
   .object({
     id,
     /** The feature the number belongs to, in the same class. */
@@ -107,6 +107,33 @@ const tableSchema = z
   .refine((table) => (table.kind === 'dice') === (table.faces !== undefined), {
     message: 'faces goes with dice, and only with it',
   });
+
+/**
+ * What it costs to turn points into a spell slot, by the slot's level (the Sorcerer's Creating
+ * Spell Slots). The last level listed is the highest slot that can be created.
+ */
+const spellSlotCostTableSchema = z.strictObject({
+  id,
+  /** The feature that creates the slots, in the same class. */
+  feature: id,
+  kind: z.literal('spell-slot-cost'),
+  slots: z
+    .array(
+      z.object({
+        spellLevel: z.number().int().min(1).max(9),
+        cost: z.number().int().min(1),
+        /** The class level needed for it; only SRD 5.2 has one. */
+        minLevel: level.optional(),
+      }),
+    )
+    .min(1)
+    .refine(
+      (list) => list.every((slot, i) => i === 0 || slot.spellLevel > list[i - 1].spellLevel),
+      { message: 'slots must go up in spell level' },
+    ),
+});
+
+const tableSchema = z.union([numberTableSchema, spellSlotCostTableSchema]);
 
 const spellcastingSchema = z.object({
   ability,
@@ -233,6 +260,8 @@ export type ClassText = z.infer<typeof classTextSchema>;
 export type ClassTranslation = z.infer<typeof classTranslationSchema>;
 export type ClassFeature = z.infer<typeof featureSchema>;
 export type ClassTable = z.infer<typeof tableSchema>;
+export type ClassNumberTable = z.infer<typeof numberTableSchema>;
+export type ClassSpellSlotCostTable = z.infer<typeof spellSlotCostTableSchema>;
 export type ClassSpellcasting = z.infer<typeof spellcastingSchema>;
 export type ClassResource = z.infer<typeof resourceSchema>;
 export type ClassChoice = z.infer<typeof choiceSchema>;

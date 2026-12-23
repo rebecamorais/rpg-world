@@ -1305,6 +1305,20 @@
         "recovery": [{ "rest": "long", "amount": "all" }]
       }
     ],
+    "tables": [
+      {
+        "id": "creating-spell-slots",
+        "feature": "font-of-magic",
+        "kind": "spell-slot-cost",
+        "slots": [
+          { "spellLevel": 1, "cost": 2, "minLevel": 2 },
+          { "spellLevel": 2, "cost": 3, "minLevel": 3 },
+          { "spellLevel": 3, "cost": 5, "minLevel": 5 },
+          { "spellLevel": 4, "cost": 6, "minLevel": 7 },
+          { "spellLevel": 5, "cost": 7, "minLevel": 9 }
+        ]
+      }
+    ],
     "choices": [
       {
         "id": "metamagic",
