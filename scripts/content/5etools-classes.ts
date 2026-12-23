@@ -618,8 +618,13 @@ export function toSpellSlotCosts(
   const end = rest.findIndex((line) => !line.includes(' | '));
   const rows = end < 0 ? rest : rest.slice(0, end);
   if (!rows.length) throw new Error(`${id}: no rows in "${caption}"`);
+  const width = header.split(' | ').length;
   const slots = rows.map((row) => {
-    const [spellLevel, cost, minLevel] = row.split(' | ').map((cell) => {
+    const cells = row.split(' | ');
+    if (cells.length !== width) {
+      throw new Error(`${id}: "${row}" doesn't have the ${width} columns of the table`);
+    }
+    const [spellLevel, cost, minLevel] = cells.map((cell) => {
       const value = cellValue(cell);
       if (value === null) throw new Error(`${id}: not a number: "${cell}"`);
       return value;

@@ -545,6 +545,15 @@ describe('custo de criar espaços de magia', () => {
     expect(() =>
       toSpellSlotCosts(spec, text('Creating Spell Slots', HEADER, 'Unlimited | 2')),
     ).toThrow('not a number');
+    expect(() =>
+      toSpellSlotCosts(spec, text('Creating Spell Slots', HEADER, '1st | 2 | 2')),
+    ).toThrow('2 columns');
+    expect(() =>
+      toSpellSlotCosts(
+        spec,
+        text('Creating Spell Slots', `${HEADER} | Min. Sorcerer Level`, '1 | 2'),
+      ),
+    ).toThrow('3 columns');
   });
 });
 
