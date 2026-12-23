@@ -828,6 +828,16 @@ describe.each(SOURCES)('magias em português com os números do inglês, %s', (s
     expect(differs.map(({ id }) => id)).toEqual([]);
   });
 
+  // Incendiary Cloud burned who started the turn there, and the book says who ends it
+  it('o mesmo momento do turno para quem entra na área', () => {
+    const differs = texts.filter((text) => {
+      const en = /first time[^.]*? (starts|ends) its turn/.exec(text.en);
+      const pt = /primeira vez[^.]*?(inici|come[cç]|termin)/.exec(text.pt);
+      return en && pt && (en[1] === 'ends') !== (pt[1] === 'termin');
+    });
+    expect(differs.map(({ id }) => id)).toEqual([]);
+  });
+
   it('as mesmas salvaguardas', () => {
     const missing = texts.flatMap((text) =>
       Object.entries(SAVES_IN_PT)

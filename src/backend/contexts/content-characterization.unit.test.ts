@@ -77,7 +77,7 @@ describe('content catalog characterization', () => {
         },
         "all pt": {
           "count": 658,
-          "sha256": "344b76effa2b26e08842a7cc1ec1660455a9ce7ddd1ae14f9be1a3f3875b0383",
+          "sha256": "6e2114e63a81058b7fcbfa99ef983027b0ac16446ae92ca0077de1d09a72c635",
         },
         "all pt_BR": {
           "count": 658,
@@ -105,7 +105,7 @@ describe('content catalog characterization', () => {
         },
         "fire pt": {
           "count": 14,
-          "sha256": "5ba0aabe8929cda7f445b774ba966d196272212608dc3ab734fa34e83dd11aba",
+          "sha256": "daac5428ec779efe4e0d09f14a600f1804f8833dabec64dc29d1481b7adf8ddc",
         },
         "fire pt_BR": {
           "count": 14,
@@ -121,7 +121,7 @@ describe('content catalog characterization', () => {
         },
         "fogo pt": {
           "count": 12,
-          "sha256": "a1956e6354055061ba0ed203c181031211b7c95c43f1cc0b3e4a5c829c191f73",
+          "sha256": "04f7addc53022d7dcbafb01e30dae535dcd05efca2f9269b50855ab8a35df5bd",
         },
         "keys __proto__": {
           "count": 3,
