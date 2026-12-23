@@ -1,6 +1,6 @@
 # Rolagem do mestre: escondida, recibo e revelar (#367, etapa 5 de 8 do épico #362)
 
-**Estado:** em andamento, branch `feat/rolagem-do-mestre`. Fonte de verdade: o [desenho de rolagens](../superpowers/specs/2026-12-05-rolagens-design.md), seções 7, 9 e 12, aprovado pela dona em 05/12. Este plano só decide o que o desenho deixou para a implementação (**decisões do Claude**, que a dona pode rever no PR).
+**Estado:** entregue em 10/12 (#406). Fonte de verdade: o [desenho de rolagens](../superpowers/specs/2026-12-05-rolagens-design.md), seções 7, 9 e 12, aprovado pela dona em 05/12. Este plano só decide o que o desenho deixou para a implementação (**decisões do Claude**, que a dona pode rever no PR).
 
 **Objetivo:** o mestre rola na tela da mesa (dados livres ou pelos personagens da mesa), escondido ou não, e revela à mesa só o total, com um recibo assinado pelo servidor.
 
