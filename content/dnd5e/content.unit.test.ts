@@ -120,6 +120,16 @@ describe.each([
       .map(([id]) => id);
     expect(leaked).toEqual([]);
   });
+
+  // The first 5.1 texts came from a scanned page: "10 feet o f that side", "1dl0", "10d 10"
+  it('nenhum texto em inglês tem resto de digitalização', () => {
+    const scanned = Object.entries(textsOf(source, 'en'))
+      .filter(([, text]) =>
+        Object.values(text).some((value) => /\bo f\b|\dd?l\d|\dd \d|\bd \d/.test(value ?? '')),
+      )
+      .map(([id]) => id);
+    expect(scanned).toEqual([]);
+  });
 });
 
 describe.each(SOURCES)('condições do %s', (source) => {
@@ -785,6 +795,25 @@ describe.each(SOURCES)('textos do %s', (source) => {
         .map((file) => `${locale}/${file}`),
     );
     expect(found).toEqual([]);
+  });
+});
+
+// Each one was read in the SRD 5.1 PDF, on the page given, and changes how the spell plays (#434)
+describe('regras das magias do SRD 5.1 iguais às do PDF', () => {
+  const en = textsOf('srd-5.1', 'en');
+
+  it.each([
+    ['animal-friendship', 115, 'higherLevel', 'one additional beast for each slot level above 1st'],
+    ['conjure-animals', 127, 'higherLevel', 'four times as many with a 9th-level slot'],
+    ['dominate-beast', 137, 'higherLevel', '5th-level spell slot, the duration is concentration'],
+    ['hold-monster', 154, 'description', 'must succeed on a Wisdom saving throw'],
+    ['phantasmal-killer', 167, 'description', "At the end of each of the target's turns"],
+    ['polymorph', 169, 'description', 'a creature with 0 hit points'],
+    ['spike-growth', 182, 'description', 'must make a Wisdom (Perception) check'],
+    ['true-polymorph', 188, 'description', 'the transformation lasts until it is dispelled'],
+    ['weird', 192, 'description', 'At the end of each of the {@condition frightened}'],
+  ] as const)('%s (p. %i)', (id, _page, field, words) => {
+    expect(en[id][field]).toContain(words);
   });
 });
 

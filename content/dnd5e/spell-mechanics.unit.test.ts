@@ -41,16 +41,6 @@ const bookOf = (source: SpellSourceId) => {
 const BOOKS = { 'srd-5.1': bookOf('srd-5.1'), 'srd-5.2': bookOf('srd-5.2') };
 const coverage = readSpellCoverage();
 
-/**
- * Served texts that don't say it the way the SRD does (the 5.1 ones came from another source before
- * 5etools): the block is the PDF's all the same. p. 154 "must succeed on a Wisdom saving throw", and
- * p. 178-179 "the damage increases by 1d8 for each slot level above 2nd".
- */
-const SERVED_TEXT_DIFFERS: Record<SpellSourceId, readonly string[]> = {
-  'srd-5.1': ['hold-monster', 'shatter'],
-  'srd-5.2': [],
-};
-
 describe.each([
   // How many had `mechanics` when they came in (#400): a number that only goes up
   { source: 'srd-5.1', atLeast: 95 },
@@ -100,7 +90,7 @@ describe.each([
         return true;
       }
     });
-    expect(differs.map(({ id }) => id)).toEqual(SERVED_TEXT_DIFFERS[source]);
+    expect(differs.map(({ id }) => id)).toEqual([]);
   });
 
   it('a revisão à mão só fala de magias que têm mecânica', () => {

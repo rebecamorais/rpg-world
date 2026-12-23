@@ -165,6 +165,8 @@ Nenhum número do 5etools diferia do PDF, então não houve `SRD_FIXES` de mecâ
 
 O texto em inglês **servido** de algumas magias de 2014 não é o do PDF (a primeira fonte do 5.1 era outra). Duas atrapalham a leitura da mecânica: Imobilizar Monstro ("make a saving throw of Wisdom") e Despedaçar ("for each level of higher spell slot 2"). Os blocos delas vêm do PDF. Uma comparação simples aponta umas 59 magias com alguma diferença, muitas só de uma palavra. Corrigir mexe nas traduções e pede um PR próprio.
 
+**Corrigido em 23/12 (#434):** as 319 magias foram comparadas palavra por palavra com o PDF do SRD 5.1, e 37 mudaram no inglês. As que mudavam a regra estão num teste próprio (`content.unit.test.ts`, com a página). O português já seguia o livro na maioria; nove magias dele também foram corrigidas. O que ainda difere é do PDF: o texto extraído perde o "×" (`1d4 × 10 minutes`), e os erros de impressão de Amizade Animal ("beast t level above 1st") e de Compulsão ("another Wisdom saving to try") não foram copiados.
+
 ## Entregue: M6, o formulário do homebrew (17/12)
 
 **English summary:** the homebrew spell form has an optional Mechanics section: attack or save, damage and healing lines, growth, and projectiles. An edit says `null` to take the block out; an edit that doesn't mention it (an old tab) keeps it. The library and the open spell card show a one-line summary. Nothing rolls yet (M5).
