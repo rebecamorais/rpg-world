@@ -1,6 +1,6 @@
 # Multiclasse na ficha
 
-**Estado:** MULTI-D1 a D4 aprovadas pela Rebeca em 19/12/2026. Começa pelas fases 1 e 2; nada implementado ainda.
+**Estado:** MULTI-D1 a D4 aprovadas pela Rebeca em 19/12/2026. Fases 1 e 2 entregues no mesmo dia (#470). A próxima é a fase 3.
 
 ## O problema
 
