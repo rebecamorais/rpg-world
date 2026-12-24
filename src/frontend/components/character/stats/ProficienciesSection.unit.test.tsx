@@ -349,8 +349,8 @@ describe('ProficienciesSection', () => {
       class: 'Mago / Clérigo',
       level: 6,
       classLevels: [
-        { classId: 'wizard', name: 'Mago', level: 5 },
-        { classId: 'cleric', name: 'Clérigo', level: 1, subclass: 'Life Domain' },
+        { classId: 'wizard', level: 5 },
+        { classId: 'cleric', level: 1, subclass: 'Life Domain' },
       ],
     } as unknown as Partial<DnD5eCharacter>);
     expect(group('Armor').getByText('Light armor')).toBeInTheDocument();

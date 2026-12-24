@@ -362,8 +362,8 @@ describe('CombatStatsSection', () => {
         edition: '2014',
         level: 8,
         classLevels: [
-          { classId: 'fighter', name: 'Guerreiro', level: 5 },
-          { classId: 'rogue', name: 'Ladino', level: 3 },
+          { classId: 'fighter', level: 5 },
+          { classId: 'rogue', level: 3 },
         ],
         hitDice: { spent: 1, spentByDie: { d10: 1 } },
       } as unknown as Partial<DnD5eCharacter>;

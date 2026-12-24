@@ -677,7 +677,7 @@
     "separate": "Separar níveis",
     "edit": "Editar níveis",
     "title": "Níveis por classe",
-    "description": "A primeira é a classe inicial: dela vêm as salvaguardas, o dado de vida e as proficiências. As características e os recursos seguem o nível de cada classe.",
+    "description": "A primeira é a classe inicial: dá as salvaguardas e todas as suas proficiências. As outras dão as poucas que a regra de multiclasse diz. Dados de vida, características e recursos seguem o nível em cada classe.",
     "classOf": "Classe {number}",
     "classPlaceholder": "Escolher classe…",
     "levelOf": "Nível em {className}",

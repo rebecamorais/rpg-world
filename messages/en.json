@@ -677,7 +677,7 @@
     "separate": "Separate levels",
     "edit": "Edit levels",
     "title": "Levels by class",
-    "description": "The first one is the starting class: it gives the saving throws, the hit die and the proficiencies. Features and resources follow the level in each class.",
+    "description": "The first one is the starting class: it gives the saving throws and all of its proficiencies. The others give the few the multiclass rules say. Hit dice, features and resources follow the level in each class.",
     "classOf": "Class {number}",
     "classPlaceholder": "Choose a class…",
     "levelOf": "Level in {className}",

@@ -568,7 +568,7 @@ describe('sheetRoll: the route input `what` is matched whole', () => {
       const multiclass = sheet({
         class: classIds.join(' / '),
         level: 6,
-        classLevels: classIds.map((classId, i) => ({ classId, name: classId, level: i ? 1 : 5 })),
+        classLevels: classIds.map((classId, i) => ({ classId, level: i ? 1 : 5 })),
       } as never);
       const { formula } = prepare(
         multiclass,

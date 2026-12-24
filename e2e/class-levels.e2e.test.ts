@@ -75,3 +75,49 @@ test('Ladino/Mago: separar os níveis tira o Talento Confiável que o Ladino 1 n
     .toBeUndefined();
   expect(await raisesLowDice(page, id)).toBe(true);
 });
+
+test('Guerreiro/Ladino: dados de vida por tipo e as proficiências da segunda classe', async ({
+  page,
+  user: _,
+}) => {
+  const id = await createCharacter(page, 'Two Dice');
+  const url = `/api/characters/${id}`;
+  const updates = {
+    class: 'Guerreiro/Ladino',
+    level: 8,
+    edition: '2014',
+    classLevels: [
+      { classId: 'fighter', level: 5 },
+      { classId: 'rogue', level: 3 },
+    ],
+  };
+  expect((await page.request.put(url, { data: { updates } })).ok()).toBe(true);
+  const spentByDie = async () => (await (await page.request.get(url)).json()).hitDice;
+
+  await page.goto(characterUrl(id));
+  const d8 = await hydrated(page.getByLabel('d8 hit dice remaining'));
+  await expect(d8).toHaveValue('3');
+  await expect(page.getByLabel('d10 hit dice remaining')).toHaveValue('5');
+  await d8.fill('1');
+  await d8.blur();
+  await expect.poll(spentByDie).toMatchObject({ spent: 2, spentByDie: { d10: 0, d8: 2 } });
+  await page.reload();
+  await expect(page.getByLabel('d8 hit dice remaining')).toHaveValue('1');
+  await expect(page.getByLabel('d10 hit dice remaining')).toHaveValue('5');
+  expect(await violations(page, { include: '[data-testid="combat-stats"]' })).toEqual([]);
+  await page.screenshot({ path: test.info().outputPath('hit-dice.png') });
+
+  await (await hydrated(page.getByRole('button', { name: 'Short rest' }))).click();
+  await expect(page.getByText(/d10.*5 left/)).toBeVisible();
+  await expect(page.getByText(/d8.*1 left/)).toBeVisible();
+  await page.screenshot({ path: test.info().outputPath('short-rest.png') });
+  await page.keyboard.press('Escape');
+  for (const [name, width] of [
+    ['mobile', 390],
+    ['small-mobile', 320],
+  ] as const) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.getByLabel('d8 hit dice remaining').scrollIntoViewIfNeeded();
+    await page.screenshot({ path: test.info().outputPath(`hit-dice-${name}.png`) });
+  }
+});

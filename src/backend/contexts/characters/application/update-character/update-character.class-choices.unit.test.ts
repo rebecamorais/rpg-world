@@ -89,8 +89,8 @@ describe('UpdateCharacterUseCase: escolhas da classe na ficha', () => {
       classStr: 'fighter / bard',
       level: 4,
       classLevels: [
-        { classId: 'fighter', name: 'fighter', level: 3 },
-        { classId: 'bard', name: 'bard', level: 1 },
+        { classId: 'fighter', level: 3 },
+        { classId: 'bard', level: 1 },
       ],
       classChoices: { '2014/fighter/skills': ['ATHLETICS'] },
     });

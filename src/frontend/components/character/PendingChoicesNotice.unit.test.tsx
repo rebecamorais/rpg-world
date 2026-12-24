@@ -263,8 +263,8 @@ describe('PendingChoicesNotice', () => {
       class: 'Guerreiro / Bardo',
       level: 4,
       classLevels: [
-        { classId: 'fighter', name: 'Guerreiro', level: 3 },
-        { classId: 'bard', name: 'Bardo', level: 1 },
+        { classId: 'fighter', level: 3 },
+        { classId: 'bard', level: 1 },
       ],
       classChoices: {
         '2014/fighter/skills': ['ATHLETICS', 'PERCEPTION'],
