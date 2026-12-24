@@ -248,8 +248,8 @@
     "toLogin": "Go to sign in"
   },
   "landing": {
-    "heroTitle": "Your ultimate RPG companion.",
-    "heroSubtitle": "Manage your character sheets, play with your party and track attributes, spells, items and combat effortlessly.",
+    "heroTitle": "Free 5th edition character sheets.",
+    "heroSubtitle": "Build your character, roll the dice and play with your party. The sheet does the math and keeps your spells, items and combat.",
     "ctaStart": "Start playing",
     "previewLabel": "Example character sheet",
     "previewName": "Ada the Wise",
@@ -1384,7 +1384,7 @@
   },
   "privacy": {
     "title": "Privacy Policy",
-    "lastUpdated": "Last updated: November 4, 2026",
+    "lastUpdated": "Last updated: December 24, 2026",
     "metaDescription": "How RPG World collects, uses and protects your data, and how to exercise your rights under the LGPD.",
     "sections": {
       "data": {
@@ -1393,10 +1393,10 @@
         "items": [
           "Account: email and password (the password is stored encrypted by <supabase>Supabase</supabase>) or, if you sign in with <google>Google</google>, the email and name of your Google account.",
           "Profile: username, avatar and preferred color.",
-          "Characters: sheets, backstory, learned spells and the images you upload.",
+          "Characters: sheets, backstory, learned spells, the images you upload and the homebrew you make.",
           "Parties: name, picture, rules edition, who is GM and player, invitations, the characters brought along, the party inventory and the journal link (a Google Docs document the GM picks; the content stays with Google, not in RPG World).",
           "Support: email, type and message, when you use the contact form.",
-          "Technical data: when you visit the site, <vercel>Vercel</vercel> and <supabase>Supabase</supabase> log the IP address, browser and requested pages, for security and error diagnosis. On protected forms, <cloudflare>Cloudflare Turnstile</cloudflare> checks the IP and browser signals to tell people from bots. To count visits we use <cloudflare>Cloudflare Web Analytics</cloudflare>, which uses no cookies and does not identify you: it only records aggregate numbers, such as page views and load times."
+          "Technical data: when you visit the site, <vercel>Vercel</vercel> and <supabase>Supabase</supabase> log the IP address, browser and requested pages, for security and error diagnosis. On protected forms, <cloudflare>Cloudflare Turnstile</cloudflare> checks the IP and browser signals to tell people from bots. To count visits we use <cloudflare>Cloudflare Web Analytics</cloudflare> and <vercel>Vercel Web Analytics</vercel>, which use no cookies. They record the pages viewed, the site you came from, the country or region, the type of device and browser; Cloudflare also measures the load time; we see aggregate numbers, without knowing who you are. To avoid counting the same visit twice, Vercel uses a temporary code, derived from the request and discarded after one day."
         ]
       },
       "usage": {
@@ -1405,7 +1405,8 @@
         "items": [
           "Keep you signed in and protect your account.",
           "Save your characters and sync them across devices.",
-          "Send account emails (sign-up confirmation and password reset) and reply to your support messages."
+          "Send account emails (sign-up confirmation and password reset) and reply to your support messages.",
+          "Produce aggregate usage statistics, such as the most viewed pages, to know what to improve."
         ]
       },
       "sharing": {
@@ -1413,7 +1414,7 @@
         "intro": "We do not sell your data to third parties. To run RPG World we use these services:",
         "services": [
           "<supabase>Supabase</supabase>: database, sign-in and image storage.",
-          "<vercel>Vercel</vercel>: hosting.",
+          "<vercel>Vercel</vercel>: hosting and anonymous visit counts, with Vercel Web Analytics.",
           "<resend>Resend</resend>: email delivery.",
           "<cloudflare>Cloudflare Turnstile</cloudflare>: bot protection on sign-up, the magic link, password reset and the contact form; and anonymous visit counts, with Cloudflare Web Analytics.",
           "<discord>Discord</discord>: where the support team receives the messages sent through the contact form (email, type, message and, if you are signed in, your account id).",
@@ -1422,6 +1423,7 @@
         "visibilityIntro": "Inside RPG World:",
         "visibility": [
           "Your profile (username and avatar) and a summary of the characters you bring to a party (name, avatar, race, class and level) are seen by the people in that party; the GM also sees the sheet of those characters.",
+          "Rolls you make to a party are seen by the people in it; the GM's hidden roll shows only its total, and only if the GM reveals it.",
           "In a party without a GM, an active player can become the GM with the agreement of all the other active players and, from then on, sees the sheets of the party's characters. Someone who does not answer that request can be removed from the party by support, after an email and 7 days without a reply, and that person's characters leave the party with them.",
           "The journal link and the party inventory are seen only by the GM and active players.",
           "The party name and picture show to anyone with the invite link, even without an account (that's what Discord and WhatsApp display when the link is pasted).",
@@ -1433,7 +1435,7 @@
         "content": "In accordance with <lgpd>LGPD</lgpd>/GDPR, you have the right to access, correct, or delete your data. You can delete your account at any time in My profile: you enter your username and password (if you only signed in with Google there is no password step) and we send a confirmation link to the account's email, valid for 1 hour. After the final button, deletion is immediate and cannot be undone. For your other rights, or if you cannot delete from there, contact us through the <support>support form</support> or on <server>Discord</server>; we reply within 5 business days.",
         "deletionIntro": "When you delete your account:",
         "deletionItems": [
-          "Your login, profile, characters and NPCs are deleted, with everything they hold. The images you uploaded lose their owner and a daily job removes them within 2 days; cached copies can last up to 1 day.",
+          "Your login, profile, homebrew, characters and NPCs are deleted, with everything they hold. The images you uploaded lose their owner and a daily job removes them within 2 days; cached copies can last up to 1 day.",
           "Parties where you are GM: if there are active players, the party stays with them and has no GM; without active players, the party is deleted. A party without a GM loses its picture and any ongoing combat. In other people's parties, your membership is deleted and your characters leave them.",
           "What you put in the party chest and the journal link stay with the party.",
           "In feedback, we remove your email and the link to your account; the text, type and date remain, and the text may contain what you wrote in it. Copies of messages sent to support on Discord and the text of feedback are deleted if you ask."
@@ -1441,7 +1443,7 @@
       },
       "cookies": {
         "title": "5. Cookies",
-        "content": "We only use necessary cookies: the ones for your sign-in session, the language you chose and your time zone. We do not use advertising or tracking cookies."
+        "content": "We only use necessary and preference cookies: the ones for your sign-in session and password recovery, the one that remembers the page to return to after signing in, and the ones for your language, theme and side menu. We do not use advertising or tracking cookies."
       },
       "transfer": {
         "title": "6. International data transfer",
@@ -1640,7 +1642,7 @@
     "highlightsTitle": "Made for players",
     "highlightsSubtitle": "The sheet does the math, the spellbook has the SRD spells, the party brings GM and players together, and everything works in English and Portuguese.",
     "metaTitle": "Features",
-    "metaDescription": "Everything RPG World does today: a D&D 5e character sheet with automatic calculations, a searchable SRD spellbook, inventory, parties with real-time combat and a journal, in English and Portuguese.",
+    "metaDescription": "Everything RPG World does today: a 5th edition character sheet with automatic calculations, dice rolls, a Battle tab, an SRD spellbook, homebrew, inventory and parties with real-time combat, in English and Portuguese.",
     "eyebrow": "Features",
     "title": "Everything you can do in RPG World",
     "subtitle": "Free, open source and no account needed to look around. Create one when you want to build your first character.",
@@ -1658,7 +1660,7 @@
       },
       "combat": {
         "title": "Hit points and combat",
-        "description": "Hit points, temporary hit points and death saves, easy to adjust in the middle of a session."
+        "description": "Hit points, temporary hit points and death saves, easy to adjust in the middle of a session. Class resources are there too, with short and long rests."
       },
       "magic": {
         "title": "Magic your way",
@@ -1691,24 +1693,36 @@
       "partyChest": {
         "title": "Party chest and journal",
         "description": "Coins and items the party keeps together, and a Google Docs journal opened right inside the party."
+      },
+      "battle": {
+        "title": "Battle tab",
+        "description": "Attacks from your equipped weapons, spells, saving throws, checks and initiative on one screen, for the middle of a fight."
+      },
+      "rolls": {
+        "title": "Rolls on the sheet",
+        "description": "Tap a number in the Battle tab to roll it, with advantage or disadvantage and a history. Roll to a party and the people in it see the result; the GM can roll in secret and reveal just the total later."
+      },
+      "dice3d": {
+        "title": "3D dice",
+        "description": "Optional: turn them on to watch the dice land, or stick with a quick or instant result."
+      },
+      "homebrew": {
+        "title": "Homebrew",
+        "description": "Make your own weapons, armor, items and spells and use them on your sheet. Sharing them with the party is not available yet."
       }
     },
     "planned": {
-      "classes": {
-        "title": "Class mechanics",
-        "description": "Sorcery points, Wild Shape and every other class resource, with short and long rests."
-      },
       "sessions": {
         "title": "Sessions and calendar",
         "description": "Scheduled sessions, who is coming, a calendar and reminders on Discord."
       },
       "systems": {
         "title": "More systems and languages",
-        "description": "The D&D 2024 rules, other RPG systems and community translations."
+        "description": "The rest of the D&D 2024 rules, other RPG systems and community translations."
       },
-      "homebrew": {
-        "title": "Homebrew",
-        "description": "Create spells, items, classes and backgrounds and share them with your party or the community."
+      "sharing": {
+        "title": "More homebrew and sharing",
+        "description": "Your own classes and backgrounds, and sharing what you make with your party or the community."
       }
     },
     "openTitle": "Free and open source",
@@ -2302,7 +2316,8 @@
       "keep": "Keep exploring",
       "signedInTitle": "This is only a demo",
       "signedInDescription": "The demo is read only. Your sheets are in the app."
-    }
+    },
+    "rollAttack": "Roll an attack"
   },
   "sheetViewer": {
     "open": "View sheet",

@@ -55,7 +55,7 @@ export default async function FeaturesPage({ params }: LocaleParams) {
         <h2 id="available-title" className="text-title">
           {t('availableTitle')}
         </h2>
-        {/* 3 columns: 11 cards in 4 left a hole the size of a card in the last row */}
+        {/* 3 columns: 15 cards fill the rows of 3; in 4 the last one had a hole */}
         <FeatureGrid features={AVAILABLE_FEATURES} group="items" className="lg:grid-cols-3" />
       </section>
 
@@ -66,7 +66,7 @@ export default async function FeaturesPage({ params }: LocaleParams) {
           </h2>
           <p className="text-muted-foreground">{t('plannedSubtitle')}</p>
         </div>
-        <FeatureGrid features={PLANNED_FEATURES} group="planned" />
+        <FeatureGrid features={PLANNED_FEATURES} group="planned" className="lg:grid-cols-3" />
       </section>
 
       <section
