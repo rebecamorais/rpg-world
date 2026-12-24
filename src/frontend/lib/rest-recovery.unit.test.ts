@@ -133,6 +133,24 @@ describe('restRecovery', () => {
     });
   });
 
+  // SRD 5.1 p. 98, SRD 5.2.1 p. 17: both go back to zero when you regain any hit points
+  it('o longo que tira a ficha do 0 PV zera os testes contra a morte', () => {
+    const deathSaves = { successes: 1, failures: 2 };
+    const at = (hpCurrent: number, hpMax = 38) =>
+      restRecovery('long', hero({ hpCurrent, hpMax, deathSaves }), []).fields.deathSaves;
+    expect(at(0)).toEqual({ successes: 0, failures: 0 });
+    // Nothing was regained: the marks aren't the rest's to change
+    expect(at(4)).toBeUndefined();
+    expect(at(0, 0)).toBeUndefined();
+  });
+
+  it('o uso devolvido conta a partir do que a caixa mostra, não do guardado acima do máximo', () => {
+    const { fields } = restRecovery('short', hero({ resources: { [RAGE.key]: { used: 5 } } }), [
+      RAGE,
+    ]);
+    expect(fields.resources?.[RAGE.key]).toEqual({ used: 2 });
+  });
+
   it('ficha no formato antigo sai no formato novo, e sem dado não grava a chave', () => {
     const legacy = restRecovery('long', hero({ hitDice: { total: '5d10', current: 1 } }), []);
     expect(legacy.fields.hitDice).toEqual({ die: 'd10', spent: 2 });

@@ -6,6 +6,7 @@ import {
 import { type HitDicePool, longRestHitDice, recoverHitDice } from '@shared/systems/dnd5e/hit-dice';
 import { magicSystemOf } from '@shared/systems/dnd5e/magic-system';
 import { pactSlotsOf, setPactUsed } from '@shared/systems/dnd5e/pact-slots';
+import { effectiveState } from '@shared/systems/dnd5e/sheet-values';
 import type { DnD5eCharacter } from '@shared/systems/dnd5e/types';
 
 /**
@@ -29,6 +30,10 @@ export function restRecovery(
   if (rest === 'long') {
     fields.hpCurrent = Math.max(character.hpCurrent ?? 0, character.hpMax ?? 0);
     items.push('full-hp');
+    // Both books: the marks go back to zero when you regain any hit points
+    if (character.hpCurrent <= 0 && fields.hpCurrent > 0) {
+      fields.deathSaves = { successes: 0, failures: 0 };
+    }
 
     const back = longRestHitDice(character.level, character.edition);
     // From what the sheet shows: spent dice a lower level hides don't hold the recovery back
@@ -60,7 +65,7 @@ export function restRecovery(
     const amount = recoveryOn(box, rest);
     if (amount === null || box.max === null) continue;
     const state = resources[box.key] ?? { used: 0 };
-    const used = amount === 'all' ? 0 : Math.max(0, state.used - amount);
+    const used = amount === 'all' ? 0 : Math.max(0, effectiveState(state.used, box.max) - amount);
     resources[box.key] = { ...state, used };
     items.push(`box:${box.key}`);
   }
