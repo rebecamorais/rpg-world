@@ -14,7 +14,7 @@
     "messages:global-error": "npx tsx scripts/generate-global-error-messages.ts",
     "seed:local": "npx tsx --conditions=react-server scripts/generate-local-seed.ts",
     "showcase": "npx tsx scripts/capture-showcase.ts",
-    "dev": "next dev",
+    "dev": "next dev -p 3000",
     "build": "next build",
     "start": "next start",
     "db:ui": "open http://localhost:54323 && open http://localhost:54324",

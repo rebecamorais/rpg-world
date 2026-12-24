@@ -32,6 +32,9 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,
+  // Playwright's default is half the cores: 12 browsers here, which with another project's suite ran the
+  // computer out of memory (24/12). `--workers` still overrides it
+  workers: isCI ? undefined : 3,
   // A test that fails and then passes on the retry fails the run: it shows on the PR that made it
   // flaky, instead of weeks later on someone else's. The weekly hunt (e2e-flake-hunt.yml) runs
   // without retries and repeats the suite, to catch the ones a single run misses
@@ -71,6 +74,8 @@ export default defineConfig({
     url: BASE_URL,
     env: appEnv(),
     timeout: 300_000,
-    reuseExistingServer: !isCI,
+    // Never test a server that was already there: it can be another project's or another worktree's
+    // (24/12: baselines came out with another app's login). A taken port stops the run instead
+    reuseExistingServer: false,
   },
 });

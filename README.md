@@ -73,7 +73,7 @@ Service role   →  SUPABASE_SECRET_KEY
 npm run dev
 ```
 
-Acesse [http://localhost:3000](http://localhost:3000) no navegador.
+Acesse [http://localhost:3000](http://localhost:3000) no navegador. Se a porta 3000 estiver ocupada, o comando para com um erro; para usar outra: `npm run dev -- -p 3001`, com `NEXT_PUBLIC_SITE_URL` e `NEXT_PUBLIC_DEV_IMAGES_HOST` na mesma porta no `.env.local` (imagens e links de login usam as duas).
 
 O banco local já vem com a mesa **The Pioneers** pronta. Entre com `mestre@email.com` e senha `mestre123`; as contas dos jogadores estão em [Ambiente local: logins e mesa pronta](docs/ambiente-local.md).
 
