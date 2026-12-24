@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
@@ -64,17 +64,23 @@ export function BattleView() {
   // The group the person opened; the spells are read only once theirs is
   const [picked, setPicked] = useState<Group | null>(null);
   const sheet = useSheetRolls(id, { spells: picked === 'spells' });
+  // After a retry, whose button is gone: the open group's tab, not the page's top
+  const groupsRef = useRef<HTMLDivElement>(null);
+  const focusGroup = () =>
+    groupsRef.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus();
   const spellsLoad = useLoadFailure({
     failed: sheet.spellbook.failed,
     loaded: sheet.spellsReady,
     isFetching: sheet.spellbook.isFetching,
     refetch: sheet.spellbook.refetch,
+    onRecover: focusGroup,
   });
   const attacksLoad = useLoadFailure({
     failed: sheet.backpack.failed,
     loaded: sheet.ready,
     isFetching: sheet.backpack.isFetching,
     refetch: sheet.backpack.refetch,
+    onRecover: focusGroup,
   });
   const { pact } = usePactSlots();
   const { all: boxes, content: classContent } = useResourceBoxes();
@@ -187,7 +193,11 @@ export function BattleView() {
           onValueChange={(value) => setPicked(value as Group)}
           className="flex flex-col gap-3"
         >
-          <TabsList className="grid h-12 w-full grid-cols-5" aria-label={t('battle.groups')}>
+          <TabsList
+            ref={groupsRef}
+            className="grid h-12 w-full grid-cols-5"
+            aria-label={t('battle.groups')}
+          >
             {GROUPS.map((value) => (
               <TabsTrigger
                 key={value}

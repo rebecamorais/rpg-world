@@ -96,7 +96,7 @@ export function useSheetRolls(
   const backpack = useInventory(characterId);
   const { inventory } = backpack;
   const spellbook = useCharacterSpells(characterId, { enabled: withSpells });
-  const { spells: sheetSpells, isSuccess: spellsLoaded } = spellbook;
+  const { spells: sheetSpells, loaded: spellsLoaded } = spellbook;
 
   const rolls = useMemo(() => {
     const classes = loadedClasses(contents);

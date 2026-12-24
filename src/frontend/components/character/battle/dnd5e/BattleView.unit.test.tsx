@@ -336,11 +336,31 @@ describe('BattleView', () => {
       expect(await screen.findByRole('alert')).toHaveTextContent(t.battle.spellsLoadError);
       expect(screen.queryByText(t.battle.spellsEmpty)).not.toBeInTheDocument();
 
-      const calls = () =>
-        vi.mocked(rpgWorldApi.get).mock.calls.filter(([url]) => url.includes('/spells')).length;
-      const before = calls();
+      vi.mocked(rpgWorldApi.get).mockResolvedValue(SPELLS);
       await userEvent.click(screen.getByRole('button', { name: messages.common.retry }));
-      await waitFor(() => expect(calls()).toBe(before + 1));
+      expect(await screen.findByText('Thunderwave')).toBeInTheDocument();
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      // The button is gone: the focus stays in the Battle, on the group's tab
+      await waitFor(() =>
+        expect(screen.getByRole('tab', { name: t.battle.groupNames.spells })).toHaveFocus(),
+      );
+    });
+
+    it('lista vazia que falha ao atualizar continua vazia, não "carregando" para sempre', async () => {
+      vi.mocked(rpgWorldApi.get).mockResolvedValue([]);
+      const { queryClient } = renderBattle();
+      await openGroup('spells');
+      await screen.findByText(t.battle.spellsEmpty);
+
+      vi.mocked(rpgWorldApi.get).mockRejectedValue(new APIError('x', 500, { error: 'boom' }));
+      await act(async () => {
+        await queryClient.refetchQueries({ queryKey: ['character-spells'] });
+        // The query tells the screen on a timer: without this the old render would be checked
+        await new Promise((resolve) => setTimeout(resolve, 20));
+      });
+
+      expect(screen.getByText(t.battle.spellsEmpty)).toBeInTheDocument();
+      expect(screen.queryByText(t.battle.spellsLoading)).not.toBeInTheDocument();
     });
 
     it('o ataque de magia vai pela rota com a chave da magia e volta com o nome dela', async () => {
