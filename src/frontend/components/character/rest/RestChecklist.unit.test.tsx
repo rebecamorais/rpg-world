@@ -30,7 +30,13 @@ vi.mock('../resources/useResourceBoxes', async () => {
         // A class with no Song of Rest: ClassContent's features, as the API sends them. A sheet
         // with an edition also reads the saving throws
         content: { ...MONK, features: [], proficiencies: { savingThrows: [] } },
-        classes: [{ content: { ...MONK, features: [] }, level: character.level, subclassId: null }],
+        classes: [
+          {
+            content: { ...MONK, features: [], proficiencies: { savingThrows: [] } },
+            level: character.level,
+            subclassId: null,
+          },
+        ],
         boxes: buildResourceBoxes({
           content: MONK,
           subclassId: null,
@@ -551,6 +557,28 @@ describe('RestChecklist', () => {
 
       expect(undo).not.toHaveProperty('hpCurrent');
       expect(undo).toMatchObject({ hitDice: { die: 'd8', spent: 2 } });
+    });
+
+    it('Desfazer devolve os dados de vida mesmo com as chaves noutra ordem, como vêm do banco', async () => {
+      const spent = { die: 'd8' as const, spentByDie: { d8: 2, d10: 0 }, spent: 2 };
+      const undo = await recoverAndUndo(
+        {
+          ...monk(),
+          hpCurrent: 0,
+          hpMax: 30,
+          hitDice: spent,
+          deathSaves: { successes: 1, failures: 2 },
+        },
+        (recovered) => ({
+          ...recovered,
+          hitDice: Object.fromEntries(
+            Object.entries(recovered.hitDice!).reverse(),
+          ) as unknown as DnD5eCharacter['hitDice'],
+          deathSaves: { failures: 0, successes: 0 },
+        }),
+      );
+
+      expect(undo).toMatchObject({ hitDice: spent, deathSaves: { successes: 1, failures: 2 } });
     });
 
     it('se falhar, não marca nada nem oferece Desfazer', async () => {

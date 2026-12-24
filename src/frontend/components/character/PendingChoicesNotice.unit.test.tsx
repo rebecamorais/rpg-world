@@ -20,13 +20,14 @@ const book = (source: string) =>
   ) as ClassData[];
 const BOOKS: Record<string, ClassData[]> = { '2014': book('srd-5.1'), '2024': book('srd-5.2') };
 
-vi.mock('@frontend/hooks/useClassResources', () => ({
+vi.mock('@frontend/hooks/useClassResources', async () =>
   // The class as the content API sends it, with what the picks read
-  useClassResources: (edition: string | undefined, classId: string | null) => {
+  (await import('@tests/helpers/class-hooks')).classHooks((edition: string, classId) => {
     const data = edition && classId ? BOOKS[edition].find((c) => c.id === classId) : undefined;
-    return { content: data ? { ...data, classId, edition } : null };
-  },
-}));
+    const subclass = { id: data?.subclasses[0].id, names: [], resources: [] };
+    return { content: data ? { ...data, classId, edition, subclass, subclassFeatures: [] } : null };
+  }),
+);
 
 vi.mock('@frontend/hooks/useItems', () => ({
   useItems: () => ({
@@ -88,7 +89,7 @@ describe('PendingChoicesNotice', () => {
   it('criado com 2 de 3 perícias: 1 pendente, e as ferramentas todas em aberto', () => {
     renderNotice(BARD_2_OF_3);
 
-    expect(notice()).toHaveTextContent('Bard still has picks to make');
+    expect(notice()).toHaveTextContent('Bard: there are still picks to make');
     expect(row('Skills')).toHaveTextContent('2 of 3 picked');
     expect(row('Tools')).toHaveTextContent('0 of 3 picked');
   });
@@ -182,7 +183,7 @@ describe('PendingChoicesNotice', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'to rogue' }));
 
-    expect(notice()).toHaveTextContent('Rogue still has picks to make');
+    expect(notice()).toHaveTextContent('Rogue: there are still picks to make');
     expect(row('Skills')).toHaveTextContent('0 of 4 picked');
     expect(draft().skills).toEqual(skills);
     expect(draft().classChoices).toEqual({
@@ -232,7 +233,7 @@ describe('PendingChoicesNotice', () => {
   it('em 2024: as escolhas que faltam são as do SRD 5.2, pela identidade de 2024', () => {
     renderNotice({ edition: '2024', classChoices: { '2024/bard/skills': ['ARCANA'] } });
 
-    expect(notice()).toHaveTextContent('Bard still has picks to make');
+    expect(notice()).toHaveTextContent('Bard: there are still picks to make');
     expect(row('Skills')).toHaveTextContent('1 of 3 picked');
     expect(row('Tools')).toHaveTextContent('0 of 3 picked');
   });
@@ -255,6 +256,38 @@ describe('PendingChoicesNotice', () => {
   it('ficha de antes das escolhas (sem classChoices): sem aviso, mesmo com perícias marcadas à mão', () => {
     renderNotice({ classChoices: undefined, skills: { ARCANA: { isProficient: true } } });
     expect(notice()).toBeNull();
+  });
+
+  describe('com as classes separadas', () => {
+    const fighterBard = {
+      class: 'Guerreiro / Bardo',
+      level: 4,
+      classLevels: [
+        { classId: 'fighter', level: 3 },
+        { classId: 'bard', level: 1 },
+      ],
+      classChoices: {
+        '2014/fighter/skills': ['ATHLETICS', 'PERCEPTION'],
+        // Picked while the Bard was the only class: kept, and not what it gives as another
+        '2014/bard/skills': ['ARCANA', 'HISTORY', 'STEALTH'],
+      },
+    } as unknown as Partial<DnD5eCharacter>;
+
+    it('a segunda classe pede só as escolhas da multiclasse', () => {
+      renderNotice(fighterBard);
+      expect(screen.getAllByText('0 of 1 picked')).toHaveLength(2);
+    });
+
+    it('com as duas classes em aberto, cada linha diz de qual é', () => {
+      renderNotice({ ...fighterBard, classChoices: {} });
+      const buttons = screen.getAllByRole('button', { name: /^Resolve: / });
+      expect(buttons.map((button) => button.getAttribute('aria-label'))).toEqual([
+        'Resolve: Fighter: Skills',
+        'Resolve: Bard: Skills',
+        'Resolve: Bard: Tools',
+      ]);
+      expect(screen.getByText(/^Fighter and Bard: there are still picks/)).toBeInTheDocument();
+    });
   });
 
   it('ficha só de leitura (o mestre lendo): sem aviso', () => {

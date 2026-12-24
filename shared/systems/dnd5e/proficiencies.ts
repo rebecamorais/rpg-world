@@ -107,8 +107,12 @@ export const SUBCLASS_GRANTS: Record<Edition, Record<string, FeatureGrant[]>> = 
 
 type Feature = Pick<ClassFeature, 'id' | 'level'>;
 
-interface ProficiencyInput {
-  /** What the class gives (`classDefaults`); null when the sheet does not follow a class. */
+/** One of the sheet's classes, with what it gives at its own level. */
+export interface ClassProficiencySource {
+  /**
+   * What the class gives: all of it when it's the initial one (`classDefaults`), else only what the
+   * multiclass rules give (`multiclassDefaults`). Null when the sheet does not follow a class.
+   */
   defaults: Pick<
     ClassDefaults,
     'armor' | 'weapons' | 'martialWeaponsWithProperty' | 'tools' | 'choices'
@@ -121,12 +125,18 @@ interface ProficiencyInput {
     subclass: { id: string };
     subclassFeatures: Feature[];
   } | null;
+  /** The level in this class. */
   level: number;
   /** The SRD subclass the sheet has (`matchSubclass`), or null. */
   subclassId: string | null;
+}
+
+interface ProficiencyInput {
+  /** The sheet's classes, the initial one first (`proficiencySources`). */
+  classes: readonly ClassProficiencySource[];
   /**
-   * The sheet's picks for class choices, by identity (`classChoices`). Only the current class's
-   * tool choices count, and only their valid picks: those of another class stay saved, unshown.
+   * The sheet's picks for class choices, by identity (`classChoices`). Only its classes' tool
+   * choices count, and only their valid picks: those of another class stay saved, unshown.
    */
   classChoices?: ClassChoiceSelections;
 }
@@ -149,7 +159,10 @@ function picked(defaults: Pick<ClassDefaults, 'choices'>, saved?: ClassChoiceSel
  * What the class, its subclass and its features give at this level, and the tools picked for the
  * class's choices, before the player's changes.
  */
-function grants({ defaults, content, level, subclassId, classChoices }: ProficiencyInput): Grant[] {
+function grants(
+  { defaults, content, level, subclassId }: ClassProficiencySource,
+  classChoices: ClassChoiceSelections | undefined,
+): Grant[] {
   if (!defaults) return [];
   const martial = defaults.martialWeaponsWithProperty
     ? martialWithProperty(defaults.martialWeaponsWithProperty)
@@ -181,14 +194,14 @@ function grants({ defaults, content, level, subclassId, classChoices }: Proficie
 
 /**
  * Every proficiency and language the sheet shows, by kind, each with where it comes from: what the
- * class, the SRD subclass and the class's features give and the tools picked for the class's
+ * classes, their SRD subclasses and their features give and the tools picked for the class's
  * choices (the ones turned off too, marked inactive), then what the player added from the lists,
  * then their own text. Each id shows once: the first origin wins, so something the class gives
  * and the player also added shows as the class's.
  */
 export function effectiveProficiencies(
   saved: SavedProficiencies | undefined,
-  input: ProficiencyInput,
+  { classes, classChoices }: ProficiencyInput,
 ): Record<ProficiencyKind, EffectiveProficiency[]> {
   const result: Record<ProficiencyKind, EffectiveProficiency[]> = {
     armor: [],
@@ -204,7 +217,7 @@ export function effectiveProficiencies(
     return true;
   };
 
-  for (const { kind, id, origin } of grants(input)) {
+  for (const { kind, id, origin } of classes.flatMap((own) => grants(own, classChoices))) {
     if (!once(kind, id)) continue;
     result[kind].push({ kind, id, origin, active: !saved?.[kind]?.off?.includes(id) });
   }

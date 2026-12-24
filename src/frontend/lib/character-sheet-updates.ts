@@ -9,7 +9,12 @@ import type {
   ResourceState,
 } from '@shared/systems/dnd5e/class-resources';
 import { SKILL_KEYS, type SkillKey } from '@shared/systems/dnd5e/constants';
-import { type HitDie, hitDiceRemaining, readHitDice } from '@shared/systems/dnd5e/hit-dice';
+import {
+  type HitDicePool,
+  type HitDie,
+  readHitDice,
+  spendHitDice,
+} from '@shared/systems/dnd5e/hit-dice';
 import type { AttributeKey, CharacterSkill, DnD5eCharacter } from '@shared/systems/dnd5e/types';
 
 /*
@@ -64,23 +69,21 @@ export const setSpellSlots =
 
 export const setHitDie =
   (die: HitDie): Patch =>
-  (c) => ({ hitDice: { die, spent: readHitDice(c.hitDice, c.level).spent } });
+  (c) => ({ hitDice: { ...readHitDice(c.hitDice, c.level), die } });
 
 /** The die back to what the class gives: the stored die is removed, the dice spent stay. */
-export const inheritHitDie = (): Patch => (c) => ({
-  hitDice: { spent: readHitDice(c.hitDice, c.level).spent },
-});
+export const inheritHitDie = (): Patch => (c) => {
+  const { die: _, ...spent } = readHitDice(c.hitDice, c.level);
+  return { hitDice: spent };
+};
 
 /**
  * A play action, so it writes the number it is given. Saved with `saveNow`, the patch reads the
  * server copy: a pending die edit stays pending.
  */
 export const setHitDiceSpent =
-  (spent: number): Patch =>
-  (c) => {
-    const { die } = readHitDice(c.hitDice, c.level);
-    return { hitDice: { ...(die && { die }), spent } };
-  };
+  (pools: readonly HitDicePool[], die: HitDie, spent: number): Patch =>
+  (c) => ({ hitDice: spendHitDice(c.hitDice, pools, die, spent) });
 
 /**
  * Changes the level, and only the level. Hit dice left follow it because they are derived from
@@ -107,10 +110,6 @@ export const joinClassLevels = (): Patch => (sheet) => ({
   classLevels: undefined,
   subclass: sheet.classLevels?.[0]?.subclass ?? sheet.subclass,
 });
-
-/** Hit dice left to spend, between 0 and the level. A sheet that never set them has them all. */
-export const hitDiceAvailable = (c: Pick<DnD5eCharacter, 'hitDice' | 'level'>) =>
-  hitDiceRemaining(c.hitDice, c.level);
 
 export const setResourceUsed =
   (key: string, used: number): Patch =>

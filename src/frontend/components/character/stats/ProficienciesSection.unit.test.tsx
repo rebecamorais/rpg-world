@@ -53,13 +53,13 @@ const loaded = vi.hoisted(() => ({
   loading: false,
   failed: false,
 }));
-vi.mock('@frontend/hooks/useClassResources', () => ({
-  useClassResources: (edition: string | undefined, classId: string | null) => ({
+vi.mock('@frontend/hooks/useClassResources', async () =>
+  (await import('@tests/helpers/class-hooks')).classHooks((edition: string, classId) => ({
     loading: loaded.loading,
     failed: loaded.failed,
     content: edition && classId ? (loaded.classes[`${edition}/${classId}`] ?? null) : null,
-  }),
-}));
+  })),
+);
 
 const source = vi.hoisted(() => ({ readOnly: false }));
 vi.mock('@frontend/hooks/useSheetSource', () => ({
@@ -338,6 +338,26 @@ describe('ProficienciesSection', () => {
     renderSection({ class: 'cleric', subclass: 'Life Domain' });
     await edit();
     expect(row('Armor', 'Heavy armor')).toHaveTextContent('From the subclass: Life Domain');
+  });
+
+  it('com as classes separadas, a segunda soma só o que a multiclasse dá', () => {
+    loaded.classes = {
+      '2014/wizard': contentOf('wizard'),
+      '2014/cleric': contentOf('cleric'),
+    };
+    renderSection({
+      class: 'Mago / Clérigo',
+      level: 6,
+      classLevels: [
+        { classId: 'wizard', level: 5 },
+        { classId: 'cleric', level: 1, subclass: 'Life Domain' },
+      ],
+    } as unknown as Partial<DnD5eCharacter>);
+    expect(group('Armor').getByText('Light armor')).toBeInTheDocument();
+    // The Life Domain's, as with the Cleric alone
+    expect(group('Armor').getByText('Heavy armor')).toBeInTheDocument();
+    // The Cleric's simple weapons are only the initial class's to give
+    expect(group('Weapons').queryByText('Simple weapons')).not.toBeInTheDocument();
   });
 
   it('Druida nível 1 tem Druídico; Ladino nível 1 tem Gíria do Ladrão, pela característica', async () => {

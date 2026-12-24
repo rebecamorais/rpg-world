@@ -20,9 +20,9 @@ import { restRecovery } from '@frontend/lib/rest-recovery';
 import { cn } from '@frontend/lib/utils';
 
 import { getModifier } from '@shared/systems/dnd5e/calculations';
-import { classBasics, effectiveHitDie } from '@shared/systems/dnd5e/class-defaults';
+import { sheetHitDicePools } from '@shared/systems/dnd5e/class-defaults';
 import { songOfRest } from '@shared/systems/dnd5e/class-resources';
-import { hitDiceRemaining } from '@shared/systems/dnd5e/hit-dice';
+import { hitDiceByPool } from '@shared/systems/dnd5e/hit-dice';
 import { magicSystemOf } from '@shared/systems/dnd5e/magic-system';
 import { pactSlotsOf } from '@shared/systems/dnd5e/pact-slots';
 import type { DnD5eCharacter } from '@shared/systems/dnd5e/types';
@@ -44,7 +44,12 @@ function magicToRestore(character: DnD5eCharacter): 'slots' | 'points' | null {
   return (character.spellPoints?.max ?? 0) > 0 ? 'points' : null;
 }
 
-const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+/** By value, whatever the order of the keys: the database hands them back in its own. */
+function same(a: unknown, b: unknown): boolean {
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return Object.is(a, b);
+  const [left, right] = [a, b] as Record<string, unknown>[];
+  return Object.keys({ ...left, ...right }).every((key) => same(left[key], right[key]));
+}
 
 /**
  * What Undo of "Recover" saves, read on the server copy now: `before` back only where the sheet
@@ -130,16 +135,20 @@ export function RestChecklist({ rest, onClose }: { rest: 'short' | 'long'; onClo
     character.edition === '2024' && character.kind !== 'npc' && isHumanSpecies(character.race);
 
   const level = character.level;
+  const pools = sheetHitDicePools(
+    character,
+    classes.map((own) => own.content ?? undefined),
+  );
   const items = buildRestChecklist({
     rest,
     level,
     edition: character.edition,
-    // The same die the sheet shows: the player's own first, else the class's
-    hitDie: Number(
-      effectiveHitDie(character.hitDice, classBasics(character.edition, content)).die.slice(1),
-    ),
+    // The same dice the sheet shows
+    hitDice: hitDiceByPool(character.hitDice, pools).map(({ die, total, spent }) => ({
+      die,
+      left: total - spent,
+    })),
     conMod: getModifier(character.attributes.CON ?? 10),
-    hitDiceAvailable: hitDiceRemaining(character.hitDice, level),
     boxes,
     magic: magicToRestore(character),
     hasPactSlots: classes.some((own) =>
@@ -194,7 +203,7 @@ export function RestChecklist({ rest, onClose }: { rest: 'short' | 'long'; onClo
   };
 
   const title = rest === 'short' ? t('shortTitle') : t('longTitle');
-  const recoverable = restRecovery(rest, character, boxes, content);
+  const recoverable = restRecovery(rest, character, boxes, pools, content);
   // Both SRDs: a long rest starts only with at least 1 HP. A warning, never a block: the list is
   // bookkeeping and the table decides
   const needsHp = rest === 'long' && character.hpCurrent <= 0 && character.hpMax > 0;
@@ -210,7 +219,7 @@ export function RestChecklist({ rest, onClose }: { rest: 'short' | 'long'; onClo
       // Read on the server copy, like every tap during play: a pending sheet edit stays pending
       await saveNow(
         (server) => {
-          applied = restRecovery(rest, server, boxes, content).fields;
+          applied = restRecovery(rest, server, boxes, pools, content).fields;
           before = Object.fromEntries(
             Object.keys(applied).map((key) => [key, server[key as keyof DnD5eCharacter]]),
           ) as Partial<DnD5eCharacter>;

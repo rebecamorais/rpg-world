@@ -66,10 +66,7 @@ function shown(sheet: Sheet) {
   const edition = 'edition' in sheet ? sheet.edition : '2014';
   const c = classId ? content(classId, edition ?? '2014') : null;
   return effectiveProficiencies(saved, {
-    defaults: classDefaults(edition, c, ATTRS),
-    content: c,
-    level,
-    subclassId,
+    classes: [{ defaults: classDefaults(edition, c, ATTRS), content: c, level, subclassId }],
     classChoices,
   });
 }

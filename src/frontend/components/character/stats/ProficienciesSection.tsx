@@ -23,16 +23,13 @@ import {
   useCharacterMeta,
   useLoadedCharacter,
 } from '@frontend/context/CharacterContext';
-import { useClassResources } from '@frontend/hooks/useClassResources';
+import { useProficiencySources } from '@frontend/hooks/dnd5e/useProficiencySources';
 import { neighbours, useFocusAfterRemove } from '@frontend/hooks/useFocusAfterRemove';
 import { useItems } from '@frontend/hooks/useItems';
 import { useSheetSource } from '@frontend/hooks/useSheetSource';
 import { characterTheme } from '@frontend/lib/color-utils';
 import { cn } from '@frontend/lib/utils';
 
-import { classDefaults } from '@shared/systems/dnd5e/class-defaults';
-import { mainClassOf } from '@shared/systems/dnd5e/class-levels';
-import { matchSubclass } from '@shared/systems/dnd5e/class-resources';
 import { LANGUAGE_IDS, isLanguageId } from '@shared/systems/dnd5e/languages';
 import {
   ARMOR_IDS,
@@ -75,29 +72,16 @@ export default function ProficienciesSection() {
   const [editing, setEditing] = useState(false);
   const tCommon = useTranslations('common');
   const character = useLoadedCharacter();
-  const { edition, attributes, proficiencies: saved, classChoices, system } = character;
+  const { edition, proficiencies: saved, classChoices, system } = character;
   const { id } = useCharacterMeta();
   const { readOnly } = useSheetSource(id, system);
   const { update } = useCharacterActions();
   const t = useTranslations('proficiencies');
-  // With the levels apart, the initial class gives them; the others' come by hand for now
-  const { classId, level, subclass } = mainClassOf(character);
-  const {
-    content,
-    loading: classLoading,
-    failed: classFailed,
-  } = useClassResources(edition, classId);
-  // Proficiencies follow the class on 2014 and 2024 (`CLASS_AUTOMATION`)
-  const defaults = classDefaults(edition, content, attributes);
+  // Proficiencies follow the classes on 2014 and 2024 (`CLASS_AUTOMATION`)
+  const { sources, classes, loading: classLoading, failed: classFailed } = useProficiencySources();
   const { list: items, awaiting: itemsLoading } = useItems();
 
-  const shown = effectiveProficiencies(saved, {
-    defaults,
-    content,
-    level,
-    subclassId: content && matchSubclass(content, subclass),
-    classChoices,
-  });
+  const shown = effectiveProficiencies(saved, { classes: sources, classChoices });
 
   // Weapons and tools are items of the sheet's book, by id: the class data uses those ids. A sheet
   // with no edition lists the SRD 5.1's, as before
@@ -146,9 +130,12 @@ export default function ProficienciesSection() {
   };
 
   const featureName = (feature: string) =>
-    [...(content?.features ?? []), ...(content?.subclassFeatures ?? [])].find(
-      (f) => f.id === feature,
-    )?.name ?? feature;
+    classes
+      .flatMap(({ content }) => [
+        ...(content?.features ?? []),
+        ...(content?.subclassFeatures ?? []),
+      ])
+      .find((f) => f.id === feature)?.name ?? feature;
 
   const originLabel = ({ origin }: EffectiveProficiency) => {
     switch (origin.type) {

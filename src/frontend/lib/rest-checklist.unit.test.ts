@@ -42,7 +42,7 @@ const BARD: ClassResourcesContent = {
 
 const base = {
   conMod: 2,
-  hitDiceAvailable: 3,
+  hitDice: [{ die: 'd8', left: 3 }],
   magic: null,
   hasPactSlots: false,
 };
@@ -53,7 +53,6 @@ describe('buildRestChecklist', () => {
       ...base,
       rest: 'short',
       level: 5,
-      hitDie: 8,
       boxes: boxesOf(MONK, 5),
     });
     expect(items.map((i) => [i.message, i.values])).toEqual([
@@ -70,7 +69,6 @@ describe('buildRestChecklist', () => {
       conMod: -1,
       rest: 'short',
       level: 1,
-      hitDie: 8,
       boxes: [],
     });
     expect(first.values?.bonus).toBe('−1');
@@ -81,7 +79,6 @@ describe('buildRestChecklist', () => {
       ...base,
       rest: 'long',
       level: 5,
-      hitDie: 8,
       boxes: boxesOf(MONK, 5),
     });
     expect(items.map((i) => i.message)).toEqual(['fullHp', 'hitDiceBack', 'boxBack']);
@@ -93,7 +90,6 @@ describe('buildRestChecklist', () => {
       ...base,
       rest: 'long',
       level: 5,
-      hitDie: 8,
       boxes: [],
       hasTempHp: true,
     });
@@ -106,7 +102,6 @@ describe('buildRestChecklist', () => {
       ...base,
       rest: 'short',
       level: 5,
-      hitDie: 8,
       boxes: [],
       hasTempHp: true,
     });
@@ -114,7 +109,7 @@ describe('buildRestChecklist', () => {
   });
 
   it('descanso longo no nível 1 devolve ao menos 1 dado', () => {
-    const items = buildRestChecklist({ ...base, rest: 'long', level: 1, hitDie: 8, boxes: [] });
+    const items = buildRestChecklist({ ...base, rest: 'long', level: 1, boxes: [] });
     expect(items[1].values).toEqual({ count: 1 });
   });
 
@@ -129,7 +124,6 @@ describe('buildRestChecklist', () => {
       ...base,
       rest: 'long',
       level: 8,
-      hitDie: 10,
       boxes: [],
       edition,
     });
@@ -142,16 +136,30 @@ describe('buildRestChecklist', () => {
         ...base,
         rest: 'short',
         level,
-        hitDie: 8,
         boxes: boxesOf(BARD, level),
       }).some((i) => i.message === 'boxBack');
     expect(at(4)).toBe(false);
     expect(at(5)).toBe(true);
   });
 
-  it('sem classe: dado desconhecido e nenhuma caixinha', () => {
-    const items = buildRestChecklist({ ...base, rest: 'short', level: 3, hitDie: null, boxes: [] });
-    expect(items.map((i) => i.message)).toEqual(['spendHitDiceNoDie', 'notBackShort']);
+  it('com dados de tipos diferentes, um lembrete para cada um', () => {
+    const items = buildRestChecklist({
+      ...base,
+      rest: 'short',
+      level: 8,
+      hitDice: [
+        { die: 'd10', left: 5 },
+        { die: 'd8', left: 1 },
+      ],
+      boxes: [],
+    });
+    expect(items.map((i) => [i.id, i.values])).toEqual([
+      ['spend-hit-dice', { die: 'd10', bonus: '+2', left: 5 }],
+      ['spend-hit-dice:d8', { die: 'd8', bonus: '+2', left: 1 }],
+      ['not-back-short', undefined],
+    ]);
+    // Each "go" lands on its own die's row
+    expect(items.map((i) => i.target)).toEqual(['sheet-hit-dice', 'sheet-hit-dice-d8', null]);
   });
 
   it('espaços de pacto no curto e espaços de magia no longo', () => {
@@ -159,7 +167,6 @@ describe('buildRestChecklist', () => {
       ...base,
       rest: 'short',
       level: 3,
-      hitDie: 8,
       boxes: [],
       hasPactSlots: true,
     });
@@ -168,7 +175,6 @@ describe('buildRestChecklist', () => {
       ...base,
       rest: 'long',
       level: 3,
-      hitDie: 8,
       boxes: [],
       magic: 'slots',
     });
@@ -182,7 +188,6 @@ describe('buildRestChecklist', () => {
         ...base,
         rest,
         level: 5,
-        hitDie: 8,
         boxes: [],
         hasPactSlots: true,
         pactSeparate,
@@ -197,7 +202,7 @@ describe('buildRestChecklist', () => {
 
   it('pontos de magia voltam no longo, e só no longo', () => {
     const at = (rest: 'short' | 'long') =>
-      buildRestChecklist({ ...base, rest, level: 3, hitDie: 8, boxes: [], magic: 'points' });
+      buildRestChecklist({ ...base, rest, level: 3, boxes: [], magic: 'points' });
     const long = at('long').find((i) => i.message === 'spellPointsBack');
     expect(long?.target).toBe('sheet-spell-slots');
     expect(at('long').map((i) => i.message)).not.toContain('spellSlotsBack');
@@ -210,7 +215,6 @@ describe('buildRestChecklist', () => {
       ...base,
       rest: 'short',
       level: 9,
-      hitDie: 8,
       boxes: [],
       songOfRest,
     });
@@ -222,7 +226,6 @@ describe('buildRestChecklist', () => {
       ...base,
       rest: 'long',
       level: 9,
-      hitDie: 8,
       boxes: [],
       songOfRest,
     });
@@ -230,11 +233,11 @@ describe('buildRestChecklist', () => {
   });
 
   it('sem Canção de Descanso, nada muda no curto', () => {
-    const items = buildRestChecklist({ ...base, rest: 'short', level: 5, hitDie: 8, boxes: [] });
+    const items = buildRestChecklist({ ...base, rest: 'short', level: 5, boxes: [] });
     expect(items.some((i) => i.id === 'song-of-rest')).toBe(false);
   });
 
-  const long = { ...base, rest: 'long' as const, level: 1, hitDie: 10, boxes: [] };
+  const long = { ...base, rest: 'long' as const, level: 1, boxes: [] };
   const reminder = (input: Parameters<typeof buildRestChecklist>[0]) =>
     buildRestChecklist(input).find((item) => item.id === 'heroic-inspiration');
 

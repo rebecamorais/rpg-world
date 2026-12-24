@@ -281,7 +281,7 @@
   },
   "pendingChoices": {
     "title": "Class picks left open",
-    "description": "{className} still has picks to make. Resolve them now, or dismiss them if you won't use them.",
+    "description": "{className}: there are still picks to make. Resolve them now, or dismiss them if you won't use them.",
     "progress": "{picked} of {count} picked",
     "resolve": "Resolve",
     "dismiss": "Dismiss",
@@ -677,7 +677,7 @@
     "separate": "Separate levels",
     "edit": "Edit levels",
     "title": "Levels by class",
-    "description": "The first one is the starting class: it gives the saving throws, the hit die and the proficiencies. Features and resources follow the level in each class.",
+    "description": "The first one is the starting class: it gives the saving throws and all of its proficiencies. The others give the few the multiclass rules say. Hit dice, features and resources follow the level in each class.",
     "classOf": "Class {number}",
     "classPlaceholder": "Choose a class…",
     "levelOf": "Level in {className}",
@@ -897,7 +897,8 @@
     }
   },
   "hitDiceRemaining": {
-    "label": "Hit dice remaining"
+    "label": "Hit dice remaining",
+    "labelOfDie": "{die} hit dice remaining"
   },
   "restChecklist": {
     "shortRest": "Short rest",
@@ -909,7 +910,6 @@
     "go": "go",
     "goTo": "go: {item}",
     "spendHitDice": "Roll {die} {bonus} per hit die spent ({left} left)",
-    "spendHitDiceNoDie": "Spend hit dice, if you want ({left} left)",
     "songOfRest": "{name}: if you perform, everyone who spends hit dice regains an extra {die} HP",
     "boxBack": "{name} returns: {amount, select, all {all} other {{amount}}}",
     "pactSlotsBack": "Pact slots return",

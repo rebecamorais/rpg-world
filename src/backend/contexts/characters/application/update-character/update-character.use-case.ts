@@ -8,10 +8,9 @@ import {
   validateSavedActions,
 } from '@shared/systems/dnd5e/actions/saved-actions';
 import { acceptedSelections, tracksPicksIn } from '@shared/systems/dnd5e/class-choices';
-import { classDefaults } from '@shared/systems/dnd5e/class-defaults';
 import {
   type ClassLevel,
-  mainClassOf,
+  classesOf,
   separateLevels,
   totalLevel,
 } from '@shared/systems/dnd5e/class-levels';
@@ -20,6 +19,7 @@ import type { ResourceState } from '@shared/systems/dnd5e/class-resources';
 import { ATTRIBUTE_KEYS, SKILL_KEYS } from '@shared/systems/dnd5e/constants';
 import type { Edition } from '@shared/systems/dnd5e/content/editions';
 import { type HitDice, type LegacyHitDice, readHitDice } from '@shared/systems/dnd5e/hit-dice';
+import { proficiencySources, sheetChoices } from '@shared/systems/dnd5e/multiclass-proficiencies';
 import { withoutStalePactWrites } from '@shared/systems/dnd5e/pact-slots';
 import { type PlayChanges, applyPlay } from '@shared/systems/dnd5e/play-changes';
 import type { SavedProficiencies } from '@shared/systems/dnd5e/proficiencies';
@@ -347,7 +347,7 @@ export class UpdateCharacterUseCase {
   }
 
   /**
-   * Picks for the sheet's class, checked as on creation (`acceptedSelections`): only the class's
+   * Picks for the sheet's classes, checked as on creation (`acceptedSelections`): only their
    * own, each once and up to what it asks for. Merged choice by choice: a choice sent with no
    * valid pick has its picks removed, and the picks of any other class are kept as stored (a sheet
    * that goes back to that class finds them). Picked skills are marked proficient, as on creation;
@@ -359,19 +359,26 @@ export class UpdateCharacterUseCase {
     if (!character.classChoices) return;
     // Picks of another edition only: the sheet follows none of this one's, as on the sheet
     if (!character.edition || !tracksPicksIn(character.classChoices, character.edition)) return;
-    // The picks are the initial class's. One class is read as saved, by its id, as before
-    const classId = separateLevels(character) ? mainClassOf(character).classId : character.class;
-    const content =
-      character.edition && classId
-        ? (this.classes?.resources(character.edition, classId) ?? null)
-        : null;
+    const { edition } = character;
+    // One class is read as saved, by its id, as before
+    const classes = separateLevels(character)
+      ? classesOf(character)
+      : [{ classId: character.class, level: character.level }];
     const scores = Object.fromEntries(
       ATTRIBUTE_KEYS.map((key) => [key, character.attributes.get(key)]),
     ) as Record<AttributeKey, number>;
-    const defaults = classDefaults(character.edition, content, scores);
-    if (!defaults) return;
+    const sources = proficiencySources(
+      edition,
+      classes.map(({ classId, level }) => ({
+        content: classId ? (this.classes?.resources(edition, classId) ?? null) : null,
+        level,
+        // No subclass gives a pick
+        subclassId: null,
+      })),
+      scores,
+    );
 
-    const choices = defaults.choices.filter((choice) => Object.hasOwn(sent, choice.key));
+    const choices = sheetChoices(sources).filter((choice) => Object.hasOwn(sent, choice.key));
     if (choices.length === 0) return;
     const accepted = acceptedSelections(choices, sent);
 

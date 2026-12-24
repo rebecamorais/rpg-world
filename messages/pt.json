@@ -677,7 +677,7 @@
     "separate": "Separar níveis",
     "edit": "Editar níveis",
     "title": "Níveis por classe",
-    "description": "A primeira é a classe inicial: dela vêm as salvaguardas, o dado de vida e as proficiências. As características e os recursos seguem o nível de cada classe.",
+    "description": "A primeira é a classe inicial: dá as salvaguardas e todas as suas proficiências. As outras dão as poucas que a regra de multiclasse diz. Dados de vida, características e recursos seguem o nível em cada classe.",
     "classOf": "Classe {number}",
     "classPlaceholder": "Escolher classe…",
     "levelOf": "Nível em {className}",
@@ -897,7 +897,8 @@
     }
   },
   "hitDiceRemaining": {
-    "label": "Dados de vida restantes"
+    "label": "Dados de vida restantes",
+    "labelOfDie": "Dados de vida {die} restantes"
   },
   "restChecklist": {
     "shortRest": "Descanso curto",
@@ -909,7 +910,6 @@
     "go": "ir",
     "goTo": "ir: {item}",
     "spendHitDice": "Role {die} {bonus} por dado de vida gasto (sobram {left})",
-    "spendHitDiceNoDie": "Gaste dados de vida, se quiser (sobram {left})",
     "songOfRest": "{name}: se você se apresentar, quem gastar dados de vida recupera {die} PV a mais",
     "boxBack": "{name} volta: {amount, select, all {todos} other {{amount}}}",
     "pactSlotsBack": "Espaços de pacto voltam",

@@ -143,10 +143,14 @@ function armorTraining(
     ATTRIBUTE_KEYS.map((key) => [key, sheet.attributes[key] ?? 10]),
   ) as Record<AttributeKey, number>;
   const { armor } = effectiveProficiencies(sheet.proficiencies, {
-    defaults: classDefaults(sheet.edition, content, scores),
-    content,
-    level: sheet.level,
-    subclassId: content && matchSubclass(content, sheet.subclass),
+    classes: [
+      {
+        defaults: classDefaults(sheet.edition, content, scores),
+        content,
+        level: sheet.level,
+        subclassId: content && matchSubclass(content, sheet.subclass),
+      },
+    ],
   });
   // The player's own text has no id, and no armor of the tables is named by it
   return new Set(armor.filter(({ active }) => active).map(({ id }) => id));

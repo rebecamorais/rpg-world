@@ -29,7 +29,7 @@ export const MAX_LEVEL = 20;
 const MAX_CLASS_TEXT = 100;
 
 /** What says a sheet's classes. `class` and `classLevels` may come damaged from the database. */
-interface ClassSheet {
+export interface ClassSheet {
   class?: unknown;
   level: number;
   subclass?: string;

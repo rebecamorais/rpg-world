@@ -10,11 +10,16 @@ import type { DnD5eCharacter } from '@shared/systems/dnd5e/types';
 
 import CombatStatsSection from './CombatStatsSection';
 
-const loaded = vi.hoisted(() => ({ content: null as unknown }));
+const loaded = vi.hoisted(() => ({
+  content: null as unknown,
+  byClass: null as Record<string, unknown> | null,
+}));
 vi.mock('@frontend/hooks/useClassResources', async () => ({
   ...(await import('@tests/helpers/class-hooks')).classHooks(
     (edition: unknown, classId: string | null) => ({
-      content: edition && classId ? loaded.content : null,
+      content:
+        edition && classId ? (loaded.byClass ? loaded.byClass[classId] : loaded.content) : null,
+      loading: loaded.byClass !== null && !loaded.byClass[classId ?? ''],
     }),
   ),
 }));
@@ -51,6 +56,7 @@ function renderCombat(overrides: Partial<DnD5eCharacter> = {}) {
 describe('CombatStatsSection', () => {
   beforeEach(() => {
     loaded.content = null;
+    loaded.byClass = null;
   });
 
   describe('dado de vida e a classe', () => {
@@ -348,6 +354,48 @@ describe('CombatStatsSection', () => {
       expect(screen.getByTestId('hit-dice-total')).toHaveTextContent('/4');
       expect(screen.getByRole('combobox', { name: 'Hit dice' })).toHaveTextContent(/^d10$/);
       expect(screen.queryByRole('group', { name: /Hit dice remaining/ })).not.toBeInTheDocument();
+    });
+
+    describe('com as classes separadas', () => {
+      const fighterRogue = {
+        class: 'Guerreiro / Ladino',
+        edition: '2014',
+        level: 8,
+        classLevels: [
+          { classId: 'fighter', level: 5 },
+          { classId: 'rogue', level: 3 },
+        ],
+        hitDice: { spent: 1, spentByDie: { d10: 1 } },
+      } as unknown as Partial<DnD5eCharacter>;
+      const left = (die: string) => screen.getByLabelText(`${die} hit dice remaining`);
+
+      beforeEach(() => {
+        loaded.byClass = {
+          fighter: { ...BARBARIAN, hitDie: 10 },
+          rogue: { ...BARBARIAN, hitDie: 8 },
+        };
+      });
+
+      it('uma linha por tipo de dado, e gastar um não mexe no outro', async () => {
+        const { sentNow } = renderCombat(fighterRogue);
+        expect(left('d10')).toHaveValue('4');
+        expect(left('d8')).toHaveValue('3');
+        expect(screen.getAllByTestId('hit-dice-total').map((el) => el.textContent)).toEqual([
+          '/5',
+          '/3',
+        ]);
+
+        const user = userEvent.setup();
+        await user.clear(left('d8'));
+        await user.type(left('d8'), '1');
+        expect(sentNow()).toEqual({ hitDice: { spent: 3, spentByDie: { d10: 1, d8: 2 } } });
+      });
+
+      it('enquanto as classes carregam, não deixa gastar', () => {
+        loaded.byClass = {};
+        renderCombat(fighterRogue);
+        expect(screen.getByLabelText('Hit dice remaining')).toBeDisabled();
+      });
     });
 
     it('sem dados guardados, todos os dados do nível estão disponíveis', () => {

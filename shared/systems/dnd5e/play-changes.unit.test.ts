@@ -49,6 +49,13 @@ describe('splitPlay', () => {
     expect(splitPlay(sheet, other)).toEqual(other);
   });
 
+  it('dado de vida por tipo: os gastos de cada um vão junto do total', () => {
+    const hitDice = { die: 'd8' as const, spent: 3, spentByDie: { d8: 1, d10: 2 } };
+    const play = { hitDiceSpent: 3, hitDiceSpentByDie: { d8: 1, d10: 2 } };
+    expect(splitPlay(sheet, { hitDice })).toEqual({ play });
+    expect(applyPlay(sheet, play)).toEqual({ hitDice });
+  });
+
   it('dado de vida de uma ficha no formato antigo é lido igual', () => {
     const legacy = { ...sheet, hitDice: { total: '5d8', current: 4 } as never };
     expect(splitPlay(legacy, { hitDice: { die: 'd8', spent: 2 } })).toEqual({
