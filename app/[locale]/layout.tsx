@@ -13,6 +13,7 @@ import { AppToaster } from '@frontend/components/providers/AppToaster';
 import Providers from '@frontend/components/providers/Providers';
 import { clientMessages } from '@frontend/constants/client-messages';
 import { SITE_URL } from '@frontend/constants/site';
+import { EARLY_TYPING_SCRIPT } from '@frontend/lib/early-typing';
 import { fontVariables } from '@frontend/lib/fonts';
 import { THEME_SCRIPT } from '@frontend/lib/theme';
 
@@ -92,6 +93,8 @@ export default async function RootLayout({
         />
         {/* Sets the chosen theme from its cookie before first paint */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        {/* Notes what is typed before React hydrates, so the fields keep it */}
+        <script dangerouslySetInnerHTML={{ __html: EARLY_TYPING_SCRIPT }} />
       </head>
       <body
         // `isolate`: without it the body itself would take the clicks meant for the footer's `-z-1`
