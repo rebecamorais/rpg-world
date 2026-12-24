@@ -1028,7 +1028,7 @@
   "spellcasting": {
     "title": "Conjuração",
     "attack": "Ataque de magia",
-    "dc": "CD de resistência",
+    "dc": "CD da salvaguarda",
     "attackHint": "Somado ao d20 quando a magia pede um ataque: o modificador do atributo de conjuração mais o bônus de proficiência.",
     "dcHint": "O que o alvo precisa alcançar para resistir às suas magias: 8 mais o modificador do atributo de conjuração mais o bônus de proficiência.",
     "automatic": "Automático",
@@ -1164,10 +1164,10 @@
     "STEALTH": "Furtividade",
     "SURVIVAL": "Sobrevivência",
     "proficient": "Proficiente",
-    "expertise": "Especialista",
+    "expertise": "Especialização",
     "none": "Nenhuma",
     "proficientIn": "Proficiente em {label}",
-    "expertiseIn": "Especialista em {label}",
+    "expertiseIn": "Especialização em {label}",
     "noProficiencyIn": "Sem proficiência em {label}",
     "legend": "Legenda",
     "usesAttribute": "Usa {attribute}.",
@@ -1192,7 +1192,7 @@
       "SURVIVAL": "Rastrear, caçar, se orientar e evitar perigos naturais."
     },
     "configure": "Editar proficiências das perícias",
-    "configureHint": "Toque numa perícia para passar de nenhuma a proficiente e a especialista.",
+    "configureHint": "Toque numa perícia para passar de nenhuma a proficiência e a especialização.",
     "legendEdit": "Para mudar, use as configurações deste card (a engrenagem)."
   },
   "attributes": {
@@ -1494,13 +1494,13 @@
     },
     "damageTypes": {
       "acid": "Ácido",
-      "bludgeoning": "Contusão",
+      "bludgeoning": "Contundente",
       "cold": "Frio",
       "fire": "Fogo",
-      "force": "Força",
+      "force": "Energético",
       "lightning": "Elétrico",
       "necrotic": "Necrótico",
-      "piercing": "Perfuração",
+      "piercing": "Perfurante",
       "poison": "Veneno",
       "psychic": "Psíquico",
       "radiant": "Radiante",
@@ -1648,7 +1648,7 @@
     "items": {
       "sheet": {
         "title": "Ficha completa em uma página",
-        "description": "Atributos, testes de resistência, perícias com proficiência e especialização, CA, iniciativa, deslocamento e dado de vida, tudo à vista."
+        "description": "Atributos, salvaguardas, perícias com proficiência e especialização, CA, iniciativa, deslocamento e dado de vida, tudo à vista."
       },
       "calculations": {
         "title": "A ficha faz as contas",
@@ -2405,7 +2405,7 @@
       "nextCritical": "O próximo dano é crítico",
       "hiddenRoll": "escondida",
       "spellAttack": "Ataque de magia",
-      "saveDc": "CD de resistência",
+      "saveDc": "CD da salvaguarda",
       "spellAbility": "Atributo",
       "fixedHint": "Manual",
       "noCasting": "Esta ficha não tem atributo de conjuração: a classe não conjura magias (ou ainda não, neste nível), a ficha ainda não tem edição, ou o campo da classe tem mais de uma classe.",
