@@ -90,6 +90,10 @@ export function useCharacterSpells(
     isLoading,
     isSuccess,
     error,
+    data,
+    isPaused,
+    isFetching,
+    refetch,
   } = useQuery<CharacterSpell[]>({
     queryKey: [...queryToKey, locale],
     queryFn: async () => {
@@ -211,6 +215,10 @@ export function useCharacterSpells(
     /** The list has arrived (a disabled query never has). */
     isSuccess,
     error,
+    /** Nothing to show and nothing on its way: not an empty spellbook. */
+    failed: data === undefined && (error !== null || isPaused),
+    isFetching,
+    refetch,
     learnSpell,
     forgetSpell,
     togglePrepared,

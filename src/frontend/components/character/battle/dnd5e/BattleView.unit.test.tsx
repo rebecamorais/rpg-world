@@ -39,8 +39,9 @@ vi.mock('@frontend/context/CharacterContext', () => ({
   useLoadedCharacter: () => state.sheet ?? mirela,
   useCharacterMeta: () => ({ id: 'mirela' }),
 }));
+const backpack = vi.hoisted(() => ({ value: null as null | Record<string, unknown> }));
 vi.mock('@frontend/hooks/useInventory', () => ({
-  useInventory: () => ({ inventory: demoData.inventories.mirela }),
+  useInventory: () => backpack.value ?? { inventory: demoData.inventories.mirela },
 }));
 vi.mock('@frontend/hooks/useClassResources', async () => ({
   ...(await import('@tests/helpers/class-hooks')).classHooks(() => ({
@@ -992,5 +993,34 @@ describe('BattleView', () => {
     await userEvent.click(await screen.findByRole('button', { name: t.result.rollLocally }));
     expect(await screen.findByText(t.result.local)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: t.apply.button })).not.toBeInTheDocument();
+  });
+});
+
+describe('BattleView: a mochila que não chegou', () => {
+  afterEach(() => (backpack.value = null));
+  // A sheet with no saved actions: everything it attacks with comes from the backpack
+  const unarmed = () => (state.sheet = { ...mirela, actions: [] });
+
+  it('carregando não é "nenhum ataque ainda"', () => {
+    unarmed();
+    backpack.value = { inventory: undefined, isLoading: true };
+    renderBattle();
+
+    expect(screen.queryByText(t.battle.attacksEmpty)).not.toBeInTheDocument();
+    state.sheet = null;
+  });
+
+  it('a falha também não, e deixa tentar de novo', async () => {
+    const refetch = vi.fn();
+    unarmed();
+    backpack.value = { inventory: undefined, failed: true, refetch };
+    renderBattle();
+
+    const attacks = within(screen.getByRole('tabpanel'));
+    expect(attacks.getByRole('alert')).toHaveTextContent(t.battle.attacksLoadError);
+    expect(screen.queryByText(t.battle.attacksEmpty)).not.toBeInTheDocument();
+    await userEvent.click(attacks.getByRole('button', { name: messages.common.retry }));
+    expect(refetch).toHaveBeenCalledOnce();
+    state.sheet = null;
   });
 });

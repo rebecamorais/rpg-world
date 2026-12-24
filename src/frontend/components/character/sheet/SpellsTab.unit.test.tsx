@@ -269,3 +269,23 @@ describe('SpellsTab: foco ao fechar a busca', () => {
     expect(screen.queryByText(/0 prepared/i)).not.toBeInTheDocument();
   });
 });
+
+describe('SpellsTab: o grimório não carrega', () => {
+  it('não diz que está vazio nem oferece a busca; tentar de novo traz as magias', async () => {
+    api.get.mockRejectedValue(new Error('down'));
+    const character = { ...createDnD5eCharacter('owner', 'Elminster'), id: 'c1' } as DnD5eCharacter;
+    renderWithCharacter(<SpellsTab />, character);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(messages.spellsDrawer.loadError);
+    expect(screen.queryByText(messages.spellsDrawer.emptyState)).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: messages.characters.spells.addBtn }),
+    ).not.toBeInTheDocument();
+
+    api.get.mockResolvedValue([learned('shield')]);
+    await userEvent.click(screen.getByRole('button', { name: messages.common.retry }));
+
+    expect(await screen.findByText('shield')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+});

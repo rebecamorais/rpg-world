@@ -275,3 +275,34 @@ describe('PartyRollsTab', () => {
     ]);
   });
 });
+
+describe('PartyRollsTab: os NPCs não carregam', () => {
+  beforeEach(() => vi.resetAllMocks());
+
+  it('diz isso, deixa tentar de novo e os jogadores seguem lá', async () => {
+    let down = true;
+    api.get.mockImplementation(async (url) => {
+      if (!url.startsWith('/api/characters')) return party('gm');
+      if (down) throw new Error('down');
+      return [{ id: 'n1', name: 'Goblin', class: null }];
+    });
+    renderWithProviders(
+      <UserProvider user={{ id: 'gm', email: 'gm@example.com' }}>
+        <PartyFrame partyId="p1">
+          <PartyRollsTab partyId="p1" />
+        </PartyFrame>
+      </UserProvider>,
+    );
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      messages.combat.enemySheetsLoadError,
+    );
+    expect(screen.getByRole('link', { name: /Arani/ })).toBeInTheDocument();
+
+    down = false;
+    await userEvent.click(screen.getByRole('button', { name: messages.common.retry }));
+
+    expect(await screen.findByRole('link', { name: /Goblin/ })).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+});

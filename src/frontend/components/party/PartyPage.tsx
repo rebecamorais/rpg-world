@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 
 import { GmCombatPanel } from '@frontend/components/combat/GmCombatPanel';
 import { PlayerCombatPanel } from '@frontend/components/combat/PlayerCombatPanel';
+import { LoadError } from '@frontend/components/shared/LoadError';
 import { LoadingState } from '@frontend/components/shared/LoadingState';
 import { PageContainer } from '@frontend/components/shared/PageContainer';
 import { Button } from '@frontend/components/ui/button';
@@ -30,6 +31,7 @@ import { useCharacters } from '@frontend/hooks/useCharacters';
 import { useEncounter } from '@frontend/hooks/useEncounter';
 import { useErrorMessage } from '@frontend/hooks/useErrorMessage';
 import { neighbours, useFocusAfterRemove } from '@frontend/hooks/useFocusAfterRemove';
+import { useLoadFailure } from '@frontend/hooks/useLoadFailure';
 import { useParty } from '@frontend/hooks/useParty';
 import { useLeaveGuard } from '@frontend/hooks/useUnsavedChanges';
 import { partyQueryKey } from '@frontend/lib/query-keys';
@@ -43,6 +45,7 @@ import { PartyRoster } from './PartyRoster';
 import { RolePlayCard } from './RolePlayCard';
 import { usePartyLive } from './party-live';
 import { useMemberAnswers } from './useMemberAnswers';
+import { usePartyLoad } from './usePartyLoad';
 
 /** Nobody brought a character yet: invite players, or wait for the ones already in. */
 function RolePlayEmpty({ party }: { party: PartyView }) {
@@ -312,7 +315,7 @@ export function MyPartyMenu({
   const confirm = useConfirm();
   const router = useRouter();
   const { currentUser } = useCurrentUser();
-  const { characters } = useCharacters();
+  const mine = useCharacters();
   const { getErrorMessage } = useErrorMessage();
   const { setMyCharacters, removeMember } = useParty(party.id);
   // Opened from outside (`open`), or by its own button
@@ -321,6 +324,13 @@ export function MyPartyMenu({
   const setOpen = onOpenChange ?? setOwnOpen;
   const tCommon = useTranslations('common');
   const pathname = usePathname();
+  const tCharacters = useTranslations('characters');
+  const mineLoad = useLoadFailure({
+    failed: mine.failed,
+    loaded: !mine.failed && !mine.isLoading && !mine.isFetching,
+    isFetching: mine.isFetching,
+    refetch: mine.refetch,
+  });
   // Picks not saved yet: closing (X, Esc, a tap outside) or leaving the page asks first
   const [dirty, setDirty] = useState(false);
   useLeaveGuard(isOpen && dirty, (path) => path === pathname, tCommon('leaveConfirm'));
@@ -385,15 +395,21 @@ export function MyPartyMenu({
           <DialogTitle>{t('mine.title')}</DialogTitle>
           <DialogDescription>{t('mine.description')}</DialogDescription>
         </DialogHeader>
-        <MyPartyCharacters
-          // A new list from the server (another device) starts the picker over
-          key={party.myCharacterIds.join()}
-          characters={characters}
-          selected={party.myCharacterIds}
-          onSave={save}
-          isSaving={setMyCharacters.isPending}
-          onDirtyChange={setDirty}
-        />
+        {mineLoad.failed ? (
+          <LoadError title={tCharacters('listLoadError')} load={mineLoad} />
+        ) : mine.isLoading ? (
+          <LoadingState thematic />
+        ) : (
+          <MyPartyCharacters
+            // A new list from the server (another device) starts the picker over
+            key={party.myCharacterIds.join()}
+            characters={mine.characters}
+            selected={party.myCharacterIds}
+            onSave={save}
+            isSaving={setMyCharacters.isPending}
+            onDirtyChange={setDirty}
+          />
+        )}
         {/* Apart from Save, below a rule: leaving is not one more way to save the list */}
         <div className="border-border border-t pt-4">
           <Button
@@ -437,8 +453,11 @@ export function PartyNotFound() {
  */
 export function PartyPage({ partyId }: { partyId: string }) {
   const tDemo = useTranslations('demo');
-  const { party, isLoading } = useParty(partyId);
+  const query = useParty(partyId);
+  const { party, isLoading } = query;
+  const loadError = usePartyLoad(query);
 
+  if (loadError) return loadError;
   if (isLoading) return <LoadingState thematic />;
   if (!party) return <PartyNotFound />;
 

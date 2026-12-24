@@ -459,6 +459,7 @@ function useInventoryAt(path: string, ownerKey: string, { shared = false } = {})
     isLoading: query.isLoading,
     /** Nothing to show and nothing on its way: the read failed, or there is no connection for it. */
     failed: inventory === undefined && (query.isError || query.isPaused),
+    isFetching: query.isFetching,
     refetch: query.refetch,
     pouch,
     backpack,

@@ -635,3 +635,35 @@ describe('PartyPage na demo', () => {
     expect(screen.queryByRole('link', { name: t.settings.manage })).not.toBeInTheDocument();
   });
 });
+
+describe('PartyPage: os personagens do jogador', () => {
+  beforeEach(() => {
+    demo.isDemo = false;
+    vi.clearAllMocks();
+  });
+  afterEach(() => Object.assign(mine, { failed: false, isLoading: false }));
+
+  const openMine = async () => {
+    renderPage(party({ hasGm: true }));
+    await userEvent.click(await screen.findByRole('button', { name: t.mine.open }));
+    return within(await screen.findByRole('dialog'));
+  };
+
+  it('carregando não é "nenhum personagem"', async () => {
+    Object.assign(mine, { isLoading: true });
+    const dialog = await openMine();
+
+    expect(dialog.queryByText(t.mine.none)).not.toBeInTheDocument();
+  });
+
+  it('a falha também não, e deixa tentar de novo', async () => {
+    const refetch = vi.fn();
+    Object.assign(mine, { failed: true, refetch });
+    const dialog = await openMine();
+
+    expect(dialog.getByRole('alert')).toHaveTextContent(messages.characters.listLoadError);
+    expect(dialog.queryByText(t.mine.none)).not.toBeInTheDocument();
+    await userEvent.click(dialog.getByRole('button', { name: messages.common.retry }));
+    expect(refetch).toHaveBeenCalledOnce();
+  });
+});

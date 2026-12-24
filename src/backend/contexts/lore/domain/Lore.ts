@@ -48,11 +48,11 @@ export class Lore {
       json.skin as string | undefined,
       json.hair as string | undefined,
       json.backstory as string | undefined,
-      (json.personalityTraits || json.personality_traits) as string | undefined,
+      (json.personalityTraits ?? json.personality_traits) as string | undefined,
       json.ideals as string | undefined,
       json.bonds as string | undefined,
       json.flaws as string | undefined,
-      (json.alliesAndEnemies || json.allies_and_enemies) as string | undefined,
+      (json.alliesAndEnemies ?? json.allies_and_enemies) as string | undefined,
       json.organizations as string | undefined,
       json.treasure as string | undefined,
     );

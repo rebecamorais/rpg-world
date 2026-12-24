@@ -11,6 +11,7 @@ import { toast } from 'sonner';
 import { z } from 'zod/mini';
 
 import ImageUpload from '@frontend/components/shared/ImageUpload';
+import { LoadError } from '@frontend/components/shared/LoadError';
 import { LoadingState } from '@frontend/components/shared/LoadingState';
 import { Button } from '@frontend/components/ui/button';
 import { Card } from '@frontend/components/ui/card';
@@ -26,6 +27,7 @@ import {
 import { Input } from '@frontend/components/ui/input';
 import { SectionCard } from '@frontend/components/ui/section-card';
 import { useErrorMessage } from '@frontend/hooks/useErrorMessage';
+import { useLoadFailure } from '@frontend/hooks/useLoadFailure';
 import { useProfile } from '@frontend/hooks/useProfile';
 import { useLeaveGuard } from '@frontend/hooks/useUnsavedChanges';
 import { errorCodeOf } from '@frontend/lib/error-message';
@@ -41,7 +43,14 @@ export default function ProfileForm() {
   const { getErrorMessage } = useErrorMessage();
   const pathname = usePathname();
 
-  const { profile, isLoading, updateProfile, isUpdating } = useProfile();
+  const query = useProfile();
+  const { profile, isLoading, updateProfile, isUpdating } = query;
+  const load = useLoadFailure({
+    failed: query.failed,
+    loaded: profile !== undefined,
+    isFetching: query.isFetching,
+    refetch: query.refetch,
+  });
 
   const profileSchema = z.object({
     username: orEmpty(
@@ -134,6 +143,9 @@ export default function ProfileForm() {
       }
     }
   };
+
+  // Not an empty form: saving it would clear the name
+  if (load.failed) return <LoadError title={t('loadError')} load={load} />;
 
   if (isLoading) {
     return (

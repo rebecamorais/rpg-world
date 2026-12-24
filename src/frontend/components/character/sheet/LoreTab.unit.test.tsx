@@ -138,6 +138,42 @@ describe('LoreTab', () => {
     expect(toast.success).not.toHaveBeenCalledWith(messages.characters.saveSuccess);
   });
 
+  it('salva só os campos editados: os outros podem ter mudado em outro aparelho', async () => {
+    query.value = {
+      lore: { age: '30', height: '1,10 m' } as { age: string },
+      error: null,
+      isFetching: false,
+    };
+    renderLore();
+    await editLore();
+
+    await userEvent.click(screen.getByRole('button', { name: t.save }));
+
+    expect(updateLore).toHaveBeenCalledWith({ age: '31' });
+  });
+
+  it('escrever e apagar num campo vazio não é uma edição; apagar um texto é', async () => {
+    query.value = {
+      lore: { age: '30', height: null } as unknown as { age: string },
+      error: null,
+      isFetching: false,
+    };
+    renderLore();
+    const fields = messages.characters.loreFields;
+    // Absent from the server's answer, and null in it
+    for (const name of [fields.weight, fields.height]) {
+      const field = screen.getByLabelText(name);
+      await userEvent.type(field, 'x');
+      await userEvent.clear(field);
+    }
+    expect(screen.queryByRole('button', { name: t.save })).not.toBeInTheDocument();
+
+    await userEvent.clear(screen.getByLabelText(fields.age));
+    await userEvent.click(screen.getByRole('button', { name: t.save }));
+
+    expect(updateLore).toHaveBeenCalledWith({ age: '' });
+  });
+
   it('com a lore e a ficha editadas, uma barra só salva as duas ("Salvar tudo")', async () => {
     const { save } = renderLore();
     await editSheet();

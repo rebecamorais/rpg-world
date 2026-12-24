@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithCharacter } from '@tests/helpers/character';
+import { messages } from '@tests/helpers/render';
 import { toast } from 'sonner';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -337,5 +338,22 @@ describe('CoinPouch', () => {
     expect(screen.getByRole('button', { name: 'Receive' })).toBeDisabled();
     fireEvent.change(screen.getByLabelText('Gold pieces'), { target: { value: '50' } });
     expect(api.patch).not.toHaveBeenCalled();
+  });
+});
+
+describe('CoinPouch: a leitura falha', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('não mostra uma bolsa zerada; tentar de novo traz as moedas', async () => {
+    api.get.mockRejectedValue(new Error('down'));
+    renderWithCharacter(<CoinPouch />, character);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(messages.characters.coins.loadError);
+    expect(screen.queryByLabelText('Gold pieces')).not.toBeInTheDocument();
+
+    api.get.mockResolvedValue(inventory(PURSE));
+    await userEvent.click(screen.getByRole('button', { name: messages.characters.coins.retry }));
+
+    await waitFor(() => expect(screen.getByLabelText('Gold pieces')).toHaveValue('45'));
   });
 });

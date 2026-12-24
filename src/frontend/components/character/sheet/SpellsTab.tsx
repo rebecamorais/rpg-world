@@ -9,10 +9,12 @@ import { PactSlotsLine } from '@frontend/components/character/magic-system/dnd5e
 import SpellSearchDialog from '@frontend/components/character/spells/SpellSearchDialog';
 import SpellsSection from '@frontend/components/character/spells/SpellsSection';
 import { SpellCardSkeleton } from '@frontend/components/character/spells/spell-card/SpellCardSkeleton';
+import { LoadError } from '@frontend/components/shared/LoadError';
 import { Button } from '@frontend/components/ui/button';
 import { useCharacterMeta } from '@frontend/context/CharacterContext';
 import { useCharacterSpells } from '@frontend/hooks/useCharacterSpells';
 import { focusIsLost } from '@frontend/hooks/useFocusAfterRemove';
+import { useLoadFailure } from '@frontend/hooks/useLoadFailure';
 import { useSheetSource } from '@frontend/hooks/useSheetSource';
 
 import { SheetPage } from './SheetPage';
@@ -43,11 +45,18 @@ export function SpellsTab() {
   const t = useTranslations('characters');
   const tDrawer = useTranslations('spellsDrawer');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const { spells, isLoading, learnSpell, forgetSpell, togglePrepared } = useCharacterSpells(id);
+  const spellbook = useCharacterSpells(id);
+  const { spells, isLoading, learnSpell, forgetSpell, togglePrepared } = spellbook;
   // Read only (the GM): the spellbook opens to read, nothing is learned, forgotten or prepared
   const { readOnly } = useSheetSource(id);
 
   const listRef = useRef<HTMLDivElement>(null);
+  const load = useLoadFailure({
+    failed: spellbook.failed,
+    loaded: spellbook.isSuccess,
+    isFetching: spellbook.isFetching,
+    refetch: spellbook.refetch,
+  });
   const addRef = useRef<HTMLButtonElement>(null);
   // The spell being forgotten and where focus goes after; `settled` once the forget call returned
   const pendingFocus = useRef<{ id: string; target: HTMLElement | null; settled: boolean } | null>(
@@ -150,7 +159,9 @@ export function SpellsTab() {
       tab={t('tabs.spells')}
       actions={!isLoading && hasSpells ? actions : undefined}
     >
-      {isLoading ? (
+      {load.failed ? (
+        <LoadError title={tDrawer('loadError')} load={load} />
+      ) : isLoading ? (
         <div className="grid grid-cols-1 gap-4" aria-busy="true">
           <span role="status" className="sr-only">
             {tDrawer('loading')}
@@ -175,7 +186,7 @@ export function SpellsTab() {
 
       {/* Mounted once the spellbook is in: on a sheet with no edition, the list starts on the one
           most of its spells are from */}
-      {!isLoading && !readOnly && (
+      {!load.failed && !isLoading && !readOnly && (
         <SpellSearchDialog
           isOpen={isSearchOpen}
           onClose={() => setIsSearchOpen(false)}

@@ -4,11 +4,13 @@ import type { ReactNode } from 'react';
 
 import { useFormatter, useTranslations } from 'next-intl';
 
+import { LoadError } from '@frontend/components/shared/LoadError';
 import { Badge } from '@frontend/components/ui/badge';
 import { Button } from '@frontend/components/ui/button';
 import { EmptyState } from '@frontend/components/ui/empty-state';
 import { AppIcon, type IconName } from '@frontend/components/ui/icon';
 import { Skeleton } from '@frontend/components/ui/skeleton';
+import { useLoadFailure } from '@frontend/hooks/useLoadFailure';
 
 import { normalizeSearch } from '@shared/content/normalize-search';
 
@@ -22,7 +24,9 @@ interface SectionProps<T extends { id: string; name: string }> {
   title: string;
   list: T[];
   isLoading: boolean;
-  isError: boolean;
+  failed: boolean;
+  isFetching: boolean;
+  refetch: () => unknown;
   /** The page's search: a row shows when its name has it, accents and case ignored. */
   query: string;
   loadingLabel: string;
@@ -37,7 +41,9 @@ export function HomebrewSection<T extends { id: string; name: string }>({
   title,
   list,
   isLoading,
-  isError,
+  failed,
+  isFetching,
+  refetch,
   query,
   loadingLabel,
   loadError,
@@ -47,6 +53,12 @@ export function HomebrewSection<T extends { id: string; name: string }>({
   row,
 }: SectionProps<T>) {
   const t = useTranslations('homebrew');
+  const load = useLoadFailure({
+    failed,
+    loaded: !failed && !isLoading && !isFetching,
+    isFetching,
+    refetch,
+  });
   const wanted = normalizeSearch(query.trim());
   const shown = wanted
     ? list.filter((entry) => normalizeSearch(entry.name).includes(wanted))
@@ -66,13 +78,16 @@ export function HomebrewSection<T extends { id: string; name: string }>({
         {list.length > 0 && newButton}
       </div>
 
-      {isLoading ? (
-        <div className="flex flex-col gap-2" aria-busy="true" aria-label={loadingLabel}>
+      {load.failed ? (
+        <LoadError title={loadError} load={load} />
+      ) : isLoading ? (
+        <div className="flex flex-col gap-2" aria-busy="true">
+          <span role="status" className="sr-only">
+            {loadingLabel}
+          </span>
           <Skeleton className="h-20 w-full" />
           <Skeleton className="h-20 w-full" />
         </div>
-      ) : isError ? (
-        <EmptyState icon="TriangleAlert" title={loadError} />
       ) : list.length === 0 ? (
         <EmptyState
           icon={empty.icon}

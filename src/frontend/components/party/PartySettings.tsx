@@ -20,6 +20,7 @@ import { PartyDangerZone } from './PartyDangerZone';
 import { PartyImageSettings } from './PartyImageSettings';
 import { PartyManagement } from './PartyManagement';
 import { PartyNotFound } from './PartyPage';
+import { usePartyLoad } from './usePartyLoad';
 
 /**
  * The GM's party settings, apart from the table: invite, players, name, picture and journal. It
@@ -29,7 +30,9 @@ import { PartyNotFound } from './PartyPage';
 export function PartySettings({ partyId }: { partyId: string }) {
   const t = useTranslations('parties.settings');
   const router = useRouter();
-  const { party, isLoading } = useParty(partyId);
+  const query = useParty(partyId);
+  const { party, isLoading } = query;
+  const loadError = usePartyLoad(query);
   usePartyChannel(partyId);
   // A player at this table already knows it exists: "not found" read like a bug, so they go to
   // the table and are told why. Strangers still get "not found" (nothing to reveal).
@@ -51,6 +54,7 @@ export function PartySettings({ partyId }: { partyId: string }) {
     if (target) document.getElementById(target)?.scrollIntoView();
   }, [ready]);
 
+  if (loadError) return loadError;
   if (isLoading || notTheGm) return <LoadingState thematic />;
   if (!party) return <PartyNotFound />;
 

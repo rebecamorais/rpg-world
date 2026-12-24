@@ -181,3 +181,25 @@ describe('ProfileForm', () => {
     );
   });
 });
+
+describe('ProfileForm: o perfil não carrega', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('não mostra o formulário vazio, que salvando apagaria o nome', async () => {
+    // A 401 is not retried by the hook, so the test doesn't wait for the backoff
+    api.get.mockRejectedValue(new APIError('auth_error_user_not_found', 401));
+    renderWithProviders(
+      <FileUploaderProvider>
+        <ProfileForm />
+      </FileUploaderProvider>,
+    );
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(t.loadError);
+    expect(screen.queryByRole('button', { name: t.save })).not.toBeInTheDocument();
+
+    api.get.mockResolvedValue(PROFILE);
+    await userEvent.click(screen.getByRole('button', { name: messages.common.retry }));
+
+    expect(await screen.findByLabelText(t.usernameLabel)).toHaveValue('thorin');
+  });
+});

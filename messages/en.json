@@ -448,7 +448,9 @@
       "missing": "Not enough money: {amount} short.",
       "tooMany": "The pouch holds at most {max} of each coin.",
       "confirm": "Confirm",
-      "changedElsewhere": "Changed somewhere else: {count, plural, one {it's now # {coin}} other {it's now # {coin}}}. What you typed was not saved."
+      "changedElsewhere": "Changed somewhere else: {count, plural, one {it's now # {coin}} other {it's now # {coin}}}. What you typed was not saved.",
+      "loadError": "The coins couldn’t be loaded.",
+      "retry": "Try again: coins"
     },
     "inventory": {
       "itemGone": "This item was already taken out somewhere else. The list was updated.",
@@ -505,7 +507,8 @@
         "count": "{count, plural, one {# item} other {# items}}",
         "pick": "Add {name}",
         "loading": "Loading items",
-        "tooMany": "Showing the first {max}. Narrow the search to see the rest."
+        "tooMany": "Showing the first {max}. Narrow the search to see the rest.",
+        "loadError": "The item list couldn’t be loaded."
       },
       "categories": {
         "weapon": "Weapons",
@@ -574,7 +577,9 @@
         "ac": "AC {value}",
         "hint": "Saved right away. Which armor this is decides its AC.",
         "hintOne": "Saved right away, for one of the {count}: it joins the stack of that armor, and the others stay as they are."
-      }
+      },
+      "loadError": "The items couldn’t be loaded.",
+      "retry": "Try again: items"
     },
     "untranslatedNotice": "Description in English for now.",
     "untranslatedHelp": "Help translate",
@@ -642,7 +647,8 @@
       },
       "unarmed": "Unarmed Strike",
       "unarmedHint": "Uses your class’s critical range, like a weapon."
-    }
+    },
+    "listLoadError": "The list couldn’t be loaded."
   },
   "characterHeader": {
     "namePlaceholder": "Character Name",
@@ -1102,7 +1108,8 @@
       "cyan": "Cyan",
       "pink": "Pink",
       "slate": "Slate"
-    }
+    },
+    "loadError": "Your profile couldn’t be loaded."
   },
   "profileAccount": {
     "title": "Account",
@@ -1878,7 +1885,8 @@
       "backToParties": "Back to my parties",
       "removed": "You're no longer in this party.",
       "deleted": "This party was deleted.",
-      "goToCombat": "Go to combat"
+      "goToCombat": "Go to combat",
+      "loadError": "The party couldn’t be loaded."
     },
     "requestsSection": {
       "title": "Join requests",
@@ -2170,7 +2178,8 @@
     "offline": "No connection. The screen won’t update and nothing you do is sent.",
     "removeConfirmDescription": "The sheet stays as it is: it only leaves the initiative order, with its conditions in this combat.",
     "loadErrorTitle": "Couldn't load the combat.",
-    "addPartyCharactersPartial": "{failed, plural, one {# character wasn't added} other {# characters weren't added}}: {reason}"
+    "addPartyCharactersPartial": "{failed, plural, one {# character wasn't added} other {# characters weren't added}}: {reason}",
+    "enemySheetsLoadError": "Your NPCs couldn’t be loaded."
   },
   "characterRaces": {
     "dragonborn": "Dragonborn",
@@ -2212,7 +2221,8 @@
     "any": "Any condition",
     "edition": "Edition",
     "pickerDescription": "Turn on the conditions affecting this creature.",
-    "exhaustionLevel": "Exhaustion level"
+    "exhaustionLevel": "Exhaustion level",
+    "loadError": "The conditions couldn’t be loaded."
   },
   "accountDeletion": {
     "dangerZone": {
@@ -2431,7 +2441,8 @@
       "noMechanics": "No damage, healing or save in this spell’s data: read the text and roll what it asks for in Dice.",
       "needsAbility": "Needs a spellcasting ability",
       "criticalTooBig": "A critical doubles these dice past the most the app can roll at once",
-      "spellText": "Spell text"
+      "spellText": "Spell text",
+      "attacksLoadError": "Your backpack couldn’t be loaded, so your weapons are missing."
     },
     "what": {
       "save": "{ability} save",

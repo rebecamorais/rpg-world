@@ -38,8 +38,9 @@ vi.mock('@frontend/hooks/useEncounter', () => ({ useEncounter: () => hook }));
 vi.mock('@frontend/hooks/useConditions', () => ({
   useConditions: () => ({ list: [], byKey: new Map(), isLoading: false }),
 }));
+const npcs = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
 vi.mock('@frontend/hooks/useCharacters', () => ({
-  useCharacters: () => ({ characters: [{ id: 'goblin', name: 'Goblin' }] }),
+  useCharacters: () => ({ characters: [{ id: 'goblin', name: 'Goblin' }], ...npcs.value }),
 }));
 
 const t = messages.combat;
@@ -524,5 +525,37 @@ describe('GmCombatPanel', () => {
         screen.getByRole('button', { name: t.detailsOf.replace('{name}', 'Goblin') }),
       ).toHaveAttribute('aria-pressed', 'true');
     });
+  });
+});
+
+describe('GmCombatPanel: as fichas de NPC', () => {
+  beforeEach(() => {
+    hook.encounter = running(0);
+    hook.isLoading = false;
+    hook.isError = false;
+  });
+  afterEach(() => (npcs.value = {}));
+
+  const openAdd = async () => {
+    renderWithProviders(<GmCombatPanel party={party} live />);
+    await userEvent.click(screen.getByRole('button', { name: t.addNpc }));
+  };
+
+  it('carregando não é "você não tem NPCs"', async () => {
+    npcs.value = { characters: [], isLoading: true };
+    await openAdd();
+
+    expect(screen.queryByText(t.noEnemySheets)).not.toBeInTheDocument();
+  });
+
+  it('a falha também não, e deixa tentar de novo', async () => {
+    const refetch = vi.fn();
+    npcs.value = { characters: [], failed: true, refetch };
+    await openAdd();
+
+    expect(screen.getByRole('alert')).toHaveTextContent(t.enemySheetsLoadError);
+    expect(screen.queryByText(t.noEnemySheets)).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: messages.common.retry }));
+    expect(refetch).toHaveBeenCalledOnce();
   });
 });

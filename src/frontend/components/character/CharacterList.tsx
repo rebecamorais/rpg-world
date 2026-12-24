@@ -2,13 +2,15 @@
 
 import { useTranslations } from 'next-intl';
 
+import { LoadError } from '@frontend/components/shared/LoadError';
 import { Button } from '@frontend/components/ui/button';
-import { EmptyState, ErrorState } from '@frontend/components/ui/empty-state';
+import { EmptyState } from '@frontend/components/ui/empty-state';
 import { AppIcon } from '@frontend/components/ui/icon';
 import { useCharactersContext } from '@frontend/context/CharactersContext';
 import { useCurrentUser } from '@frontend/context/UserContext';
 import AppLink from '@frontend/demo/AppLink';
 import { useErrorMessage } from '@frontend/hooks/useErrorMessage';
+import { useLoadFailure } from '@frontend/hooks/useLoadFailure';
 
 import { CharacterCard, CharacterCardSkeleton } from './CharacterCard';
 import { DeleteCharacterDialog } from './DeleteCharacterDialog';
@@ -41,6 +43,9 @@ export default function CharacterList() {
     characters,
     isLoading,
     error,
+    failed,
+    isFetching,
+    refetch,
     characterToDelete,
     setCharacterToDelete,
     confirmName,
@@ -49,6 +54,13 @@ export default function CharacterList() {
     isDeleting,
     takeFocusAfterDelete,
   } = useCharactersContext();
+
+  const load = useLoadFailure({
+    failed,
+    loaded: !failed && !isLoading && !isFetching,
+    isFetching,
+    refetch,
+  });
 
   // The deleted card took the dialog's opener with it: the focus would fall to <body>, and the
   // next Tab would start over from the top of the page. It goes to the next card instead (the
@@ -68,12 +80,9 @@ export default function CharacterList() {
 
   if (!currentUser) return null;
 
-  if (error) {
-    return (
-      <div className="space-y-6">
-        <ErrorState title={t('loadErrorTitle')} description={getErrorMessage(error)} />
-      </div>
-    );
+  if (load.failed) {
+    const reason = error ? getErrorMessage(error) : undefined;
+    return <LoadError title={t('listLoadError')} description={reason} load={load} />;
   }
 
   if (isLoading) {

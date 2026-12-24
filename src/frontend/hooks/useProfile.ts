@@ -33,6 +33,9 @@ export function useProfile() {
     profile,
     isLoading: query.isLoading,
     isError: query.isError,
+    failed: profile === undefined && (query.isError || query.isPaused),
+    isFetching: query.isFetching,
+    refetch: query.refetch,
     updateProfile: mutation.mutateAsync,
     isUpdating: mutation.isPending,
   };

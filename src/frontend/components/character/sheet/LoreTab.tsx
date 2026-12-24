@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 
 import { usePathname } from 'next/navigation';
 
@@ -15,13 +15,39 @@ import { ErrorState } from '@frontend/components/ui/empty-state';
 import { useCharacterMeta } from '@frontend/context/CharacterContext';
 import { type LoreData, useCharacterLore } from '@frontend/hooks/useCharacterLore';
 import { useDraft } from '@frontend/hooks/useDraft';
-import { focusIsLost } from '@frontend/hooks/useFocusAfterRemove';
+import { useLoadFailure } from '@frontend/hooks/useLoadFailure';
 import { useSheetSource } from '@frontend/hooks/useSheetSource';
 import { useLeaveGuard } from '@frontend/hooks/useUnsavedChanges';
 
 import { SaveControls, useCharacterSave, useClaimCharacterBar } from './SaveControls';
 import { SheetFieldset } from './SheetFieldset';
 import { SheetPage } from './SheetPage';
+
+const BLANK_LORE: Required<LoreData> = {
+  age: '',
+  height: '',
+  weight: '',
+  eyes: '',
+  skin: '',
+  hair: '',
+  backstory: '',
+  personalityTraits: '',
+  ideals: '',
+  bonds: '',
+  flaws: '',
+  alliesAndEnemies: '',
+  organizations: '',
+  treasure: '',
+};
+
+/**
+ * Nothing written reads as '', whether the server says null or leaves it out: typing into an empty
+ * field and erasing is then no edit, and a save can't blank what another device wrote there.
+ */
+const withBlanks = (lore: LoreData): LoreData => ({
+  ...BLANK_LORE,
+  ...Object.fromEntries(Object.entries(lore).filter(([, value]) => value != null)),
+});
 
 /**
  * The Lore tab: loads the lore only here and edits it in its own draft. The character's draft
@@ -32,24 +58,16 @@ export function LoreTab() {
   const { id } = useCharacterMeta();
   const t = useTranslations('characters');
   const { lore, error, isFetching, refetch, updateLore, isSaving } = useCharacterLore(id);
-  const { draft, isDirty, update, commit, discard } = useDraft<LoreData>(lore);
-  // Kept until the lore arrives: a retry clears the query's error, and the button being pressed would
-  // leave the page (and drop the focus) for as long as it takes
-  const [loadFailed, setLoadFailed] = useState(false);
-  if (error && !lore && !loadFailed) setLoadFailed(true);
-  if (lore && loadFailed) setLoadFailed(false);
+  const written = useMemo(() => lore && withBlanks(lore), [lore]);
+  const { draft, isDirty, update, commit, discard } = useDraft<LoreData>(written);
   const narrative = useRef<HTMLDivElement>(null);
-  const retried = useRef(false);
-  const loaded = !!draft;
-  useEffect(() => {
-    if (!loaded || !retried.current) return;
-    retried.current = false;
-    if (focusIsLost()) narrative.current?.focus({ preventScroll: true });
-  }, [loaded]);
-  // Failed again: lore that arrives later on its own (the connection is back) moves no focus
-  useEffect(() => {
-    if (error && !isFetching) retried.current = false;
-  }, [error, isFetching]);
+  const load = useLoadFailure({
+    failed: !!error && !lore,
+    loaded: !!lore,
+    isFetching,
+    refetch,
+    onRecover: () => narrative.current?.focus({ preventScroll: true }),
+  });
   const pathname = usePathname();
   const tCommon = useTranslations('common');
   const { readOnly } = useSheetSource(id);
@@ -58,7 +76,8 @@ export function LoreTab() {
 
   const saveLore = useCallback(async () => {
     try {
-      await commit((draft) => updateLore(draft));
+      // Only the edited fields: the others may have been saved on another device since the load
+      await commit((_, edits) => updateLore(edits));
       toast.success(t('loreSaved'));
     } catch {
       // useCharacterLore already shows the error
@@ -123,7 +142,7 @@ export function LoreTab() {
               />
             </SheetFieldset>
           </div>
-        ) : loadFailed ? (
+        ) : load.failed ? (
           <ErrorState
             title={t('loreLoadError')}
             action={
@@ -131,11 +150,7 @@ export function LoreTab() {
                 variant="outline"
                 className="pointer-coarse:min-h-11"
                 aria-disabled={isFetching}
-                onClick={() => {
-                  if (isFetching) return;
-                  retried.current = true;
-                  void refetch();
-                }}
+                onClick={load.retry}
               >
                 {isFetching ? tCommon('loading') : t('loreRetry')}
               </Button>

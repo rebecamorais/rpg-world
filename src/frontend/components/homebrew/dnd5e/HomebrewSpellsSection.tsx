@@ -19,7 +19,7 @@ export function HomebrewSpellsSection({ query }: { query: string }) {
   const tCharacters = useTranslations('characters');
   const tData = useTranslations('spellsData');
   const mechanicsOf = useMechanicsSummary();
-  const { list, isLoading, isError } = useHomebrewList('spells');
+  const { list, isLoading, failed, isFetching, refetch } = useHomebrewList('spells');
   const editor = useHomebrewEditor<Spell>('spells', {
     archiveDescription: t('spells.archiveDescription'),
     // The spell's `id` is its content key; the routes take the entry's uuid
@@ -32,7 +32,9 @@ export function HomebrewSpellsSection({ query }: { query: string }) {
         title={t('categories.spells')}
         list={list}
         isLoading={isLoading}
-        isError={isError}
+        failed={failed}
+        isFetching={isFetching}
+        refetch={refetch}
         query={query}
         loadingLabel={t('spells.loading')}
         loadError={t('spells.loadError')}

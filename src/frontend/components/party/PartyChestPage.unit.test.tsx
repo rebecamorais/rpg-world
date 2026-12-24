@@ -157,3 +157,35 @@ describe('PartyChestPage', () => {
     expect(within(document.body).queryByText(t.coinsTitle)).not.toBeInTheDocument();
   });
 });
+
+describe('PartyChestPage: algo não carrega', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('a mesa que falha não é "não encontrada"', async () => {
+    const refetch = vi.fn();
+    Object.assign(hook, { party: null, failed: true, refetch });
+    renderWithProviders(<PartyChestPage partyId="party-1" />);
+
+    expect(screen.getByRole('alert')).toHaveTextContent(messages.parties.page.loadError);
+    await userEvent.click(screen.getByRole('button', { name: messages.common.retry }));
+    expect(refetch).toHaveBeenCalledOnce();
+    Object.assign(hook, { failed: false });
+  });
+
+  it('o baú que falha não aparece vazio nem com zero moedas', async () => {
+    hook.party = { id: 'party-1', name: 'A Torre de Vidro', role: 'player' } as PartyView;
+    api.get.mockRejectedValue(new Error('down'));
+    renderWithProviders(<PartyChestPage partyId="party-1" />);
+
+    await waitFor(() => expect(screen.getAllByRole('alert')).toHaveLength(2));
+    // Each button says what it retries
+    expect(
+      screen.getByRole('button', { name: messages.characters.coins.retry }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: messages.characters.inventory.retry }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(t.empty)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(gold)).not.toBeInTheDocument();
+  });
+});

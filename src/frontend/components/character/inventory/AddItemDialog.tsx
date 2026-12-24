@@ -6,6 +6,7 @@ import Link from 'next/link';
 
 import { useTranslations } from 'next-intl';
 
+import { LoadError } from '@frontend/components/shared/LoadError';
 import { Button } from '@frontend/components/ui/button';
 import {
   Dialog,
@@ -21,6 +22,7 @@ import { SelectField } from '@frontend/components/ui/select-field';
 import { Skeleton } from '@frontend/components/ui/skeleton';
 import { useHomebrewItems } from '@frontend/hooks/useHomebrewItems';
 import { useItems } from '@frontend/hooks/useItems';
+import { useLoadFailure } from '@frontend/hooks/useLoadFailure';
 
 import type { ItemDto } from '@backend/contexts/items/domain/item.repo';
 
@@ -86,7 +88,16 @@ function AddItemContent({
   const tCategory = useTranslations('characters.inventory.category');
   const tEditions = useTranslations('spellsDrawer.editions');
   const tHomebrew = useTranslations('homebrew');
-  const { list, isLoading } = useItems();
+  const catalog = useItems();
+  const { list, isLoading } = catalog;
+  const load = useLoadFailure({
+    failed: catalog.failed,
+    loaded: list.length > 0,
+    isFetching: catalog.isFetching,
+    refetch: catalog.refetch,
+    // The list takes over: back to the search, where the person was headed
+    onRecover: () => searchRef.current?.focus(),
+  });
   // The person's own items, private to them; a failed read just leaves the section out
   const own = useHomebrewItems({ enabled: !!withHomebrew });
   // Disabled, a query still hands back what another screen cached: never offer it here then
@@ -190,11 +201,16 @@ function AddItemContent({
       </DialogHeader>
 
       <p role="status" className="sr-only">
-        {isLoading ? tAdd('loading') : tAdd('count', { count: matches.length + ownMatches.length })}
+        {load.failed
+          ? null
+          : isLoading
+            ? tAdd('loading')
+            : tAdd('count', { count: matches.length + ownMatches.length })}
       </p>
 
       <div className="custom-scrollbar flex-1 overflow-y-auto p-2 sm:p-4" aria-busy={isLoading}>
-        {isLoading ? (
+        {load.failed && <LoadError title={tAdd('loadError')} load={load} className="mb-2" />}
+        {load.failed && ownMatches.length === 0 ? null : isLoading && !load.failed ? (
           <ul aria-hidden="true">
             {Array.from({ length: 8 }, (_, i) => (
               <li key={i} className="flex items-center gap-3 px-3 py-2">

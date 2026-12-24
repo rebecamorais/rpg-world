@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useTranslations } from 'next-intl';
 
+import { LoadError } from '@frontend/components/shared/LoadError';
 import { Button } from '@frontend/components/ui/button';
 import { useConfirm } from '@frontend/components/ui/confirm-dialog';
 import { EmptyState } from '@frontend/components/ui/empty-state';
@@ -23,6 +24,7 @@ import {
   type InventoryView,
   useInventoryView,
 } from '@frontend/hooks/useInventoryView';
+import { useLoadFailure } from '@frontend/hooks/useLoadFailure';
 import { characterTheme } from '@frontend/lib/color-utils';
 import { cn } from '@frontend/lib/utils';
 
@@ -77,7 +79,8 @@ export function Backpack() {
       </ItemExtrasProvider>
       <ActionsWithoutItem
         entries={inventory.inventory?.items ?? []}
-        loading={inventory.isLoading}
+        // Without the backpack, an action's item can't be told apart from one that left it
+        loading={inventory.isLoading || inventory.failed}
       />
     </>
   );
@@ -123,6 +126,16 @@ export function ItemList({
   const openAdd = guard(() => setAdding(true));
   const [view, setView] = useInventoryView(viewKey);
   const { root: focusRoot, next: focusNext } = useFocusAfterRemove();
+  const load = useLoadFailure({
+    failed: source.failed,
+    loaded: inventory !== undefined,
+    isFetching: source.isFetching,
+    refetch: source.refetch,
+    onRecover: () =>
+      focusRoot.current
+        ?.querySelector<HTMLElement>(`[data-focus-key="${ADD_ITEM_FOCUS}"]`)
+        ?.focus(),
+  });
 
   const entries = (inventory?.items ?? []).filter((i) => i.containerId === backpack?.id);
   const totalWeight = entries.reduce((sum, i) => sum + (i.item?.weight ?? 0) * i.quantity, 0);
@@ -250,7 +263,7 @@ export function ItemList({
           {title}
         </SectionCard.Title>
         {/* Also while loading: the skeleton is a list, and the header doesn't jump when it fills */}
-        {(isLoading || !isEmpty) && (
+        {!load.failed && (isLoading || !isEmpty) && (
           <div className="ml-auto flex items-center gap-2">
             <ViewToggle view={view} onChange={setView} />
             {addButton}
@@ -259,7 +272,11 @@ export function ItemList({
       </SectionCard.Header>
 
       {/* Not the empty state while loading: the backpack isn't known to be empty yet */}
-      {isLoading ? (
+      {load.failed ? (
+        <SectionCard.Body>
+          <LoadError title={t('loadError')} retryName={t('retry')} load={load} inFieldset />
+        </SectionCard.Body>
+      ) : isLoading ? (
         <ItemListSkeleton view={view} label={t('add.loading')} />
       ) : isEmpty ? (
         <SectionCard.Body>

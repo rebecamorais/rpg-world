@@ -12,9 +12,11 @@ import { RollPresentationPicker } from '@frontend/components/rolls/RollPresentat
 import { useRollSession } from '@frontend/components/rolls/RollSession';
 import { RollTargetNotices } from '@frontend/components/rolls/RollTargetPicker';
 import type { RollPress, RollRequest } from '@frontend/components/rolls/roll-request';
+import { LoadError } from '@frontend/components/shared/LoadError';
 import AppLink from '@frontend/demo/AppLink';
 import { useCharacters } from '@frontend/hooks/useCharacters';
 import { useHiddenRolls } from '@frontend/hooks/useHiddenRolls';
+import { useLoadFailure } from '@frontend/hooks/useLoadFailure';
 import { useParty } from '@frontend/hooks/useParty';
 import { askRoll } from '@frontend/lib/rolls/ask-roll';
 import { rollFreeHere } from '@frontend/lib/rolls/free-roll';
@@ -74,7 +76,15 @@ export function PartyRollsTab({ partyId }: { partyId: string }) {
   const tTarget = useTranslations('rolls.target');
   const tPanel = useTranslations('rolls.panel');
   const { party } = useParty(partyId);
-  const { characters: npcs } = useCharacters('npc');
+  const sheets = useCharacters('npc');
+  const { characters: npcs } = sheets;
+  const tCombat = useTranslations('combat');
+  const npcLoad = useLoadFailure({
+    failed: sheets.failed,
+    loaded: !sheets.failed && !sheets.isLoading && !sheets.isFetching,
+    isFetching: sheets.isFetching,
+    refetch: sheets.refetch,
+  });
   const { hidden, setHidden } = useHiddenRolls(partyId);
   const session = useRollSession();
   const labelOf = useRollLabel();
@@ -119,6 +129,8 @@ export function PartyRollsTab({ partyId }: { partyId: string }) {
     href: `${sheetHref(DEFAULT_SYSTEM, npc.id)}/battle?party=${party.id}`,
   }));
 
+  const showSheets = npcLoad.failed || players.length + mine.length !== 0;
+
   return (
     <div
       className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]"
@@ -141,13 +153,14 @@ export function PartyRollsTab({ partyId }: { partyId: string }) {
             }}
           />
         </section>
-        {(players.length > 0 || mine.length > 0) && (
+        {showSheets && (
           <section aria-labelledby="party-roll-as" className="flex flex-col gap-3">
             <h2 id="party-roll-as" className="text-heading">
               {t('rollAs')}
             </h2>
             <Sheets id="party-roll-players" title={t('players')} sheets={players} />
             <Sheets id="party-roll-npcs" title={t('npcs')} sheets={mine} />
+            {npcLoad.failed && <LoadError title={tCombat('enemySheetsLoadError')} load={npcLoad} />}
           </section>
         )}
         <RollPresentationPicker look={session.look} stage={session.stage} />

@@ -22,5 +22,12 @@ export function useConditions() {
   const list = query.data ?? NO_CONDITIONS;
   const byKey = useMemo(() => new Map(list.map((c) => [c.key, c])), [list]);
 
-  return { byKey, list, isLoading: query.isLoading };
+  return {
+    byKey,
+    list,
+    isLoading: query.isLoading,
+    failed: query.data === undefined && (query.isError || query.isPaused),
+    isFetching: query.isFetching,
+    refetch: query.refetch,
+  };
 }

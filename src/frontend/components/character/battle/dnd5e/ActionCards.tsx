@@ -4,6 +4,8 @@ import { useTranslations } from 'next-intl';
 
 import { RollTile } from '@frontend/components/rolls/RollTile';
 import type { PressedDice, Roller } from '@frontend/components/rolls/roll-request';
+import { LoadError } from '@frontend/components/shared/LoadError';
+import { LoadingState } from '@frontend/components/shared/LoadingState';
 import { Button } from '@frontend/components/ui/button';
 import { AppIcon } from '@frontend/components/ui/icon';
 import AppLink from '@frontend/demo/AppLink';
@@ -138,6 +140,8 @@ function ActionCard({
  * after that action's critical hit, and cleared by its next attack.
  */
 export function ActionCards({
+  ready = true,
+  load,
   actions,
   itemOf,
   attackBonusOf,
@@ -147,6 +151,9 @@ export function ActionCards({
   onCriticalChange,
   inventoryHref,
 }: {
+  /** The backpack has loaded, so `actions` is the whole list. */
+  ready?: boolean;
+  load?: { failed: boolean; isFetching: boolean; retry: () => void };
   actions: readonly SheetAction[];
   itemOf: (ref: string | undefined) => NamedItem | null;
   attackBonusOf: (action: SheetAction) => number | null;
@@ -159,7 +166,11 @@ export function ActionCards({
   inventoryHref?: string;
 }) {
   const t = useTranslations('rolls.battle');
+  // The actions that need no item still roll; the list just isn't the whole one
+  const loadError = load?.failed && <LoadError title={t('attacksLoadError')} load={load} />;
   if (actions.length === 0) {
+    if (loadError) return loadError;
+    if (!ready) return <LoadingState thematic />;
     return (
       <div className="flex flex-col items-start gap-3">
         <p className="text-muted-foreground text-sm">{t('attacksEmpty')}</p>
@@ -175,20 +186,23 @@ export function ActionCards({
     );
   }
   return (
-    <ul className="grid gap-3 xl:grid-cols-2" data-testid="battle-attacks">
-      {actions.map((action) => (
-        <ActionCard
-          key={action.id}
-          action={action}
-          item={itemOf(action.itemRef)}
-          bonus={attackBonusOf(action)}
-          damage={damageOf(action)}
-          roller={roller}
-          critical={critical.has(action.id)}
-          onCriticalChange={(value) => onCriticalChange(action.id, value)}
-        />
-      ))}
-    </ul>
+    <div className="flex flex-col gap-3">
+      {loadError}
+      <ul className="grid gap-3 xl:grid-cols-2" data-testid="battle-attacks">
+        {actions.map((action) => (
+          <ActionCard
+            key={action.id}
+            action={action}
+            item={itemOf(action.itemRef)}
+            bonus={attackBonusOf(action)}
+            damage={damageOf(action)}
+            roller={roller}
+            critical={critical.has(action.id)}
+            onCriticalChange={(value) => onCriticalChange(action.id, value)}
+          />
+        ))}
+      </ul>
+    </div>
   );
 }
 

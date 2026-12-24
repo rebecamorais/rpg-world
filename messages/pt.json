@@ -448,7 +448,9 @@
       "missing": "Dinheiro insuficiente: faltam {amount}.",
       "tooMany": "A algibeira guarda no máximo {max} de cada moeda.",
       "confirm": "Confirmar",
-      "changedElsewhere": "Mudou em outro lugar: {count, plural, one {agora é # {coin}} other {agora são # {coin}}}. O valor digitado não foi salvo."
+      "changedElsewhere": "Mudou em outro lugar: {count, plural, one {agora é # {coin}} other {agora são # {coin}}}. O valor digitado não foi salvo.",
+      "loadError": "Não deu para carregar as moedas.",
+      "retry": "Tentar de novo: moedas"
     },
     "inventory": {
       "itemGone": "Este item já saiu daqui em outro lugar. A lista foi atualizada.",
@@ -505,7 +507,8 @@
         "count": "{count, plural, one {# item} other {# itens}}",
         "pick": "Adicionar {name}",
         "loading": "Carregando itens",
-        "tooMany": "Mostrando os primeiros {max}. Refine a busca para ver o resto."
+        "tooMany": "Mostrando os primeiros {max}. Refine a busca para ver o resto.",
+        "loadError": "Não deu para carregar a lista de itens."
       },
       "categories": {
         "weapon": "Armas",
@@ -574,7 +577,9 @@
         "ac": "CA {value}",
         "hint": "Salva na hora. A armadura de que é feita decide a CA.",
         "hintOne": "Salva na hora, para uma das {count}: ela vai para a pilha daquela armadura, e as outras ficam como estão."
-      }
+      },
+      "loadError": "Não deu para carregar os itens.",
+      "retry": "Tentar de novo: itens"
     },
     "untranslatedNotice": "Descrição em inglês por enquanto.",
     "untranslatedHelp": "Ajude a traduzir",
@@ -642,7 +647,8 @@
       },
       "unarmed": "Ataque Desarmado",
       "unarmedHint": "Usa a faixa de crítico da sua classe, como uma arma."
-    }
+    },
+    "listLoadError": "Não deu para carregar a lista."
   },
   "characterHeader": {
     "namePlaceholder": "Nome do Personagem",
@@ -1024,7 +1030,7 @@
   "spellcasting": {
     "title": "Conjuração",
     "attack": "Ataque de magia",
-    "dc": "CD de resistência",
+    "dc": "CD da salvaguarda",
     "attackHint": "Somado ao d20 quando a magia pede um ataque: o modificador do atributo de conjuração mais o bônus de proficiência.",
     "dcHint": "O que o alvo precisa alcançar para resistir às suas magias: 8 mais o modificador do atributo de conjuração mais o bônus de proficiência.",
     "automatic": "Automático",
@@ -1102,7 +1108,8 @@
       "cyan": "Ciano",
       "pink": "Rosa",
       "slate": "Ardósia"
-    }
+    },
+    "loadError": "Não deu para carregar o seu perfil."
   },
   "profileAccount": {
     "title": "Conta",
@@ -1159,10 +1166,10 @@
     "STEALTH": "Furtividade",
     "SURVIVAL": "Sobrevivência",
     "proficient": "Proficiente",
-    "expertise": "Especialista",
+    "expertise": "Especialização",
     "none": "Nenhuma",
     "proficientIn": "Proficiente em {label}",
-    "expertiseIn": "Especialista em {label}",
+    "expertiseIn": "Especialização em {label}",
     "noProficiencyIn": "Sem proficiência em {label}",
     "legend": "Legenda",
     "usesAttribute": "Usa {attribute}.",
@@ -1187,7 +1194,7 @@
       "SURVIVAL": "Rastrear, caçar, se orientar e evitar perigos naturais."
     },
     "configure": "Editar proficiências das perícias",
-    "configureHint": "Toque numa perícia para passar de nenhuma a proficiente e a especialista.",
+    "configureHint": "Toque numa perícia para passar de nenhuma a proficiência e a especialização.",
     "legendEdit": "Para mudar, use as configurações deste card (a engrenagem)."
   },
   "attributes": {
@@ -1489,13 +1496,13 @@
     },
     "damageTypes": {
       "acid": "Ácido",
-      "bludgeoning": "Contusão",
+      "bludgeoning": "Contundente",
       "cold": "Frio",
       "fire": "Fogo",
-      "force": "Força",
+      "force": "Energético",
       "lightning": "Elétrico",
       "necrotic": "Necrótico",
-      "piercing": "Perfuração",
+      "piercing": "Perfurante",
       "poison": "Veneno",
       "psychic": "Psíquico",
       "radiant": "Radiante",
@@ -1643,7 +1650,7 @@
     "items": {
       "sheet": {
         "title": "Ficha completa em uma página",
-        "description": "Atributos, testes de resistência, perícias com proficiência e especialização, CA, iniciativa, deslocamento e dado de vida, tudo à vista."
+        "description": "Atributos, salvaguardas, perícias com proficiência e especialização, CA, iniciativa, deslocamento e dado de vida, tudo à vista."
       },
       "calculations": {
         "title": "A ficha faz as contas",
@@ -1878,7 +1885,8 @@
       "backToParties": "Voltar para minhas mesas",
       "removed": "Você não está mais nesta mesa.",
       "deleted": "Esta mesa foi apagada.",
-      "goToCombat": "Ir para o combate"
+      "goToCombat": "Ir para o combate",
+      "loadError": "Não deu para carregar a mesa."
     },
     "requestsSection": {
       "title": "Pedidos para entrar",
@@ -2170,7 +2178,8 @@
     "offline": "Sem conexão. A tela não atualiza e nada do que você fizer é enviado.",
     "removeConfirmDescription": "A ficha continua como está: sai só da ordem de iniciativa, com as condições deste combate.",
     "loadErrorTitle": "Não deu para carregar o combate.",
-    "addPartyCharactersPartial": "{failed, plural, one {# personagem não entrou} other {# personagens não entraram}}: {reason}"
+    "addPartyCharactersPartial": "{failed, plural, one {# personagem não entrou} other {# personagens não entraram}}: {reason}",
+    "enemySheetsLoadError": "Não deu para carregar seus NPCs."
   },
   "characterRaces": {
     "dragonborn": "Draconato",
@@ -2212,7 +2221,8 @@
     "any": "Qualquer condição",
     "edition": "Edição",
     "pickerDescription": "Ligue as condições que afetam esta criatura.",
-    "exhaustionLevel": "Nível de exaustão"
+    "exhaustionLevel": "Nível de exaustão",
+    "loadError": "Não deu para carregar as condições."
   },
   "accountDeletion": {
     "dangerZone": {
@@ -2397,7 +2407,7 @@
       "nextCritical": "O próximo dano é crítico",
       "hiddenRoll": "escondida",
       "spellAttack": "Ataque de magia",
-      "saveDc": "CD de resistência",
+      "saveDc": "CD da salvaguarda",
       "spellAbility": "Atributo",
       "fixedHint": "Manual",
       "noCasting": "Esta ficha não tem atributo de conjuração: a classe não conjura magias (ou ainda não, neste nível), a ficha ainda não tem edição, ou o campo da classe tem mais de uma classe.",
@@ -2431,7 +2441,8 @@
       "noMechanics": "Os dados desta magia não têm dano, cura nem salvaguarda: leia o texto e role em Dados o que ela pedir.",
       "needsAbility": "Pede um atributo de conjuração",
       "criticalTooBig": "Num crítico estes dados dobram além do máximo que o app rola de uma vez",
-      "spellText": "Texto da magia"
+      "spellText": "Texto da magia",
+      "attacksLoadError": "Não deu para carregar a mochila, então suas armas não aparecem."
     },
     "what": {
       "save": "Salvaguarda de {ability}",

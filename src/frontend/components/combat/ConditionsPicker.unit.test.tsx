@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { renderWithProviders } from '@tests/helpers/render';
+import { messages, renderWithProviders } from '@tests/helpers/render';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { ActiveCondition } from '@backend/contexts/combat/domain/Encounter';
@@ -31,11 +31,13 @@ const CONDITIONS = [
   c('2014', 'srd-5.1', 'blinded', 'Cego'),
 ];
 
+const catalog = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
 vi.mock('@frontend/hooks/useConditions', () => ({
   useConditions: () => ({
     list: CONDITIONS,
     byKey: new Map(CONDITIONS.map((x) => [x.key, x])),
     isLoading: false,
+    ...catalog.value,
   }),
 }));
 
@@ -142,5 +144,18 @@ describe('ConditionsPicker', () => {
   it('cada linha tem a dica da regra', async () => {
     await open({ onChange: vi.fn() });
     expect(screen.getByRole('button', { name: 'Caído, condition' })).toBeInTheDocument();
+  });
+});
+
+describe('ConditionsPicker: o catálogo não carrega', () => {
+  it('diz isso e deixa tentar de novo, em vez de uma lista vazia', async () => {
+    const refetch = vi.fn();
+    catalog.value = { list: [], failed: true, refetch };
+    const user = await open({ onChange: vi.fn() });
+
+    expect(screen.getByRole('alert')).toHaveTextContent(messages.conditions.loadError);
+    await user.click(screen.getByRole('button', { name: messages.common.retry }));
+    expect(refetch).toHaveBeenCalledOnce();
+    catalog.value = {};
   });
 });
