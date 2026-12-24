@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithCharacter } from '@tests/helpers/character';
 import { srdClass } from '@tests/helpers/class-content';
@@ -321,5 +321,44 @@ describe('aba Magias', () => {
     unmount();
     renderWithCharacter(<PactSlotsLine />, OLD);
     expect(screen.queryByText(/Pact slots/)).not.toBeInTheDocument();
+  });
+});
+
+describe('níveis separados por classe e ainda não salvos', () => {
+  // Saved with both classes only in the text: no pact there yet, though the draft shows it
+  const SAVED = warlock({
+    class: 'Guerreiro/Bruxo',
+    level: 10,
+    resources: { [KEY]: { used: 1 } },
+  });
+  const separated = {
+    classLevels: [
+      { classId: 'fighter' as const, level: 5 },
+      { classId: 'warlock' as const, level: 5 },
+    ],
+  };
+
+  it('gastar um espaço de pacto entra no rascunho, junto da separação', async () => {
+    const { update, saveNow, draft } = renderWithCharacter(<CombatStatsSection />, SAVED);
+    // As the server does: the patch is read on the saved sheet
+    saveNow.mockImplementation(async (patch) => void resolvePatch(patch, SAVED));
+    act(() => update(separated));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Level 3 pact slot 1, available' }));
+
+    await waitFor(() => expect(draft().resources?.[KEY]).toEqual({ used: 2 }));
+  });
+
+  it('o descanso só marca o que a ficha salva recuperou', async () => {
+    const { update, saveNow } = renderWithCharacter(<RestButtons />, SAVED);
+    saveNow.mockImplementation(async (patch) => void resolvePatch(patch, SAVED));
+    act(() => update(separated));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Short rest' }));
+    const pact = screen.getByRole('checkbox', { name: /pact/i });
+    await userEvent.click(screen.getByRole('button', { name: 'Recover' }));
+
+    await waitFor(() => expect(saveNow).toHaveBeenCalled());
+    expect(pact).not.toBeChecked();
   });
 });

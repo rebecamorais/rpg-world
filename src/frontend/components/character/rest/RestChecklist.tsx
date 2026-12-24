@@ -211,7 +211,8 @@ export function RestChecklist({ rest, onClose }: { rest: 'short' | 'long'; onClo
   const needsHp = rest === 'long' && character.hpCurrent <= 0 && character.hpMax > 0;
 
   const recover = async () => {
-    const { items: done } = recoverable;
+    // Only what the save gave back gets ticked: the draft may show more than the saved sheet has
+    let done = recoverable.items;
     // What Undo puts back, taken from the server copy (not the draft: a pending edit in one of
     // these fields was never saved, so Undo must not save it), and what the recovery set
     let before: Partial<DnD5eCharacter> = {};
@@ -221,7 +222,7 @@ export function RestChecklist({ rest, onClose }: { rest: 'short' | 'long'; onClo
       // Read on the server copy, like every tap during play: a pending sheet edit stays pending
       await saveNow(
         (server) => {
-          applied = restRecovery(rest, server, boxes, pools, content).fields;
+          ({ fields: applied, items: done } = restRecovery(rest, server, boxes, pools, content));
           before = Object.fromEntries(
             Object.keys(applied).map((key) => [key, server[key as keyof DnD5eCharacter]]),
           ) as Partial<DnD5eCharacter>;

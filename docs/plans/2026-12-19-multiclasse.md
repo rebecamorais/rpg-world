@@ -119,3 +119,4 @@ Sem migration: a chave e o formato do estado não mudam. Decisões do Claude, a 
 - **Separar à mão** numa ficha separada leva da linha no máximo a quantidade da classe (com os gastos até esse número); o resto da linha fica. Juntar de volta devolve os totais. Ficha de uma classe só leva a linha inteira, como antes.
 - **O que devolve espaços** (Astúcia Mágica, Mestre Místico) conta o nível de Bruxo.
 - **Fora:** o atributo e a CD de conjuração de um Bruxo que não é a classe inicial continuam como antes (o valor salvo na ficha, ou nenhum); é a CD por classe, que falta.
+- **Limites conhecidos:** quem repôs os espaços de Pacto à mão nos espaços comuns, entre as fases 2 e 4, passa a ver essa linha e a do Pacto; o app não adivinha de quem são, e a pessoa tira a que sobra. Uma página aberta noutro aparelho desde antes de separar pode gravar a contagem antiga na linha que ficou; um toque corrige.
