@@ -27,7 +27,7 @@ import { cn } from '@frontend/lib/utils';
 
 import { calculatePassivePerception } from '@shared/systems/dnd5e/calculations';
 import { magicSystemOf } from '@shared/systems/dnd5e/magic-system';
-import { setPactUsed, sheetMagicSystem } from '@shared/systems/dnd5e/pact-slots';
+import { pactSlotsOf, setPactUsed, sheetMagicSystem } from '@shared/systems/dnd5e/pact-slots';
 import type { DnD5eCharacter } from '@shared/systems/dnd5e/types';
 
 import { AdjustHitPoints } from './AdjustHitPoints';
@@ -184,6 +184,17 @@ const ResourceGrid = ({
     if (saved === false) update(setSpellSlots(level, max, used));
   };
 
+  /** The same for a pact slot: levels set apart and not saved yet may be what gives the row. */
+  const spendPact = async (used: number) => {
+    const patch = setPactUsed(content, () => used);
+    let saved: boolean | undefined;
+    await saveNow((sheet) => {
+      saved ??= pactSlotsOf(sheet, content)?.separate === true;
+      return patch(sheet);
+    });
+    if (saved === false) update(patch);
+  };
+
   const hitPoints = (
     <HealthPointsCard
       key="hp"
@@ -221,7 +232,7 @@ const ResourceGrid = ({
       onSlotsChange={(level, max, used) => spend(level, max, used).catch(ignore)}
       pact={pact}
       busy={isChanging}
-      onPactChange={(used) => saveNow(setPactUsed(content, () => used)).catch(ignore)}
+      onPactChange={(used) => spendPact(used).catch(ignore)}
       action={<CardConfigButton label={tm('configure')} onClick={() => setConfig('magic')} />}
     />
   ) : (

@@ -7,7 +7,7 @@ import { listSheetBoxes, matchSubclass, shownBoxes } from '@shared/systems/dnd5e
 /**
  * The resource boxes of the loaded sheet. Each class's come once the sheet has an edition and a
  * listed class; the player's own are always there. `all` also has the hidden ones, for the
- * settings. `content` and `classId` are the initial class's; `classes` has each with its level.
+ * settings. `classId` is the initial class's; `classes` has each with its level.
  */
 export function useResourceBoxes() {
   const character = useLoadedCharacter();
@@ -30,7 +30,6 @@ export function useResourceBoxes() {
     boxes: shownBoxes(all),
     all,
     classes,
-    content: classes[0].content,
     classId: own[0].classId,
   };
 }

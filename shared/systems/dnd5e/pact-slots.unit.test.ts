@@ -12,6 +12,7 @@ import {
   initialPactState,
   isSeparatePactState,
   keepPactTogether,
+  pactContentOf,
   pactRowOf,
   pactSlotsBackFrom,
   pactSlotsOf,
@@ -61,6 +62,7 @@ describe.each(EDITIONS)('espaços de pacto em %s', (edition) => {
         manualMax: false,
         separate: true,
         undecided: false,
+        classLevel: i + 1,
         recovery: [
           { rest: 'short', amount: 'all' },
           { rest: 'long', amount: 'all' },
@@ -573,7 +575,7 @@ describe('características que devolvem espaços de pacto', () => {
     expect(pactSlotsBackFrom('class:warlock:eldritch-master', sheet(), null)).toBe(0);
     const c = pactSheet({ used: 2 });
     const pact = pactSlotsOf(c, warlock);
-    expect(pactSlotsBackFrom('class:warlock:eldritch-master', { level: 20 }, pact)).toBe(0);
+    expect(pactSlotsBackFrom('class:warlock:eldritch-master', {}, pact)).toBe(0);
   });
 });
 
@@ -605,5 +607,170 @@ describe('isSeparatePactState', () => {
   ])('%s', (_, state, separate) => {
     const resources = state && { [key]: state };
     expect(isSeparatePactState({ resources }, key)).toBe(separate);
+  });
+});
+
+/** Two classes with their levels apart, the class field as the app writes it. */
+const apart = (
+  classLevels: DnD5eCharacter['classLevels'],
+  overrides: Partial<DnD5eCharacter> = {},
+) =>
+  sheet({
+    class: 'Fighter 5 / Warlock 5',
+    level: classLevels!.reduce((sum, entry) => sum + entry.level, 0),
+    classLevels,
+    ...overrides,
+  });
+const FIGHTER_WARLOCK = [
+  { classId: 'fighter' as const, level: 5 },
+  { classId: 'warlock' as const, level: 5 },
+];
+const WARLOCK_ROGUE = [
+  { classId: 'warlock' as const, level: 3 },
+  { classId: 'rogue' as const, level: 5 },
+];
+
+describe.each(EDITIONS)('níveis separados (%s): o pacto é o do bruxo, no nível dele', (edition) => {
+  const content = WARLOCK[edition];
+  const fighter = srdClass(edition, 'fighter');
+
+  it.each<[string, NonNullable<DnD5eCharacter['classLevels']>, number, number, number]>([
+    ['bruxo como segunda classe', FIGHTER_WARLOCK, 2, 3, 5],
+    ['bruxo como classe inicial', WARLOCK_ROGUE, 2, 2, 3],
+  ])('%s', (_, classLevels, max, spellLevel, classLevel) => {
+    const c = apart(classLevels, { edition, resources: { [KEY]: { used: 1 } } });
+    expect(pactSlotsOf(c, content)).toMatchObject({
+      key: KEY,
+      max,
+      spellLevel,
+      classLevel,
+      used: 1,
+      separate: true,
+    });
+    expect(sheetMagicSystem(c, pactSlotsOf(c, content))).toBe('slots');
+  });
+
+  it('o conteúdo do pacto é o da classe que o tem, em qualquer posição', () => {
+    expect(pactContentOf([fighter, content])).toBe(content);
+    expect(pactContentOf([content, fighter])).toBe(content);
+    expect(pactContentOf([fighter, null])).toBeNull();
+    expect(pactContentOf([])).toBeNull();
+  });
+
+  it('nível de bruxo abaixo do que dá espaços, ou nenhum bruxo na lista: nada', () => {
+    const none = [
+      { classId: 'fighter' as const, level: 5 },
+      { classId: 'warlock' as const, level: 0 },
+    ];
+    expect(pactSlotsOf(apart(none, { edition }), content)).toBeNull();
+    const noWarlock = [
+      { classId: 'fighter' as const, level: 5 },
+      { classId: 'custom:00000000-0000-4000-8000-000000000001' as const, level: 5 },
+    ];
+    expect(pactSlotsOf(apart(noWarlock, { edition, class: 'warlock' }), content)).toBeNull();
+  });
+
+  it.each<[string, unknown]>([
+    ['lista de uma classe só', [{ classId: 'warlock', level: 5 }]],
+    ['entrada sem nível', [{ classId: 'fighter', level: 5 }, { classId: 'warlock' }]],
+    ['o que não é lista', 'warlock 5'],
+  ])('níveis estragados (%s): vale o texto, com duas classes à mão', (_, classLevels) => {
+    const c = pactSheet(
+      { used: 1 },
+      { edition, class: 'Fighter / Warlock', classLevels: classLevels as never },
+    );
+    expect(pactSlotsOf(c, content)).toBeNull();
+  });
+});
+
+describe('níveis separados: o convite e a separação à mão', () => {
+  const c = apart(FIGHTER_WARLOCK, {
+    spellSlots: { '1': { max: 4, used: 1 }, '3': { max: 6, used: 5 } },
+  });
+  const state = (now: DnD5eCharacter) => pactSlotsOf(now, warlock)!;
+
+  it('com uma linha comum no nível do pacto, não convida: não se sabe de quem são os espaços', () => {
+    expect(state(c)).toMatchObject({ separate: false, undecided: false });
+    expect(keepPactTogether(warlock)(c)).toEqual({});
+  });
+
+  it('sem linha nesse nível, convida', () => {
+    const none = apart(FIGHTER_WARLOCK, { spellSlots: { '1': { max: 4, used: 1 } } });
+    expect(state(none)).toMatchObject({ separate: false, undecided: true });
+  });
+
+  it('separar leva só a quantidade da classe; o resto da linha fica; juntar devolve tudo', () => {
+    const separated = apply(c, separatePactSlots(warlock));
+    expect(separated.spellSlots).toEqual({ '1': { max: 4, used: 1 }, '3': { max: 4, used: 3 } });
+    expect(separated.resources).toEqual({ [KEY]: { used: 2, hidden: false } });
+    expect(apply(separated, rejoinPactSlots(warlock)).spellSlots).toEqual(c.spellSlots);
+  });
+
+  it('linha menor que a da classe: vai inteira, e o máximo dela fica como ajuste', () => {
+    const small = apart(FIGHTER_WARLOCK, { spellSlots: { '3': { max: 1, used: 1 } } });
+    const separated = apply(small, separatePactSlots(warlock));
+    expect(separated.spellSlots).toEqual({});
+    expect(separated.resources).toEqual({
+      [KEY]: { used: 1, overrides: { max: 1 }, hidden: false },
+    });
+  });
+
+  it('separar e juntar de volta nunca cria nem perde espaço, nem gasto', () => {
+    const row = fc
+      .integer({ min: 1, max: 20 })
+      .chain((max) => fc.record({ max: fc.constant(max), used: fc.nat(max) }));
+    fc.assert(
+      fc.property(fc.integer({ min: 1, max: 15 }), row, (lvl, ordinary) => {
+        const before = apart(
+          [
+            { classId: 'fighter', level: 5 },
+            { classId: 'warlock', level: lvl },
+          ],
+          {},
+        );
+        const spellLevel = pactSlotsOf(before, warlock)!.spellLevel;
+        const withRow = { ...before, spellSlots: { [spellLevel]: ordinary } };
+        const separated = apply(withRow, separatePactSlots(warlock));
+        const pact = pactSlotsOf(separated, warlock)!;
+        const left = separated.spellSlots![spellLevel] ?? { max: 0, used: 0 };
+        expect(pact.max).toBe(Math.min(ordinary.max, pact.classMax));
+        expect(pact.max + left.max).toBe(ordinary.max);
+        expect(pact.used + left.used).toBe(ordinary.used);
+        expect(left.used).toBeLessThanOrEqual(left.max);
+        expect(apply(separated, rejoinPactSlots(warlock)).spellSlots).toEqual(withRow.spellSlots);
+      }),
+    );
+  });
+
+  it('ficha de uma classe: a linha inteira vai, com o ajuste, como sempre', () => {
+    const one = sheet({ spellSlots: { '3': { max: 6, used: 5 } } });
+    const separated = apply(one, separatePactSlots(warlock));
+    expect(separated.spellSlots).toEqual({});
+    expect(separated.resources).toEqual({
+      [KEY]: { used: 5, overrides: { max: 6 }, hidden: false },
+    });
+  });
+
+  it('o que devolve espaços conta o nível de bruxo, não o total (Mestre Místico em 2024)', () => {
+    const c2024 = apart(
+      [
+        { classId: 'warlock', level: 19 },
+        { classId: 'fighter', level: 1 },
+      ],
+      { edition: '2024', resources: { [KEY]: { used: 4 } } },
+    );
+    const pact = pactSlotsOf(c2024, WARLOCK['2024']);
+    expect(pactSlotsBackFrom('class:warlock:magical-cunning', c2024, pact)).toBe(2);
+  });
+
+  it('o servidor protege o pacto de uma ficha com níveis separados', () => {
+    const stored = apart(FIGHTER_WARLOCK, {
+      resources: { [KEY]: { used: 1, hidden: false } },
+      spellSlots: { '1': { max: 4, used: 0 } },
+    });
+    const old = { spellSlots: { '1': { max: 4, used: 2 }, '3': { max: 2, used: 0 } } };
+    expect(withoutStalePactWrites(stored, old, warlock)).toEqual({
+      spellSlots: { '1': { max: 4, used: 2 } },
+    });
   });
 });

@@ -9,21 +9,26 @@ import {
   useCharacterState,
   useLoadedCharacter,
 } from '@frontend/context/CharacterContext';
-import { useClassResources } from '@frontend/hooks/useClassResources';
+import { useClassContents } from '@frontend/hooks/useClassResources';
 
-import { mainClassOf } from '@shared/systems/dnd5e/class-levels';
+import { classesOf } from '@shared/systems/dnd5e/class-levels';
 import {
   keepPactTogether,
+  pactContentOf,
   pactRowOf,
   pactSlotsOf,
   rejoinPactSlots,
   separatePactSlots,
 } from '@shared/systems/dnd5e/pact-slots';
 
-/** The loaded sheet's pact slots, and the class content they come from. */
+/** The loaded sheet's pact slots, and the content of the class they come from. */
 export function usePactSlots() {
   const character = useLoadedCharacter();
-  const { content, loading } = useClassResources(character.edition, mainClassOf(character).classId);
+  const { contents, loading } = useClassContents(
+    character.edition,
+    classesOf(character).map(({ classId }) => classId),
+  );
+  const content = pactContentOf(contents);
   const pact = useMemo(() => pactSlotsOf(character, content), [character, content]);
   return { pact, content, loading };
 }

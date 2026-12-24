@@ -306,6 +306,21 @@ describe.each(['2014', '2024'] as const)('espaços de pacto no descanso (%s)', (
     ]);
   });
 
+  it('níveis separados, bruxo como segunda classe: o curto devolve o pacto', () => {
+    const multi = warlock({
+      class: 'Fighter 5 / Warlock 5',
+      level: 10,
+      classLevels: [
+        { classId: 'fighter', level: 5 },
+        { classId: 'warlock', level: 5 },
+      ],
+    });
+    expect(restRecovery('short', multi, [], content)).toEqual({
+      fields: { resources: { [KEY]: { used: 0, overrides: { max: 3 } } } },
+      items: ['pact-slots'],
+    });
+  });
+
   it.each<[string, Partial<DnD5eCharacter>]>([
     ['ficha de antes (tudo nos espaços de magia)', { resources: undefined }],
     ['quem deixou tudo junto', { resources: { [KEY]: { used: 0, hidden: true } } }],

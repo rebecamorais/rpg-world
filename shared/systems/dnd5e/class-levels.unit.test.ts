@@ -203,12 +203,15 @@ describe('características pelo nível de cada classe', () => {
     }
   });
 
-  it('o bruxo com outra classe fora do SRD não tem os espaços de pacto calculados pelo nível total', () => {
+  it('o bruxo com outra classe fora do SRD tem os espaços de pacto pelo nível de bruxo, não o total', () => {
     const classLevels = [at('warlock', 3), at(CUSTOM, 8, { name: 'Artífice' })];
     const sheet = { class: 'Bruxo 3 / Artífice 8', edition: '2014' as const, level: 11 };
     const content = srdClass('2014', 'warlock');
     expect(pactSlotsOf(sheet, content)).not.toBeNull();
-    expect(pactSlotsOf({ ...sheet, classLevels }, content)).toBeNull();
+    expect(pactSlotsOf({ ...sheet, classLevels }, content)).toMatchObject({
+      max: 2,
+      spellLevel: 2,
+    });
   });
 });
 

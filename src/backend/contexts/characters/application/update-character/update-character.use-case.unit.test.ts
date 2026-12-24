@@ -871,4 +871,24 @@ describe('UpdateCharacterUseCase — espaços de pacto e uma página que não sa
       pact: { used: 0, hidden: false },
     });
   });
+
+  it('níveis separados, bruxo como segunda classe: um toque antigo não traz a linha velha', async () => {
+    await save(
+      {
+        class: 'Fighter 5 / Warlock 5',
+        classLevels: [
+          { classId: 'fighter', level: 5 },
+          { classId: 'warlock', level: 5 },
+        ],
+        spellSlots: { '1': { max: 4, used: 0 } },
+        resources: { [PACT]: { used: 1, hidden: false } },
+      },
+      (await stored()).revision,
+    );
+    await save({ spellSlots: { '1': { max: 4, used: 1 }, '3': ROW } });
+    expect(await slots()).toEqual({
+      spellSlots: { '1': { max: 4, used: 1 } },
+      pact: { used: 1, hidden: false },
+    });
+  });
 });

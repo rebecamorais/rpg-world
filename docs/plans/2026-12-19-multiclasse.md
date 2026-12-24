@@ -1,6 +1,6 @@
 # Multiclasse na ficha
 
-**Estado:** MULTI-D1 a D4 aprovadas pela Rebeca em 19/12/2026. Fases 1 e 2 entregues no mesmo dia (#470); fase 3 em 24/12/2026. A próxima é a fase 4 (magias e Pacto).
+**Estado:** MULTI-D1 a D4 aprovadas pela Rebeca em 19/12/2026. Fases 1 e 2 entregues no mesmo dia (#470); fase 3 em 24/12/2026. Da fase 4, entrou em 24/12 a Magia de Pacto com os níveis separados; faltam a tabela combinada, a origem de cada magia e a CD por classe.
 
 ## O problema
 
@@ -73,7 +73,7 @@ Uma função só, `classesOf(sheet)`, devolve `{ content, level, subclass }[]`. 
 - Pré-requisitos (MULTI-D2): a janela diz o atributo que falta e deixa aplicar.
 - Canalizar Divindade em 2014 mostra uma caixinha só, a da classe com mais usos; em 2024, uma por classe.
 - Um nome de classe que o app não reconhece no texto (sueco) é escrito em inglês ("Wizard 5"), para quem lê só o texto ainda achar a classe.
-- **Ainda como antes, até a fase 4:** Defesa sem Armadura só com a CA à mão em ficha de várias classes; espaços de magia e de Pacto à mão. Uma ficha de Bruxo com os espaços de Pacto separados perde essa linha ao separar os níveis (o gasto fica guardado): a fase 4 a traz de volta pelo nível de Bruxo.
+- **Ainda como antes, até o resto da fase 4:** Defesa sem Armadura só com a CA à mão em ficha de várias classes; espaços de magia comuns à mão (a tabela combinada não entrou). A Magia de Pacto já conta pelo nível de Bruxo quando os níveis estão separados (abaixo).
 
 ## Até lá
 
@@ -109,3 +109,14 @@ Sem migration: `hitDice` já é estado de jogo inteiro no banco, menos o dado. D
 - **Proficiências:** tabela escrita dos dois livros em `multiclass-proficiencies.ts` (5.1 p. 57; 5.2.1, "As a Multiclass Character" de cada classe). As características e o domínio de cada classe contam no nível dela.
 - **Escolhas da segunda classe** (Bardo, Patrulheiro, Ladino) têm chaves próprias, `<edição>/<classe>/multiclass-skills` e `multiclass-tools`: o que foi escolhido quando a classe era a única continua guardado e não é relido. O aviso de escolhas em aberto as mostra só nas fichas que já guardam escolhas, com "Dispensar".
 - **Fora:** o treino de armadura na CA calculada continua sem conferência em ficha de várias classes.
+
+## Fase 4, a Magia de Pacto (24/12)
+
+Sem migration: a chave e o formato do estado não mudam. Decisões do Claude, a conferir:
+
+- **Com os níveis separados**, os espaços de Pacto são os da classe que os tem, no nível **dela**, seja ou não a inicial (Guerreiro 5 / Bruxo 5 tem dois de 3º círculo). Ficha, configurações, caixinhas, descanso, Batalha, rolagem no servidor e a proteção contra página antiga leem a mesma classe (`pactContentOf` e `pactClassLevel`, em `pact-slots.ts`). Com várias classes só no texto, sem separar, tudo fica à mão, como antes.
+- **O convite automático** só aparece numa ficha separada quando não há linha comum no círculo do Pacto: o app não sabe de quem são os espaços dessa linha. Separar à mão continua nas configurações.
+- **Separar à mão** numa ficha separada leva da linha no máximo a quantidade da classe (com os gastos até esse número); o resto da linha fica. Juntar de volta devolve os totais. Ficha de uma classe só leva a linha inteira, como antes.
+- **O que devolve espaços** (Astúcia Mágica, Mestre Místico) conta o nível de Bruxo.
+- **Fora:** o atributo e a CD de conjuração de um Bruxo que não é a classe inicial continuam como antes (o valor salvo na ficha, ou nenhum); é a CD por classe, que falta.
+- **Limites conhecidos:** quem repôs os espaços de Pacto à mão nos espaços comuns, entre as fases 2 e 4, passa a ver essa linha e a do Pacto; o app não adivinha de quem são, e a pessoa tira a que sobra. Uma página aberta noutro aparelho desde antes de separar pode gravar a contagem antiga na linha que ficou; um toque corrige.

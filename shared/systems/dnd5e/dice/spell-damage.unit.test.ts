@@ -556,6 +556,55 @@ describe('espaço que a ficha oferece: o mesmo para a tela e para a rota', () =>
   });
 });
 
+describe.each(['2014', '2024'] as const)('pacto com os níveis separados (%s)', (edition) => {
+  const KEY = 'class:warlock:pact-slots';
+  const of = (
+    classLevels: { classId: 'fighter' | 'warlock' | 'rogue'; level: number }[],
+    over: Partial<Parameters<typeof rollSheetOf>[0]> = {},
+  ) =>
+    sheet({
+      edition,
+      class: 'Fighter / Warlock',
+      level: classLevels.reduce((sum, entry) => sum + entry.level, 0),
+      classLevels,
+      ...over,
+    });
+  const levels = (rollSheet: RollSheet, spellLevel = 1) =>
+    castLevelsOf(rollSheet, sheetRules(rollSheet, classes), spellLevel);
+  const fighterWarlock = [
+    { classId: 'fighter' as const, level: 5 },
+    { classId: 'warlock' as const, level: 5 },
+  ];
+
+  it.each([
+    ['bruxo como segunda classe', fighterWarlock, 3],
+    [
+      'bruxo como classe inicial',
+      [
+        { classId: 'warlock' as const, level: 3 },
+        { classId: 'rogue' as const, level: 5 },
+      ],
+      2,
+    ],
+  ])('%s: o nível do pacto é o do nível de bruxo, separado ou não', (_, classLevels, level) => {
+    const together = of(classLevels, { spellSlots: { '1': { max: 4 } } });
+    expect(pactSlotLevel(together, sheetRules(together, classes))).toBe(level);
+    expect(levels(together)).toEqual([1, level]);
+    const apart = of(classLevels, { resources: { [KEY]: { used: 1 } } });
+    expect(levels(apart)).toEqual([level]);
+  });
+
+  it('nível de bruxo zerado não dá espaço; sem níveis separados, duas classes seguem à mão', () => {
+    const none = of([
+      { classId: 'fighter', level: 5 },
+      { classId: 'warlock', level: 0 },
+    ]);
+    expect(pactSlotLevel(none, sheetRules(none, classes))).toBeNull();
+    const text = sheet({ edition, class: 'Fighter / Warlock', level: 10 });
+    expect(pactSlotLevel(text, sheetRules(text, classes))).toBeNull();
+  });
+});
+
 describe('o crítico que o motor aceita (limite de dados dobrado)', () => {
   const big = (formula: string, add?: string): RollSpell => ({
     key: 'dnd5e:homebrew:spell:00000000-0000-4000-8000-000000000004',
