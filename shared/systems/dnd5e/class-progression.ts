@@ -2,9 +2,9 @@ import { getModifier } from './calculations';
 import { stepValue } from './class-resources';
 import type {
   ClassFeature,
+  ClassNumberTable,
   ClassResource,
   ClassSpellcasting,
-  ClassTable,
 } from './content/class.schema';
 import type { Edition } from './content/editions';
 import type { AttributeKey } from './types';
@@ -116,8 +116,8 @@ export function spellCounts(
   };
 }
 
-/** A number of the class table at a level (see `ClassTable` for what it means); null before it is gained. */
-export function tableValue(table: Pick<ClassTable, 'values'>, level: number): number | null {
+/** A number of the class table at a level (see `ClassNumberTable` for what it means); null before it is gained. */
+export function tableValue(table: Pick<ClassNumberTable, 'values'>, level: number): number | null {
   return stepValue(table.values, level)?.value ?? null;
 }
 

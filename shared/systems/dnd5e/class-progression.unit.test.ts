@@ -222,7 +222,7 @@ describe('truques e magias por nível (SRD 5.1)', () => {
 describe('números da tabela da classe (SRD 5.1)', () => {
   const table = (classId: string, id: string) => {
     const found = classOf(classId).tables?.find((t) => t.id === id);
-    if (!found) throw new Error(`no table ${classId}/${id}`);
+    if (!found || !('values' in found)) throw new Error(`no table ${classId}/${id}`);
     return found;
   };
   const values = (classId: string, id: string) =>
@@ -271,6 +271,24 @@ describe('números da tabela da classe (SRD 5.1)', () => {
   it('Ataque Furtivo: um d6 a mais a cada nível ímpar', () => {
     expect(table('rogue', 'sneak-attack')).toMatchObject({ kind: 'dice', faces: 6 });
     expect(values('rogue', 'sneak-attack')).toEqual(LEVELS.map((level) => Math.ceil(level / 2)));
+  });
+
+  // SRD 5.1 p. 43
+  it('Feiticeiro: o custo de criar espaços, do 1º ao 5º nível', () => {
+    expect(classOf('sorcerer').tables).toEqual([
+      {
+        id: 'creating-spell-slots',
+        feature: 'font-of-magic',
+        kind: 'spell-slot-cost',
+        slots: [
+          { spellLevel: 1, cost: 2 },
+          { spellLevel: 2, cost: 3 },
+          { spellLevel: 3, cost: 5 },
+          { spellLevel: 4, cost: 6 },
+          { spellLevel: 5, cost: 7 },
+        ],
+      },
+    ]);
   });
 
   it('cada tabela aponta para uma característica da própria classe', () => {
@@ -409,7 +427,7 @@ describe('contagens e números da tabela (SRD 5.2)', () => {
 
   const values52 = (classId: string, id: string) => {
     const found = class52(classId).tables?.find((t) => t.id === id);
-    if (!found) throw new Error(`no table ${classId}/${id}`);
+    if (!found || !('values' in found)) throw new Error(`no table ${classId}/${id}`);
     return { kind: found.kind, values: LEVELS.map((level) => tableValue(found, level)) };
   };
 
@@ -439,6 +457,24 @@ describe('contagens e números da tabela (SRD 5.2)', () => {
     expect(values52('rogue', 'sneak-attack').values).toEqual(
       LEVELS.map((level) => Math.ceil(level / 2)),
     );
+  });
+
+  // SRD 5.2.1, "Level 2: Font of Magic"
+  it('Feiticeiro: o custo de criar espaços e o nível mínimo de cada um', () => {
+    expect(class52('sorcerer').tables).toEqual([
+      {
+        id: 'creating-spell-slots',
+        feature: 'font-of-magic',
+        kind: 'spell-slot-cost',
+        slots: [
+          { spellLevel: 1, cost: 2, minLevel: 2 },
+          { spellLevel: 2, cost: 3, minLevel: 3 },
+          { spellLevel: 3, cost: 5, minLevel: 5 },
+          { spellLevel: 4, cost: 6, minLevel: 7 },
+          { spellLevel: 5, cost: 7, minLevel: 9 },
+        ],
+      },
+    ]);
   });
 });
 

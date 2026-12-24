@@ -5,10 +5,11 @@ import type {
   ClassChoice,
   ClassData,
   ClassFeature,
+  ClassNumberTable,
   ClassProficiencies,
   ClassResource,
+  ClassSpellSlotCostTable,
   ClassSpellcasting,
-  ClassTable,
   ClassText,
   ResourceMax,
   Steps,
@@ -144,7 +145,7 @@ export interface ResourceSpec {
 }
 
 /** A number of the class table that is not spent (Rage Damage, Sneak Attack…). */
-export type TableSpec = { id: string; feature: string; kind: ClassTable['kind'] } & (
+export type NumberTableSpec = { id: string; feature: string; kind: ClassNumberTable['kind'] } & (
   | { column: string }
   /**
    * Where the class table has no column for it (Paladin's Weapon Mastery), the number from the
@@ -153,6 +154,16 @@ export type TableSpec = { id: string; feature: string; kind: ClassTable['kind'] 
    */
   | { value: number; label: string }
 );
+
+/** A table inside a feature's text, found by its caption: the cost of creating spell slots. */
+export interface SpellSlotCostSpec {
+  id: string;
+  feature: string;
+  kind: 'spell-slot-cost';
+  caption: string;
+}
+
+export type TableSpec = NumberTableSpec | SpellSlotCostSpec;
 
 export interface ResourceSpecs {
   class: ResourceSpec[];
@@ -565,7 +576,11 @@ function diceColumn(c: FiveToolsClass, label: string) {
   return { faces, values: toSteps(dice.map((d) => d.number)) };
 }
 
-export function toTable(spec: TableSpec, c: FiveToolsClass, features: ClassFeature[]): ClassTable {
+export function toTable(
+  spec: NumberTableSpec,
+  c: FiveToolsClass,
+  features: ClassFeature[],
+): ClassNumberTable {
   const owner = features.find((f) => f.id === spec.feature);
   if (!owner) throw new Error(`${c.name}, ${spec.id}: no feature "${spec.feature}"`);
   const { id, feature, kind } = spec;
@@ -581,6 +596,42 @@ export function toTable(spec: TableSpec, c: FiveToolsClass, features: ClassFeatu
     throw new Error(`${c.name}, ${spec.id}: "Unlimited" in a table that is not a resource`);
   }
   return { id, feature, kind, values: values as Steps<number> };
+}
+
+/** The columns of the table, as each book names them; the last one is only in SRD 5.2. */
+const SLOT_COST_COLUMNS = /^Spell Slot Level \| Sorcery Point Cost( \| Min\. Sorcerer Level)?$/;
+
+/** Reads the rows from the text the sheet is served, so the numbers can't differ from it. */
+export function toSpellSlotCosts(
+  { id, feature, kind, caption }: SpellSlotCostSpec,
+  texts: ClassText['features'],
+): ClassSpellSlotCostTable {
+  if (!Object.hasOwn(texts, feature)) throw new Error(`${id}: no feature "${feature}"`);
+  const lines = texts[feature].description.split('\n');
+  const start = lines.indexOf(caption);
+  if (start < 0) throw new Error(`${id}: no table "${caption}" in "${feature}"`);
+  const header = lines[start + 1] ?? '';
+  if (!SLOT_COST_COLUMNS.test(header)) {
+    throw new Error(`${id}: columns the importer doesn't know: "${header}"`);
+  }
+  const rest = lines.slice(start + 2);
+  const end = rest.findIndex((line) => !line.includes(' | '));
+  const rows = end < 0 ? rest : rest.slice(0, end);
+  if (!rows.length) throw new Error(`${id}: no rows in "${caption}"`);
+  const width = header.split(' | ').length;
+  const slots = rows.map((row) => {
+    const cells = row.split(' | ');
+    if (cells.length !== width) {
+      throw new Error(`${id}: "${row}" doesn't have the ${width} columns of the table`);
+    }
+    const [spellLevel, cost, minLevel] = cells.map((cell) => {
+      const value = cellValue(cell);
+      if (value === null) throw new Error(`${id}: not a number: "${cell}"`);
+      return value;
+    });
+    return minLevel === undefined ? { spellLevel, cost } : { spellLevel, cost, minLevel };
+  });
+  return { id, feature, kind, slots };
 }
 
 // --- Proficiencies, spellcasting, choices -------------------------------------------------------
@@ -880,7 +931,13 @@ export function toClass(
     features: features.data,
     resources: specs.class.map((spec) => toResource(spec, c, features.data)),
     ...(tableSpecs.length
-      ? { tables: tableSpecs.map((spec) => toTable(spec, c, features.data)) }
+      ? {
+          tables: tableSpecs.map((spec) =>
+            spec.kind === 'spell-slot-cost'
+              ? toSpellSlotCosts(spec, features.texts)
+              : toTable(spec, c, features.data),
+          ),
+        }
       : {}),
     choices: choices.data,
     subclasses: subclasses.map((s) => ({

@@ -78,7 +78,7 @@ export interface ClassContent extends ClassResourcesContent {
   features: FeatureContent[];
   /** The SRD subclass's features; they only count when the sheet has that subclass. */
   subclassFeatures: FeatureContent[];
-  /** Numbers of the class table that are not spent: Rage Damage, Martial Arts, Sneak Attack… */
+  /** Rage Damage, Martial Arts, Sneak Attack… by level, and what the Sorcerer pays to create a slot. */
   tables: ClassTable[];
   /** Options picked by level: Fighting Style, Metamagic, Eldritch Invocations… */
   choices: (ClassChoice & { name: string })[];

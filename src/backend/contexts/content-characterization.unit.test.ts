@@ -597,31 +597,31 @@ describe('content catalog characterization', () => {
         },
         "2014 sorcerer __proto__": {
           "count": 1,
-          "sha256": "9a8bae2458788c3bc16e30e2b2546fe6abfc47985d9c3b2f359078ea162134fe",
+          "sha256": "ecd623dbca737a28acd26fba57c8257225e997d00a1bdba78c3ce377dbe8adbc",
         },
         "2014 sorcerer en": {
           "count": 1,
-          "sha256": "9a8bae2458788c3bc16e30e2b2546fe6abfc47985d9c3b2f359078ea162134fe",
+          "sha256": "ecd623dbca737a28acd26fba57c8257225e997d00a1bdba78c3ce377dbe8adbc",
         },
         "2014 sorcerer es": {
           "count": 1,
-          "sha256": "9a8bae2458788c3bc16e30e2b2546fe6abfc47985d9c3b2f359078ea162134fe",
+          "sha256": "ecd623dbca737a28acd26fba57c8257225e997d00a1bdba78c3ce377dbe8adbc",
         },
         "2014 sorcerer pt": {
           "count": 1,
-          "sha256": "8c69be21c763b6743980b58a82d58447bb6aa749b87307ed2590a4354fcb4585",
+          "sha256": "334ef80fba75b79ed96482aec03ae55637f8d839a3d7615b6711f01ef780e164",
         },
         "2014 sorcerer pt_BR": {
           "count": 1,
-          "sha256": "9a8bae2458788c3bc16e30e2b2546fe6abfc47985d9c3b2f359078ea162134fe",
+          "sha256": "ecd623dbca737a28acd26fba57c8257225e997d00a1bdba78c3ce377dbe8adbc",
         },
         "2014 sorcerer sv": {
           "count": 1,
-          "sha256": "9a8bae2458788c3bc16e30e2b2546fe6abfc47985d9c3b2f359078ea162134fe",
+          "sha256": "ecd623dbca737a28acd26fba57c8257225e997d00a1bdba78c3ce377dbe8adbc",
         },
         "2014 sorcerer undefined": {
           "count": 1,
-          "sha256": "9a8bae2458788c3bc16e30e2b2546fe6abfc47985d9c3b2f359078ea162134fe",
+          "sha256": "ecd623dbca737a28acd26fba57c8257225e997d00a1bdba78c3ce377dbe8adbc",
         },
         "2014 warlock __proto__": {
           "count": 1,
@@ -933,31 +933,31 @@ describe('content catalog characterization', () => {
         },
         "2024 sorcerer __proto__": {
           "count": 1,
-          "sha256": "a390392a1ed6523d425b504de05017221503054236cdecfa66a19ced9355f756",
+          "sha256": "05d6c0fe4aba017055da752e86c6c7d3ab319aab082e6c830d44eca14797cf77",
         },
         "2024 sorcerer en": {
           "count": 1,
-          "sha256": "a390392a1ed6523d425b504de05017221503054236cdecfa66a19ced9355f756",
+          "sha256": "05d6c0fe4aba017055da752e86c6c7d3ab319aab082e6c830d44eca14797cf77",
         },
         "2024 sorcerer es": {
           "count": 1,
-          "sha256": "a390392a1ed6523d425b504de05017221503054236cdecfa66a19ced9355f756",
+          "sha256": "05d6c0fe4aba017055da752e86c6c7d3ab319aab082e6c830d44eca14797cf77",
         },
         "2024 sorcerer pt": {
           "count": 1,
-          "sha256": "57d091ffe3cbfc00ebf324c2079559b327e6b2e91a3549cb4d7b6b6a294154bd",
+          "sha256": "395d262d387e2dbfe03fec9cd0ed0640718d2059ceb7c124cab6f2e952f9ae59",
         },
         "2024 sorcerer pt_BR": {
           "count": 1,
-          "sha256": "a390392a1ed6523d425b504de05017221503054236cdecfa66a19ced9355f756",
+          "sha256": "05d6c0fe4aba017055da752e86c6c7d3ab319aab082e6c830d44eca14797cf77",
         },
         "2024 sorcerer sv": {
           "count": 1,
-          "sha256": "a390392a1ed6523d425b504de05017221503054236cdecfa66a19ced9355f756",
+          "sha256": "05d6c0fe4aba017055da752e86c6c7d3ab319aab082e6c830d44eca14797cf77",
         },
         "2024 sorcerer undefined": {
           "count": 1,
-          "sha256": "a390392a1ed6523d425b504de05017221503054236cdecfa66a19ced9355f756",
+          "sha256": "05d6c0fe4aba017055da752e86c6c7d3ab319aab082e6c830d44eca14797cf77",
         },
         "2024 warlock __proto__": {
           "count": 1,

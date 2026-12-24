@@ -103,6 +103,20 @@ describe('schema das classes', () => {
     expect(classDataSchema.safeParse({ ...barbarian, resources }).success).toBe(true);
   });
 
+  it('aceita o custo de criar espaços; recusa nível repetido, custo zero e números por nível', () => {
+    const accepts = (slots: unknown, extra = {}) =>
+      classDataSchema.safeParse({
+        ...barbarian,
+        tables: [{ id: 'x', feature: 'rage', kind: 'spell-slot-cost', slots, ...extra }],
+      }).success;
+    const first = { spellLevel: 1, cost: 2 };
+    expect(accepts([first, { spellLevel: 2, cost: 3, minLevel: 3 }])).toBe(true);
+    expect(accepts([first, first])).toBe(false);
+    expect(accepts([{ ...first, cost: 0 }])).toBe(false);
+    expect(accepts([])).toBe(false);
+    expect(accepts([first], { values: [{ level: 1, value: 2 }] })).toBe(false);
+  });
+
   it('aceita os números da tabela e as contagens de magia; faces só com dados', () => {
     const values = [{ level: 1, value: 2 }];
     const withTables = (tables: unknown) => classDataSchema.safeParse({ ...barbarian, tables });
