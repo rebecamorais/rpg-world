@@ -274,7 +274,7 @@ export function ItemList({
       {/* Not the empty state while loading: the backpack isn't known to be empty yet */}
       {load.failed ? (
         <SectionCard.Body>
-          <LoadError title={t('loadError')} load={load} inFieldset />
+          <LoadError title={t('loadError')} retryName={t('retry')} load={load} inFieldset />
         </SectionCard.Body>
       ) : isLoading ? (
         <ItemListSkeleton view={view} label={t('add.loading')} />

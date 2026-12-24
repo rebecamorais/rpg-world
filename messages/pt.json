@@ -449,7 +449,8 @@
       "tooMany": "A algibeira guarda no máximo {max} de cada moeda.",
       "confirm": "Confirmar",
       "changedElsewhere": "Mudou em outro lugar: {count, plural, one {agora é # {coin}} other {agora são # {coin}}}. O valor digitado não foi salvo.",
-      "loadError": "Não deu para carregar as moedas."
+      "loadError": "Não deu para carregar as moedas.",
+      "retry": "Tentar de novo: moedas"
     },
     "inventory": {
       "itemGone": "Este item já saiu daqui em outro lugar. A lista foi atualizada.",
@@ -577,7 +578,8 @@
         "hint": "Salva na hora. A armadura de que é feita decide a CA.",
         "hintOne": "Salva na hora, para uma das {count}: ela vai para a pilha daquela armadura, e as outras ficam como estão."
       },
-      "loadError": "Não deu para carregar os itens."
+      "loadError": "Não deu para carregar os itens.",
+      "retry": "Tentar de novo: itens"
     },
     "untranslatedNotice": "Descrição em inglês por enquanto.",
     "untranslatedHelp": "Ajude a traduzir",

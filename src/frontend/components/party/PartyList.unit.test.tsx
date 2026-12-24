@@ -2,7 +2,7 @@ import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { messages, renderWithProviders } from '@tests/helpers/render';
 import { toast } from 'sonner';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { rpgWorldApi } from '@client';
 
@@ -394,5 +394,26 @@ describe('PartyList: a lista não carrega', () => {
 
     expect(screen.getByText('Mesa player')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+});
+
+describe('PartyList: sem conexão', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    window.dispatchEvent(new Event('online'));
+  });
+
+  it('diz que não há conexão, para o "Tentar de novo" não parecer parado', async () => {
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    window.dispatchEvent(new Event('offline'));
+    renderWithProviders(
+      <UserProvider user={{ id: 'user-1', email: 'u@example.com' }}>
+        <PartyList />
+      </UserProvider>,
+    );
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      messages.common.errors.common_error_offline,
+    );
   });
 });

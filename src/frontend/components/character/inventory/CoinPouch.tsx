@@ -271,7 +271,7 @@ export function CoinPurse({
       </SectionCard.Header>
       {load.failed ? (
         <SectionCard.Body>
-          <LoadError title={t('loadError')} load={load} inFieldset />
+          <LoadError title={t('loadError')} retryName={t('retry')} load={load} inFieldset />
         </SectionCard.Body>
       ) : (
         <SectionCard.Body

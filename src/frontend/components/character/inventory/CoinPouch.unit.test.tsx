@@ -352,7 +352,7 @@ describe('CoinPouch: a leitura falha', () => {
     expect(screen.queryByLabelText('Gold pieces')).not.toBeInTheDocument();
 
     api.get.mockResolvedValue(inventory(PURSE));
-    await userEvent.click(screen.getByRole('button', { name: messages.common.retry }));
+    await userEvent.click(screen.getByRole('button', { name: messages.characters.coins.retry }));
 
     await waitFor(() => expect(screen.getByLabelText('Gold pieces')).toHaveValue('45'));
   });

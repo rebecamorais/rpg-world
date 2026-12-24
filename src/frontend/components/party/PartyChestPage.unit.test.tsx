@@ -178,6 +178,13 @@ describe('PartyChestPage: algo não carrega', () => {
     renderWithProviders(<PartyChestPage partyId="party-1" />);
 
     await waitFor(() => expect(screen.getAllByRole('alert')).toHaveLength(2));
+    // Each button says what it retries
+    expect(
+      screen.getByRole('button', { name: messages.characters.coins.retry }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: messages.characters.inventory.retry }),
+    ).toBeInTheDocument();
     expect(screen.queryByText(t.empty)).not.toBeInTheDocument();
     expect(screen.queryByLabelText(gold)).not.toBeInTheDocument();
   });

@@ -1072,7 +1072,7 @@ describe('Backpack', () => {
 });
 
 describe('Backpack: a leitura falha', () => {
-  const retry = () => screen.getByRole('button', { name: messages.common.retry });
+  const retry = () => screen.getByRole('button', { name: messages.characters.inventory.retry });
   const failing = (url: string, others = serve([])) =>
     api.get.mockImplementation(async (asked: string) => {
       if (asked.includes(url)) throw new Error('down');
@@ -1101,9 +1101,12 @@ describe('Backpack: a leitura falha', () => {
     params.value = { partyId: 'p1' };
     failing('/characters/');
     renderWithCharacter(
-      <SheetFieldset>
-        <Backpack />
-      </SheetFieldset>,
+      <main>
+        <h1>Thor</h1>
+        <SheetFieldset>
+          <Backpack />
+        </SheetFieldset>
+      </main>,
       character,
     );
     await screen.findByRole('alert');
@@ -1115,6 +1118,8 @@ describe('Backpack: a leitura falha', () => {
     fireEvent.click(retry());
 
     expect(await screen.findByText('Torch')).toBeInTheDocument();
+    // "Add item" is off on a read-only sheet, so the page's title takes the focus
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
     params.value = {};
   });
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useRef } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 
 import { usePathname } from 'next/navigation';
 
@@ -23,6 +23,32 @@ import { SaveControls, useCharacterSave, useClaimCharacterBar } from './SaveCont
 import { SheetFieldset } from './SheetFieldset';
 import { SheetPage } from './SheetPage';
 
+const BLANK_LORE: Required<LoreData> = {
+  age: '',
+  height: '',
+  weight: '',
+  eyes: '',
+  skin: '',
+  hair: '',
+  backstory: '',
+  personalityTraits: '',
+  ideals: '',
+  bonds: '',
+  flaws: '',
+  alliesAndEnemies: '',
+  organizations: '',
+  treasure: '',
+};
+
+/**
+ * Nothing written reads as '', whether the server says null or leaves it out: typing into an empty
+ * field and erasing is then no edit, and a save can't blank what another device wrote there.
+ */
+const withBlanks = (lore: LoreData): LoreData => ({
+  ...BLANK_LORE,
+  ...Object.fromEntries(Object.entries(lore).filter(([, value]) => value != null)),
+});
+
 /**
  * The Lore tab: loads the lore only here and edits it in its own draft. The character's draft
  * (edits made on other tabs) can be pending too: one bar saves both ("Save all"), instead of two
@@ -32,7 +58,8 @@ export function LoreTab() {
   const { id } = useCharacterMeta();
   const t = useTranslations('characters');
   const { lore, error, isFetching, refetch, updateLore, isSaving } = useCharacterLore(id);
-  const { draft, isDirty, update, commit, discard } = useDraft<LoreData>(lore);
+  const written = useMemo(() => lore && withBlanks(lore), [lore]);
+  const { draft, isDirty, update, commit, discard } = useDraft<LoreData>(written);
   const narrative = useRef<HTMLDivElement>(null);
   const load = useLoadFailure({
     failed: !!error && !lore,

@@ -449,7 +449,8 @@
       "tooMany": "The pouch holds at most {max} of each coin.",
       "confirm": "Confirm",
       "changedElsewhere": "Changed somewhere else: {count, plural, one {it's now # {coin}} other {it's now # {coin}}}. What you typed was not saved.",
-      "loadError": "The coins couldn’t be loaded."
+      "loadError": "The coins couldn’t be loaded.",
+      "retry": "Try again: coins"
     },
     "inventory": {
       "itemGone": "This item was already taken out somewhere else. The list was updated.",
@@ -577,7 +578,8 @@
         "hint": "Saved right away. Which armor this is decides its AC.",
         "hintOne": "Saved right away, for one of the {count}: it joins the stack of that armor, and the others stay as they are."
       },
-      "loadError": "The items couldn’t be loaded."
+      "loadError": "The items couldn’t be loaded.",
+      "retry": "Try again: items"
     },
     "untranslatedNotice": "Description in English for now.",
     "untranslatedHelp": "Help translate",

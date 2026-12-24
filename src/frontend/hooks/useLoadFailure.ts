@@ -39,7 +39,9 @@ export function useLoadFailure({ failed, loaded, isFetching, refetch, onRecover 
   useEffect(() => {
     if (!loaded || !retried.current) return;
     retried.current = false;
-    if (focusIsLost()) (recover.current ?? focusHeading)();
+    if (focusIsLost()) recover.current?.();
+    // Still lost: there was no target, or it can't take it (off on a read-only sheet)
+    if (focusIsLost()) focusHeading();
   }, [loaded]);
   // Failed again: data that arrives later on its own (the connection is back) moves no focus
   useEffect(() => {
