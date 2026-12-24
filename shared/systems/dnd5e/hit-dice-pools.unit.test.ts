@@ -75,6 +75,24 @@ describe('dados de vida por tipo (MULTI, fase 3)', () => {
     ]);
   });
 
+  it('o que sobra só entra no espaço que o dado ainda tem', () => {
+    const saved = { spent: 7, spentByDie: { d10: 3, d8: 0 } } as const;
+    expect(hitDiceByPool(saved, PALADIN_CLERIC).map((p) => p.spent)).toEqual([5, 2]);
+  });
+
+  it('ficha no formato antigo: os gastos contam pela soma dos níveis', () => {
+    const legacy = { total: '10d10', current: 7 };
+    expect(hitDiceByPool(legacy, PALADIN_CLERIC).map((p) => p.spent)).toEqual([3, 0]);
+  });
+
+  it('com um grupo só (classe que não carregou), a conta por tipo já salva fica', () => {
+    const saved = { spent: 3, spentByDie: { d10: 1, d8: 2 } } as const;
+    expect(spendHitDice(saved, [pool('d10', 10)], 'd10', 4)).toEqual({
+      spent: 4,
+      spentByDie: { d10: 1, d8: 2 },
+    });
+  });
+
   it('o descanso longo devolve os dados maiores primeiro', () => {
     const saved = { spent: 7, spentByDie: { d8: 4, d10: 3 } } as const;
     const pools = [pool('d8', 5), pool('d10', 5)];
@@ -89,5 +107,6 @@ describe('dados de vida por tipo (MULTI, fase 3)', () => {
       spentByDie: { d10: 2, d8: 0, d6: 0 },
     });
     expect(readHitDice({ spent: 2, spentByDie: null } as never, 5)).toEqual({ spent: 2 });
+    expect(readHitDice({ spent: 2, spentByDie: { d20: 1 } } as never, 5)).toEqual({ spent: 2 });
   });
 });
