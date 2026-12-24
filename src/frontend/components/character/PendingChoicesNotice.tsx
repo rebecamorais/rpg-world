@@ -21,9 +21,9 @@ import {
   useCharacterMeta,
   useLoadedCharacter,
 } from '@frontend/context/CharacterContext';
+import { useProficiencySources } from '@frontend/hooks/dnd5e/useProficiencySources';
 import { useCharacterChoices } from '@frontend/hooks/useCharacterChoices';
 import { focusIsLost, neighbours } from '@frontend/hooks/useFocusAfterRemove';
-import { useProficiencySources } from '@frontend/hooks/useProficiencySources';
 import { useSheetSource } from '@frontend/hooks/useSheetSource';
 import { dismissClassChoice, setClassChoice } from '@frontend/lib/character-sheet-updates';
 import { characterTheme } from '@frontend/lib/color-utils';

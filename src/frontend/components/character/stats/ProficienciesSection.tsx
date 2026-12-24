@@ -23,9 +23,9 @@ import {
   useCharacterMeta,
   useLoadedCharacter,
 } from '@frontend/context/CharacterContext';
+import { useProficiencySources } from '@frontend/hooks/dnd5e/useProficiencySources';
 import { neighbours, useFocusAfterRemove } from '@frontend/hooks/useFocusAfterRemove';
 import { useItems } from '@frontend/hooks/useItems';
-import { useProficiencySources } from '@frontend/hooks/useProficiencySources';
 import { useSheetSource } from '@frontend/hooks/useSheetSource';
 import { characterTheme } from '@frontend/lib/color-utils';
 import { cn } from '@frontend/lib/utils';

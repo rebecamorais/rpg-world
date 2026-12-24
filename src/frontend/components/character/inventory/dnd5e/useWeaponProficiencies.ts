@@ -1,5 +1,5 @@
 import { useLoadedCharacter } from '@frontend/context/CharacterContext';
-import { useProficiencySources } from '@frontend/hooks/useProficiencySources';
+import { useProficiencySources } from '@frontend/hooks/dnd5e/useProficiencySources';
 
 import { effectiveProficiencies } from '@shared/systems/dnd5e/proficiencies';
 
