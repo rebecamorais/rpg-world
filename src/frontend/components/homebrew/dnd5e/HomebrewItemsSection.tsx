@@ -38,7 +38,7 @@ export function HomebrewItemsSection({ query }: { query: string }) {
     category === 'shield' && ac !== null && `${tStats('armorClass')} +${ac}`,
     acBonus && t('magicBonus', { value: acBonus.value }),
   ];
-  const { list, isLoading, isError } = useHomebrewItems();
+  const { list, isLoading, failed, isFetching, refetch } = useHomebrewItems();
   const editor = useHomebrewEditor<ItemDto>('items', {
     archiveDescription: t('archive.description'),
   });
@@ -49,7 +49,9 @@ export function HomebrewItemsSection({ query }: { query: string }) {
         title={t('categories.items')}
         list={list}
         isLoading={isLoading}
-        isError={isError}
+        failed={failed}
+        isFetching={isFetching}
+        refetch={refetch}
         query={query}
         loadingLabel={t('loading')}
         loadError={t('loadError')}

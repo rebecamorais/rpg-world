@@ -6,15 +6,16 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
+import { LoadError } from '@frontend/components/shared/LoadError';
 import { LoadingState } from '@frontend/components/shared/LoadingState';
 import { Button } from '@frontend/components/ui/button';
 import { Card } from '@frontend/components/ui/card';
 import { useConfirm } from '@frontend/components/ui/confirm-dialog';
-import { ErrorState } from '@frontend/components/ui/empty-state';
 import { AppIcon } from '@frontend/components/ui/icon';
 import { useCurrentUser } from '@frontend/context/UserContext';
 import { useErrorMessage } from '@frontend/hooks/useErrorMessage';
 import { neighbours, useFocusAfterRemove } from '@frontend/hooks/useFocusAfterRemove';
+import { useLoadFailure } from '@frontend/hooks/useLoadFailure';
 import { useParties } from '@frontend/hooks/useParties';
 import { cn } from '@frontend/lib/utils';
 
@@ -138,7 +139,14 @@ export default function PartyList() {
   const t = useTranslations('parties');
   const confirm = useConfirm();
   const { getErrorMessage } = useErrorMessage();
-  const { parties, isLoading, error, respondAsync, respondingTo } = useParties({ poll: true });
+  const query = useParties({ poll: true });
+  const { parties, isLoading, respondAsync, respondingTo } = query;
+  const load = useLoadFailure({
+    failed: query.failed,
+    loaded: parties !== undefined,
+    isFetching: query.isFetching,
+    refetch: query.refetch,
+  });
   const { currentUser } = useCurrentUser();
   const router = useRouter();
   const userId = currentUser?.id ?? '';
@@ -167,7 +175,11 @@ export default function PartyList() {
     toast.success(done);
   };
 
-  if (error) return <ErrorState title={t('loadErrorTitle')} description={getErrorMessage(error)} />;
+  // No reason while a retry is on its way: the query drops it
+  const reason = query.error ? getErrorMessage(query.error) : undefined;
+  if (load.failed) {
+    return <LoadError title={t('loadErrorTitle')} description={reason} load={load} />;
+  }
   if (isLoading || !parties) return <LoadingState thematic />;
 
   const inviteIds = parties.invites.map((p) => p.id);

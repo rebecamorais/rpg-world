@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { useFormatter, useTranslations } from 'next-intl';
 
+import { LoadError } from '@frontend/components/shared/LoadError';
 import { Button } from '@frontend/components/ui/button';
 import {
   Dialog,
@@ -21,6 +22,7 @@ import { Skeleton } from '@frontend/components/ui/skeleton';
 import { useLoadedCharacter } from '@frontend/context/CharacterContext';
 import { useWriteGuard } from '@frontend/demo/DemoContext';
 import { type InventoryApi, useInventory } from '@frontend/hooks/useInventory';
+import { useLoadFailure } from '@frontend/hooks/useLoadFailure';
 import { useLeaveGuard } from '@frontend/hooks/useUnsavedChanges';
 import { characterTheme } from '@frontend/lib/color-utils';
 
@@ -239,6 +241,14 @@ export function CoinPurse({
   const [typed, setTyped] = useState<Partial<Record<Coin, { value: number; seen: number }>>>({});
 
   const purse = pouch?.coins ?? EMPTY_PURSE;
+  const body = useRef<HTMLDivElement>(null);
+  const load = useLoadFailure({
+    failed: inventory.failed,
+    loaded: inventory.inventory !== undefined,
+    isFetching: inventory.isFetching,
+    refetch: inventory.refetch,
+    onRecover: () => body.current?.focus({ preventScroll: true }),
+  });
   // A typed coin goes out on blur or Enter: closing or reloading the tab before that would lose
   // it, so the browser asks. Links blur the field first, so they need no question
   useLeaveGuard(Object.keys(typed).length > 0, () => true, tCommon('leaveConfirm'));
@@ -259,62 +269,73 @@ export function CoinPurse({
           {title}
         </SectionCard.Title>
       </SectionCard.Header>
-      <SectionCard.Body className="flex flex-col gap-4" aria-busy={isLoading}>
-        {isLoading && (
-          <span role="status" className="sr-only">
-            {tCommon('loading')}
-          </span>
-        )}
-        <ul className="grid grid-cols-5 gap-2">
-          {COINS.map((coin) => (
-            <li
-              key={coin}
-              className="group border-border bg-background/60 flex flex-col items-center gap-1 rounded-lg border px-1 py-2"
-            >
-              <CoinIcon coin={coin} />
-              {/* Not 0 while loading: the purse isn't known to be empty yet */}
-              {isLoading ? (
-                <Skeleton aria-hidden="true" className="my-0.5 h-6 w-3/4" />
-              ) : (
-                <NumberInput
-                  ghost
-                  showIcon={false}
-                  aria-label={t(`${coin}.name`)}
-                  value={typed[coin]?.value ?? purse[coin]}
-                  min={0}
-                  max={MAX_COINS}
-                  onValueChange={(value) => type(coin, value)}
-                  onBlur={() => commit(coin)}
-                  onKeyDown={(e) => e.key === 'Enter' && commit(coin)}
-                  containerClassName="w-full"
-                  className="h-auto w-full p-0 text-center font-mono text-lg font-bold tabular-nums md:text-lg"
-                />
-              )}
-              <abbr
-                title={t(`${coin}.name`)}
-                className="text-label text-muted-foreground no-underline"
+      {load.failed ? (
+        <SectionCard.Body>
+          <LoadError title={t('loadError')} load={load} inFieldset />
+        </SectionCard.Body>
+      ) : (
+        <SectionCard.Body
+          ref={body}
+          tabIndex={-1}
+          className="flex flex-col gap-4 outline-none"
+          aria-busy={isLoading}
+        >
+          {isLoading && (
+            <span role="status" className="sr-only">
+              {tCommon('loading')}
+            </span>
+          )}
+          <ul className="grid grid-cols-5 gap-2">
+            {COINS.map((coin) => (
+              <li
+                key={coin}
+                className="group border-border bg-background/60 flex flex-col items-center gap-1 rounded-lg border px-1 py-2"
               >
-                {t(`${coin}.short`)}
-              </abbr>
-            </li>
-          ))}
-        </ul>
+                <CoinIcon coin={coin} />
+                {/* Not 0 while loading: the purse isn't known to be empty yet */}
+                {isLoading ? (
+                  <Skeleton aria-hidden="true" className="my-0.5 h-6 w-3/4" />
+                ) : (
+                  <NumberInput
+                    ghost
+                    showIcon={false}
+                    aria-label={t(`${coin}.name`)}
+                    value={typed[coin]?.value ?? purse[coin]}
+                    min={0}
+                    max={MAX_COINS}
+                    onValueChange={(value) => type(coin, value)}
+                    onBlur={() => commit(coin)}
+                    onKeyDown={(e) => e.key === 'Enter' && commit(coin)}
+                    containerClassName="w-full"
+                    className="h-auto w-full p-0 text-center font-mono text-lg font-bold tabular-nums md:text-lg"
+                  />
+                )}
+                <abbr
+                  title={t(`${coin}.name`)}
+                  className="text-label text-muted-foreground no-underline"
+                >
+                  {t(`${coin}.short`)}
+                </abbr>
+              </li>
+            ))}
+          </ul>
 
-        {/* data-sheet-edit: the read-only sheet (the GM reading it) hides Pay and Receive */}
-        <div data-sheet-edit className="flex gap-2">
-          <Button variant="outline" size="sm" disabled={!pouch} onClick={() => openDialog('pay')}>
-            {t('pay')}
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={!pouch}
-            onClick={() => openDialog('receive')}
-          >
-            {t('receive')}
-          </Button>
-        </div>
-      </SectionCard.Body>
+          {/* data-sheet-edit: the read-only sheet (the GM reading it) hides Pay and Receive */}
+          <div data-sheet-edit className="flex gap-2">
+            <Button variant="outline" size="sm" disabled={!pouch} onClick={() => openDialog('pay')}>
+              {t('pay')}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={!pouch}
+              onClick={() => openDialog('receive')}
+            >
+              {t('receive')}
+            </Button>
+          </div>
+        </SectionCard.Body>
+      )}
 
       <Dialog open={mode !== null} onOpenChange={(open) => !open && setMode(null)}>
         {mode && (

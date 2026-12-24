@@ -26,6 +26,10 @@ export function useItems() {
     byKey,
     list,
     isLoading: query.isLoading,
+    /** No catalog to show: not the same as a search with no results. */
+    failed: query.data === undefined && (query.isError || query.isPaused),
+    isFetching: query.isFetching,
+    refetch: query.refetch,
     /** Asked for, with no answer yet of any kind; unlike `isLoading`, false while it retries. */
     awaiting: query.isLoading && query.failureCount === 0,
   };

@@ -38,7 +38,7 @@ export function ActionsWithoutItem({
   const [editing, setEditing] = useState<SavedAction | 'new' | null>(null);
 
   // Until both lists arrive, an item can't be told apart from one that left the content
-  const known = (ref: string) => items.isLoading || items.byKey.has(ref);
+  const known = (ref: string) => items.isLoading || items.failed || items.byKey.has(ref);
   const { orphans: all } = actionsOnSheet({
     stacks: entries.map((e) => ({ ref: e.ref, equipped: e.equipped })),
     // Only whether the item exists matters here

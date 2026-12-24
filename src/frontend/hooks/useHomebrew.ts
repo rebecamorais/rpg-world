@@ -41,6 +41,9 @@ export function useHomebrewList<K extends HomebrewKindName>(
     list: query.data ?? (NOTHING as DtoOf[K][]),
     isLoading: query.isLoading,
     isError: query.isError,
+    failed: query.data === undefined && (query.isError || query.isPaused),
+    isFetching: query.isFetching,
+    refetch: query.refetch,
   };
 }
 

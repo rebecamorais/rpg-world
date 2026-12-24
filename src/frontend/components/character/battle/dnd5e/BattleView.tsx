@@ -18,6 +18,7 @@ import type { RollPress, RollRequest, Roller } from '@frontend/components/rolls/
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@frontend/components/ui/tabs';
 import { useCharacterMeta, useLoadedCharacter } from '@frontend/context/CharacterContext';
 import { useDemo } from '@frontend/demo/DemoContext';
+import { useLoadFailure } from '@frontend/hooks/useLoadFailure';
 import { useSheetSource } from '@frontend/hooks/useSheetSource';
 import { characterTheme } from '@frontend/lib/color-utils';
 import { rollTargetsQueryKey } from '@frontend/lib/query-keys';
@@ -63,6 +64,12 @@ export function BattleView() {
   // The group the person opened; the spells are read only once theirs is
   const [picked, setPicked] = useState<Group | null>(null);
   const sheet = useSheetRolls(id, { spells: picked === 'spells' });
+  const attacksLoad = useLoadFailure({
+    failed: sheet.backpack.failed,
+    loaded: sheet.ready,
+    isFetching: sheet.backpack.isFetching,
+    refetch: sheet.backpack.refetch,
+  });
   const { pact } = usePactSlots();
   const { all: boxes, content: classContent } = useResourceBoxes();
   /** The Mystic Arcanum of a spell level, as the sheet has it; `left` is null before it is gained. */
@@ -189,6 +196,8 @@ export function BattleView() {
           <RollModePicker value={mode} onChange={session.setMode} />
           <TabsContent value="attacks" className="mt-0">
             <ActionCards
+              ready={sheet.ready}
+              load={attacksLoad}
               actions={sheet.actions}
               itemOf={sheet.itemOf}
               attackBonusOf={sheet.attackBonusOf}

@@ -71,6 +71,8 @@ export function useParties({ poll = false }: { poll?: boolean } = {}) {
     parties: query.data,
     isLoading: query.isLoading,
     error: query.error,
+    failed: query.data === undefined && (query.isError || query.isPaused),
+    isFetching: query.isFetching,
     refetch: query.refetch,
     createParty: create.mutateAsync,
     isCreating: create.isPending,

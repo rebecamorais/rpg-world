@@ -1,4 +1,5 @@
 import { act, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { messages, renderWithProviders } from '@tests/helpers/render';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -119,5 +120,30 @@ describe('PartyFrame: a mesa some com a página aberta', () => {
     expect(await screen.findByText(t.notFoundTitle)).toBeInTheDocument();
     expect(toast).not.toHaveBeenCalled();
     expect(router.replace).not.toHaveBeenCalled();
+  });
+});
+
+describe('PartyFrame: a mesa não carrega', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('uma falha que não é 404 não diz "não encontrada" e deixa tentar de novo', async () => {
+    vi.mocked(rpgWorldApi.get).mockRejectedValue(new APIError('common_error_unexpected', 500));
+    renderFrame();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(t.loadError);
+    expect(screen.queryByText(t.notFoundTitle)).not.toBeInTheDocument();
+
+    vi.mocked(rpgWorldApi.get).mockResolvedValue(party());
+    await userEvent.click(screen.getByRole('button', { name: messages.common.retry }));
+
+    expect(await screen.findByText('tab content')).toBeInTheDocument();
+  });
+
+  it('404 continua sendo "mesa não encontrada"', async () => {
+    vi.mocked(rpgWorldApi.get).mockRejectedValue(notFound());
+    renderFrame();
+
+    expect(await screen.findByText(t.notFoundTitle)).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });

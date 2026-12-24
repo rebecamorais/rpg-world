@@ -445,3 +445,38 @@ describe('erros do formulário', () => {
     expect(dialog.queryByRole('alert')).not.toBeInTheDocument();
   });
 });
+
+describe('a lista do homebrew', () => {
+  const section = () => renderWithProviders(<HomebrewItemsSection query="" />);
+
+  it('anuncia que está carregando', () => {
+    api.get.mockImplementation(() => new Promise(() => {}));
+    section();
+
+    expect(screen.getByRole('status')).toHaveTextContent(t.loading);
+  });
+
+  it('a falha é um alerta com "Tentar de novo"', async () => {
+    api.get.mockRejectedValue(new Error('down'));
+    section();
+    expect(await screen.findByRole('alert')).toHaveTextContent(t.loadError);
+
+    api.get.mockResolvedValue([blade]);
+    await userEvent.click(screen.getByRole('button', { name: messages.common.retry }));
+
+    expect(await screen.findByRole('button', { name: 'Edit Moonblade' })).toBeInTheDocument();
+  });
+
+  it('uma atualização em segundo plano que falha mantém a lista', async () => {
+    const { queryClient } = section();
+    await screen.findByRole('button', { name: 'Edit Moonblade' });
+
+    api.get.mockRejectedValue(new Error('down'));
+    await act(() => queryClient.refetchQueries());
+    // React Query tells the component a tick later
+    await act(() => new Promise((resolve) => setTimeout(resolve, 10)));
+
+    expect(screen.getByRole('button', { name: 'Edit Moonblade' })).toBeInTheDocument();
+    expect(screen.queryByText(t.loadError)).not.toBeInTheDocument();
+  });
+});

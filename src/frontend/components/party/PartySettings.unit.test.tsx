@@ -314,3 +314,17 @@ describe('PartySettings: tempo real, Tirar e o link (fase 3)', () => {
     ).toBeVisible();
   });
 });
+
+describe('PartySettings: a mesa não carrega', () => {
+  it('não diz "não encontrada" e deixa tentar de novo', async () => {
+    const refetch = vi.fn();
+    Object.assign(hook, { party: null, isLoading: false, failed: true, refetch });
+    renderWithProviders(<PartySettings partyId="party-1" />);
+
+    expect(screen.getByRole('alert')).toHaveTextContent(t.page.loadError);
+    expect(screen.queryByText(t.page.notFoundTitle)).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: messages.common.retry }));
+    expect(refetch).toHaveBeenCalledOnce();
+    Object.assign(hook, { failed: false });
+  });
+});

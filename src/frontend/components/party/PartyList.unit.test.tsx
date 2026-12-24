@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { messages, renderWithProviders } from '@tests/helpers/render';
 import { toast } from 'sonner';
@@ -359,5 +359,40 @@ describe('PartyList', () => {
       await vi.waitFor(() => expect(rpgWorldApi.delete).toHaveBeenCalled());
       await vi.waitFor(() => expect(decline).toHaveFocus());
     });
+  });
+});
+
+describe('PartyList: a lista não carrega', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  const list = () =>
+    renderWithProviders(
+      <UserProvider user={{ id: 'user-1', email: 'u@example.com' }}>
+        <PartyList />
+      </UserProvider>,
+    );
+
+  it('deixa tentar de novo', async () => {
+    vi.mocked(rpgWorldApi.get).mockRejectedValue(new Error('down'));
+    list();
+    expect(await screen.findByRole('alert')).toHaveTextContent(t.loadErrorTitle);
+
+    vi.mocked(rpgWorldApi.get).mockResolvedValue(mine({ asPlayer: [party('player')] }));
+    await userEvent.click(screen.getByRole('button', { name: messages.common.retry }));
+
+    expect(await screen.findByText('Mesa player')).toBeInTheDocument();
+  });
+
+  it('uma atualização em segundo plano que falha mantém a lista', async () => {
+    const { queryClient } = renderList(mine({ asPlayer: [party('player')] }));
+    expect(await screen.findByText('Mesa player')).toBeInTheDocument();
+
+    vi.mocked(rpgWorldApi.get).mockRejectedValue(new Error('down'));
+    await act(() => queryClient.refetchQueries());
+    // React Query tells the component a tick later
+    await act(() => new Promise((resolve) => setTimeout(resolve, 10)));
+
+    expect(screen.getByText('Mesa player')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });

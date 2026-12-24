@@ -29,6 +29,7 @@ import type { PartyRole } from '@backend/contexts/parties/domain/Party';
 import { MyPartyMenu, PartyNotFound } from './PartyPage';
 import { PartyTabs } from './PartyTabs';
 import { PartyLiveContext } from './party-live';
+import { usePartyLoad } from './usePartyLoad';
 
 /** How soon after the person's own "leave" a "not found" counts as that leave, not a removal. */
 const OWN_LEAVE_MS = 10_000;
@@ -89,7 +90,9 @@ export function PartyFrame({ partyId, children }: { partyId: string; children: R
 
 function Frame({ partyId, children }: { partyId: string; children: ReactNode }) {
   const t = useTranslations('parties');
-  const { party, isLoading, error } = useParty(partyId);
+  const query = useParty(partyId);
+  const { party, isLoading, error } = query;
+  const loadError = usePartyLoad(query);
   const session = useRollSession();
   const onRoll = useHeardRoll({ partyId, characterId: null, session });
   const { live } = usePartyChannel(partyId, { onRoll });
@@ -100,6 +103,7 @@ function Frame({ partyId, children }: { partyId: string; children: ReactNode }) 
     error instanceof APIError && error.status === 404,
   );
 
+  if (loadError) return loadError;
   // On the way to the party list
   if (isLoading || gone) return <LoadingState thematic />;
   if (!party) return <PartyNotFound />;

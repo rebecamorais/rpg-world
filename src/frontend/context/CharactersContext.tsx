@@ -29,6 +29,10 @@ interface CharactersContextType {
   characters: CharacterSummary[];
   isLoading: boolean;
   error: Error | null;
+  /** No list to show at all (a failed refresh of a loaded one keeps it). */
+  failed: boolean;
+  isFetching: boolean;
+  refetch: () => unknown;
 
   // Deletion logic
   characterToDelete: CharacterSummary | null;
@@ -60,7 +64,7 @@ export function CharactersProvider({
   children: ReactNode;
   kind?: CharacterKind;
 }) {
-  const { characters, isLoading, error } = useCharacters(kind);
+  const { characters, isLoading, error, failed, isFetching, refetch } = useCharacters(kind);
   const [characterToDelete, setCharacterToDelete] = useState<CharacterSummary | null>(null);
   const [confirmName, setConfirmName] = useState('');
   const queryClient = useQueryClient();
@@ -124,6 +128,9 @@ export function CharactersProvider({
       characters,
       isLoading,
       error: error as Error | null,
+      failed,
+      isFetching,
+      refetch,
       characterToDelete,
       setCharacterToDelete: selectToDelete,
       confirmName,
@@ -137,6 +144,9 @@ export function CharactersProvider({
       characters,
       isLoading,
       error,
+      failed,
+      isFetching,
+      refetch,
       characterToDelete,
       selectToDelete,
       confirmName,

@@ -33,6 +33,8 @@ export function useParty(partyId: string) {
   // A refetch that fails keeps the last party in `query.data`; when the answer was "not found" that
   // party is gone (or the person is out of it), so the page shows the not-found state, not a stale one
   const notFound = query.error instanceof APIError && query.error.status === 404;
+  // A malformed link (400) answers the same on every try, so it is "not found" too
+  const badLink = query.error instanceof APIError && query.error.status === 400;
 
   const onSettled = () =>
     Promise.all([
@@ -106,6 +108,10 @@ export function useParty(partyId: string) {
     party: notFound ? undefined : query.data,
     isLoading: query.isLoading,
     error: query.error,
+    /** Any other failure with no party to show: it may well exist. */
+    failed: query.data === undefined && !notFound && !badLink && (query.isError || query.isPaused),
+    isFetching: query.isFetching,
+    refetch: query.refetch,
     rename,
     setEdition,
     setJournal,

@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
+import { LoadError } from '@frontend/components/shared/LoadError';
 import { LoadingState } from '@frontend/components/shared/LoadingState';
 import { Button } from '@frontend/components/ui/button';
 import { useConfirm } from '@frontend/components/ui/confirm-dialog';
@@ -23,6 +24,7 @@ import {
 import { useCharacters } from '@frontend/hooks/useCharacters';
 import { useEncounter } from '@frontend/hooks/useEncounter';
 import { neighbours, useFocusAfterRemove } from '@frontend/hooks/useFocusAfterRemove';
+import { useLoadFailure } from '@frontend/hooks/useLoadFailure';
 import { useMediaQuery } from '@frontend/hooks/useMediaQuery';
 import {
   isSortedByInitiative,
@@ -96,10 +98,20 @@ function AddNpc({
   isBusy: boolean;
 }) {
   const t = useTranslations('combat');
-  const { characters: sheets } = useCharacters('npc');
+  const npcs = useCharacters('npc');
+  const { characters: sheets } = npcs;
+  const load = useLoadFailure({
+    failed: npcs.failed,
+    loaded: !npcs.failed && !npcs.isLoading && !npcs.isFetching,
+    isFetching: npcs.isFetching,
+    refetch: npcs.refetch,
+  });
   const [sheetId, setSheetId] = useState('');
   const [count, setCount] = useState(1);
   const [side, setSide] = useState<NpcSide>('enemy');
+
+  if (load.failed) return <LoadError title={t('enemySheetsLoadError')} load={load} />;
+  if (npcs.isLoading) return <LoadingState thematic />;
 
   if (sheets.length === 0) {
     return (

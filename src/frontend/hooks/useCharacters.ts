@@ -23,5 +23,8 @@ export function useCharacters(kind: CharacterKind = 'pc') {
     characters: query.data || [],
     isLoading: query.isLoading,
     error: query.error,
+    failed: query.data === undefined && (query.isError || query.isPaused),
+    isFetching: query.isFetching,
+    refetch: query.refetch,
   };
 }

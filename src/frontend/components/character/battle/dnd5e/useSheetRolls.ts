@@ -93,7 +93,8 @@ export function useSheetRolls(
     loading: classLoading,
     failed: classFailed,
   } = useClassContents(character.edition ?? '2014', classIds);
-  const { inventory } = useInventory(characterId);
+  const backpack = useInventory(characterId);
+  const { inventory } = backpack;
   const {
     spells: sheetSpells,
     isSuccess: spellsLoaded,
@@ -102,7 +103,7 @@ export function useSheetRolls(
     enabled: withSpells,
   });
 
-  return useMemo(() => {
+  const rolls = useMemo(() => {
     const classes = loadedClasses(contents);
     const entries = inventory?.items ?? [];
     const { stacks, byRef } = actionStacks(entries);
@@ -218,4 +219,5 @@ export function useSheetRolls(
     spellsLoaded,
     spellsError,
   ]);
+  return { ...rolls, backpack };
 }

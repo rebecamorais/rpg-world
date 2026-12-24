@@ -1,7 +1,7 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithCharacter } from '@tests/helpers/character';
-import { renderWithProviders } from '@tests/helpers/render';
+import { messages, renderWithProviders } from '@tests/helpers/render';
 import { toast } from 'sonner';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -1068,5 +1068,82 @@ describe('Backpack', () => {
       expect(screen.getByText('The backpack is empty.')).toBeInTheDocument();
       await waitFor(() => expect(screen.getByRole('button', { name: 'Add item' })).toHaveFocus());
     });
+  });
+});
+
+describe('Backpack: a leitura falha', () => {
+  const retry = () => screen.getByRole('button', { name: messages.common.retry });
+  const failing = (url: string, others = serve([])) =>
+    api.get.mockImplementation(async (asked: string) => {
+      if (asked.includes(url)) throw new Error('down');
+      return others(asked);
+    });
+
+  beforeEach(() => vi.clearAllMocks());
+
+  it('não diz que a mochila está vazia; tentar de novo traz os itens', async () => {
+    failing('/characters/');
+    renderWithCharacter(<Backpack />, character);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      messages.characters.inventory.loadError,
+    );
+    expect(screen.queryByText(messages.characters.inventory.empty)).not.toBeInTheDocument();
+
+    api.get.mockImplementation(serve([entry('a', TORCH)]));
+    await userEvent.click(retry());
+
+    expect(await screen.findByText('Torch')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('o mestre, na ficha só de leitura, também pode tentar de novo', async () => {
+    params.value = { partyId: 'p1' };
+    failing('/characters/');
+    renderWithCharacter(
+      <SheetFieldset>
+        <Backpack />
+      </SheetFieldset>,
+      character,
+    );
+    await screen.findByRole('alert');
+    api.get.mockImplementation(serve([entry('a', TORCH)]));
+
+    // A span, not a button: the read-only fieldset would turn a button off. `fireEvent`, because
+    // userEvent treats everything inside a disabled fieldset as off, and browsers don't
+    expect(retry().tagName).toBe('SPAN');
+    fireEvent.click(retry());
+
+    expect(await screen.findByText('Torch')).toBeInTheDocument();
+    params.value = {};
+  });
+
+  it('uma ação presa a um item não aparece como tirada da mochila', async () => {
+    failing('/characters/');
+    renderWithCharacter(<Backpack />, {
+      ...character,
+      actions: [{ id: 'x', name: 'Rope Lash', itemRef: ROPE.key }],
+    });
+
+    await screen.findByRole('alert');
+    expect(screen.queryByText('Rope Lash')).not.toBeInTheDocument();
+  });
+
+  it('o catálogo que falha na busca não é "nenhum item"', async () => {
+    failing('/api/items');
+    renderWithCharacter(<Backpack />, character);
+    await screen.findByText(messages.characters.inventory.empty);
+    await userEvent.click(screen.getAllByRole('button', { name: messages.characters.addItem })[0]);
+    const dialog = within(await screen.findByRole('dialog'));
+
+    expect(await dialog.findByRole('alert')).toHaveTextContent(
+      messages.characters.inventory.add.loadError,
+    );
+    expect(dialog.queryByText(messages.characters.inventory.add.noResults)).not.toBeInTheDocument();
+
+    api.get.mockImplementation(serve([]));
+    await userEvent.click(dialog.getByRole('button', { name: messages.common.retry }));
+
+    expect(await dialog.findByText('Torch')).toBeInTheDocument();
   });
 });

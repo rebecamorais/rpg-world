@@ -448,7 +448,8 @@
       "missing": "Dinheiro insuficiente: faltam {amount}.",
       "tooMany": "A algibeira guarda no máximo {max} de cada moeda.",
       "confirm": "Confirmar",
-      "changedElsewhere": "Mudou em outro lugar: {count, plural, one {agora é # {coin}} other {agora são # {coin}}}. O valor digitado não foi salvo."
+      "changedElsewhere": "Mudou em outro lugar: {count, plural, one {agora é # {coin}} other {agora são # {coin}}}. O valor digitado não foi salvo.",
+      "loadError": "Não deu para carregar as moedas."
     },
     "inventory": {
       "itemGone": "Este item já saiu daqui em outro lugar. A lista foi atualizada.",
@@ -505,7 +506,8 @@
         "count": "{count, plural, one {# item} other {# itens}}",
         "pick": "Adicionar {name}",
         "loading": "Carregando itens",
-        "tooMany": "Mostrando os primeiros {max}. Refine a busca para ver o resto."
+        "tooMany": "Mostrando os primeiros {max}. Refine a busca para ver o resto.",
+        "loadError": "Não deu para carregar a lista de itens."
       },
       "categories": {
         "weapon": "Armas",
@@ -574,7 +576,8 @@
         "ac": "CA {value}",
         "hint": "Salva na hora. A armadura de que é feita decide a CA.",
         "hintOne": "Salva na hora, para uma das {count}: ela vai para a pilha daquela armadura, e as outras ficam como estão."
-      }
+      },
+      "loadError": "Não deu para carregar os itens."
     },
     "untranslatedNotice": "Descrição em inglês por enquanto.",
     "untranslatedHelp": "Ajude a traduzir",
@@ -642,7 +645,8 @@
       },
       "unarmed": "Ataque Desarmado",
       "unarmedHint": "Usa a faixa de crítico da sua classe, como uma arma."
-    }
+    },
+    "listLoadError": "Não deu para carregar a lista."
   },
   "characterHeader": {
     "namePlaceholder": "Nome do Personagem",
@@ -1102,7 +1106,8 @@
       "cyan": "Ciano",
       "pink": "Rosa",
       "slate": "Ardósia"
-    }
+    },
+    "loadError": "Não deu para carregar o seu perfil."
   },
   "profileAccount": {
     "title": "Conta",
@@ -1878,7 +1883,8 @@
       "backToParties": "Voltar para minhas mesas",
       "removed": "Você não está mais nesta mesa.",
       "deleted": "Esta mesa foi apagada.",
-      "goToCombat": "Ir para o combate"
+      "goToCombat": "Ir para o combate",
+      "loadError": "Não deu para carregar a mesa."
     },
     "requestsSection": {
       "title": "Pedidos para entrar",
@@ -2170,7 +2176,8 @@
     "offline": "Sem conexão. A tela não atualiza e nada do que você fizer é enviado.",
     "removeConfirmDescription": "A ficha continua como está: sai só da ordem de iniciativa, com as condições deste combate.",
     "loadErrorTitle": "Não deu para carregar o combate.",
-    "addPartyCharactersPartial": "{failed, plural, one {# personagem não entrou} other {# personagens não entraram}}: {reason}"
+    "addPartyCharactersPartial": "{failed, plural, one {# personagem não entrou} other {# personagens não entraram}}: {reason}",
+    "enemySheetsLoadError": "Não deu para carregar seus NPCs."
   },
   "characterRaces": {
     "dragonborn": "Draconato",
@@ -2212,7 +2219,8 @@
     "any": "Qualquer condição",
     "edition": "Edição",
     "pickerDescription": "Ligue as condições que afetam esta criatura.",
-    "exhaustionLevel": "Nível de exaustão"
+    "exhaustionLevel": "Nível de exaustão",
+    "loadError": "Não deu para carregar as condições."
   },
   "accountDeletion": {
     "dangerZone": {
@@ -2431,7 +2439,8 @@
       "noMechanics": "Os dados desta magia não têm dano, cura nem salvaguarda: leia o texto e role em Dados o que ela pedir.",
       "needsAbility": "Pede um atributo de conjuração",
       "criticalTooBig": "Num crítico estes dados dobram além do máximo que o app rola de uma vez",
-      "spellText": "Texto da magia"
+      "spellText": "Texto da magia",
+      "attacksLoadError": "Não deu para carregar a mochila, então suas armas não aparecem."
     },
     "what": {
       "save": "Salvaguarda de {ability}",
