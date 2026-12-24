@@ -64,6 +64,12 @@ export function BattleView() {
   // The group the person opened; the spells are read only once theirs is
   const [picked, setPicked] = useState<Group | null>(null);
   const sheet = useSheetRolls(id, { spells: picked === 'spells' });
+  const spellsLoad = useLoadFailure({
+    failed: sheet.spellbook.failed,
+    loaded: sheet.spellsReady,
+    isFetching: sheet.spellbook.isFetching,
+    refetch: sheet.spellbook.refetch,
+  });
   const attacksLoad = useLoadFailure({
     failed: sheet.backpack.failed,
     loaded: sheet.ready,
@@ -213,7 +219,7 @@ export function BattleView() {
               casting={sheet.casting}
               spells={sheet.sheetSpells}
               ready={sheet.spellsReady}
-              failed={sheet.spellsFailed}
+              load={spellsLoad}
               castingLoading={sheet.castingLoading}
               castingFailed={sheet.castingFailed}
               system={sheetMagicSystem(character, pact)}

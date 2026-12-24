@@ -440,6 +440,12 @@ describe('SpellSearchDialog', () => {
         messages.homebrew.spells.loadError,
       );
       expect(await screen.findByText('Spell 0')).toBeInTheDocument();
+
+      homebrew = [homebrewSpell('Loose Bolt', [])];
+      api.get.mockImplementation(answer);
+      await userEvent.click(screen.getByRole('button', { name: messages.homebrew.retry }));
+      expect(await screen.findByText('Loose Bolt')).toBeInTheDocument();
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
 
     it('enquanto a busca nova carrega, não anuncia o total da antiga', async () => {

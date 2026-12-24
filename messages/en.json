@@ -2581,6 +2581,7 @@
     "new": "New item",
     "loading": "Loading your items",
     "loadError": "Your items could not be loaded. Try again in a moment.",
+    "retry": "Try again: my homebrew",
     "empty": {
       "title": "No homebrew items yet",
       "description": "Create a weapon, armor or item of your own, then add it from a character's backpack."

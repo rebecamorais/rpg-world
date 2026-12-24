@@ -335,6 +335,12 @@ describe('BattleView', () => {
       await openGroup('spells');
       expect(await screen.findByRole('alert')).toHaveTextContent(t.battle.spellsLoadError);
       expect(screen.queryByText(t.battle.spellsEmpty)).not.toBeInTheDocument();
+
+      const calls = () =>
+        vi.mocked(rpgWorldApi.get).mock.calls.filter(([url]) => url.includes('/spells')).length;
+      const before = calls();
+      await userEvent.click(screen.getByRole('button', { name: messages.common.retry }));
+      await waitFor(() => expect(calls()).toBe(before + 1));
     });
 
     it('o ataque de magia vai pela rota com a chave da magia e volta com o nome dela', async () => {

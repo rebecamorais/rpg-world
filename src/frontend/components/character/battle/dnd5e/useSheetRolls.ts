@@ -95,13 +95,8 @@ export function useSheetRolls(
   } = useClassContents(character.edition ?? '2014', classIds);
   const backpack = useInventory(characterId);
   const { inventory } = backpack;
-  const {
-    spells: sheetSpells,
-    isSuccess: spellsLoaded,
-    error: spellsError,
-  } = useCharacterSpells(characterId, {
-    enabled: withSpells,
-  });
+  const spellbook = useCharacterSpells(characterId, { enabled: withSpells });
+  const { spells: sheetSpells, isSuccess: spellsLoaded } = spellbook;
 
   const rolls = useMemo(() => {
     const classes = loadedClasses(contents);
@@ -192,8 +187,6 @@ export function useSheetRolls(
       /** The same spells as the spellbook shows them (name, level, concentration, ritual). */
       sheetSpells,
       spellsReady: spellsLoaded,
-      /** The list could not be read. */
-      spellsFailed: spellsError != null,
       spellName: (key: string) => spellByKey.get(key)?.name ?? null,
       /** The spell attack and save DC; null when the sheet has nothing to cast with. */
       casting: spellcastingOf(sheet, rules),
@@ -209,15 +202,6 @@ export function useSheetRolls(
       rollLocal: (what: string, mode: RollMode) =>
         rollLocally(sheet, what, mode, { classes, stacks, items, spells: spellOf }),
     };
-  }, [
-    sheet,
-    contents,
-    classLoading,
-    classFailed,
-    inventory,
-    sheetSpells,
-    spellsLoaded,
-    spellsError,
-  ]);
-  return { ...rolls, backpack };
+  }, [sheet, contents, classLoading, classFailed, inventory, sheetSpells, spellsLoaded]);
+  return { ...rolls, backpack, spellbook };
 }
