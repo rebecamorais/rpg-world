@@ -45,16 +45,17 @@ async function slowDown(page: Page) {
 const SLOW = { timeout: 20_000 };
 const AC = 'input[aria-label="AC"]';
 
-for (const [moment, ready] of [
-  ['antes da hidratação', undefined],
-  ['assim que hydrated() responde', isHydrated.toString()],
+// `early`: what `data-typed` must say, so "before hydration" can't pass by typing late
+for (const [moment, ready, early] of [
+  ['antes da hidratação', undefined, 'true'],
+  ['assim que hydrated() responde', isHydrated.toString(), 'false'],
 ] as const) {
   test(`o que se digita ${moment} fica na ficha`, async ({ page, user: _ }) => {
     const id = await createCharacter(page, 'Early Typist');
     await slowDown(page);
     await typeAsSoonAs(page, AC, '15', ready);
     await page.goto(characterUrl(id));
-    await expect(page.locator('html')).toHaveAttribute('data-typed', /true|false/, SLOW);
+    await expect(page.locator('html')).toHaveAttribute('data-typed', early, SLOW);
 
     // The draft has the edit: the sheet offers to save it
     await expect(page.getByRole('button', { name: 'Save changes' })).toBeEnabled(SLOW);

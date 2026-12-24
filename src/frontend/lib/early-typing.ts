@@ -32,7 +32,16 @@ export function restoreEarlyTyping(field: TextField): void {
   // one. Writing through the field's own setter (React's) makes it see the old value; writing
   // through the browser's doesn't tell it, so the event is a change.
   const native = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(field), 'value')!.set!;
+  // Writing moves the caret to the end. E-mail and number fields have none to read (`null`)
+  const { selectionStart, selectionEnd, selectionDirection } = field;
+  const focused = field === document.activeElement;
   field.value = field.defaultValue;
   native.call(field, value);
   field.dispatchEvent(new Event('input', { bubbles: true }));
+  if (focused && selectionStart !== null) {
+    // Later: React writes the field again after the event, once it has drawn the new state
+    queueMicrotask(() =>
+      field.setSelectionRange(selectionStart, selectionEnd, selectionDirection ?? undefined),
+    );
+  }
 }

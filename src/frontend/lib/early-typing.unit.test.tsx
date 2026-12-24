@@ -1,12 +1,17 @@
-import { act } from 'react';
+import { act, useState } from 'react';
 
 import { fireEvent } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { messages } from '@tests/helpers/render';
+import { NextIntlClientProvider } from 'next-intl';
 import { type Root, hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { useForm } from 'react-hook-form';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
+import { Form, FormControl, FormField, FormItem } from '@frontend/components/ui/form';
 import { Input } from '@frontend/components/ui/input';
+import { NumberInput } from '@frontend/components/ui/number-input';
 import { Textarea } from '@frontend/components/ui/textarea';
 
 import { EARLY_TYPING_SCRIPT } from './early-typing';
@@ -73,28 +78,98 @@ describe('early typing', () => {
     expect(onChange).toHaveBeenCalledExactlyOnceWith('typed early');
   });
 
-  it('reaches react-hook-form, registered fields and passwords included', () => {
+  it('reaches react-hook-form through FormField, a typed password included', async () => {
     let values: () => unknown = () => null;
-    const forwarded = vi.fn();
-    function Form() {
+    function LoginLike() {
       const form = useForm({ defaultValues: { email: '', password: '' } });
       values = form.getValues;
       return (
+        <Form {...form}>
+          {(['email', 'password'] as const).map((name) => (
+            <FormField
+              key={name}
+              control={form.control}
+              name={name}
+              render={({ field }) => (
+                <FormItem>
+                  <FormControl>
+                    <Input type={name} {...field} />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+          ))}
+        </Form>
+      );
+    }
+    const field = serve(<LoginLike />);
+    await userEvent.type(field('[type="email"]'), 'a@example.com');
+    await userEvent.type(field('[type="password"]'), 'secret');
+
+    hydrate(<LoginLike />);
+
+    expect(values()).toEqual({ email: 'a@example.com', password: 'secret' });
+    expect(field('[type="email"]').value).toBe('a@example.com');
+    expect(field('[type="password"]').value).toBe('secret');
+  });
+
+  it('reaches a registered field and still gives the element to the given ref', () => {
+    let values: () => unknown = () => null;
+    const forwarded = vi.fn();
+    function Registered() {
+      const form = useForm({ defaultValues: { name: '' } });
+      values = form.getValues;
+      return (
         <form>
-          <Input type="email" ref={forwarded} />
-          <Input type="email" id="email" {...form.register('email')} />
-          <Input type="password" id="password" {...form.register('password')} />
+          <Input ref={forwarded} />
+          <Input id="name" {...form.register('name')} />
         </form>
       );
     }
-    const field = serve(<Form />);
-    type(field('#email'), 'a@example.com');
+    const field = serve(<Registered />);
+    type(field('#name'), 'Ana');
 
-    hydrate(<Form />);
+    hydrate(<Registered />);
 
-    expect(values()).toEqual({ email: 'a@example.com', password: '' });
-    expect(field('#email').value).toBe('a@example.com');
+    expect(values()).toEqual({ name: 'Ana' });
+    expect(field('#name').value).toBe('Ana');
     expect(forwarded).toHaveBeenCalledWith(expect.any(HTMLInputElement));
+  });
+
+  // "1,000" is what the server shows; a backspace leaves "1,00", which reads as 1
+  it('does not turn an early edit of a grouped number into another number', () => {
+    const onValueChange = vi.fn();
+    const element = (
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <NumberInput grouped value={1000} onValueChange={onValueChange} />
+      </NextIntlClientProvider>
+    );
+    const field = serve(element);
+    expect(field('input').value).toBe('1,000');
+    type(field('input'), '1,00');
+
+    hydrate(element);
+
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it.each(['input', 'textarea'] as const)('keeps the caret of the focused %s', async (tag) => {
+    const Field = tag === 'input' ? Input : Textarea;
+    function Controlled() {
+      const [value, setValue] = useState('');
+      return <Field value={value} onChange={(e) => setValue(e.target.value)} />;
+    }
+    const field = serve(<Controlled />);
+    const element = field<HTMLInputElement>(tag);
+    element.focus();
+    type(element, 'Gandalf');
+    element.setSelectionRange(2, 4);
+
+    hydrate(<Controlled />);
+    await act(async () => {});
+
+    expect(element.value).toBe('Gandalf');
+    expect([element.selectionStart, element.selectionEnd]).toEqual([2, 4]);
   });
 
   it('never copies a password, and still gives it to the form', () => {
