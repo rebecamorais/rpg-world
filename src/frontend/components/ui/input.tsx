@@ -1,10 +1,17 @@
+'use client';
+
 import * as React from 'react';
 
+import { useEarlyTyping } from '@frontend/hooks/useEarlyTyping';
+import { EARLY_TYPING_ATTRIBUTE } from '@frontend/lib/early-typing';
 import { cn } from '@frontend/lib/utils';
 
-function Input({ className, type, inputMode, ...props }: React.ComponentProps<'input'>) {
+function Input({ className, type, inputMode, ref, ...props }: React.ComponentProps<'input'>) {
+  const field = useEarlyTyping(ref);
   return (
     <input
+      ref={field}
+      {...{ [EARLY_TYPING_ATTRIBUTE]: true }}
       type={type}
       // Number pad on phones; pass inputMode="decimal" for fractional values
       inputMode={inputMode ?? (type === 'number' ? 'numeric' : undefined)}

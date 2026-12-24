@@ -60,8 +60,9 @@ export async function editProficiencies(page: Page): Promise<Locator> {
 }
 
 /**
- * Waits until React has hydrated the element. Text typed into server-rendered HTML before that
- * is wiped by hydration, which made form tests flaky under load.
+ * Waits until React has hydrated the element. Before that a click does nothing, and text typed into
+ * a plain field is wiped by hydration, which made form tests flaky under load. The shared Input and
+ * Textarea keep early text (early-typing.ts, hydration.e2e.test.ts).
  */
 export async function hydrated(locator: Locator): Promise<Locator> {
   await expect.poll(() => locator.evaluate(isHydrated)).toBe(true);

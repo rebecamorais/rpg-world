@@ -7,6 +7,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { GhostInput } from '@frontend/components/ui/ghost-input';
 import { Input } from '@frontend/components/ui/input';
 import { useReportFieldValidity } from '@frontend/context/FieldValidityContext';
+import { EARLY_TYPING_ATTRIBUTE } from '@frontend/lib/early-typing';
 import { cn } from '@frontend/lib/utils';
 
 type NumberError = 'notANumber' | 'integer' | 'range' | 'min' | 'max';
@@ -193,6 +194,9 @@ function NumberInput({
           error && 'text-danger-flare border-danger rounded-md border border-solid',
           error && ghost && 'px-1',
         )}
+        // A grouped number is served as "1,000": an early backspace leaves "1,00", which reads
+        // as 1. Better to lose that edit than to save another number.
+        {...(grouped && { [EARLY_TYPING_ATTRIBUTE]: undefined })}
         {...ghostProps}
         {...props}
       />
