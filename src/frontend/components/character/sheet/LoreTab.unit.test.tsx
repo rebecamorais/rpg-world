@@ -138,6 +138,20 @@ describe('LoreTab', () => {
     expect(toast.success).not.toHaveBeenCalledWith(messages.characters.saveSuccess);
   });
 
+  it('salva só os campos editados: os outros podem ter mudado em outro aparelho', async () => {
+    query.value = {
+      lore: { age: '30', height: '1,10 m' } as { age: string },
+      error: null,
+      isFetching: false,
+    };
+    renderLore();
+    await editLore();
+
+    await userEvent.click(screen.getByRole('button', { name: t.save }));
+
+    expect(updateLore).toHaveBeenCalledWith({ age: '31' });
+  });
+
   it('com a lore e a ficha editadas, uma barra só salva as duas ("Salvar tudo")', async () => {
     const { save } = renderLore();
     await editSheet();

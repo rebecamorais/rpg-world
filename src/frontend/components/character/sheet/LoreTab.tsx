@@ -58,7 +58,8 @@ export function LoreTab() {
 
   const saveLore = useCallback(async () => {
     try {
-      await commit((draft) => updateLore(draft));
+      // Only the edited fields: the others may have been saved on another device since the load
+      await commit((_, edits) => updateLore(edits));
       toast.success(t('loreSaved'));
     } catch {
       // useCharacterLore already shows the error

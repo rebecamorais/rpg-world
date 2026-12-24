@@ -45,8 +45,11 @@ export function useCharacterLore(
       await rpgWorldApi.put(`/api/characters/${characterId}/lore`, updates);
     },
     onSuccess: (_data, updates) => {
-      // Optimistically update the cache with the data we just saved
-      queryClient.setQueryData(['character-lore', characterId], updates);
+      // The save carries only the edited fields
+      queryClient.setQueryData<LoreData>(['character-lore', characterId], (lore) => ({
+        ...lore,
+        ...updates,
+      }));
       queryClient.invalidateQueries({ queryKey: ['character-lore', characterId] });
     },
     onError: (err: Error) => {
