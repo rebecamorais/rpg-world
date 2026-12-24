@@ -70,11 +70,11 @@ export function BattleView() {
     isFetching: sheet.backpack.isFetching,
     refetch: sheet.backpack.refetch,
   });
-  const { pact } = usePactSlots();
-  const { all: boxes, content: classContent } = useResourceBoxes();
+  const { pact, content: pactContent } = usePactSlots();
+  const { all: boxes } = useResourceBoxes();
   /** The Mystic Arcanum of a spell level, as the sheet has it; `left` is null before it is gained. */
   const arcanumOf = (level: number) => {
-    const arcanum = pact && arcanumFor(classContent, level);
+    const arcanum = pact && arcanumFor(pactContent, level);
     if (!arcanum) return null;
     const box = boxes.find(({ key }) => key === arcanum.key);
     const max = box?.max ?? 0;

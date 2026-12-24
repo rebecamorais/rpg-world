@@ -5,7 +5,7 @@ import type { TagResolver } from '@shared/dice/roll';
 import { getModifier, getProficiencyBonus } from '../calculations';
 import { castsAtLevel, pactMagic } from '../class-progression';
 import type { SpellMechanics } from '../content/spell-mechanics.schema';
-import { separatePactLevel } from '../pact-slots';
+import { pactClassLevel, separatePactLevel } from '../pact-slots';
 import { followsClassDefaults } from '../sheet-values';
 import type { AttributeKey } from '../types';
 import type { PreparedRoll, RollSheet, RuleWarning, SheetRules } from './sheet-roll';
@@ -293,7 +293,7 @@ export function castLevels(spellLevel: number, available: readonly number[]): nu
  */
 export function castLevelsOf(sheet: RollSheet, context: SheetRules, spellLevel: number): number[] {
   if (sheet.castsWithPoints) return castLevels(spellLevel, []);
-  const separate = separatePactLevel(sheet, context.content);
+  const separate = separatePactLevel(sheet, context.pactContent);
   const pact = separate ? separate.level : pactSlotLevel(sheet, context);
   return castLevels(spellLevel, [...sheet.spellSlotLevels, ...(pact ? [pact] : [])]);
 }
@@ -314,11 +314,13 @@ export function criticalFits(formula: Formula): boolean {
 }
 
 /**
- * The level of the sheet's Pact Magic slots, from its class table (SRD 5.1 p. 47, SRD 5.2.1 p. 71:
- * all of them are the same level), or null: no Pact Magic, a sheet without edition (it follows no
- * class), or a class field naming more than one class.
+ * The level of the sheet's Pact Magic slots, from the table of the class that gives them at the
+ * level in it (SRD 5.1 p. 47, SRD 5.2.1 p. 71: all of them are the same level), or null: no Pact
+ * Magic, a sheet without edition (it follows no class), or a class field naming more than one class
+ * without the levels apart.
  */
-export function pactSlotLevel(sheet: RollSheet, context: SheetRules): number | null {
-  if (sheet.multiclass || !followsClassDefaults(sheet.edition) || !context.content) return null;
-  return pactMagic(context.content.resources, sheet.level)?.spellLevel ?? null;
+export function pactSlotLevel(sheet: RollSheet, { pactContent }: SheetRules): number | null {
+  if (!followsClassDefaults(sheet.edition) || !pactContent) return null;
+  const level = pactClassLevel(sheet, pactContent.classId);
+  return level === null ? null : (pactMagic(pactContent.resources, level)?.spellLevel ?? null);
 }

@@ -124,3 +124,55 @@ test('Guerreiro/Ladino: dados de vida por tipo e as proficiências da segunda cl
     await page.screenshot({ path: test.info().outputPath(`hit-dice-${name}.png`) });
   }
 });
+
+// Pact Magic goes by the Warlock level once the levels are apart. A level 5 Warlock has two slots of
+// level 3, back on a short rest (SRD 5.1 pp. 46-47).
+test('Guerreiro/Bruxo: a linha de pacto fica ao separar os níveis, e o descanso curto a devolve', async ({
+  page,
+  user: _,
+}) => {
+  const KEY = 'class:warlock:pact-slots';
+  const id = await createCharacter(page, 'Pact and Steel');
+  const url = `/api/characters/${id}`;
+  const sheetNow = async () => (await page.request.get(url)).json();
+  const updates = {
+    class: 'warlock',
+    edition: '2014',
+    level: 5,
+    spellcastingSystem: 'slots',
+    spellSlots: { '1': { max: 4, used: 1 } },
+    resources: { [KEY]: { used: 1 } },
+  };
+  const { revision } = await sheetNow();
+  expect((await page.request.put(url, { data: { updates, revision } })).ok()).toBe(true);
+  // The class text names two, and the levels aren't apart yet: the pact row waits for them
+  expect(
+    (
+      await page.request.put(url, { data: { updates: { class: 'Guerreiro/Bruxo', level: 10 } } })
+    ).ok(),
+  ).toBe(true);
+
+  await page.goto(characterUrl(id));
+  const slots = page.locator('#sheet-spell-slots');
+  await (await hydrated(page.getByRole('button', { name: 'Separate levels' }))).click();
+  const dialog = page.getByRole('dialog', { name: 'Levels by class' });
+  await dialog.getByLabel('Level in Fighter').fill('5');
+  await dialog.getByLabel('Level in Warlock').fill('5');
+  await dialog.getByRole('button', { name: 'Apply' }).click();
+  await page.keyboard.press('ControlOrMeta+s');
+  await expect(page.getByText('Character saved successfully!')).toBeVisible();
+
+  await page.reload();
+  await expect(slots.getByText('Pact · Lv 3')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Level 3 pact slot 2, spent' })).toBeVisible();
+  await (
+    await hydrated(page.getByRole('button', { name: 'Level 3 pact slot 1, available' }))
+  ).click();
+  await expect.poll(async () => (await sheetNow()).resources?.[KEY]?.used).toBe(2);
+
+  await page.getByRole('button', { name: 'Short rest' }).click();
+  const checklist = page.getByRole('complementary', { name: /^Short rest/ });
+  await checklist.getByRole('button', { name: 'Recover' }).click();
+  await expect.poll(async () => (await sheetNow()).resources?.[KEY]?.used).toBe(0);
+  expect((await sheetNow()).spellSlots).toEqual({ '1': { max: 4, used: 1 } });
+});

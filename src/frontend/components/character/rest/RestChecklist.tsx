@@ -27,6 +27,7 @@ import { magicSystemOf } from '@shared/systems/dnd5e/magic-system';
 import { pactSlotsOf } from '@shared/systems/dnd5e/pact-slots';
 import type { DnD5eCharacter } from '@shared/systems/dnd5e/types';
 
+import { usePactSlots } from '../magic-system/dnd5e/usePactSlots';
 import { useResourceBoxes } from '../resources/useResourceBoxes';
 import { useSaveBarSlot } from '../sheet/SaveControls';
 
@@ -102,7 +103,8 @@ function focusTarget(block: HTMLElement) {
 export function RestChecklist({ rest, onClose }: { rest: 'short' | 'long'; onClose: () => void }) {
   const t = useTranslations('restChecklist');
   const character = useLoadedCharacter();
-  const { boxes, content, classes } = useResourceBoxes();
+  const { boxes, classes } = useResourceBoxes();
+  const { content } = usePactSlots();
   const { isDirty } = useCharacterState();
   const { saveNow } = useCharacterActions();
   const slot = useSaveBarSlot();

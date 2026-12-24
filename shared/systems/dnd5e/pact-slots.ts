@@ -1,4 +1,4 @@
-import { isMulticlass } from './class-levels';
+import { type SheetClass, classesOf, isMulticlass, separateLevels } from './class-levels';
 import { pactMagic } from './class-progression';
 import { type ClassResourcesContent, type Recovery, type ResourceState } from './class-resources';
 import type { Edition } from './content/editions';
@@ -46,12 +46,17 @@ export interface PactSlots {
   used: number;
   /** How many the class gives at this level. */
   classMax: number;
+  /** The level in the class that gives them: the sheet's own unless its levels are apart. */
+  classLevel: number;
   /** The player set the maximum. */
   manualMax: boolean;
   recovery: Recovery[];
   /** On a row of their own; false while they are kept in `spellSlots`. */
   separate: boolean;
-  /** Not separate and never asked: the sheet offers it. */
+  /**
+   * Not separate and never asked: the sheet offers it. With the levels apart, only when there is no
+   * ordinary row at the pact level: the app can't tell whose slots that row holds.
+   */
   undecided: boolean;
 }
 
@@ -103,31 +108,67 @@ function rowOf(sheet: Pick<Sheet, 'spellSlots'>, spellLevel: number) {
 }
 
 /**
+ * The content of the class that gives Pact Magic, among those of a sheet's classes, or null. With
+ * the levels apart it may be any of them, not only the initial one.
+ */
+export const pactContentOf = <T extends Pick<ClassResourcesContent, 'resources'>>(
+  contents: readonly (T | null)[],
+): T | null =>
+  contents.find((content) => content?.resources.some(({ unit }) => unit === 'spell-slots')) ?? null;
+
+/** What says at which level the pact's table is read. `classes`: only with the levels apart. */
+interface PactLevelSheet {
+  level: number;
+  multiclass?: boolean;
+  classes?: readonly SheetClass[];
+}
+
+/**
+ * With the levels apart, the level in that class (null when it isn't one of them). Without them, the
+ * sheet's level, or null when the class text names several: nothing says how many are of each.
+ */
+export function pactClassLevel(
+  { level, multiclass, classes }: PactLevelSheet,
+  classId: string,
+): number | null {
+  if (classes) return classes.find((own) => own.classId === classId)?.level ?? null;
+  return multiclass ? null : level;
+}
+
+const levelSheetOf = (sheet: Pick<Sheet, 'class' | 'classLevels' | 'level'>): PactLevelSheet => ({
+  level: sheet.level,
+  multiclass: isMulticlass(sheet),
+  ...(separateLevels(sheet) && { classes: classesOf(sheet) }),
+});
+
+/**
  * What the class gives: the level, how many, and when they come back. Null for a class with no Pact
  * Magic, a sheet with no edition (it follows nothing) or content of another one, and a sheet of
- * more than one class: its slots stay by hand, in `spellSlots`, until the app knows the multiclass
- * magic (phase 4 of the multiclass plan).
+ * more than one class without the levels apart: its slots stay by hand, in `spellSlots`.
  */
 function pactRule(
-  { edition, level, multiclass }: Pick<Sheet, 'edition' | 'level'> & { multiclass: boolean },
+  sheet: PactLevelSheet & Pick<Sheet, 'edition'>,
   content: ClassResourcesContent | null,
 ) {
+  const { edition } = sheet;
   if (!content || content.edition !== edition || !followsClass('pactSlots', edition)) return null;
-  if (multiclass) return null;
+  const classLevel = pactClassLevel(sheet, content.classId);
+  if (classLevel === null) return null;
   const resource = content.resources.find(({ unit }) => unit === 'spell-slots');
-  const pact = pactMagic(content.resources, level);
+  const pact = pactMagic(content.resources, classLevel);
   if (!resource || !pact) return null;
   return {
     key: `class:${content.classId}:${resource.id}`,
     spellLevel: pact.spellLevel,
     classMax: pact.slots,
+    classLevel,
     recovery: resource.recovery,
   };
 }
 
 /** The sheet's pact slots; null when its class gives none, or when it tracks spell points instead. */
 export function pactSlotsOf(sheet: Sheet, content: ClassResourcesContent | null): PactSlots | null {
-  const rule = pactRule({ ...sheet, multiclass: isMulticlass(sheet) }, content);
+  const rule = pactRule({ ...levelSheetOf(sheet), edition: sheet.edition }, content);
   if (!rule || magicSystemOf(sheet) === 'points') return null;
   const saved = readState(sheet, rule.key);
   const max = saved?.max ?? rule.classMax;
@@ -137,7 +178,7 @@ export function pactSlotsOf(sheet: Sheet, content: ClassResourcesContent | null)
     used: effectiveState(saved?.used, max),
     manualMax: saved?.max !== undefined,
     separate: saved !== null && !saved.hidden,
-    undecided: saved === null,
+    undecided: saved === null && !(separateLevels(sheet) && rowOf(sheet, rule.spellLevel)),
   };
 }
 
@@ -148,14 +189,11 @@ export function pactSlotsOf(sheet: Sheet, content: ClassResourcesContent | null)
  * What was used doesn't matter: rolling spends nothing, and people mark the slot before rolling.
  */
 export function separatePactLevel(
-  sheet: Pick<Sheet, 'edition' | 'level' | 'resources'> & {
-    multiclass?: boolean;
-    castsWithPoints?: boolean;
-  },
+  sheet: Pick<Sheet, 'edition' | 'resources'> & PactLevelSheet & { castsWithPoints?: boolean },
   content: ClassResourcesContent | null,
 ): { level: number | null } | null {
   if (sheet.castsWithPoints) return null;
-  const rule = pactRule({ ...sheet, multiclass: sheet.multiclass === true }, content);
+  const rule = pactRule(sheet, content);
   if (!rule) return null;
   const saved = readState(sheet, rule.key);
   if (!saved || saved.hidden) return null;
@@ -171,7 +209,7 @@ export function initialPactState(
   sheet: Pick<Sheet, 'class' | 'classLevels' | 'edition' | 'level'>,
   content: ClassResourcesContent | null,
 ): Record<string, ResourceState> | undefined {
-  const rule = pactRule({ ...sheet, multiclass: isMulticlass(sheet) }, content);
+  const rule = pactRule({ ...levelSheetOf(sheet), edition: sheet.edition }, content);
   return rule ? { [rule.key]: { used: 0 } } : undefined;
 }
 
@@ -206,6 +244,8 @@ export const setPactMax =
  * The invitation accepted: the ordinary row of the pact level becomes the pact slots, with what was
  * used, and a maximum that isn't the class's stays as the player's own. The other rows are
  * someone's slots too and stay. With no such row the pact starts unused.
+ * With the levels apart, that row may also hold the other classes' slots: the pact takes at most
+ * what its class gives, and the rest of the row stays.
  */
 export const separatePactSlots =
   (content: ClassResourcesContent | null) =>
@@ -214,12 +254,15 @@ export const separatePactSlots =
     if (!pact || pact.separate) return {};
     const row = rowOf(sheet, pact.spellLevel);
     if (!row) return writeState(sheet, pact.key, { used: 0, hidden: false });
+    const max = separateLevels(sheet) ? Math.min(row.max, pact.classMax) : row.max;
+    const used = Math.min(row.used, max);
     const { [pact.spellLevel]: _, ...others } = sheet.spellSlots!;
+    const rest = { max: row.max - max, used: row.used - used };
     return {
-      spellSlots: others,
+      spellSlots: rest.max > 0 ? { ...others, [pact.spellLevel]: rest } : others,
       ...writeState(sheet, pact.key, {
-        used: row.used,
-        ...(row.max !== pact.classMax && { max: row.max }),
+        used,
+        ...(max !== pact.classMax && { max }),
         hidden: false,
       }),
     };
@@ -358,14 +401,14 @@ const PACT_RECOVERY: Record<
 /** How many used pact slots spending this resource box gives back; 0 when that isn't what it does. */
 export function pactSlotsBackFrom(
   boxKey: string,
-  { edition, level }: Pick<Sheet, 'edition' | 'level'>,
+  { edition }: Pick<Sheet, 'edition'>,
   pact: PactSlots | null,
 ): number {
   if (!pact?.separate || !edition) return 0;
   const { id, amount } = PACT_RECOVERY[edition];
   // The pact's own key with the other resource's id: the same class
   if (boxKey !== `${pact.key.slice(0, pact.key.lastIndexOf(':'))}:${id}`) return 0;
-  return Math.min(amount(level, pact.max), pact.used);
+  return Math.min(amount(pact.classLevel, pact.max), pact.used);
 }
 
 /**

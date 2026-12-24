@@ -14,13 +14,12 @@ import {
   separateLevels,
   totalLevel,
 } from '@shared/systems/dnd5e/class-levels';
-import { matchClassIds } from '@shared/systems/dnd5e/class-match';
 import type { ResourceState } from '@shared/systems/dnd5e/class-resources';
 import { ATTRIBUTE_KEYS, SKILL_KEYS } from '@shared/systems/dnd5e/constants';
 import type { Edition } from '@shared/systems/dnd5e/content/editions';
 import { type HitDice, type LegacyHitDice, readHitDice } from '@shared/systems/dnd5e/hit-dice';
 import { proficiencySources, sheetChoices } from '@shared/systems/dnd5e/multiclass-proficiencies';
-import { withoutStalePactWrites } from '@shared/systems/dnd5e/pact-slots';
+import { pactContentOf, withoutStalePactWrites } from '@shared/systems/dnd5e/pact-slots';
 import { type PlayChanges, applyPlay } from '@shared/systems/dnd5e/play-changes';
 import type { SavedProficiencies } from '@shared/systems/dnd5e/proficiencies';
 
@@ -336,13 +335,16 @@ export class UpdateCharacterUseCase {
     if (hiddenActions) character.hiddenActions = [...new Set(hiddenActions)];
   }
 
-  /** See `withoutStalePactWrites`: the D&D rule lives with the pact slots, the class comes from here. */
+  /** See `withoutStalePactWrites`: the D&D rule lives with the pact slots, the classes come from here. */
   private withoutStaleWrites(character: DnD5eCharacter, updates: CharacterUpdates) {
-    const [classId] = matchClassIds(character.class);
-    const content =
-      character.edition && classId
-        ? (this.classes?.resources(character.edition, classId) ?? null)
-        : null;
+    const { edition } = character;
+    const content = edition
+      ? pactContentOf(
+          classesOf(character).map(({ classId }) =>
+            classId ? (this.classes?.resources(edition, classId) ?? null) : null,
+          ),
+        )
+      : null;
     return withoutStalePactWrites(character, updates, content);
   }
 

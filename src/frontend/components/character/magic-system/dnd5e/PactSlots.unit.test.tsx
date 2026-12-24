@@ -225,6 +225,51 @@ describe('descanso curto', () => {
   });
 });
 
+describe('bruxo como segunda classe, com os níveis separados', () => {
+  const multi = (overrides: Partial<DnD5eCharacter> = {}) =>
+    warlock({
+      class: 'Fighter 5 / Warlock 5',
+      level: 10,
+      classLevels: [
+        { classId: 'fighter', level: 5 },
+        { classId: 'warlock', level: 5 },
+      ],
+      ...overrides,
+    });
+  const APART = multi({ resources: { [KEY]: { used: 1 } } });
+
+  it('a linha de pacto continua, com os espaços do nível de bruxo, e gasta só ela', async () => {
+    const { sentNow } = renderWithCharacter(<CombatStatsSection />, APART);
+    expect(screen.getByText('Pact · Lv 3')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Set up magic' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Level 3 pact slot 1, available' }));
+    expect(sentNow()).toEqual({ resources: { [KEY]: { used: 2 } } });
+  });
+
+  it('o descanso curto devolve o pacto', async () => {
+    const user = userEvent.setup();
+    const { sentNow } = renderWithCharacter(<RestButtons />, APART);
+    await user.click(screen.getByRole('button', { name: 'Short rest' }));
+    await user.click(screen.getByRole('button', { name: 'Recover' }));
+    expect(sentNow().resources?.[KEY]).toEqual({ used: 0 });
+  });
+
+  it('com uma linha comum no nível do pacto, não convida; nas configurações dá para separar', async () => {
+    const user = userEvent.setup();
+    const { sentChecked } = renderWithCharacter(
+      <CombatStatsSection />,
+      multi({ spellSlots: { '3': { max: 5, used: 3 } } }),
+    );
+    expect(invite()).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Configure magic system' }));
+    await user.click(screen.getByRole('button', { name: 'Separate pact slots' }));
+    expect(sentChecked()).toEqual({
+      spellSlots: { '3': { max: 3, used: 1 } },
+      resources: { [KEY]: { used: 2, hidden: false } },
+    });
+  });
+});
+
 describe('o que devolve espaços de pacto', () => {
   const cardOf = (character: DnD5eCharacter) =>
     renderWithCharacter(

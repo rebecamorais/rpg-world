@@ -20,6 +20,7 @@ import { SKILLS_CATALOG, type SkillKey } from '../constants/skill';
 import type { Edition } from '../content/editions';
 import { type MagicSystem, magicSystemOf } from '../magic-system';
 import { proficiencySources } from '../multiclass-proficiencies';
+import { pactContentOf } from '../pact-slots';
 import type { SavedProficiencies } from '../proficiencies';
 import type { AttributeKey, CharacterSkill } from '../types';
 import { type ActionSources, prepareActionRoll } from './action-roll';
@@ -222,7 +223,8 @@ function partTag(part: CheckPart): { tag: string; label: string } {
 /**
  * What the rules read from a sheet: its edition, its classes' features and its saves. With the
  * levels apart, a feature counts by the level of the class that gives it, and only the proficiency
- * bonus follows the total. `content`, the defaults and the saves are the initial class's.
+ * bonus follows the total. `content`, the defaults and the saves are the initial class's;
+ * `pactContent` is the Pact Magic class's, whichever it is.
  */
 export function sheetRules(sheet: RollSheet, classes: ClassLookup) {
   const ruleEdition: Edition = sheet.edition ?? '2014';
@@ -248,6 +250,7 @@ export function sheetRules(sheet: RollSheet, classes: ClassLookup) {
   return {
     rules: { edition: sheet.edition, level: sheet.level, features },
     content,
+    pactContent: pactContentOf([main, ...others].map((entry) => entry.content)),
     /** What each class gives, the initial one first. */
     classes: sources,
     defaults,
