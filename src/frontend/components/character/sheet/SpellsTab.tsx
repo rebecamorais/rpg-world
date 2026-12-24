@@ -53,7 +53,7 @@ export function SpellsTab() {
   const listRef = useRef<HTMLDivElement>(null);
   const load = useLoadFailure({
     failed: spellbook.failed,
-    loaded: spellbook.isSuccess,
+    loaded: spellbook.loaded,
     isFetching: spellbook.isFetching,
     refetch: spellbook.refetch,
   });

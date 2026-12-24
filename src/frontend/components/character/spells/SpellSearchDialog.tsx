@@ -8,6 +8,7 @@ import { SpellCard } from '@frontend/components/character/spells/spell-card/Spel
 import { SpellCardSkeleton } from '@frontend/components/character/spells/spell-card/SpellCardSkeleton';
 import { spellGrimoireOf } from '@frontend/components/character/spells/spell-card/spell-grimoire';
 import { usePreloadArt } from '@frontend/components/grimoire/card-effect/art-loader';
+import { LoadError } from '@frontend/components/shared/LoadError';
 import { Button } from '@frontend/components/ui/button';
 import {
   Dialog,
@@ -28,6 +29,7 @@ import { useClassResources } from '@frontend/hooks/useClassResources';
 import { useConditions } from '@frontend/hooks/useConditions';
 import { useDebouncedValue } from '@frontend/hooks/useDebouncedValue';
 import { useHomebrewList } from '@frontend/hooks/useHomebrew';
+import { useLoadFailure } from '@frontend/hooks/useLoadFailure';
 import { useSpells } from '@frontend/hooks/useSpells';
 import { characterTheme } from '@frontend/lib/color-utils';
 import { inferEdition } from '@frontend/lib/spell-edition';
@@ -163,8 +165,13 @@ export default function SpellSearchDialog({
   // The person's own spells, filtered here by the same filters (a few hundred at most). M2: a class
   // filter shows only the spells their author put on that class's list; one without classes shows
   // when no class is chosen, never on every class
-  const { list: homebrewSpells, isError: homebrewFailed } = useHomebrewList('spells', {
-    enabled: isOpen,
+  const own = useHomebrewList('spells', { enabled: isOpen });
+  const homebrewSpells = own.list;
+  const homebrewLoad = useLoadFailure({
+    failed: own.failed,
+    loaded: own.loaded,
+    isFetching: own.isFetching,
+    refetch: own.refetch,
   });
   const { homebrewMatches, homebrewHidden } = useMemo(() => {
     // What the filters hide is counted among the spells the search text finds: the others aren't
@@ -427,41 +434,44 @@ export default function SpellSearchDialog({
             isPlaceholderData && 'opacity-60',
           )}
         >
-          {page === 0 && (homebrewFailed || homebrewMatches.length > 0 || homebrewHidden > 0) && (
-            <section aria-labelledby="spell-search-homebrew" className="mb-6 flex flex-col gap-3">
-              <h3 id="spell-search-homebrew" className="text-label text-muted-foreground">
-                {tHomebrew('addSection')}
-              </h3>
-              {homebrewFailed && (
-                <p role="alert" className="text-danger-flare text-sm">
-                  {tHomebrew('spells.loadError')}
-                </p>
-              )}
-              {homebrewMatches.length > 0 && (
-                <div className="grid grid-cols-1 gap-6">
-                  {homebrewMatches.map((spell) => (
-                    <SpellCard
-                      key={spell.id}
-                      spell={spell}
-                      characterId={character?.id}
-                      isExpanded={expandedId === spell.id}
-                      onToggle={toggleExpand}
-                      onLearnSpell={onLearnSpell}
-                      onForgetSpell={onForgetSpell}
-                      isLearned={learnedSet.has(spell.id)}
-                      showLevel
-                      {...spellGrimoireOf(spell)}
-                    />
-                  ))}
-                </div>
-              )}
-              {homebrewHidden > 0 && (
-                <p className="text-muted-foreground text-caption">
-                  {t('homebrewHidden', { count: homebrewHidden })}
-                </p>
-              )}
-            </section>
-          )}
+          {page === 0 &&
+            (homebrewLoad.failed || homebrewMatches.length > 0 || homebrewHidden > 0) && (
+              <section aria-labelledby="spell-search-homebrew" className="mb-6 flex flex-col gap-3">
+                <h3 id="spell-search-homebrew" className="text-label text-muted-foreground">
+                  {tHomebrew('addSection')}
+                </h3>
+                {homebrewLoad.failed && (
+                  <LoadError
+                    title={tHomebrew('spells.loadError')}
+                    retryName={tHomebrew('retry')}
+                    load={homebrewLoad}
+                  />
+                )}
+                {homebrewMatches.length > 0 && (
+                  <div className="grid grid-cols-1 gap-6">
+                    {homebrewMatches.map((spell) => (
+                      <SpellCard
+                        key={spell.id}
+                        spell={spell}
+                        characterId={character?.id}
+                        isExpanded={expandedId === spell.id}
+                        onToggle={toggleExpand}
+                        onLearnSpell={onLearnSpell}
+                        onForgetSpell={onForgetSpell}
+                        isLearned={learnedSet.has(spell.id)}
+                        showLevel
+                        {...spellGrimoireOf(spell)}
+                      />
+                    ))}
+                  </div>
+                )}
+                {homebrewHidden > 0 && (
+                  <p className="text-muted-foreground text-caption">
+                    {t('homebrewHidden', { count: homebrewHidden })}
+                  </p>
+                )}
+              </section>
+            )}
           {isLoading ? (
             <div className="grid grid-cols-1 gap-6 pb-20">
               {Array.from({ length: 6 }, (_, i) => (

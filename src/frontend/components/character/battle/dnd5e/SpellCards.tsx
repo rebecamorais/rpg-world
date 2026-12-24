@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { RulesText } from '@frontend/components/content/RulesText';
 import { RollTile } from '@frontend/components/rolls/RollTile';
 import type { Roller } from '@frontend/components/rolls/roll-request';
+import { LoadError } from '@frontend/components/shared/LoadError';
 import { Button } from '@frontend/components/ui/button';
 import { AppIcon } from '@frontend/components/ui/icon';
 import { SelectField } from '@frontend/components/ui/select-field';
@@ -64,7 +65,7 @@ export function SpellCards({
   casting,
   spells,
   ready,
-  failed = false,
+  load,
   castingLoading = false,
   castingFailed = false,
   system,
@@ -79,8 +80,7 @@ export function SpellCards({
   spells: readonly Spell[];
   /** The spells have loaded. */
   ready: boolean;
-  /** The spells could not be read. */
-  failed?: boolean;
+  load?: { failed: boolean; isFetching: boolean; retry: () => void };
   /** The class data is still on its way: "no spellcasting" can't be told yet. */
   castingLoading?: boolean;
   /** The class data could not be read: what it would give isn't known. */
@@ -100,13 +100,7 @@ export function SpellCards({
   const tAttributes = useTranslations('attributes');
   const tSpells = useTranslations('characters');
 
-  if (failed && spells.length === 0) {
-    return (
-      <p role="alert" className="text-danger-flare text-sm">
-        {t('spellsLoadError')}
-      </p>
-    );
-  }
+  if (load?.failed) return <LoadError title={t('spellsLoadError')} load={load} />;
   if (ready && spells.length === 0) {
     return (
       <div className="flex flex-col items-start gap-3">

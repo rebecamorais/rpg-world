@@ -2581,6 +2581,7 @@
     "new": "Novo item",
     "loading": "Carregando seus itens",
     "loadError": "Não deu para carregar seus itens. Tente de novo daqui a pouco.",
+    "retry": "Tentar de novo: meu homebrew",
     "empty": {
       "title": "Nenhum item homebrew ainda",
       "description": "Crie uma arma, uma armadura ou um item seu e depois adicione pela mochila de um personagem."

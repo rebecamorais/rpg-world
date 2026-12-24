@@ -1151,4 +1151,24 @@ describe('Backpack: a leitura falha', () => {
 
     expect(await dialog.findByText('Torch')).toBeInTheDocument();
   });
+
+  it('o homebrew que falha na busca é dito, e o catálogo continua usável', async () => {
+    failing('/api/homebrew/items');
+    renderWithCharacter(<Backpack />, character);
+    await screen.findByText(messages.characters.inventory.empty);
+    await userEvent.click(screen.getAllByRole('button', { name: messages.characters.addItem })[0]);
+    const dialog = within(await screen.findByRole('dialog'));
+
+    const section = await dialog.findByRole('region', { name: messages.homebrew.addSection });
+    expect(within(section).getByRole('alert')).toHaveTextContent(messages.homebrew.loadError);
+    expect(await dialog.findByText('Torch')).toBeInTheDocument();
+
+    api.get.mockImplementation(
+      serve([], [item({ id: 'x', key: 'dnd5e:homebrew:item:x', name: 'Moonblade' })]),
+    );
+    await userEvent.click(dialog.getByRole('button', { name: messages.homebrew.retry }));
+
+    expect(await dialog.findByText('Moonblade')).toBeInTheDocument();
+    expect(dialog.queryByRole('alert')).not.toBeInTheDocument();
+  });
 });

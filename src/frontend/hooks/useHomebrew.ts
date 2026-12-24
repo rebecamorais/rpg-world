@@ -40,7 +40,8 @@ export function useHomebrewList<K extends HomebrewKindName>(
   return {
     list: query.data ?? (NOTHING as DtoOf[K][]),
     isLoading: query.isLoading,
-    isError: query.isError,
+    /** There is an answer, even an empty one. */
+    loaded: query.data !== undefined,
     failed: query.data === undefined && (query.isError || query.isPaused),
     isFetching: query.isFetching,
     refetch: query.refetch,

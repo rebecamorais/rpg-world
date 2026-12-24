@@ -88,7 +88,6 @@ export function useCharacterSpells(
   const {
     data: spells = [],
     isLoading,
-    isSuccess,
     error,
     data,
     isPaused,
@@ -212,8 +211,8 @@ export function useCharacterSpells(
   return {
     spells,
     isLoading,
-    /** The list has arrived (a disabled query never has). */
-    isSuccess,
+    /** There is a list to show, even an empty one; a refetch that fails keeps it. */
+    loaded: data !== undefined,
     error,
     /** Nothing to show and nothing on its way: not an empty spellbook. */
     failed: data === undefined && (error !== null || isPaused),

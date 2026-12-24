@@ -98,10 +98,18 @@ function AddItemContent({
     // The list takes over: back to the search, where the person was headed
     onRecover: () => searchRef.current?.focus(),
   });
-  // The person's own items, private to them; a failed read just leaves the section out
+  // The person's own items, private to them
   const own = useHomebrewItems({ enabled: !!withHomebrew });
   // Disabled, a query still hands back what another screen cached: never offer it here then
   const homebrew = withHomebrew ? own.list : NO_HOMEBREW;
+  // Said, or their items would seem gone; the SRD's list stays usable below
+  const ownLoad = useLoadFailure({
+    failed: !!withHomebrew && own.failed,
+    loaded: own.loaded,
+    isFetching: own.isFetching,
+    refetch: own.refetch,
+    onRecover: () => searchRef.current?.focus(),
+  });
   const fmt = useItemFormat();
 
   const [search, setSearch] = useState('');
@@ -140,6 +148,16 @@ function AddItemContent({
     setEdition(null);
     setCategory(null);
   };
+
+  const homebrewHeading = (
+    <h3
+      id={`${homebrewId}-title`}
+      className="text-label text-muted-foreground flex items-center gap-1.5 px-3 py-1"
+    >
+      <AppIcon name="Wand2" size={14} aria-hidden="true" />
+      {tHomebrew('addSection')}
+    </h3>
+  );
 
   return (
     <DialogContent
@@ -210,6 +228,16 @@ function AddItemContent({
 
       <div className="custom-scrollbar flex-1 overflow-y-auto p-2 sm:p-4" aria-busy={isLoading}>
         {load.failed && <LoadError title={tAdd('loadError')} load={load} className="mb-2" />}
+        {ownLoad.failed && (
+          <section aria-labelledby={`${homebrewId}-title`} className="mb-2">
+            {homebrewHeading}
+            <LoadError
+              title={tHomebrew('loadError')}
+              retryName={tHomebrew('retry')}
+              load={ownLoad}
+            />
+          </section>
+        )}
         {load.failed && ownMatches.length === 0 ? null : isLoading && !load.failed ? (
           <ul aria-hidden="true">
             {Array.from({ length: 8 }, (_, i) => (
@@ -239,13 +267,7 @@ function AddItemContent({
           <>
             {ownMatches.length > 0 && (
               <section aria-labelledby={`${homebrewId}-title`} className="mb-2">
-                <h3
-                  id={`${homebrewId}-title`}
-                  className="text-label text-muted-foreground flex items-center gap-1.5 px-3 py-1"
-                >
-                  <AppIcon name="Wand2" size={14} aria-hidden="true" />
-                  {tHomebrew('addSection')}
-                </h3>
+                {homebrewHeading}
                 <ul>
                   {ownMatches.map((item) => (
                     <PickRow
