@@ -111,6 +111,9 @@ test('Guerreiro/Ladino: dados de vida por tipo e as proficiências da segunda cl
   await expect(page.getByText(/d10.*5 left/)).toBeVisible();
   await expect(page.getByText(/d8.*1 left/)).toBeVisible();
   await page.screenshot({ path: test.info().outputPath('short-rest.png') });
+  // Each "go" lands on its own die, so typing there never spends the other one
+  await page.getByRole('button', { name: /^go.*d8/ }).click();
+  await expect(page.getByLabel('d8 hit dice remaining')).toBeFocused();
   await page.keyboard.press('Escape');
   for (const [name, width] of [
     ['mobile', 390],

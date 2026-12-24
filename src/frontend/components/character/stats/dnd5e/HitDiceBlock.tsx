@@ -67,7 +67,13 @@ export function HitDiceBlock({
     >
       <div className="flex flex-col">
         {hitDiceByPool(character.hitDice, pools).map(({ die, total, spent }, i) => (
-          <div key={die} data-testid="hit-dice-pool" className="flex items-baseline gap-0.5">
+          <div
+            key={die}
+            // Where the rest checklist's "go" for this die lands; the first one's is the block
+            id={i > 0 ? `sheet-hit-dice-${die}` : undefined}
+            data-testid="hit-dice-pool"
+            className="flex items-baseline gap-0.5"
+          >
             <NumberInput
               ghost
               aria-label={

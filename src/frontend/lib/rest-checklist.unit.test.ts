@@ -158,6 +158,8 @@ describe('buildRestChecklist', () => {
       ['spend-hit-dice:d8', { die: 'd8', bonus: '+2', left: 1 }],
       ['not-back-short', undefined],
     ]);
+    // Each "go" lands on its own die's row
+    expect(items.map((i) => i.target)).toEqual(['sheet-hit-dice', 'sheet-hit-dice-d8', null]);
   });
 
   it('espaços de pacto no curto e espaços de magia no longo', () => {

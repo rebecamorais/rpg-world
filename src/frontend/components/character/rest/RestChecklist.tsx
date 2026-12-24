@@ -44,7 +44,12 @@ function magicToRestore(character: DnD5eCharacter): 'slots' | 'points' | null {
   return (character.spellPoints?.max ?? 0) > 0 ? 'points' : null;
 }
 
-const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+/** By value, whatever the order of the keys: the database hands them back in its own. */
+function same(a: unknown, b: unknown): boolean {
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return Object.is(a, b);
+  const [left, right] = [a, b] as Record<string, unknown>[];
+  return Object.keys({ ...left, ...right }).every((key) => same(left[key], right[key]));
+}
 
 /**
  * What Undo of "Recover" saves, read on the server copy now: `before` back only where the sheet

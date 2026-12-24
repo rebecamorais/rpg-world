@@ -4,7 +4,13 @@ import type { Edition } from '@shared/systems/dnd5e/content/editions';
 import { longRestHitDice } from '@shared/systems/dnd5e/hit-dice';
 
 type RestTarget =
-  'sheet-hp' | 'sheet-hit-dice' | 'sheet-spell-slots' | 'sheet-resources' | 'sheet-inspiration';
+  | 'sheet-hp'
+  | 'sheet-hit-dice'
+  /** The row of a die after the first, on a sheet of several. */
+  | `sheet-hit-dice-${string}`
+  | 'sheet-spell-slots'
+  | 'sheet-resources'
+  | 'sheet-inspiration';
 
 export interface RestItem {
   id: string;
@@ -69,7 +75,7 @@ export function buildRestChecklist(input: {
   if (rest === 'short') {
     const spend = input.hitDice.map(({ die, left }, i): RestItem => ({
       id: i === 0 ? 'spend-hit-dice' : `spend-hit-dice:${die}`,
-      target: 'sheet-hit-dice',
+      target: i === 0 ? 'sheet-hit-dice' : `sheet-hit-dice-${die}`,
       message: 'spendHitDice',
       values: { die, bonus: signed(input.conMod), left },
     }));
