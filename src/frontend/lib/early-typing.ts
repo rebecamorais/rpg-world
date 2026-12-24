@@ -16,7 +16,7 @@ type TextField = (HTMLInputElement | HTMLTextAreaElement) & { [NOTE]?: string | 
 export const EARLY_TYPING_SCRIPT = `document.addEventListener('input',function(e){var t=e.target;if(t.hasAttribute('${EARLY_TYPING_ATTRIBUTE}')&&t.${NOTE}!==false&&!/^(checkbox|radio|file|range)$/.test(t.type))t.${NOTE}=t.type==='password'?null:t.value},true)`;
 
 /**
- * Gives React what was typed in `field` before it was there to listen, and forgets the note. Call
+ * Gives React what was typed in the field before it was there to listen, and forgets the note. Call
  * it once the field has mounted. A field nobody typed in is left alone.
  */
 export function restoreEarlyTyping(field: TextField): void {
