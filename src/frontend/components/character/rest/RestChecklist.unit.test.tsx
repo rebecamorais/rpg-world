@@ -30,7 +30,13 @@ vi.mock('../resources/useResourceBoxes', async () => {
         // A class with no Song of Rest: ClassContent's features, as the API sends them. A sheet
         // with an edition also reads the saving throws
         content: { ...MONK, features: [], proficiencies: { savingThrows: [] } },
-        classes: [{ content: { ...MONK, features: [] }, level: character.level, subclassId: null }],
+        classes: [
+          {
+            content: { ...MONK, features: [], proficiencies: { savingThrows: [] } },
+            level: character.level,
+            subclassId: null,
+          },
+        ],
         boxes: buildResourceBoxes({
           content: MONK,
           subclassId: null,

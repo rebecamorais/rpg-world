@@ -1,8 +1,16 @@
 import { getModifier } from './calculations';
+import { type ClassSheet, classesOf, separateLevels } from './class-levels';
 import type { ClassContent } from './class-resources';
 import { ATTRIBUTE_KEYS } from './constants';
 import type { Edition } from './content/editions';
-import { type HitDice, type HitDie, type LegacyHitDice, readHitDice } from './hit-dice';
+import {
+  type HitDice,
+  type HitDicePool,
+  type HitDie,
+  type LegacyHitDice,
+  hitDicePools,
+  readHitDice,
+} from './hit-dice';
 import { followsClass, followsClassDefaults } from './sheet-values';
 import type { AttributeKey } from './types';
 
@@ -177,4 +185,27 @@ export function effectiveHitDie(
     source: stored ? 'manual' : 'inherit',
     classDefault,
   };
+}
+
+/**
+ * The sheet's hit dice by type. One pool of the sheet's die at its level, unless the levels are
+ * apart: then each class has its own die, and the die set by hand is the initial class's. A class
+ * the player wrote uses that same die, having none of its own. While a class of the book isn't known
+ * (loading, failed, or a sheet with no edition) it stays one pool, which saves only the total.
+ * `contents` are the classes' (`classesOf`), in order.
+ */
+export function sheetHitDicePools(
+  sheet: ClassSheet & { edition?: Edition; hitDice?: HitDice | LegacyHitDice },
+  contents: readonly (Parameters<typeof classBasics>[1] | undefined)[],
+): HitDicePool[] {
+  const basics = contents.map((content) => classBasics(sheet.edition, content ?? null));
+  const { die: mainDie } = effectiveHitDie(sheet.hitDice, basics[0] ?? null);
+  const single = [{ die: mainDie, total: sheet.level }];
+  if (!separateLevels(sheet)) return single;
+
+  const classes = classesOf(sheet);
+  if (classes.some(({ classId }, i) => classId && !basics[i]?.hitDie)) return single;
+  return hitDicePools(
+    classes.map(({ level }, i) => ({ die: (i > 0 && basics[i]?.hitDie) || mainDie, level })),
+  );
 }

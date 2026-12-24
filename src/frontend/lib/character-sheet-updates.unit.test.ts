@@ -4,13 +4,13 @@ import { type DraftPatch, resolvePatch } from '@frontend/hooks/useDraft';
 
 import { RESOURCE_KEY } from '@shared/systems/dnd5e/class-resources';
 import { createDnD5eCharacter } from '@shared/systems/dnd5e/factory';
+import { hitDiceRemaining } from '@shared/systems/dnd5e/hit-dice';
 import type { DnD5eCharacter } from '@shared/systems/dnd5e/types';
 
 import {
   addCustomResource,
   dismissClassChoice,
   editResourceBox,
-  hitDiceAvailable,
   inheritHitDie,
   inheritSavingThrow,
   newCustomKey,
@@ -128,16 +128,34 @@ describe('character sheet patches', () => {
   it('muda os dados de vida gastos sem perder o dado', () => {
     const withDice = { ...character, level: 4, hitDice: { die: 'd10' as const, spent: 0 } };
 
-    expect(resolvePatch(setHitDiceSpent(2), withDice)).toEqual({
+    expect(resolvePatch(setHitDiceSpent([{ die: 'd10', total: 4 }], 'd10', 2), withDice)).toEqual({
       hitDice: { die: 'd10', spent: 2 },
     });
     // Sheets saved before 2026-11: the die comes from the total, and the new shape is what is saved
     const legacy = { ...character, level: 4, hitDice: { total: '4d10', current: 4 } };
-    expect(resolvePatch(setHitDiceSpent(1), legacy)).toEqual({ hitDice: { die: 'd10', spent: 1 } });
+    expect(resolvePatch(setHitDiceSpent([{ die: 'd10', total: 4 }], 'd10', 1), legacy)).toEqual({
+      hitDice: { die: 'd10', spent: 1 },
+    });
+  });
+
+  it('com dois tipos de dado, gastar um não mexe no outro, e trocar o dado mantém a contagem', () => {
+    const pools = [
+      { die: 'd10' as const, total: 5 },
+      { die: 'd8' as const, total: 3 },
+    ];
+    const spent = resolvePatch(setHitDiceSpent(pools, 'd8', 2), {
+      ...character,
+      level: 8,
+      hitDice: { spent: 1, spentByDie: { d10: 1 } },
+    });
+    expect(spent).toEqual({ hitDice: { spent: 3, spentByDie: { d10: 1, d8: 2 } } });
+    expect(resolvePatch(setHitDie('d12'), { ...character, level: 8, ...spent })).toEqual({
+      hitDice: { die: 'd12', spent: 3, spentByDie: { d10: 1, d8: 2 } },
+    });
   });
 
   it('sem dado escolhido, grava os gastos sem a chave do dado', () => {
-    const patch = apply(setHitDiceSpent(1));
+    const patch = apply(setHitDiceSpent([{ die: 'd10', total: 4 }], 'd10', 1));
 
     expect(patch).toEqual({ hitDice: { spent: 1 } });
     expect(patch.hitDice).not.toHaveProperty('die');
@@ -159,6 +177,7 @@ describe('character sheet patches', () => {
   });
 
   describe('subir e descer de nível', () => {
+    const available = (c: DnD5eCharacter) => hitDiceRemaining(c.hitDice, c.level);
     const at = (level: number, spent?: number) =>
       ({
         ...character,
@@ -176,35 +195,35 @@ describe('character sheet patches', () => {
       const leveled = resolveAll(at(5, 2), setLevel(6));
 
       expect(resolvePatch(setLevel(6), at(5, 2))).not.toHaveProperty('hitDice');
-      expect(hitDiceAvailable(leveled)).toBe(4);
+      expect(available(leveled)).toBe(4);
     });
 
     it('descer limita aos dados do novo nível, sem ficar negativo', () => {
-      expect(hitDiceAvailable(resolveAll(at(4, 0), setLevel(3)))).toBe(3);
-      expect(hitDiceAvailable(resolveAll(at(4, 4), setLevel(1)))).toBe(0);
+      expect(available(resolveAll(at(4, 0), setLevel(3)))).toBe(3);
+      expect(available(resolveAll(at(4, 4), setLevel(1)))).toBe(0);
     });
 
     it('nível 5 com 0 dados restantes → nível 3 → nível 5 = 0 dados restantes', () => {
       const down = resolveAll(at(5, 5), setLevel(3));
-      expect(hitDiceAvailable(down)).toBe(0);
+      expect(available(down)).toBe(0);
       // What was spent stays as saved, so going back up brings the sheet back as it was
       expect(down.hitDice).toEqual({ die: 'd8', spent: 5 });
 
       const backUp = resolveAll(down, setLevel(5));
-      expect(hitDiceAvailable(backUp)).toBe(0);
+      expect(available(backUp)).toBe(0);
       expect(backUp.hitDice).toEqual({ die: 'd8', spent: 5 });
     });
 
     it('ficha no formato antigo mostra os mesmos dados restantes no nível em que foi salva', () => {
       const legacy = { ...character, level: 5, hitDice: { total: '5d8', current: 3 } };
 
-      expect(hitDiceAvailable(legacy)).toBe(3);
+      expect(available(legacy)).toBe(3);
     });
   });
 
   it('ficha que nunca marcou os dados tem todos os do nível', () => {
-    expect(hitDiceAvailable({ level: 4, hitDice: undefined })).toBe(4);
-    expect(hitDiceAvailable({ level: 4, hitDice: { spent: 9 } })).toBe(0);
+    expect(hitDiceRemaining(undefined, 4)).toBe(4);
+    expect(hitDiceRemaining({ spent: 9 }, 4)).toBe(0);
   });
 });
 

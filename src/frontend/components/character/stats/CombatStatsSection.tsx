@@ -27,22 +27,12 @@ import {
   useHpCeiling,
   useLoadedCharacter,
 } from '@frontend/context/CharacterContext';
-import { useClassBasics } from '@frontend/hooks/useClassBasics';
 import { useMediaQuery } from '@frontend/hooks/useMediaQuery';
 import { useSheetSource } from '@frontend/hooks/useSheetSource';
-import {
-  hitDiceAvailable,
-  inheritHitDie,
-  setHitDiceSpent,
-  setHitDie,
-  setSpellPoints,
-  setSpellSlots,
-} from '@frontend/lib/character-sheet-updates';
+import { setSpellPoints, setSpellSlots } from '@frontend/lib/character-sheet-updates';
 import { cn } from '@frontend/lib/utils';
 
 import { calculatePassivePerception } from '@shared/systems/dnd5e/calculations';
-import { effectiveHitDie } from '@shared/systems/dnd5e/class-defaults';
-import { HIT_DIE_OPTIONS } from '@shared/systems/dnd5e/hit-dice';
 import { magicSystemOf } from '@shared/systems/dnd5e/magic-system';
 import { setPactUsed, sheetMagicSystem } from '@shared/systems/dnd5e/pact-slots';
 import type { DnD5eCharacter } from '@shared/systems/dnd5e/types';
@@ -50,34 +40,18 @@ import type { DnD5eCharacter } from '@shared/systems/dnd5e/types';
 import { AdjustHitPoints } from './AdjustHitPoints';
 import { CombatConfigSection, CombatStatsDialog } from './CombatStatsDialog';
 import { ArmorClassBlock } from './dnd5e/ArmorClassBlock';
+import { HitDiceBlock } from './dnd5e/HitDiceBlock';
 import { SpellcastingNumbers } from './dnd5e/SpellcastingNumbers';
 
 // Sized to its content, so a unit (speed's "m") sits right after the number
 const STAT_INPUT =
   'field-sizing-content h-7 w-auto min-w-[1ch] p-0 font-mono text-xl font-bold focus-visible:px-1 md:text-xl pointer-coarse:h-11 pointer-coarse:min-w-11 pointer-coarse:text-center';
 
-/** The select's value for "back to the class's die": not a die, so it never gets stored. */
-const FOLLOW_CLASS = 'class';
-
 const CombatHeader = ({ className }: { className?: string }) => {
   const t = useTranslations('combatStats');
   const character = useLoadedCharacter();
   const tCharacters = useTranslations('characters');
-  const { update, saveNow } = useCharacterActions();
-  const tRemaining = useTranslations('hitDiceRemaining');
-  const { id } = useCharacterMeta();
-  const { readOnly } = useSheetSource(id);
-  const level = character.level;
-  const available = hitDiceAvailable(character);
-  // The die the player set, else the class's; a sheet with neither shows a d8
-  const {
-    die: hitDie,
-    source: hitDieSource,
-    classDefault: classHitDie,
-  } = effectiveHitDie(character.hitDice, useClassBasics());
-  // Only where it shows: a die set by hand that is the class's anyway needs no way back
-  const canFollowClass =
-    hitDieSource === 'manual' && classHitDie !== null && classHitDie !== hitDie;
+  const { update } = useCharacterActions();
   const passivePerception = calculatePassivePerception(
     character.attributes.WIS ?? 10,
     character.level,
@@ -138,60 +112,7 @@ const CombatHeader = ({ className }: { className?: string }) => {
           />
         </StatBlock>
 
-        <StatBlock
-          id="sheet-hit-dice"
-          className="col-span-2 @min-[34rem]:col-span-1"
-          icon="dice-target"
-          label={t('hitDice')}
-          hint={t('hints.hitDice')}
-        >
-          {/* Dice left to spend, of one per level: "3/5 d6" */}
-          <NumberInput
-            ghost
-            aria-label={tRemaining('label')}
-            // Where the rest checklist's "go" lands
-            data-rest-focus
-            value={available}
-            min={0}
-            max={level}
-            disabled={readOnly}
-            // Spending a die is play, not a sheet edit: it saves at once
-            onValueChange={(left) => saveNow(setHitDiceSpent(level - left))}
-            showIcon={false}
-            className={STAT_INPUT}
-          />
-          <span data-testid="hit-dice-total" className="text-muted-foreground text-base">
-            <span aria-hidden="true">/</span>
-            {level}
-          </span>
-          <Select
-            value={hitDie}
-            onValueChange={(val) => {
-              const die = HIT_DIE_OPTIONS.find((option) => option === val);
-              if (die) update(setHitDie(die));
-              else if (val === FOLLOW_CLASS) update(inheritHitDie());
-            }}
-          >
-            <SelectTrigger
-              aria-label={t('hitDice')}
-              className="ml-1.5 h-7 gap-0.5 border-none bg-transparent p-0 font-mono text-base font-bold shadow-none backdrop-blur-none hover:bg-transparent pointer-coarse:h-11 pointer-coarse:min-w-11 [&>span]:line-clamp-none"
-            >
-              <SelectValue>{hitDie}</SelectValue>
-            </SelectTrigger>
-            <SelectContent className="min-w-[80px]">
-              {HIT_DIE_OPTIONS.map((key) => (
-                <SelectItem key={key} value={key} className="font-mono">
-                  {t(`diceOptions.${key}`)}
-                </SelectItem>
-              ))}
-              {canFollowClass && (
-                <SelectItem value={FOLLOW_CLASS}>
-                  {t('followClassDie', { die: classHitDie })}
-                </SelectItem>
-              )}
-            </SelectContent>
-          </Select>
-        </StatBlock>
+        <HitDiceBlock className="col-span-2 @min-[34rem]:col-span-1" inputClassName={STAT_INPUT} />
         <StatBlock
           icon="Eye"
           iconVariant="system"

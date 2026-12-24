@@ -13,7 +13,15 @@ import type { ClassData, ClassText } from '@shared/systems/dnd5e/content/class.s
 import { createDnD5eCharacter } from '@shared/systems/dnd5e/factory';
 import type { DnD5eCharacter } from '@shared/systems/dnd5e/types';
 
-import { restRecovery } from './rest-recovery';
+import { restRecovery as recovery } from './rest-recovery';
+
+/** A sheet of one class: one type of die, one per level. */
+const restRecovery = (
+  rest: 'short' | 'long',
+  character: DnD5eCharacter,
+  boxes: ResourceBox[],
+  content?: ClassResourcesContent | null,
+) => recovery(rest, character, boxes, [{ die: 'd8', total: character.level }], content);
 
 const box = (key: string, max: number | null, recovery: ResourceBox['recovery']): ResourceBox =>
   ({ key, name: key, description: '', unit: 'uses', max, used: 0, recovery }) as ResourceBox;
@@ -106,6 +114,23 @@ describe('restRecovery', () => {
       [],
     );
     expect(fields.hitDice).toEqual({ die: 'd8', spent: 2 });
+  });
+
+  it('com dois tipos de dado, a metade do total volta pelos maiores', () => {
+    const pools = [
+      { die: 'd8' as const, total: 3 },
+      { die: 'd10' as const, total: 5 },
+    ];
+    const multiclass = (edition?: '2024') =>
+      hero({ level: 8, edition, hitDice: { spent: 6, spentByDie: { d8: 3, d10: 3 } } });
+    expect(recovery('long', multiclass(), [], pools).fields.hitDice).toEqual({
+      spent: 2,
+      spentByDie: { d8: 2, d10: 0 },
+    });
+    expect(recovery('long', multiclass('2024'), [], pools).fields.hitDice).toEqual({
+      spent: 0,
+      spentByDie: { d8: 0, d10: 0 },
+    });
   });
 
   it('ficha no formato antigo sai no formato novo, e sem dado não grava a chave', () => {

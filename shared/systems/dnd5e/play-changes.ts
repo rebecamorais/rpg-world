@@ -1,5 +1,5 @@
 import type { ResourceState } from './class-resources';
-import { readHitDice } from './hit-dice';
+import { type HitDice, readHitDice } from './hit-dice';
 import { PACT_KEY, isSeparatePactState } from './pact-slots';
 import type { DnD5eCharacter } from './types';
 
@@ -13,6 +13,8 @@ export interface PlayChanges {
   /** Spell level → slots used. */
   spellSlotsUsed?: Record<string, number>;
   hitDiceSpent?: number;
+  /** The same dice by type, all of them, on a sheet with more than one. `hitDiceSpent` is the sum. */
+  hitDiceSpentByDie?: HitDice['spentByDie'];
   /** Resource key → uses spent; the pact slots' too. */
   resourcesUsed?: Record<string, number>;
   spellPointsCurrent?: number;
@@ -75,8 +77,10 @@ export function splitPlay<T extends SheetFields>(
 
   if (hitDice) {
     const next = readHitDice(hitDice, base.level);
-    if (next.die === readHitDice(base.hitDice, base.level).die) play.hitDiceSpent = next.spent;
-    else fields.hitDice = hitDice;
+    if (next.die === readHitDice(base.hitDice, base.level).die) {
+      play.hitDiceSpent = next.spent;
+      if (next.spentByDie) play.hitDiceSpentByDie = next.spentByDie;
+    } else fields.hitDice = hitDice;
   }
 
   if (spellPoints) {
@@ -124,7 +128,11 @@ export function applyPlay(sheet: PlayState, play: PlayChanges): SheetFields {
   }
 
   if (play.hitDiceSpent !== undefined) {
-    fields.hitDice = { ...readHitDice(sheet.hitDice, sheet.level), spent: play.hitDiceSpent };
+    fields.hitDice = {
+      ...readHitDice(sheet.hitDice, sheet.level),
+      spent: play.hitDiceSpent,
+      ...(play.hitDiceSpentByDie && { spentByDie: play.hitDiceSpentByDie }),
+    };
   }
 
   if (play.spellPointsCurrent !== undefined) {

@@ -30,9 +30,9 @@ export function buildRestChecklist(input: {
   level: number;
   /** The sheet's rules edition: how many hit dice a long rest gives back. None follows 2014. */
   edition?: Edition;
-  hitDie: number | null;
+  /** The hit dice left, one entry per type of die. */
+  hitDice: { die: string; left: number }[];
   conMod: number;
-  hitDiceAvailable: number;
   boxes: ResourceBox[];
   /** What the long rest gives back to the sheet's magic: slots, points, or nothing to track. */
   magic: 'slots' | 'points' | null;
@@ -67,26 +67,14 @@ export function buildRestChecklist(input: {
   });
 
   if (rest === 'short') {
-    const spend: RestItem =
-      input.hitDie === null
-        ? {
-            id: 'spend-hit-dice',
-            target: 'sheet-hit-dice',
-            message: 'spendHitDiceNoDie',
-            values: { left: input.hitDiceAvailable },
-          }
-        : {
-            id: 'spend-hit-dice',
-            target: 'sheet-hit-dice',
-            message: 'spendHitDice',
-            values: {
-              die: `d${input.hitDie}`,
-              bonus: signed(input.conMod),
-              left: input.hitDiceAvailable,
-            },
-          };
+    const spend = input.hitDice.map(({ die, left }, i): RestItem => ({
+      id: i === 0 ? 'spend-hit-dice' : `spend-hit-dice:${die}`,
+      target: 'sheet-hit-dice',
+      message: 'spendHitDice',
+      values: { die, bonus: signed(input.conMod), left },
+    }));
     return [
-      spend,
+      ...spend,
       ...(input.songOfRest
         ? [
             {

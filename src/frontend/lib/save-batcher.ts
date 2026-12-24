@@ -4,7 +4,8 @@ import { type SheetChanges as Changes, MERGED_BY_KEY } from './character-changes
 
 /** `play` without the counts `later` also writes, alone or with their whole field. */
 export function withoutLaterPlay(play: PlayChanges, later: Changes): PlayChanges | undefined {
-  const { spellSlotsUsed, resourcesUsed, hitDiceSpent, spellPointsCurrent } = play;
+  const { spellSlotsUsed, resourcesUsed, hitDiceSpent, hitDiceSpentByDie, spellPointsCurrent } =
+    play;
   const left: PlayChanges = {};
   const slots = later.spellSlots ? {} : without(spellSlotsUsed, later.play?.spellSlotsUsed);
   if (Object.keys(slots).length > 0) left.spellSlotsUsed = slots;
@@ -12,6 +13,7 @@ export function withoutLaterPlay(play: PlayChanges, later: Changes): PlayChanges
   if (Object.keys(boxes).length > 0) left.resourcesUsed = boxes;
   if (hitDiceSpent !== undefined && !later.hitDice && later.play?.hitDiceSpent === undefined) {
     left.hitDiceSpent = hitDiceSpent;
+    if (hitDiceSpentByDie) left.hitDiceSpentByDie = hitDiceSpentByDie;
   }
   if (
     spellPointsCurrent !== undefined &&

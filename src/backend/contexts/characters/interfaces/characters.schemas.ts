@@ -40,6 +40,9 @@ export const spellKeySchema = z.string().max(200).regex(SPELL_KEY);
 const attributeKey = z.enum(ATTRIBUTE_KEYS as [AttributeKey, ...AttributeKey[]]);
 const skillKey = z.enum(SKILL_KEYS as [SkillKey, ...SkillKey[]]);
 
+/** Hit dice spent of each type, on a sheet whose classes have different ones. */
+const spentByDie = z.partialRecord(z.enum(HIT_DIE_OPTIONS), int(0, 1_000));
+
 /** Picks for the class's choices, by the choice's identity; the use cases keep only valid ones. */
 const classChoices = z
   .record(z.string().max(100).regex(CHOICE_KEY), z.array(text()).max(30))
@@ -176,7 +179,11 @@ export const characterUpdatesSchema = z.object({
 
   hitDice: optional(
     z.union([
-      z.object({ die: optional(z.enum(HIT_DIE_OPTIONS)), spent: int(0, 1_000) }),
+      z.object({
+        die: optional(z.enum(HIT_DIE_OPTIONS)),
+        spent: int(0, 1_000),
+        spentByDie: optional(spentByDie),
+      }),
       // How it was sent before 2026-11: a tab left open or an offline queue may still send it
       z.object({ total: text(20), current: int(0, 1_000) }),
     ]),
@@ -219,6 +226,7 @@ export const characterUpdatesSchema = z.object({
 const playChangesSchema = z.object({
   spellSlotsUsed: optional(z.record(z.string().regex(/^[1-9]$/), int(0, 100))),
   hitDiceSpent: optional(int(0, 1_000)),
+  hitDiceSpentByDie: optional(spentByDie),
   resourcesUsed: optional(
     z
       .record(z.string().max(200).regex(RESOURCE_KEY), int(0, 1_000))
