@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 
-import { useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
 
 import { ClassChoicesStep } from '@frontend/components/character/ClassChoicesStep';
 import { Button } from '@frontend/components/ui/button';
@@ -22,8 +22,8 @@ import {
   useLoadedCharacter,
 } from '@frontend/context/CharacterContext';
 import { useCharacterChoices } from '@frontend/hooks/useCharacterChoices';
-import { useClassResources } from '@frontend/hooks/useClassResources';
 import { focusIsLost, neighbours } from '@frontend/hooks/useFocusAfterRemove';
+import { useProficiencySources } from '@frontend/hooks/useProficiencySources';
 import { useSheetSource } from '@frontend/hooks/useSheetSource';
 import { dismissClassChoice, setClassChoice } from '@frontend/lib/character-sheet-updates';
 import { characterTheme } from '@frontend/lib/color-utils';
@@ -35,9 +35,9 @@ import {
   pendingChoices,
   tracksPicksIn,
 } from '@shared/systems/dnd5e/class-choices';
-import { classDefaults } from '@shared/systems/dnd5e/class-defaults';
-import { mainClassOf, separateLevels } from '@shared/systems/dnd5e/class-levels';
+import { separateLevels } from '@shared/systems/dnd5e/class-levels';
 import type { Edition } from '@shared/systems/dnd5e/content/editions';
+import { sheetChoices } from '@shared/systems/dnd5e/multiclass-proficiencies';
 
 // As on the creation form: only a class picked from the list has SRD picks, and it is what the
 // server checks them against. The player's own text keeps today's sheet
@@ -58,28 +58,26 @@ function focusPageTitle(): boolean {
 }
 
 /**
- * The class's picks still open on the sheet (skills, tools), each with "resolve" and "dismiss".
+ * The classes' picks still open on the sheet (skills, tools), each with "resolve" and "dismiss".
  * It never goes on its own: only when every pick is made or the player dismisses it. A dismissal
  * is kept by the choice's identity, so it holds for that class only. Both go into the sheet's
  * draft, like any other edit; the sheet's save bar saves them. Not shown on a read-only sheet.
  */
 export function PendingChoicesNotice() {
   const character = useLoadedCharacter();
-  const { edition, class: className, attributes, classChoices, dismissedChoices } = character;
+  const { edition, class: className, classChoices, dismissedChoices } = character;
   const { id } = useCharacterMeta();
   const { readOnly } = useSheetSource(id, character.system);
   const { update } = useCharacterActions();
+  const format = useFormatter();
   const t = useTranslations('pendingChoices');
   const tCreation = useTranslations('characterCreation');
   const { classLabelOf } = useCharacterChoices();
   const titleId = useId();
 
-  // The picks are the initial class's; its text says the levels too once they are apart
-  const named = separateLevels(character) ? mainClassOf(character).classId : className;
-  const classId = named && LISTED_CLASSES.has(named) ? (named as CharacterClass) : null;
-  const { content } = useClassResources(edition, classId);
-  // The picks follow the class on 2014 and 2024, never without an edition (`CLASS_AUTOMATION`)
-  const defaults = classId ? classDefaults(edition, content, attributes) : null;
+  // The picks follow the classes on 2014 and 2024, never without an edition (`CLASS_AUTOMATION`)
+  const { sources } = useProficiencySources();
+  const listed = separateLevels(character) !== null || LISTED_CLASSES.has(className);
   const [resolving, setResolving] = useState<ClassChoice | null>(null);
   const opener = useRef<HTMLElement | null>(null);
   // "Dismiss" goes with its row: the focus moves to the next row's, else the one before, else
@@ -101,12 +99,14 @@ export function PendingChoicesNotice() {
 
   // Only sheets born with class picks (the key, even empty): a sheet from before them keeps what
   // the player filled in by hand and never shows the notice
-  // `defaults` already needs an edition; checked again so the picker gets one
-  if (readOnly || !defaults || !classId || !classChoices || !edition) return null;
+  if (readOnly || !listed || !classChoices || !edition) return null;
   // Picks of another edition only (a 2014 sheet moved to 2024): nothing new shows on open
   if (!tracksPicksIn(classChoices, edition)) return null;
-  const pending = pendingChoices(defaults.choices, classChoices, dismissedChoices);
-  const classLabel = classLabelOf(classId);
+  const pending = pendingChoices(sheetChoices(sources), classChoices, dismissedChoices);
+  // A choice's identity says whose it is
+  const classLabel = (choice: ClassChoice) =>
+    classLabelOf(choice.key.split('/')[1] as CharacterClass);
+  const classNames = [...new Set(pending.map(({ choice }) => classLabel(choice)))];
   const keys = pending.map(({ choice }) => choice.key);
   const choiceLabel = (choice: ClassChoice) =>
     tCreation(choice.kind === 'skills' ? 'choiceSkills' : 'choiceTools');
@@ -124,12 +124,19 @@ export function PendingChoicesNotice() {
               <span className="font-medium">{t('title')}</span>
             </h2>
             <p className="text-caption text-muted-foreground">
-              {t('description', { className: classLabel })}
+              {t('description', { className: format.list(classNames) })}
             </p>
           </div>
           <ul ref={list} className="flex flex-col gap-2">
             {pending.map(({ choice, picked }) => {
-              const label = choiceLabel(choice);
+              // Two classes may both have skills to pick: each row says whose
+              const label =
+                classNames.length > 1
+                  ? t('dialogTitle', {
+                      className: classLabel(choice),
+                      choice: choiceLabel(choice),
+                    })
+                  : choiceLabel(choice);
               return (
                 <li key={choice.key} className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-sm">
@@ -180,7 +187,10 @@ export function PendingChoicesNotice() {
           <ResolveChoiceDialog
             edition={edition}
             choice={resolving}
-            title={t('dialogTitle', { className: classLabel, choice: choiceLabel(resolving) })}
+            title={t('dialogTitle', {
+              className: classLabel(resolving),
+              choice: choiceLabel(resolving),
+            })}
             picks={classChoices ?? {}}
             accentColor={character.accentColor}
             onCloseAutoFocus={(event) => {

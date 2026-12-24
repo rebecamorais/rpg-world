@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import { getClassCatalog } from '@backend/contexts/classes/infrastructure/srd-classes';
 
+import type { ClassLevel } from '@shared/systems/dnd5e/class-levels';
 import type { Edition } from '@shared/systems/dnd5e/content/editions';
 
 import {
@@ -28,6 +29,8 @@ describe('UpdateCharacterUseCase: escolhas da classe na ficha', () => {
     classChoices?: Record<string, string[]>;
     skills?: Partial<Record<SkillKey, CharacterSkill>>;
     dismissedChoices?: string[];
+    level?: number;
+    classLevels?: ClassLevel[];
   }) =>
     repo.save(
       new DnD5eCharacter({
@@ -78,6 +81,37 @@ describe('UpdateCharacterUseCase: escolhas da classe na ficha', () => {
     await save({ classChoices: { '2014/bard/skills': ['STEALTH'] } });
 
     expect((await stored()).skills.STEALTH).toEqual({ isProficient: true, expertise: true });
+  });
+
+  it('segunda classe: guarda as da multiclasse, na conta dela, sem mexer nas da inicial', async () => {
+    await seed({
+      edition: '2014',
+      classStr: 'fighter / bard',
+      level: 4,
+      classLevels: [
+        { classId: 'fighter', name: 'fighter', level: 3 },
+        { classId: 'bard', name: 'bard', level: 1 },
+      ],
+      classChoices: { '2014/fighter/skills': ['ATHLETICS'] },
+    });
+
+    await save({
+      classChoices: {
+        '2014/bard/multiclass-skills': ['ARCANA', 'HISTORY'],
+        '2014/bard/multiclass-tools': ['lute'],
+        // The Bard isn't the initial class: these aren't its picks here
+        '2014/bard/skills': ['STEALTH'],
+      },
+    });
+
+    const character = await stored();
+    expect(character.classChoices).toEqual({
+      '2014/fighter/skills': ['ATHLETICS'],
+      '2014/bard/multiclass-skills': ['ARCANA'],
+      '2014/bard/multiclass-tools': ['lute'],
+    });
+    expect(character.skills.ARCANA).toEqual({ isProficient: true });
+    expect(character.skills.STEALTH?.isProficient ?? false).toBe(false);
   });
 
   it('confere como na criação: fora da lista, repetida e em excesso ficam de fora', async () => {

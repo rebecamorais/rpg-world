@@ -13,13 +13,6 @@ import { Card, CardContent, CardHeader } from '@frontend/components/ui/card';
 import { Dialog } from '@frontend/components/ui/dialog';
 import { AppIcon } from '@frontend/components/ui/icon';
 import { NumberInput } from '@frontend/components/ui/number-input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@frontend/components/ui/select';
 import { StatBlock } from '@frontend/components/ui/stat-block';
 import {
   useCharacterActions,

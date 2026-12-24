@@ -19,6 +19,7 @@ import { ATTRIBUTE_KEYS } from '../constants';
 import { SKILLS_CATALOG, type SkillKey } from '../constants/skill';
 import type { Edition } from '../content/editions';
 import { type MagicSystem, magicSystemOf } from '../magic-system';
+import { proficiencySources } from '../multiclass-proficiencies';
 import type { SavedProficiencies } from '../proficiencies';
 import type { AttributeKey, CharacterSkill } from '../types';
 import { type ActionSources, prepareActionRoll } from './action-roll';
@@ -236,19 +237,19 @@ export function sheetRules(sheet: RollSheet, classes: ClassLookup) {
       : [];
     return { content, subclassId, level, features: features.filter((f) => f.level <= level) };
   });
-  const { content, subclassId, level: classLevel } = main;
+  const { content } = main;
   const features = [main, ...others].flatMap((entry) => entry.features);
   const attributes = Object.fromEntries(
     ATTRIBUTE_KEYS.map((key) => [key, sheet.attributes[key]]),
   ) as Record<AttributeKey, number>;
+  const sources = proficiencySources(sheet.edition, [main, ...others], attributes);
   const defaults = classDefaults(sheet.edition, content, attributes);
   const saves = effectiveSavingThrows(sheet.savingThrowProficiencies, defaults);
   return {
     rules: { edition: sheet.edition, level: sheet.level, features },
     content,
-    subclassId,
-    /** The level in the initial class: the sheet's own, unless the levels are apart. */
-    classLevel,
+    /** What each class gives, the initial one first. */
+    classes: sources,
     defaults,
     attributes,
     saves,

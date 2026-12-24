@@ -46,7 +46,8 @@ const spentByDie = z.partialRecord(z.enum(HIT_DIE_OPTIONS), int(0, 1_000));
 /** Picks for the class's choices, by the choice's identity; the use cases keep only valid ones. */
 const classChoices = z
   .record(z.string().max(100).regex(CHOICE_KEY), z.array(text()).max(30))
-  .refine((choices) => Object.keys(choices).length <= 10);
+  // Every pick of the twelve classes, initial or not, on both editions, is 36
+  .refine((choices) => Object.keys(choices).length <= 40);
 
 /** Any spelling the app has ever used (`dnd5e`, old `DnD_5e`, database `dnd_5e`), read as `SystemId`. */
 const systemId = z

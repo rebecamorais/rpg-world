@@ -562,4 +562,24 @@ describe('sheetRoll: the route input `what` is matched whole', () => {
       codeOf(() => prepare(sheet({ actions: [onlyAttack] }), `action:${onlyAttack.id}:damage:0`)),
     ).toBe('unknown-roll');
   });
+
+  it('segunda classe: o Mago 5 / Guerreiro 1 soma PROF na espada longa, o Guerreiro/Mago não perde', () => {
+    const profOf = (...classIds: string[]) => {
+      const multiclass = sheet({
+        class: classIds.join(' / '),
+        level: 6,
+        classLevels: classIds.map((classId, i) => ({ classId, name: classId, level: i ? 1 : 5 })),
+      } as never);
+      const { formula } = prepare(
+        multiclass,
+        `action:gen:${LONGSWORD.key}:melee:attack`,
+        equipped(LONGSWORD.key),
+      );
+      return formula.terms.some((term) => term.kind === 'tag' && term.tag === 'PROF');
+    };
+    expect(profOf('wizard', 'fighter')).toBe(true);
+    expect(profOf('fighter', 'wizard')).toBe(true);
+    // The 2024 Cleric gives no martial weapons, initial or not
+    expect(profOf('wizard', 'cleric')).toBe(false);
+  });
 });

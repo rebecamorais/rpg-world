@@ -281,7 +281,7 @@
   },
   "pendingChoices": {
     "title": "Class picks left open",
-    "description": "{className} still has picks to make. Resolve them now, or dismiss them if you won't use them.",
+    "description": "{className}: there are still picks to make. Resolve them now, or dismiss them if you won't use them.",
     "progress": "{picked} of {count} picked",
     "resolve": "Resolve",
     "dismiss": "Dismiss",

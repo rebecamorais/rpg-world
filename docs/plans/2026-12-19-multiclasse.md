@@ -1,6 +1,6 @@
 # Multiclasse na ficha
 
-**Estado:** MULTI-D1 a D4 aprovadas pela Rebeca em 19/12/2026. Fases 1 e 2 entregues no mesmo dia (#470). A próxima é a fase 3.
+**Estado:** MULTI-D1 a D4 aprovadas pela Rebeca em 19/12/2026. Fases 1 e 2 entregues no mesmo dia (#470); fase 3 em 24/12/2026. A próxima é a fase 4 (magias e Pacto).
 
 ## O problema
 
@@ -73,7 +73,7 @@ Uma função só, `classesOf(sheet)`, devolve `{ content, level, subclass }[]`. 
 - Pré-requisitos (MULTI-D2): a janela diz o atributo que falta e deixa aplicar.
 - Canalizar Divindade em 2014 mostra uma caixinha só, a da classe com mais usos; em 2024, uma por classe.
 - Um nome de classe que o app não reconhece no texto (sueco) é escrito em inglês ("Wizard 5"), para quem lê só o texto ainda achar a classe.
-- **Ainda como antes, até as fases 3 e 4:** dados de vida todos do dado da classe inicial; proficiências da segunda classe à mão; Defesa sem Armadura só com a CA à mão em ficha de várias classes; espaços de magia e de Pacto à mão.
+- **Ainda como antes, até a fase 4:** Defesa sem Armadura só com a CA à mão em ficha de várias classes; espaços de magia e de Pacto à mão. Uma ficha de Bruxo com os espaços de Pacto separados perde essa linha ao separar os níveis (o gasto fica guardado): a fase 4 a traz de volta pelo nível de Bruxo.
 
 ## Até lá
 
@@ -98,3 +98,14 @@ Aprovadas em 19/12/2026, com as recomendações. A Magia de Pacto já entrou (#4
 | MULTI-D2 | Pré-requisitos de atributo: bloquear ou avisar?                            | avisar                                                    |
 | MULTI-D3 | Mostrar o aviso na Batalha antes da fase 2?                                | sim, se a fase 2 não for a próxima coisa da ficha         |
 | MULTI-D4 | As fases 1 e 2 entram antes ou depois da Magia de Pacto?                   | depois: ela muda os mesmos arquivos da ficha e das magias |
+
+## Fase 3, como ficou (24/12)
+
+Sem migration: `hitDice` já é estado de jogo inteiro no banco, menos o dado. Decisões do Claude, a conferir:
+
+- **Dados de vida:** uma linha por tipo de dado ("4/5 d10" e "3/3 d8"); classes com o mesmo dado somam numa linha só, como no livro. A ficha guarda `spentByDie` ao lado de `spent`, que continua sendo a soma: um app antigo lê o total certo, e a diferença que ele gravar é acertada na leitura (`hitDiceByPool`, em `hit-dice.ts`).
+- **O dado trocado à mão** vale só para a classe inicial. Uma classe escrita pela pessoa usa esse mesmo dado. Enquanto o conteúdo das classes carrega, a linha fica só de leitura; se falhar, volta a ser uma linha só com o total.
+- **Descanso longo de 2014:** volta metade do nível total, pelos dados maiores primeiro. O livro deixa a escolha para a pessoa, que pode ajustar na ficha.
+- **Proficiências:** tabela escrita dos dois livros em `multiclass-proficiencies.ts` (5.1 p. 57; 5.2.1, "As a Multiclass Character" de cada classe). As características e o domínio de cada classe contam no nível dela.
+- **Escolhas da segunda classe** (Bardo, Patrulheiro, Ladino) têm chaves próprias, `<edição>/<classe>/multiclass-skills` e `multiclass-tools`: o que foi escolhido quando a classe era a única continua guardado e não é relido. O aviso de escolhas em aberto as mostra só nas fichas que já guardam escolhas, com "Dispensar".
+- **Fora:** o treino de armadura na CA calculada continua sem conferência em ficha de várias classes.
