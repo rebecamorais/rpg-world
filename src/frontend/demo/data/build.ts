@@ -88,6 +88,7 @@ function buildCharacter(hero: Hero, sheet: Sheet, locale: DemoLocale): DnD5eChar
     flaws: hero.flaws[locale],
     treasure: hero.item[locale],
   };
+  if (sheet.weapons) character.proficiencies = { weapons: { added: sheet.weapons } };
   if (sheet.caster) {
     character.spellcastingSystem = 'slots';
     character.spellcastingAbility = sheet.caster.ability;

@@ -35,6 +35,7 @@ Decidido com a Rebeca: a experiência parece um autologin e abre na opção A, i
 - **Edição:** os campos ficam desligados, reaproveitando o modo só leitura. Botões de ação que continuarem visíveis, como salvar e ações de mestre, abrem o convite para criar conta; nenhum dispara uma chamada real.
 - **Entrada:** botão "Ver demo" na página inicial e em `/features`, sem exigir login. `/demo` fica com `noindex` e fora do sitemap até as revisões terminarem (decisão de Claude).
 
+- **Atalho para rolar:** em `/demo`, "Rolar um ataque" abre a aba Batalha de Mirela, que tem arma equipada e proficiência nela (decisão de Claude, 24/12).
 - **Por que sem usuário real:** uma sessão no navegador falaria direto com o Supabase, exigindo bloqueio em cada tabela. Também teria que bloquear troca de senha e exclusão de conta, e o `proxy.ts` manda logados de `/login` e `/register` para `/characters`, o que impediria o cadastro. Além disso, a sessão poderia substituir a de quem já tem conta.
 - **Dados:** catálogo tipado no código, sem migration e sem nada no banco de produção. Os tipos são os mesmos das telas reais, para o TypeScript acusar quando o formato mudar.
 - **Telas:** reaproveitar os componentes reais. Pontos de partida: `ApiClient` (`src/frontend/lib/api-client/apiClient.ts`), TanStack Query, `SeededQuery` e o modo só leitura da ficha (`useSheetSource`, `SheetFieldset`).

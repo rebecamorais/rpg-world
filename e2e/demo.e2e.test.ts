@@ -50,6 +50,16 @@ test.describe('demo pública', () => {
     await expect(page.getByText('Round')).toHaveCount(0);
   });
 
+  test('"Roll an attack" abre a Batalha e rola o acerto em um toque', async ({ page }) => {
+    await page.goto('/demo');
+    await page.getByRole('link', { name: 'Roll an attack' }).click();
+    await expect(page).toHaveURL(/\/demo\/characters\/mirela\/battle$/);
+    await expect(page.getByTestId('battle')).toBeVisible();
+    // With her proficiency: +2 Dexterity and +2 proficiency
+    await expect(page.getByRole('button', { name: /To hit.*\+4/ })).toBeVisible();
+    await expect(page.getByText('Not proficient with this weapon.')).toHaveCount(0);
+  });
+
   test('"Create account" leva ao cadastro sem redirecionar', async ({ page }) => {
     await page.goto('/demo');
     await page.getByRole('banner').getByRole('link', { name: 'Create account' }).click();

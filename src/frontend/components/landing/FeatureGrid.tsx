@@ -9,10 +9,14 @@ export const AVAILABLE_FEATURES = [
   { key: 'sheet', icon: 'Shield' },
   { key: 'calculations', icon: 'Dices' },
   { key: 'combat', icon: 'Heart' },
+  { key: 'battle', icon: 'Crosshair' },
+  { key: 'rolls', icon: 'Dices' },
+  { key: 'dice3d', icon: 'Star' },
   { key: 'magic', icon: 'Sparkles' },
   { key: 'spellbook', icon: 'BookOpen' },
   { key: 'lore', icon: 'Scroll' },
   { key: 'inventory', icon: 'Backpack' },
+  { key: 'homebrew', icon: 'Wand2' },
   { key: 'parties', icon: 'Swords' },
   { key: 'partyChest', icon: 'BookMarked' },
   { key: 'customization', icon: 'Palette' },
@@ -21,10 +25,9 @@ export const AVAILABLE_FEATURES = [
 
 /** On the roadmap, not available yet. */
 export const PLANNED_FEATURES = [
-  { key: 'classes', icon: 'Zap' },
   { key: 'sessions', icon: 'History' },
   { key: 'systems', icon: 'Book' },
-  { key: 'homebrew', icon: 'Wand2' },
+  { key: 'sharing', icon: 'Wand2' },
 ] as const;
 
 type Feature = (typeof AVAILABLE_FEATURES)[number] | (typeof PLANNED_FEATURES)[number];

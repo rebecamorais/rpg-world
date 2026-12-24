@@ -27,6 +27,8 @@ export interface Sheet {
   gear: [id: string, quantity: number][];
   /** Gear ids worn or held: the weapons the Battle shows. */
   equipped?: string[];
+  /** Weapon proficiencies: a demo sheet has no edition, so its class gives none. */
+  weapons?: string[];
   coins: { gp: number; sp: number; cp: number };
 }
 
@@ -269,6 +271,7 @@ export const SHEETS: Record<string, Sheet> = {
       ['explorer-s-pack', 1],
     ],
     equipped: ['scimitar'],
+    weapons: ['scimitar'],
     coins: { gp: 20, sp: 9, cp: 0 },
   },
   ching: {

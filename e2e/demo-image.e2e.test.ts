@@ -30,7 +30,7 @@ test.describe('imagens na demo', () => {
 
   test('amplia a imagem pelo cabeçalho da ficha, sem oferecer ajuste', async ({ page }) => {
     await page.goto('/demo');
-    await (await hydrated(page.getByRole('main').getByRole('link').first())).click();
+    await (await hydrated(page.getByRole('link', { name: /Ada Lovelace/ }).first())).click();
     await expect(page).toHaveURL(/\/demo\/characters\//);
 
     await (await hydrated(page.getByRole('button', { name: 'View image', exact: true }))).click();
