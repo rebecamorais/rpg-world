@@ -114,6 +114,16 @@ Utilizamos **Conventional Commits** para manter um histórico legível:
 - **Código morto**: `npm run knip` acusa arquivos, exports e dependências sem uso (config em `knip.json`) e roda no CI. Exports dos componentes shadcn em `ui/` são ignorados de propósito.
 - **Pipeline**: Antes de submeter um PR, garanta que `npm run test` passe localmente.
 
+### O que rodar, e quando
+
+O rigor é de produção. O que muda é onde cada suíte roda, para não repetir na máquina o que o CI já faz.
+
+- **Durante o trabalho:** typecheck e lint do que mudou, os testes unitários e de integração da área tocada e só os arquivos de E2E do fluxo alterado (`npm run test:e2e -- e2e/<arquivo>.e2e.test.ts`).
+- **Sempre com teste próprio e rigoroso, mesmo numa mudança pequena:** regras de D&D, autenticação, RLS, migrations e integridade dos dados. Nesses casos, rode também a integração relacionada antes de cada commit que mexa neles.
+- **Suíte inteira de E2E e mutação:** no CI do PR e uma vez no fechamento da frente. A visual não roda no CI: rode no fechamento quando a frente muda telas. O CI não roda em PR rascunho: enquanto o PR for rascunho, ele não validou nada.
+- **Não repita localmente** uma suíte inteira que o CI já aprovou no mesmo commit. Se o código mudou, ou se a `main` nova entrou na branch, a aprovação antiga não vale.
+- **Uma falha no CI** se investiga pelo teste que falhou, não rodando tudo de novo.
+
 ---
 
 ## 🤝 6. Processo de Pull Request

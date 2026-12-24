@@ -11,3 +11,5 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 # Índice do projeto
 
 Antes de planejar ou mexer em código, leia [docs/INDEX.md](docs/INDEX.md): onde estão os planos, as specs, as decisões pendentes, as regras do jogo e as regras visuais.
+
+Antes de rodar testes, veja o que rodar durante o trabalho e o que fica para o CI em [CONTRIBUTING.md](CONTRIBUTING.md#o-que-rodar-e-quando).
