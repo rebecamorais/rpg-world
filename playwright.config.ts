@@ -71,6 +71,8 @@ export default defineConfig({
     url: BASE_URL,
     env: appEnv(),
     timeout: 300_000,
-    reuseExistingServer: !isCI,
+    // Never test a server that was already there: it can be another project's or another worktree's
+    // (24/12: baselines came out with another app's login). A taken port stops the run instead
+    reuseExistingServer: false,
   },
 });
