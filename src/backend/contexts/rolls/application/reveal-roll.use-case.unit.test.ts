@@ -15,7 +15,13 @@ const rolled = {
   total: 17,
 };
 
-function setup({ gmId = 'gm' as string | null, now = NOW, visible = true, limit = 60 } = {}) {
+function setup({
+  gmId = 'gm' as string | null,
+  now = NOW,
+  visible = true,
+  limit = 60,
+  limiterNow = Date.now,
+} = {}) {
   const load = vi.fn(
     async () =>
       ({
@@ -27,7 +33,7 @@ function setup({ gmId = 'gm' as string | null, now = NOW, visible = true, limit 
   );
   const publish = vi.fn(async () => true);
   const useCase = new RevealRollUseCase({
-    limiter: new SlidingWindowLimiter({ limit, windowMs: 60_000 }),
+    limiter: new SlidingWindowLimiter({ limit, windowMs: 60_000, now: limiterNow }),
     receipts: new RollReceipts(KEYS, () => now),
     facts: { load },
     publisher: { publish },
@@ -70,9 +76,21 @@ describe('RevealRollUseCase', () => {
     expect(await useCase.execute(asked)).toEqual({ published: false });
   });
 
-  it('conta no limite de uso', async () => {
-    const { useCase } = setup({ limit: 1 });
+  it('conta no limite de uso, e a recusa diz em quantos segundos tentar de novo', async () => {
+    let clock = 0;
+    const { useCase, load } = setup({ limit: 1, limiterNow: () => clock });
     await useCase.execute(asked);
-    await expect(useCase.execute(asked)).rejects.toMatchObject({ code: 'roll_error_rate_limited' });
+    clock = 1_800;
+    const refused = await useCase.execute(asked).catch((error) => error);
+    expect(refused).toMatchObject({ code: 'roll_error_rate_limited' });
+    // 58.2 s left of the one-minute window, in whole seconds, rounded up
+    expect(refused.details).toEqual({ retryAfter: 59 });
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  it('confere o mestre de agora na mesa do recibo, por quem pede', async () => {
+    const { useCase, load } = setup();
+    await useCase.execute(asked);
+    expect(load).toHaveBeenCalledExactlyOnceWith({ actorId: 'gm', partyId: 'x' });
   });
 });
