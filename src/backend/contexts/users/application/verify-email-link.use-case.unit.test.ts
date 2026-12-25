@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import { UserErrorCodes } from '../domain/UserError';
 import { AuthRepository } from '../domain/auth.repo';
 import { RecoveryProofs } from '../domain/recovery-proof';
 import { VerifyEmailLinkUseCase } from './verify-email-link.use-case';
@@ -23,7 +24,7 @@ describe('VerifyEmailLinkUseCase', () => {
     verifyEmailLink.mockClear();
 
     await expect(useCase.execute('', 'recovery')).rejects.toMatchObject({
-      code: 'auth_error_code_required',
+      code: UserErrorCodes.AUTH_CODE_REQUIRED,
     });
     expect(verifyEmailLink).not.toHaveBeenCalled();
   });

@@ -29,12 +29,22 @@ const KINDS = [
   { what: 'revealed', type: 'free', displayTotal: 11, origin: 'party', who: { gm: true } },
 ];
 
-/** Puts rolls in the history of the open page, which has rolled at least once (that made its key). */
-export async function fillRollHistory(page: Page, more = 0) {
+/**
+ * Puts rolls in the history of the open page, which has rolled at least once (that made its key).
+ * The newest is from now; with `steadyTimes`, from the last time the clock read 12:30, so the times
+ * on screen are the same on every run.
+ */
+export async function fillRollHistory(page: Page, more = 0, { steadyTimes = false } = {}) {
   await page.evaluate(
-    ({ kinds, extra }) => {
+    ({ kinds, extra, steady }) => {
       const key = Object.keys(localStorage).find((k) => k.startsWith('rpgworld:rolls:'))!;
-      const now = Date.now();
+      let now = Date.now();
+      if (steady) {
+        const halfPastNoon = new Date(now);
+        halfPastNoon.setHours(12, 30, 0, 0);
+        if (halfPastNoon.getTime() > now) halfPastNoon.setDate(halfPastNoon.getDate() - 1);
+        now = halfPastNoon.getTime();
+      }
       const all = [
         ...kinds,
         ...Array.from({ length: extra }, () => ({
@@ -57,6 +67,6 @@ export async function fillRollHistory(page: Page, more = 0) {
       localStorage.setItem(key, JSON.stringify({ v: 1, entries }));
       window.dispatchEvent(new StorageEvent('storage', { key }));
     },
-    { kinds: KINDS, extra: more },
+    { kinds: KINDS, extra: more, steady: steadyTimes },
   );
 }
