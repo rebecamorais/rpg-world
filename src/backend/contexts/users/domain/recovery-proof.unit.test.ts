@@ -113,8 +113,9 @@ describe('RecoveryProofs', () => {
     expect(proofs.verify(tamper(exp!, mac!), 'user-1', 'session-1', 'v1')).toBe(false);
   });
 
-  // Pins the key derivation (HKDF label and salt) and what is signed: changing any of them
-  // by accident would refuse every link already sent
+  // Pins the key derivation (HKDF label and salt) and what is signed, so neither changes by
+  // accident. A change on purpose is safe: it only refuses the proofs of the last 15 minutes
+  // (whoever is choosing a new password at that moment), and this value is updated with it
   it('assina sempre do mesmo jeito para o mesmo segredo', () => {
     clock = 1_000_000;
 
