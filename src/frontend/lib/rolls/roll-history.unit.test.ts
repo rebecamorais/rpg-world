@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   HISTORY_LIMIT,
   type HistoryEntry,
+  browserStorage,
   clearAllRollStorage,
   clearRollStorage,
   historyKey,
@@ -119,8 +120,8 @@ describe('roll-history', () => {
     const storage = memoryStorage();
     storage.setItem(historyKey('user-1'), '{not json');
     expect(setup(storage).history.read().entries).toEqual([]);
-    storage.setItem(historyKey('user-1'), JSON.stringify({ v: 2, entries: [entry('a', 1)] }));
-    expect(setup(storage).history.read().entries).toEqual([]);
+    storage.setItem(historyKey('user-1'), JSON.stringify({ v: 2, entries: [entry('a', T)] }));
+    expect(setup(storage).history.read()).toEqual({ entries: [], available: true });
     storage.setItem(historyKey('user-1'), JSON.stringify({ v: 1, entries: 'nope' }));
     expect(setup(storage).history.read().entries).toEqual([]);
   });
@@ -145,6 +146,33 @@ describe('roll-history', () => {
     const { history } = setup(full);
     expect(() => history.add(entry('a', 10 * DAY))).not.toThrow();
     expect(history.read().available).toBe(false);
+  });
+
+  it('histórico ainda vazio: disponível, e ler não grava nada', () => {
+    const storage = memoryStorage();
+    const setItem = vi.spyOn(storage, 'setItem');
+    expect(setup(storage).history.read()).toEqual({ entries: [], available: true });
+    expect(setItem).not.toHaveBeenCalled();
+  });
+
+  it('ler só regrava quando alguma entrada saiu', () => {
+    const { history, storage, tick } = setup();
+    history.add(entry('a', T));
+    const setItem = vi.spyOn(storage!, 'setItem');
+    expect(history.read().entries).toHaveLength(1);
+    expect(setItem).not.toHaveBeenCalled();
+
+    tick(7 * DAY + 1);
+    expect(history.read().entries).toEqual([]);
+    expect(setItem).toHaveBeenCalledOnce();
+    expect(storage!.getItem(historyKey('user-1'))).toBe(JSON.stringify({ v: 1, entries: [] }));
+  });
+
+  it('a cópia da mesa chegando de novo troca a anterior', () => {
+    const { history } = setup();
+    history.add(entry('r1', T - 1, { origin: 'party', displayTotal: 10 }));
+    history.add(entry('r1', T - 1, { origin: 'party', displayTotal: 12 }));
+    expect(history.read().entries.map((e) => e.displayTotal)).toEqual([12]);
   });
 
   it('sem localStorage nenhum: indisponível', () => {
@@ -176,6 +204,41 @@ describe('mesa movimentada', () => {
     expect(ids).toHaveLength(HISTORY_LIMIT + 1);
     expect(ids).toContain('waiting');
     expect(ids).not.toContain('shown');
+  });
+});
+
+describe('mesa movimentada, muitas escondidas', () => {
+  it('guarda até 100 escondidas que ainda se revelam além das 100 mais novas; a 101ª sai', () => {
+    const receipt = { token: 'x', until: T + DAY };
+    const storage = memoryStorage();
+    const waiting = Array.from({ length: HISTORY_LIMIT + 1 }, (_, i) =>
+      entry(`w${i}`, T - 1000 - i, { hidden: true, receipt }),
+    );
+    const newest = Array.from({ length: HISTORY_LIMIT }, (_, i) =>
+      entry(`p${i}`, T, { origin: 'party' }),
+    );
+    storage.setItem(
+      historyKey('user-1'),
+      JSON.stringify({ v: 1, entries: [...waiting, ...newest] }),
+    );
+    const ids = setup(storage, T)
+      .history.read()
+      .entries.map(({ id }) => id);
+    expect(ids).toHaveLength(2 * HISTORY_LIMIT);
+    expect(ids).toContain(`w${HISTORY_LIMIT - 1}`);
+    expect(ids).not.toContain(`w${HISTORY_LIMIT}`);
+  });
+});
+
+describe('browserStorage', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('fora do navegador não há storage; no navegador, é o localStorage', () => {
+    vi.stubGlobal('window', undefined);
+    expect(browserStorage()).toBeNull();
+    const local = memoryStorage();
+    vi.stubGlobal('window', { localStorage: local });
+    expect(browserStorage()).toBe(local);
   });
 });
 
