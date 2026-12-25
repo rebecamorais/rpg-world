@@ -41,6 +41,13 @@ describe('npcLabels', () => {
     ]);
   });
 
+  it('número de cinco dígitos ou mais, de um rótulo renomeado à mão, não puxa a contagem', () => {
+    expect(npcLabels('Goblin', ['Goblin 9999'], 1)).toEqual(['Goblin 10000']);
+    expect(npcLabels('Goblin', ['Goblin 10000', 'Goblin 999999999999999999999999'], 1)).toEqual([
+      'Goblin 3',
+    ]);
+  });
+
   it('nome com caractere de expressão regular não quebra a leitura do número', () => {
     expect(npcLabels('Orc (elite)', ['Orc (elite) 5'], 1)).toEqual(['Orc (elite) 6']);
   });
