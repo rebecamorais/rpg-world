@@ -68,10 +68,11 @@ describe('DnD5eCharacter (Domain Entity)', () => {
       initiative: 0,
       hpTemp: 0,
       passivePerception: 10,
-      skills: {},
-      savingThrowProficiencies: {},
       kind: 'pc',
     });
+    // toMatchObject would take any object for `{}`, a filled one included.
+    expect(char.skills).toEqual({});
+    expect(char.savingThrowProficiencies).toEqual({});
     expect(char.lore).toEqual(Lore.empty());
     expect(char.acAutomatic).toBeUndefined();
   });
