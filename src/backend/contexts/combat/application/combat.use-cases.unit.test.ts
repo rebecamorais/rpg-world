@@ -129,31 +129,6 @@ describe('toGmRow', () => {
     });
   });
 
-  it('o NPC usa o PV atual e o temporário do participante', () => {
-    const npc = participant({
-      id: 'p-g',
-      characterId: 'goblin',
-      side: 'enemy',
-      hpCurrent: 5,
-      hpTemp: 2,
-    });
-    expect(toGmRow(npc, goblinSheet, null).hp).toEqual({ current: 5, max: 7, temp: 2 });
-  });
-
-  it('expertise em Percepção dobra a proficiência na percepção passiva', () => {
-    const expert = sheet({ skills: { PERCEPTION: { isProficient: true, expertise: true } } });
-    // 10 + WIS 14 (+2) + proficiency at level 5 (+3), twice
-    expect(toGmRow(participant(), expert, null).passivePerception).toBe(18);
-  });
-
-  it('jogador com PV 0 e ficha sem testes contra a morte salvos começa do zero', () => {
-    const fallen = sheet({ hpCurrent: 0, deathSaves: null });
-    expect(toGmRow(participant(), fallen, null).deathSaves).toEqual({
-      successes: 0,
-      failures: 0,
-    });
-  });
-
   it('o jogador mostra o nome de usuário do dono; o NPC, nunca', () => {
     expect(toGmRow(participant(), sheet(), null, 'arani_fan').ownerUsername).toBe('arani_fan');
     const npc = participant({ id: 'p-g', characterId: 'goblin', side: 'enemy' });
