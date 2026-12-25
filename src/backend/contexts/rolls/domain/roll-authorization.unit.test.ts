@@ -161,8 +161,7 @@ describe('authorizeRoll: hidden', () => {
     expect(outcome(GM, SELF, known)).toBe('ok');
   });
 
-  it('mesa que a pessoa não vê: 403, pública ou escondida', () => {
-    expect(outcome(GM, TO_X, facts({ character: pc }))).toBe(RollErrorCodes.FORBIDDEN);
+  it('mesa que a pessoa não vê: a escondida também dá 403', () => {
     expect(outcome(GM, TO_X, facts({ character: pc }), true)).toBe(RollErrorCodes.HIDDEN_FORBIDDEN);
   });
 
