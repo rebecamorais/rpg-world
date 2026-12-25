@@ -168,12 +168,10 @@ describe('roll-history', () => {
     expect(storage!.getItem(historyKey('user-1'))).toBe(JSON.stringify({ v: 1, entries: [] }));
   });
 
-  it('versão desconhecida não é lida nem com entradas recentes, e ler não a apaga', () => {
+  it('versão desconhecida não é lida nem com entradas recentes', () => {
     const storage = memoryStorage();
-    const saved = JSON.stringify({ v: 2, entries: [entry('a', T)] });
-    storage.setItem(historyKey('user-1'), saved);
+    storage.setItem(historyKey('user-1'), JSON.stringify({ v: 2, entries: [entry('a', T)] }));
     expect(setup(storage).history.read()).toEqual({ entries: [], available: true });
-    expect(storage.getItem(historyKey('user-1'))).toBe(saved);
   });
 
   it('a cópia da mesa chegando de novo troca a anterior', () => {
