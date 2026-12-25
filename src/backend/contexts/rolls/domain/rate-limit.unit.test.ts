@@ -61,8 +61,44 @@ describe('SlidingWindowLimiter', () => {
     expect(limiter.size).toBe(1);
   });
 
+  it('esquece também quem fez o último pedido exatamente uma janela atrás', () => {
+    let now = 0;
+    const limiter = new SlidingWindowLimiter({ limit: 5, windowMs: MINUTE, now: () => now });
+    limiter.take('ana');
+
+    now = MINUTE;
+    limiter.take('caio');
+    expect(limiter.size).toBe(1);
+  });
+
+  it('faz a limpeza uma vez por janela, não a cada pedido', () => {
+    let now = 0;
+    const limiter = new SlidingWindowLimiter({ limit: 5, windowMs: MINUTE, now: () => now });
+    limiter.take('caio');
+    now = 30_000;
+    limiter.take('ana');
+    now = MINUTE;
+    limiter.take('caio');
+    expect(limiter.size).toBe(2);
+
+    // Ana's request left the window, but the last cleanup was 30 s ago: she stays for now
+    now = MINUTE + 30_000;
+    limiter.take('caio');
+    expect(limiter.size).toBe(2);
+
+    // Exactly one window after the last cleanup, the next one runs
+    now = 2 * MINUTE;
+    limiter.take('caio');
+    expect(limiter.size).toBe(1);
+  });
+
   it('recusa configuração sem sentido', () => {
     expect(() => new SlidingWindowLimiter({ limit: 0, windowMs: MINUTE })).toThrow(RangeError);
     expect(() => new SlidingWindowLimiter({ limit: 1, windowMs: 0 })).toThrow(RangeError);
+  });
+
+  it('o erro de configuração diz qual valor veio errado', () => {
+    expect(() => new SlidingWindowLimiter({ limit: 1.5, windowMs: MINUTE })).toThrow('limit 1.5');
+    expect(() => new SlidingWindowLimiter({ limit: 1, windowMs: -1 })).toThrow('windowMs -1');
   });
 });
