@@ -1,6 +1,6 @@
 import { EmailService } from '../../../shared/domain/email.service';
 import { UserError, UserErrorCodes } from '../domain/UserError';
-import { AuthEmailThrottleRepo } from '../domain/auth-email-throttle.repo';
+import { AuthEmailThrottleRepo, sendOrRelease } from '../domain/auth-email-throttle.repo';
 import { AuthRepository } from '../domain/auth.repo';
 
 export class RequestPasswordResetUseCase {
@@ -19,15 +19,17 @@ export class RequestPasswordResetUseCase {
     // sent link, so the form reveals nothing and can't flood an inbox.
     if (!(await this.emailThrottle.claim(email, 'recovery'))) return;
 
-    let resetLink: string;
-    try {
-      resetLink = await this.authRepository.generateRecoveryLink(email, redirectTo);
-    } catch (error) {
-      // Deleted since the claim: the same answer
-      if (error instanceof UserError && error.code === UserErrorCodes.AUTH_USER_NOT_FOUND) return;
-      throw error;
-    }
+    await sendOrRelease(this.emailThrottle, email, 'recovery', async () => {
+      let resetLink: string;
+      try {
+        resetLink = await this.authRepository.generateRecoveryLink(email, redirectTo);
+      } catch (error) {
+        // Deleted since the claim: the same answer
+        if (error instanceof UserError && error.code === UserErrorCodes.AUTH_USER_NOT_FOUND) return;
+        throw error;
+      }
 
-    await this.emailService.sendPasswordResetEmail(email, resetLink, locale);
+      await this.emailService.sendPasswordResetEmail(email, resetLink, locale);
+    });
   }
 }

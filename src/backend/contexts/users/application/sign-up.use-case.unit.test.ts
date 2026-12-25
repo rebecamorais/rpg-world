@@ -30,7 +30,10 @@ function setup({
     sendAccountExistsEmail: vi.fn().mockResolvedValue(undefined),
     sendFinishSignUpEmail: vi.fn().mockResolvedValue(undefined),
   };
-  const throttle = { claim: vi.fn().mockResolvedValue(claimed) };
+  const throttle = {
+    claim: vi.fn().mockResolvedValue(claimed),
+    release: vi.fn().mockResolvedValue(undefined),
+  };
   const useCase = new SignUpUseCase(
     repository as unknown as AuthRepository,
     emailService as unknown as EmailService,
@@ -202,4 +205,40 @@ describe('SignUpUseCase', () => {
       expect(emailService.sendAccountExistsEmail).not.toHaveBeenCalled();
     },
   );
+
+  it('conta nova: a confirmação não sai, devolve a vaga do intervalo e o erro segue', async () => {
+    const { emailService, throttle, useCase } = setup();
+    emailService.sendConfirmationEmail.mockRejectedValue(new Error('smtp down'));
+
+    await expect(useCase.execute('test@example.com', 'Senha123!', REDIRECT, 'pt')).rejects.toThrow(
+      'smtp down',
+    );
+    expect(throttle.release).toHaveBeenCalledWith('test@example.com', 'signup');
+  });
+
+  it('conta que já existe: o aviso ou o link não sai, devolve a vaga do intervalo', async () => {
+    const confirmed = setup({ exists: true });
+    confirmed.emailService.sendAccountExistsEmail.mockRejectedValue(new Error('smtp down'));
+    await expect(
+      confirmed.useCase.execute('existing@example.com', 'Senha123!', REDIRECT, 'pt'),
+    ).rejects.toThrow('smtp down');
+    expect(confirmed.throttle.release).toHaveBeenCalledWith('existing@example.com', 'signup');
+
+    const pending = setup({ exists: true, confirmed: false });
+    pending.repository.generateFinishSignUpLink.mockRejectedValue(new Error('auth down'));
+    await expect(
+      pending.useCase.execute('existing@example.com', 'Senha123!', REDIRECT, 'pt'),
+    ).rejects.toThrow('auth down');
+    expect(pending.throttle.release).toHaveBeenCalledWith('existing@example.com', 'signup');
+  });
+
+  it('o e-mail saiu, ou não houve reserva: nada é devolvido', async () => {
+    const sent = setup();
+    await sent.useCase.execute('test@example.com', 'Senha123!', REDIRECT, 'pt');
+    expect(sent.throttle.release).not.toHaveBeenCalled();
+
+    const refused = setup({ exists: true, claimed: false });
+    await refused.useCase.execute('existing@example.com', 'Senha123!', REDIRECT, 'pt');
+    expect(refused.throttle.release).not.toHaveBeenCalled();
+  });
 });

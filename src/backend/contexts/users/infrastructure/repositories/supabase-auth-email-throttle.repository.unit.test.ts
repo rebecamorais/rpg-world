@@ -35,4 +35,22 @@ describe('SupabaseAuthEmailThrottleRepository', () => {
       'Failed to claim auth e-mail slot: Database unreachable',
     );
   });
+
+  it('devolve a vaga pela função do banco, com o e-mail e o tipo', async () => {
+    const { rpc, repository } = setup({ data: null, error: null });
+
+    await repository.release('hero@example.com', 'recovery');
+    expect(rpc).toHaveBeenCalledWith('release_auth_email', {
+      p_email: 'hero@example.com',
+      p_kind: 'recovery',
+    });
+  });
+
+  it('lança erro se o banco falhar ao devolver a vaga', async () => {
+    const { repository } = setup({ data: null, error: { message: 'Database unreachable' } });
+
+    await expect(repository.release('hero@example.com', 'signup')).rejects.toThrow(
+      'Failed to release auth e-mail slot: Database unreachable',
+    );
+  });
 });

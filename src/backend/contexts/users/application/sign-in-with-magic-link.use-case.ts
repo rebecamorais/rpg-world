@@ -1,6 +1,6 @@
 import { EmailService } from '../../../shared/domain/email.service';
 import { UserError, UserErrorCodes } from '../domain/UserError';
-import { AuthEmailThrottleRepo } from '../domain/auth-email-throttle.repo';
+import { AuthEmailThrottleRepo, sendOrRelease } from '../domain/auth-email-throttle.repo';
 import { AuthRepository } from '../domain/auth.repo';
 
 export class SignInWithMagicLinkUseCase {
@@ -21,6 +21,12 @@ export class SignInWithMagicLinkUseCase {
     // registered nor to flood an inbox. New accounts come from sign-up or Google.
     if (!(await this.emailThrottle.claim(email, 'magiclink'))) return;
 
+    await sendOrRelease(this.emailThrottle, email, 'magiclink', () =>
+      this.send(email, confirmUrl, locale),
+    );
+  }
+
+  private async send(email: string, confirmUrl: string, locale: string): Promise<void> {
     // A magic link would confirm an account someone else may have started with their own
     // password, and leave that password in place. Its owner chooses the password instead
     if (!(await this.authRepository.isEmailConfirmed(email))) {

@@ -18,7 +18,10 @@ const makeEmailService = () =>
   }) satisfies EmailService;
 
 const makeThrottle = (claimed = true) =>
-  ({ claim: vi.fn().mockResolvedValue(claimed) }) satisfies AuthEmailThrottleRepo;
+  ({
+    claim: vi.fn().mockResolvedValue(claimed),
+    release: vi.fn().mockResolvedValue(undefined),
+  }) satisfies AuthEmailThrottleRepo;
 
 describe('RequestPasswordResetUseCase', () => {
   it('envia o link de recuperação', async () => {
@@ -97,5 +100,61 @@ describe('RequestPasswordResetUseCase', () => {
       ).execute('', '/reset', 'pt'),
     ).rejects.toThrow();
     expect(repo.generateRecoveryLink).not.toHaveBeenCalled();
+  });
+
+  it('gerar o link falha: devolve a vaga do intervalo e o erro segue', async () => {
+    const repo = { generateRecoveryLink: vi.fn().mockRejectedValue(new Error('auth down')) };
+    const email = makeEmailService();
+    const throttle = makeThrottle();
+
+    await expect(
+      new RequestPasswordResetUseCase(repo as unknown as AuthRepository, email, throttle).execute(
+        'a@b.co',
+        '/reset',
+        'pt',
+      ),
+    ).rejects.toThrow('auth down');
+    expect(throttle.release).toHaveBeenCalledWith('a@b.co', 'recovery');
+    expect(email.sendPasswordResetEmail).not.toHaveBeenCalled();
+  });
+
+  it('o envio falha: devolve a vaga do intervalo e o erro segue', async () => {
+    const repo = { generateRecoveryLink: vi.fn().mockResolvedValue('http://link') };
+    const email = makeEmailService();
+    email.sendPasswordResetEmail.mockRejectedValue(new Error('smtp down'));
+    const throttle = makeThrottle();
+
+    await expect(
+      new RequestPasswordResetUseCase(repo as unknown as AuthRepository, email, throttle).execute(
+        'a@b.co',
+        '/reset',
+        'pt',
+      ),
+    ).rejects.toThrow('smtp down');
+    expect(throttle.release).toHaveBeenCalledWith('a@b.co', 'recovery');
+  });
+
+  it('o e-mail saiu, ou a conta sumiu depois da reserva: a vaga fica', async () => {
+    const sent = makeThrottle();
+    await new RequestPasswordResetUseCase(
+      {
+        generateRecoveryLink: vi.fn().mockResolvedValue('http://link'),
+      } as unknown as AuthRepository,
+      makeEmailService(),
+      sent,
+    ).execute('a@b.co', '/reset', 'pt');
+    expect(sent.release).not.toHaveBeenCalled();
+
+    const gone = makeThrottle();
+    await new RequestPasswordResetUseCase(
+      {
+        generateRecoveryLink: vi
+          .fn()
+          .mockRejectedValue(new UserError(UserErrorCodes.AUTH_USER_NOT_FOUND)),
+      } as unknown as AuthRepository,
+      makeEmailService(),
+      gone,
+    ).execute('a@b.co', '/reset', 'pt');
+    expect(gone.release).not.toHaveBeenCalled();
   });
 });

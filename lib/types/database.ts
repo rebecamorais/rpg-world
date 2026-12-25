@@ -928,6 +928,7 @@ export type Database = {
       claim_account_deletion_email: { Args: { p_user_id: string }; Returns: boolean };
       claim_account_deletion_password_attempt: { Args: { p_user_id: string }; Returns: boolean };
       claim_auth_email: { Args: { p_email: string; p_kind: string }; Returns: boolean };
+      release_auth_email: { Args: { p_email: string; p_kind: string }; Returns: undefined };
       claim_login_attempt: { Args: { p_email_hash: string; p_ip_hash?: string }; Returns: number };
       claim_party_gm: { Args: { p_party_id: string }; Returns: string };
       duplicate_character: { Args: { p_character_id: string; p_name: string }; Returns: string };
