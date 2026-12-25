@@ -95,6 +95,38 @@ describe('RollTargetsUseCase', () => {
     ]);
   });
 
+  // Not a lasting state (a GM can't be a member), but the two lists are read in parallel: a GM
+  // claim settled between the reads puts the party in both
+  it('dono que é membro e mestre da mesma mesa: ela aparece uma vez só', async () => {
+    const same = await list(OWNER, HERO, {
+      memberOf: { [OWNER]: ['c'] },
+      brought: { [HERO]: ['c'] },
+    });
+    expect(same).toEqual([
+      { partyId: 'c', name: 'Mesa C', gm: true, combat: false, inCombat: false },
+    ]);
+  });
+
+  it('o combate de cada mesa é lido como mestre só onde a pessoa é o mestre', async () => {
+    const asked: [string, string, boolean][] = [];
+    const world = repo({ brought: { [HERO]: ['a', 'c'] } });
+    await new RollTargetsUseCase(
+      {
+        ...world,
+        combatOf: async (partyId, characterId, asGm) => {
+          asked.push([partyId, characterId, asGm]);
+          return world.combatOf(partyId, characterId, asGm);
+        },
+      },
+      new SlidingWindowLimiter({ limit: 120, windowMs: 60_000 }),
+    ).execute({ actorId: OWNER, characterId: HERO });
+
+    expect(asked).toEqual([
+      ['a', HERO, false],
+      ['c', HERO, true],
+    ]);
+  });
+
   it("another member of the same table is never offered the owner's character", async () => {
     const memberOf = { [OWNER]: ['a', 'b'], other: ['a'] };
     expect(await list('other', HERO, { memberOf })).toEqual([]);
