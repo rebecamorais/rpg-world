@@ -75,6 +75,27 @@ describe('SignInWithMagicLinkUseCase', () => {
     expect(emailService.sendMagicLinkEmail).toHaveBeenCalled();
   });
 
+  it.each([
+    ['outro erro de usuário', new UserError(UserErrorCodes.AUTH_PROVIDER_ERROR)],
+    ['uma falha de rede', new Error('connect ECONNREFUSED')],
+    // Only a UserError says "already registered": a look-alike from elsewhere is a failure
+    [
+      'um erro de fora com o mesmo código',
+      Object.assign(new Error('x'), { code: UserErrorCodes.SIGNUP_DUPLICATE_EMAIL }),
+    ],
+  ])(
+    'conta que não confirmou: %s ao gerar o link sobe, e nenhum link de acesso sai',
+    async (_, error) => {
+      const { repository, emailService, useCase } = setup(true, false);
+      repository.generateFinishSignUpLink.mockRejectedValue(error);
+
+      await expect(useCase.execute('pending@example.com', CONFIRM_URL, 'pt')).rejects.toBe(error);
+
+      expect(repository.generateMagicLink).not.toHaveBeenCalled();
+      expect(emailService.sendMagicLinkEmail).not.toHaveBeenCalled();
+    },
+  );
+
   it('responde igual para e-mail desconhecido ou dentro do intervalo, sem gerar link nem mandar e-mail', async () => {
     const { repository, emailService, throttle, useCase } = setup(false);
 

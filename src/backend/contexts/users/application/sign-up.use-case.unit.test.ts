@@ -122,6 +122,26 @@ describe('SignUpUseCase', () => {
     expect(emailService.sendAccountExistsEmail).toHaveBeenCalled();
   });
 
+  it.each([
+    ['outro erro de usuário', new UserError(UserErrorCodes.AUTH_PROVIDER_ERROR)],
+    ['uma falha de rede', new Error('connect ECONNREFUSED')],
+    // Only a UserError says "already registered": a look-alike from elsewhere is a failure
+    [
+      'um erro de fora com o mesmo código',
+      Object.assign(new Error('x'), { code: UserErrorCodes.SIGNUP_DUPLICATE_EMAIL }),
+    ],
+  ])('conta que não confirmou: %s ao gerar o link sobe, e nenhum e-mail sai', async (_, error) => {
+    const { repository, emailService, useCase } = setup({ exists: true, confirmed: false });
+    repository.generateFinishSignUpLink.mockRejectedValue(error);
+
+    await expect(
+      useCase.execute('pending@example.com', 'Password123!', REDIRECT, 'pt'),
+    ).rejects.toBe(error);
+
+    expect(emailService.sendFinishSignUpEmail).not.toHaveBeenCalled();
+    expect(emailService.sendAccountExistsEmail).not.toHaveBeenCalled();
+  });
+
   it('conta nova: sem a reserva do intervalo (outro pedido igual levou), não manda a confirmação', async () => {
     const { emailService, useCase } = setup({ claimed: false });
 

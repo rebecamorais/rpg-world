@@ -19,6 +19,15 @@ describe('VerifyEmailLinkUseCase', () => {
     expect(proofs.verify(recoveryProof, 'user-1', 'session-1', 'v1')).toBe(true);
   });
 
+  it('sem o token do link, recusa antes de perguntar ao Auth', async () => {
+    verifyEmailLink.mockClear();
+
+    await expect(useCase.execute('', 'recovery')).rejects.toMatchObject({
+      code: 'auth_error_code_required',
+    });
+    expect(verifyEmailLink).not.toHaveBeenCalled();
+  });
+
   it.each(['signup', 'magiclink'] as const)('o link %s não deixa prova nenhuma', async (type) => {
     expect(await useCase.execute('hash', type)).toEqual({});
   });
