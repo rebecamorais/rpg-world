@@ -120,8 +120,8 @@ describe('roll-history', () => {
     const storage = memoryStorage();
     storage.setItem(historyKey('user-1'), '{not json');
     expect(setup(storage).history.read().entries).toEqual([]);
-    storage.setItem(historyKey('user-1'), JSON.stringify({ v: 2, entries: [entry('a', 1)] }));
-    expect(setup(storage).history.read().entries).toEqual([]);
+    storage.setItem(historyKey('user-1'), JSON.stringify({ v: 2, entries: [entry('a', T)] }));
+    expect(setup(storage).history.read()).toEqual({ entries: [], available: true });
     storage.setItem(historyKey('user-1'), JSON.stringify({ v: 1, entries: 'nope' }));
     expect(setup(storage).history.read().entries).toEqual([]);
   });
@@ -166,12 +166,6 @@ describe('roll-history', () => {
     expect(history.read().entries).toEqual([]);
     expect(setItem).toHaveBeenCalledOnce();
     expect(storage!.getItem(historyKey('user-1'))).toBe(JSON.stringify({ v: 1, entries: [] }));
-  });
-
-  it('versão desconhecida não é lida nem com entradas recentes', () => {
-    const storage = memoryStorage();
-    storage.setItem(historyKey('user-1'), JSON.stringify({ v: 2, entries: [entry('a', T)] }));
-    expect(setup(storage).history.read()).toEqual({ entries: [], available: true });
   });
 
   it('a cópia da mesa chegando de novo troca a anterior', () => {
