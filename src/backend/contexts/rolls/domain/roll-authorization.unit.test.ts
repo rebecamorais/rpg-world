@@ -153,6 +153,18 @@ describe('authorizeRoll: hidden', () => {
     );
   });
 
+  it('mestre de X com destino self: a mesa nos fatos não libera a escondida', () => {
+    // Hidden is for a roll sent to the party; the party being known is not enough. The route
+    // never loads a party for a self target: this pins the function, not a state it produces
+    const known = facts({ character: npcOfGm, party: partyX(false, true) });
+    expect(outcome(GM, SELF, known, true)).toBe(RollErrorCodes.HIDDEN_FORBIDDEN);
+    expect(outcome(GM, SELF, known)).toBe('ok');
+  });
+
+  it('mesa que a pessoa não vê: a escondida também dá 403', () => {
+    expect(outcome(GM, TO_X, facts({ character: pc }), true)).toBe(RollErrorCodes.HIDDEN_FORBIDDEN);
+  });
+
   it('dona membro ativo, com tudo certo para publicar: 403 com hidden', () => {
     expect(outcome(OWNER, TO_X, facts({ character: pc, party: partyX(true, true) }), true)).toBe(
       RollErrorCodes.HIDDEN_FORBIDDEN,
