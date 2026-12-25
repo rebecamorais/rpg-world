@@ -129,6 +129,31 @@ describe('toGmRow', () => {
     });
   });
 
+  it('o NPC usa o PV atual e o temporário do participante', () => {
+    const npc = participant({
+      id: 'p-g',
+      characterId: 'goblin',
+      side: 'enemy',
+      hpCurrent: 5,
+      hpTemp: 2,
+    });
+    expect(toGmRow(npc, goblinSheet, null).hp).toEqual({ current: 5, max: 7, temp: 2 });
+  });
+
+  it('expertise em Percepção dobra a proficiência na percepção passiva', () => {
+    const expert = sheet({ skills: { PERCEPTION: { isProficient: true, expertise: true } } });
+    // 10 + WIS 14 (+2) + proficiency at level 5 (+3), twice
+    expect(toGmRow(participant(), expert, null).passivePerception).toBe(18);
+  });
+
+  it('jogador com PV 0 e ficha sem testes contra a morte salvos começa do zero', () => {
+    const fallen = sheet({ hpCurrent: 0, deathSaves: null });
+    expect(toGmRow(participant(), fallen, null).deathSaves).toEqual({
+      successes: 0,
+      failures: 0,
+    });
+  });
+
   it('o jogador mostra o nome de usuário do dono; o NPC, nunca', () => {
     expect(toGmRow(participant(), sheet(), null, 'arani_fan').ownerUsername).toBe('arani_fan');
     const npc = participant({ id: 'p-g', characterId: 'goblin', side: 'enemy' });
@@ -553,20 +578,23 @@ describe('GetEncounterUseCase', () => {
 });
 
 describe('AddParticipantUseCase', () => {
-  const withGoblins = (count: number) => {
+  const withGoblins = (count: number, others: ParticipantRecord[] = []) => {
     const repo = makeRepo();
     repo.enemySheet.mockResolvedValue({ name: 'Goblin' });
     repo.findEncounter.mockResolvedValue({
       round: 0,
       currentParticipantId: null,
-      participants: Array.from({ length: count }, (_, i) =>
-        participant({
-          id: `g${i}`,
-          characterId: 'goblin',
-          side: 'enemy',
-          label: `Goblin ${i + 1}`,
-        }),
-      ),
+      participants: [
+        ...others,
+        ...Array.from({ length: count }, (_, i) =>
+          participant({
+            id: `g${i}`,
+            characterId: 'goblin',
+            side: 'enemy',
+            label: `Goblin ${i + 1}`,
+          }),
+        ),
+      ],
     });
     return repo;
   };
@@ -584,10 +612,12 @@ describe('AddParticipantUseCase', () => {
     ]);
   });
 
-  it('um inimigo sozinho fica com o nome da ficha', async () => {
+  it('um inimigo sozinho fica com o nome da ficha e, sem dizer o lado, entra como inimigo', async () => {
     const repo = withGoblins(0);
     await new AddParticipantUseCase(repo).execute('party-1', 'goblin', 1);
-    expect(labels(repo)).toEqual(['Goblin']);
+    expect(repo.addParticipants).toHaveBeenCalledWith('party-1', [
+      { characterId: 'goblin', side: 'enemy', label: 'Goblin' },
+    ]);
   });
 
   it('três inimigos viram "Goblin 1..3"; mais dois depois de três viram "Goblin 4..5"', async () => {
@@ -607,6 +637,18 @@ describe('AddParticipantUseCase', () => {
       { characterId: 'goblin', side: 'ally', label: 'Goblin 1' },
       { characterId: 'goblin', side: 'ally', label: 'Goblin 2' },
     ]);
+  });
+
+  it('um inimigo a mais depois do primeiro é numerado, contando só os da mesma ficha', async () => {
+    // The hero and an orc are in the combat too: they don't count as goblins
+    const repo = withGoblins(1, [
+      participant(),
+      participant({ id: 'o1', characterId: 'orc', side: 'enemy', label: 'Orc' }),
+    ]);
+
+    await new AddParticipantUseCase(repo).execute('party-1', 'goblin', 1);
+
+    expect(labels(repo)).toEqual(['Goblin 2']);
   });
 
   it('personagem fora da mesa que não é ficha npc do mestre é recusado', async () => {
@@ -736,6 +778,31 @@ describe('UpdateParticipantUseCase', () => {
 });
 
 describe('EncounterCommands', () => {
+  it('criar, ordenar, começar e encerrar o turno repassam para o repositório', async () => {
+    const repo = makeRepo();
+    const commands = new EncounterCommands(repo);
+
+    await commands.create('party-1');
+    await commands.setOrder('party-1', ['p2', 'p1']);
+    await commands.start('party-1');
+    await commands.endTurn('party-1', 'p2');
+
+    expect(repo.create).toHaveBeenCalledExactlyOnceWith('party-1');
+    expect(repo.setOrder).toHaveBeenCalledExactlyOnceWith('party-1', ['p2', 'p1']);
+    expect(repo.start).toHaveBeenCalledExactlyOnceWith('party-1');
+    expect(repo.endTurn).toHaveBeenCalledExactlyOnceWith('party-1', 'p2');
+  });
+
+  it('remover um participante e encerrar o combate que existem não dão erro', async () => {
+    const repo = makeRepo();
+    const commands = new EncounterCommands(repo);
+
+    await expect(commands.removeParticipant('party-1', 'p')).resolves.toBeUndefined();
+    await expect(commands.finish('party-1')).resolves.toBeUndefined();
+    expect(repo.removeParticipant).toHaveBeenCalledExactlyOnceWith('party-1', 'p');
+    expect(repo.finish).toHaveBeenCalledExactlyOnceWith('party-1');
+  });
+
   it('remover ou encerrar o que não existe (ou não é do mestre) responde NOT_FOUND', async () => {
     const repo = makeRepo();
     repo.removeParticipant.mockResolvedValue(false);
