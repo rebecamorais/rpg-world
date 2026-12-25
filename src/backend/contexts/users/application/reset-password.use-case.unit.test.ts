@@ -123,15 +123,39 @@ describe('ResetPasswordUseCase', () => {
     expect(sendPasswordChangedEmail).not.toHaveBeenCalled();
   });
 
-  it('a senha já trocada não vira erro se o e-mail falhar', async () => {
+  it('sem senha nova, recusa antes de olhar a sessão', async () => {
     const proof = proofs.issue('user-1', 'session-1', 'v1');
-    sendPasswordChangedEmail.mockRejectedValue(new Error('smtp down'));
-    vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    await expect(useCase.execute({ proof, newPassword: '' }, FORGOT, 'pt')).rejects.toMatchObject({
+      code: UserErrorCodes.UPDATE_PASSWORD_REQUIRED,
+    });
+    expect(getSessionUser).not.toHaveBeenCalled();
+    expect(updatePassword).not.toHaveBeenCalled();
+  });
+
+  it('a mesma senha com uma prova que não se renova: o link venceu, sem prova nova', async () => {
+    const proof = proofs.issue('user-1', 'session-1', 'v1');
+    verifyPassword.mockResolvedValue(true);
+    // The proof ran out between the check and the renewal, while the password was being compared
+    vi.spyOn(proofs, 'renew').mockReturnValueOnce(null);
+
+    await expect(
+      useCase.execute({ proof, newPassword: 'same-secret' }, FORGOT, 'pt'),
+    ).rejects.toMatchObject({ code: UserErrorCodes.AUTH_LINK_EXPIRED });
+    expect(updatePassword).not.toHaveBeenCalled();
+  });
+
+  it('a senha já trocada não vira erro se o e-mail falhar; o registro leva só o nome do erro', async () => {
+    const proof = proofs.issue('user-1', 'session-1', 'v1');
+    sendPasswordChangedEmail.mockRejectedValue(new Error('smtp down for hero@example.com'));
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
 
     await expect(
       useCase.execute({ proof, newPassword: 'new-secret' }, FORGOT, 'pt'),
     ).resolves.toEqual({
       changed: true,
     });
+    // The provider's message may carry the address: only the error's name is logged
+    expect(logged.mock.calls).toEqual([['Failed to send the password changed e-mail:', 'Error']]);
   });
 });
