@@ -201,16 +201,55 @@ describe('Intervalo entre os e-mails de entrada (integração)', () => {
     expect(error).toBeNull();
   });
 
+  it('o envio falha: a vaga volta, e o pedido seguinte manda sem esperar o intervalo', async () => {
+    const { address } = await createAccount('throttle-release', true);
+    const flow = setup();
+    flow.email.sendMagicLinkEmail.mockRejectedValueOnce(new Error('smtp down'));
+
+    await expect(flow.magicLink.execute(address, CONFIRM_URL, 'pt')).rejects.toThrow('smtp down');
+    await flow.magicLink.execute(address, CONFIRM_URL, 'pt');
+    // The second one went out; a third, right after it, is inside the interval again
+    await flow.magicLink.execute(address, CONFIRM_URL, 'pt');
+
+    expect(flow.email.sendMagicLinkEmail).toHaveBeenCalledTimes(2);
+  });
+
+  it('devolver a vaga só tira a daquela conta e daquele tipo, e e-mail sem conta não dá erro', async () => {
+    const { address, userId } = await createAccount('throttle-release-kind', true);
+    const other = await createAccount('throttle-release-other', true);
+    const throttle = new SupabaseAuthEmailThrottleRepository(admin);
+    expect(await throttle.claim(address, 'magiclink')).toBe(true);
+    expect(await throttle.claim(address, 'recovery')).toBe(true);
+    expect(await throttle.claim(other.address, 'magiclink')).toBe(true);
+
+    await throttle.release(address, 'magiclink');
+    await throttle.release(uniqueEmail('nobody'), 'magiclink');
+
+    const { data } = await admin
+      .from('auth_email_throttle')
+      .select('user_id, kind')
+      .in('user_id', [userId, other.userId]);
+    expect(data).toHaveLength(2);
+    expect(data).toEqual(
+      expect.arrayContaining([
+        { user_id: userId, kind: 'recovery' },
+        { user_id: other.userId, kind: 'magiclink' },
+      ]),
+    );
+  });
+
   it('a chave pública não alcança a tabela nem as funções', async () => {
     const anon = SupabaseFactory.createAnon();
 
-    const [claim, confirmed, table] = await Promise.all([
+    const [claim, release, confirmed, table] = await Promise.all([
       anon.rpc('claim_auth_email', { p_email: 'someone@example.com', p_kind: 'magiclink' }),
+      anon.rpc('release_auth_email', { p_email: 'someone@example.com', p_kind: 'magiclink' }),
       anon.rpc('auth_user_email_confirmed', { p_email: 'someone@example.com' }),
       anon.from('auth_email_throttle').select('user_id'),
     ]);
 
     expect(claim.error?.code).toBe(PERMISSION_DENIED);
+    expect(release.error?.code).toBe(PERMISSION_DENIED);
     expect(confirmed.error?.code).toBe(PERMISSION_DENIED);
     expect(table.error?.code).toBe(PERMISSION_DENIED);
   });

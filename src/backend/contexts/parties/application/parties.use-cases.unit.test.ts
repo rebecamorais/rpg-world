@@ -335,6 +335,32 @@ describe('casos de uso das mesas', () => {
       expect(repo.setImage).toHaveBeenCalledWith('p', null);
     });
 
+    it('mesa que não existe responde not found, no envio e na remoção', async () => {
+      repo.findParty.mockResolvedValue(null);
+
+      expect(await codeOf(upload().execute('p', 'gm-1', image()))).toBe(PartyErrorCodes.NOT_FOUND);
+      expect(await codeOf(new RemovePartyImageUseCase(repo).execute('p', 'gm-1'))).toBe(
+        PartyErrorCodes.NOT_FOUND,
+      );
+      expect(storage.upload).not.toHaveBeenCalled();
+      expect(repo.setImage).not.toHaveBeenCalled();
+    });
+
+    it('aceita o arquivo com exatamente o tamanho máximo', async () => {
+      const url = await upload().execute('p', 'gm-1', image('image/webp', 5 * 1024 * 1024));
+
+      expect(repo.setImage).toHaveBeenCalledWith('p', url);
+    });
+
+    it('mesa apagada entre a conferência e a gravação responde not found', async () => {
+      repo.setImage.mockResolvedValue(false);
+
+      expect(await codeOf(upload().execute('p', 'gm-1', image()))).toBe(PartyErrorCodes.NOT_FOUND);
+      expect(await codeOf(new RemovePartyImageUseCase(repo).execute('p', 'gm-1'))).toBe(
+        PartyErrorCodes.NOT_FOUND,
+      );
+    });
+
     it('o card do convite vem do repositório', async () => {
       repo.inviteCard.mockResolvedValue({ name: 'Mesa', imageUrl: null });
       expect(await new GetInviteCardUseCase(repo).execute('c'.repeat(32))).toEqual({

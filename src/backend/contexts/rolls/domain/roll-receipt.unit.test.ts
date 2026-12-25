@@ -82,6 +82,13 @@ describe('RollReceipts', () => {
     (token) => expect(readAs(token)).toBe('roll_error_receipt_invalid'),
   );
 
+  it('um recibo verdadeiro com um pedaço a mais é recusado', () => {
+    const { token } = receipts(`a:${SECRET_A}`).issue(rolled)!;
+    expect(readAs(token)).toMatchObject({ rollId: 'roll-1' });
+    expect(readAs(`${token}.extra`)).toBe('roll_error_receipt_invalid');
+    expect(readAs(`${token}.`)).toBe('roll_error_receipt_invalid');
+  });
+
   it('a known kid with a signature of the wrong length is invalid, not a crypto error', () => {
     expect(readAs(`${encode({ kid: 'a' })}.abc`)).toBe('roll_error_receipt_invalid');
   });
@@ -109,6 +116,9 @@ describe('parseReceiptKeys', () => {
       { kid: 'a', secret: `${SECRET_A}:` },
     ]);
     expect(parseReceiptKeys(undefined)).toEqual([]);
+    expect(parseReceiptKeys('')).toEqual([]);
+    // A variable left with only spaces or a line break is no key, not a broken one
+    expect(parseReceiptKeys('  \n')).toEqual([]);
   });
 
   it.each([

@@ -21,7 +21,10 @@ function setup(claimed: boolean, confirmed = true) {
     sendMagicLinkEmail: vi.fn().mockResolvedValue(undefined),
     sendFinishSignUpEmail: vi.fn().mockResolvedValue(undefined),
   };
-  const throttle = { claim: vi.fn().mockResolvedValue(claimed) };
+  const throttle = {
+    claim: vi.fn().mockResolvedValue(claimed),
+    release: vi.fn().mockResolvedValue(undefined),
+  };
   const useCase = new SignInWithMagicLinkUseCase(
     repository as unknown as AuthRepository,
     emailService as unknown as EmailService,
@@ -113,5 +116,42 @@ describe('SignInWithMagicLinkUseCase', () => {
       'auth_error_signin_magic_link_email_required',
     );
     expect(throttle.claim).not.toHaveBeenCalled();
+  });
+
+  it('gerar o link falha: devolve a vaga do intervalo e o erro segue', async () => {
+    const { repository, emailService, throttle, useCase } = setup(true);
+    repository.generateMagicLink.mockRejectedValue(new Error('auth down'));
+
+    await expect(useCase.execute('hero@example.com', CONFIRM_URL, 'pt')).rejects.toThrow(
+      'auth down',
+    );
+    expect(throttle.release).toHaveBeenCalledWith('hero@example.com', 'magiclink');
+    expect(emailService.sendMagicLinkEmail).not.toHaveBeenCalled();
+  });
+
+  it('o envio falha, para conta confirmada ou não: devolve a vaga do intervalo', async () => {
+    const confirmed = setup(true);
+    confirmed.emailService.sendMagicLinkEmail.mockRejectedValue(new Error('smtp down'));
+    await expect(confirmed.useCase.execute('hero@example.com', CONFIRM_URL, 'pt')).rejects.toThrow(
+      'smtp down',
+    );
+    expect(confirmed.throttle.release).toHaveBeenCalledWith('hero@example.com', 'magiclink');
+
+    const pending = setup(true, false);
+    pending.emailService.sendFinishSignUpEmail.mockRejectedValue(new Error('smtp down'));
+    await expect(pending.useCase.execute('hero@example.com', CONFIRM_URL, 'pt')).rejects.toThrow(
+      'smtp down',
+    );
+    expect(pending.throttle.release).toHaveBeenCalledWith('hero@example.com', 'magiclink');
+  });
+
+  it('o e-mail saiu, ou não houve reserva: nada é devolvido', async () => {
+    const sent = setup(true);
+    await sent.useCase.execute('hero@example.com', CONFIRM_URL, 'pt');
+    expect(sent.throttle.release).not.toHaveBeenCalled();
+
+    const refused = setup(false);
+    await refused.useCase.execute('hero@example.com', CONFIRM_URL, 'pt');
+    expect(refused.throttle.release).not.toHaveBeenCalled();
   });
 });

@@ -19,4 +19,18 @@ export class SupabaseAuthEmailThrottleRepository implements AuthEmailThrottleRep
 
     return data === true;
   }
+
+  async release(email: string, kind: AuthEmailKind): Promise<void> {
+    const { error } = await this.adminClient.rpc('release_auth_email', {
+      p_email: email,
+      p_kind: kind,
+    });
+
+    if (error) {
+      // The code goes along for the log: the message may quote what was sent
+      throw Object.assign(new Error(`Failed to release auth e-mail slot: ${error.message}`), {
+        code: error.code,
+      });
+    }
+  }
 }

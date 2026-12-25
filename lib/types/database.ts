@@ -1047,6 +1047,7 @@ export type Database = {
         Args: { p_user_id: string };
         Returns: undefined;
       };
+      release_auth_email: { Args: { p_email: string; p_kind: string }; Returns: undefined };
       request_party_join: { Args: { p_code: string }; Returns: string };
       set_container_coins_if_unchanged: {
         Args: {

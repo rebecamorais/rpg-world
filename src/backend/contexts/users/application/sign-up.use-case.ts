@@ -1,6 +1,6 @@
 import { EmailService } from '../../../shared/domain/email.service';
 import { UserError, UserErrorCodes } from '../domain/UserError';
-import { AuthEmailThrottleRepo } from '../domain/auth-email-throttle.repo';
+import { AuthEmailThrottleRepo, sendOrRelease } from '../domain/auth-email-throttle.repo';
 import { AuthRepository } from '../domain/auth.repo';
 
 export class SignUpUseCase {
@@ -45,7 +45,9 @@ export class SignUpUseCase {
     // sign-up of the same new e-mail at the same moment reaches the existing-account path instead,
     // which claims the same interval: only one of them sends
     if (!(await this.emailThrottle.claim(email, 'signup'))) return;
-    await this.emailService.sendConfirmationEmail(email, confirmationLink, locale);
+    await sendOrRelease(this.emailThrottle, email, 'signup', () =>
+      this.emailService.sendConfirmationEmail(email, confirmationLink, locale),
+    );
   }
 
   /**
@@ -59,6 +61,12 @@ export class SignUpUseCase {
   private async answerExistingAccount(email: string, confirmUrl: string, locale: string) {
     if (!(await this.emailThrottle.claim(email, 'signup'))) return;
 
+    await sendOrRelease(this.emailThrottle, email, 'signup', () =>
+      this.sendToExistingAccount(email, confirmUrl, locale),
+    );
+  }
+
+  private async sendToExistingAccount(email: string, confirmUrl: string, locale: string) {
     if (!(await this.authRepository.isEmailConfirmed(email))) {
       try {
         const link = await this.authRepository.generateFinishSignUpLink(email, confirmUrl);
