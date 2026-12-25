@@ -51,6 +51,25 @@ describe('CallbackExchangeUseCase', () => {
     expect(mockProfileRepository.create).not.toHaveBeenCalled();
   });
 
+  it('sem usuário depois da troca do código, falha sem tocar em perfil nenhum', async () => {
+    const mockAuthRepository = {
+      exchangeCodeForSession: vi.fn().mockResolvedValue(undefined),
+      getSessionUser: vi.fn().mockResolvedValue(null),
+    } as unknown as AuthRepository;
+    const mockProfileRepository = {
+      getById: vi.fn(),
+      create: vi.fn(),
+    } as unknown as ProfileRepository;
+
+    const useCase = new CallbackExchangeUseCase(mockAuthRepository, mockProfileRepository);
+
+    await expect(useCase.execute('valid-auth-code')).rejects.toThrow(
+      'Failed to retrieve user after callback exchange',
+    );
+    expect(mockProfileRepository.getById).not.toHaveBeenCalled();
+    expect(mockProfileRepository.create).not.toHaveBeenCalled();
+  });
+
   it('deve lançar erro se o código não for preenchido', async () => {
     const mockAuthRepository = {
       exchangeCodeForSession: vi.fn(),

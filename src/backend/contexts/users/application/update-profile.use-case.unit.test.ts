@@ -147,6 +147,14 @@ describe('UpdateProfileUseCase', () => {
       expect(storage.remove).not.toHaveBeenCalled();
     });
 
+    it('não apaga um arquivo da pasta da conta que o envio de avatar não criou', async () => {
+      const { storage, useCase } = setup(`${ASSETS}/avatars/${USER}/photo-v1.png`);
+
+      await useCase.execute({ id: USER, avatarUrl: url('v2') });
+
+      expect(storage.remove).not.toHaveBeenCalled();
+    });
+
     it('recusa o arquivo de outra conta ou de outro site como avatar', async () => {
       const { repository, useCase } = setup(url('v1'));
 
@@ -157,6 +165,8 @@ describe('UpdateProfileUseCase', () => {
         `${ASSETS}/other/x/avatars/${USER}/avatar-v2.png`,
         // Another file of this account's folder that isn't a profile picture
         `${ASSETS}/avatars/${USER}/characters/char-1-v1.webp`,
+        // In this account's folder, but not a file the avatar upload names
+        `${ASSETS}/avatars/${USER}/photo-v2.png`,
       ]) {
         await expect(useCase.execute({ id: USER, avatarUrl })).rejects.toMatchObject({
           code: 'profile_error_avatar_invalid',

@@ -89,8 +89,10 @@ async function battleShots(page: Page, id: string, suffix = '') {
   await page.getByRole('button', { name: /^Stealth .* with advantage$/ }).click();
   await expect(page.getByTestId('roll-total')).toHaveText('17');
   await snap(page, `sheet-battle-result${suffix}`, [page.getByTestId('roll-time')]);
-  // Each kind of roll with its color: a sheet on a phone, beside the buttons on a desktop
-  await fillRollHistory(page);
+  // Each kind of roll with its color: a sheet on a phone, beside the buttons on a desktop.
+  // The same times of day on every run: the mask over each time is as wide as its digits, so with
+  // the hour of the run the shot changed with it.
+  await fillRollHistory(page, 0, { steadyTimes: true });
   const open = page.getByTestId('roll-panel').getByRole('button', { name: 'History' });
   if (await open.isVisible()) await open.click();
   await expect(page.getByTestId('roll-history').getByRole('listitem')).toHaveCount(8);
