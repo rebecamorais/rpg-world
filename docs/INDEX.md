@@ -34,6 +34,7 @@ O CONTRIBUTING (§4) tem o resumo; as regras completas estão nos docs da revis�
 - [principios-de-ux.md](principios-de-ux.md): como a interface se comporta quando a pessoa consulta, joga, edita ou pede ajuda **(dona)**. Vale para todos os sistemas.
 - [componentes-e-design-system.md](revisao-telas/componentes-e-design-system.md): cores, tipografia por papel (`text-label`, `text-caption`, `text-title`…), alinhamento.
 - [acoes-destrutivas.md](revisao-telas/acoes-destrutivas.md): vermelho e confirmação.
+- [componentes-ui.md](componentes-ui.md): catálogo de `src/frontend/components/ui/`, qual peça usar para quê. O `docs-index.unit.test.ts` falha se um arquivo de `ui/` ficar fora dele.
 - Tokens em `app/globals.css` (o escuro é o `:root`, o claro é `[data-theme='light']`). `src/frontend/styles/design-tokens.unit.test.ts` barra cor crua e cor arbitrária nos componentes. Tema claro: [spec](superpowers/specs/2026-11-10-tema-claro-e-contraste-design.md).
 - Grimório (efeitos visuais das magias): [README](grimoire-enchantments/README.md), laboratório em `/dev/grimoire`.
 
@@ -194,4 +195,3 @@ Aprovadas no mapa de classes: 1, 2, 3, 7, 8, 9 e 10 (2026-11-15), 11 e 12 (2026-
 - Não há procedimento escrito para conferir uma regra (qual fonte manda, onde no PDF).
 - O porquê dos dois padrões de edição (seção acima) não está nos docs.
 - As regras de idioma de código, docs e commits são prática, não estão escritas (seção "Idioma de trabalho").
-- `src/frontend/components/ui/` não tem catálogo dos componentes.

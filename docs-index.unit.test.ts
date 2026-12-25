@@ -30,3 +30,32 @@ describe('docs/INDEX.md', () => {
     expect(linked.has(doc)).toBe(true);
   });
 });
+
+/*
+ * docs/componentes-ui.md says which piece of `ui/` to reach for. A component missing from it gets
+ * rebuilt by hand somewhere else, and a row for a deleted file sends the reader nowhere.
+ */
+const UI_DIR = 'src/frontend/components/ui';
+const CATALOG = 'docs/componentes-ui.md';
+const catalog = readFileSync(CATALOG, 'utf8');
+
+const uiFiles = readdirSync(UI_DIR).filter(
+  (name) => name.endsWith('.tsx') && !name.includes('.test.'),
+);
+
+// The first cell of each table row: | `button.tsx` | …
+const catalogued = [...catalog.matchAll(/^\| `([a-z-]+\.tsx)`\s+\|/gm)].map((match) => match[1]);
+
+describe('docs/componentes-ui.md', () => {
+  it.each(uiFiles)('has a row for %s', (file) => {
+    expect(catalogued).toContain(file);
+  });
+
+  it.each(catalogued)('names %s, which exists', (file) => {
+    expect(existsSync(path.join(UI_DIR, file))).toBe(true);
+  });
+
+  it('names each file once', () => {
+    expect(catalogued).toEqual([...new Set(catalogued)]);
+  });
+});
