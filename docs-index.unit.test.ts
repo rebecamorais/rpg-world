@@ -43,19 +43,55 @@ const uiFiles = readdirSync(UI_DIR).filter(
   (name) => name.endsWith('.tsx') && !name.includes('.test.'),
 );
 
-// The first cell of each table row: | `button.tsx` | …
-const catalogued = [...catalog.matchAll(/^\| `([a-z-]+\.tsx)`\s+\|/gm)].map((match) => match[1]);
+// Each table row by its first cell: | `button.tsx` | …
+const rows = new Map<string, string>();
+const catalogued: string[] = [];
+for (const match of catalog.matchAll(/^\| `([a-z0-9-]+\.tsx)`\s+\|.*$/gm)) {
+  catalogued.push(match[1]);
+  rows.set(match[1], match[0]);
+}
+
+// Every file the page names, in a row or in the prose under it.
+const cited = [...new Set([...catalog.matchAll(/`([a-z0-9-]+\.tsx)`/g)].map((match) => match[1]))];
+
+// What a file exports by name: `export function X`, `export const X` and `export { X, Y as Z }`.
+// A component's own `…Props` type stays out: the row names the component.
+function exportedNames(file: string): string[] {
+  const source = readFileSync(path.join(UI_DIR, file), 'utf8');
+  const declared = [
+    ...source.matchAll(/^export (?:async )?(?:function|const|class|type|interface) (\w+)/gm),
+  ].map((match) => match[1]);
+  const listed = [...source.matchAll(/^export (?:type )?\{([^}]*)\}/gm)].flatMap((match) =>
+    match[1]
+      .split(',')
+      .map((name) =>
+        name
+          .trim()
+          .replace(/^type /, '')
+          .split(/\s+as\s+/)
+          .pop(),
+      )
+      .filter((name): name is string => Boolean(name)),
+  );
+  return [...new Set([...declared, ...listed])].filter((name) => !name.endsWith('Props'));
+}
 
 describe('docs/componentes-ui.md', () => {
   it.each(uiFiles)('has a row for %s', (file) => {
     expect(catalogued).toContain(file);
   });
 
-  it.each(catalogued)('names %s, which exists', (file) => {
+  it.each(cited)('names %s, which exists', (file) => {
     expect(existsSync(path.join(UI_DIR, file))).toBe(true);
   });
 
-  it('names each file once', () => {
+  it.each(uiFiles)('lists what %s exports', (file) => {
+    const row = rows.get(file) ?? '';
+    const missing = exportedNames(file).filter((name) => !row.includes(name));
+    expect(missing).toEqual([]);
+  });
+
+  it('gives each file one row', () => {
     expect(catalogued).toEqual([...new Set(catalogued)]);
   });
 });
