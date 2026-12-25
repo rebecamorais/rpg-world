@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { Lore } from '@backend/contexts/lore/domain/Lore';
+
 import { Attributes } from '../value-object/Attributes';
 import { HealthPoints } from '../value-object/HealthPoints';
 import { DnD5eCharacter } from './DnD5eCharacter';
@@ -47,5 +49,51 @@ describe('DnD5eCharacter (Domain Entity)', () => {
     });
 
     expect(char.speed).toBe(9);
+  });
+
+  it('sem os campos opcionais, nasce com os valores padrão', () => {
+    const char = new DnD5eCharacter({
+      id: 'id-1',
+      name: 'Nova',
+      ownerUsername: 'user1',
+      attributes: new Attributes({}),
+      hp: new HealthPoints(1, 1),
+      level: 1,
+    });
+
+    expect(char).toMatchObject({
+      class: '',
+      race: '',
+      ac: 10,
+      initiative: 0,
+      hpTemp: 0,
+      passivePerception: 10,
+      skills: {},
+      savingThrowProficiencies: {},
+      kind: 'pc',
+    });
+    expect(char.lore).toEqual(Lore.empty());
+    expect(char.acAutomatic).toBeUndefined();
+  });
+
+  it('guarda o que foi informado, sem trocar pelo padrão', () => {
+    const lore = new Lore('120');
+    const char = new DnD5eCharacter({
+      id: 'id-1',
+      name: 'Nova',
+      ownerUsername: 'user1',
+      attributes: new Attributes({}),
+      hp: new HealthPoints(1, 1),
+      level: 1,
+      classStr: 'Wizard',
+      race: 'Elf',
+      hpTemp: 5,
+      passivePerception: 14,
+      lore,
+    });
+
+    expect(char).toMatchObject({ class: 'Wizard', race: 'Elf', hpTemp: 5, passivePerception: 14 });
+    expect(char.lore).toBe(lore);
+    expect(char.toJSON()).toMatchObject({ hpTemp: 5, passivePerception: 14, age: '120' });
   });
 });

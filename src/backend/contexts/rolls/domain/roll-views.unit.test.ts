@@ -63,6 +63,15 @@ describe('resposta privada × evento público', () => {
     });
   });
 
+  it('o id do pedido volta na resposta privada e no evento quando veio, e só então', () => {
+    expect(toPrivateRoll({ ...roll, requestId: 'req-1' }, true)).toMatchObject({
+      requestId: 'req-1',
+    });
+    // The party's event carries it too: that is how a tab recognises its own roll
+    expect(toPublicRoll({ ...roll, requestId: 'req-1' })).toMatchObject({ requestId: 'req-1' });
+    expect(toPrivateRoll(roll, true)).not.toHaveProperty('requestId');
+  });
+
   it('o evento público leva só o que a mesa pode ver: nenhum aviso, destino ou hidden', () => {
     const event = toPublicRoll(roll);
     expect(Object.keys(event).sort()).toEqual(
