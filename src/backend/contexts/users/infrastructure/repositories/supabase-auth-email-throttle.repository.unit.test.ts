@@ -5,7 +5,7 @@ import { SupabaseAuthEmailThrottleRepository } from './supabase-auth-email-throt
 
 vi.mock('server-only', () => ({}));
 
-function setup(result: { data: unknown; error: { message: string } | null }) {
+function setup(result: { data: unknown; error: { message: string; code?: string } | null }) {
   const rpc = vi.fn().mockResolvedValue(result);
   const repository = new SupabaseAuthEmailThrottleRepository({ rpc } as unknown as SupabaseClient);
   return { rpc, repository };
@@ -46,11 +46,15 @@ describe('SupabaseAuthEmailThrottleRepository', () => {
     });
   });
 
-  it('lança erro se o banco falhar ao devolver a vaga', async () => {
-    const { repository } = setup({ data: null, error: { message: 'Database unreachable' } });
+  it('lança erro se o banco falhar ao devolver a vaga, com o código do banco', async () => {
+    const { repository } = setup({
+      data: null,
+      error: { message: 'Database unreachable', code: 'PGRST202' },
+    });
 
-    await expect(repository.release('hero@example.com', 'signup')).rejects.toThrow(
-      'Failed to release auth e-mail slot: Database unreachable',
-    );
+    await expect(repository.release('hero@example.com', 'signup')).rejects.toMatchObject({
+      message: 'Failed to release auth e-mail slot: Database unreachable',
+      code: 'PGRST202',
+    });
   });
 });

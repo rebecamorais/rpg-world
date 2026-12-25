@@ -214,17 +214,28 @@ describe('Intervalo entre os e-mails de entrada (integração)', () => {
     expect(flow.email.sendMagicLinkEmail).toHaveBeenCalledTimes(2);
   });
 
-  it('devolver a vaga de um tipo não mexe na do outro, e e-mail sem conta não dá erro', async () => {
+  it('devolver a vaga só tira a daquela conta e daquele tipo, e e-mail sem conta não dá erro', async () => {
     const { address, userId } = await createAccount('throttle-release-kind', true);
+    const other = await createAccount('throttle-release-other', true);
     const throttle = new SupabaseAuthEmailThrottleRepository(admin);
     expect(await throttle.claim(address, 'magiclink')).toBe(true);
     expect(await throttle.claim(address, 'recovery')).toBe(true);
+    expect(await throttle.claim(other.address, 'magiclink')).toBe(true);
 
     await throttle.release(address, 'magiclink');
     await throttle.release(uniqueEmail('nobody'), 'magiclink');
 
-    const { data } = await admin.from('auth_email_throttle').select('kind').eq('user_id', userId);
-    expect(data).toEqual([{ kind: 'recovery' }]);
+    const { data } = await admin
+      .from('auth_email_throttle')
+      .select('user_id, kind')
+      .in('user_id', [userId, other.userId]);
+    expect(data).toHaveLength(2);
+    expect(data).toEqual(
+      expect.arrayContaining([
+        { user_id: userId, kind: 'recovery' },
+        { user_id: other.userId, kind: 'magiclink' },
+      ]),
+    );
   });
 
   it('a chave pública não alcança a tabela nem as funções', async () => {

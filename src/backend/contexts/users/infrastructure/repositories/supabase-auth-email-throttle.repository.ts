@@ -27,7 +27,10 @@ export class SupabaseAuthEmailThrottleRepository implements AuthEmailThrottleRep
     });
 
     if (error) {
-      throw new Error(`Failed to release auth e-mail slot: ${error.message}`);
+      // The code goes along for the log: the message may quote what was sent
+      throw Object.assign(new Error(`Failed to release auth e-mail slot: ${error.message}`), {
+        code: error.code,
+      });
     }
   }
 }
