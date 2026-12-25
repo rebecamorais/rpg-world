@@ -45,6 +45,37 @@ describe('toRolePlayCard', () => {
     expect(card.passiveInsight).toBe(16);
   });
 
+  it('expertise em Percepção dobra a proficiência; sem a marca, Intuição soma uma vez só', () => {
+    const card = toRolePlayCard(
+      roster,
+      {
+        attributes: {},
+        level: 5,
+        skills: {
+          PERCEPTION: { isProficient: true, expertise: true },
+          INSIGHT: { isProficient: true },
+        },
+      },
+      null,
+      null,
+    );
+
+    // 10 + proficiency at level 5 (+3), twice with expertise
+    expect(card.passivePerception).toBe(16);
+    expect(card.passiveInsight).toBe(13);
+  });
+
+  it('tira os espaços em volta do texto da lore; só espaços vira null', () => {
+    const card = toRolePlayCard(
+      roster,
+      { attributes: {}, level: 1, skills: {} },
+      { personalityTraits: '  Curiosa \n', ideals: '   ' },
+      null,
+    );
+
+    expect(card).toMatchObject({ personalityTraits: 'Curiosa', ideals: null });
+  });
+
   it('sem lore, traço, ideal, vínculo e defeito vêm null', () => {
     const card = toRolePlayCard(roster, { attributes: {}, level: 1, skills: {} }, null, null);
 
