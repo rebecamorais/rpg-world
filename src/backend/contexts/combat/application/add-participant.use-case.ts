@@ -1,11 +1,12 @@
 import { CombatError, CombatErrorCodes } from '../domain/CombatError';
 import { NpcSide } from '../domain/Encounter';
+import { npcLabels } from '../domain/npc-labels';
 import { CombatRepo, NewParticipant } from '../domain/repository/combat.repo';
 
 /**
  * Adds a character brought to the party (once), or `count` enemies or allies from one of the GM's
  * npc sheets. A lone one keeps the sheet's name; more are numbered, carrying on from the ones
- * already in the combat ("Goblin 4" after three).
+ * already in the combat ("Goblin 4" after three, also when one of the three was removed).
  */
 export class AddParticipantUseCase {
   constructor(private readonly repository: CombatRepo) {}
@@ -31,11 +32,13 @@ export class AddParticipantUseCase {
     const enemy = await this.repository.enemySheet(characterId);
     if (!enemy) throw new CombatError(CombatErrorCodes.CHARACTER_NOT_ALLOWED);
 
-    const already = encounter.participants.filter((p) => p.characterId === characterId).length;
-    const npcs: NewParticipant[] = Array.from({ length: count }, (_, i) => ({
+    const present = encounter.participants
+      .filter((p) => p.characterId === characterId)
+      .map((p) => p.label);
+    const npcs: NewParticipant[] = npcLabels(enemy.name, present, count).map((label) => ({
       characterId,
       side,
-      label: count === 1 && already === 0 ? enemy.name : `${enemy.name} ${already + i + 1}`,
+      label,
     }));
     return this.repository.addParticipants(partyId, npcs);
   }
