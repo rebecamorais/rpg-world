@@ -96,12 +96,24 @@ describe('UpdatePasswordUseCase', () => {
     expect(sendPasswordChangedEmail).not.toHaveBeenCalled();
   });
 
-  it('o e-mail que falha não faz a troca, já feita, parecer falha', async () => {
-    sendPasswordChangedEmail.mockRejectedValue(new Error('smtp down'));
-    vi.spyOn(console, 'error').mockImplementation(() => {});
+  it('o e-mail que falha não faz a troca, já feita, parecer falha; o registro leva só o nome do erro', async () => {
+    sendPasswordChangedEmail.mockRejectedValue(new Error('smtp down for hero@example.com'));
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
 
     await expect(useCase.execute(INPUT, FORGOT, 'pt')).resolves.toBeUndefined();
     expect(updatePassword).toHaveBeenCalled();
+    // The provider's message may carry the address: only the error's name is logged
+    expect(logged.mock.calls).toEqual([['Failed to send the password changed e-mail:', 'Error']]);
+  });
+
+  it('a contagem de tentativas que não zera não desfaz a troca, e o e-mail sai', async () => {
+    clearPasswordAttempts.mockRejectedValue(new Error('db down'));
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    await expect(useCase.execute(INPUT, FORGOT, 'pt')).resolves.toBeUndefined();
+    expect(clearPasswordAttempts).toHaveBeenCalledWith('user-1');
+    expect(sendPasswordChangedEmail).toHaveBeenCalledWith('hero@example.com', FORGOT, 'pt');
+    expect(logged.mock.calls).toEqual([['Failed to clear password attempts:', 'db down']]);
   });
 
   it('deve lançar erro se a nova senha não for fornecida', async () => {
