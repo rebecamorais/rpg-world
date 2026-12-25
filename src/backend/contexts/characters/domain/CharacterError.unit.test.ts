@@ -10,6 +10,9 @@ describe('CharacterError', () => {
     [CharacterErrorCodes.DELETE_NOT_FOUND, 404],
     [CharacterErrorCodes.GET_NOT_FOUND, 404],
     [CharacterErrorCodes.ACCESS_NOT_FOUND, 404],
+    [CharacterErrorCodes.SPELL_NOT_FOUND, 404],
+    [CharacterErrorCodes.ITEM_NOT_FOUND, 404],
+    [CharacterErrorCodes.CONTAINER_NOT_FOUND, 404],
     [CharacterErrorCodes.UPDATE_UNAUTHORIZED, 403],
     [CharacterErrorCodes.DELETE_UNAUTHORIZED, 403],
     [CharacterErrorCodes.ACCESS_FORBIDDEN, 403],
@@ -17,6 +20,7 @@ describe('CharacterError', () => {
     [CharacterErrorCodes.DOMAIN_HP_MAX_BELOW_ONE, 400],
     [CharacterErrorCodes.CONFLICT, 409],
     [CharacterErrorCodes.NOT_ENOUGH_COINS, 409],
+    [CharacterErrorCodes.COINS_CHANGED, 409],
     [CharacterErrorCodes.ITEM_QUANTITY_CONFLICT, 409],
   ])('%s responde %i', (code, status) => {
     expect(errorToHttp(new CharacterError(code))).toEqual({ status, body: { error: code } });
