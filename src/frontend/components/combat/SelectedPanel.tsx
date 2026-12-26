@@ -31,6 +31,7 @@ export function SelectedPanel({
   onChange,
   onRemove,
   onConditionsChange,
+  onTypingChange,
 }: {
   partyId: string;
   row: GmRow;
@@ -40,6 +41,8 @@ export function SelectedPanel({
   onChange: (patch: ParticipantPatch) => void;
   onRemove: () => void;
   onConditionsChange: (conditions: ActiveCondition[]) => void;
+  /** The focus came to one of the number fields, or left it. */
+  onTypingChange: (typing: boolean) => void;
 }) {
   const t = useTranslations('combat');
   const theme = characterTheme(row.accentColor);
@@ -47,6 +50,11 @@ export function SelectedPanel({
   return (
     <section
       aria-labelledby="combat-selected-name"
+      onFocus={(event) => {
+        const { target } = event;
+        if (target instanceof HTMLInputElement && target.type === 'number') onTypingChange(true);
+      }}
+      onBlur={() => onTypingChange(false)}
       style={{ ...theme.style, '--primary': 'var(--character-fill)' } as CSSProperties}
       className={cn(
         theme.className,

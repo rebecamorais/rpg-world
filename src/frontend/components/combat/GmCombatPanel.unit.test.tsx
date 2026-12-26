@@ -525,6 +525,56 @@ describe('GmCombatPanel', () => {
         screen.getByRole('button', { name: t.detailsOf.replace('{name}', 'Goblin') }),
       ).toHaveAttribute('aria-pressed', 'true');
     });
+
+    const turnOf = (index: number): GmEncounterView => {
+      const view = fight();
+      return { ...view, rows: view.rows.map((row, i) => ({ ...row, isCurrent: i === index })) };
+    };
+    const hpField = (name: string) =>
+      screen.getByRole('spinbutton', { name: t.hpOf.replace('{name}', name) });
+
+    it('o turno passa enquanto o mestre digita os PV: o painel fica, e o número é salvo ao sair', async () => {
+      hook.encounter = turnOf(0);
+      const { rerender } = renderWithProviders(<GmCombatPanel party={party} live />);
+      await userEvent.click(
+        screen.getByRole('button', { name: t.detailsOf.replace('{name}', 'Goblin') }),
+      );
+      await userEvent.clear(hpField('Goblin'));
+      await userEvent.type(hpField('Goblin'), '2');
+
+      hook.encounter = turnOf(2);
+      rerender(<GmCombatPanel party={party} live />);
+      expect(hpField('Goblin')).toHaveValue(2);
+      // Half a number is never sent on its own
+      expect(hook.updateParticipant.mutate).not.toHaveBeenCalled();
+
+      await userEvent.tab();
+      expect(hook.updateParticipant.mutate).toHaveBeenCalledExactlyOnceWith({
+        participantId: 'b',
+        hpCurrent: 2,
+      });
+
+      // Done typing: the next turn takes the panel along again
+      hook.encounter = turnOf(0);
+      rerender(<GmCombatPanel party={party} live />);
+      expect(screen.getByRole('heading', { name: 'Arani' })).toBeInTheDocument();
+    });
+
+    it('também quando ele edita quem tinha a vez, sem ter escolhido ninguém', async () => {
+      hook.encounter = turnOf(1);
+      const { rerender } = renderWithProviders(<GmCombatPanel party={party} live />);
+      await userEvent.clear(hpField('Goblin'));
+      await userEvent.type(hpField('Goblin'), '3');
+
+      hook.encounter = turnOf(2);
+      rerender(<GmCombatPanel party={party} live />);
+      await userEvent.tab();
+
+      expect(hook.updateParticipant.mutate).toHaveBeenCalledExactlyOnceWith({
+        participantId: 'b',
+        hpCurrent: 3,
+      });
+    });
   });
 });
 

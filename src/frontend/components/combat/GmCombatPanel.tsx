@@ -204,12 +204,15 @@ export function GmCombatPanel({ party, live }: { party: PartyView; live: boolean
   const sidePanel = useMediaQuery('(min-width: 1024px)') === true;
   const [picked, setPicked] = useState<string | null>(null);
   const [addingNpc, setAddingNpc] = useState(false);
+  // Whose number the GM is typing in the panel. It saves on leaving the field, and a field that
+  // goes away never does: a turn ended by a player meanwhile keeps the panel there
+  const [typingOn, setTypingOn] = useState<string | null>(null);
   // Like an open row: the GM's pick holds until the turn moves, then the panel follows the turn
   const currentId = encounter?.rows.find((row) => row.isCurrent)?.participantId ?? null;
   const [turnSeen, setTurnSeen] = useState(currentId);
   if (turnSeen !== currentId) {
     setTurnSeen(currentId);
-    setPicked(null);
+    setPicked(typingOn);
   }
   // A removed row leaves with its "Remove", and ending the combat swaps the whole panel: the focus
   // the confirmation gave back would fall to the page's start
@@ -457,6 +460,7 @@ export function GmCombatPanel({ party, live }: { party: PartyView; live: boolean
             partyId={party.id}
             row={selected}
             edition={party.edition}
+            onTypingChange={(typing) => setTypingOn(typing ? selected.participantId : null)}
             {...handlers(selected, rows.indexOf(selected))}
           />
         </div>
