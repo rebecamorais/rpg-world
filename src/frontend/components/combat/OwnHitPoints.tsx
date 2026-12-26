@@ -2,14 +2,21 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 
-import { useQueryClient } from '@tanstack/react-query';
+import { useIsFetching, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 
-import { AdjustHitPoints } from '@frontend/components/character/stats/AdjustHitPoints';
+import {
+  AdjustHitPoints,
+  type HitPointsReread,
+} from '@frontend/components/character/stats/AdjustHitPoints';
 import { Button } from '@frontend/components/ui/button';
 import { HealthBar } from '@frontend/components/ui/health-bar';
 import { AppIcon } from '@frontend/components/ui/icon';
-import { CharacterProvider, useCharacterState } from '@frontend/context/CharacterContext';
+import {
+  CharacterProvider,
+  useCharacterMeta,
+  useCharacterState,
+} from '@frontend/context/CharacterContext';
 import { type SheetSource, SheetSourceContext } from '@frontend/hooks/useSheetSource';
 import { encounterQueryKey } from '@frontend/lib/query-keys';
 import { cn } from '@frontend/lib/utils';
@@ -89,6 +96,7 @@ function AdjustTrigger({
   const tStats = useTranslations('combatStats');
   const queryClient = useQueryClient();
   const { character } = useCharacterState();
+  const { error } = useCharacterMeta();
   const id = character?.id ?? null;
 
   // The combat's numbers changed (a save here, on the sheet's tab or on another device), or the
@@ -105,6 +113,17 @@ function AdjustTrigger({
     seen.current = shown;
     if (before !== shown) void queryClient.invalidateQueries({ queryKey: ['character', id] });
   }, [queryClient, id, shown, cached]);
+
+  // HP are saved as the final number: damage on the old ones would undo what the other device
+  // saved. Read again and still different, it's the combat that is behind, and the sheet is right
+  const isReading = useIsFetching({ queryKey: ['character', id] }) > 0;
+  const reread: HitPointsReread | null =
+    cached !== shown && (isReading || error)
+      ? {
+          error: isReading ? null : error,
+          retry: () => void queryClient.invalidateQueries({ queryKey: ['character', id] }),
+        }
+      : null;
 
   const button = (
     <Button
@@ -123,6 +142,7 @@ function AdjustTrigger({
 
   return (
     <AdjustHitPoints
+      reread={reread}
       // Shown at once: the combat reads the sheet again instead of waiting for the broadcast
       onSaved={() => void queryClient.invalidateQueries({ queryKey: encounterQueryKey(partyId) })}
     >
