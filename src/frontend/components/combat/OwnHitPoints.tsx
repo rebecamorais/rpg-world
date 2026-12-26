@@ -1,15 +1,23 @@
 'use client';
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 
-import { useQueryClient } from '@tanstack/react-query';
+import { useIsFetching, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 
-import { AdjustHitPoints } from '@frontend/components/character/stats/AdjustHitPoints';
+import {
+  AdjustHitPoints,
+  type HitPointsReread,
+} from '@frontend/components/character/stats/AdjustHitPoints';
 import { Button } from '@frontend/components/ui/button';
 import { HealthBar } from '@frontend/components/ui/health-bar';
 import { AppIcon } from '@frontend/components/ui/icon';
-import { CharacterProvider, useCharacterState } from '@frontend/context/CharacterContext';
+import {
+  CharacterProvider,
+  useCharacterMeta,
+  useCharacterState,
+} from '@frontend/context/CharacterContext';
+import { useOnline } from '@frontend/hooks/useOnline';
 import { type SheetSource, SheetSourceContext } from '@frontend/hooks/useSheetSource';
 import { encounterQueryKey } from '@frontend/lib/query-keys';
 import { cn } from '@frontend/lib/utils';
@@ -89,17 +97,45 @@ function AdjustTrigger({
   const tStats = useTranslations('combatStats');
   const queryClient = useQueryClient();
   const { character } = useCharacterState();
+  const { error } = useCharacterMeta();
+  const tErrors = useTranslations('common.errors');
+  const online = useOnline();
   const id = character?.id ?? null;
 
-  // The combat's numbers changed (a save here, on the sheet's tab or on another device): the
-  // sheet behind "Adjust HP" reads them again, so damage applies to the HP on screen
+  // The combat's numbers changed (a save here, on the sheet's tab or on another device), or the
+  // sheet kept in the cache has others to begin with: the sheet behind "Adjust HP" reads them
+  // again, so damage applies to the HP on screen
   const shown = `${hp.current}/${hp.max}/${hp.temp}`;
-  const seen = useRef(shown);
-  useEffect(() => {
-    if (!id || seen.current === shown) return;
+  const cached = character
+    ? `${character.hpCurrent}/${character.hpMax}/${character.hpTemp ?? 0}`
+    : null;
+  const seen = useRef<string | null>(null);
+  // Layout: before the new numbers are on screen, so there is no moment to apply damage to the old
+  useLayoutEffect(() => {
+    if (!id) return;
+    const before = seen.current ?? cached;
     seen.current = shown;
-    void queryClient.invalidateQueries({ queryKey: ['character', id] });
-  }, [queryClient, id, shown]);
+    if (before !== shown) void queryClient.invalidateQueries({ queryKey: ['character', id] });
+  }, [queryClient, id, shown, cached]);
+
+  // HP are saved as the final number: damage on the old ones would undo what the other device
+  // saved. From the invalidation above until a read succeeds, whatever happens to it in between
+  // (offline, a failure, a retry), nothing is applied. Read again and still different, it's the
+  // combat that is behind, and the sheet is right
+  const isOld = useSyncExternalStore(
+    useCallback((onChange) => queryClient.getQueryCache().subscribe(onChange), [queryClient]),
+    () => !!queryClient.getQueryState(['character', id])?.isInvalidated,
+    () => false,
+  );
+  const isReading = useIsFetching({ queryKey: ['character', id] }) > 0;
+  const readError = isReading ? null : error;
+  const reread: HitPointsReread | null =
+    cached !== shown && isOld
+      ? {
+          error: online ? readError : tErrors('common_error_offline'),
+          retry: () => void queryClient.invalidateQueries({ queryKey: ['character', id] }),
+        }
+      : null;
 
   const button = (
     <Button
@@ -118,6 +154,7 @@ function AdjustTrigger({
 
   return (
     <AdjustHitPoints
+      reread={reread}
       // Shown at once: the combat reads the sheet again instead of waiting for the broadcast
       onSaved={() => void queryClient.invalidateQueries({ queryKey: encounterQueryKey(partyId) })}
     >

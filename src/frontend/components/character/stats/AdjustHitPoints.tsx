@@ -43,21 +43,32 @@ const CHANGES: { change: HitPointsChange; label: 'damage' | 'heal' | 'setTempHp'
     { change: 'temp', label: 'setTempHp', tone: '' },
   ];
 
+/** The HP here are known to be old: nothing may be applied to them until they are read again. */
+export interface HitPointsReread {
+  /** Why the last read failed, translated; null while one is on its way. */
+  error: string | null;
+  retry: () => void;
+}
+
 /**
  * "You take 7 damage": one number and one button, saved at once (no save button mid-combat),
  * with an Undo on the toast. `children` is the trigger, a button. `onSaved` runs after each save
  * (and after an Undo), for screens that show the HP from elsewhere (the combat).
  * Opens with the focus in the number; Enter applies the selected change (Damage until another
- * one is used), and a second Enter or click while it saves does nothing.
+ * one is used), and a second Enter or click while it saves does nothing. With `reread`, the number
+ * can be typed but not applied.
  */
 export function AdjustHitPoints({
   children,
   onSaved,
+  reread = null,
 }: {
   children: ReactNode;
   onSaved?: () => void;
+  reread?: HitPointsReread | null;
 }) {
   const t = useTranslations('combatStats');
+  const tCommon = useTranslations('common');
   const character = useLoadedCharacter();
   const { saveNow } = useCharacterActions();
   const hpCeiling = useHpCeiling();
@@ -74,9 +85,11 @@ export function AdjustHitPoints({
   const value = /^\d+$/.test(amount) ? Math.min(Number(amount), SMALLINT_MAX) : null;
   const temp = character.hpTemp ?? 0;
 
+  const rereading = !!reread && !reread.error;
+
   const canApply = (change: HitPointsChange) =>
     // Temporary HP can be set to 0 (to drop them); damage and healing need an amount
-    value !== null && (change === 'temp' || value > 0);
+    !reread && value !== null && (change === 'temp' || value > 0);
 
   const apply = async (change: HitPointsChange) => {
     if (value === null || !canApply(change) || busy.current) return;
@@ -155,6 +168,23 @@ export function AdjustHitPoints({
           {temp > 0 && <span className="text-warning-flare"> (+{temp})</span>}
         </p>
 
+        {reread?.error && (
+          <div role="alert" className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-danger-flare text-sm">{reread.error}</p>
+            <Button
+              variant="outline"
+              className="pointer-coarse:min-h-11"
+              onClick={() => {
+                // The button leaves with the message: the focus goes back to the number
+                field.current?.focus();
+                reread.retry();
+              }}
+            >
+              {tCommon('retry')}
+            </Button>
+          </div>
+        )}
+
         <form onSubmit={submit} className="flex flex-col gap-5">
           <div className="flex flex-col gap-2">
             <label htmlFor="hp-amount" className="text-label text-muted-foreground">
@@ -187,7 +217,7 @@ export function AdjustHitPoints({
                   type="submit"
                   variant="outline"
                   disabled={!canApply(change)}
-                  loading={saving}
+                  loading={saving || rereading}
                   className={cn('h-12 font-semibold ring-2 ring-current/40', tone)}
                 >
                   {t(label)}
@@ -199,7 +229,7 @@ export function AdjustHitPoints({
                   variant="outline"
                   onClick={() => apply(change)}
                   disabled={!canApply(change)}
-                  loading={saving}
+                  loading={saving || rereading}
                   className={cn('h-12 font-semibold', tone)}
                 >
                   {t(label)}

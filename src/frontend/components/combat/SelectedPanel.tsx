@@ -1,6 +1,6 @@
 'use client';
 
-import type { CSSProperties } from 'react';
+import type { CSSProperties, Ref } from 'react';
 
 import { useTranslations } from 'next-intl';
 
@@ -23,6 +23,7 @@ import { OwnerOrSideBadge } from './SideBadge';
  * scrolls.
  */
 export function SelectedPanel({
+  ref,
   partyId,
   row,
   edition,
@@ -31,7 +32,9 @@ export function SelectedPanel({
   onChange,
   onRemove,
   onConditionsChange,
+  onTypingChange,
 }: {
+  ref: Ref<HTMLElement>;
   partyId: string;
   row: GmRow;
   edition: Edition;
@@ -40,13 +43,23 @@ export function SelectedPanel({
   onChange: (patch: ParticipantPatch) => void;
   onRemove: () => void;
   onConditionsChange: (conditions: ActiveCondition[]) => void;
+  /** The focus came to one of the number fields, or left it. */
+  onTypingChange: (typing: boolean) => void;
 }) {
   const t = useTranslations('combat');
   const theme = characterTheme(row.accentColor);
 
   return (
     <section
+      ref={ref}
       aria-labelledby="combat-selected-name"
+      onFocus={(event) => {
+        const { target, currentTarget } = event;
+        // The focus of a dialog opened from here bubbles too, though it is elsewhere in the page
+        if (!currentTarget.contains(target)) return;
+        if (target instanceof HTMLInputElement && target.type === 'number') onTypingChange(true);
+      }}
+      onBlur={() => onTypingChange(false)}
       style={{ ...theme.style, '--primary': 'var(--character-fill)' } as CSSProperties}
       className={cn(
         theme.className,

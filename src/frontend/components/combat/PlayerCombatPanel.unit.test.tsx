@@ -1,7 +1,8 @@
+import { QueryClient } from '@tanstack/react-query';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { messages, renderWithProviders } from '@tests/helpers/render';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { encounterQueryKey } from '@frontend/lib/query-keys';
 
@@ -464,6 +465,28 @@ describe('PlayerCombatPanel: PV dos próprios personagens', () => {
       expect.objectContaining({ changes: { hpCurrent: 10, hpTemp: 0 } }),
     );
     expect(invalidate).toHaveBeenCalledWith({ queryKey: encounterQueryKey('p') });
+  });
+});
+
+describe('PlayerCombatPanel: a ficha guardada e os PV do combate', () => {
+  const show = (current: number) => {
+    const base = view('mine');
+    const [mine, enemy] = base.turns;
+    const vitals = { hp: { current, max: 20, temp: 3 }, ac: 15, speed: 9 };
+    hook.encounter = { ...base, turns: [{ ...mine, characterId: 'c1', vitals }, enemy] };
+    // On the class: the effect runs while rendering, before the test has the client
+    const invalidate = vi.spyOn(QueryClient.prototype, 'invalidateQueries');
+    renderWithProviders(<PlayerCombatPanel partyId="p" edition="2024" live />);
+    return invalidate;
+  };
+  afterEach(() => vi.restoreAllMocks());
+
+  it('a ficha guardada tem outros PV (outro aparelho salvou): é lida de novo ao abrir', () => {
+    expect(show(5)).toHaveBeenCalledWith({ queryKey: ['character', 'c1'] });
+  });
+
+  it('com os mesmos PV, não lê de novo', () => {
+    expect(show(12)).not.toHaveBeenCalled();
   });
 });
 

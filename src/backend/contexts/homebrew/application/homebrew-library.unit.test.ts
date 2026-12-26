@@ -52,6 +52,14 @@ describe('HomebrewLibrary', () => {
     expect(await library([spell]).findOnCharacter('hero', [key])).toEqual([]);
   });
 
+  it('an entry of another game system is not found by key, nor on a sheet', async () => {
+    const key = `dnd5e:homebrew:item:${ITEM_ID}`;
+    const other = library([entry({ system: 'other' })]);
+    expect(await other.findByKeys([key])).toEqual([]);
+    expect(await other.findOnCharacter('hero', [key])).toEqual([]);
+    expect(await library([entry({})]).findByKeys([key])).toEqual([{ id: ITEM_ID, type: 'item' }]);
+  });
+
   it('a stale edit of your own entry answers stale', async () => {
     const edit = library([entry({})]).update('me', ITEM_ID, {
       name: 'y',

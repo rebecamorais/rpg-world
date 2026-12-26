@@ -595,6 +595,38 @@ describe('UpdateCharacterUseCase — campos e dono', () => {
       expect(spy).toHaveBeenCalledTimes(3);
     });
 
+    it('ficha apagada em outro lugar durante o salvamento: não encontrada, sem recriar', async () => {
+      vi.spyOn(repo, 'saveIfUnchanged').mockImplementation(async (character) => {
+        await repo.delete(character.id);
+        return false;
+      });
+      const upsert = vi.spyOn(repo, 'save');
+
+      for (const revision of [0, undefined]) {
+        await repo.delete('char-1');
+        await repo.save(makeCharacter('char-1', 'owner-1'));
+        upsert.mockClear();
+        await expect(save({ ac: 15 }, revision)).rejects.toMatchObject({
+          code: CharacterErrorCodes.UPDATE_NOT_FOUND,
+        });
+        expect(upsert).not.toHaveBeenCalled();
+      }
+    });
+
+    it('ficha apagada depois da última tentativa: não encontrada, e não conflito', async () => {
+      let attempts = 0;
+      vi.spyOn(repo, 'saveIfUnchanged').mockImplementation(async (character) => {
+        attempts += 1;
+        if (attempts === 3) await repo.delete(character.id);
+        return false;
+      });
+
+      await expect(save({ ac: 15 }, 0)).rejects.toMatchObject({
+        code: CharacterErrorCodes.UPDATE_NOT_FOUND,
+      });
+      expect(attempts).toBe(3);
+    });
+
     it('perdendo a corrida sempre, sem revisão (app publicado): grava por cima como antes', async () => {
       vi.spyOn(repo, 'saveIfUnchanged').mockResolvedValue(false);
       const upsert = vi.spyOn(repo, 'save');
@@ -680,6 +712,47 @@ describe('UpdateCharacterUseCase — campos e dono', () => {
       });
     });
   });
+  describe('gasto em jogo (CONC-D1)', () => {
+    const slotsOf = async () => ((await repo.findById('char-1')) as DnD5eCharacter).spellSlots;
+    const spend = (used: number, updates: CharacterUpdates = {}) =>
+      useCase.execute({
+        id: 'char-1',
+        ownerUsername: 'owner-1',
+        updates,
+        play: { spellSlotsUsed: { '1': used } },
+      });
+
+    beforeEach(async () => {
+      await useCase.execute({
+        id: 'char-1',
+        ownerUsername: 'owner-1',
+        updates: { spellSlots: { '1': { max: 2, used: 0 } } },
+      });
+    });
+
+    it('muda só o gasto, por cima do que veio no mesmo salvamento', async () => {
+      await spend(1);
+      expect(await slotsOf()).toEqual({ '1': { max: 2, used: 1 } });
+      await spend(2, { spellSlots: { '1': { max: 4, used: 0 } } });
+      expect(await slotsOf()).toEqual({ '1': { max: 4, used: 2 } });
+    });
+
+    it('o máximo que outro aparelho mudou no meio do salvamento fica', async () => {
+      const saveIfUnchanged = repo.saveIfUnchanged.bind(repo);
+      vi.spyOn(repo, 'saveIfUnchanged')
+        .mockImplementationOnce(async () => {
+          const other = makeCharacter('char-1', 'owner-1');
+          other.spellSlots = { '1': { max: 3, used: 0 } };
+          await repo.save(other);
+          return false;
+        })
+        .mockImplementation(saveIfUnchanged);
+
+      await spend(1);
+      expect(await slotsOf()).toEqual({ '1': { max: 3, used: 1 } });
+    });
+  });
+
   describe('níveis por classe (MULTI-D1)', () => {
     const classLevels = [
       { classId: 'rogue' as const, level: 1 },
