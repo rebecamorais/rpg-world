@@ -4,6 +4,7 @@ import {
   bring,
   characterUrl,
   createCharacter,
+  createEnemySheet,
   createParty,
   expect,
   hydrated,
@@ -52,6 +53,18 @@ async function twinTab(page: Page, id: string) {
     await expect(armorClass(tab)).toHaveValue('10');
   }
   return other;
+}
+
+/** The GM's party with a player who brought Arani, at 20 / 20 HP. */
+async function playerWithArani(page: Page, browser: Parameters<typeof person>[0], label: string) {
+  const { id: partyId, code } = await createParty(page, 'Mesa Disputada');
+  const player = await person(browser, label);
+  const heroId = await createCharacter(player.page, 'Arani');
+  const full = { data: { updates: { hpMax: 20, hpCurrent: 20 } } };
+  expect((await player.page.request.put(`/api/characters/${heroId}`, full)).ok()).toBe(true);
+  await joinParty(page, player.page, player.user.id, partyId, code);
+  await bring(player.page, partyId, [heroId]);
+  return { partyId, heroId, player };
 }
 
 test.describe('escritas concorrentes', () => {
@@ -277,6 +290,127 @@ test.describe('escritas concorrentes', () => {
       await expect(row.getByRole('button', { name: 'Poisoned, condition' })).toBeVisible();
     }
 
+    await player.context.close();
+  });
+
+  test('o mestre digita os PV de um inimigo e a vez passa: o número é salvo nele', async ({
+    page,
+    browser,
+    user: _,
+  }) => {
+    const { partyId, heroId, player } = await playerWithArani(page, browser, 'gm-typing');
+    const goblinId = await createEnemySheet(page, 'Goblin', 30);
+    const base = `/api/parties/${partyId}/encounter`;
+    expect((await page.request.post(base)).status()).toBe(201);
+    await page.request.post(`${base}/participants`, { data: { characterId: heroId } });
+    await page.request.post(`${base}/participants`, { data: { characterId: goblinId, count: 2 } });
+    expect((await page.request.post(`${base}/start`)).status()).toBe(204);
+
+    await page.goto(partyUrl(partyId, '/combat'));
+    await player.page.goto(partyUrl(partyId, '/combat'));
+    const hp = (await openRow(page, 'Goblin 2')).getByLabel("Goblin 2's HP");
+    await hp.fill('1');
+
+    await (await hydrated(player.page.getByRole('button', { name: "End Arani's turn" }))).click();
+    const order = page.getByRole('list', { name: 'Combat order' });
+    await expect(order.locator('[aria-current="true"]')).toContainText('Goblin 1');
+
+    // The panel stayed, with the focus and what was typed: the rest of the number goes in it
+    await expect(hp).toBeFocused();
+    await page.keyboard.type('2');
+    await written(page, '/participants/', 'PATCH', () => hp.blur());
+    await page.reload();
+    await expect(order.getByRole('listitem').filter({ hasText: 'Goblin 2' })).toContainText(
+      '12 / 30',
+    );
+    await expect(order.getByRole('listitem').filter({ hasText: 'Goblin 1' })).toContainText(
+      '30 / 30',
+    );
+    await player.context.close();
+  });
+
+  test('trocar de personagem com a saída falhando no meio: a tela mostra os dois e a troca termina', async ({
+    page,
+    browser,
+    user: _,
+  }) => {
+    const { partyId, heroId, player } = await playerWithArani(page, browser, 'swap');
+    const otherId = await createCharacter(player.page, 'Brisa');
+    await player.page.goto(partyUrl(partyId, '/'));
+    await (
+      await hydrated(player.page.getByRole('button', { name: 'My party membership' }))
+    ).click();
+    const dialog = player.page.getByRole('dialog', { name: 'My party membership' });
+    const arani = dialog.getByRole('checkbox', { name: /Arani/ });
+    const brisa = dialog.getByRole('checkbox', { name: /Brisa/ });
+    await expect(arani).toBeChecked();
+    await brisa.check();
+    await arani.uncheck();
+
+    // What the server leaves when Brisa came in and taking Arani out failed
+    await player.page.route('**/my-characters', async (route) => {
+      await bring(player.page, partyId, [heroId, otherId]);
+      await route.fulfill({ status: 500, json: { error: 'common_error_server' } });
+    });
+    await dialog.getByRole('button', { name: 'Save' }).click();
+    await expect(player.page.locator('[data-sonner-toast]')).toBeVisible();
+    await expect(arani).toBeChecked();
+    await expect(brisa).toBeChecked();
+
+    await player.page.unroute('**/my-characters');
+    await arani.uncheck();
+    await dialog.getByRole('button', { name: 'Save' }).click();
+    await expect(dialog).toBeHidden();
+    const { data } = await adminClient()
+      .from('party_characters')
+      .select('character_id')
+      .eq('party_id', partyId);
+    expect(data).toEqual([{ character_id: otherId }]);
+    await player.context.close();
+  });
+
+  test('Ajustar PV pelo combate com a ficha atrás: o dano espera a leitura e sai dos PV novos', async ({
+    page,
+    browser,
+    user: _,
+  }) => {
+    const { partyId, heroId, player } = await playerWithArani(page, browser, 'old-sheet');
+    const sheet = `/api/characters/${heroId}`;
+    const base = `/api/parties/${partyId}/encounter`;
+    expect((await page.request.post(base)).status()).toBe(201);
+    await page.request.post(`${base}/participants`, { data: { characterId: heroId } });
+    expect((await page.request.post(`${base}/start`)).status()).toBe(204);
+
+    await player.page.goto(partyUrl(partyId, '/combat'));
+    const mine = player.page
+      .getByRole('list', { name: 'Combat order' })
+      .getByRole('listitem')
+      .filter({ hasText: 'Arani' });
+    const adjust = await hydrated(mine.getByRole('button', { name: 'Adjust HP Arani' }));
+    await expect(adjust).toBeEnabled();
+
+    // From here on the sheet takes as long as the test wants to be read
+    let release = () => {};
+    const released = new Promise<void>((resolve) => (release = resolve));
+    await player.page.route(`**${sheet}`, async (route) => {
+      if (route.request().method() === 'GET') await released;
+      await route.continue();
+    });
+    // The person's other device: 20 → 12
+    const update = { data: { updates: { hpCurrent: 12 } } };
+    expect((await player.page.request.put(sheet, update)).ok()).toBe(true);
+    await expect(mine).toContainText('12 / 20');
+
+    await adjust.click();
+    const dialog = player.page.getByRole('dialog', { name: 'Adjust HP' });
+    await dialog.getByLabel('How much?').fill('5');
+    const damage = dialog.getByRole('button', { name: 'Damage' });
+    await expect(damage).toBeDisabled();
+
+    release();
+    await written(player.page, sheet, 'PUT', () => damage.click());
+    await player.page.reload();
+    await expect(mine).toContainText('7 / 20');
     await player.context.close();
   });
 });
