@@ -702,7 +702,7 @@ describe('songOfRest (Canção de Descanso, bardo do SRD 5.1)', () => {
     expect(songOfRest(features, 20)).toEqual({ name: 'name song-of-rest-d12', die: 12 });
   });
 
-  it('com várias classes as características não vêm em ordem de nível: vale o maior dado', () => {
+  it('em qualquer ordem das características, vale o maior dado alcançado', () => {
     const features = named(read('srd-5.1')).reverse();
     expect(songOfRest(features, 9)?.die).toBe(8);
     expect(songOfRest(features, 20)?.die).toBe(12);

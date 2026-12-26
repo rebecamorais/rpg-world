@@ -160,20 +160,24 @@ describe('sheetRoll: ações', () => {
   );
 
   // SRD 5.1 and 5.2.1, Martial Arts: a level 1 Monk feature, so any Monk level gives it
-  it('Monge como segunda classe também tem Artes Marciais; sem Monge entre as classes, não', () => {
-    const staff = `action:gen:${QUARTERSTAFF.key}:melee:attack`;
-    const tagsOf = (...classLevels: { classId: ClassId; level: number }[]) => {
-      const multiclass = sheet({
-        class: classLevels.map(({ classId }) => classId).join(' / '),
-        level: 4,
-        classLevels,
-      });
-      return tags(roll(multiclass, staff, { stacks: equipped(QUARTERSTAFF.key) }).result);
-    };
-    const fighter3 = { classId: 'fighter', level: 3 } as const;
-    expect(tagsOf(fighter3, { classId: 'monk', level: 1 })).toEqual(['PROF 2', 'DEX 3']);
-    expect(tagsOf(fighter3, { classId: 'wizard', level: 1 })).toEqual(['PROF 2', 'STR 0']);
-  });
+  it.each(['2014', '2024'] as const)(
+    '%s: Monge como segunda classe também tem Artes Marciais; sem Monge entre as classes, não',
+    (edition) => {
+      const staff = `action:gen:${QUARTERSTAFF.key}:melee:attack`;
+      const tagsOf = (...classLevels: { classId: ClassId; level: number }[]) => {
+        const multiclass = sheet({
+          edition,
+          class: classLevels.map(({ classId }) => classId).join(' / '),
+          level: 4,
+          classLevels,
+        });
+        return tags(roll(multiclass, staff, { stacks: equipped(QUARTERSTAFF.key) }).result);
+      };
+      const fighter3 = { classId: 'fighter', level: 3 } as const;
+      expect(tagsOf(fighter3, { classId: 'monk', level: 1 })).toEqual(['PROF 2', 'DEX 3']);
+      expect(tagsOf(fighter3, { classId: 'wizard', level: 1 })).toEqual(['PROF 2', 'STR 0']);
+    },
+  );
 
   // docs/INDEX.md: a sheet without edition follows 2014, where a Two-Handed club isn't a monk weapon
   it('monge sem edição segue 2014: DES no bordão, FOR na clava grande', () => {
