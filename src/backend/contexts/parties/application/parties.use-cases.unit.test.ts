@@ -2,7 +2,7 @@ import { imageBlob, textAsImage } from '@tests/helpers/image-blob';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PartySummary } from '../domain/Party';
-import { PartyErrorCodes } from '../domain/PartyError';
+import { PartyError, PartyErrorCodes } from '../domain/PartyError';
 import { PartyPerson, RosterCharacter } from '../domain/PartyView';
 import { PartyRepo } from '../domain/repository/party.repo';
 import { AcceptMemberUseCase } from './accept-member.use-case';
@@ -451,6 +451,16 @@ describe('casos de uso das mesas', () => {
 
       expect(repo.removeCharacters).toHaveBeenCalledWith('p', ['a']);
       expect(repo.addCharacters).toHaveBeenCalledWith('p', ['b']);
+    });
+
+    it('se levar B falha, A continua na mesa (e no combate)', async () => {
+      repo.roster.mockResolvedValue([rosterCharacter('a', 'player-1')]);
+      repo.addCharacters.mockRejectedValue(new PartyError(PartyErrorCodes.CHARACTER_NOT_ALLOWED));
+
+      await expect(
+        new SetMyCharactersUseCase(repo).execute('p', 'player-1', ['b']),
+      ).rejects.toMatchObject({ code: PartyErrorCodes.CHARACTER_NOT_ALLOWED });
+      expect(repo.removeCharacters).not.toHaveBeenCalled();
     });
 
     it('sem mudança não escreve nada', async () => {
