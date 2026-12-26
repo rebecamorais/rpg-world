@@ -75,7 +75,11 @@ export function useHomebrewEditor<T extends Entry>(
         if (form.current === opened) show(null);
       },
       onError: (error: Error) => {
-        if (form.current !== opened) return;
+        if (form.current !== opened) {
+          // The form that would show it is gone
+          toast.error(getErrorMessage(error));
+          return;
+        }
         setServerError(getErrorMessage(error));
         const code = errorCodeOf(error);
         if (target !== 'new' && (code === STALE || code === NOT_FOUND)) {

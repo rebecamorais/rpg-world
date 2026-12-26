@@ -285,6 +285,20 @@ describe('NewCharacterForm', () => {
       ).not.toBeInTheDocument();
     });
 
+    it('se o que a classe dá não carrega, diz isso, e criar continua possível', async () => {
+      get.mockRejectedValue(new Error('down'));
+      renderWithProviders(<NewCharacterForm />);
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+      await pickClass('Bard');
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        messages.proficiencies.classFailed,
+      );
+
+      await createCharacter('Lira');
+      await waitFor(() => expect(push).toHaveBeenCalledWith('/system/dnd5e/character/char-1'));
+    });
+
     it('sem nome não cria, mesmo com as escolhas feitas', async () => {
       renderWithProviders(<NewCharacterForm />);
 
