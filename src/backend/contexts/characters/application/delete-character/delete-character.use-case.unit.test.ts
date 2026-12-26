@@ -90,6 +90,18 @@ describe('DeleteCharacterUseCase ', () => {
     expect(storage.remove).toHaveBeenCalledWith('avatars', 'owner-1/characters/char-1-v1.webp');
   });
 
+  it('se nada foi apagado no banco, as imagens da ficha ficam', async () => {
+    const storage = { remove: vi.fn() };
+    const withStorage = new DeleteCharacterUseCase(repo, storage as unknown as StorageRepository);
+    const char = await repo.findById('char-1');
+    char!.avatarUrl = 'https://images.rpgworldapp.com/avatars/owner-1/characters/char-1-v1.png';
+    await repo.save(char!);
+    vi.spyOn(repo, 'delete').mockResolvedValue(false);
+
+    expect(await withStorage.execute('char-1', 'owner-1')).toBe(false);
+    expect(storage.remove).not.toHaveBeenCalled();
+  });
+
   it('não apaga avatar quem não é o dono', async () => {
     const storage = { remove: vi.fn() };
     const withStorage = new DeleteCharacterUseCase(repo, storage as unknown as StorageRepository);

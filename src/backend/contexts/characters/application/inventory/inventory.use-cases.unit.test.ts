@@ -649,6 +649,35 @@ describe('inventory use cases', () => {
       });
     });
 
+    it('uma equipada de uma pilha: avisa a CA, mesmo que a nova entrada não volte equipada', async () => {
+      repo.find.mockResolvedValue(stored(3, true));
+      repo.setBase.mockResolvedValue({ ...stored(1, false, CHAIN).items[0], id: 'i2' });
+      await choose();
+      expect(announced).toHaveBeenCalledExactlyOnceWith('char-1');
+    });
+
+    it('entrada que não é da ficha responde ITEM_NOT_FOUND, sem mexer nas outras', async () => {
+      repo.find.mockResolvedValue({
+        ...stored(1, false),
+        items: [{ ...stored(1, false).items[0], id: 'other' }],
+      });
+      await expect(choose()).rejects.toMatchObject({
+        message: CharacterErrorCodes.ITEM_NOT_FOUND,
+      });
+      expect(repo.setBase).not.toHaveBeenCalled();
+    });
+
+    it('item que saiu do catálogo não aceita base nenhuma', async () => {
+      repo.find.mockResolvedValue({
+        ...stored(1, false),
+        items: [{ ...stored(1, false).items[0], ref: GONE }],
+      });
+      await expect(choose()).rejects.toMatchObject({
+        message: CharacterErrorCodes.ITEM_BASE_NOT_ALLOWED,
+      });
+      expect(repo.setBase).not.toHaveBeenCalled();
+    });
+
     it('entrada que sumiu no banco responde ITEM_NOT_FOUND', async () => {
       repo.find.mockResolvedValue(stored(1, false));
       repo.setBase.mockResolvedValue(null);
