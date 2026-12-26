@@ -7,9 +7,17 @@ import { evaluate } from '@shared/dice/roll';
 
 import type { WeaponItem } from '../actions/generated-actions';
 import type { SavedAction } from '../actions/saved-actions';
+import type { ClassId } from '../class-match';
 import type { AttributeKey } from '../types';
 import { attackBonus, battleActions, damageText } from './action-roll';
-import { type RollSheet, SheetRollError, rollSheetOf, sheetRoll, sheetRules } from './sheet-roll';
+import {
+  type RollSheet,
+  SheetRollError,
+  checkDisplay,
+  rollSheetOf,
+  sheetRoll,
+  sheetRules,
+} from './sheet-roll';
 
 const classes = getClassCatalog();
 
@@ -42,6 +50,13 @@ const LONGBOW: WeaponItem = {
   versatile: null,
   properties: ['A', 'H', '2H'],
 };
+const GREATCLUB: WeaponItem = {
+  key: 'dnd5e:srd-5.1:item:greatclub',
+  id: 'greatclub',
+  damage: { dice: '1d8', type: 'bludgeoning' },
+  versatile: null,
+  properties: ['2H'],
+};
 const QUARTERSTAFF: WeaponItem = {
   key: 'dnd5e:srd-5.2:item:quarterstaff',
   id: 'quarterstaff',
@@ -58,10 +73,9 @@ const TRINKET: WeaponItem = {
   properties: [],
 };
 const CATALOG = new Map(
-  [DAGGER, LONGSWORD, GREATSWORD_2014, GREATSWORD, LONGBOW, QUARTERSTAFF, TRINKET].map((item) => [
-    item.key,
-    item,
-  ]),
+  [DAGGER, LONGSWORD, GREATSWORD_2014, GREATSWORD, LONGBOW, GREATCLUB, QUARTERSTAFF, TRINKET].map(
+    (item) => [item.key, item],
+  ),
 );
 const items = (ref: string) => CATALOG.get(ref) ?? null;
 
@@ -145,6 +159,39 @@ describe('sheetRoll: ações', () => {
     },
   );
 
+  // SRD 5.1 and 5.2.1, Martial Arts: a level 1 Monk feature, so any Monk level gives it
+  it.each(['2014', '2024'] as const)(
+    '%s: Monge como segunda classe também tem Artes Marciais; sem Monge entre as classes, não',
+    (edition) => {
+      const staff = `action:gen:${QUARTERSTAFF.key}:melee:attack`;
+      const tagsOf = (...classLevels: { classId: ClassId; level: number }[]) => {
+        const multiclass = sheet({
+          edition,
+          class: classLevels.map(({ classId }) => classId).join(' / '),
+          level: 4,
+          classLevels,
+        });
+        return tags(roll(multiclass, staff, { stacks: equipped(QUARTERSTAFF.key) }).result);
+      };
+      const fighter3 = { classId: 'fighter', level: 3 } as const;
+      expect(tagsOf(fighter3, { classId: 'monk', level: 1 })).toEqual(['PROF 2', 'DEX 3']);
+      expect(tagsOf(fighter3, { classId: 'wizard', level: 1 })).toEqual(['PROF 2', 'STR 0']);
+    },
+  );
+
+  // docs/INDEX.md: a sheet without edition follows 2014, where a Two-Handed club isn't a monk weapon
+  it('monge sem edição segue 2014: DES no bordão, FOR na clava grande', () => {
+    const attackOf = (edition: '2024' | undefined, { key }: WeaponItem) => {
+      const what = `action:gen:${key}:melee:attack`;
+      return tags(
+        roll(sheet({ edition, class: 'Monge' }), what, { stacks: equipped(key) }).result,
+      ).at(-1);
+    };
+    expect(attackOf(undefined, QUARTERSTAFF)).toBe('DEX 3');
+    expect(attackOf(undefined, GREATCLUB)).toBe('STR 0');
+    expect(attackOf('2024', GREATCLUB)).toBe('DEX 3');
+  });
+
   it('sem proficiência: sem PROF e com o aviso', () => {
     const { prepared, result } = roll(sheet(), `${dagger}:attack`);
     expect(tags(result)).toEqual(['DEX 3']);
@@ -185,6 +232,20 @@ describe('sheetRoll: ações', () => {
     }
   });
 
+  it('attackBonus de uma ação sem acerto é null, para a Batalha não mostrar número', () => {
+    const burn: SavedAction = {
+      id: 'burn',
+      name: 'Queimar',
+      damage: [{ v: 1, formula: '1d6', type: 'fire' }],
+    };
+    const s = sheet({ actions: [burn] });
+    const rules = sheetRules(s, classes);
+    const sources = { stacks: [], items };
+    const [action] = battleActions(s, rules, sources);
+    expect(action.id).toBe('burn');
+    expect(attackBonus(s, action, rules, sources)).toBeNull();
+  });
+
   it('damageText: os dados e o que a ficha soma; no crítico, só os dados dobram', () => {
     const line = `${dagger}:damage:0`;
     const textOf = (dex: number, critical = false) => {
@@ -211,6 +272,7 @@ describe('sheetRoll: ações', () => {
     };
     expect(textOf('2d6 + 1d8 + 1')).toBe('2d6+1d8+1');
     expect(textOf('2d6 - 1d4 - 3')).toBe('2d6−1d4−3');
+    expect(textOf('-1d4 + 2d6')).toBe('−1d4+2d6');
     expect(textOf('1 + DEX')).toBe('4');
     expect(textOf('1 - 3')).toBe('−2');
   });
@@ -406,6 +468,32 @@ describe('sheetRoll: ações', () => {
     expect(codeOf(() => prepare(sheet(), lost, notEquipped))).toBe('item-not-equipped');
   });
 
+  it('o motivo olha só para a ação e a arma pedidas, não para as outras da ficha', () => {
+    const other: SavedAction = {
+      id: '00000000-0000-4000-8000-000000000006',
+      name: 'Outra ação',
+      itemRef: LONGSWORD.key,
+      attack: { v: 1, formula: '1d20 + 3' },
+    };
+    const withOther = sheet({ actions: [other] });
+    expect(codeOf(() => prepare(withOther, `action:${crypto.randomUUID()}:attack`))).toBe(
+      'unknown-roll',
+    );
+    // A weapon nobody carries and the catalog doesn't know, next to another one put away
+    const unknown = 'action:gen:dnd5e:srd-5.2:item:nope:melee:attack';
+    const putAway = [{ ref: DAGGER.key, equipped: false }];
+    expect(codeOf(() => prepare(sheet(), unknown, putAway))).toBe('unknown-roll');
+  });
+
+  it('duas pilhas da mesma arma: uma equipada basta para a forma perdida ser desconhecida', () => {
+    const stacks = [
+      { ref: DAGGER.key, equipped: true },
+      { ref: DAGGER.key, equipped: false },
+    ];
+    const lost = `action:gen:${DAGGER.key}:ranged:attack`;
+    expect(codeOf(() => prepare(sheet(), lost, stacks))).toBe('unknown-roll');
+  });
+
   it('ação sem acerto: rolar o acerto é desconhecido', () => {
     const fireball: SavedAction = {
       id: '00000000-0000-4000-8000-000000000005',
@@ -425,6 +513,15 @@ describe('rollSheetOf', () => {
     expect(partial.attributes).toEqual({ STR: 10, DEX: 16, CON: 10, INT: 10, WIS: 10, CHA: 10 });
     expect(roll(partial, 'check:STR').result.total).toBe(10);
     expect(roll(partial, 'skill:stealth').result.total).toBe(13);
+  });
+});
+
+describe('checkDisplay', () => {
+  it('um `what` que não é teste, salvaguarda nem perícia é desconhecido', () => {
+    for (const what of ['check:LUCK', 'free:1d20', `${dagger}:attack`]) {
+      expect(codeOf(() => checkDisplay(sheet(), what, { classes }))).toBe('unknown-roll');
+    }
+    expect(checkDisplay(sheet(), 'save:DEX', { classes })).toEqual({ total: 3 });
   });
 });
 

@@ -471,6 +471,10 @@ describe('caixinhas próprias', () => {
     });
   });
 
+  it('sem descrição, a caixinha tem texto vazio', () => {
+    expect(boxes({ [A]: { used: 0, custom: own('Anel') } })[0].description).toBe('');
+  });
+
   it('vêm depois das da classe, na ordem em que foram criadas', () => {
     const state = { [B]: { used: 0, custom: own('Segunda') }, [A]: { used: 0, custom: own('Zê') } };
     expect(boxes(state, content('barbarian', [rage])).map((b) => b.name)).toEqual([
@@ -696,6 +700,12 @@ describe('songOfRest (Canção de Descanso, bardo do SRD 5.1)', () => {
     expect(songOfRest(features, 9)?.die).toBe(8);
     expect(songOfRest(features, 13)?.die).toBe(10);
     expect(songOfRest(features, 20)).toEqual({ name: 'name song-of-rest-d12', die: 12 });
+  });
+
+  it('em qualquer ordem das características, vale o maior dado alcançado', () => {
+    const features = named(read('srd-5.1')).reverse();
+    expect(songOfRest(features, 9)?.die).toBe(8);
+    expect(songOfRest(features, 20)?.die).toBe(12);
   });
 
   it('o bardo do SRD 5.2 não tem Canção de Descanso', () => {
