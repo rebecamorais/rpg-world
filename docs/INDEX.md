@@ -174,6 +174,7 @@ As que têm decisões marcam quem decidiu: **(dona)** é decisão da Rebeca; "de
 - [r2-conteudo-com-manifesto](superpowers/specs/2026-11-28-r2-conteudo-com-manifesto-design.md): manifesto `source.json` por fonte, carregador e catálogo genéricos, NOTICE gerado e #289; só en e pt servidos **(dona)**
 - [rolagens](superpowers/specs/2026-12-05-rolagens-design.md): motor de dados genérico, servidor rola sem gravar, aba Batalha com itens equipados e ações, rolagem escondida do mestre com recibo assinado, histórico no navegador, login e bot do Discord; arquitetura aprovada pela revisão independente e desenho aprovado pela dona em 05/12 (R0 a R5 e R00); a segurança do bot é etapa formal própria antes do bot; implementação depois do conteúdo do SRD **(dona)**
 - [interacao-de-rolagem](superpowers/specs/2026-12-10-interacao-de-rolagem-design.md): do toque ao número, resposta perdida, modo de um uso só e dados 3D opcionais; D1 a D4 **(dona)** em 10/12; histórico em folha no celular, com cor por tipo **(dona)** em 22/12; muda a seção 11 do desenho de rolagens
+- [trava-de-cobertura](superpowers/specs/2026-12-26-trava-de-cobertura-design.md): piso da cobertura total em 87% das linhas (etapa 1) **(dona)** em 26/12; trava do código novo por PR (etapa 2) não aprovada, volta à decisão da dona se aparecer um PR mal testado
 
 ## Decisões pendentes
 

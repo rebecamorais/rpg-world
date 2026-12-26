@@ -42,8 +42,8 @@ export default defineConfig({
       ],
       reporter: ['text-summary', 'html'],
       // Floor about 2 points under the current numbers: CI fails if coverage drops. Raise it as it
-      // grows. Measured on 2026-12-04: lines 87.2, statements 86.6, functions 83.2, branches 85.3.
-      thresholds: { lines: 85, statements: 84, functions: 81, branches: 83 },
+      // grows. Measured on 2026-12-26: lines 89.0, statements 88.3, functions 85.5, branches 87.8.
+      thresholds: { lines: 87, statements: 86, functions: 83, branches: 85 },
     },
     // `.ts` tests run in Node; `.tsx` tests (hooks, contexts, components) run in jsdom.
     projects: [
