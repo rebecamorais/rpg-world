@@ -484,18 +484,19 @@ describe('SpellSearchDialog', () => {
     });
 
     describe('sem conexão', () => {
+      const OFFLINE = messages.common.errors.common_error_offline;
       beforeEach(() => void onlineManager.setOnline(false));
       afterEach(() => void onlineManager.setOnline(true));
 
       it('ao abrir: diz que não carregou, não "nenhuma"; a lista vem quando a conexão volta', async () => {
         renderDialog();
 
-        expect(await screen.findByText(t.loadError)).toBeInTheDocument();
+        expect(await screen.findByText(OFFLINE)).toBeInTheDocument();
         expect(screen.queryByText(t.noSpellsFound)).not.toBeInTheDocument();
 
         act(() => onlineManager.setOnline(true));
         expect(await screen.findByText('Spell 0')).toBeInTheDocument();
-        expect(screen.queryByText(t.loadError)).not.toBeInTheDocument();
+        expect(screen.queryByText(OFFLINE)).not.toBeInTheDocument();
       });
 
       it('ao mudar a busca: não deixa a lista antiga como se fosse a nova', async () => {
@@ -506,10 +507,25 @@ describe('SpellSearchDialog', () => {
 
         await userEvent.type(screen.getByLabelText(t.searchLabel), 'fire');
 
-        expect(await screen.findByText(t.loadError)).toBeInTheDocument();
+        expect(await screen.findByText(OFFLINE)).toBeInTheDocument();
         expect(screen.queryByText('Spell 0')).not.toBeInTheDocument();
         expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
         expect(screen.getByRole('status')).toBeEmptyDOMElement();
+      });
+
+      it('numa página ainda não lida, dá para voltar às que já foram', async () => {
+        onlineManager.setOnline(true);
+        renderDialog();
+        await screen.findByText('Spell 0');
+        act(() => onlineManager.setOnline(false));
+
+        await userEvent.click(screen.getByRole('button', { name: 'Page 3' }));
+        expect(await screen.findByText(OFFLINE)).toBeInTheDocument();
+        expect(screen.queryByText(/of 30 spells/)).not.toBeInTheDocument();
+
+        await userEvent.click(screen.getByRole('button', { name: 'Page 1' }));
+        expect(await screen.findByText('Spell 0')).toBeInTheDocument();
+        expect(screen.getByText('1–12 of 30 spells')).toBeInTheDocument();
       });
     });
 

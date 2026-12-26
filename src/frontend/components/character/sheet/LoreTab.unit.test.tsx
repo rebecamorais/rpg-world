@@ -91,6 +91,7 @@ describe('LoreTab', () => {
     query.value = { error: null, isFetching: false, isPaused: true };
     renderLore();
     expect(screen.getByRole('alert')).toHaveTextContent(messages.characters.loreLoadError);
+    expect(screen.getByRole('alert')).toHaveTextContent(t.errors.common_error_offline);
   });
 
   it('sem conexão com a narrativa já lida, ela fica', () => {

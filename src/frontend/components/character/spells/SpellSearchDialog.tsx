@@ -84,6 +84,7 @@ export default function SpellSearchDialog({
   const t = useTranslations('spellsDrawer');
   const tCharacters = useTranslations('characters');
   const tSpellsData = useTranslations('spellsData');
+  const tCommon = useTranslations('common');
   const tConditions = useTranslations('conditions');
   const tHomebrew = useTranslations('homebrew');
   const { list: conditions } = useConditions();
@@ -190,7 +191,8 @@ export default function SpellSearchDialog({
   // `totalItems` is still the old search's while a new one loads (`isPlaceholderData`)
   const spells = paginatedSpells?.data || [];
   const totalItems = paginatedSpells?.total || 0;
-  const totalPages = srdFailed ? 0 : Math.ceil(totalItems / PAGE_SIZE);
+  // Offline on a later page, the pages stay: the way back to the ones already read
+  const totalPages = srdFailed && page === 0 ? 0 : Math.ceil(totalItems / PAGE_SIZE);
 
   const learnedSet = useMemo(() => new Set(learnedSpells), [learnedSpells]);
 
@@ -487,7 +489,8 @@ export default function SpellSearchDialog({
           ) : srdFailed ? (
             <div className="flex flex-col items-start gap-3">
               <p role="alert" className="text-danger-flare text-sm">
-                {t('loadError')}
+                {/* Offline a retry waits for the connection too: say why */}
+                {isPaused ? tCommon('errors.common_error_offline') : t('loadError')}
               </p>
               <Button variant="outline" className="pointer-coarse:h-11" onClick={() => retrySrd()}>
                 {t('retry')}
@@ -529,11 +532,12 @@ export default function SpellSearchDialog({
         {totalPages > 1 && (
           <footer className="border-border bg-muted/50 flex flex-wrap items-center justify-between gap-2 border-t p-4">
             <p className="text-muted-foreground text-xs font-medium">
-              {t('pagination', {
-                from: page * PAGE_SIZE + 1,
-                to: page * PAGE_SIZE + spells.length,
-                total: totalItems,
-              })}
+              {!srdFailed &&
+                t('pagination', {
+                  from: page * PAGE_SIZE + 1,
+                  to: page * PAGE_SIZE + spells.length,
+                  total: totalItems,
+                })}
             </p>
 
             <nav aria-label={t('paginationLabel')} className="flex flex-wrap items-center gap-2">

@@ -145,6 +145,8 @@ export function LoreTab() {
         ) : load.failed ? (
           <ErrorState
             title={t('loreLoadError')}
+            // Offline the retry waits for the connection, with nothing to see: say why
+            description={isPaused ? tCommon('errors.common_error_offline') : undefined}
             action={
               <Button
                 variant="outline"
