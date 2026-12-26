@@ -97,11 +97,12 @@ test('a narrativa que não carrega não esconde as proficiências, e tentar de n
   page,
   user: _,
 }) => {
-  await page.route('**/lore', (route) =>
-    route.request().resourceType() === 'fetch'
-      ? route.fulfill({ status: 404, json: {} })
-      : route.continue(),
-  );
+  let held = Promise.resolve();
+  await page.route('**/lore', async (route) => {
+    if (route.request().resourceType() !== 'fetch') return route.continue();
+    await held;
+    return route.fulfill({ status: 404, json: {} });
+  });
   await sheetWith(page, DRUID);
   await expect(page.getByText('The character’s lore couldn’t be loaded.')).toBeVisible();
   await editProficiencies(page);
@@ -109,9 +110,14 @@ test('a narrativa que não carrega não esconde as proficiências, e tentar de n
   await done(page);
   await save(page);
 
-  // Failing again, the button keeps the focus; the lore, once there, takes it
+  // Failing again, the button keeps the focus; the lore, once there, takes it. The answer is held
+  // until the button says it is loading: while it is, the button ignores a second press
+  let answer = () => {};
+  held = new Promise((resolve) => (answer = resolve));
   const retry = page.getByRole('button', { name: 'Try again' });
   await retry.press('Enter');
+  await expect(page.getByRole('button', { name: 'Loading…' })).toBeFocused();
+  answer();
   await expect(retry).toBeFocused();
   await page.unroute('**/lore');
   await retry.press('Enter');

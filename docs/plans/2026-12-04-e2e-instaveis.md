@@ -145,3 +145,21 @@ Visto como uma falha de `language.e2e.test.ts:30` na #414: o "15" digitado no ca
 - **Causa (reproduzida):** é a mesma animação do caso de 19/12. Para alcançar o botão, o Playwright rola por dentro a caixa do texto ainda meio fechada. Ao crescer, a caixa desfaz essa rolagem e o botão desce até uns 300 px em 200 ms. Se ele sai de baixo do mouse entre o `mousedown` e o `mouseup`, o navegador entrega o `click` ao card, não ao botão. É corrida do teste: uma pessoa não alcança o botão antes de o card abrir.
 - **Correção:** `cardOpened(card)`, em `e2e/support/fixtures.ts`, espera o botão virar "Collapse" e as transições do card terminarem. Os dois testes que tocam dentro do card recém-aberto a usam.
 - **Medida:** com a animação 10 vezes mais lenta e 400 ms entre apertar e soltar o mouse, o diálogo não abriu em 12 de 32 tentativas sem a espera e em 0 de 32 com ela. Em velocidade normal a falha não se repetiu na máquina local. O trace do CI não foi aberto: o sintoma é o mesmo, mas a ligação com aquela falha é por dedução.
+
+## O perfil que nascia vazio (26/12)
+
+`profile.e2e.test.ts` ("username de outra pessoa mostra a mensagem certa") falhou uma vez na noite de 25/12, numa branch que só mudava testes unitários. **Era um defeito do app.**
+
+- **O que o trace mostrou:** o campo Username terminou com `ladino_noturno_5650hero_0e2d4aff`, o username salvo e o digitado juntos, e o formulário recusou por passar de 30 caracteres.
+- **Causa:** o layout já entrega o perfil pronto, mas o `ProfileForm` começava com os campos vazios e só os preenchia num efeito, depois de aparecerem na página. O que entrava nesse meio se juntava ao username salvo. Quem abria a página também via os campos vazios por um instante.
+- **Correção:** os campos só montam com o perfil em mãos e já começam com ele (`ProfileFields`). Um teste unitário lê os campos antes de qualquer efeito: vazios antes, preenchidos agora. O e2e não mudou.
+- Nenhum outro formulário do app preenche os campos num efeito depois de montar (busca por `reset` e `set…` dentro de `useEffect`).
+
+## "Tentar de novo" antes da resposta (26/12)
+
+`proficiencies.mobile.e2e.test.ts` ("a narrativa que não carrega não esconde as proficiências…") falhou uma vez na mesma noite. **É corrida do teste.**
+
+- **O que o trace mostrou:** o segundo Enter em "Tentar de novo" saiu 17 ms depois do primeiro, com a busca do primeiro ainda no ar. O botão ignora um toque enquanto carrega, de propósito, então a narrativa nunca foi pedida de novo.
+- **Correção:** o teste segura a resposta, espera o botão dizer "Carregando…" (e conferir que ele mantém o foco), solta a resposta e só então tenta de novo. Sem espera fixa.
+
+A falha de `homebrew-armor.e2e.test.ts:61` (24/12: o campo CA base ficou vazio depois de preenchido) continua sem causa: não se repetiu em mais de mil preenchimentos locais.
