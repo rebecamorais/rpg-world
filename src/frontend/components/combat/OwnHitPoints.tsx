@@ -91,15 +91,20 @@ function AdjustTrigger({
   const { character } = useCharacterState();
   const id = character?.id ?? null;
 
-  // The combat's numbers changed (a save here, on the sheet's tab or on another device): the
-  // sheet behind "Adjust HP" reads them again, so damage applies to the HP on screen
+  // The combat's numbers changed (a save here, on the sheet's tab or on another device), or the
+  // sheet kept in the cache has others to begin with: the sheet behind "Adjust HP" reads them
+  // again, so damage applies to the HP on screen
   const shown = `${hp.current}/${hp.max}/${hp.temp}`;
-  const seen = useRef(shown);
+  const cached = character
+    ? `${character.hpCurrent}/${character.hpMax}/${character.hpTemp ?? 0}`
+    : null;
+  const seen = useRef<string | null>(null);
   useEffect(() => {
-    if (!id || seen.current === shown) return;
+    if (!id) return;
+    const before = seen.current ?? cached;
     seen.current = shown;
-    void queryClient.invalidateQueries({ queryKey: ['character', id] });
-  }, [queryClient, id, shown]);
+    if (before !== shown) void queryClient.invalidateQueries({ queryKey: ['character', id] });
+  }, [queryClient, id, shown, cached]);
 
   const button = (
     <Button
