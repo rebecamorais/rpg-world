@@ -89,6 +89,10 @@ export function isProficientWith(
   if (!entry) return false;
   const has = (id: string) => weaponProficiencies.includes(id);
   if (has(entry.category) || has(itemId) || (entry.base && has(entry.base))) return true;
+  // The only weapon whose text names a second one: longswords or shortswords, in both editions
+  if (itemId === 'sun-blade' && isProficientWith('shortsword', ['F', 'L'], weaponProficiencies)) {
+    return true;
+  }
   if (entry.category !== 'martial') return false;
   return (
     (has('martial-light') && isMartialWith(properties, ['L'])) ||

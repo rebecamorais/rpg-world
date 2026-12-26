@@ -84,6 +84,7 @@ export default function SpellSearchDialog({
   const t = useTranslations('spellsDrawer');
   const tCharacters = useTranslations('characters');
   const tSpellsData = useTranslations('spellsData');
+  const tCommon = useTranslations('common');
   const tConditions = useTranslations('conditions');
   const tHomebrew = useTranslations('homebrew');
   const { list: conditions } = useConditions();
@@ -148,7 +149,8 @@ export default function SpellSearchDialog({
     data: paginatedSpells,
     isLoading,
     isPlaceholderData,
-    isError: srdFailed,
+    isPaused,
+    isError,
     refetch: retrySrd,
   } = useSpells({
     page,
@@ -161,6 +163,11 @@ export default function SpellSearchDialog({
     edition: filters.edition,
     condition: filters.condition,
   });
+
+  // Offline the search waits for the connection: that isn't "none found", and the list still there
+  // belongs to the search before
+  const srdFailed = isError || (isPaused && (!paginatedSpells || isPlaceholderData));
+  const searching = isLoading || (isPlaceholderData && !srdFailed);
 
   // The person's own spells, filtered here by the same filters (a few hundred at most). M2: a class
   // filter shows only the spells their author put on that class's list; one without classes shows
@@ -184,7 +191,8 @@ export default function SpellSearchDialog({
   // `totalItems` is still the old search's while a new one loads (`isPlaceholderData`)
   const spells = paginatedSpells?.data || [];
   const totalItems = paginatedSpells?.total || 0;
-  const totalPages = Math.ceil(totalItems / PAGE_SIZE);
+  // Offline on a later page, the pages stay: the way back to the ones already read
+  const totalPages = srdFailed && page === 0 ? 0 : Math.ceil(totalItems / PAGE_SIZE);
 
   const learnedSet = useMemo(() => new Set(learnedSpells), [learnedSpells]);
 
@@ -419,7 +427,7 @@ export default function SpellSearchDialog({
         <p role="status" className="sr-only">
           {srdFailed
             ? ''
-            : isLoading || isPlaceholderData
+            : searching
               ? t('loading')
               : homebrewMatches.length > 0
                 ? t('foundWithHomebrew', { srd: totalItems, own: homebrewMatches.length })
@@ -428,10 +436,10 @@ export default function SpellSearchDialog({
 
         <div
           ref={listRef}
-          aria-busy={isLoading || isPlaceholderData}
+          aria-busy={searching}
           className={cn(
             'custom-scrollbar flex-1 overflow-y-auto p-4 transition-opacity sm:p-6',
-            isPlaceholderData && 'opacity-60',
+            isPlaceholderData && !srdFailed && 'opacity-60',
           )}
         >
           {page === 0 &&
@@ -481,7 +489,8 @@ export default function SpellSearchDialog({
           ) : srdFailed ? (
             <div className="flex flex-col items-start gap-3">
               <p role="alert" className="text-danger-flare text-sm">
-                {t('loadError')}
+                {/* Offline a retry waits for the connection too: say why */}
+                {isPaused ? tCommon('errors.common_error_offline') : t('loadError')}
               </p>
               <Button variant="outline" className="pointer-coarse:h-11" onClick={() => retrySrd()}>
                 {t('retry')}
@@ -523,11 +532,12 @@ export default function SpellSearchDialog({
         {totalPages > 1 && (
           <footer className="border-border bg-muted/50 flex flex-wrap items-center justify-between gap-2 border-t p-4">
             <p className="text-muted-foreground text-xs font-medium">
-              {t('pagination', {
-                from: page * PAGE_SIZE + 1,
-                to: page * PAGE_SIZE + spells.length,
-                total: totalItems,
-              })}
+              {!srdFailed &&
+                t('pagination', {
+                  from: page * PAGE_SIZE + 1,
+                  to: page * PAGE_SIZE + spells.length,
+                  total: totalItems,
+                })}
             </p>
 
             <nav aria-label={t('paginationLabel')} className="flex flex-wrap items-center gap-2">

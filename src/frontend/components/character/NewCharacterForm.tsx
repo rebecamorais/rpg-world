@@ -62,6 +62,7 @@ export default function NewCharacterForm({ kind = 'pc' }: { kind?: 'pc' | 'npc' 
   const tCommon = useTranslations('common');
   const tHeader = useTranslations('characterHeader');
   const tEditions = useTranslations('sheetSettings');
+  const tProficiencies = useTranslations('proficiencies');
   const { getErrorMessage } = useErrorMessage();
   const createMutation = useCreateCharacter(t('success'));
   const choices = useCharacterChoices();
@@ -73,7 +74,7 @@ export default function NewCharacterForm({ kind = 'pc' }: { kind?: 'pc' | 'npc' 
   const [picks, setPicks] = useState<ClassChoiceSelections>({});
   // Only a class picked from the list has SRD picks; the player's own text gets today's sheet
   const classId = LISTED_CLASSES.has(characterClass) ? characterClass : null;
-  const { content } = useClassResources(edition, classId);
+  const { content, failed: classFailed } = useClassResources(edition, classId);
   const defaults = classDefaults(edition, content, NEW_SHEET_ATTRIBUTES);
 
   const newCharacterSchema = z.object({
@@ -200,6 +201,11 @@ export default function NewCharacterForm({ kind = 'pc' }: { kind?: 'pc' | 'npc' 
                   otherPlaceholder={tHeader('classOtherPlaceholder')}
                 />
 
+                {classFailed && (
+                  <p role="alert" className="text-danger-flare text-sm">
+                    {tProficiencies('classFailed')}
+                  </p>
+                )}
                 {defaults && (
                   <ClassChoicesStep
                     edition={edition}

@@ -20,7 +20,12 @@ vi.mock('next/navigation', () => ({
 const updateLore = vi.hoisted(() => vi.fn(async () => {}));
 const refetch = vi.hoisted(() => vi.fn());
 const query = vi.hoisted(() => ({
-  value: {} as { lore?: { age: string }; error: Error | null; isFetching: boolean },
+  value: {} as {
+    lore?: { age: string };
+    error: Error | null;
+    isFetching: boolean;
+    isPaused?: boolean;
+  },
 }));
 vi.mock('@frontend/hooks/useCharacterLore', () => ({
   useCharacterLore: () => ({ ...query.value, refetch, updateLore, isSaving: false }),
@@ -80,6 +85,20 @@ describe('LoreTab', () => {
     expect(screen.getByRole('button', { name: messages.proficiencies.editTitle })).toBeEnabled();
     await userEvent.click(screen.getByRole('button', { name: messages.characters.loreRetry }));
     expect(refetch).toHaveBeenCalledOnce();
+  });
+
+  it('sem conexão, a primeira visita diz que não carregou, em vez de carregar sem fim', () => {
+    query.value = { error: null, isFetching: false, isPaused: true };
+    renderLore();
+    expect(screen.getByRole('alert')).toHaveTextContent(messages.characters.loreLoadError);
+    expect(screen.getByRole('alert')).toHaveTextContent(t.errors.common_error_offline);
+  });
+
+  it('sem conexão com a narrativa já lida, ela fica', () => {
+    query.value = { lore: { age: '30' }, error: null, isFetching: false, isPaused: true };
+    renderLore();
+    expect(screen.getByLabelText(messages.characters.loreFields.age)).toHaveValue('30');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   describe('depois de "Tentar de novo"', () => {

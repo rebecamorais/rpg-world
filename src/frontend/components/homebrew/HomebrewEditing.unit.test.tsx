@@ -171,6 +171,10 @@ describe('a entrada mudou em outro lugar', () => {
     await waitFor(() => expect(api.get.mock.calls.length).toBeGreaterThan(1));
     const next = within(screen.getByRole('dialog', { name: t.form.createTitle }));
     expect(next.queryByRole('alert')).not.toBeInTheDocument();
+    // Nothing else would say that the closed form was not saved
+    expect(toast.error).toHaveBeenCalledExactlyOnceWith(
+      messages.common.errors.homebrew_error_stale,
+    );
   });
 
   it('a gravação que termina depois de fechar não fecha o formulário seguinte', async () => {

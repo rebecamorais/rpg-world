@@ -142,6 +142,19 @@ describe('geração das ações de uma arma', () => {
     expect(forms(sunBlade, ATTRIBUTES, ['simple'])[0].proficient).toBe(false);
   });
 
+  // "If you are proficient with Longswords or Shortswords, you are proficient with the Sun Blade"
+  it.each([
+    ['o Monge de 2014', ['simple', 'shortsword']],
+    ['o Monge de 2024', ['simple', 'martial-light']],
+  ])('a Lâmina do Sol vale também por espada curta: %s soma PROF', (_, proficiencies) => {
+    const sunBlade = weapon('sun-blade', { properties: ['F', 'V'], versatile: '1d10' });
+    const [melee] = forms(sunBlade, ATTRIBUTES, proficiencies);
+    expect(melee.proficient).toBe(true);
+    expect(melee.attack.formula).toContain('PROF');
+    // The longsword it is made from still isn't theirs
+    expect(forms(LONGSWORD, ATTRIBUTES, proficiencies)[0].proficient).toBe(false);
+  });
+
   it('item sem dano (rede, variante "+1 Weapon") não gera nada', () => {
     expect(forms(weapon('net', { damage: null, properties: ['S', 'T'] }))).toEqual([]);
   });

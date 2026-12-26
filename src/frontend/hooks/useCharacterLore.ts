@@ -61,6 +61,8 @@ export function useCharacterLore(
     lore: query.data,
     isLoading: query.isLoading,
     error: query.error,
+    /** Waiting for the connection: nothing is on its way. */
+    isPaused: query.isPaused,
     isFetching: query.isFetching,
     refetch: query.refetch,
     updateLore: updateMutation.mutateAsync,

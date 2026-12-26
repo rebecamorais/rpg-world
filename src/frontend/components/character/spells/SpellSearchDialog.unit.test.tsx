@@ -1,8 +1,9 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { onlineManager } from '@tanstack/react-query';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithCharacter } from '@tests/helpers/character';
 import { messages } from '@tests/helpers/render';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { rpgWorldApi } from '@client';
 
@@ -480,6 +481,52 @@ describe('SpellSearchDialog', () => {
       await userEvent.click(screen.getByRole('button', { name: t.retry }));
       expect(await screen.findByText('Spell 0')).toBeInTheDocument();
       expect(screen.queryByText(t.loadError)).not.toBeInTheDocument();
+    });
+
+    describe('sem conexão', () => {
+      const OFFLINE = messages.common.errors.common_error_offline;
+      beforeEach(() => void onlineManager.setOnline(false));
+      afterEach(() => void onlineManager.setOnline(true));
+
+      it('ao abrir: diz que não carregou, não "nenhuma"; a lista vem quando a conexão volta', async () => {
+        renderDialog();
+
+        expect(await screen.findByText(OFFLINE)).toBeInTheDocument();
+        expect(screen.queryByText(t.noSpellsFound)).not.toBeInTheDocument();
+
+        act(() => onlineManager.setOnline(true));
+        expect(await screen.findByText('Spell 0')).toBeInTheDocument();
+        expect(screen.queryByText(OFFLINE)).not.toBeInTheDocument();
+      });
+
+      it('ao mudar a busca: não deixa a lista antiga como se fosse a nova', async () => {
+        onlineManager.setOnline(true);
+        renderDialog();
+        await screen.findByText('Spell 0');
+        act(() => onlineManager.setOnline(false));
+
+        await userEvent.type(screen.getByLabelText(t.searchLabel), 'fire');
+
+        expect(await screen.findByText(OFFLINE)).toBeInTheDocument();
+        expect(screen.queryByText('Spell 0')).not.toBeInTheDocument();
+        expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+        expect(screen.getByRole('status')).toBeEmptyDOMElement();
+      });
+
+      it('numa página ainda não lida, dá para voltar às que já foram', async () => {
+        onlineManager.setOnline(true);
+        renderDialog();
+        await screen.findByText('Spell 0');
+        act(() => onlineManager.setOnline(false));
+
+        await userEvent.click(screen.getByRole('button', { name: 'Page 3' }));
+        expect(await screen.findByText(OFFLINE)).toBeInTheDocument();
+        expect(screen.queryByText(/of 30 spells/)).not.toBeInTheDocument();
+
+        await userEvent.click(screen.getByRole('button', { name: 'Page 1' }));
+        expect(await screen.findByText('Spell 0')).toBeInTheDocument();
+        expect(screen.getByText('1–12 of 30 spells')).toBeInTheDocument();
+      });
     });
 
     it('com o nível estragado, não entra no filtro de truques', async () => {

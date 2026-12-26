@@ -57,12 +57,12 @@ const withBlanks = (lore: LoreData): LoreData => ({
 export function LoreTab() {
   const { id } = useCharacterMeta();
   const t = useTranslations('characters');
-  const { lore, error, isFetching, refetch, updateLore, isSaving } = useCharacterLore(id);
+  const { lore, error, isPaused, isFetching, refetch, updateLore, isSaving } = useCharacterLore(id);
   const written = useMemo(() => lore && withBlanks(lore), [lore]);
   const { draft, isDirty, update, commit, discard } = useDraft<LoreData>(written);
   const narrative = useRef<HTMLDivElement>(null);
   const load = useLoadFailure({
-    failed: !!error && !lore,
+    failed: !lore && (!!error || isPaused),
     loaded: !!lore,
     isFetching,
     refetch,
@@ -145,6 +145,8 @@ export function LoreTab() {
         ) : load.failed ? (
           <ErrorState
             title={t('loreLoadError')}
+            // Offline the retry waits for the connection, with nothing to see: say why
+            description={isPaused ? tCommon('errors.common_error_offline') : undefined}
             action={
               <Button
                 variant="outline"
