@@ -560,6 +560,23 @@ describe('GmCombatPanel', () => {
       expect(screen.getByRole('heading', { name: 'Arani' })).toBeInTheDocument();
     });
 
+    it('o campo some com o foco nele (o valor mudou em outro lugar): o painel volta a seguir a vez', async () => {
+      hook.encounter = turnOf(1);
+      const { rerender } = renderWithProviders(<GmCombatPanel party={party} live />);
+      await userEvent.click(hpField('Goblin'));
+
+      const changed = turnOf(1);
+      hook.encounter = {
+        ...changed,
+        rows: changed.rows.map((row) => ({ ...row, hp: { ...row.hp, current: 1 } })),
+      };
+      rerender(<GmCombatPanel party={party} live />);
+      hook.encounter = turnOf(2);
+      rerender(<GmCombatPanel party={party} live />);
+
+      expect(screen.getByRole('heading', { name: 'Brom' })).toBeInTheDocument();
+    });
+
     it('também quando ele edita quem tinha a vez, sem ter escolhido ninguém', async () => {
       hook.encounter = turnOf(1);
       const { rerender } = renderWithProviders(<GmCombatPanel party={party} live />);

@@ -1,6 +1,6 @@
 'use client';
 
-import type { CSSProperties } from 'react';
+import type { CSSProperties, Ref } from 'react';
 
 import { useTranslations } from 'next-intl';
 
@@ -23,6 +23,7 @@ import { OwnerOrSideBadge } from './SideBadge';
  * scrolls.
  */
 export function SelectedPanel({
+  ref,
   partyId,
   row,
   edition,
@@ -33,6 +34,7 @@ export function SelectedPanel({
   onConditionsChange,
   onTypingChange,
 }: {
+  ref: Ref<HTMLElement>;
   partyId: string;
   row: GmRow;
   edition: Edition;
@@ -49,9 +51,12 @@ export function SelectedPanel({
 
   return (
     <section
+      ref={ref}
       aria-labelledby="combat-selected-name"
       onFocus={(event) => {
-        const { target } = event;
+        const { target, currentTarget } = event;
+        // The focus of a dialog opened from here bubbles too, though it is elsewhere in the page
+        if (!currentTarget.contains(target)) return;
         if (target instanceof HTMLInputElement && target.type === 'number') onTypingChange(true);
       }}
       onBlur={() => onTypingChange(false)}

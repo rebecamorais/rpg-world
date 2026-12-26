@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 
 import Link from 'next/link';
 
@@ -204,9 +204,15 @@ export function GmCombatPanel({ party, live }: { party: PartyView; live: boolean
   const sidePanel = useMediaQuery('(min-width: 1024px)') === true;
   const [picked, setPicked] = useState<string | null>(null);
   const [addingNpc, setAddingNpc] = useState(false);
-  // Whose number the GM is typing in the panel. It saves on leaving the field, and a field that
+  // Whose number field in the panel has the focus. It saves on leaving the field, and a field that
   // goes away never does: a turn ended by a player meanwhile keeps the panel there
   const [typingOn, setTypingOn] = useState<string | null>(null);
+  const panel = useRef<HTMLElement>(null);
+  // Nor does a field that goes away tell it lost the focus (its value changed on another device,
+  // the window got narrower): without this, every turn would bring the panel back to that row
+  useLayoutEffect(() => {
+    if (typingOn && !panel.current?.contains(document.activeElement)) setTypingOn(null);
+  }, [typingOn, encounter, sidePanel]);
   // Like an open row: the GM's pick holds until the turn moves, then the panel follows the turn
   const currentId = encounter?.rows.find((row) => row.isCurrent)?.participantId ?? null;
   const [turnSeen, setTurnSeen] = useState(currentId);
@@ -457,6 +463,7 @@ export function GmCombatPanel({ party, live }: { party: PartyView; live: boolean
           {list}
           <SelectedPanel
             key={selected.participantId}
+            ref={panel}
             partyId={party.id}
             row={selected}
             edition={party.edition}
