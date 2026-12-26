@@ -29,7 +29,7 @@ const withHp = (hpCurrent: number) =>
   }) as DnD5eCharacter;
 
 /** The sheet was read with 20 HP; the combat already shows the 12 another device saved. */
-async function openWithOldSheet() {
+async function openWithOldSheet(beforeTheChange = () => {}) {
   api.get.mockResolvedValueOnce(withHp(20));
   const ui = (current: number) => (
     <AdjustOwnHitPoints
@@ -50,6 +50,7 @@ async function openWithOldSheet() {
       fail = reject;
     }),
   );
+  beforeTheChange();
   view.rerender(ui(12));
   await userEvent.click(open());
   await userEvent.type(screen.getByLabelText(t.adjustHpAmount), '5');
@@ -87,9 +88,34 @@ describe('Ajustar PV pelo combate, com a ficha guardada atrás', () => {
     await userEvent.click(screen.getByRole('button', { name: messages.common.retry }));
     await waitFor(() => expect(damage()).toBeEnabled());
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-    await userEvent.click(damage());
+    // Back in the number, not lost with the button that left: Enter applies it
+    expect(screen.getByLabelText(t.adjustHpAmount)).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
 
     await waitFor(() => expect(saved()).toEqual([expect.objectContaining({ hpCurrent: 7 })]));
+  });
+
+  it('sem conexão a leitura não sai: diz isso, não aplica, e volta com a conexão', async () => {
+    const online = vi.spyOn(navigator, 'onLine', 'get');
+    try {
+      const { answer } = await openWithOldSheet(() => {
+        online.mockReturnValue(false);
+        act(() => void window.dispatchEvent(new Event('offline')));
+      });
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        messages.common.errors.common_error_offline,
+      );
+      expect(damage()).toBeDisabled();
+
+      online.mockReturnValue(true);
+      act(() => void window.dispatchEvent(new Event('online')));
+      await act(async () => answer(withHp(12)));
+      await userEvent.click(damage());
+      await waitFor(() => expect(saved()).toEqual([expect.objectContaining({ hpCurrent: 7 })]));
+    } finally {
+      online.mockReturnValue(true);
+      act(() => void window.dispatchEvent(new Event('online')));
+    }
   });
 
   it('se quem está atrás é o combate, a ficha relida vale e o dano é aplicado', async () => {

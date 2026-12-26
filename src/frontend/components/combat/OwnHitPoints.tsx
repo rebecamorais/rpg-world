@@ -17,6 +17,7 @@ import {
   useCharacterMeta,
   useCharacterState,
 } from '@frontend/context/CharacterContext';
+import { useOnline } from '@frontend/hooks/useOnline';
 import { type SheetSource, SheetSourceContext } from '@frontend/hooks/useSheetSource';
 import { encounterQueryKey } from '@frontend/lib/query-keys';
 import { cn } from '@frontend/lib/utils';
@@ -97,6 +98,8 @@ function AdjustTrigger({
   const queryClient = useQueryClient();
   const { character } = useCharacterState();
   const { error } = useCharacterMeta();
+  const tErrors = useTranslations('common.errors');
+  const online = useOnline();
   const id = character?.id ?? null;
 
   // The combat's numbers changed (a save here, on the sheet's tab or on another device), or the
@@ -117,10 +120,13 @@ function AdjustTrigger({
   // HP are saved as the final number: damage on the old ones would undo what the other device
   // saved. Read again and still different, it's the combat that is behind, and the sheet is right
   const isReading = useIsFetching({ queryKey: ['character', id] }) > 0;
+  // Offline the read waits for the connection; the save would fail too, and its "Try again" would
+  // send the same final number later
+  const readError = online ? error : tErrors('common_error_offline');
   const reread: HitPointsReread | null =
-    cached !== shown && (isReading || error)
+    cached !== shown && (isReading || readError)
       ? {
-          error: isReading ? null : error,
+          error: isReading ? null : readError,
           retry: () => void queryClient.invalidateQueries({ queryKey: ['character', id] }),
         }
       : null;

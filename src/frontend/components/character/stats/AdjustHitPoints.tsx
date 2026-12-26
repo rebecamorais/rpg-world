@@ -171,7 +171,15 @@ export function AdjustHitPoints({
         {reread?.error && (
           <div role="alert" className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-danger-flare text-sm">{reread.error}</p>
-            <Button variant="outline" className="pointer-coarse:min-h-11" onClick={reread.retry}>
+            <Button
+              variant="outline"
+              className="pointer-coarse:min-h-11"
+              onClick={() => {
+                // The button leaves with the message: the focus goes back to the number
+                field.current?.focus();
+                reread.retry();
+              }}
+            >
               {tCommon('retry')}
             </Button>
           </div>
