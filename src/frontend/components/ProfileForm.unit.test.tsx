@@ -1,3 +1,5 @@
+import { useLayoutEffect } from 'react';
+
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { messages, renderWithProviders } from '@tests/helpers/render';
@@ -6,7 +8,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { APIError, rpgWorldApi } from '@client';
 
+import { SeededQuery } from '@frontend/components/providers/SeededQuery';
 import { FileUploaderProvider } from '@frontend/context/FileUploaderContext';
+import { PROFILE_QUERY_KEY } from '@frontend/lib/query-keys';
 
 import ProfileForm from './ProfileForm';
 
@@ -43,6 +47,28 @@ describe('ProfileForm', () => {
     const { fullName } = await renderForm();
 
     expect(fullName).toHaveValue('Thorin');
+  });
+
+  it('já nasce com o perfil que o layout entregou: vazio, o que se digita se juntaria a ele', () => {
+    const first: Record<string, string> = {};
+    // Runs with the fields on the page and before any effect of the form fills them
+    function Reader() {
+      useLayoutEffect(() => {
+        first.username = screen.getByLabelText<HTMLInputElement>(t.usernameLabel).value;
+        first.fullName = screen.getByLabelText<HTMLInputElement>(t.fullNameLabel).value;
+      }, []);
+      return null;
+    }
+    renderWithProviders(
+      <SeededQuery queryKey={PROFILE_QUERY_KEY} data={PROFILE}>
+        <FileUploaderProvider>
+          <ProfileForm />
+          <Reader />
+        </FileUploaderProvider>
+      </SeededQuery>,
+    );
+
+    expect(first).toEqual({ username: 'thorin', fullName: 'Thorin' });
   });
 
   it('salva nome e username', async () => {

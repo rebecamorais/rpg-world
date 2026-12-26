@@ -32,25 +32,57 @@ import { useProfile } from '@frontend/hooks/useProfile';
 import { useLeaveGuard } from '@frontend/hooks/useUnsavedChanges';
 import { errorCodeOf } from '@frontend/lib/error-message';
 
+import type { Profile } from '@backend/contexts/users/domain/Profile';
+
 /** Optional, and an empty field counts as not filled in. */
 const orEmpty = <T extends z.ZodMiniType>(schema: T) =>
   z.union([z.optional(schema), z.literal('')]);
 
+const fieldsOf = (profile: Profile) => ({
+  username: profile.username ?? '',
+  fullName: profile.fullName ?? '',
+  avatarUrl: profile.avatarUrl ?? '',
+});
+
 export default function ProfileForm() {
   const t = useTranslations('profileForm');
-  const tAvatar = useTranslations('avatarUpload');
-  const tCommon = useTranslations('common');
-  const { getErrorMessage } = useErrorMessage();
-  const pathname = usePathname();
-
   const query = useProfile();
-  const { profile, isLoading, updateProfile, isUpdating } = query;
+  const { profile, updateProfile, isUpdating } = query;
   const load = useLoadFailure({
     failed: query.failed,
     loaded: profile !== undefined,
     isFetching: query.isFetching,
     refetch: query.refetch,
   });
+
+  // Not an empty form: saving it would clear the name
+  if (load.failed) return <LoadError title={t('loadError')} load={load} />;
+
+  if (!profile) {
+    return (
+      <Card className="py-12">
+        <LoadingState thematic />
+      </Card>
+    );
+  }
+
+  return <ProfileFields profile={profile} updateProfile={updateProfile} isUpdating={isUpdating} />;
+}
+
+type ProfileFieldsProps = Pick<ReturnType<typeof useProfile>, 'updateProfile' | 'isUpdating'> & {
+  profile: Profile;
+};
+
+/**
+ * Mounted only with the profile at hand, so the fields start with it. Filling them after they are
+ * on the page let what was typed in between join the saved username.
+ */
+function ProfileFields({ profile, updateProfile, isUpdating }: ProfileFieldsProps) {
+  const t = useTranslations('profileForm');
+  const tAvatar = useTranslations('avatarUpload');
+  const tCommon = useTranslations('common');
+  const { getErrorMessage } = useErrorMessage();
+  const pathname = usePathname();
 
   const profileSchema = z.object({
     username: orEmpty(
@@ -60,7 +92,7 @@ export default function ProfileForm() {
         // The format applies to a new username only: one chosen before the rule (an old
         // "playerChilli") keeps saving as is, as the server allows
         z.refine(
-          (username) => username === profile?.username || /^[a-z0-9_]+$/.test(username),
+          (username) => username === profile.username || /^[a-z0-9_]+$/.test(username),
           t('validation.usernamePattern'),
         ),
       ),
@@ -73,11 +105,7 @@ export default function ProfileForm() {
 
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
-    defaultValues: {
-      username: '',
-      fullName: '',
-      avatarUrl: '',
-    },
+    defaultValues: fieldsOf(profile),
   });
 
   // Leaving with an edited name asks first, like the sheet. The avatar never counts: it is saved
@@ -90,17 +118,8 @@ export default function ProfileForm() {
   });
 
   useEffect(() => {
-    if (profile) {
-      // A refetch (e.g. after an avatar upload) must not wipe fields the user is editing
-      form.reset(
-        {
-          username: profile.username ?? '',
-          fullName: profile.fullName ?? '',
-          avatarUrl: profile.avatarUrl ?? '',
-        },
-        { keepDirtyValues: true },
-      );
-    }
+    // A refetch (e.g. after an avatar upload) must not wipe fields the user is editing
+    form.reset(fieldsOf(profile), { keepDirtyValues: true });
   }, [profile, form]);
 
   // The upload only stores the file: its URL (versioned, so used as is) is saved right away,
@@ -144,17 +163,6 @@ export default function ProfileForm() {
     }
   };
 
-  // Not an empty form: saving it would clear the name
-  if (load.failed) return <LoadError title={t('loadError')} load={load} />;
-
-  if (isLoading) {
-    return (
-      <Card className="py-12">
-        <LoadingState thematic />
-      </Card>
-    );
-  }
-
   return (
     <SectionCard>
       <SectionCard.Header className="sm:px-6">
@@ -170,7 +178,7 @@ export default function ProfileForm() {
             <div className="flex justify-center md:shrink-0">
               <ImageUpload
                 currentUrl={avatarUrl}
-                name={profile?.username}
+                name={profile.username}
                 target="profile"
                 onUploadSuccess={saveAvatar}
                 onRemove={() => saveAvatar('', tAvatar('removed'))}
