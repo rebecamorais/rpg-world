@@ -50,9 +50,5 @@ export abstract class Character {
     this.avatarUrl = avatarUrl;
   }
 
-  isOwnedBy(userId: string): boolean {
-    return Boolean(userId) && this.ownerUsername === userId;
-  }
-
   abstract toJSON(): Record<string, unknown>;
 }
