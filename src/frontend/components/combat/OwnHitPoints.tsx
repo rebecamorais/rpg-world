@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 
 import { useIsFetching, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
@@ -110,7 +110,8 @@ function AdjustTrigger({
     ? `${character.hpCurrent}/${character.hpMax}/${character.hpTemp ?? 0}`
     : null;
   const seen = useRef<string | null>(null);
-  useEffect(() => {
+  // Layout: before the new numbers are on screen, so there is no moment to apply damage to the old
+  useLayoutEffect(() => {
     if (!id) return;
     const before = seen.current ?? cached;
     seen.current = shown;
@@ -118,15 +119,20 @@ function AdjustTrigger({
   }, [queryClient, id, shown, cached]);
 
   // HP are saved as the final number: damage on the old ones would undo what the other device
-  // saved. Read again and still different, it's the combat that is behind, and the sheet is right
+  // saved. From the invalidation above until a read succeeds, whatever happens to it in between
+  // (offline, a failure, a retry), nothing is applied. Read again and still different, it's the
+  // combat that is behind, and the sheet is right
+  const isOld = useSyncExternalStore(
+    useCallback((onChange) => queryClient.getQueryCache().subscribe(onChange), [queryClient]),
+    () => !!queryClient.getQueryState(['character', id])?.isInvalidated,
+    () => false,
+  );
   const isReading = useIsFetching({ queryKey: ['character', id] }) > 0;
-  // Offline the read waits for the connection; the save would fail too, and its "Try again" would
-  // send the same final number later
-  const readError = online ? error : tErrors('common_error_offline');
+  const readError = isReading ? null : error;
   const reread: HitPointsReread | null =
-    cached !== shown && (isReading || readError)
+    cached !== shown && isOld
       ? {
-          error: isReading ? null : readError,
+          error: online ? readError : tErrors('common_error_offline'),
           retry: () => void queryClient.invalidateQueries({ queryKey: ['character', id] }),
         }
       : null;

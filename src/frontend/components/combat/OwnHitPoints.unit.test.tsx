@@ -1,4 +1,4 @@
-import { act, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { messages, renderWithProviders } from '@tests/helpers/render';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -28,20 +28,21 @@ const withHp = (hpCurrent: number) =>
     hpTemp: 0,
   }) as DnD5eCharacter;
 
+const ui = (current: number) => (
+  <AdjustOwnHitPoints
+    partyId="p"
+    characterId="c1"
+    name="Arani"
+    hp={{ current, max: 20, temp: 0 }}
+  />
+);
+const openButton = () => screen.getByRole('button', { name: `${t.adjustHp} Arani` });
+
 /** The sheet was read with 20 HP; the combat already shows the 12 another device saved. */
 async function openWithOldSheet(beforeTheChange = () => {}) {
   api.get.mockResolvedValueOnce(withHp(20));
-  const ui = (current: number) => (
-    <AdjustOwnHitPoints
-      partyId="p"
-      characterId="c1"
-      name="Arani"
-      hp={{ current, max: 20, temp: 0 }}
-    />
-  );
   const view = renderWithProviders(ui(20));
-  const open = () => screen.getByRole('button', { name: `${t.adjustHp} Arani` });
-  await waitFor(() => expect(open()).toBeEnabled());
+  await waitFor(() => expect(openButton()).toBeEnabled());
   let answer!: (sheet: DnD5eCharacter) => void;
   let fail!: (error: Error) => void;
   api.get.mockReturnValueOnce(
@@ -52,11 +53,13 @@ async function openWithOldSheet(beforeTheChange = () => {}) {
   );
   beforeTheChange();
   view.rerender(ui(12));
-  await userEvent.click(open());
+  await userEvent.click(openButton());
   await userEvent.type(screen.getByLabelText(t.adjustHpAmount), '5');
   return { answer, fail };
 }
 const damage = () => screen.getByRole('button', { name: t.damage });
+/** Enter at this very moment, past any disabled button. */
+const submitNow = () => fireEvent.submit(damage().closest('form')!);
 const saved = () => api.put.mock.calls.map(([, body]) => (body as { updates: unknown }).updates);
 
 describe('Ajustar PV pelo combate, com a ficha guardada atrás', () => {
@@ -107,8 +110,12 @@ describe('Ajustar PV pelo combate, com a ficha guardada atrás', () => {
       );
       expect(damage()).toBeDisabled();
 
+      // Not even in the instant the connection is back and the read hasn't started again
       online.mockReturnValue(true);
       act(() => void window.dispatchEvent(new Event('online')));
+      submitNow();
+      expect(api.put).not.toHaveBeenCalled();
+
       await act(async () => answer(withHp(12)));
       await userEvent.click(damage());
       await waitFor(() => expect(saved()).toEqual([expect.objectContaining({ hpCurrent: 7 })]));
