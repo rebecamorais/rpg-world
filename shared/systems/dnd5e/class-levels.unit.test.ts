@@ -252,6 +252,15 @@ describe('listSheetBoxes', () => {
         ['class:cleric:channel-divinity', 2],
       ]);
     }
+    // As many uses in both: the initial class's box, which is the one the sheet had first
+    for (const [first, second] of [
+      ['cleric', 'paladin'],
+      ['paladin', 'cleric'],
+    ] as const) {
+      expect(channels('2014', [at(first, 3), at(second, 3)]).map(({ key }) => key)).toEqual([
+        `class:${first}:channel-divinity`,
+      ]);
+    }
     expect(channels('2024', [at('cleric', 6), at('paladin', 4)])).toHaveLength(2);
   });
 
