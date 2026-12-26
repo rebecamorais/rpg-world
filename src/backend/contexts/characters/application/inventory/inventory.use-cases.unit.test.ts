@@ -649,9 +649,13 @@ describe('inventory use cases', () => {
       });
     });
 
-    it('uma equipada de uma pilha: avisa a CA, mesmo que a nova entrada não volte equipada', async () => {
-      repo.find.mockResolvedValue(stored(3, true));
-      repo.setBase.mockResolvedValue({ ...stored(1, false, CHAIN).items[0], id: 'i2' });
+    it.each([
+      ['uma guardada que se junta à pilha equipada', false, true],
+      // Taken off on another device between the read and the write
+      ['uma equipada que outro aparelho guardou no meio', true, false],
+    ])('%s: avisa a CA', async (_, before, after) => {
+      repo.find.mockResolvedValue(stored(1, before));
+      repo.setBase.mockResolvedValue({ ...stored(2, after, CHAIN).items[0], id: 'i2' });
       await choose();
       expect(announced).toHaveBeenCalledExactlyOnceWith('char-1');
     });
