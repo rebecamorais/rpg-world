@@ -1,5 +1,5 @@
 import { hitPoints } from '@tests/helpers/dnd5e-arbitraries';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { applyHitPoints } from './hit-points';
@@ -9,8 +9,8 @@ const amount = () =>
   fc.oneof(fc.integer({ min: -100, max: 1000 }), fc.double({ min: -100, max: 1000, noNaN: true }));
 
 describe('applyHitPoints (propriedades)', () => {
-  it('dano nunca aumenta os PV nem os PV temporários', () => {
-    fc.assert(
+  it('dano nunca aumenta os PV nem os PV temporários', async () => {
+    await fc.assert(
       fc.property(hitPoints(), amount(), (hp, value) => {
         const result = applyHitPoints(hp, 'damage', value);
         expect(result.hpCurrent).toBeLessThanOrEqual(hp.hpCurrent);
@@ -20,8 +20,8 @@ describe('applyHitPoints (propriedades)', () => {
   });
 
   // Not "healing never lowers HP": current hit points above the maximum come down to it.
-  it('cura nunca passa do máximo', () => {
-    fc.assert(
+  it('cura nunca passa do máximo', async () => {
+    await fc.assert(
       fc.property(hitPoints(), amount(), (hp, value) => {
         expect(applyHitPoints(hp, 'heal', value).hpCurrent).toBeLessThanOrEqual(hp.hpMax);
       }),

@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import type { ArmorId } from './armor-bases';
@@ -341,8 +341,8 @@ describe('propriedades', () => {
     [LEATHER, SHIELD],
   );
 
-  it('o total é a soma das partes, e mais Destreza nunca baixa a CA', () => {
-    fc.assert(
+  it('o total é a soma das partes, e mais Destreza nunca baixa a CA', async () => {
+    await fc.assert(
       fc.property(worn, scores, formulas, (equipped, abilities, has) => {
         const result = suggest(equipped, { ...abilities, formulas: has });
         if (!result.known) return false;
@@ -353,8 +353,8 @@ describe('propriedades', () => {
     );
   });
 
-  it('as bases nunca se somam: com várias fórmulas, o total é o da melhor sozinha', () => {
-    fc.assert(
+  it('as bases nunca se somam: com várias fórmulas, o total é o da melhor sozinha', async () => {
+    await fc.assert(
       fc.property(worn, scores, formulas, (equipped, abilities, has) => {
         const alone = [[], ...has.map((formula) => [formula])].map((one) =>
           total(equipped, { ...abilities, formulas: one })!,
@@ -364,8 +364,8 @@ describe('propriedades', () => {
     );
   });
 
-  it('há sempre uma base só', () => {
-    fc.assert(
+  it('há sempre uma base só', async () => {
+    await fc.assert(
       fc.property(worn, scores, formulas, (equipped, abilities, has) => {
         const result = suggest(equipped, { ...abilities, formulas: has });
         const bases = ['unarmored', 'formula', 'armor'];
@@ -376,8 +376,8 @@ describe('propriedades', () => {
     );
   });
 
-  it('a ordem dos itens não muda nada', () => {
-    fc.assert(
+  it('a ordem dos itens não muda nada', async () => {
+    await fc.assert(
       fc.property(scores, (abilities) => {
         expect(suggest([SHIELD, BREASTPLATE], abilities)).toEqual(
           suggest([BREASTPLATE, SHIELD], abilities),

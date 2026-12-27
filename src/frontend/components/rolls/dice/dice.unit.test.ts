@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -118,8 +118,8 @@ describe('tableDice', () => {
     expect(d100(40)).toEqual([40, 0]);
   });
 
-  it('marks the d20 advantage drops, and changes nothing in the roll', () => {
-    fc.assert(
+  it('marks the d20 advantage drops, and changes nothing in the roll', async () => {
+    await fc.assert(
       fc.property(fc.constantFrom('1d20', '1d20 + 2d6'), (formula) => {
         const result = roll(formula, 'advantage');
         const before = structuredClone(result);
@@ -188,9 +188,9 @@ describe('plannedKinds', () => {
 
 describe('readableBody', () => {
   // Any color a player may come to pick
-  it('keeps white numbers readable on every color', () => {
+  it('keeps white numbers readable on every color', async () => {
     const channel = fc.integer({ min: 0, max: 255 });
-    fc.assert(
+    await fc.assert(
       fc.property(fc.tuple(channel, channel, channel), (color) => {
         expect(whiteContrast(readableBody(color))).toBeGreaterThanOrEqual(9);
       }),

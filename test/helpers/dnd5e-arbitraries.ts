@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 
 import { COINS, type Coin, type Coins } from '@shared/systems/dnd5e/coins';
 import type { ClassSpellcasting } from '@shared/systems/dnd5e/content/class.schema';
@@ -21,7 +21,7 @@ import { EDITIONS, type Edition } from '@shared/systems/dnd5e/content/editions';
  *
  * To replay exactly that case, paste that object as the options of the failing `fc.assert`:
  *
- *   fc.assert(property, { seed: 20261203, path: '2:1:0', endOnFailure: true });
+ *   await fc.assert(property, { seed: 20261203, path: '2:1:0', endOnFailure: true });
  *
  * (or run the file again with `FC_SEED=<seed>`: same seed, same cases).
  */

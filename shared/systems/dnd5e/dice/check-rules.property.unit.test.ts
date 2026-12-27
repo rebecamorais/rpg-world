@@ -1,5 +1,5 @@
 import { level } from '@tests/helpers/dnd5e-arbitraries';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { SKILL_KEYS } from '../constants/skill';
@@ -44,8 +44,8 @@ const request = (): fc.Arbitrary<CheckRequest> =>
     });
 
 describe('checkBonus: propriedades', () => {
-  it('o total é a soma das partes', () => {
-    fc.assert(
+  it('o total é a soma das partes', async () => {
+    await fc.assert(
       fc.property(request(), (r) => {
         const { parts, total } = checkBonus(r);
         expect(total).toBe(parts.reduce((sum, part) => sum + part.value, 0));
@@ -53,8 +53,8 @@ describe('checkBonus: propriedades', () => {
     );
   });
 
-  it('meia proficiência no máximo uma, nunca em salvaguarda, iniciativa ou teste com proficiência', () => {
-    fc.assert(
+  it('meia proficiência no máximo uma, nunca em salvaguarda, iniciativa ou teste com proficiência', async () => {
+    await fc.assert(
       fc.property(request(), (r) => {
         const half = checkBonus(r).parts.filter((part) => part.source === 'half-proficiency');
         expect(half.length).toBeLessThanOrEqual(1);
@@ -64,8 +64,8 @@ describe('checkBonus: propriedades', () => {
     );
   });
 
-  it('o Talento Confiável só vem com proficiência de perícia ou ferramenta', () => {
-    fc.assert(
+  it('o Talento Confiável só vem com proficiência de perícia ou ferramenta', async () => {
+    await fc.assert(
       fc.property(request(), (r) => {
         const { minPrincipal } = checkBonus(r);
         if (minPrincipal) {

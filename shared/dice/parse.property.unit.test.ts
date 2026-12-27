@@ -1,5 +1,5 @@
 import { DICE_TEST_TAGS, formula, formulaLikeText } from '@tests/helpers/dice-arbitraries';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { DiceError } from './errors';
@@ -18,24 +18,24 @@ const attempt = (text: string) => {
 };
 
 describe('parse: propriedades', () => {
-  it('lê de volta o texto canônico de toda fórmula válida', () => {
-    fc.assert(
+  it('lê de volta o texto canônico de toda fórmula válida', async () => {
+    await fc.assert(
       fc.property(formula(), (f) => {
         expect(read(format(f))).toEqual(f);
       }),
     );
   });
 
-  it('nenhum texto faz o parser lançar outra coisa que DiceError', () => {
-    fc.assert(
+  it('nenhum texto faz o parser lançar outra coisa que DiceError', async () => {
+    await fc.assert(
       fc.property(fc.oneof(fc.string({ maxLength: 140 }), formulaLikeText()), (text) => {
         attempt(text);
       }),
     );
   });
 
-  it('toda fórmula aceita respeita os limites', () => {
-    fc.assert(
+  it('toda fórmula aceita respeita os limites', async () => {
+    await fc.assert(
       fc.property(fc.oneof(fc.string({ maxLength: 140 }), formulaLikeText()), (text) => {
         const result = attempt(text);
         if (result instanceof DiceError) return;
