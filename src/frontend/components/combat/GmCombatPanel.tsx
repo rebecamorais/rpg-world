@@ -310,6 +310,7 @@ export function GmCombatPanel({ party, live }: { party: PartyView; live: boolean
               key={row.participantId}
               partyId={party.id}
               row={row}
+              currentId={currentId}
               waiting={round > 0 && !row.isCurrent}
               edition={party.edition}
               detailsInline={!sidePanel}
