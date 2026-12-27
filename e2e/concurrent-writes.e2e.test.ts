@@ -329,6 +329,65 @@ test.describe('escritas concorrentes', () => {
     await player.context.close();
   });
 
+  test.describe('no celular, a linha aberta', () => {
+    test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+
+    test('perde a vez enquanto o mestre digita nela: fica aberta, salva o número inteiro e fecha no turno seguinte', async ({
+      page,
+      browser,
+      user: _,
+    }) => {
+      const { partyId, heroId, player } = await playerWithArani(page, browser, 'gm-phone');
+      const goblinId = await createEnemySheet(page, 'Goblin', 30);
+      const base = `/api/parties/${partyId}/encounter`;
+      expect((await page.request.post(base)).status()).toBe(201);
+      await page.request.post(`${base}/participants`, { data: { characterId: heroId } });
+      await page.request.post(`${base}/participants`, {
+        data: { characterId: goblinId, count: 2 },
+      });
+      expect((await page.request.post(`${base}/start`)).status()).toBe(204);
+
+      await page.goto(partyUrl(partyId, '/combat'));
+      await player.page.goto(partyUrl(partyId, '/combat'));
+      const order = page.getByRole('list', { name: 'Combat order' });
+      const current = order.locator('[aria-current="true"]');
+      const chevron = (name: string) => page.getByRole('button', { name: `Details of ${name}` });
+
+      // The player ends their turn while the GM types their initiative
+      const initiative = (await openRow(page, 'Arani')).getByLabel("Arani's initiative");
+      await initiative.fill('1');
+      await (await hydrated(player.page.getByRole('button', { name: "End Arani's turn" }))).click();
+      await expect(current).toContainText('Goblin 1');
+      await expect(initiative).toBeFocused();
+      await page.keyboard.type('2');
+      await written(page, '/participants/', 'PATCH', () => initiative.blur());
+
+      // The GM's other device ends the goblin's turn while its HP is typed on the phone
+      const hp = (await openRow(page, 'Goblin 1')).getByLabel("Goblin 1's HP");
+      await hp.fill('1');
+      const laptop = await page.context().newPage();
+      await laptop.goto(partyUrl(partyId, '/combat'));
+      await (await hydrated(laptop.getByRole('button', { name: 'End turn', exact: true }))).click();
+      await expect(current).toContainText('Goblin 2');
+      await expect(chevron('Arani')).toHaveAttribute('aria-expanded', 'false');
+      await expect(hp).toBeFocused();
+      await page.keyboard.type('2');
+      await written(page, '/participants/', 'PATCH', () => hp.blur());
+
+      const { data } = await adminClient()
+        .from('encounter_participants')
+        .select('initiative, hp_current')
+        .eq('party_id', partyId)
+        .order('position');
+      expect(data).toEqual([
+        { initiative: 12, hp_current: null },
+        { initiative: null, hp_current: 12 },
+        { initiative: null, hp_current: 30 },
+      ]);
+      await player.context.close();
+    });
+  });
+
   test('trocar de personagem com a saída falhando no meio: a tela mostra os dois e a troca termina', async ({
     page,
     browser,

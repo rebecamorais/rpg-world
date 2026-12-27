@@ -3,7 +3,7 @@ import type React from 'react';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { messages, renderWithProviders } from '@tests/helpers/render';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CombatRow } from './CombatRow';
 import { gmRow } from './fixtures';
@@ -41,6 +41,7 @@ const rowElement = (
       partyId="party-1"
       row={row}
       waiting={waiting}
+      currentId={row.isCurrent ? row.participantId : null}
       swapWith={[]}
       onSwap={vi.fn()}
       onChange={vi.fn()}
@@ -247,6 +248,90 @@ describe('CombatRow', () => {
       expect(details()).toHaveAttribute('aria-expanded', 'false');
       rerender(rowElement(gmRow({ isCurrent: true })));
       expect(details()).toHaveAttribute('aria-expanded', 'true');
+    });
+
+    describe('a vez passa enquanto o mestre digita na linha', () => {
+      const hpField = () => screen.getByLabelText(fill(t.hpOf, { name: 'Goblin' }));
+      const onChange = vi.fn();
+      const turn = (currentId: string) =>
+        rowElement(goblin({ isCurrent: currentId === 'p-g' }), false, { currentId, onChange });
+      const turnWide = (currentId: string) =>
+        rowElement(goblin({ isCurrent: currentId === 'p-g' }), false, {
+          currentId,
+          onChange,
+          detailsInline: false,
+        });
+      beforeEach(() => onChange.mockClear());
+
+      it('a linha fica aberta, o número só é salvo ao sair do campo, e no turno seguinte ela fecha', async () => {
+        const { rerender } = renderWithProviders(turn('p-g'));
+        await userEvent.clear(hpField());
+        await userEvent.type(hpField(), '2');
+
+        rerender(turn('other'));
+        expect(details('Goblin')).toHaveAttribute('aria-expanded', 'true');
+        expect(hpField()).toHaveFocus();
+        // Half a number is never sent on its own
+        expect(onChange).not.toHaveBeenCalled();
+
+        await userEvent.tab();
+        expect(onChange).toHaveBeenCalledExactlyOnceWith({ hpCurrent: 2 });
+        // Leaving the field doesn't fold the row under the finger; the next turn does
+        expect(details('Goblin')).toHaveAttribute('aria-expanded', 'true');
+        rerender(turn('third'));
+        expect(details('Goblin')).toHaveAttribute('aria-expanded', 'false');
+      });
+
+      it('ainda digitando no turno seguinte, continua aberta', async () => {
+        const { rerender } = renderWithProviders(turn('p-g'));
+        await userEvent.click(hpField());
+        rerender(turn('other'));
+        rerender(turn('third'));
+        expect(details('Goblin')).toHaveAttribute('aria-expanded', 'true');
+      });
+
+      it('a linha que o mestre abriu fora da vez continua aberta quando a vez passa entre outros', async () => {
+        const { rerender } = renderWithProviders(turn('other'));
+        await open('Goblin');
+        await userEvent.click(hpField());
+        rerender(turn('third'));
+        await userEvent.tab();
+        rerender(turn('fourth'));
+        expect(details('Goblin')).toHaveAttribute('aria-expanded', 'true');
+      });
+
+      it('o campo some com o foco nele (o valor mudou em outro lugar): a linha volta a seguir a vez', async () => {
+        const { rerender } = renderWithProviders(turn('p-g'));
+        await userEvent.click(hpField());
+        rerender(
+          rowElement(goblin({ isCurrent: true, hp: { current: 3, max: 7, temp: 0 } }), false, {
+            currentId: 'p-g',
+            onChange,
+          }),
+        );
+        rerender(turn('other'));
+        expect(details('Goblin')).toHaveAttribute('aria-expanded', 'false');
+      });
+
+      it('o campo some porque a tela alargou: de volta ao celular, a linha segue a vez', async () => {
+        // The same row object: only the width changes, no refetch in between
+        const row = goblin({ isCurrent: true });
+        const at = (detailsInline: boolean) =>
+          rowElement(row, false, { currentId: 'p-g', onChange, detailsInline });
+        const { rerender } = renderWithProviders(at(true));
+        await userEvent.click(hpField());
+        rerender(at(false));
+        rerender(turnWide('other'));
+        rerender(turn('other'));
+        expect(details('Goblin')).toHaveAttribute('aria-expanded', 'false');
+      });
+
+      it('com o foco num botão da linha, ela fecha', async () => {
+        const { rerender } = renderWithProviders(turn('p-g'));
+        await userEvent.click(screen.getByRole('button', { name: t.anonymize }));
+        rerender(turn('other'));
+        expect(details('Goblin')).toHaveAttribute('aria-expanded', 'false');
+      });
     });
 
     it('clicar dentro do seletor de condições não fecha a linha', async () => {

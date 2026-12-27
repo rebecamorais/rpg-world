@@ -1,6 +1,6 @@
 'use client';
 
-import { type CSSProperties, useState } from 'react';
+import { type CSSProperties, useLayoutEffect, useRef, useState } from 'react';
 
 import { useTranslations } from 'next-intl';
 
@@ -39,6 +39,7 @@ const sheetHrefOf = (partyId: string, row: GmRow) =>
 export function CombatRow({
   partyId,
   row,
+  currentId,
   waiting = false,
   edition,
   swapWith,
@@ -52,6 +53,8 @@ export function CombatRow({
 }: {
   partyId: string;
   row: GmRow;
+  /** Whose turn it is: a row kept open while the GM typed in it closes on the turn after. */
+  currentId: string | null;
   waiting?: boolean;
   edition: Edition;
   swapWith: { participantId: string; name: string }[];
@@ -73,14 +76,25 @@ export function CombatRow({
   const sheetHref = sheetHrefOf(partyId, row);
   const theme = characterTheme(row.accentColor);
 
-  // The GM's choice holds until the turn comes or goes; then the row follows the turn again
-  const [opened, setOpened] = useState<boolean | null>(null);
-  const [turnSeen, setTurnSeen] = useState(row.isCurrent);
-  if (turnSeen !== row.isCurrent) {
-    setTurnSeen(row.isCurrent);
-    setOpened(null);
+  // A number field in the row has the focus. It saves on leaving the field, and hiding it would
+  // save half a number: the turn moving meanwhile keeps the row open (like the panel beside the list)
+  const [typing, setTyping] = useState(false);
+  const item = useRef<HTMLLIElement>(null);
+  // A field that goes away (its value changed on another device, the window got wider) never tells
+  // it lost the focus
+  useLayoutEffect(() => {
+    if (typing && !item.current?.contains(document.activeElement)) setTyping(false);
+  }, [typing, row, detailsInline]);
+  // The GM's choice holds until the turn comes or goes; then the row follows the turn again. Kept
+  // open by the typing, it follows again on the next turn, whoever's it is
+  const [opened, setOpened] = useState<boolean | 'typing' | null>(null);
+  const [turnSeen, setTurnSeen] = useState(currentId);
+  if (turnSeen !== currentId) {
+    const cameOrWent = turnSeen === row.participantId || currentId === row.participantId;
+    setTurnSeen(currentId);
+    if (cameOrWent || opened === 'typing') setOpened(typing ? 'typing' : null);
   }
-  const expanded = detailsInline ? (opened ?? row.isCurrent) : selected;
+  const expanded = detailsInline ? Boolean(opened ?? row.isCurrent) : selected;
   // Only the art fades (never the text, so contrast holds); it returns on hover, focus or opening
   const faded = waiting && !expanded;
   const fadedArt =
@@ -89,13 +103,20 @@ export function CombatRow({
   const detailsId = `combat-details-${row.participantId}`;
   const down = isNpc && row.hp.current === 0;
   // A death the players know of is a thin line, like in their list, until the GM opens it
-  const collapsed = isNpc && row.fate === 'dead' && row.deathRevealed && opened !== true;
+  const collapsed = isNpc && row.fate === 'dead' && row.deathRevealed && !opened;
 
   if (collapsed) return <CollapsedDeadRow row={row} onExpand={() => setOpened(true)} />;
 
   return (
     <li
+      ref={item}
       aria-current={row.isCurrent ? 'true' : undefined}
+      onFocus={({ target, currentTarget }) => {
+        // The focus of a dialog opened from here bubbles too, though it is elsewhere in the page
+        if (!currentTarget.contains(target)) return;
+        if (target instanceof HTMLInputElement && target.type === 'number') setTyping(true);
+      }}
+      onBlur={() => setTyping(false)}
       // A click on the closed part toggles (the chevron is the keyboard way); nothing in the open
       // part does, nor in its dialogs and selects, portals whose clicks still bubble here
       onClick={(event) => {
