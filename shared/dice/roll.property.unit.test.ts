@@ -1,6 +1,6 @@
 import { formula } from '@tests/helpers/dice-arbitraries';
 import { seededSource } from '@tests/helpers/dice-random';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { type Formula, principalDie } from './parse';
@@ -26,8 +26,8 @@ const bounds = ({ terms }: Formula) =>
   );
 
 describe('evaluate: propriedades', () => {
-  it('o total é a soma das partes com sinal, e cada dado fica em 1..faces', () => {
-    fc.assert(
+  it('o total é a soma das partes com sinal, e cada dado fica em 1..faces', async () => {
+    await fc.assert(
       fc.property(formula(), seed(), (f, s) => {
         const result = evaluate(f, { type: 'free', resolve, random: seededSource(s) });
         expect(result.parts).toHaveLength(f.terms.length);
@@ -50,8 +50,8 @@ describe('evaluate: propriedades', () => {
     );
   });
 
-  it('o mínimo e o máximo da fórmula limitam o total', () => {
-    fc.assert(
+  it('o mínimo e o máximo da fórmula limitam o total', async () => {
+    await fc.assert(
       fc.property(formula(), seed(), (f, s) => {
         const [low, high] = bounds(f);
         const { total } = evaluate(f, { type: 'free', resolve, random: seededSource(s) });
@@ -74,8 +74,8 @@ const withPrincipal = () =>
     .filter((f) => principalDie(f) === 0);
 
 describe('evaluate: propriedades das transformações', () => {
-  it('com vantagem o d20 que vale é ≥ cada um dos dois; com desvantagem, ≤', () => {
-    fc.assert(
+  it('com vantagem o d20 que vale é ≥ cada um dos dois; com desvantagem, ≤', async () => {
+    await fc.assert(
       fc.property(
         withPrincipal(),
         seed(),
@@ -95,8 +95,8 @@ describe('evaluate: propriedades das transformações', () => {
     );
   });
 
-  it('o crítico de dano dobra exatamente a contagem de dados e não muda números nem tags', () => {
-    fc.assert(
+  it('o crítico de dano dobra exatamente a contagem de dados e não muda números nem tags', async () => {
+    await fc.assert(
       fc.property(formula({ maxCount: 8 }), seed(), (f, s) => {
         const result = evaluate(f, {
           type: 'damage',
@@ -123,8 +123,8 @@ describe('evaluate: propriedades das transformações', () => {
     );
   });
 
-  it('com mínimo, o dado principal nunca fica abaixo de 10', () => {
-    fc.assert(
+  it('com mínimo, o dado principal nunca fica abaixo de 10', async () => {
+    await fc.assert(
       fc.property(
         withPrincipal(),
         seed(),

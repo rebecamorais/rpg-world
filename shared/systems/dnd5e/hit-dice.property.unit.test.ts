@@ -1,5 +1,5 @@
 import { level } from '@tests/helpers/dnd5e-arbitraries';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -34,8 +34,8 @@ const rawHitDice = () =>
   ) as fc.Arbitrary<HitDice | LegacyHitDice | null | undefined>;
 
 describe('readHitDice (propriedades)', () => {
-  it('ler de novo o que já foi lido não muda nada', () => {
-    fc.assert(
+  it('ler de novo o que já foi lido não muda nada', async () => {
+    await fc.assert(
       fc.property(rawHitDice(), level(), (raw, l) => {
         const once = readHitDice(raw, l);
         expect(readHitDice(once, l)).toEqual(once);
@@ -43,8 +43,8 @@ describe('readHitDice (propriedades)', () => {
     );
   });
 
-  it('os dados que sobram ficam entre 0 e o nível', () => {
-    fc.assert(
+  it('os dados que sobram ficam entre 0 e o nível', async () => {
+    await fc.assert(
       fc.property(rawHitDice(), level(), (raw, l) => {
         const left = hitDiceRemaining(raw, l);
         expect(left).toBeGreaterThanOrEqual(0);

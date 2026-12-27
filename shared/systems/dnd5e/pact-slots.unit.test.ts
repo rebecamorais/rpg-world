@@ -1,6 +1,6 @@
 import { srdClass } from '@tests/helpers/class-content';
 import { level } from '@tests/helpers/dnd5e-arbitraries';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import type { ResourceState } from './class-resources';
@@ -511,8 +511,8 @@ describe('as duas reservas são independentes', () => {
   const row = fc.nat(6).chain((max) => fc.record({ max: fc.constant(max), used: fc.nat(max) }));
   const slots = fc.dictionary(fc.constantFrom(...'123456789'), row);
 
-  it('gastar ou recuperar pacto nunca muda os comuns, e o contrário também', () => {
-    fc.assert(
+  it('gastar ou recuperar pacto nunca muda os comuns, e o contrário também', async () => {
+    await fc.assert(
       fc.property(
         level(),
         fc.constantFrom(...EDITIONS),
@@ -533,8 +533,8 @@ describe('as duas reservas são independentes', () => {
     );
   });
 
-  it('separar e juntar de volta nunca cria nem perde espaço', () => {
-    fc.assert(
+  it('separar e juntar de volta nunca cria nem perde espaço', async () => {
+    await fc.assert(
       fc.property(level(), slots, (lvl, spellSlots) => {
         const c = sheet({ level: lvl, spellSlots });
         const hadRow = pactRowOf(c, pactSlotsOf(c, warlock)!) !== null;
@@ -715,11 +715,11 @@ describe('níveis separados: o convite e a separação à mão', () => {
     });
   });
 
-  it('separar e juntar de volta nunca cria nem perde espaço, nem gasto', () => {
+  it('separar e juntar de volta nunca cria nem perde espaço, nem gasto', async () => {
     const row = fc
       .integer({ min: 1, max: 20 })
       .chain((max) => fc.record({ max: fc.constant(max), used: fc.nat(max) }));
-    fc.assert(
+    await fc.assert(
       fc.property(fc.integer({ min: 1, max: 15 }), row, (lvl, ordinary) => {
         const before = apart(
           [

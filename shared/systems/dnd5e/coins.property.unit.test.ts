@@ -1,5 +1,5 @@
 import { coin, coinPurse } from '@tests/helpers/dnd5e-arbitraries';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { COINS, type Coins, pay, toCopper } from './coins';
@@ -21,8 +21,8 @@ const noNegative = (coins: Coins) =>
   COINS.forEach((c) => expect(coins[c]).toBeGreaterThanOrEqual(0));
 
 describe('pay (propriedades)', () => {
-  it('o valor em cobre se conserva: bolsa = depois + gasto − troco, e o gasto − troco é o preço', () => {
-    fc.assert(
+  it('o valor em cobre se conserva: bolsa = depois + gasto − troco, e o gasto − troco é o preço', async () => {
+    await fc.assert(
       fc.property(affordable(), ({ purse, coin: c, amount }) => {
         const result = pay(purse, amount, c);
         if (!result.ok) throw new Error('an affordable price must be paid');
@@ -33,8 +33,8 @@ describe('pay (propriedades)', () => {
     );
   });
 
-  it('nenhuma moeda fica negativa', () => {
-    fc.assert(
+  it('nenhuma moeda fica negativa', async () => {
+    await fc.assert(
       fc.property(affordable(), ({ purse, coin: c, amount }) => {
         const result = pay(purse, amount, c);
         if (!result.ok) throw new Error('an affordable price must be paid');
@@ -45,8 +45,8 @@ describe('pay (propriedades)', () => {
     );
   });
 
-  it('o troco nunca vem em electrum', () => {
-    fc.assert(
+  it('o troco nunca vem em electrum', async () => {
+    await fc.assert(
       fc.property(affordable(), ({ purse, coin: c, amount }) => {
         const result = pay(purse, amount, c);
         if (!result.ok) throw new Error('an affordable price must be paid');

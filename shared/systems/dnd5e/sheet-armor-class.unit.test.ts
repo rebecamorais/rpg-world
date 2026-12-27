@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { getClassCatalog } from '@backend/contexts/classes/infrastructure/srd-classes';
@@ -405,8 +405,8 @@ describe('propriedades', () => {
   });
   const items = fc.option(fc.subarray([LEATHER, CHAIN_MAIL, SHIELD, GONE]), { nil: null });
 
-  it('o número digitado sempre vence, com qualquer ficha e equipamento', () => {
-    fc.assert(
+  it('o número digitado sempre vence, com qualquer ficha e equipamento', async () => {
+    await fc.assert(
       fc.property(sheet, items, (fields, carried) => {
         const manual = read({ ...fields, acAutomatic: undefined }, carried);
         expect(manual.automatic).toBe(false);
@@ -415,8 +415,8 @@ describe('propriedades', () => {
     );
   });
 
-  it('automática: o total é a soma das partes, ou não há número', () => {
-    fc.assert(
+  it('automática: o total é a soma das partes, ou não há número', async () => {
+    await fc.assert(
       fc.property(sheet, items, (fields, carried) => {
         const { value: shown, calculated } = read(fields, carried);
         if (!calculated.known) return shown === null;
@@ -425,8 +425,8 @@ describe('propriedades', () => {
     );
   });
 
-  it('automática: o número digitado guardado nunca entra na conta', () => {
-    fc.assert(
+  it('automática: o número digitado guardado nunca entra na conta', async () => {
+    await fc.assert(
       fc.property(sheet, items, fc.nat(1000), (fields, carried, ac) => {
         expect(read({ ...fields, ac }, carried)).toEqual(read(fields, carried));
       }),

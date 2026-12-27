@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { vi } from 'vitest';
 
 // `server-only` throws outside a React Server Components bundle; tests import server modules directly.

@@ -1,6 +1,6 @@
 import { faceSource } from '@tests/helpers/dice-random';
 import { level } from '@tests/helpers/dnd5e-arbitraries';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { getClassCatalog } from '@backend/contexts/classes/infrastructure/srd-classes';
@@ -52,8 +52,8 @@ const what = () =>
   );
 
 describe('checkDisplay (propriedade)', () => {
-  it('o d20 fixo em 10 menos 10 é o total que a tela mostra', () => {
-    fc.assert(
+  it('o d20 fixo em 10 menos 10 é o total que a tela mostra', async () => {
+    await fc.assert(
       fc.property(sheet(), what(), (rollSheet, rolled) => {
         const prepared = sheetRoll(rollSheet, rolled, { classes });
         const result = evaluate(prepared.formula, {

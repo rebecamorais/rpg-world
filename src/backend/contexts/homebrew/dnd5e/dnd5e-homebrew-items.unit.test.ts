@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { getClassCatalog } from '@backend/contexts/classes/infrastructure/srd-classes';
@@ -712,7 +712,7 @@ describe('a armadura homebrew segue o mesmo cálculo que a do SRD', () => {
     for (const book of books) expect(twin(book).homebrew).not.toHaveProperty('invalid');
   });
 
-  it('com qualquer classe, edição, nível, treino e atributos, a CA é a mesma', () => {
+  it('com qualquer classe, edição, nível, treino e atributos, a CA é a mesma', async () => {
     const score = fc.integer({ min: 1, max: 30 });
     const armor = fc.constantFrom(...books.filter(({ category }) => category === 'armor'));
     const shield = fc.constantFrom(...books.filter(({ category }) => category === 'shield'));
@@ -735,7 +735,7 @@ describe('a armadura homebrew segue o mesmo cálculo que a do SRD', () => {
       armor: fc.option(armor, { nil: undefined }),
       shield: fc.option(shield, { nil: undefined }),
     });
-    fc.assert(
+    await fc.assert(
       fc.property(sheet, worn, (fields, { armor: a, shield: s }) => {
         const classId = matchClassId(fields.class);
         const content = classId

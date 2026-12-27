@@ -1,5 +1,5 @@
 import { level } from '@tests/helpers/dnd5e-arbitraries';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -70,8 +70,8 @@ describe('passivePerception: a regra da edição', () => {
     expect(passivePerception(input)).toBe(11);
   });
 
-  it('sem meia proficiência, a função nova é igual à da ficha para qualquer ficha', () => {
-    fc.assert(
+  it('sem meia proficiência, a função nova é igual à da ficha para qualquer ficha', async () => {
+    await fc.assert(
       fc.property(
         fc.constantFrom<Edition | undefined>('2014', '2024', undefined),
         level(),
