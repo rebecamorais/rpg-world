@@ -255,6 +255,12 @@ describe('CombatRow', () => {
       const onChange = vi.fn();
       const turn = (currentId: string) =>
         rowElement(goblin({ isCurrent: currentId === 'p-g' }), false, { currentId, onChange });
+      const turnWide = (currentId: string) =>
+        rowElement(goblin({ isCurrent: currentId === 'p-g' }), false, {
+          currentId,
+          onChange,
+          detailsInline: false,
+        });
       beforeEach(() => onChange.mockClear());
 
       it('a linha fica aberta, o número só é salvo ao sair do campo, e no turno seguinte ela fecha', async () => {
@@ -303,6 +309,19 @@ describe('CombatRow', () => {
             onChange,
           }),
         );
+        rerender(turn('other'));
+        expect(details('Goblin')).toHaveAttribute('aria-expanded', 'false');
+      });
+
+      it('o campo some porque a tela alargou: de volta ao celular, a linha segue a vez', async () => {
+        // The same row object: only the width changes, no refetch in between
+        const row = goblin({ isCurrent: true });
+        const at = (detailsInline: boolean) =>
+          rowElement(row, false, { currentId: 'p-g', onChange, detailsInline });
+        const { rerender } = renderWithProviders(at(true));
+        await userEvent.click(hpField());
+        rerender(at(false));
+        rerender(turnWide('other'));
         rerender(turn('other'));
         expect(details('Goblin')).toHaveAttribute('aria-expanded', 'false');
       });

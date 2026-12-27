@@ -80,10 +80,11 @@ export function CombatRow({
   // save half a number: the turn moving meanwhile keeps the row open (like the panel beside the list)
   const [typing, setTyping] = useState(false);
   const item = useRef<HTMLLIElement>(null);
-  // A field that goes away (its value changed on another device) never tells it lost the focus
+  // A field that goes away (its value changed on another device, the window got wider) never tells
+  // it lost the focus
   useLayoutEffect(() => {
     if (typing && !item.current?.contains(document.activeElement)) setTyping(false);
-  }, [typing, row]);
+  }, [typing, row, detailsInline]);
   // The GM's choice holds until the turn comes or goes; then the row follows the turn again. Kept
   // open by the typing, it follows again on the next turn, whoever's it is
   const [opened, setOpened] = useState<boolean | 'typing' | null>(null);
