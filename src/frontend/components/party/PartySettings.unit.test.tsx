@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { messages, renderWithProviders } from '@tests/helpers/render';
 import { toast } from 'sonner';
@@ -153,6 +153,41 @@ describe('PartySettings', () => {
     expect(screen.getByLabelText(t.manage.editionLabel)).toHaveAccessibleDescription(
       t.manage.editionHint,
     );
+  });
+
+  it('o nome trocado em outro aparelho aparece no campo que ninguém editou', () => {
+    hook.party = party('gm');
+    const { rerender } = renderWithProviders(<PartySettings partyId="party-1" />);
+    const name = screen.getByLabelText(t.manage.nameLabel);
+    expect(name).toHaveValue('A Torre de Vidro');
+
+    hook.party = { ...party('gm'), name: 'A Torre de Ferro' };
+    rerender(<PartySettings partyId="party-1" />);
+
+    expect(name).toHaveValue('A Torre de Ferro');
+    // Enabled, one tap would put the old name back
+    expect(screen.getByRole('button', { name: t.manage.rename })).toBeDisabled();
+  });
+
+  it('o nome que a pessoa está digitando fica, e depois de salvar o campo volta a seguir a mesa', async () => {
+    hook.party = party('gm');
+    const { rerender } = renderWithProviders(<PartySettings partyId="party-1" />);
+    const name = screen.getByLabelText(t.manage.nameLabel);
+    await userEvent.clear(name);
+    await userEvent.type(name, 'Os Pioneiros');
+
+    hook.party = { ...party('gm'), name: 'A Torre de Ferro' };
+    rerender(<PartySettings partyId="party-1" />);
+    expect(name).toHaveValue('Os Pioneiros');
+
+    await userEvent.click(screen.getByRole('button', { name: t.manage.rename }));
+    expect(hook.rename.mutate).toHaveBeenCalledWith('Os Pioneiros', expect.anything());
+    // useParty waits for the refetch before it reports the success
+    hook.party = { ...party('gm'), name: 'Os Pioneiros' };
+    act(() => hook.rename.mutate.mock.calls[0][1].onSuccess());
+    hook.party = { ...party('gm'), name: 'Outro nome' };
+    rerender(<PartySettings partyId="party-1" />);
+    expect(name).toHaveValue('Outro nome');
   });
 
   it('trocar a edição da mesa salva só a edição', async () => {

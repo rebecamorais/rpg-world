@@ -130,6 +130,27 @@ describe('JournalSettings', () => {
     await vi.waitFor(() => expect(screen.getByLabelText(t.linkLabel)).toHaveFocus());
   });
 
+  it('o diário posto em outro aparelho aparece no campo que ninguém editou', () => {
+    const { rerender } = renderWithProviders(<JournalSettings party={party(null)} />);
+    expect(screen.getByLabelText(t.linkLabel)).toHaveValue('');
+
+    rerender(<JournalSettings party={party(DOC_ID)} />);
+
+    expect(screen.getByLabelText(t.linkLabel)).toHaveValue(googleDocUrl(DOC_ID));
+    expect(screen.getByRole('button', { name: t.save })).toBeDisabled();
+  });
+
+  it('o link que a pessoa está digitando fica quando a mesa recarrega', async () => {
+    const { rerender } = renderWithProviders(<JournalSettings party={party(null)} />);
+    const url = googleDocUrl('outroDocumento_0123456789');
+    await userEvent.type(screen.getByLabelText(t.linkLabel), url);
+
+    rerender(<JournalSettings party={party(DOC_ID)} />);
+
+    expect(screen.getByLabelText(t.linkLabel)).toHaveValue(url);
+    expect(screen.getByRole('button', { name: t.save })).toBeEnabled();
+  });
+
   it('enquanto salva, Remover fica desabilitado', () => {
     hook.setJournal.isPending = true;
     try {
