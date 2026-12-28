@@ -66,7 +66,8 @@ export interface CharacterSpellRepo {
   findByCharacterId(characterId: string): Promise<CharacterSpellLink[]>;
   learn(characterId: string, ref: string): Promise<void>;
   forget(characterId: string, ref: string): Promise<void>;
-  togglePrepared(characterId: string, ref: string, isPrepared: boolean): Promise<void>;
+  /** False when the spell isn't in the spellbook (forgotten on another device). */
+  togglePrepared(characterId: string, ref: string, isPrepared: boolean): Promise<boolean>;
 }
 
 /** Where the spells themselves come from (the content catalog). */

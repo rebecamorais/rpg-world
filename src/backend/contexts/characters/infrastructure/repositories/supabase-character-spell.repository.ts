@@ -52,15 +52,17 @@ export class SupabaseCharacterSpellRepository implements CharacterSpellRepo {
     }
   }
 
-  async togglePrepared(characterId: string, ref: string, isPrepared: boolean): Promise<void> {
-    const { error } = await (this.client
+  async togglePrepared(characterId: string, ref: string, isPrepared: boolean): Promise<boolean> {
+    const { data, error } = await this.client
       .from('character_spells')
       .update({ is_prepared: isPrepared })
       .eq('character_id', characterId)
-      .eq('spell_ref', ref) as PromiseLike<{ error: { message: string } | null }>);
+      .eq('spell_ref', ref)
+      .select('spell_ref');
 
     if (error) {
       throw new Error(`Failed to toggle spell preparation: ${error.message}`);
     }
+    return data.length > 0;
   }
 }

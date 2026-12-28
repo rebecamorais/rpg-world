@@ -35,7 +35,7 @@ const makeSpellRepo = () =>
     findByCharacterId: vi.fn().mockResolvedValue([]),
     learn: vi.fn(),
     forget: vi.fn(),
-    togglePrepared: vi.fn(),
+    togglePrepared: vi.fn().mockResolvedValue(true),
   }) satisfies CharacterSpellRepo;
 
 describe('character spells use cases', () => {
@@ -157,6 +157,18 @@ describe('character spells use cases', () => {
       );
       expect(spellRepo.learn).not.toHaveBeenCalled();
     });
+
+    it.each(['prepare', 'unprepare'] as const)(
+      '%s uma magia que já saiu da ficha (em outro aparelho) responde que ela não está lá',
+      async (action) => {
+        spellRepo.togglePrepared.mockResolvedValue(false);
+        const useCase = new ToggleCharacterSpellUseCase(characterRepo, spellRepo, catalog);
+
+        await expect(useCase.execute('char-1', 'owner-1', FIREBALL, action)).rejects.toThrow(
+          CharacterErrorCodes.SPELL_NOT_FOUND,
+        );
+      },
+    );
 
     it('as outras ações não devolvem magia', async () => {
       const useCase = new ToggleCharacterSpellUseCase(characterRepo, spellRepo, catalog);

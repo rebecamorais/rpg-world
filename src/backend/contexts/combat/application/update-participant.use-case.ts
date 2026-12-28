@@ -10,13 +10,16 @@ export class UpdateParticipantUseCase {
     const participant = encounter?.participants.find((p) => p.id === participantId);
     if (!participant) throw new CombatError(CombatErrorCodes.NOT_FOUND);
 
-    // Side, visibility, fate and death saves are npc settings
+    // Side, visibility, fate and death saves are npc settings; a player's name and HP are the sheet's
     const npcOnly: (keyof ParticipantPatch)[] = [
       'side',
       'visibility',
       'fate',
       'deathSaves',
       'deathRevealed',
+      'label',
+      'hpCurrent',
+      'hpTemp',
     ];
     if (participant.side === 'player' && npcOnly.some((key) => patch[key] !== undefined)) {
       throw new CombatError(CombatErrorCodes.INVALID_CHANGE);

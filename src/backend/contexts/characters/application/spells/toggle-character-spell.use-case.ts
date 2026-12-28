@@ -44,10 +44,13 @@ export class ToggleCharacterSpellUseCase {
         await this.spellRepository.forget(characterId, spellId);
         break;
       case 'prepare':
-        await this.spellRepository.togglePrepared(characterId, spellId, true);
-        break;
       case 'unprepare':
-        await this.spellRepository.togglePrepared(characterId, spellId, false);
+        // Forgotten on another device meanwhile: "prepared" would be about a spell that isn't there
+        if (
+          !(await this.spellRepository.togglePrepared(characterId, spellId, action === 'prepare'))
+        ) {
+          throw new CharacterError(CharacterErrorCodes.SPELL_NOT_FOUND);
+        }
         break;
       default:
         throw new CharacterError(CharacterErrorCodes.SPELL_ACTION_INVALID);

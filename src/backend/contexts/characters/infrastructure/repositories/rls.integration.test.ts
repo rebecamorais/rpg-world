@@ -161,13 +161,14 @@ describe('RLS com client do usuário (Integration)', () => {
       const repo = new SupabaseCharacterSpellRepository(owner.client);
 
       await repo.learn(characterId, fireball);
-      await repo.togglePrepared(characterId, fireball, true);
+      expect(await repo.togglePrepared(characterId, fireball, true)).toBe(true);
       expect(await repo.findByCharacterId(characterId)).toEqual([
         expect.objectContaining({ ref: fireball, isPrepared: true }),
       ]);
 
       await repo.forget(characterId, fireball);
       expect(await repo.findByCharacterId(characterId)).toEqual([]);
+      expect(await repo.togglePrepared(characterId, fireball, true)).toBe(false);
     });
 
     it('o banco recusa referência fora do formato de chave', async () => {

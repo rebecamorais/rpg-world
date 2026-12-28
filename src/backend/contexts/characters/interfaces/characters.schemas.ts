@@ -49,6 +49,9 @@ const classChoices = z
   // Every pick of the twelve classes, initial or not, on both editions, is 36
   .refine((choices) => Object.keys(choices).length <= 40);
 
+/** The same shape the `theme_color` column's CHECK takes. */
+const accentColor = z.string().regex(/^#(?:[A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/);
+
 /** Any spelling the app has ever used (`dnd5e`, old `DnD_5e`, database `dnd_5e`), read as `SystemId`. */
 const systemId = z
   .string()
@@ -149,7 +152,7 @@ export const characterUpdatesSchema = z.object({
   name: optional(text()),
   avatarUrl: optional(httpUrlOrEmpty),
   sheetBackgroundUrl: optional(httpUrlOrEmpty),
-  accentColor: optional(text(32)),
+  accentColor: optional(accentColor),
   class: optional(text()),
   race: optional(text()),
   subclass: optional(text()),
