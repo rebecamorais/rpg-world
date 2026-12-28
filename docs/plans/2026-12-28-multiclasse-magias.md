@@ -29,26 +29,28 @@ SRD 5.1 e 5.2.1, "Multiclassing" (em `rules.json`):
 
 ## Decisões para a Rebeca
 
-| ID       | Pergunta                                                                                     | Recomendação                                                                                       | Custo de errar                                                                                             |
-| -------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| MULTI-D5 | A migration da origem: coluna opcional `source_class`, sem preencher as antigas?             | sim                                                                                                | uma origem por magia não cobre a mesma magia aprendida por duas classes; mudar depois pede outra migration |
-| MULTI-D6 | Paladino e Patrulheiro na mesma ficha: somar os níveis e depois dividir, ou dividir cada um? | somar e depois dividir: o livro diz "metade dos seus níveis nas classes de paladino e patrulheiro" | um nível de conjurador a mais ou a menos, e só como sugestão                                               |
-| MULTI-D7 | Onde mostrar uma CD por classe no Status?                                                    | uma linha por classe no grupo "Conjuração", com protótipo antes                                    | visual, fácil de desfazer                                                                                  |
+| ID       | Pergunta                                                                                                                                                                                                        | Recomendação                                                                            | Custo de errar                                                                                             |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| MULTI-D5 | Guardar uma classe por magia, sem mexer nas magias antigas? É uma migration: a coluna opcional `source_class`.                                                                                                  | sim                                                                                     | uma classe por magia não cobre a mesma magia aprendida por duas classes; mudar depois pede outra migration |
+| MULTI-D6 | Paladino e Patrulheiro na mesma ficha: somar os níveis e depois dividir, ou dividir cada um? Paladino 3 / Patrulheiro 3 dá nível 3 nas duas edições somando antes; dividindo cada um, dá 2 em 2014 e 4 em 2024. | somar antes: o livro diz "metade dos seus níveis nas classes de paladino e patrulheiro" | um nível de conjurador a mais ou a menos, e só numa sugestão                                               |
+| MULTI-D7 | Mostrar no Status uma CD por classe, uma linha para cada, no grupo "Conjuração"? Você aprova a direção agora e confere o protótipo depois.                                                                      | sim                                                                                     | visual, fácil de desfazer                                                                                  |
 
-As tarefas 1 a 3 dependem só do D6. As 4 a 6 esperam o D5, e a 8 espera o D7. A FICHA-4 e a FICHA-6 continuam abertas e não seguram nada daqui.
+Só a tarefa 1 (e a 2, que a usa) depende do D6. A 3 não depende de nada. As 4 a 6 esperam o D5, e a 8 espera o D7. A FICHA-4 e a FICHA-6 continuam abertas e não seguram nada daqui.
 
-## O que já fica decidido (pelo PM e pelo Claude, a conferir)
+**Já decidido por você (FICHA-11):** o número salvo à mão vence para todas as magias, a CD e o ataque cada um por si.
+
+## Escolhas do PM e do Claude, a conferir
 
 - **Os espaços são sugeridos, não aplicados sozinhos.** Um toque põe os máximos no rascunho, e a pessoa salva. Os gastos não mudam. Se a FICHA-4 for aprovada depois, usa a mesma função.
 - **Uma origem por magia, trocável.** Trocar mantém a magia e a marca de preparada.
 - **A origem entra ao aprender ou depois.** Na busca, vem a classe do filtro, se ela for da ficha. Nas magias antigas o app só sugere, porque uma magia pode vir de talento ou item.
-- **O número salvo à mão vence para todas as magias** (FICHA-11), a CD e o ataque cada um por si. Sem ele, vale o atributo da classe de origem. O atributo salvo na ficha fica para as magias sem origem.
+- **Sem número salvo à mão, vale o atributo da classe de origem.** O atributo salvo na ficha fica para as magias sem origem.
 - **Origem de uma classe que saiu da ficha** continua guardada e conta como sem origem.
 - **Só com os níveis separados.** Ficha com as classes apenas no texto fica como está.
 
 ## Entregas
 
-Três PRs, nesta ordem. Cada um funciona sem o seguinte.
+Três PRs, nesta ordem. Cada um funciona sem o seguinte. O PM recomenda o PR 1 primeiro (corrige um erro de jogo, sem migration), depois o [mesmo campo da Lore](2026-12-19-edicao-concorrente.md) e então os PRs 2 e 3.
 
 ### PR 1: espaços e a classe que conjura sozinha (sem migration)
 
@@ -61,10 +63,10 @@ Três PRs, nesta ordem. Cada um funciona sem o seguinte.
 #### Tarefa 2: a sugestão nas configurações de magia
 
 - **Arquivos:** a janela da engrenagem (`CombatStatsDialog.tsx` e as partes em `magic-system/dnd5e/`), `messages/en.json` e `messages/pt.json`.
-- **Comportamento:** quando os máximos da ficha diferem dos do livro, a janela mostra os dois e um botão que leva os do livro para o rascunho. O botão não mexe nos gastos.
-- **Avisos na janela:** um círculo com mais gastos do que a sugestão; uma classe escrita pela pessoa, que o app não sabe se conjura.
+- **Comportamento:** quando os máximos da ficha diferem dos do livro, a janela mostra os dois e um botão que leva os do livro para o rascunho. O botão não mexe nos gastos. Num círculo com mais gastos do que a sugestão, ele mantém o máximo atual, e a janela diz por quê.
+- **Outro aviso na janela:** uma classe escrita pela pessoa, que o app não sabe se conjura.
 - **Não aparece:** em ficha por pontos, sem edição, sem classe do SRD, ou com várias classes só no texto. Os espaços de Pacto que ainda estão junto dos comuns pedem um aviso próprio: a sugestão não os inclui.
-- **Testes:** aplicar guarda os gastos; os máximos iguais não mostram nada; pontos não mostram nada; o rascunho descartado volta tudo.
+- **Testes:** aplicar guarda os gastos; um círculo gasto além da sugestão mantém o máximo; os máximos iguais não mostram nada; pontos não mostram nada; o rascunho descartado volta tudo.
 
 #### Tarefa 3: a única classe que conjura dá o atributo
 
@@ -90,8 +92,8 @@ Três PRs, nesta ordem. Cada um funciona sem o seguinte.
 #### Tarefa 6: escolher na tela
 
 - **Arquivos:** `SpellSearchDialog.tsx`, o cartão da magia no Grimório, `useCharacterSpells.ts` e as mensagens.
-- **Comportamento:** só em ficha com duas ou mais classes que conjuram. A busca leva a classe do filtro. No cartão, a pessoa escolhe, troca ou deixa "sem classe". Nas antigas, aparece a sugestão quando só uma classe da ficha tem a magia na lista.
-- **Testes:** ficha de uma classe não ganha nada novo na tela; a escolha continua depois de recarregar; teclado e leitor de tela; a ficha aberta pelo mestre só mostra.
+- **Comportamento:** só em ficha com duas ou mais classes que conjuram. A busca mostra a classe que vai ser salva, a do filtro, e deixa trocar ou tirar antes de aprender. No cartão, a pessoa escolhe, troca ou deixa "sem classe". Nas antigas, aparece a sugestão quando só uma classe da ficha tem a magia na lista.
+- **Testes:** ficha de uma classe não ganha nada novo na tela; recusar a classe sugerida ao aprender; tirar a origem mantém a marca de preparada; a escolha continua depois de recarregar; teclado e leitor de tela; a ficha aberta pelo mestre só mostra.
 
 ### PR 3: a CD e o ataque de cada magia
 
@@ -99,12 +101,12 @@ Três PRs, nesta ordem. Cada um funciona sem o seguinte.
 
 - **Arquivos:** `spell-roll.ts` e `supabase-roll-facts.repository.ts`, que passa a ler a origem.
 - **Comportamento:** `spellcastingOf` recebe a classe de origem. A ordem é: número salvo, atributo da classe de origem, atributo salvo na ficha. O dano e a cura que somam o atributo seguem a mesma ordem. "Preparada" segue a classe e a edição.
-- **Testes:** Mago/Clérigo usa INT ou SAB conforme a magia; com Bruxo, CAR; sem origem não muda nada; a rota e a tela dão o mesmo resultado, com um teste de integração da rota.
+- **Testes:** Mago/Clérigo usa INT ou SAB conforme a magia; com Bruxo, CAR; sem origem não muda nada; CD à mão com ataque automático, e o contrário; origem de uma classe que saiu da ficha; o aviso de "não preparada" não impede a rolagem; a rota e a tela dão o mesmo resultado, com um teste de integração da rota.
 
 #### Tarefa 8: Status, Batalha e Grimório (MULTI-D7)
 
 - **Arquivos:** `SpellcastingNumbers.tsx`, `SpellCards.tsx`, `useSheetRolls.ts` e as mensagens.
-- **Comportamento:** os números de cada classe no Status, e na Batalha a CD e o ataque de cada magia. Um valor salvo à mão diz que vale para todas e deixa voltar ao automático.
+- **Comportamento:** os números de cada classe no Status, na Batalha a CD e o ataque de cada magia, e no cartão da magia do Grimório a classe com a CD e o ataque dela. Um valor salvo à mão diz que vale para todas e deixa voltar ao automático.
 - **Testes:** e2e com um Mago/Clérigo, que rola uma magia de cada classe; imagens novas do Status e da Batalha, no claro e no escuro.
 
 ## Fora

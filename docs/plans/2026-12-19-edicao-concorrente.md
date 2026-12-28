@@ -82,7 +82,7 @@ A Lore já manda só os campos editados (#487), então mexer em campos diferente
 
 - **O pedido leva o valor que o campo tinha quando a edição começou.** O servidor responde 409 só se aquele campo mudou. Uma versão da linha inteira daria conflito também quando o outro aparelho mexeu em outro campo.
 - **A gravação é condicional:** lê a linha, compara os campos do pedido e grava só se `updated_at` ainda for o que leu, com até três tentativas, como na ficha. A primeira gravação de uma ficha sem Lore vira inserção, e a colisão da inserção é lida de novo.
-- **Página antiga aberta durante o deploy** não manda o valor anterior e continua salvando como hoje.
+- **Página antiga aberta durante o deploy** não manda o valor anterior e continua salvando como hoje: até ser recarregada, ela ainda pode substituir o texto.
 - **O mesmo texto dos dois lados** não é conflito.
 
 ### Tarefa 1: o servidor recusa por campo
