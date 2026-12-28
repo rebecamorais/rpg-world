@@ -98,7 +98,13 @@ test.describe('homebrew: magias próprias (#91)', () => {
     await expect(draft.getByText('Write a name of up to 80 characters.')).toBeVisible();
     await expect(draft.getByText('Write how long as a whole number.')).toBeVisible();
     await expect(draft.getByText(/Write a description of up to 4000/)).toBeVisible();
+    // Something was chosen: closing asks before dropping it
     await draft.getByRole('button', { name: 'Cancel' }).click();
+    await page
+      .getByRole('alertdialog', { name: 'Discard your changes?' })
+      .getByRole('button', { name: 'Discard' })
+      .click();
+    await expect(draft).toBeHidden();
 
     await createSpell(page, 'Moonlit Ribbon', { wizard: true });
     await createSpell(page, 'Loose Ribbon');

@@ -384,6 +384,32 @@ describe('Mochila: equipar e ações (#365)', () => {
       );
     });
 
+    it('fechar com algo escrito pergunta antes; sem mudança, fecha direto', async () => {
+      const user = userEvent.setup();
+      const { draft } = renderBackpack([], sheet({ actions: [unarmed] }));
+      await user.click(await screen.findByRole('button', { name: 'Adjust Unarmed Strike' }));
+      const dialog = await screen.findByRole('dialog');
+      await user.type(within(dialog).getByLabelText('Attack'), ' + 2');
+      await user.keyboard('{Escape}');
+
+      const question = await screen.findByRole('alertdialog', { name: 'Discard your changes?' });
+      await user.click(within(question).getByRole('button', { name: 'Cancel' }));
+      expect(within(dialog).getByLabelText('Attack')).toHaveValue('1d20 + PROF + STR + 2');
+
+      await user.keyboard('{Escape}');
+      await user.click(
+        within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Discard' }),
+      );
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+      expect(draft().actions).toEqual([unarmed]);
+
+      await user.click(screen.getByRole('button', { name: 'Adjust Unarmed Strike' }));
+      await screen.findByRole('dialog');
+      await user.keyboard('{Escape}');
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    });
+
     it('marcar como Ataque Desarmado grava unarmed; desmarcar tira', async () => {
       const user = userEvent.setup();
       const { draft } = renderBackpack([], sheet({ actions: [unarmed] }));

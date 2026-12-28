@@ -63,9 +63,67 @@ async function editBlade() {
   return { dialog, save: () => userEvent.click(dialog.getByText(t.form.saveChanges)) };
 }
 
+const { discardConfirmTitle, discard: discardLabel, cancel } = messages.common;
+/** The question asked before a form with something typed goes away. */
+const question = () => screen.findByRole('alertdialog', { name: discardConfirmTitle });
+const discard = async () =>
+  userEvent.click(within(await question()).getByRole('button', { name: discardLabel }));
+
 beforeEach(() => {
   vi.resetAllMocks();
   api.get.mockResolvedValue([blade]);
+});
+
+describe('fechar o formulário com algo escrito', () => {
+  it.each([
+    ['Cancelar', (cancelButton: HTMLElement) => userEvent.click(cancelButton)],
+    ['Esc', () => userEvent.keyboard('{Escape}')],
+  ])('%s pergunta: ficar guarda o texto, descartar fecha', async (_, close) => {
+    const { dialog } = await editBlade();
+    await close(dialog.getByText(t.form.cancel));
+    await userEvent.click(within(await question()).getByRole('button', { name: cancel }));
+    expect(dialog.getByLabelText(t.form.notes)).toHaveValue('My own words.');
+
+    await close(dialog.getByText(t.form.cancel));
+    await discard();
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(api.put).not.toHaveBeenCalled();
+  });
+
+  it('sem mudança, ou com a mudança desfeita, fecha direto', async () => {
+    renderWithProviders(<HomebrewItemsSection query="" />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit Moonblade' }));
+    const name = screen.getByLabelText(t.form.name);
+    await userEvent.type(name, 's');
+    await userEvent.type(name, '{Backspace}');
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+  });
+
+  it('a magia nova também pergunta', async () => {
+    api.get.mockResolvedValue([]);
+    renderWithProviders(<HomebrewSpellsSection query="" />);
+    await userEvent.click((await screen.findAllByRole('button', { name: t.spells.new }))[0]);
+    const dialog = within(screen.getByRole('dialog', { name: t.spellForm.createTitle }));
+    await userEvent.type(dialog.getByLabelText(t.form.name), 'Bolt');
+    await userEvent.keyboard('{Escape}');
+    await userEvent.click(within(await question()).getByRole('button', { name: cancel }));
+    expect(dialog.getByLabelText(t.form.name)).toHaveValue('Bolt');
+  });
+
+  it('sair da página com algo escrito pede confirmação do navegador; depois de fechar, não', async () => {
+    const leaving = () => {
+      const event = new Event('beforeunload', { cancelable: true });
+      window.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    const { dialog } = await editBlade();
+    expect(leaving()).toBe(true);
+    await userEvent.click(dialog.getByText(t.form.cancel));
+    await discard();
+    await waitFor(() => expect(leaving()).toBe(false));
+  });
 });
 
 describe('a entrada mudou em outro lugar', () => {
@@ -197,6 +255,7 @@ describe('a entrada mudou em outro lugar', () => {
     await save();
     await dialog.findByText(messages.common.errors.homebrew_error_stale);
     await userEvent.click(dialog.getByText(t.form.cancel));
+    await discard();
     await userEvent.click(await screen.findByRole('button', { name: t.new }));
     await act(async () => answers.forEach((give) => give([{ ...blade, name: 'Sunblade' }])));
     await screen.findByText('Sunblade');

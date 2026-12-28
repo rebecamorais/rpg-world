@@ -83,7 +83,7 @@ export function HomebrewItemsSection({ query }: { query: string }) {
           />
         )}
       />
-      <Dialog open={editor.editing !== null} onOpenChange={(next) => !next && editor.close()}>
+      <Dialog open={editor.editing !== null} onOpenChange={(next) => !next && editor.closeOrAsk()}>
         {editor.editing !== null && (
           <HomebrewItemDialog
             item={editor.editing === 'new' ? null : editor.editing}
@@ -92,7 +92,8 @@ export function HomebrewItemsSection({ query }: { query: string }) {
             conflict={editor.conflict}
             onLoadLatest={editor.loadLatest}
             onSave={editor.save}
-            onCancel={editor.close}
+            onCancel={editor.closeOrAsk}
+            onDirtyChange={editor.onDirtyChange}
           />
         )}
       </Dialog>

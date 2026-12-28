@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-import { usePathname, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
@@ -28,12 +28,12 @@ import { AppIcon } from '@frontend/components/ui/icon';
 import { useCurrentUser } from '@frontend/context/UserContext';
 import AppLink from '@frontend/demo/AppLink';
 import { useCharacters } from '@frontend/hooks/useCharacters';
+import { useDiscardGuard } from '@frontend/hooks/useDiscardGuard';
 import { useEncounter } from '@frontend/hooks/useEncounter';
 import { useErrorMessage } from '@frontend/hooks/useErrorMessage';
 import { neighbours, useFocusAfterRemove } from '@frontend/hooks/useFocusAfterRemove';
 import { useLoadFailure } from '@frontend/hooks/useLoadFailure';
 import { useParty } from '@frontend/hooks/useParty';
-import { useLeaveGuard } from '@frontend/hooks/useUnsavedChanges';
 import { partyQueryKey } from '@frontend/lib/query-keys';
 
 import type { PartyView } from '@backend/contexts/parties/domain/PartyView';
@@ -322,8 +322,6 @@ export function MyPartyMenu({
   const [ownOpen, setOwnOpen] = useState(false);
   const isOpen = open ?? ownOpen;
   const setOpen = onOpenChange ?? setOwnOpen;
-  const tCommon = useTranslations('common');
-  const pathname = usePathname();
   const tCharacters = useTranslations('characters');
   const mineLoad = useLoadFailure({
     failed: mine.failed,
@@ -332,19 +330,10 @@ export function MyPartyMenu({
     refetch: mine.refetch,
   });
   // Picks not saved yet: closing (X, Esc, a tap outside) or leaving the page asks first
-  const [dirty, setDirty] = useState(false);
-  useLeaveGuard(isOpen && dirty, (path) => path === pathname, tCommon('leaveConfirm'));
-
-  const closeOrAsk = async (next: boolean) => {
-    if (next || !dirty) return setOpen(next);
-    const ok = await confirm({
-      title: tCommon('discardConfirmTitle'),
-      description: tCommon('discardConfirm'),
-      confirmLabel: tCommon('discard'),
-      destructive: true,
-    });
-    if (ok) setOpen(false);
-  };
+  const { closeOrAsk, onDirtyChange } = useDiscardGuard({
+    open: isOpen,
+    onClose: () => setOpen(false),
+  });
 
   // Saved, it closes: the toast says it worked, and the dialog has nothing left to do
   const save = async (characterIds: string[]) => {
@@ -381,7 +370,7 @@ export function MyPartyMenu({
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={closeOrAsk}>
+    <Dialog open={isOpen} onOpenChange={(next) => (next ? setOpen(true) : closeOrAsk())}>
       {open === undefined && (
         <DialogTrigger asChild>
           <Button variant="outline">
@@ -407,7 +396,7 @@ export function MyPartyMenu({
             selected={party.myCharacterIds}
             onSave={save}
             isSaving={setMyCharacters.isPending}
-            onDirtyChange={setDirty}
+            onDirtyChange={onDirtyChange}
           />
         )}
         {/* Apart from Save, below a rule: leaving is not one more way to save the list */}
