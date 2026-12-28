@@ -354,6 +354,30 @@ describe('Mochila: equipar e ações (#365)', () => {
       expect(screen.getByText('Unknown item.')).toBeInTheDocument();
     });
 
+    it('a ação de uma arma homebrew que está na mochila não aparece como item desconhecido', async () => {
+      // The catalog has no homebrew: the item comes with the backpack's own entry
+      const blade = item({
+        id: 'moonblade',
+        key: 'dnd5e:homebrew:item:00000000-0000-4000-8000-000000000001',
+        name: 'Moonblade',
+        category: 'weapon',
+      });
+      renderBackpack(
+        [entry('e1', blade), entry('e2', ROPE)],
+        sheet({
+          actions: [
+            { id: 'a1', name: 'Moon slash', itemRef: blade.key },
+            { id: 'a2', name: 'Gone', itemRef: 'dnd5e:srd-5.2:item:gone' },
+          ] as SavedAction[],
+        }),
+      );
+
+      // Said once, for the other one: the catalog has arrived
+      expect(await screen.findAllByText('Unknown item.')).toHaveLength(1);
+      expect(screen.getByText('Gone')).toBeInTheDocument();
+      expect(screen.queryByText('Moon slash')).not.toBeInTheDocument();
+    });
+
     it('apagar tira só aquela ação do rascunho', async () => {
       const user = userEvent.setup();
       const { draft } = renderBackpack([], sheet({ actions: [lost, unarmed] }));
