@@ -239,6 +239,29 @@ describe('useDraft', () => {
     expect(result.current.draft?.stats).toEqual({ str: 18, dex: 14 });
   });
 
+  it.each([
+    ['não devolve o campo', () => ({})],
+    ['devolve o campo sem a parte editada', (hero: Hero) => ({ stats: { ...hero.stats } })],
+  ])(
+    'um patch que no rascunho %s mantém a edição e traz o que foi salvo',
+    async (_case, onDraft) => {
+      const { result, rerender } = renderDraft(server);
+      act(() => result.current.update({ stats: { str: 18, dex: 10 } }));
+
+      // As the Undo of a rest: it changes only what still holds the value it looks for
+      await act(() =>
+        result.current.saveFields(
+          (hero): Partial<Hero> =>
+            hero.stats.str === 10 ? { stats: { ...hero.stats, dex: 14 } } : onDraft(hero),
+          async (_whole, patch) => rerender({ server: { ...server, ...patch } }),
+        ),
+      );
+
+      expect(result.current.draft?.stats).toEqual({ str: 18, dex: 14 });
+      expect(result.current.isDirty).toBe(true);
+    },
+  );
+
   it('com outra edição pendente no mesmo mapa, o segundo toque aparece antes de o servidor responder', async () => {
     const { result, rerender } = renderDraft(server);
     act(() => result.current.update({ stats: { str: 18, dex: 10 } }));

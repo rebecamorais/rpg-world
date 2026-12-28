@@ -102,11 +102,18 @@ function reducer<T>(state: DraftEdits<T>, action: DraftAction<T>): DraftEdits<T>
       if (!edits) return state;
       // A saved field that was also edited keeps the edit, with the patch applied on top of it
       // (a hit die tap keeps the unsaved die). It stops being an edit once it matches what was saved
-      const rebased = resolvePatch(action.patch, { ...base, ...edits });
+      const patched = resolvePatch(action.patch, { ...base, ...edits });
       const rest: Partial<T> = {};
       for (const [key, value] of Object.entries(edits) as [keyof T, T[keyof T]][]) {
-        if (!(key in action.saved)) rest[key] = value;
-        else if (!same(rebased[key], action.saved[key])) rest[key] = rebased[key];
+        if (!(key in action.saved)) {
+          rest[key] = value;
+          continue;
+        }
+        // The patch may do less on the draft than it did on the server (an Undo leaves alone what
+        // no longer holds the value it set): what it left there comes from what was saved
+        const edit = key in patched ? patched[key] : value;
+        const merged = mergeEdit(base[key], edit, action.saved[key]) as T[keyof T];
+        if (!same(merged, action.saved[key])) rest[key] = merged;
       }
       // The server copy has the patch now, so what is left was made on top of it: on the older
       // base, the next tap on the same map would look like the person's edit and not show
