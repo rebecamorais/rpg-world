@@ -1,6 +1,6 @@
 # Multiclasse na ficha
 
-**Estado:** MULTI-D1 a D4 aprovadas pela Rebeca em 19/12/2026. Fases 1 e 2 entregues no mesmo dia (#470); fase 3 em 24/12/2026. Da fase 4, entrou em 24/12 a Magia de Pacto com os níveis separados; faltam a tabela combinada, a origem de cada magia e a CD por classe.
+**Estado:** MULTI-D1 a D4 aprovadas pela Rebeca em 19/12/2026. Fases 1 e 2 entregues no mesmo dia (#470); fase 3 em 24/12/2026. Da fase 4, entrou em 24/12 a Magia de Pacto com os níveis separados; faltam a tabela combinada, a origem de cada magia e a CD por classe, no [plano da fase 4](2026-12-28-multiclasse-magias.md) (28/12, espera aprovação).
 
 ## O problema
 

@@ -1,6 +1,6 @@
 # Edição da mesma ficha em dois aparelhos
 
-**Estado:** CONC-D1 aprovada pela Rebeca em 19/12/2026. Feitos: o rascunho depois do conflito (#455) e os toques que mandam só o que mudam. Detectar antes de salvar continua só ideia.
+**Estado:** CONC-D1 aprovada pela Rebeca em 19/12/2026. A CONC-D2 (o mesmo campo da Lore) e a CONC-D3 (passar a vez repetido) são propostas de 28/12 e esperam a decisão dela. Feitos: o rascunho depois do conflito (#455) e os toques que mandam só o que mudam. Detectar antes de salvar continua só ideia.
 
 ## Como é hoje
 
@@ -67,3 +67,36 @@ Opcional, depois: mandar `revision` também na resposta dos toques (já vem) e, 
 - **Espaço de Pacto** que voltou para os comuns no outro aparelho fica de fora, como o recurso próprio apagado.
 - **A resposta de um toque traz os gastos e os máximos salvos.** A tela já esperava isso para dizer "a ficha mudou em outro aparelho" quando um toque nos espaços de Pacto era ignorado (#445), mas a API só respondia a revisão, então o aviso nunca aparecia fora dos testes. Agora aparece.
 - **Se a versão do app no servidor não conhecer `play`** (volta de versão com a página aberta), a resposta vem sem esses campos: a tela lê a ficha de novo e avisa, em vez de mostrar um gasto que não foi salvo.
+
+## Proposta de 28/12: o mesmo campo da Lore em dois aparelhos (CONC-D2)
+
+A Lore já manda só os campos editados (#487), então mexer em campos diferentes não perde nada. Sobra um caso: os dois aparelhos editam **o mesmo** campo. Quem salva por último substitui o texto inteiro, sem aviso, e numa história de várias páginas isso pode ser muita coisa. A gravação (`supabase-lore.repository.ts`) não compara nada.
+
+| Opção                                                                | O que a pessoa vê                                                                      | Custo                                       |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------- |
+| **A. Avisar e mostrar os dois textos** (recomendada, também pelo PM) | o Salvar para, e o campo mostra embaixo o texto do outro aparelho, para copiar ou usar | um PR, sem migration                        |
+| B. Só avisar, como na ficha                                          | "Recarregar" na barra; o rascunho continua no campo e substitui no próximo Salvar      | menor, mas a pessoa não vê o que vai apagar |
+| C. Juntar os textos sozinho                                          | nada                                                                                   | pode misturar frases; difícil de explicar   |
+
+**Desenho da A:**
+
+- **O pedido leva o valor que o campo tinha quando a edição começou.** O servidor responde 409 só se aquele campo mudou. Uma versão da linha inteira daria conflito também quando o outro aparelho mexeu em outro campo.
+- **A gravação é condicional:** lê a linha, compara os campos do pedido e grava só se `updated_at` ainda for o que leu, com até três tentativas, como na ficha. A primeira gravação de uma ficha sem Lore vira inserção, e a colisão da inserção é lida de novo.
+- **Página antiga aberta durante o deploy** não manda o valor anterior e continua salvando como hoje.
+- **O mesmo texto dos dois lados** não é conflito.
+
+### Tarefa 1: o servidor recusa por campo
+
+- **Arquivos:** `lore.schemas.ts`, `update-lore.use-case.ts`, `LoreError.ts`, `supabase-lore.repository.ts` e as mensagens de erro.
+- **Testes:** o mesmo campo dá 409, com o texto salvo na resposta; campos diferentes passam; sem o valor anterior, passa; duas gravações ao mesmo tempo não se perdem (integração).
+
+### Tarefa 2: a tela mostra os dois textos
+
+- **Arquivos:** `useCharacterLore.ts`, `LoreTab.tsx`, `LoreSection.tsx` e as mensagens. O lugar do texto do outro aparelho é decisão visual da Rebeca, com protótipo.
+- **Testes:** o rascunho não some; "Usar este texto" troca o campo; salvar depois de ver substitui de propósito; os outros campos editados são salvos normalmente; e2e com dois navegadores.
+
+## Proposta de 28/12: "passar a vez" repetido (CONC-D3)
+
+`end_turn` confere se a vez ainda é de quem pede, e isso já barra quase toda repetição. Escapa um caso: com **um participante ativo só**, a vez volta para ele mesmo. Se a resposta se perde e a pessoa toca de novo, a rodada avança duas vezes.
+
+**Correção:** a tela manda também a rodada que está vendo, e a função recusa se ela já passou. É um parâmetro opcional numa função do banco, então pede migration. **Recomendação:** fazer junto da próxima migration de combate, e não num PR próprio: o caso é raro, e o mestre corrige a rodada em um toque.
