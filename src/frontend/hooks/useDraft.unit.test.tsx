@@ -214,7 +214,7 @@ describe('useDraft', () => {
   });
 
   it('saveFields com patch em função lê o servidor e mantém o resto da edição do mesmo campo', async () => {
-    const { result } = renderDraft(server);
+    const { result, rerender } = renderDraft(server);
     act(() => result.current.update({ stats: { str: 18, dex: 10 } }));
     let fields: Partial<Hero> | undefined;
     let base: Hero | undefined;
@@ -225,6 +225,8 @@ describe('useDraft', () => {
         async (_whole, patch, from) => {
           fields = patch;
           base = from;
+          // As the query cache does before the save resolves
+          rerender({ server: { ...server, ...patch } });
         },
       ),
     );
@@ -235,6 +237,34 @@ describe('useDraft', () => {
     // ...and stays pending, with the saved DEX under it
     expect(result.current.isDirty).toBe(true);
     expect(result.current.draft?.stats).toEqual({ str: 18, dex: 14 });
+  });
+
+  it('com outra edição pendente no mesmo mapa, o segundo toque aparece antes de o servidor responder', async () => {
+    const { result, rerender } = renderDraft(server);
+    act(() => result.current.update({ stats: { str: 18, dex: 10 } }));
+    const tap = (dex: number, persist: () => Promise<void>) =>
+      result.current.saveFields((hero) => ({ stats: { ...hero.stats, dex } }), persist);
+
+    // The cache takes a tap at once, before the request lands (see QuietSaver)
+    await act(() =>
+      tap(11, async () => rerender({ server: { ...server, stats: { str: 10, dex: 11 } } })),
+    );
+    expect(result.current.draft?.stats).toEqual({ str: 18, dex: 11 });
+
+    let land!: () => void;
+    let second!: Promise<void>;
+    act(() => {
+      second = tap(12, () => new Promise((resolve) => (land = resolve)));
+    });
+    rerender({ server: { ...server, stats: { str: 10, dex: 12 } } });
+    expect(result.current.draft?.stats).toEqual({ str: 18, dex: 12 });
+
+    await act(async () => {
+      land();
+      await second;
+    });
+    expect(result.current.draft?.stats).toEqual({ str: 18, dex: 12 });
+    expect(result.current.isDirty).toBe(true);
   });
 
   it('voltar ao valor salvo não deixa nada para salvar, e o refetch seguinte aparece', () => {

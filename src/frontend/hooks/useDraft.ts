@@ -108,8 +108,10 @@ function reducer<T>(state: DraftEdits<T>, action: DraftAction<T>): DraftEdits<T>
         if (!(key in action.saved)) rest[key] = value;
         else if (!same(rebased[key], action.saved[key])) rest[key] = rebased[key];
       }
+      // The server copy has the patch now, so what is left was made on top of it: on the older
+      // base, the next tap on the same map would look like the person's edit and not show
       return Object.keys(rest).length > 0
-        ? { edits: rest, base }
+        ? { edits: rest, base: { ...base, ...action.saved } }
         : { edits: null, base: undefined };
     }
   }
