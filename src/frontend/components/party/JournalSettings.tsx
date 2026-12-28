@@ -52,7 +52,8 @@ export function JournalSettings({ party }: { party: PartyView }) {
     event.preventDefault();
     setJournal.mutate(url, {
       onSuccess: () => {
-        setEditedUrl(null);
+        // Typed on while it saved: that stays
+        setEditedUrl((current) => (current === url ? null : current));
         // The GM often came from the empty journal tab: one tap back to it
         toast.success(t('saved'), {
           action: {

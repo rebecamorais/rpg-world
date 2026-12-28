@@ -126,7 +126,8 @@ export function PartyManagement({ party }: { party: PartyView }) {
     event.preventDefault();
     rename.mutate(name, {
       onSuccess: () => {
-        setEditedName(null);
+        // Typed on while it saved: that stays
+        setEditedName((current) => (current === name ? null : current));
         toast.success(t('renamed'));
       },
     });

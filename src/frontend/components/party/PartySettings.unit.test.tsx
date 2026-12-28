@@ -190,6 +190,19 @@ describe('PartySettings', () => {
     expect(name).toHaveValue('Outro nome');
   });
 
+  it('o que foi digitado no nome enquanto ele salvava fica no campo', async () => {
+    hook.rename.mutate.mockClear();
+    hook.party = party('gm');
+    renderWithProviders(<PartySettings partyId="party-1" />);
+    const name = screen.getByLabelText(t.manage.nameLabel);
+    await userEvent.type(name, ' 2');
+    await userEvent.click(screen.getByRole('button', { name: t.manage.rename }));
+    await userEvent.type(name, '!');
+    act(() => hook.rename.mutate.mock.calls[0][1].onSuccess());
+
+    expect(name).toHaveValue(`${party('gm').name} 2!`);
+  });
+
   it('trocar a edição da mesa salva só a edição', async () => {
     hook.party = party('gm');
     renderWithProviders(<PartySettings partyId="party-1" />);
