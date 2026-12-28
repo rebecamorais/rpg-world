@@ -185,6 +185,21 @@ describe('CharacterContext', () => {
     expect(stored).toMatchObject({ edition: '2024', ac: 18 });
   });
 
+  it('saveNow devolve o que salvou sobre a ficha do servidor, não sobre o rascunho', async () => {
+    const { result } = await renderLoaded();
+    act(() => result.current.actions.update({ hpMax: 40 }));
+
+    let saved: unknown;
+    await act(async () => {
+      saved = await result.current.actions.saveNow((sheet) => ({ hpCurrent: sheet.hpMax }));
+    });
+
+    expect(saved).toEqual({
+      base: expect.objectContaining({ hpMax: character.hpMax }),
+      fields: { hpCurrent: character.hpMax },
+    });
+  });
+
   it('traduz o erro de carregamento', async () => {
     api.get.mockRejectedValue(new Error('character_error_not_found'));
     const { result } = renderContext();
