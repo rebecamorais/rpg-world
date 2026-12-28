@@ -262,6 +262,21 @@ describe('useDraft', () => {
     },
   );
 
+  it('um patch que calcula pelo valor editado não vira edição: vale o que foi salvo', async () => {
+    const { result, rerender } = renderDraft(server);
+    act(() => result.current.update({ stats: { str: 18, dex: 10 } }));
+
+    // As a rest: the points come back up to the maximum, which has an unsaved edit
+    await act(() =>
+      result.current.saveFields(
+        (hero) => ({ stats: { ...hero.stats, dex: hero.stats.str + 1 } }),
+        async (_whole, patch) => rerender({ server: { ...server, ...patch } }),
+      ),
+    );
+
+    expect(result.current.draft?.stats).toEqual({ str: 18, dex: 11 });
+  });
+
   it('com outra edição pendente no mesmo mapa, o segundo toque aparece antes de o servidor responder', async () => {
     const { result, rerender } = renderDraft(server);
     act(() => result.current.update({ stats: { str: 18, dex: 10 } }));

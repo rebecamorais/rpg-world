@@ -518,7 +518,7 @@ describe('RestChecklist', () => {
 
     /**
      * Recovers, then resolves the Undo patch on the server copy as it is by then. With `edits`
-     * pending, the draft also gets the Recover patch, once it is saved (see useDraft's 'saved').
+     * pending, the Recover patch also runs on the draft: that must not change what Undo puts back.
      */
     async function recoverAndUndo(
       character: DnD5eCharacter,

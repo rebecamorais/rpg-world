@@ -58,8 +58,7 @@ export interface CharacterActions {
    * The sheet shows it at once and the save runs in the background, without "Saving…" or a lock.
    * Rejects when the save fails: the error is shown with "Try again" and the fields go back to
    * what the server has. Offline it fails at once; nothing waits to be sent later.
-   * Resolves with what was saved, for an Undo: a function patch runs again on the draft, so what
-   * it notes on the side may not be about the server.
+   * Resolves with what was saved, for an Undo.
    */
   saveNow: (
     patch: DraftPatch<DnD5eCharacter>,
