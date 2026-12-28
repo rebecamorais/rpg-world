@@ -90,6 +90,32 @@ describe('ProfileForm', () => {
     expect(toast.success).toHaveBeenCalledWith(t.saveSuccess);
   });
 
+  it('o que se digita enquanto o perfil salva fica no campo, ainda por salvar', async () => {
+    const user = userEvent.setup();
+    const { fullName } = await renderForm();
+    let answer = () => {};
+    api.patch.mockReturnValueOnce(new Promise<void>((resolve) => (answer = resolve)));
+
+    await user.type(fullName, ' A');
+    await user.click(screen.getByRole('button', { name: t.save }));
+    await user.type(fullName, 'BC');
+    answer();
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith(t.saveSuccess));
+
+    expect(fullName).toHaveValue('Thorin ABC');
+    // Still an edit: leaving asks, and the next save sends it
+    const leaving = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(leaving);
+    expect(leaving.defaultPrevented).toBe(true);
+    await user.click(screen.getByRole('button', { name: t.save }));
+    await waitFor(() =>
+      expect(api.patch).toHaveBeenLastCalledWith('/api/profile', {
+        username: 'thorin',
+        fullName: 'Thorin ABC',
+      }),
+    );
+  });
+
   it('apagar o nome manda o nome vazio, que apaga no servidor', async () => {
     const user = userEvent.setup();
     const { fullName } = await renderForm();
