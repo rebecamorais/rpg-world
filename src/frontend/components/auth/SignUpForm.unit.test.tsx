@@ -140,6 +140,19 @@ describe('SignUpForm', () => {
     expect(screen.queryByRole('heading', { name: t.successTitle })).not.toBeInTheDocument();
   });
 
+  it('senha que já vazou: o erro aparece no campo da senha', async () => {
+    signUp.mockResolvedValue({ success: false, error: 'auth_error_password_leaked' });
+    renderWithProviders(<SignUpForm />);
+
+    await fillAndSubmit();
+
+    expect(
+      await screen.findByText(messages.common.errors.auth_error_password_leaked),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText(t.passwordLabel)).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.queryByRole('heading', { name: t.successTitle })).not.toBeInTheDocument();
+  });
+
   it('sem rede, diz para conferir a conexão', async () => {
     signUp.mockRejectedValue(new TypeError('Failed to fetch'));
     renderWithProviders(<SignUpForm />);

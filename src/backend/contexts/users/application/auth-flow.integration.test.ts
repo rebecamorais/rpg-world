@@ -37,6 +37,7 @@ describe('Auth Flow (Integration)', () => {
     repo,
     new SupabaseAccountDeletionRepository(dbClient),
     { sendPasswordChangedEmail } as unknown as EmailService,
+    { isLeaked: async () => false },
   );
 
   // Limpa o estado entre os testes

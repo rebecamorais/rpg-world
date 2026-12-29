@@ -21,6 +21,7 @@
       "auth_error_link_expired": "Este link expirou ou já foi usado. Peça outro.",
       "auth_error_provider": "O login foi cancelado ou recusado pelo provedor.",
       "auth_error_update_password_weak": "Senha fraca. Escolha uma senha mais forte.",
+      "auth_error_password_leaked": "Esta senha já apareceu em vazamentos de dados de outros sites. Escolha uma diferente, que você não use em nenhum outro lugar.",
       "auth_error_update_password_same": "A nova senha deve ser diferente da atual.",
       "auth_error_update_password_current_invalid": "Senha atual incorreta. Se não lembra dela, use “Esqueci minha senha”.",
       "auth_error_update_password_no_password": "Esta conta ainda não tem senha. Crie uma pelo “Esqueci minha senha”, que manda um link para o seu e-mail.",
@@ -1384,7 +1385,7 @@
   },
   "privacy": {
     "title": "Política de Privacidade",
-    "lastUpdated": "Última atualização: 24 de dezembro de 2026",
+    "lastUpdated": "Última atualização: 29 de dezembro de 2026",
     "metaDescription": "Como o RPG World coleta, usa e protege seus dados, e como exercer seus direitos pela LGPD.",
     "sections": {
       "data": {
@@ -1418,7 +1419,8 @@
           "<resend>Resend</resend>: envio de e-mails.",
           "<cloudflare>Cloudflare Turnstile</cloudflare>: proteção contra robôs no cadastro, no link mágico, na recuperação de senha e no formulário de contato; e contagem anônima de visitas, com o Cloudflare Web Analytics.",
           "<discord>Discord</discord>: onde a equipe de suporte recebe as mensagens enviadas pelo formulário de contato (e-mail, tipo, mensagem e, se você estiver logado, o identificador da sua conta).",
-          "<google>Google</google>: só se você entrar com o Google."
+          "<google>Google</google>: só se você entrar com o Google.",
+          "<hibp>Have I Been Pwned</hibp>: quando você escolhe uma senha, nosso servidor confere se ela já apareceu em vazamentos. O serviço recebe só os 5 primeiros caracteres de um código gerado a partir dela, nunca a senha, seu e-mail ou seu IP."
         ],
         "visibilityIntro": "Dentro do RPG World:",
         "visibility": [

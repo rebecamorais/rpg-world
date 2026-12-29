@@ -1,13 +1,19 @@
+import {
+  AUTH_EMAIL_MIN_DURATION_MS,
+  withMinimumDuration,
+} from '../../../shared/application/minimum-duration';
 import { EmailService } from '../../../shared/domain/email.service';
 import { UserError, UserErrorCodes } from '../domain/UserError';
 import { AuthEmailThrottleRepo, sendOrRelease } from '../domain/auth-email-throttle.repo';
 import { AuthRepository } from '../domain/auth.repo';
+import { LeakedPasswordService, refuseLeakedPassword } from '../domain/leaked-password.service';
 
 export class SignUpUseCase {
   constructor(
     private readonly authRepository: AuthRepository,
     private readonly emailService: EmailService,
     private readonly emailThrottle: AuthEmailThrottleRepo,
+    private readonly leakedPasswords: LeakedPasswordService,
   ) {}
 
   async execute(
@@ -20,6 +26,21 @@ export class SignUpUseCase {
       throw new UserError(UserErrorCodes.SIGNUP_REQUIRED_FIELDS);
     }
 
+    // Before looking the e-mail up: the refusal is the same whether it has an account or not. And
+    // outside the minimum duration below: it is as slow for both, and would only use it up
+    await refuseLeakedPassword(this.leakedPasswords, password);
+
+    await withMinimumDuration(AUTH_EMAIL_MIN_DURATION_MS, () =>
+      this.register(email, password, confirmUrl, locale),
+    );
+  }
+
+  private async register(
+    email: string,
+    password: string,
+    confirmUrl: string,
+    locale: string,
+  ): Promise<void> {
     // An e-mail that already has an account gets the same answer as a new one, and its owner gets
     // an e-mail instead, so the form can't be used to find out who is registered (like the
     // password reset).

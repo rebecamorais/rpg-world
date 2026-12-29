@@ -94,17 +94,18 @@ describe('ResetPasswordForm', () => {
     expect(replace).not.toHaveBeenCalled();
   });
 
-  it('traduz o erro de senha fraca do Supabase', async () => {
-    resetPassword.mockRejectedValue(apiError('auth_error_update_password_weak', 400));
+  it.each([
+    ['fraca (Supabase)', 'auth_error_update_password_weak'],
+    ['que já vazou', 'auth_error_password_leaked'],
+  ] as const)('mostra no campo o erro de senha %s', async (_name, code) => {
+    resetPassword.mockRejectedValue(apiError(code, 400));
     renderWithProviders(<ResetPasswordForm />);
 
     await submit();
 
     // Shown under the new password field, which gets focus
     const field = screen.getByLabelText(t.newPasswordLabel);
-    expect(
-      await screen.findByText(messages.common.errors.auth_error_update_password_weak),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(messages.common.errors[code])).toBeInTheDocument();
     expect(field).toHaveAttribute('aria-invalid', 'true');
     expect(field).toHaveFocus();
     expect(replace).not.toHaveBeenCalled();

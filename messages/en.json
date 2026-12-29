@@ -21,6 +21,7 @@
       "auth_error_link_expired": "This link has expired or was already used. Request a new one.",
       "auth_error_provider": "Sign-in was cancelled or refused by the provider.",
       "auth_error_update_password_weak": "Weak password. Choose a stronger one.",
+      "auth_error_password_leaked": "This password has appeared in data leaks from other sites. Choose a different one that you don’t use anywhere else.",
       "auth_error_update_password_same": "The new password must be different from the current one.",
       "auth_error_update_password_current_invalid": "Incorrect current password. If you don’t remember it, use “Forgot my password”.",
       "auth_error_update_password_no_password": "This account has no password yet. Create one with “Forgot my password”, which sends a link to your e-mail.",
@@ -1384,7 +1385,7 @@
   },
   "privacy": {
     "title": "Privacy Policy",
-    "lastUpdated": "Last updated: December 24, 2026",
+    "lastUpdated": "Last updated: December 29, 2026",
     "metaDescription": "How RPG World collects, uses and protects your data, and how to exercise your rights under the LGPD.",
     "sections": {
       "data": {
@@ -1418,7 +1419,8 @@
           "<resend>Resend</resend>: email delivery.",
           "<cloudflare>Cloudflare Turnstile</cloudflare>: bot protection on sign-up, the magic link, password reset and the contact form; and anonymous visit counts, with Cloudflare Web Analytics.",
           "<discord>Discord</discord>: where the support team receives the messages sent through the contact form (email, type, message and, if you are signed in, your account id).",
-          "<google>Google</google>: only if you sign in with Google."
+          "<google>Google</google>: only if you sign in with Google.",
+          "<hibp>Have I Been Pwned</hibp>: when you choose a password, our server checks whether it has appeared in data leaks. The service receives only the first 5 characters of a code generated from it, never the password, your email or your IP."
         ],
         "visibilityIntro": "Inside RPG World:",
         "visibility": [

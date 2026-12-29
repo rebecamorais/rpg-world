@@ -1,6 +1,7 @@
 import { EmailService } from '../../../shared/domain/email.service';
 import { UserError, UserErrorCodes } from '../domain/UserError';
 import { AuthRepository } from '../domain/auth.repo';
+import { LeakedPasswordService, refuseLeakedPassword } from '../domain/leaked-password.service';
 import { RecoveryProofs } from '../domain/recovery-proof';
 
 /** The password was already the account's: nothing changed, and the proof moves on with it. */
@@ -25,6 +26,7 @@ export class ResetPasswordUseCase {
     private readonly authRepository: AuthRepository,
     private readonly recoveryProofs: RecoveryProofs,
     private readonly emailService: EmailService,
+    private readonly leakedPasswords: LeakedPasswordService,
   ) {}
 
   async execute(
@@ -50,6 +52,10 @@ export class ResetPasswordUseCase {
     if (!this.recoveryProofs.verify(input.proof, user.id, sessionId, version)) {
       throw new UserError(UserErrorCodes.AUTH_LINK_EXPIRED);
     }
+
+    // Before the comparison below, which signs in and so would use up the proof: after this
+    // refusal the same link still opens another attempt
+    await refuseLeakedPassword(this.leakedPasswords, input.newPassword);
 
     // The admin API doesn't refuse the same password, as the session did
     if (await this.authRepository.verifyPassword(user.email, input.newPassword)) {

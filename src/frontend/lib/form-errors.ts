@@ -7,6 +7,7 @@ const FIELD_BY_ERROR: Record<string, string> = {
   auth_error_signin_email_not_confirmed: 'email',
   auth_error_signin_invalid_credentials: 'password',
   auth_error_update_password_weak: 'password',
+  auth_error_password_leaked: 'password',
   auth_error_update_password_same: 'password',
   auth_error_update_password_current_invalid: 'currentPassword',
 };

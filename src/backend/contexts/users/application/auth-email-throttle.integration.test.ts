@@ -35,7 +35,7 @@ function setup() {
     authRepo,
     magicLink: new SignInWithMagicLinkUseCase(authRepo, email, throttle),
     reset: new RequestPasswordResetUseCase(authRepo, email, throttle),
-    signUp: new SignUpUseCase(authRepo, email, throttle),
+    signUp: new SignUpUseCase(authRepo, email, throttle, { isLeaked: async () => false }),
   };
 }
 
