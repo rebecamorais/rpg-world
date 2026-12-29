@@ -1,8 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { reportUnexpected } from '@shared/http/error-response';
+
 import { PwnedPasswordsService } from './pwned-passwords.service';
 
 vi.mock('server-only', () => ({}));
+vi.mock('@shared/http/error-response', () => ({ reportUnexpected: vi.fn() }));
 
 // SHA-1 of "password": 5BAA6 1E4C9B93F3F0682250B6CF8331B7EE68FD8
 const PASSWORD = 'password';
@@ -16,6 +19,7 @@ describe('PwnedPasswordsService', () => {
 
   beforeEach(() => {
     fetchMock.mockReset();
+    vi.mocked(reportUnexpected).mockClear();
     vi.stubGlobal('fetch', fetchMock);
   });
 
@@ -68,13 +72,24 @@ describe('PwnedPasswordsService', () => {
       'TimeoutError',
       () => fetchMock.mockRejectedValue(new DOMException(PREFIX, 'TimeoutError')),
     ],
-    ['o serviço responde erro', 'Error', () => answer(`${SUFFIX}:5`, 503)],
-  ])('quando %s, a senha passa e o registro leva só o nome do erro', async (_when, name, fail) => {
+    ['o serviço responde erro', 'HTTP 503', () => answer(`${SUFFIX}:5`, 503)],
+  ])('quando %s, a senha passa e o alerta leva só o motivo', async (_when, reason, fail) => {
     fail();
-    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
 
     expect(await service.isLeaked(PASSWORD)).toBe(false);
 
-    expect(logged.mock.calls).toEqual([['Failed to check for a leaked password:', name]]);
+    // Neither the message nor a `cause`: they may carry the URL, with the start of the hash
+    const [error, origin] = vi.mocked(reportUnexpected).mock.calls[0];
+    expect((error as Error).message).toBe(`Leaked password check unavailable: ${reason}`);
+    expect((error as Error).cause).toBeUndefined();
+    expect(origin).toEqual({ action: 'leakedPasswordCheck' });
+  });
+
+  it('com resposta, nada é alertado', async () => {
+    answer(`${SUFFIX}:3`);
+
+    await service.isLeaked(PASSWORD);
+
+    expect(reportUnexpected).not.toHaveBeenCalled();
   });
 });

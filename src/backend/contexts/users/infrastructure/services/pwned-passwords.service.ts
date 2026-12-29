@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto';
 import 'server-only';
 
+import { reportUnexpected } from '@shared/http/error-response';
+
 import { LeakedPasswordService } from '../../domain/leaked-password.service';
 
 const RANGE_URL = 'https://api.pwnedpasswords.com/range/';
@@ -17,7 +19,10 @@ const TIMEOUT_MS = 3000;
  * Supabase's own leaked password protection does the same, but only on its Pro plan.
  */
 export class PwnedPasswordsService implements LeakedPasswordService {
-  /** Without an answer the password passes: an outage there can't stop sign-ups here. */
+  /**
+   * Without an answer the password passes: an outage there can't stop sign-ups here. It alerts, or
+   * a lasting failure would leave the check off without anyone knowing.
+   */
   async isLeaked(password: string): Promise<boolean> {
     // SHA-1 is what the list is keyed by, not how the password is stored (Supabase uses bcrypt)
     const hash = createHash('sha1').update(password).digest('hex').toUpperCase();
@@ -29,7 +34,7 @@ export class PwnedPasswordsService implements LeakedPasswordService {
         headers: { 'Add-Padding': 'true' },
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      if (!response.ok) return this.unavailable(`HTTP ${response.status}`);
 
       return (await response.text()).split('\n').some((line) => {
         const [leakedSuffix, count] = line.trim().split(':');
@@ -38,8 +43,14 @@ export class PwnedPasswordsService implements LeakedPasswordService {
       });
     } catch (error) {
       // Only the name: the message may carry the URL, with the start of the hash
-      console.error('Failed to check for a leaked password:', (error as Error).name);
-      return false;
+      return this.unavailable((error as Error).name);
     }
+  }
+
+  private unavailable(reason: string): false {
+    reportUnexpected(new Error(`Leaked password check unavailable: ${reason}`), {
+      action: 'leakedPasswordCheck',
+    });
+    return false;
   }
 }
