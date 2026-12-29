@@ -1,6 +1,6 @@
 import { useLayoutEffect } from 'react';
 
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { messages, renderWithProviders } from '@tests/helpers/render';
 import { toast } from 'sonner';
@@ -114,6 +114,35 @@ describe('ProfileForm', () => {
         fullName: 'Thorin ABC',
       }),
     );
+  });
+
+  it('o nome salvo não traz de volta a foto antiga enquanto a nova ainda salva', async () => {
+    const withAvatar = { ...PROFILE, avatarUrl: 'https://img.test/avatars/u1/a.webp' };
+    api.get.mockResolvedValue(withAvatar);
+    const user = userEvent.setup();
+    const { fullName } = await renderForm();
+    const removeLabel = messages.avatarUpload.remove;
+    let saveName = () => {};
+    api.patch
+      .mockReturnValueOnce(new Promise<void>((resolve) => (saveName = resolve)))
+      .mockReturnValueOnce(new Promise<void>(() => {}));
+
+    await user.type(fullName, '!');
+    await user.click(screen.getByRole('button', { name: t.save }));
+    await user.click(screen.getByRole('button', { name: removeLabel }));
+    await user.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', { name: removeLabel }),
+    );
+    await waitFor(() =>
+      expect(api.patch).toHaveBeenLastCalledWith('/api/profile', { avatarUrl: '' }),
+    );
+    // The name is saved and the profile read again, still with the picture being removed. The
+    // username changed elsewhere, so the test sees when that answer reaches the form
+    api.get.mockResolvedValue({ ...withAvatar, fullName: 'Thorin!', username: 'thorin2' });
+    saveName();
+    await waitFor(() => expect(screen.getByLabelText(t.usernameLabel)).toHaveValue('thorin2'));
+
+    expect(screen.queryByRole('button', { name: removeLabel })).not.toBeInTheDocument();
   });
 
   it('apagar o nome manda o nome vazio, que apaga no servidor', async () => {
