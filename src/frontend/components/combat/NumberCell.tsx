@@ -42,7 +42,9 @@ export function NumberCell({
         // "1e" reads as empty, and only `badInput` tells it from a field cleared on purpose
         const refused =
           field.validity.badInput || Number.isNaN(typed) || (typed === null && !nullable);
-        const next = refused ? value : typed === null ? null : Math.min(max, Math.max(min, typed));
+        // Leaving it as it was saves nothing, also when what is saved is over the maximum of now
+        const kept = refused || typed === value;
+        const next = kept ? value : typed === null ? null : Math.min(max, Math.max(min, typed));
         // The field stands for what is saved: "25" over a maximum of 20 must not stay on screen
         field.value = next === null ? '' : String(next);
         if (next !== value) onCommit(next);

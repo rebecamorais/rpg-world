@@ -44,6 +44,15 @@ describe('NumberCell', () => {
     expect(field).toHaveValue(20);
   });
 
+  it('com o valor salvo acima do máximo, entrar e sair sem mexer não salva nada', async () => {
+    const { onCommit, field } = setup({ value: 30 });
+    await userEvent.click(field);
+    await userEvent.tab();
+
+    expect(onCommit).not.toHaveBeenCalled();
+    expect(field).toHaveValue(30);
+  });
+
   it('apagar um número que não pode faltar devolve o valor salvo', async () => {
     const { onCommit, field } = setup();
     await typeAndLeave(field, '');
