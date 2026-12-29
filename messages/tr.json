@@ -1,9 +1,9 @@
 {
   "common": {
     "errors": {
-      "requiredFields": "",
-      "unknown": "",
-      "common_error_invalid_request": "",
+      "requiredFields": "Lütfen gerekli tüm alanları doldurun.",
+      "unknown": "Bilinmeyen bir hata meydana geldi. Lütfen tekrar deneyin.",
+      "common_error_invalid_request": "Geçersiz bilgi. Alanları kontrol edin ve tekrar deneyin.",
       "common_error_unexpected": "",
       "class_error_not_found": "",
       "demo_read_only": "",
