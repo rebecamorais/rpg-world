@@ -22,6 +22,7 @@ describe('UpdatePasswordUseCase', () => {
   const releasePasswordAttempt = vi.fn();
   const clearPasswordAttempts = vi.fn();
   const sendPasswordChangedEmail = vi.fn();
+  const isLeaked = vi.fn();
 
   const useCase = new UpdatePasswordUseCase(
     { updatePassword, hasPassword, verifyPassword } as unknown as AuthRepository,
@@ -31,6 +32,7 @@ describe('UpdatePasswordUseCase', () => {
       clearPasswordAttempts,
     } as unknown as AccountDeletionRepo,
     { sendPasswordChangedEmail } as unknown as EmailService,
+    { isLeaked },
   );
 
   beforeEach(() => {
@@ -39,6 +41,7 @@ describe('UpdatePasswordUseCase', () => {
     verifyPassword.mockResolvedValue(true);
     claimPasswordAttempt.mockResolvedValue(true);
     clearPasswordAttempts.mockResolvedValue(undefined);
+    isLeaked.mockResolvedValue(false);
   });
 
   it('confere a senha atual, troca e avisa por e-mail', async () => {
@@ -55,6 +58,17 @@ describe('UpdatePasswordUseCase', () => {
     ).rejects.toThrow(UserErrorCodes.UPDATE_PASSWORD_SAME);
 
     expect(updatePassword).not.toHaveBeenCalled();
+  });
+
+  it('senha nova vazada: não troca nem manda e-mail', async () => {
+    isLeaked.mockResolvedValue(true);
+
+    await expect(useCase.execute(INPUT, FORGOT, 'pt')).rejects.toMatchObject({
+      code: UserErrorCodes.PASSWORD_LEAKED,
+    });
+    expect(isLeaked).toHaveBeenCalledWith('new-secret');
+    expect(updatePassword).not.toHaveBeenCalled();
+    expect(sendPasswordChangedEmail).not.toHaveBeenCalled();
   });
 
   it('senha atual errada: não troca nem manda e-mail', async () => {

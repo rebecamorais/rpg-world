@@ -24,6 +24,7 @@ const privacyLinks = (locale: string) =>
     resend: 'https://resend.com/legal/privacy-policy',
     cloudflare: 'https://www.cloudflare.com/privacypolicy/',
     discord: 'https://discord.com/privacy',
+    hibp: 'https://haveibeenpwned.com/Privacy',
     support: localizedHref('/support', locale),
   });
 

@@ -13,6 +13,7 @@ export const UserErrorCodes = {
   SIGNIN_EMAIL_NOT_CONFIRMED: 'auth_error_signin_email_not_confirmed',
   SIGNIN_TOO_MANY_ATTEMPTS: 'auth_error_signin_too_many_attempts',
   SIGNIN_MAGIC_LINK_EMAIL_REQUIRED: 'auth_error_signin_magic_link_email_required',
+  PASSWORD_LEAKED: 'auth_error_password_leaked',
   UPDATE_PASSWORD_REQUIRED: 'auth_error_update_password_required',
   UPDATE_PASSWORD_WEAK: 'auth_error_update_password_weak',
   UPDATE_PASSWORD_SAME: 'auth_error_update_password_same',

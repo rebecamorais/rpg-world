@@ -63,6 +63,21 @@ describe('ChangePasswordForm', () => {
     expect(screen.getByLabelText(t.currentPasswordLabel)).toHaveAttribute('aria-invalid', 'true');
   });
 
+  it('senha nova que já vazou aparece no campo dela, não no da atual', async () => {
+    updatePassword.mockRejectedValue(new Error('auth_error_password_leaked'));
+    renderWithProviders(<ChangePasswordForm hasPassword />);
+
+    await submit('new-password');
+
+    const message = messages.common.errors.auth_error_password_leaked;
+    expect(await screen.findByText(message)).toBeInTheDocument();
+    expect(screen.getByLabelText(t.newPasswordLabel)).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByLabelText(t.currentPasswordLabel)).not.toHaveAttribute(
+      'aria-invalid',
+      'true',
+    );
+  });
+
   it('exige 8 caracteres, como o cadastro', async () => {
     renderWithProviders(<ChangePasswordForm hasPassword />);
 

@@ -16,6 +16,7 @@ describe('ResetPasswordUseCase', () => {
   const getAccountVersion = vi.fn();
   const updatePassword = vi.fn();
   const sendPasswordChangedEmail = vi.fn();
+  const isLeaked = vi.fn();
 
   const useCase = new ResetPasswordUseCase(
     {
@@ -27,6 +28,7 @@ describe('ResetPasswordUseCase', () => {
     } as unknown as AuthRepository,
     proofs,
     { sendPasswordChangedEmail } as unknown as EmailService,
+    { isLeaked },
   );
 
   beforeEach(() => {
@@ -35,6 +37,7 @@ describe('ResetPasswordUseCase', () => {
     getSessionId.mockResolvedValue('session-1');
     getAccountVersion.mockResolvedValue('v1');
     verifyPassword.mockResolvedValue(false);
+    isLeaked.mockResolvedValue(false);
   });
 
   it('com a prova do link, troca a senha e avisa por e-mail', async () => {
@@ -121,6 +124,30 @@ describe('ResetPasswordUseCase', () => {
       'weak',
     );
     expect(sendPasswordChangedEmail).not.toHaveBeenCalled();
+  });
+
+  it('senha vazada: recusa, e a mesma prova ainda serve para tentar outra', async () => {
+    const proof = proofs.issue('user-1', 'session-1', 'v1');
+    isLeaked.mockResolvedValueOnce(true);
+
+    await expect(
+      useCase.execute({ proof, newPassword: 'leaked-secret' }, FORGOT, 'pt'),
+    ).rejects.toMatchObject({ code: UserErrorCodes.PASSWORD_LEAKED });
+    // That sign-in would touch the account and kill the proof
+    expect(verifyPassword).not.toHaveBeenCalled();
+    expect(updatePassword).not.toHaveBeenCalled();
+    expect(sendPasswordChangedEmail).not.toHaveBeenCalled();
+
+    await expect(
+      useCase.execute({ proof, newPassword: 'other-secret' }, FORGOT, 'pt'),
+    ).resolves.toEqual({ changed: true });
+  });
+
+  it('sem a prova, nem consulta os vazamentos', async () => {
+    await expect(
+      useCase.execute({ proof: undefined, newPassword: 'x-secret' }, FORGOT, 'pt'),
+    ).rejects.toMatchObject({ code: UserErrorCodes.AUTH_LINK_EXPIRED });
+    expect(isLeaked).not.toHaveBeenCalled();
   });
 
   it('sem senha nova, recusa antes de olhar a sessão', async () => {

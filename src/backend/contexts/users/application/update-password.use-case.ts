@@ -2,6 +2,7 @@ import { EmailService } from '../../../shared/domain/email.service';
 import { UserError, UserErrorCodes } from '../domain/UserError';
 import { AccountDeletionRepo } from '../domain/account-deletion.repo';
 import { AuthRepository } from '../domain/auth.repo';
+import { LeakedPasswordService, refuseLeakedPassword } from '../domain/leaked-password.service';
 import { checkAccountPassword } from './check-account-password';
 
 export interface UpdatePasswordInput {
@@ -24,6 +25,7 @@ export class UpdatePasswordUseCase {
     private readonly authRepository: AuthRepository,
     private readonly passwordAttempts: AccountDeletionRepo,
     private readonly emailService: EmailService,
+    private readonly leakedPasswords: LeakedPasswordService,
   ) {}
 
   async execute(
@@ -49,6 +51,8 @@ export class UpdatePasswordUseCase {
     if (input.newPassword === input.currentPassword) {
       throw new UserError(UserErrorCodes.UPDATE_PASSWORD_SAME);
     }
+
+    await refuseLeakedPassword(this.leakedPasswords, input.newPassword);
 
     await this.authRepository.updatePassword(input.userId, input.newPassword);
 

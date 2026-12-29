@@ -27,6 +27,7 @@ import { SupabaseAuthEmailThrottleRepository } from './infrastructure/repositori
 import { SupabaseAuthLoginThrottleRepository } from './infrastructure/repositories/supabase-auth-login-throttle.repository';
 import { SupabaseAuthRepository } from './infrastructure/repositories/supabase-auth-repository';
 import { SupabaseProfileRepository } from './infrastructure/repositories/supabase-profile-repository';
+import { PwnedPasswordsService } from './infrastructure/services/pwned-passwords.service';
 
 export interface AuthContextConfig {
   userClient: SupabaseClient;
@@ -71,6 +72,7 @@ export const createAuthContext = (config: AuthContextConfig): AuthContext => {
   const accountDeletionRepo = new SupabaseAccountDeletionRepository(config.adminClient);
   const recoveryProofs = new RecoveryProofs(config.recoverySecret);
   const emailThrottle = new SupabaseAuthEmailThrottleRepository(config.adminClient);
+  const leakedPasswords = new PwnedPasswordsService();
 
   return {
     getSession: new GetSessionUserUseCase(authRepository),
@@ -83,7 +85,7 @@ export const createAuthContext = (config: AuthContextConfig): AuthContext => {
       authRepository,
       new SupabaseAuthLoginThrottleRepository(config.adminClient),
     ),
-    signUp: new SignUpUseCase(authRepository, config.emailService, emailThrottle),
+    signUp: new SignUpUseCase(authRepository, config.emailService, emailThrottle, leakedPasswords),
     requestPasswordReset: new RequestPasswordResetUseCase(
       authRepository,
       config.emailService,
@@ -93,10 +95,16 @@ export const createAuthContext = (config: AuthContextConfig): AuthContext => {
       authRepository,
       accountDeletionRepo,
       config.emailService,
+      leakedPasswords,
     ),
     callbackExchange: new CallbackExchangeUseCase(authRepository, profileRepository),
     verifyEmailLink: new VerifyEmailLinkUseCase(authRepository, recoveryProofs),
-    completeRecovery: new ResetPasswordUseCase(authRepository, recoveryProofs, config.emailService),
+    completeRecovery: new ResetPasswordUseCase(
+      authRepository,
+      recoveryProofs,
+      config.emailService,
+      leakedPasswords,
+    ),
     hasRecoveryProof: new HasRecoveryProofUseCase(authRepository, recoveryProofs),
     signOut: new SignOutUseCase(authRepository),
     requestAccountDeletion: new RequestAccountDeletionUseCase(

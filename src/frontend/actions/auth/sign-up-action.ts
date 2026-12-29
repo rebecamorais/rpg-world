@@ -5,10 +5,6 @@ import { getLocale } from 'next-intl/server';
 import { getApi } from '@api';
 
 import { signUpSchema } from '@backend/contexts/users/interfaces/users.schemas';
-import {
-  AUTH_EMAIL_MIN_DURATION_MS,
-  withMinimumDuration,
-} from '@backend/shared/application/minimum-duration';
 import { verifyHuman } from '@backend/shared/infrastructure/services/verify-human';
 
 import { errorCode } from '@shared/http/error-response';
@@ -39,9 +35,7 @@ export async function signUpAction(formData: FormData): Promise<ActionResponse> 
     const api = await getApi();
     const locale = await getLocale();
     const confirmUrl = emailConfirmUrl(locale);
-    await withMinimumDuration(AUTH_EMAIL_MIN_DURATION_MS, () =>
-      api.authApi.signUp(email, password, confirmUrl, locale),
-    );
+    await api.authApi.signUp(email, password, confirmUrl, locale);
     return { success: true };
   } catch (error: unknown) {
     return { success: false, error: errorCode(error, { action: 'signUpAction' }) };

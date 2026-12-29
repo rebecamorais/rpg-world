@@ -1,10 +1,17 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { withMinimumDuration } from '../../../shared/application/minimum-duration';
 import { EmailService } from '../../../shared/domain/email.service';
 import { UserError, UserErrorCodes } from '../domain/UserError';
 import { AuthEmailThrottleRepo } from '../domain/auth-email-throttle.repo';
 import { AuthRepository } from '../domain/auth.repo';
 import { SignUpUseCase } from './sign-up.use-case';
+
+// No wait in the tests, except in the one about the wait
+vi.mock('../../../shared/application/minimum-duration', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  withMinimumDuration: vi.fn((_ms: number, work: () => Promise<unknown>) => work()),
+}));
 
 const REDIRECT = 'https://app.test/auth/confirm';
 
@@ -12,11 +19,15 @@ function setup({
   exists = false,
   confirmed = true,
   claimed = true,
+  leaked = false,
+  isLeaked = async () => leaked,
   signUpLink = vi.fn().mockResolvedValue('http://mock-link'),
 }: {
   exists?: boolean;
   confirmed?: boolean;
   claimed?: boolean;
+  leaked?: boolean;
+  isLeaked?: () => Promise<boolean>;
   signUpLink?: ReturnType<typeof vi.fn>;
 } = {}) {
   const repository = {
@@ -38,6 +49,7 @@ function setup({
     repository as unknown as AuthRepository,
     emailService as unknown as EmailService,
     throttle as AuthEmailThrottleRepo,
+    { isLeaked },
   );
   return { repository, emailService, throttle, useCase };
 }
@@ -214,6 +226,56 @@ describe('SignUpUseCase', () => {
       'smtp down',
     );
     expect(throttle.release).toHaveBeenCalledWith('test@example.com', 'signup');
+  });
+
+  // The same refusal for both, before looking the e-mail up: otherwise a leaked password would tell
+  // who has an account
+  it.each([
+    ['novo', false],
+    ['já cadastrado', true],
+  ])(
+    'senha vazada com e-mail %s: recusa igual, sem olhar a conta nem mandar e-mail',
+    async (_, exists) => {
+      const { repository, emailService, throttle, useCase } = setup({ exists, leaked: true });
+
+      await expect(
+        useCase.execute('test@example.com', 'Password123!', REDIRECT, 'pt'),
+      ).rejects.toMatchObject({ code: UserErrorCodes.PASSWORD_LEAKED });
+
+      expect(repository.existsByEmail).not.toHaveBeenCalled();
+      expect(repository.generateSignUpLink).not.toHaveBeenCalled();
+      expect(throttle.claim).not.toHaveBeenCalled();
+      expect(emailService.sendAccountExistsEmail).not.toHaveBeenCalled();
+      expect(emailService.sendConfirmationEmail).not.toHaveBeenCalled();
+    },
+  );
+
+  // Registered or not must take the same time. The leak check is as slow for both, so it stays out
+  // of the minimum: inside it, a slow check would use the minimum up and show the difference
+  describe('o tempo da resposta', () => {
+    afterEach(() => vi.useRealTimers());
+
+    it('o mínimo começa depois da consulta de vazamentos, não junto com ela', async () => {
+      vi.useFakeTimers();
+      const { withMinimumDuration: real } = await vi.importActual<
+        typeof import('../../../shared/application/minimum-duration')
+      >('../../../shared/application/minimum-duration');
+      vi.mocked(withMinimumDuration).mockImplementationOnce(real);
+      const { useCase } = setup({
+        isLeaked: () => new Promise((resolve) => setTimeout(() => resolve(false), 1000)),
+      });
+
+      let answered = false;
+      const done = useCase
+        .execute('test@example.com', 'Password123!', REDIRECT, 'pt')
+        .then(() => (answered = true));
+
+      await vi.advanceTimersByTimeAsync(2499);
+      expect(answered).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(answered).toBe(true);
+      await done;
+    });
   });
 
   it('conta que já existe: o aviso ou o link não sai, devolve a vaga do intervalo', async () => {
