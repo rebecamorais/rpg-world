@@ -36,7 +36,9 @@ export function AccentColorPicker() {
         <legend className="text-label text-muted-foreground mb-3">{t('systemColors')}</legend>
         <div className="flex flex-wrap gap-2">
           {ACCENT_COLORS.map((color) => {
-            const isSelected = color.value === (accentColor ?? '');
+            // The default is saved as the app's color: the column takes only a hex, never ''
+            const value = color.value || DEFAULT_ACCENT_HEX;
+            const isSelected = value === (accentColor || DEFAULT_ACCENT_HEX).toLowerCase();
 
             return (
               <button
@@ -44,7 +46,7 @@ export function AccentColorPicker() {
                 type="button"
                 onClick={() => {
                   setTyping(null);
-                  update({ accentColor: color.value });
+                  update({ accentColor: value });
                 }}
                 title={tColors(color.name)}
                 aria-label={tColors(color.name)}

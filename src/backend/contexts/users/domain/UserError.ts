@@ -39,6 +39,7 @@ export type UserErrorCode = (typeof UserErrorCodes)[keyof typeof UserErrorCodes]
 // Codes not listed here are validation errors.
 const ERROR_KINDS: Partial<Record<UserErrorCode, AppErrorKind>> = {
   [UserErrorCodes.AUTH_USER_NOT_FOUND]: 'not_found',
+  [UserErrorCodes.AUTH_RATE_LIMITED]: 'rate_limited',
   [UserErrorCodes.SIGNIN_TOO_MANY_ATTEMPTS]: 'rate_limited',
   [UserErrorCodes.DELETION_TOO_SOON]: 'rate_limited',
   [UserErrorCodes.DELETION_TOO_MANY_ATTEMPTS]: 'rate_limited',

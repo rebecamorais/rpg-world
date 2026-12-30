@@ -11,7 +11,10 @@ import type { DnD5eCharacter } from '@shared/systems/dnd5e/types';
 
 import { SpellsTab } from './SpellsTab';
 
-vi.mock('@client', () => ({ rpgWorldApi: { get: vi.fn(), post: vi.fn() } }));
+vi.mock('@client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@client')>()),
+  rpgWorldApi: { get: vi.fn(), post: vi.fn() },
+}));
 // The person's homebrew spells: none here (the search's own test covers them)
 vi.mock('@frontend/hooks/useHomebrew', () => ({
   useHomebrewList: () => ({ list: [], isLoading: false, isError: false }),

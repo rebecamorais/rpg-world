@@ -54,6 +54,18 @@ describe('characterUpdatesSchema', () => {
     expect(characterUpdatesSchema.safeParse({ spellAttackBonus: 1.5 }).success).toBe(false);
   });
 
+  // The column's CHECK takes only these: anything else was a 500
+  it.each(['#663399', '#ABC'])('aceita a cor %s', (accentColor) => {
+    expect(characterUpdatesSchema.parse({ accentColor }).accentColor).toBe(accentColor);
+  });
+
+  it.each(['red', '#12345', '#66339g', '663399', '#663399\n', ''])(
+    'recusa %j como cor',
+    (accentColor) => {
+      expect(characterUpdatesSchema.safeParse({ accentColor }).success).toBe(false);
+    },
+  );
+
   it('aceita o payload real da ficha e descarta campos que não são editáveis', () => {
     const updates = characterUpdatesSchema.parse(sheetPayload());
 

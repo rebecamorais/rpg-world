@@ -33,6 +33,15 @@ describe('SpellSlots', () => {
     expect(onSlotsChange).toHaveBeenLastCalledWith('1', 2, 0);
   });
 
+  it('com mais gastos do que o nível tem agora, o total soma o que se vê e o primeiro toque recupera um', async () => {
+    // The level's capacity was lowered with its slots spent
+    const { onSlotsChange } = renderSlots({ '1': { max: 2, used: 4 }, '2': { max: 3, used: 0 } });
+
+    expect(screen.getByText('3 / 5')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Level 1 slot 1, spent' }));
+    expect(onSlotsChange).toHaveBeenLastCalledWith('1', 2, 1);
+  });
+
   it('cada nível diz quantos espaços restam, e nível sem espaços não aparece', () => {
     renderSlots({ '1': { max: 4, used: 1 }, '2': { max: 0, used: 0 } });
 

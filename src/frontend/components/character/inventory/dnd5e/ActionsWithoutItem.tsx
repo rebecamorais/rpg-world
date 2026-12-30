@@ -38,7 +38,12 @@ export function ActionsWithoutItem({
   const [editing, setEditing] = useState<SavedAction | 'new' | null>(null);
 
   // Until both lists arrive, an item can't be told apart from one that left the content
-  const known = (ref: string) => items.isLoading || items.failed || items.byKey.has(ref);
+  // The catalog has no homebrew: that one is known by the backpack's own entry
+  const known = (ref: string) =>
+    items.isLoading ||
+    items.failed ||
+    items.byKey.has(ref) ||
+    entries.some((e) => e.ref === ref && e.item);
   const { orphans: all } = actionsOnSheet({
     stacks: entries.map((e) => ({ ref: e.ref, equipped: e.equipped })),
     // Only whether the item exists matters here

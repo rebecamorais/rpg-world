@@ -20,7 +20,7 @@ interface DraftEdits<T> {
 type DraftAction<T> =
   | { type: 'update'; patch: DraftPatch<T>; base: T; saving: boolean }
   | { type: 'commit'; saved: Edits<T>; base: T }
-  | { type: 'saved'; patch: DraftPatch<T>; saved: Partial<T>; base: T }
+  | { type: 'saved'; saved: Partial<T>; base: T }
   | { type: 'discard' };
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
@@ -100,16 +100,23 @@ function reducer<T>(state: DraftEdits<T>, action: DraftAction<T>): DraftEdits<T>
     }
     case 'saved': {
       if (!edits) return state;
-      // A saved field that was also edited keeps the edit, with the patch applied on top of it
-      // (a hit die tap keeps the unsaved die). It stops being an edit once it matches what was saved
-      const rebased = resolvePatch(action.patch, { ...base, ...edits });
+      // A saved map that was also edited keeps the edit, except where the save changed it (a hit
+      // die tap keeps the unsaved die). It stops being an edit once it matches what was saved. The
+      // patch is not run on the draft: it would count from values that were not saved (a rest
+      // filling the points up to an unsaved maximum)
       const rest: Partial<T> = {};
       for (const [key, value] of Object.entries(edits) as [keyof T, T[keyof T]][]) {
+        const saved = action.saved[key];
         if (!(key in action.saved)) rest[key] = value;
-        else if (!same(rebased[key], action.saved[key])) rest[key] = rebased[key];
+        else if (isMap(value) && isMap(saved)) {
+          const merged = mergeEdit(base[key], saved, value) as T[keyof T];
+          if (!same(merged, saved)) rest[key] = merged;
+        }
       }
+      // The server copy has the save now, so what is left was made on top of it: on the older
+      // base, the next tap on the same map would look like the person's edit and not show
       return Object.keys(rest).length > 0
-        ? { edits: rest, base }
+        ? { edits: rest, base: { ...base, ...action.saved } }
         : { edits: null, base: undefined };
     }
   }
@@ -187,7 +194,7 @@ export function useDraft<T extends object>(server: T | undefined, latest?: () =>
       } finally {
         savesInFlight.current -= 1;
       }
-      dispatch({ type: 'saved', patch, saved: fields, base });
+      dispatch({ type: 'saved', saved: fields, base });
     },
     [readBase],
   );

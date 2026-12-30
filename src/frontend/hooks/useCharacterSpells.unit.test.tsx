@@ -5,12 +5,15 @@ import { messages, renderHookWithProviders } from '@tests/helpers/render';
 import { toast } from 'sonner';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { rpgWorldApi } from '@client';
+import { APIError, rpgWorldApi } from '@client';
 
 import { useCharacterSpells, useIsSpellPending } from './useCharacterSpells';
 
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
-vi.mock('@client', () => ({ rpgWorldApi: { get: vi.fn(), post: vi.fn() } }));
+vi.mock('@client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@client')>()),
+  rpgWorldApi: { get: vi.fn(), post: vi.fn() },
+}));
 
 const api = vi.mocked(rpgWorldApi);
 const t = messages.spellsDrawer.toasts;
@@ -86,6 +89,20 @@ describe('useCharacterSpells', () => {
     await forget(result.current.forgetSpell, 'fly');
     await waitFor(() => expect(result.current.spells).toEqual([]));
     expect(api.get).toHaveBeenCalledTimes(1);
+  });
+
+  it('preparar uma magia que já saiu da ficha avisa e busca a lista de novo', async () => {
+    const { result } = await renderSpells(false);
+    api.post.mockRejectedValueOnce(new APIError('character_error_spell_not_found', 404));
+    api.get.mockResolvedValue([]);
+
+    await act(() => result.current.togglePrepared('fly', true));
+
+    expect(toast.error).toHaveBeenCalledWith(
+      messages.common.errors.character_error_spell_not_found,
+    );
+    expect(toast.success).not.toHaveBeenCalled();
+    await waitFor(() => expect(result.current.spells).toEqual([]));
   });
 
   it('homebrew arquivado: a pergunta diz que é para sempre e o aviso não oferece desfazer', async () => {

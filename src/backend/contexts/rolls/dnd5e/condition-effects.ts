@@ -72,6 +72,11 @@ const SHARED: Record<string, Rule> = {
   ),
 };
 
+// "If you're Incapacitated when you roll Initiative, you have Disadvantage on the roll."
+const incapacitated2024: Rule = (roll) => (roll.kind === 'initiative' ? 'disadvantage' : null);
+// Four other conditions say "You have the Incapacitated condition"
+const alsoIncapacitated2024 = either(failsStrDexSaves, incapacitated2024);
+
 const RULES: Record<Edition, Record<string, Rule>> = {
   '2014': {
     ...SHARED,
@@ -83,8 +88,11 @@ const RULES: Record<Edition, Record<string, Rule>> = {
   },
   '2024': {
     ...SHARED,
-    // "If you're Incapacitated when you roll Initiative, you have Disadvantage on the roll."
-    incapacitated: (roll) => (roll.kind === 'initiative' ? 'disadvantage' : null),
+    incapacitated: incapacitated2024,
+    paralyzed: alsoIncapacitated2024,
+    petrified: alsoIncapacitated2024,
+    stunned: alsoIncapacitated2024,
+    unconscious: alsoIncapacitated2024,
     // "If you're Invisible when you roll Initiative, you have Advantage on the roll."
     invisible: either(
       (roll) => (roll.kind === 'initiative' ? 'advantage' : null),

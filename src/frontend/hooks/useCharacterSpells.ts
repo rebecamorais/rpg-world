@@ -4,7 +4,7 @@ import { useMutation, useMutationState, useQuery, useQueryClient } from '@tansta
 import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
-import { rpgWorldApi } from '@client';
+import { APIError, rpgWorldApi } from '@client';
 
 import { useConfirm } from '@frontend/components/ui/confirm-dialog';
 import { useErrorMessage } from '@frontend/hooks/useErrorMessage';
@@ -131,6 +131,10 @@ export function useCharacterSpells(
     },
     onError: (error: Error) => {
       toast.error(getErrorMessage(error));
+      // Not there any more: this list is behind another device's
+      if (error instanceof APIError && error.status === 404) {
+        void queryClient.invalidateQueries({ queryKey: queryToKey });
+      }
     },
   });
 

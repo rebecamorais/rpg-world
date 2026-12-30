@@ -162,6 +162,37 @@ describe('CoinPouch', () => {
     expect(unload()).toBe(false);
   });
 
+  it.each([
+    ['apagar tudo', '{Backspace}{Backspace}'],
+    ['deixar uma letra', '{Backspace}a'],
+  ])('%s e sair do campo não grava o último dígito que sobrou', async (_case, keys) => {
+    const user = userEvent.setup();
+    await renderPouch();
+    const gold = screen.getByLabelText<HTMLInputElement>('Gold pieces');
+
+    await user.click(gold);
+    gold.setSelectionRange(2, 2);
+    await user.keyboard(keys);
+    await user.tab();
+
+    expect(api.patch).not.toHaveBeenCalled();
+    expect(gold).toHaveValue('45');
+  });
+
+  it('o número certo depois de um texto inválido é gravado', async () => {
+    const user = userEvent.setup();
+    await renderPouch();
+    const gold = screen.getByLabelText<HTMLInputElement>('Gold pieces');
+
+    await user.click(gold);
+    gold.setSelectionRange(2, 2);
+    await user.keyboard('{Backspace}a{Backspace}');
+    await user.tab();
+
+    expect(api.patch).toHaveBeenCalledTimes(1);
+    expect(api.patch.mock.calls[0][1]).toMatchObject({ coins: { gp: 4 }, expected: { gp: 45 } });
+  });
+
   it('digitar e voltar ao mesmo número não manda nada', async () => {
     const user = userEvent.setup();
     await renderPouch();

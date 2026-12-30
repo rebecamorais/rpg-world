@@ -148,8 +148,13 @@ function ProfileFields({ profile, updateProfile, isUpdating }: ProfileFieldsProp
         username: data.username || undefined,
         fullName: data.fullName ?? '',
       });
-      // What was saved is the new starting point, so leaving no longer asks
-      form.reset(data);
+      // What was saved is the new starting point, so leaving no longer asks. What was typed while
+      // it saved stays in its field, as an edit. The avatar has its own save, maybe on its way still
+      for (const field of ['username', 'fullName'] as const) {
+        const now = form.getValues(field);
+        form.resetField(field, { defaultValue: data[field] });
+        if (now !== data[field]) form.setValue(field, now, { shouldDirty: true });
+      }
       toast.success(t('saveSuccess'));
     } catch (err: unknown) {
       // Shown on the form, where it can be read and fixed: a taken username under its field. A

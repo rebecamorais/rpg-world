@@ -107,6 +107,20 @@ describe('NewCharacterForm', () => {
     });
   });
 
+  it('criado, o formulário fica fechado enquanto a ficha abre: um segundo toque não cria outro', async () => {
+    renderWithProviders(<NewCharacterForm />);
+
+    await createCharacter('Thor');
+    await waitFor(() => expect(push).toHaveBeenCalled());
+
+    // The page hasn't changed yet (`push` here does nothing), as on a slow connection
+    const submit = screen.getByRole('button', { name: t.submitting });
+    await userEvent.click(submit);
+    expect(screen.getByLabelText(t.nameLabel)).toBeDisabled();
+    expect(submit).toHaveAttribute('aria-busy', 'true');
+    expect(post).toHaveBeenCalledOnce();
+  });
+
   it('exige o nome', async () => {
     renderWithProviders(<NewCharacterForm />);
 

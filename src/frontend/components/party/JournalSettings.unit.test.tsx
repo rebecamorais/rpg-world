@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { messages, renderWithProviders } from '@tests/helpers/render';
 import { toast } from 'sonner';
@@ -128,6 +128,38 @@ describe('JournalSettings', () => {
     rerender(<JournalSettings party={party(null)} />);
 
     await vi.waitFor(() => expect(screen.getByLabelText(t.linkLabel)).toHaveFocus());
+  });
+
+  it('o diário posto em outro aparelho aparece no campo que ninguém editou', () => {
+    const { rerender } = renderWithProviders(<JournalSettings party={party(null)} />);
+    expect(screen.getByLabelText(t.linkLabel)).toHaveValue('');
+
+    rerender(<JournalSettings party={party(DOC_ID)} />);
+
+    expect(screen.getByLabelText(t.linkLabel)).toHaveValue(googleDocUrl(DOC_ID));
+    expect(screen.getByRole('button', { name: t.save })).toBeDisabled();
+  });
+
+  it('o link que a pessoa está digitando fica quando a mesa recarrega', async () => {
+    const { rerender } = renderWithProviders(<JournalSettings party={party(null)} />);
+    const url = googleDocUrl('outroDocumento_0123456789');
+    await userEvent.type(screen.getByLabelText(t.linkLabel), url);
+
+    rerender(<JournalSettings party={party(DOC_ID)} />);
+
+    expect(screen.getByLabelText(t.linkLabel)).toHaveValue(url);
+    expect(screen.getByRole('button', { name: t.save })).toBeEnabled();
+  });
+
+  it('o que foi digitado enquanto salvava fica no campo', async () => {
+    renderWithProviders(<JournalSettings party={party(null)} />);
+    const field = screen.getByLabelText(t.linkLabel);
+    await userEvent.type(field, googleDocUrl(DOC_ID));
+    await userEvent.click(screen.getByRole('button', { name: t.save }));
+    await userEvent.type(field, '?tab=t.1');
+    act(() => hook.setJournal.mutate.mock.calls[0][1].onSuccess());
+
+    expect(field).toHaveValue(`${googleDocUrl(DOC_ID)}?tab=t.1`);
   });
 
   it('enquanto salva, Remover fica desabilitado', () => {

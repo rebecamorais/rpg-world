@@ -108,6 +108,8 @@ function AddNpc({
   });
   const [sheetId, setSheetId] = useState('');
   const [count, setCount] = useState(1);
+  // `count` keeps the last valid number: with "30" on screen (over the limit) it is still 3
+  const [countValid, setCountValid] = useState(true);
   const [side, setSide] = useState<NpcSide>('enemy');
 
   if (load.failed) return <LoadError title={t('enemySheetsLoadError')} load={load} />;
@@ -129,7 +131,7 @@ function AddNpc({
       className="flex flex-wrap items-end gap-2"
       onSubmit={(event) => {
         event.preventDefault();
-        if (sheetId) onAdd(sheetId, count, side);
+        if (sheetId && countValid) onAdd(sheetId, count, side);
       }}
     >
       <label className="flex flex-col gap-1">
@@ -155,6 +157,7 @@ function AddNpc({
           max={MAX_ENEMIES_PER_ADD}
           value={count}
           onValueChange={setCount}
+          onValidityChange={setCountValid}
           // As tall as the NPC select beside it, so both labels sit on one line
           className="h-10 w-20"
         />
@@ -180,7 +183,7 @@ function AddNpc({
           ))}
         </div>
       </div>
-      <Button type="submit" variant="outline" disabled={!sheetId} loading={isBusy}>
+      <Button type="submit" variant="outline" disabled={!sheetId || !countValid} loading={isBusy}>
         {t(ADD_LABEL[side])}
       </Button>
       <Button asChild variant="ghost">

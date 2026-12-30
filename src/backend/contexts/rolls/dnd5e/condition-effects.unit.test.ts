@@ -96,6 +96,15 @@ describe('conditionWarnings', () => {
     expect(effects(SKILL, { key: key('5.2', 'invisible') })).toEqual([]);
   });
 
+  it('em 2024 Paralisado, Petrificado, Atordoado e Inconsciente trazem o Incapacitado: iniciativa com desvantagem', () => {
+    for (const id of ['paralyzed', 'petrified', 'stunned', 'unconscious']) {
+      expect(effects(INITIATIVE, { key: key('5.2', id) })).toEqual([
+        [key('5.2', id), 'disadvantage'],
+      ]);
+      expect(effects(INITIATIVE, { key: key('5.1', id) })).toEqual([]);
+    }
+  });
+
   it('condições que não afetam estas rolagens não avisam', () => {
     for (const id of ['charmed', 'grappled', 'prone']) {
       for (const roll of [SKILL, INITIATIVE, save('DEX')]) {

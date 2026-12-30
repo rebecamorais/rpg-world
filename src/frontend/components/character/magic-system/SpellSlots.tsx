@@ -28,6 +28,10 @@ interface Props extends React.ComponentProps<'div'> {
   action?: React.ReactNode;
 }
 
+/** Lowering a level's capacity keeps what was spent: never more spent than it has now. */
+const spentOf = ({ max, used }: { max: number; used: number }) =>
+  Math.min(Math.max(used || 0, 0), max);
+
 export function SpellSlots({
   slots,
   onSlotsChange,
@@ -46,8 +50,8 @@ export function SpellSlots({
 
   const rows = [...activeLevels.map((lvl) => slots[lvl.toString()]), ...(pactRow ? [pactRow] : [])];
   const totalMax = rows.reduce((acc, row) => acc + row.max, 0);
-  const totalUsed = rows.reduce((acc, row) => acc + (row.used || 0), 0);
-  const totalAvailable = Math.max(0, totalMax - totalUsed);
+  const totalUsed = rows.reduce((acc, row) => acc + spentOf(row), 0);
+  const totalAvailable = totalMax - totalUsed;
 
   return (
     <Card
@@ -137,7 +141,8 @@ function SlotRow({
   round?: boolean;
 }) {
   const t = useTranslations('magicSystem');
-  const available = Math.max(0, max - (used || 0));
+  const spent = spentOf({ max, used });
+  const available = max - spent;
 
   return (
     <div className="flex max-w-full min-w-9 flex-col gap-0.5">
@@ -157,7 +162,7 @@ function SlotRow({
               // The state is in the name, not in aria-pressed ("pressed" meaning "available"
               // read backwards)
               aria-label={nameOf(i + 1, isAvailable)}
-              onClick={() => onChange(Math.min(Math.max(used + (isAvailable ? 1 : -1), 0), max))}
+              onClick={() => onChange(spent + (isAvailable ? 1 : -1))}
               className="focus-ring flex size-6 items-center justify-center rounded-sm disabled:cursor-wait pointer-coarse:size-11"
             >
               <span

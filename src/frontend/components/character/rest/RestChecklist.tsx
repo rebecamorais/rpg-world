@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 
 import { Button } from '@frontend/components/ui/button';
 import {
+  type PlaySave,
   useCharacterActions,
   useCharacterState,
   useLoadedCharacter,
@@ -211,31 +212,28 @@ export function RestChecklist({ rest, onClose }: { rest: 'short' | 'long'; onClo
   const needsHp = rest === 'long' && character.hpCurrent <= 0 && character.hpMax > 0;
 
   const recover = async () => {
-    // Only what the save gave back gets ticked: the draft may show more than the saved sheet has
-    let done = recoverable.items;
-    // What Undo puts back, taken from the server copy (not the draft: a pending edit in one of
-    // these fields was never saved, so Undo must not save it), and what the recovery set
-    let before: Partial<DnD5eCharacter> = {};
-    let applied: Partial<DnD5eCharacter> = {};
+    let saved: PlaySave | void;
     setRecovering(true);
     try {
       // Read on the server copy, like every tap during play: a pending sheet edit stays pending
-      await saveNow(
-        (server) => {
-          ({ fields: applied, items: done } = restRecovery(rest, server, boxes, pools, content));
-          before = Object.fromEntries(
-            Object.keys(applied).map((key) => [key, server[key as keyof DnD5eCharacter]]),
-          ) as Partial<DnD5eCharacter>;
-          return applied;
-        },
-        { everySlot: true },
-      );
+      saved = await saveNow((server) => restRecovery(rest, server, boxes, pools, content).fields, {
+        everySlot: true,
+      });
     } catch {
       // saveNow already showed the error, with "Try again"
       return;
     } finally {
       setRecovering(false);
     }
+    if (!saved) return;
+    const { base, fields: applied } = saved;
+    // Only what the save gave back gets ticked: the draft may show more than the saved sheet has
+    const done = restRecovery(rest, base, boxes, pools, content).items;
+    // What Undo puts back, taken from the server copy (not the draft: a pending edit in one of
+    // these fields was never saved, so Undo must not save it)
+    const before = Object.fromEntries(
+      Object.keys(applied).map((key) => [key, base[key as keyof DnD5eCharacter]]),
+    ) as Partial<DnD5eCharacter>;
     setRecovered(true);
     setTicked((current) => new Set([...current, ...done]));
     toast.success(t('recovered', { title }), {

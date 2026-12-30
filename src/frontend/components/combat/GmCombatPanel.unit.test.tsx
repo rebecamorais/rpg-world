@@ -302,6 +302,29 @@ describe('GmCombatPanel', () => {
     expect(count).toHaveValue('5');
   });
 
+  it('com uma quantidade que não vale, não adiciona a última que valia', async () => {
+    const user = userEvent.setup();
+    hook.encounter = running(0);
+    renderWithProviders(<GmCombatPanel party={party} live />);
+    await user.click(screen.getByRole('button', { name: t.addNpc }));
+    await user.click(screen.getByRole('combobox', { name: t.enemySheet }));
+    await user.click(screen.getByRole('option', { name: 'Goblin' }));
+
+    const count = screen.getByLabelText(t.count);
+    await user.clear(count);
+    // "3" is a valid count on the way to "30", which is over the limit
+    await user.type(count, '30{Enter}');
+    expect(screen.getByRole('button', { name: t.addEnemy })).toBeDisabled();
+    expect(hook.addParticipant.mutate).not.toHaveBeenCalled();
+
+    await user.type(count, '{Backspace}{Enter}');
+    expect(hook.addParticipant.mutate).toHaveBeenCalledExactlyOnceWith({
+      characterId: 'goblin',
+      count: 3,
+      side: 'enemy',
+    });
+  });
+
   it('"Adicionar personagens da mesa" adiciona só os que ainda não estão', async () => {
     hook.encounter = running(0);
     renderWithProviders(<GmCombatPanel party={party} live />);

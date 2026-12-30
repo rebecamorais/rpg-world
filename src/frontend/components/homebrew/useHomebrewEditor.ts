@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
 import { useConfirm } from '@frontend/components/ui/confirm-dialog';
+import { useDiscardGuard } from '@frontend/hooks/useDiscardGuard';
 import { useErrorMessage } from '@frontend/hooks/useErrorMessage';
 import { type HomebrewKindName, useHomebrewMutations } from '@frontend/hooks/useHomebrew';
 import { errorCodeOf } from '@frontend/lib/error-message';
@@ -22,7 +23,8 @@ const NOT_FOUND = 'homebrew_error_not_found';
  * The edit flow every kind of homebrew shares: open the form empty or on an entry, save (an edit
  * carries the version the form loaded, so a newer edit made elsewhere is not overwritten: the
  * person sees it and chooses, with what they typed still in the form), and
- * delete after a confirmation (archived: the sheets that use it keep it).
+ * delete after a confirmation (archived: the sheets that use it keep it). Closing a form with
+ * something typed asks first.
  */
 export function useHomebrewEditor<T extends Entry>(
   kind: HomebrewKindName,
@@ -132,15 +134,19 @@ export function useHomebrewEditor<T extends Entry>(
     });
   };
 
+  const saving = create.isPending || update.isPending;
+  const guard = useDiscardGuard({ open: editing !== null, saving, onClose: () => show(null) });
+
   return {
     editing,
     open: (next: 'new' | T) => show(next),
-    close: () => show(null),
+    closeOrAsk: guard.closeOrAsk,
+    onDirtyChange: guard.onDirtyChange,
     save,
     conflict,
     loadLatest,
     remove,
-    saving: create.isPending || update.isPending,
+    saving,
     serverError,
   };
 }

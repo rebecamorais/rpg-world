@@ -240,6 +240,10 @@ export function CoinPurse({
   // What was typed in each field and not yet sent, and what the field showed before it
   const [typed, setTyped] = useState<Partial<Record<Coin, { value: number; seen: number }>>>({});
 
+  // Fields whose text is no number now. The last valid one on the way there ("1", erasing "1250")
+  // is not what was meant, so leaving the field drops it
+  const invalid = useRef(new Set<Coin>());
+
   const purse = pouch?.coins ?? EMPTY_PURSE;
   const body = useRef<HTMLDivElement>(null);
   const load = useLoadFailure({
@@ -259,7 +263,7 @@ export function CoinPurse({
   const commit = (coin: Coin) => {
     const edit = typed[coin];
     setTyped(({ [coin]: _sent, ...rest }) => rest);
-    if (edit) setCoinTo(coin, edit.value, edit.seen);
+    if (edit && !invalid.current.delete(coin)) setCoinTo(coin, edit.value, edit.seen);
   };
 
   return (
@@ -304,6 +308,9 @@ export function CoinPurse({
                     min={0}
                     max={MAX_COINS}
                     onValueChange={(value) => type(coin, value)}
+                    onValidityChange={(valid) =>
+                      valid ? invalid.current.delete(coin) : invalid.current.add(coin)
+                    }
                     onBlur={() => commit(coin)}
                     onKeyDown={(e) => e.key === 'Enter' && commit(coin)}
                     containerClassName="w-full"

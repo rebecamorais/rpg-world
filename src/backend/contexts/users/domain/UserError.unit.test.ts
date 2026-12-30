@@ -7,6 +7,7 @@ import { UserError, UserErrorCodes } from './UserError';
 describe('UserError', () => {
   it.each([
     [UserErrorCodes.AUTH_USER_NOT_FOUND, 404],
+    [UserErrorCodes.AUTH_RATE_LIMITED, 429],
     [UserErrorCodes.SIGNIN_TOO_MANY_ATTEMPTS, 429],
     [UserErrorCodes.DELETION_TOO_SOON, 429],
     [UserErrorCodes.DELETION_TOO_MANY_ATTEMPTS, 429],

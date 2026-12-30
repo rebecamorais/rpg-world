@@ -48,7 +48,9 @@ export function PartyManagement({ party }: { party: PartyView }) {
   const { invite, rotateCode, rename, setEdition } = useParty(party.id);
   const { pending, answer } = useMemberAnswers(party.id);
   const [username, setUsername] = useState('');
-  const [name, setName] = useState(party.name);
+  // Null until the person types: an untouched field follows the party, also renamed on another device
+  const [editedName, setEditedName] = useState<string | null>(null);
+  const name = editedName ?? party.name;
   const linkField = useRef<HTMLInputElement>(null);
   const playersHeading = useRef<HTMLHeadingElement>(null);
   const removeButtons = useRef(new Map<string, HTMLButtonElement>());
@@ -122,7 +124,13 @@ export function PartyManagement({ party }: { party: PartyView }) {
 
   const saveName = (event: FormEvent) => {
     event.preventDefault();
-    rename.mutate(name, { onSuccess: () => toast.success(t('renamed')) });
+    rename.mutate(name, {
+      onSuccess: () => {
+        // Typed on while it saved: that stays
+        setEditedName((current) => (current === name ? null : current));
+        toast.success(t('renamed'));
+      },
+    });
   };
 
   return (
@@ -223,7 +231,7 @@ export function PartyManagement({ party }: { party: PartyView }) {
             <Input
               id={ids.name}
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => setEditedName(e.target.value)}
               autoComplete="off"
               maxLength={60}
               className="max-w-xs"

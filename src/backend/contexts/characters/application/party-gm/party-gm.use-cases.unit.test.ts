@@ -75,7 +75,7 @@ describe('leitura da ficha pelo mestre da mesa', () => {
         ]),
       learn: vi.fn(),
       forget: vi.fn(),
-      togglePrepared: vi.fn(),
+      togglePrepared: vi.fn().mockResolvedValue(true),
     } as unknown as CharacterSpellRepo;
     const catalog = {
       findByKeys: vi.fn(async (keys: string[]) => keys.map((id) => ({ id, name: id }))),

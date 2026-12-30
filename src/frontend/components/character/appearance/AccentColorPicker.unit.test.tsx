@@ -61,6 +61,18 @@ describe('AccentColorPicker', () => {
     );
   });
 
+  it('voltar para a cor padrão grava a cor do app, que o servidor aceita, e a marca', async () => {
+    const user = renderPicker('#3b82f6');
+
+    await user.click(screen.getByRole('button', { name: tColors.default }));
+
+    expect(draftColor()).toHaveTextContent('#663399');
+    expect(screen.getByRole('button', { name: tColors.default })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+
   it('um código válido muda a cor, com ou sem #', async () => {
     const user = renderPicker();
 

@@ -517,12 +517,13 @@ describe('RestChecklist', () => {
     });
 
     /**
-     * Recovers, then resolves the Undo patch on the server copy as it is by then. Resolving the
-     * Recover patch (as saveNow would) is what records what Undo puts back.
+     * Recovers, then resolves the Undo patch on the server copy as it is by then. With `edits`
+     * pending, the Recover patch also runs on the draft: that must not change what Undo puts back.
      */
     async function recoverAndUndo(
       character: DnD5eCharacter,
       afterRecover: (recovered: DnD5eCharacter) => DnD5eCharacter = (recovered) => recovered,
+      edits?: Partial<DnD5eCharacter>,
     ) {
       const user = userEvent.setup();
       const { saveNow } = renderWithCharacter(<RestButtons />, character);
@@ -532,6 +533,7 @@ describe('RestChecklist', () => {
         ...character,
         ...resolvePatch(saveNow.mock.calls[0][0], character),
       } as DnD5eCharacter;
+      if (edits) resolvePatch(saveNow.mock.calls[0][0], { ...character, ...edits });
 
       const { action } = vi.mocked(toast.success).mock.calls[0][1] as unknown as {
         action: { onClick: () => Promise<void> };
@@ -546,6 +548,14 @@ describe('RestChecklist', () => {
       expect(undo).toMatchObject({ hpCurrent: 3, hitDice: { die: 'd8', spent: 2 } });
       expect(await screen.findByRole('button', { name: 'Recover' })).toBeEnabled();
       expect(screen.getByRole('checkbox', { name: 'Full HP' })).not.toBeChecked();
+    });
+
+    it('Desfazer devolve o PV também com o PV máximo editado e ainda não salvo', async () => {
+      const undo = await recoverAndUndo({ ...monk(), hpCurrent: 3, hpMax: 30 }, undefined, {
+        hpMax: 40,
+      });
+
+      expect(undo).toMatchObject({ hpCurrent: 3, hitDice: { die: 'd8', spent: 2 } });
     });
 
     it('Desfazer não desfaz o que mudou depois do Recuperar', async () => {

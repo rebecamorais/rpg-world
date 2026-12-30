@@ -315,6 +315,10 @@ test.describe('homebrew: armas e itens próprios (#91)', () => {
     };
     const cancelled = await chooseRanged();
     await cancelled.getByRole('button', { name: 'Cancel' }).click();
+    await page
+      .getByRole('alertdialog', { name: 'Discard your changes?' })
+      .getByRole('button', { name: 'Discard' })
+      .click();
     await expect(cancelled).toBeHidden();
     expect(await stored()).toEqual(asSaved);
     await expectBattle('melee', 'thrown');

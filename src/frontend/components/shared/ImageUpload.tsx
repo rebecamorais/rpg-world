@@ -12,6 +12,7 @@ import { useConfirm } from '@frontend/components/ui/confirm-dialog';
 import { UploadTarget, useFileUploader } from '@frontend/context/FileUploaderContext';
 import { useFocusAfterRemove } from '@frontend/hooks/useFocusAfterRemove';
 import { useImageCrop } from '@frontend/hooks/useImageCrop';
+import { isStoredImage } from '@frontend/lib/stored-image';
 import { cn } from '@frontend/lib/utils';
 
 // Where the focus goes once "Remove" is gone with the image: the button that picks a new one
@@ -180,7 +181,9 @@ export default function ImageUpload({
         alt={alt}
         open={isViewerOpen}
         onOpenChange={setIsViewerOpen}
-        onAdjust={currentUrl ? () => crop.adjust(currentUrl) : undefined}
+        onAdjust={
+          currentUrl && isStoredImage(currentUrl) ? () => crop.adjust(currentUrl) : undefined
+        }
       />
     </div>
   );

@@ -705,7 +705,7 @@ describe('UpdateParticipantUseCase', () => {
     });
   });
 
-  it('recusa lado, visibilidade, destino e testes na linha de um jogador', async () => {
+  it('recusa lado, visibilidade, destino, testes, nome e PV na linha de um jogador', async () => {
     const repo = makeRepo();
     repo.findEncounter.mockResolvedValue({
       round: 1,
@@ -718,6 +718,9 @@ describe('UpdateParticipantUseCase', () => {
       { fate: 'dead' },
       { deathSaves: { successes: 1, failures: 0 } },
       { deathRevealed: true },
+      { label: 'Chefe' },
+      { hpCurrent: 5 },
+      { hpTemp: 0 },
     ] as const;
 
     for (const patch of patches) {

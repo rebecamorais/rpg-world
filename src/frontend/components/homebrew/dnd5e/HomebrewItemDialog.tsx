@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 
 import { useTranslations } from 'next-intl';
 
@@ -221,6 +221,8 @@ interface Props {
   onLoadLatest?: (latest: ItemDto) => void;
   onSave: (input: HomebrewItemInput) => void;
   onCancel: () => void;
+  /** Whether something typed isn't saved yet, so the dialog can ask before closing. */
+  onDirtyChange?: (dirty: boolean) => void;
 }
 
 /** The rules a set of properties breaks, as the description of the fields that can fix them. */
@@ -254,6 +256,7 @@ export function HomebrewItemDialog({
   onLoadLatest,
   onSave,
   onCancel,
+  onDirtyChange,
 }: Props) {
   const t = useTranslations('homebrew.form');
   const tProperties = useTranslations('characters.inventory.properties');
@@ -263,6 +266,11 @@ export function HomebrewItemDialog({
   const id = useId();
   const [draft, setDraft] = useState<Draft>(() => draftOf(item, defaultEdition));
   const [submitted, setSubmitted] = useState(false);
+  const dirty = changedFields(draftOf(item, defaultEdition), draft).length > 0;
+  useEffect(() => {
+    onDirtyChange?.(dirty);
+    return () => onDirtyChange?.(false);
+  }, [dirty, onDirtyChange]);
 
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) =>
     setDraft((current) => ({ ...current, [key]: value }));

@@ -2,7 +2,7 @@ import { ReactElement, ReactNode } from 'react';
 
 import { vi } from 'vitest';
 
-import { CharacterContextProvider } from '@frontend/context/CharacterContext';
+import { CharacterContextProvider, type PlaySave } from '@frontend/context/CharacterContext';
 import { FileUploaderProvider } from '@frontend/context/FileUploaderContext';
 import type { CheckedSave } from '@frontend/hooks/useCharacter';
 import { type DraftPatch, resolvePatch, useDraft } from '@frontend/hooks/useDraft';
@@ -21,7 +21,10 @@ import { renderWithProviders } from './render';
  */
 export function renderWithCharacter(ui: ReactElement, character: DnD5eCharacter) {
   const save = vi.fn(async () => {});
-  const saveNow = vi.fn(async (_patch: DraftPatch<DnD5eCharacter>) => {});
+  const saveNow = vi.fn(async (patch: DraftPatch<DnD5eCharacter>): Promise<PlaySave | void> => ({
+    base: character,
+    fields: resolvePatch(patch, character),
+  }));
   const saveChecked = vi.fn(
     async (_patch: DraftPatch<DnD5eCharacter>, _retry?: () => void): Promise<CheckedSave> =>
       'saved',

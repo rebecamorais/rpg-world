@@ -14,6 +14,15 @@ export function storedImagePath(url: string): string {
   return `${IMAGE_ROUTE}${path}`;
 }
 
+/**
+ * Whether the app keeps this image and can read its bytes. A picture that came with the sign-in
+ * (Google's) is only an address on someone else's host: it shows, but can't be cropped again.
+ */
+export function isStoredImage(url: string): boolean {
+  if (url.startsWith('/')) return !url.startsWith('//');
+  return URL.canParse(url) && storedImagePath(url).startsWith(`${IMAGE_ROUTE}/avatars/`);
+}
+
 /** The bytes of a saved image, to crop it again. Rejects when it can't be read as an image. */
 export async function loadStoredImage(url: string): Promise<Blob> {
   const response = await fetch(storedImagePath(url));

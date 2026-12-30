@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 
 import { useTranslations } from 'next-intl';
 
@@ -233,6 +233,8 @@ interface Props {
   onLoadLatest?: (latest: Spell) => void;
   onSave: (input: HomebrewSpellInput) => void;
   onCancel: () => void;
+  /** Whether something typed isn't saved yet, so the dialog can ask before closing. */
+  onDirtyChange?: (dirty: boolean) => void;
 }
 
 /**
@@ -248,6 +250,7 @@ export function HomebrewSpellDialog({
   onLoadLatest,
   onSave,
   onCancel,
+  onDirtyChange,
 }: Props) {
   const t = useTranslations('homebrew.spellForm');
   const tForm = useTranslations('homebrew.form');
@@ -258,6 +261,11 @@ export function HomebrewSpellDialog({
   const [draft, setDraft] = useState<Draft>(() => draftOf(spell, '2024'));
   const [submitted, setSubmitted] = useState(false);
   const [removedMechanics, setRemovedMechanics] = useState<MechanicsDraft | null>(null);
+  const dirty = changedFields(comparable(draftOf(spell, '2024')), comparable(draft)).length > 0;
+  useEffect(() => {
+    onDirtyChange?.(dirty);
+    return () => onDirtyChange?.(false);
+  }, [dirty, onDirtyChange]);
 
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) =>
     setDraft((current) => ({ ...current, [key]: value }));

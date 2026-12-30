@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 
 import { useLocale, useTranslations } from 'next-intl';
 
@@ -17,6 +17,7 @@ import { AppIcon } from '@frontend/components/ui/icon';
 import { Input } from '@frontend/components/ui/input';
 import { Label } from '@frontend/components/ui/label';
 import { SelectField } from '@frontend/components/ui/select-field';
+import { useDiscardGuard } from '@frontend/hooks/useDiscardGuard';
 
 import { DiceError, type DiceErrorCode } from '@shared/dice/errors';
 import { withAttackAbility } from '@shared/systems/dnd5e/actions/effective-attack';
@@ -93,14 +94,19 @@ export function ActionDialog({
   /** An action with no item may be marked as an Unarmed Strike. */
   allowUnarmed?: boolean;
 }) {
+  const { closeOrAsk, onDirtyChange } = useDiscardGuard({
+    open,
+    onClose: () => onOpenChange(false),
+  });
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : closeOrAsk())}>
       {open && (
         <ActionForm
           title={title}
           initial={initial}
           style={style}
           allowUnarmed={allowUnarmed}
+          onDirtyChange={onDirtyChange}
           onSave={(draft) => {
             onSave(draft);
             onOpenChange(false);
@@ -117,12 +123,14 @@ function ActionForm({
   onSave,
   style,
   allowUnarmed,
+  onDirtyChange,
 }: {
   title: string;
   initial: ActionDraft;
   onSave: (draft: ActionDraft) => void;
   style?: React.CSSProperties;
   allowUnarmed: boolean;
+  onDirtyChange: (dirty: boolean) => void;
 }) {
   const t = useTranslations('characters.actions');
   const tAttributes = useTranslations('attributes');
@@ -138,6 +146,13 @@ function ActionForm({
   );
   const [submitted, setSubmitted] = useState(false);
   const [unarmed, setUnarmed] = useState(initial.unarmed === true);
+  const typed = JSON.stringify([name, attack, damage, unarmed]);
+  const [opened] = useState(typed);
+  const dirty = typed !== opened;
+  useEffect(() => {
+    onDirtyChange(dirty);
+    return () => onDirtyChange(false);
+  }, [dirty, onDirtyChange]);
 
   const nameError = name.trim() ? null : t('errors.nameRequired');
   const attackRead = attack.trim() ? read(attack, locale, attackProblem) : null;

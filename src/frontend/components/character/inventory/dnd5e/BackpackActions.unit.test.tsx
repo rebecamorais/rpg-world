@@ -354,6 +354,30 @@ describe('Mochila: equipar e ações (#365)', () => {
       expect(screen.getByText('Unknown item.')).toBeInTheDocument();
     });
 
+    it('a ação de uma arma homebrew que está na mochila não aparece como item desconhecido', async () => {
+      // The catalog has no homebrew: the item comes with the backpack's own entry
+      const blade = item({
+        id: 'moonblade',
+        key: 'dnd5e:homebrew:item:00000000-0000-4000-8000-000000000001',
+        name: 'Moonblade',
+        category: 'weapon',
+      });
+      renderBackpack(
+        [entry('e1', blade), entry('e2', ROPE)],
+        sheet({
+          actions: [
+            { id: 'a1', name: 'Moon slash', itemRef: blade.key },
+            { id: 'a2', name: 'Gone', itemRef: 'dnd5e:srd-5.2:item:gone' },
+          ] as SavedAction[],
+        }),
+      );
+
+      // Said once, for the other one: the catalog has arrived
+      expect(await screen.findAllByText('Unknown item.')).toHaveLength(1);
+      expect(screen.getByText('Gone')).toBeInTheDocument();
+      expect(screen.queryByText('Moon slash')).not.toBeInTheDocument();
+    });
+
     it('apagar tira só aquela ação do rascunho', async () => {
       const user = userEvent.setup();
       const { draft } = renderBackpack([], sheet({ actions: [lost, unarmed] }));
@@ -382,6 +406,32 @@ describe('Mochila: equipar e ações (#365)', () => {
           },
         ]),
       );
+    });
+
+    it('fechar com algo escrito pergunta antes; sem mudança, fecha direto', async () => {
+      const user = userEvent.setup();
+      const { draft } = renderBackpack([], sheet({ actions: [unarmed] }));
+      await user.click(await screen.findByRole('button', { name: 'Adjust Unarmed Strike' }));
+      const dialog = await screen.findByRole('dialog');
+      await user.type(within(dialog).getByLabelText('Attack'), ' + 2');
+      await user.keyboard('{Escape}');
+
+      const question = await screen.findByRole('alertdialog', { name: 'Discard your changes?' });
+      await user.click(within(question).getByRole('button', { name: 'Cancel' }));
+      expect(within(dialog).getByLabelText('Attack')).toHaveValue('1d20 + PROF + STR + 2');
+
+      await user.keyboard('{Escape}');
+      await user.click(
+        within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Discard' }),
+      );
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+      expect(draft().actions).toEqual([unarmed]);
+
+      await user.click(screen.getByRole('button', { name: 'Adjust Unarmed Strike' }));
+      await screen.findByRole('dialog');
+      await user.keyboard('{Escape}');
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
     });
 
     it('marcar como Ataque Desarmado grava unarmed; desmarcar tira', async () => {

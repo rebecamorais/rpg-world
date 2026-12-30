@@ -72,6 +72,17 @@ describe('ImageUpload', () => {
     ).toBeInTheDocument();
   });
 
+  it('uma foto que o app não guardou (a do Google) só se vê: não há o que ajustar', async () => {
+    renderUpload({ currentUrl: 'https://lh3.googleusercontent.com/a/photo=s96-c' });
+
+    await userEvent.click(screen.getByRole('button', { name: messages.avatarUpload.view }));
+
+    expect(await screen.findByRole('dialog')).toBeVisible();
+    expect(
+      screen.queryByRole('button', { name: messages.avatarUpload.adjust }),
+    ).not.toBeInTheDocument();
+  });
+
   it('com keepFullImage o formulário leva o campo full', async () => {
     const { input } = renderUpload({
       target: 'character',

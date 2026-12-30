@@ -32,7 +32,9 @@ export function JournalSettings({ party }: { party: PartyView }) {
   const fieldId = useId();
   const errorId = useId();
   const { setJournal } = useParty(party.id);
-  const [url, setUrl] = useState(party.journalDocId ? googleDocUrl(party.journalDocId) : '');
+  // Null until the person types: an untouched field follows the party, also changed on another device
+  const [editedUrl, setEditedUrl] = useState<string | null>(null);
+  const url = editedUrl ?? (party.journalDocId ? googleDocUrl(party.journalDocId) : '');
   // Not while typing the link letter by letter: after a paste, or once the field is left
   const [checked, setChecked] = useState(false);
   // "Remove" leaves with the link, and with the focus the confirmation gave back to it
@@ -49,14 +51,17 @@ export function JournalSettings({ party }: { party: PartyView }) {
   const save = (event: FormEvent) => {
     event.preventDefault();
     setJournal.mutate(url, {
-      onSuccess: () =>
+      onSuccess: () => {
+        // Typed on while it saved: that stays
+        setEditedUrl((current) => (current === url ? null : current));
         // The GM often came from the empty journal tab: one tap back to it
         toast.success(t('saved'), {
           action: {
             label: t('view'),
             onClick: () => router.push(`/parties/${party.id}/journal`),
           },
-        }),
+        });
+      },
     });
   };
 
@@ -71,7 +76,7 @@ export function JournalSettings({ party }: { party: PartyView }) {
     focusNext(REMOVE_FOCUS, [LINK_FOCUS]);
     setJournal.mutate(null, {
       onSuccess: () => {
-        setUrl('');
+        setEditedUrl(null);
         toast.success(t('removed'));
       },
       onError: () => focusCancel(REMOVE_FOCUS), // the link stays, and so does the focus
@@ -92,7 +97,7 @@ export function JournalSettings({ party }: { party: PartyView }) {
             <Input
               id={fieldId}
               value={url}
-              onChange={(e) => setUrl(e.target.value)}
+              onChange={(e) => setEditedUrl(e.target.value)}
               onPaste={() => setChecked(true)}
               onBlur={() => setChecked(true)}
               aria-invalid={invalid || undefined}

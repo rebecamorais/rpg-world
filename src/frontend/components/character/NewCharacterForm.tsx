@@ -66,6 +66,8 @@ export default function NewCharacterForm({ kind = 'pc' }: { kind?: 'pc' | 'npc' 
   const { getErrorMessage } = useErrorMessage();
   const createMutation = useCreateCharacter(t('success'));
   const choices = useCharacterChoices();
+  // Created, and on its way to the sheet: shut until the page changes, or a second tap makes a copy
+  const locked = createMutation.isPending || createMutation.isSuccess;
 
   // Edition, class and the class's picks never stop the creation, so they live outside the form.
   // 2014 comes picked: it was the only edition that followed the class, and stays the default
@@ -99,6 +101,7 @@ export default function NewCharacterForm({ kind = 'pc' }: { kind?: 'pc' | 'npc' 
   }
 
   const onSubmit = (data: NewCharacterFormValues) => {
+    if (locked) return;
     const className = characterClass.trim();
     // Only the current class's picks: the ones made for another class stay on this screen
     const classChoices = defaults ? acceptedSelections(defaults.choices, picks) : {};
@@ -141,7 +144,7 @@ export default function NewCharacterForm({ kind = 'pc' }: { kind?: 'pc' | 'npc' 
                         maxLength={100}
                         // A character's name, not the user's: no personal autofill
                         autoComplete="off"
-                        disabled={createMutation.isPending}
+                        disabled={locked}
                         placeholder={t('namePlaceholder')}
                         {...field}
                       />
@@ -156,7 +159,7 @@ export default function NewCharacterForm({ kind = 'pc' }: { kind?: 'pc' | 'npc' 
                 <p className="text-sm font-medium">{t(SYSTEMS[DEFAULT_SYSTEM].labelKey)}</p>
               </div>
 
-              <fieldset disabled={createMutation.isPending} className="flex flex-col gap-4">
+              <fieldset disabled={locked} className="flex flex-col gap-4">
                 <div className="flex flex-col gap-1">
                   <FieldLabel id="new-character-edition">{t('editionLabel')}</FieldLabel>
                   {/* Native radios, as on the sheet's settings: there is no radio primitive in ui */}
@@ -211,7 +214,7 @@ export default function NewCharacterForm({ kind = 'pc' }: { kind?: 'pc' | 'npc' 
                     edition={edition}
                     choices={defaults.choices}
                     picks={picks}
-                    disabled={createMutation.isPending}
+                    disabled={locked}
                     onChange={setPicks}
                   />
                 )}
@@ -220,8 +223,8 @@ export default function NewCharacterForm({ kind = 'pc' }: { kind?: 'pc' | 'npc' 
               <FormRootError />
 
               <div className="flex gap-2">
-                <Button type="submit" loading={createMutation.isPending}>
-                  {createMutation.isPending ? t('submitting') : t('submit')}
+                <Button type="submit" loading={locked}>
+                  {locked ? t('submitting') : t('submit')}
                 </Button>
                 <Button variant="outline" asChild>
                   <Link href={kind === 'npc' ? '/characters/npcs' : '/characters'}>

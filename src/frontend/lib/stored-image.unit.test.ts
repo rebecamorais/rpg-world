@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { loadStoredImage, storedImagePath } from './stored-image';
+import { isStoredImage, loadStoredImage, storedImagePath } from './stored-image';
 
 const PROXIED = '/api/images/avatars/u/c-1.webp';
 
@@ -17,6 +17,25 @@ describe('storedImagePath', () => {
 
   it('não repete o prefixo quando a URL já passa pela rota', () => {
     expect(storedImagePath('http://localhost:3000/api/images/avatars/u/c-1.webp')).toBe(PROXIED);
+  });
+});
+
+describe('isStoredImage', () => {
+  it.each([
+    'https://images.rpgworldapp.com/avatars/u/c-1.webp',
+    'http://localhost:3000/api/images/avatars/u/c-1.webp',
+    '/demo/pioneers/golden-oath.webp',
+  ])('%s é do app', (url) => {
+    expect(isStoredImage(url)).toBe(true);
+  });
+
+  it.each([
+    'https://lh3.googleusercontent.com/a/ACg8ocKx=s96-c',
+    '//lh3.googleusercontent.com/avatars/x',
+    'nada',
+    '',
+  ])('%j não é', (url) => {
+    expect(isStoredImage(url)).toBe(false);
   });
 });
 

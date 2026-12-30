@@ -41,6 +41,12 @@ export interface CharacterState {
   saved?: DnD5eCharacter | null;
 }
 
+/** What a `saveNow` saved: the server copy it started from and the fields it set on it. */
+export interface PlaySave {
+  base: DnD5eCharacter;
+  fields: Partial<DnD5eCharacter>;
+}
+
 export interface CharacterActions {
   /** Changes the draft: `update({ ac: 15 })` or a patch from `lib/character-sheet-updates`. */
   update: (patch: DraftPatch<DnD5eCharacter>) => void;
@@ -52,12 +58,13 @@ export interface CharacterActions {
    * The sheet shows it at once and the save runs in the background, without "Saving…" or a lock.
    * Rejects when the save fails: the error is shown with "Try again" and the fields go back to
    * what the server has. Offline it fails at once; nothing waits to be sent later.
+   * Resolves with what was saved, for an Undo.
    */
   saveNow: (
     patch: DraftPatch<DnD5eCharacter>,
     /** `everySlot`: a rest gives back every spell level, also the ones that look unspent here. */
     options?: { everySlot?: boolean },
-  ) => Promise<void>;
+  ) => Promise<PlaySave | void>;
   /**
    * Saves one change whole, at once and against the sheet's revision, as `save` does: for what edits
    * the sheet rather than plays it, in fields that must change together. Not optimistic (see
@@ -189,7 +196,9 @@ export function CharacterProvider({
     async (patch: DraftPatch<DnD5eCharacter>, options?: { everySlot?: boolean }) => {
       // An Undo of a rest, say, while the pact slots are being moved: it reads the sheet after that
       if (collides(patch)) await turn.current;
+      let saved: PlaySave | undefined;
       await saveFields(patch, async (character, fields, base) => {
+        saved = { base, fields };
         // Key by key for the merged maps: a tap on one resource box doesn't resend the others
         // A tap that only spends sends the count, not the maximum around it (see splitPlay)
         const changed = characterChanges(base, fields);
@@ -198,6 +207,7 @@ export function CharacterProvider({
         const changes = splitPlay(base, changed, options);
         if (Object.keys(changes).length > 0) await saveQuietly({ character, changes });
       });
+      return saved;
     },
     [saveFields, saveQuietly, collides],
   );
