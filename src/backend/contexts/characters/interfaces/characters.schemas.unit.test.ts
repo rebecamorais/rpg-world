@@ -370,6 +370,7 @@ describe('níveis por classe no update', () => {
     const levels = [
       { ...rogue, subclass: 'Ladrão' },
       { classId: own, name: 'Artífice', level: 2 },
+      { classId: 'wizard', level: 5 },
     ];
     expect(parse(levels).data?.classLevels).toEqual(levels);
     expect(parse(null).data).toEqual({ classLevels: null });

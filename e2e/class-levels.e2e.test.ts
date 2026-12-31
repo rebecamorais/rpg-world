@@ -176,3 +176,48 @@ test('Guerreiro/Bruxo: a linha de pacto fica ao separar os níveis, e o descanso
   await expect.poll(async () => (await sheetNow()).resources?.[KEY]?.used).toBe(0);
   expect((await sheetNow()).spellSlots).toEqual({ '1': { max: 4, used: 1 } });
 });
+
+test('Guerreiro: o botão da ficha adiciona a segunda e a terceira classe', async ({
+  page,
+  user: _,
+}) => {
+  const id = await createCharacter(page, 'Three Trades');
+  const url = `/api/characters/${id}`;
+  const updates = { class: 'fighter', level: 3, edition: '2014' };
+  expect((await page.request.put(url, { data: { updates } })).ok()).toBe(true);
+
+  await page.goto(characterUrl(id));
+  await (await hydrated(page.getByRole('button', { name: 'Edit', exact: true }))).click();
+  await page.getByRole('button', { name: 'Add class' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Levels by class' });
+  await expect(dialog.getByLabel('Level in Fighter')).toHaveValue('3');
+  await dialog.getByRole('combobox', { name: 'Class 2' }).click();
+  await page.getByRole('option', { name: 'Rogue' }).click();
+  await dialog.getByRole('button', { name: 'Add class' }).click();
+  await dialog.getByRole('combobox', { name: 'Class 3' }).click();
+  await page.getByRole('option', { name: 'Wizard' }).click();
+  await dialog.getByLabel('Level in Wizard').fill('5');
+  await expect(dialog.getByText('Total level: 9')).toBeVisible();
+  expect(await violations(page, { include: '[role="dialog"]' })).toEqual([]);
+  await page.screenshot({ path: test.info().outputPath('three-classes.png') });
+  await dialog.getByRole('button', { name: 'Apply' }).click();
+  await page.keyboard.press('ControlOrMeta+s');
+  await expect(page.getByText('Character saved successfully!')).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByText('Fighter 3 / Rogue 1 / Wizard 5 · Level 9')).toBeVisible();
+  for (const [die, left] of [
+    ['d10', '3'],
+    ['d8', '1'],
+    ['d6', '5'],
+  ])
+    await expect(page.getByLabel(`${die} hit dice remaining`)).toHaveValue(left);
+  expect(await (await page.request.get(url)).json()).toMatchObject({
+    level: 9,
+    classLevels: [
+      { classId: 'fighter', level: 3 },
+      { classId: 'rogue', level: 1 },
+      { classId: 'wizard', level: 5 },
+    ],
+  });
+});

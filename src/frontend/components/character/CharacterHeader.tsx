@@ -36,7 +36,7 @@ import { isMulticlass, separateLevels } from '@shared/systems/dnd5e/class-levels
 
 import { ImageViewerDialog } from '../shared/ImageViewerDialog';
 import { AdjustableAvatarViewer } from './AdjustableAvatarViewer';
-import { ClassLevelsField, ClassLevelsInvite } from './identity/dnd5e/ClassLevels';
+import { AddClassButton, ClassLevelsField, ClassLevelsInvite } from './identity/dnd5e/ClassLevels';
 import { SheetFieldset } from './sheet/SheetFieldset';
 
 /** Same limit as the API's character schema, so a save never fails on length. */
@@ -391,22 +391,25 @@ export default function CharacterHeader() {
                   {levels ? (
                     <ClassLevelsField />
                   ) : (
-                    <ChoiceSelect
-                      id="char-class"
-                      maxLength={TEXT_MAX}
-                      label={t('class')}
-                      value={classNameStr || ''}
-                      matched={choices.classOf(classNameStr)}
-                      options={Object.values(CharacterClass).map((value) => ({
-                        value,
-                        label: choices.classLabelOf(value),
-                        icon: CLASS_ICONS[value],
-                      }))}
-                      onChange={(value) => update({ class: value })}
-                      placeholder={t('classPlaceholder')}
-                      otherLabel={t('otherOption')}
-                      otherPlaceholder={t('classOtherPlaceholder')}
-                    />
+                    <div className="flex min-w-0 flex-col gap-2">
+                      <ChoiceSelect
+                        id="char-class"
+                        maxLength={TEXT_MAX}
+                        label={t('class')}
+                        value={classNameStr || ''}
+                        matched={choices.classOf(classNameStr)}
+                        options={Object.values(CharacterClass).map((value) => ({
+                          value,
+                          label: choices.classLabelOf(value),
+                          icon: CLASS_ICONS[value],
+                        }))}
+                        onChange={(value) => update({ class: value })}
+                        placeholder={t('classPlaceholder')}
+                        otherLabel={t('otherOption')}
+                        otherPlaceholder={t('classOtherPlaceholder')}
+                      />
+                      <AddClassButton />
+                    </div>
                   )}
                   <ChoiceSelect
                     id="char-background"

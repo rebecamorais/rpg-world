@@ -68,6 +68,7 @@ Uma função só, `classesOf(sheet)`, devolve `{ content, level, subclass }[]`. 
 
 - A leitura única está em `shared/systems/dnd5e/class-levels.ts` (`classesOf`, `mainClassOf`, `isMulticlass`). Salvaguardas, dado de vida, proficiências, escolhas e a busca de magias seguem a classe inicial; características, crítico, artes marciais do Monge, recursos e Canção do Descanso seguem cada classe no nível dela.
 - O convite fica no cabeçalho da ficha e diz como ela conta hoje. A janela "Níveis por classe" sugere os números do texto só quando eles somam o nível da ficha. Vai para o rascunho e entra no Salvar, como qualquer edição.
+- Desde 30/12, a ficha de uma classe só tem o botão "Adicionar classe" embaixo do campo Classe. A janela abre com a classe da ficha no nível dela e uma linha nova no nível 1: o nível total sobe um, como na regra, e aparece antes de aplicar. Antes, só dava para chegar à janela escrevendo duas classes no texto.
 - De 2 a 6 classes, cada uma do SRD uma vez só, até 20 níveis somados.
 - Se o nível total e a soma não batem (uma página antiga mudou só o nível), a ficha avisa e pede em qual classe está a diferença; as características seguem os níveis por classe já salvos.
 - Pré-requisitos (MULTI-D2): a janela diz o atributo que falta e deixa aplicar.
