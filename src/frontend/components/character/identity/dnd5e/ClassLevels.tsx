@@ -83,20 +83,27 @@ const levelsOf = (rows: Row[]): ClassLevel[] =>
  * Sets the level in each class (MULTI-D1). It goes to the sheet's draft, like any other edit: the
  * save bar saves it. Nothing is read from the class text without the player confirming it here.
  */
-function ClassLevelsDialog({ children }: { children: React.ReactNode }) {
+function ClassLevelsDialog({
+  adding = false,
+  children,
+}: {
+  /** Opens with one more class to choose, on a sheet of one. */
+  adding?: boolean;
+  children: React.ReactNode;
+}) {
   const [open, setOpen] = useState(false);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent>
         {/* Mounted per opening: the rows start from the sheet as it is then */}
-        <ClassLevelsForm onClose={() => setOpen(false)} />
+        <ClassLevelsForm adding={adding} onClose={() => setOpen(false)} />
       </DialogContent>
     </Dialog>
   );
 }
 
-function ClassLevelsForm({ onClose }: { onClose: () => void }) {
+function ClassLevelsForm({ adding, onClose }: { adding: boolean; onClose: () => void }) {
   const t = useTranslations('classLevels');
   const tHeader = useTranslations('characterHeader');
   const character = useLoadedCharacter();
@@ -106,24 +113,32 @@ function ClassLevelsForm({ onClose }: { onClose: () => void }) {
   const format = useFormatter();
   const errorId = useId();
   const saved = separateLevels(character);
+  const writtenClass = character.class?.trim() ?? '';
 
-  const [rows, setRows] = useState<Row[]>(() =>
-    saved
-      ? saved.map(({ classId, name = '', level, subclass = '' }) =>
-          LISTED.has(classId)
-            ? newRow({ classId: classId as CharacterClass, level, subclass })
-            : // Its id stays, so the class is the same one after the edit
-              newRow({ id: classId.slice('custom:'.length), name, level, subclass }),
-        )
-      : suggestLevels(character).map(({ classId, level }, i) =>
-          newRow({
-            classId: classId as CharacterClass,
-            level,
-            // The sheet's one subclass belongs to the class it was read with: the first
-            subclass: i === 0 ? (character.subclass ?? '') : '',
-          }),
-        ),
-  );
+  const [rows, setRows] = useState<Row[]>(() => {
+    if (saved) {
+      return saved.map(({ classId, name = '', level, subclass = '' }) =>
+        LISTED.has(classId)
+          ? newRow({ classId: classId as CharacterClass, level, subclass })
+          : // Its id stays, so the class is the same one after the edit
+            newRow({ id: classId.slice('custom:'.length), name, level, subclass }),
+      );
+    }
+    const suggested: Partial<Row>[] = suggestLevels(character).map(({ classId, level }) => ({
+      classId: classId as CharacterClass,
+      level,
+    }));
+    // A class of the player's own, that the text matcher doesn't know; its level has its own field
+    const own = { name: writtenClass.replace(/\s*\d+$/, ''), level: character.level };
+    const [first = own, ...others] = suggested;
+    return [
+      // The sheet's one subclass belongs to the class it was read with: the first
+      newRow({ ...first, subclass: character.subclass ?? '' }),
+      ...others.map(newRow),
+      // The new class brings a level of its own, as the rule does; the total is on screen
+      ...(adding ? [newRow()] : []),
+    ];
+  });
   const change = (id: string, edit: Partial<Row>) =>
     setRows((now) => now.map((row) => (row.id === id ? { ...row, ...edit } : row)));
 
@@ -168,6 +183,11 @@ function ClassLevelsForm({ onClose }: { onClose: () => void }) {
         <DialogTitle>{t('title')}</DialogTitle>
         <DialogDescription>{t('description')}</DialogDescription>
       </DialogHeader>
+      {/* The rows only have the listed classes the text names: what else it says is the player's to
+          put back, so it is shown before it is replaced */}
+      {!saved && !LISTED.has(writtenClass) && (
+        <p className="text-sm">{t('writtenClass', { text: writtenClass })}</p>
+      )}
 
       <ol className="flex flex-col gap-4">
         {rows.map((row, i) => {
@@ -266,7 +286,7 @@ function ClassLevelsForm({ onClose }: { onClose: () => void }) {
         </p>
       </div>
       <p id={errorId} role="status" className="text-caption text-error-flare min-h-4">
-        {problem && t(problem)}
+        {problem && t(problem === 'errorFew' && !saved ? 'errorFewNew' : problem)}
       </p>
 
       <DialogFooter>
@@ -296,6 +316,21 @@ function ClassLevelsForm({ onClose }: { onClose: () => void }) {
         </Button>
       </DialogFooter>
     </form>
+  );
+}
+
+/** Under the class field of a sheet of one class: the way to a second one. */
+export function AddClassButton() {
+  const t = useTranslations('classLevels');
+  const character = useLoadedCharacter();
+  // Two in the text already have the invite, and no class yet has nothing to add to
+  if (isMulticlass(character) || !character.class?.trim()) return null;
+  return (
+    <ClassLevelsDialog adding>
+      <Button variant="outline" size="sm" className="self-start pointer-coarse:h-11">
+        {t('add')}
+      </Button>
+    </ClassLevelsDialog>
   );
 }
 
